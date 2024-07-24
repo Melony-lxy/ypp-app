@@ -65,6 +65,13 @@
 		"style": {
 			"navigationBarTitleText": "浏览文本"
 		}
+	},
+	{
+		"path" : "pages/news/news/index",
+		"style" : 
+		{
+			"navigationBarTitleText" : "消息页面"
+		}
 	}],
 	"tabBar": {
 		"color": "#000000",
@@ -82,7 +89,7 @@
 			"selectedIconPath": "static/images/tabbar/community_.png",
 			"text": "社区"
 		}, {
-			"pagePath": "pages/work/index",
+			"pagePath": "pages/news/news/index",
 			"iconPath": "static/images/tabbar/news.png",
 			"selectedIconPath": "static/images/tabbar/news_.png",
 			"text": "消息"
