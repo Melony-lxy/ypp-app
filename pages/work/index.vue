@@ -90,7 +90,7 @@
         ]);
 	
 	function clickBannerItem(item) {
-	  console.info(item)
+	  // console.info(item)
 	};
 	function changeSwiper(e) {
 	  current.value = e.detail.current

@@ -100,7 +100,7 @@
       avatar.value=store.state.user.avatar;
   }) 
   
-  console.log(avatar.value)
+  // console.log(avatar.value)
   
   function handleToInfo() {
 	  uni.navigateTo({

@@ -79,12 +79,12 @@
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
 		"list": [{
-			"pagePath": "pages/index",
+			"pagePath": "pages/work/index",
 			"iconPath": "static/images/tabbar/home.png",
 			"selectedIconPath": "static/images/tabbar/home_.png",
 			"text": "首页"
 		}, {
-			"pagePath": "pages/work/index",
+			"pagePath": "pages/index",
 			"iconPath": "static/images/tabbar/community.png",
 			"selectedIconPath": "static/images/tabbar/community_.png",
 			"text": "社区"
