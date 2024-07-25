@@ -5,6 +5,7 @@ import Vue from 'vue'
 Vue.config.productionTip = false
 App.mpType = 'app'
 
+
 try {
   function isPromise(obj) {
     return (

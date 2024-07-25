@@ -72,14 +72,30 @@
 		{
 			"navigationBarTitleText" : "消息页面"
 		}
+	},
+	{
+		"path" : "pages/release/release/index",
+		"style" : 
+		{
+			"navigationBarTitleText" : "发布"
+		}
+	},
+	{
+		"path" : "pages/home/home/index",
+		"style" : 
+		{
+			"navigationBarTitleText" : "首页"
+		}
 	}],
 	"tabBar": {
 		"color": "#000000",
 		"selectedColor": "#000000",
-		"borderStyle": "white",
-		"backgroundColor": "#ffffff",
+		"borderStyle": "black",
+		// "backgroundColor": "#ff5929",
+		"backgroundImage": "/static/images/tabbar/Background-3@3x.png",
+		"backgroundRepeat": "repeat",
 		"list": [{
-			"pagePath": "pages/work/index",
+			"pagePath": "pages/home/home/index",
 			"iconPath": "static/images/tabbar/home.png",
 			"selectedIconPath": "static/images/tabbar/home_.png",
 			"text": "首页"
