@@ -12,6 +12,18 @@ export function login(username, password, code, uuid) {
   })
 }
 
+// 登录方法
+export function loginPhone(phone, code, inviteCode) {
+  return request({
+    url: '/auth/phone/login_or_register',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: { phone, code, inviteCode }
+  })
+}
+
 // 注册方法
 export function register(data) {
   return request({
@@ -40,6 +52,14 @@ export function getInfo() {
   })
 }
 
+// 获取用户详细信息
+export function getIOSInfo() {
+  return request({
+    url: '/system/user/getIOSInfo',
+    method: 'get'
+  })
+}
+
 // 退出方法
 export function logout() {
   return request({
@@ -56,6 +76,19 @@ export function getCodeImg() {
       isToken: false
     },
     method: 'get',
+    timeout: 20000
+  })
+}
+
+// 获取手机号验证码
+export function getCodePhone(data) {
+  return request({
+    url: '/codePhone',
+    headers: {
+      isToken: false
+    },
+    method: 'post',
+    data: data,
     timeout: 20000
   })
 }

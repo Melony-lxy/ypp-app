@@ -49,6 +49,11 @@
                 "android" : {
                     "hdpi" : "static/logo.png"
                 }
+            },
+            "icons" : {
+                "android" : {
+                    "xxxhdpi" : "/Users/shunyang/Downloads/1024-1024_slices/applogo.png"
+                }
             }
         }
     },

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+		<script src="https://cdn.jsdelivr.net/npm/echarts@5.0.2/dist/echarts.min.js"></script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Document</title>
+		<style>
+            /* 设置页面的整体样式 */
+            body, html {
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden; /* 防止出现不必要的水平滚动条 */
+            }
+
+            /* 设置内容容器，留出边距 */
+            .container {
+                width: 100%;
+                box-sizing: border-box;
+                overflow: hidden; /* 隐藏溢出的部分 */
+            }
+
+            /* 中间容器，用于横向滚动 */
+            .inner-container {
+                width: 100%;
+                overflow-x: auto; /* 启用水平滚动 */
+                white-space: nowrap; /* 防止内容自动换行 */
+            }
+
+            /* 设置具体的内容样式 */
+            #main {
+                display: inline-block; /* 让内容以块的形式排列，并且不会换行 */
+                height: 395px;
+                width: 550px;
+                backgroundColor: '#ffff00';
+            }
+		</style>
+	</head>
+	<body>
+        <div class="container">
+            <div class="inner-container">
+                <div id="main">
+                    <!-- 你的内容 -->
+                </div>
+            </div>
+        </div>
+	</body>
+    
+    <script type="text/javascript">
+        var myChart = echarts.init(
+            document.getElementById('main')
+        );
+
+        var dataWeek = [];
+        var dataWeekHeng = [];
+        var dataMonth = [];
+        var dataMonthHeng = [];
+        var dataSeason = [];
+        var dataSeasonHeng = [];
+        var dataYear = [];
+        var dataYearHeng = [];
+        
+        var dataThreeYear = [];
+        var dataThreeYearHeng = [];
+        
+        var dataFiveYear = [];
+        var dataFiveYearHeng = [];
+        
+        var dataTenYear = [];
+        var dataTenYearHeng = [];
+    
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                backgroundColor: 'rgba(44,46,58,0.6)', // Tooltip background color
+                borderColor: '#333', // Tooltip border color
+                borderWidth: 0, // Tooltip border width
+                textStyle: {
+                    color: '#FFFFFF', // Tooltip text color
+                    fontSize: 14
+                },
+                formatter: function(params) {
+                    let date = params[0].axisValue;
+                    let price = params[0].data;
+            
+                    return `
+                        <div style="padding: 0px 0px;">
+                            <div>${date}</div>
+                            <div>参考价格</div>
+                            <div style="color: #FFA500;">¥${price.toFixed(2)}元</div>
+                        </div>
+                    `;
+                },
+                extraCssText: 'box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.3);' // Additional CSS styles for the tooltip
+            },
+            legend: {
+                data: ['一周', '一月', '一季', '一年', '三年', '五年', '十年'],
+                selected: {
+                    '一周': true,
+                    '一月': false,
+                    '一季': false,
+                    '一年': false,
+                    '三年': false,
+                    '五年': false,
+                    '十年': false
+                },
+                top: '3%', // 图例距离顶部5%，与标题水平对齐
+                left: '-2%', // 图例靠右对齐
+                itemGap: 1,
+                icon: 'none', // 方框按钮
+                itemWidth: 20, // 图例的宽度
+                itemHeight: 20, // 图例的高度
+                formatter: function(name) {
+                    let isSelected = option.legend.selected[name];
+                    return `{${isSelected ? 'selected' : 'unselected'}|${name}}`;
+                },
+                textStyle: {
+                    rich: {
+                        selected: {
+                            color: '#B68029', // 选中时的文字颜色
+                            backgroundColor: '#FDF1DE', // 选中时的背景颜色
+                            borderRadius: 5, // 圆角
+                            padding: [3, 10, 3, 10], // 内边距 [上, 右, 下, 左]
+                            width: 30,
+                            height: 20
+                        },
+                        unselected: {
+                            color: '#2C2E3A', // 未选中时的文字颜色
+                            backgroundColor: '#F8F8F8', // 未选中时的背景颜色
+                            borderRadius: 5, // 圆角
+                            padding: [3, 10, 3, 10], // 内边距 [上, 右, 下, 左]
+                            width: 30,
+                            height: 20
+                        }
+                    },
+                    fontSize: 14 // 文字大小
+                },
+                orient: 'horizontal' // 横向摆放
+            },
+            grid: {
+                top: '22%', // 让表格下移以避免被标题和图例覆盖
+                left: '8%', // 让图表内容稍微右移，避免纵坐标的标签被盖住
+                right: '5%',
+                bottom: '10%'
+            },
+            xAxis: {
+                type: 'category',
+                data: dataWeekHeng
+            },
+            yAxis: {
+                type: 'value'
+            },
+             dataZoom: [
+                {
+                    type: 'slider',
+                    xAxisIndex: 0, // 关联 x 轴
+                    start: 0, // 默认显示的起始位置，百分比
+                    end: 100  // 默认显示的结束位置，百分比
+                },
+                {
+                    type: 'inside',
+                    xAxisIndex: 0, // 关联 x 轴
+                    start: 0,
+                    end: 100
+                }
+            ],
+            series: [{
+                    name: '一周',
+                    data: dataWeek,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    }
+                },
+                {
+                    name: '一月',
+                    data: dataMonth,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                },
+                {
+                    name: '一季',
+                    data: dataSeason,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                },
+                {
+                    name: '一年',
+                    data: dataYear,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                },
+                {
+                    name: '三年',
+                    data: dataThreeYear,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                },
+                {
+                    name: '五年',
+                    data: dataFiveYear,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                },
+                {
+                    name: '十年',
+                    data: dataTenYear,
+                    type: 'line',
+                    smooth: false, // 直线
+                    itemStyle: {
+                        color: '#FFD700' // 黄色
+                    },
+                    label: {
+                        show: true, // 显示折线上的数值
+                        position: 'top', // 数值显示在上方
+                        color: '#FFD700', // 数值颜色
+                        fontSize: 12 // 数值字体大小
+                    },
+                    visible: false // 初始不显示
+                }
+            ]
+        };
+        
+        myChart.setOption(option);
+
+        // 监听图例点击事件
+        myChart.on('legendselectchanged', function(params) {
+            if (params.name === '一周') {
+                option.series[0].visible = true;
+                option.series[1].visible = false;
+                option.series[2].visible = false;
+                option.series[3].visible = false;
+                option.series[4].visible = false;
+                option.series[5].visible = false;
+                option.series[6].visible = false;
+                option.xAxis.data = dataWeekHeng;
+                option.legend.selected = {
+                    '一周': true,
+                    '一月': false,
+                    '一季': false,
+                    '一年': false,
+                    '三年': false,
+                    '五年': false,
+                    '十年': false
+                };
+            } else if (params.name === '一月') {
+                option.series[0].visible = false;
+                option.series[1].visible = true;
+                option.series[2].visible = false;
+                option.series[3].visible = false;
+                option.series[4].visible = false;
+                option.series[5].visible = false;
+                option.series[6].visible = false;
+                option.xAxis.data = dataMonthsHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': true,
+                    '一季': false,
+                    '一年': false,
+                    '三年': false,
+                    '五年': false,
+                    '十年': false,
+                    };
+            } else if (params.name === '一季') {
+                option.series[0].visible = false;
+                option.series[1].visible = false;
+                option.series[2].visible = true;
+                option.series[3].visible = false;
+                option.series[4].visible = false;
+                option.series[5].visible = false;
+                option.series[6].visible = false;
+                option.xAxis.data = dataSeasonHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': false,
+                    '一季': true,
+                    '一年': false,
+                    '三年': false,
+                    '五年': false,
+                    '十年': false,
+                    };
+            }else if (params.name === '一年') {
+                option.series[0].visible = false;
+                option.series[1].visible = false;
+                option.series[2].visible = false;
+                option.series[3].visible = true;
+                option.series[4].visible = false;
+                option.series[5].visible = false;
+                option.series[6].visible = false;
+                option.xAxis.data = dataYearHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': false,
+                    '一季': false,
+                    '一年': true,
+                    '三年': false,
+                    '五年': false,
+                    '十年': false,
+                    };
+            }else if (params.name === '三年') {
+                option.series[0].visible = false;
+                option.series[1].visible = false;
+                option.series[2].visible = false;
+                option.series[3].visible = false;
+                option.series[4].visible = true;
+                option.series[5].visible = false;
+                option.series[6].visible = false;
+                option.xAxis.data = dataThreeYearHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': false,
+                    '一季': false,
+                    '一年': false,
+                    '三年': true,
+                    '五年': false,
+                    '十年': false,
+                    };
+            }else if (params.name === '五年') {
+                option.series[0].visible = false;
+                option.series[1].visible = false;
+                option.series[2].visible = false;
+                option.series[3].visible = false;
+                option.series[4].visible = false;
+                option.series[5].visible = true;
+                option.series[6].visible = false;
+                option.xAxis.data = dataFiveYearHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': false,
+                    '一季': false,
+                    '一年': false,
+                    '三年': false,
+                    '五年': true,
+                    '十年': false,
+                    };
+            }else if (params.name === '十年') {
+                option.series[0].visible = false;
+                option.series[1].visible = false;
+                option.series[2].visible = false;
+                option.series[3].visible = false;
+                option.series[4].visible = false;
+                option.series[5].visible = false;
+                option.series[6].visible = true;
+                option.xAxis.data = dataTenYearHeng;
+                option.legend.selected = {
+                    '一周': false,
+                    '一月': false,
+                    '一季': false,
+                    '一年': false,
+                    '三年': false,
+                    '五年': false,
+                    '十年': true,
+                    };
+            }
+            myChart.setOption(option);
+        });
+
+        window.onload = function() {
+             fetch('http://192.168.1.20:8080/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates?groupId=t000000012//t000000010')
+                 .then(response => {
+					 console.log('response:', response);
+                     if (response.ok) {
+                         return response.json(); 
+                     }
+                     throw new Error('Network response was not ok.');
+                 })
+                 .then(data => {
+                     console.error('Success:', data);
+                     dataWeekHeng = data.data.week.heng;
+                     dataWeek = data.data.week.zong;
+                     option.series[0].data = dataWeek;
+                    
+                     dataMonthsHeng = data.data.months.heng;
+                     dataMonths = data.data.months.zong;
+                     option.series[1].data = dataMonths;
+                    
+                     dataSeasonHeng = data.data.season.heng;
+                     dataSeason = data.data.season.zong;
+                     option.series[2].data = dataSeason;
+                    
+                     dataYearHeng = data.data.year.heng;
+                     dataYear = data.data.year.zong;
+                     option.series[3].data = dataYear;
+                    
+                     dataThreeYearHeng = data.data.threeYear.heng;
+                     dataThreeYear = data.data.threeYear.zong;
+                     option.series[4].data = dataThreeYear;
+                    
+                     dataFiveYearHeng = data.data.fiveYear.heng;
+                     dataFiveYear = data.data.fiveYear.zong;
+                     option.series[5].data = dataFiveYear;
+                    
+                     dataTenYearHeng = data.data.tenYear.heng;
+                     dataTenYear = data.data.tenYear.zong;
+                     option.series[6].data = dataTenYear;
+                    
+                     option.xAxis.data = dataWeekHeng;
+                     myChart.setOption(option);
+        
+                     // 这里处理你的数据
+                 })
+                 .catch(error => {
+                     console.error('Error:', error);
+                 });
+        };
+    </script>
+</html>

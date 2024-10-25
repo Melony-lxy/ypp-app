@@ -1,130 +1,161 @@
 {
 	"pages": [{
-		"path": "pages/index",
-		"style": {
-			"navigationBarTitleText": "首页",
-			"navigationStyle": "custom"
-		}
-	}, {
-		"path": "pages/login",
-		"style": {
-			"navigationBarTitleText": "登录"
-		}
-	}, {
-		"path": "pages/work/index",
-		"style": {
-			"navigationBarTitleText": "工作台"
-		}
-	}, {
-		"path": "pages/mine/index",
-		"style": {
-			"navigationBarTitleText": "我的"
-		}
-	}, {
-		"path": "pages/mine/avatar/index",
-		"style": {
-			"navigationBarTitleText": "修改头像"
-		}
-	}, {
-		"path": "pages/mine/info/index",
-		"style": {
-			"navigationBarTitleText": "个人信息"
-		}
-	}, {
-		"path": "pages/mine/info/edit",
-		"style": {
-			"navigationBarTitleText": "编辑资料"
-		}
-	}, {
-		"path": "pages/mine/pwd/index",
-		"style": {
-			"navigationBarTitleText": "修改密码"
-		}
-	}, {
-		"path": "pages/mine/setting/index",
-		"style": {
-			"navigationBarTitleText": "应用设置"
-		}
-	}, {
-		"path": "pages/mine/help/index",
-		"style": {
-			"navigationBarTitleText": "常见问题"
-		}
-	}, {
-		"path": "pages/mine/about/index",
-		"style": {
-			"navigationBarTitleText": "关于我们"
-		}
-	}, {
-		"path": "pages/common/webview/index",
-		"style": {
-			"navigationBarTitleText": "浏览网页"
-		}
-	}, {
-		"path": "pages/common/textview/index",
-		"style": {
-			"navigationBarTitleText": "浏览文本"
-		}
-	},
-	{
-		"path" : "pages/news/news/index",
-		"style" : 
+			"path": "pages/index",
+			"style": {
+				"navigationBarTitleText": "首页"
+			}
+		}, {
+			"path": "pages/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		}, {
+			"path": "pages/work/index",
+			"style": {
+				"navigationBarTitleText": "工作台"
+			}
+		}, {
+			"path": "pages/mine/index",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
+		}, {
+			"path": "pages/common/webview/index",
+			"style": {
+				"navigationBarTitleText": "浏览网页"
+			}
+		}, {
+			"path": "pages/common/textview/index",
+			"style": {
+				"navigationBarTitleText": "浏览文本"
+			}
+		},
 		{
-			"navigationBarTitleText" : "消息页面"
-		}
-	},
-	{
-		"path" : "pages/release/release/index",
-		"style" : 
+			"path" : "pages/warehouse/record/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "仓库"
+			}
+		},
 		{
-			"navigationBarTitleText" : "发布"
-		}
-	},
-	{
-		"path" : "pages/home/home/index",
-		"style" : 
+			"path" : "pages/price/price/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "价格"
+			}
+		},
 		{
-			"navigationBarTitleText" : "首页"
+			"path" : "pages/warehouse/myWarehouse/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/warehouse/addWarehouse/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/price/priceTrend/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/warehouse/recordDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/first/input/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/first/photo/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/warehouse/deleteText/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "",
+				"backgroundColor": "white"
+			}
+		},
+		{
+			"path" : "pages/warehouse/deletePhoto/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/warehouse/driect/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
-	}],
+	],
 	"tabBar": {
 		"color": "#000000",
 		"selectedColor": "#000000",
-		"borderStyle": "black",
+		// "borderStyle": "black",
 		// "backgroundColor": "#ff5929",
-		"backgroundImage": "/static/images/tabbar/Background-3@3x.png",
-		"backgroundRepeat": "repeat",
+		// "backgroundImage": "/static/images/tabbar/Background-3@3x.png",
+		// "backgroundRepeat": "repeat",
 		"list": [{
-			"pagePath": "pages/home/home/index",
-			"iconPath": "static/images/tabbar/home.png",
-			"selectedIconPath": "static/images/tabbar/home_.png",
-			"text": "首页"
-		}, {
-			"pagePath": "pages/index",
-			"iconPath": "static/images/tabbar/community.png",
-			"selectedIconPath": "static/images/tabbar/community_.png",
-			"text": "社区"
-		}, {
-			"pagePath": "pages/news/news/index",
-			"iconPath": "static/images/tabbar/news.png",
-			"selectedIconPath": "static/images/tabbar/news_.png",
-			"text": "消息"
-		}, {
-			"pagePath": "pages/mine/index",
-			"iconPath": "static/images/tabbar/mine.png",
-			"selectedIconPath": "static/images/tabbar/mine_.png",
-			"text": "我的"
-		}],
-		"midButton": {
-			"iconPath": "static/images/tabbar/release.png",
-			"width": "50px",
-			"height": "50px",
-			"iconWidth": "45px"
-		}
+				"pagePath": "pages/index",
+				"iconPath": "static/images/tabbar/home.png",
+				"selectedIconPath": "static/images/tabbar/home_.png",
+				"text": "首页"
+			},
+			// {
+			// 	"pagePath": "pages/index",
+			// 	"iconPath": "static/images/tabbar/community.png",
+			// 	"selectedIconPath": "static/images/tabbar/community_.png",
+			// 	"text": "社区"
+			// },
+			{
+				"pagePath": "pages/price/price/index",
+				"iconPath": "static/images/tabbar/price.png",
+				"selectedIconPath": "static/images/tabbar/price_.png",
+				"text": "价格"
+			},
+			{
+				"pagePath": "pages/warehouse/myWarehouse/index",
+				"iconPath": "static/images/tabbar/mine.png",
+				"selectedIconPath": "static/images/tabbar/mine_.png",
+				"text": "我的仓库"
+			}
+		]
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "RuoYi",
-		"navigationBarBackgroundColor": "#FFFFFF"
+		"navigationBarBackgroundColor": "#FFFFFF",
+		"navigationStyle": "custom"
+	},
+	"condition" : { //模式配置，仅开发期间生效
+		"current": 0, //当前激活的模式(list 的索引项)
+		"list": [
+			{
+				// "name": "", //模式名称
+				// "path": "pages/warehouse/addWarehouse/index", //启动页面，必选
+				// "query": "" //启动参数，在页面的onLoad函数里面得到
+			}
+		]
 	}
 }

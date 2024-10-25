@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "@dcloudio/uni-ui": "^1.5.6",
+    "echarts": "^5.5.1",
+    "echarts-for-uniapp": "^1.1.0",
     "vconsole": "^3.15.1"
   }
 }

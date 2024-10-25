@@ -1,0 +1,371 @@
+<template>
+	<view class="container">
+		<view class="header-header">
+			<view class="header-little">
+				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
+				<text class="text-head">搜索号码</text>
+			</view>
+
+		</view>
+
+		<view class="view-foot-before">
+			<text class="text-shibie-num">识别号码</text>
+			<view class="view-shibie-grey">
+				<view class="view-border-border">
+					<image class="image-shibie-iamge" :src="shibie_image"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }"
+						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+				</view>
+			</view>
+		</view>
+		<view class="view-tag">
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">散钞</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">标十</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">标二十</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">标百</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">十连</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">二十连</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">百连</text>
+			</view>
+			<view class="view-select-box">
+				<view class="view-select"></view>
+				<text class="text-type">捆货</text>
+			</view>
+			<view class="view-select-box" style="width: 340rpx;">
+				<image class="image-selected" src="/static/images/first/selected.png"></image>
+				<text class="text-type">连号</text>
+				<text class="text-type2">*最多输入100个连号</text>
+			</view>
+		</view>
+		<view class="view-input">
+			<input class="input-aaa" placeholder="请输入连号数量"></input>
+		</view>
+		
+		<view class="view-button">
+			<label class="label-shibie" @click="shibieClick">识别</label>
+		</view>
+	</view>
+</template>
+<script setup>
+	import {
+		onMounted,
+		ref
+	} from 'vue';
+	import {
+		getLoongBanknoteEvaluateMenus,
+		getLoongBanknoteEvaluates
+	} from '@/api/product/select.js';
+	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
+	const isPaused = ref(true);
+
+	const shibieClick = () => {
+		isPaused.value = !isPaused.value;
+	};
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+
+	const onload = () => {
+
+	}
+	onload();
+</script>
+<style lang="scss" scoped>
+	@keyframes scan-animation {
+		0% {
+			top: 0%;
+		}
+
+		100% {
+			top: 85%;
+		}
+	}
+
+	.page {
+		background: #F8F8F8;
+	}
+
+	.container {
+		width: 750rpx;
+		display: flex;
+		flex-direction: column;
+
+		.header-header {
+			width: 750rpx;
+			height: 206rpx;
+			background: #FFFFFF;
+
+			.header-little {
+				width: 750rpx;
+				height: 48rpx;
+				margin-top: 122rpx;
+				display: flex;
+				align-items: center;
+
+				// border-style: dotted;
+				.back-button {
+					width: 48rpx;
+					height: 48rpx;
+					margin-left: 16rpx;
+					// margin-top: 118rpx;
+				}
+
+				.text-head {
+					display: inline-block;
+					// border-style: dotted;
+					width: 136rpx;
+					height: 34rpx;
+					margin-left: 28rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+					text-align: left;
+					font-style: normal;
+				}
+			}
+
+		}
+
+		.view-foot-before {
+			width: 694rpx;
+			// height: 416rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx 12rpx 0rpx 0rpx;
+			margin-left: 28rpx;
+			margin-top: 20rpx;
+			// margin-bottom: 20rpx;
+
+			.text-shibie-num {
+				width: 112rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: left;
+				font-style: normal;
+				display: block;
+				margin-top: 28rpx;
+				margin-left: 24rpx;
+			}
+
+			.view-shibie-grey {
+				width: 646rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				margin-left: 24rpx;
+				margin-top: 24rpx;
+				padding-top: 22rpx;
+				padding-bottom: 24rpx;
+
+				.view-border-border {
+					width: 188rpx;
+					height: 188rpx;
+					left: 230rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					background-image: url('../../../static/images/warehouse/addWarehouse/border_image.png');
+					background-size: cover;
+					background-position: center;
+					background-repeat: no-repeat;
+					position: relative;
+					overflow: hidden;
+
+					.image-shibie-iamge {
+						width: 152rpx;
+						height: 152rpx;
+						margin: 18rpx;
+					}
+
+					.image-scan {
+						width: 188rpx;
+						height: 70rpx;
+						position: absolute;
+						animation: scan-animation 1s infinite alternate;
+						left: 0;
+
+						&.paused {
+							animation-play-state: paused;
+						}
+					}
+				}
+
+				.re-identify-image {
+					width: 28rpx;
+					height: 32rpx;
+					margin-left: 50rpx;
+					margin-top: 150rpx;
+				}
+
+				.re-identify-text {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFC400;
+					line-height: 28rpx;
+					text-align: left;
+					font-style: normal;
+					margin-left: 4rpx;
+					margin-top: 154rpx;
+				}
+
+
+				.lable-shibie-text {
+					margin-top: 18rpx;
+					margin-left: 220rpx;
+					width: 208rpx;
+					height: 56rpx;
+					background: #FFC400;
+					border-radius: 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					font-style: normal;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+				}
+			}
+
+
+		}
+
+
+
+		.view-tag {
+			width: 694rpx;
+			background: #FFFFFF;
+			// border-style: dotted;
+			margin-left: 28rpx;
+			display: flex;
+			flex-wrap: wrap;
+			align-content: space-around;
+
+			.view-select-box {
+				display: inline-flex;
+				// border-style: dotted;
+				margin: 25rpx 25rpx;
+				width: 120rpx;
+
+				.view-select {
+					width: 28rpx;
+					height: 28rpx;
+					border: 2rpx solid #ABABAB;
+					border-radius: 100%;
+
+				}
+
+				.text-type {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					text-align: left;
+					font-style: normal;
+					margin-left: 8rpx;
+				}
+
+				.text-type2 {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+					text-align: left;
+					font-style: normal;
+					margin-left: 8rpx;
+				}
+
+				.image-selected {
+					width: 28rpx;
+					height: 28rpx;
+				}
+			}
+
+		}
+		.view-input{
+			width: 694rpx;
+			margin-left: 28rpx;
+			
+			background: #FFFFFF;
+			.input-aaa {
+				width: 338rpx;
+				height: 82rpx;
+				// margin: 20rpx 15rpx;
+				margin-top: 10rpx;
+				margin-left: 24rpx;
+				background-image: url('/static/images/first/input_border2.png');
+				background-size: cover;
+				background-position: center;
+			
+				padding-left: 18rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: rgba(44, 46, 58, 1);
+				line-height: 26rpx;
+				text-align: left;
+				font-style: normal;
+			}
+		}
+		
+		.view-button {
+			width: 694rpx;
+			background: #FFFFFF;
+			border-radius: 0rpx 0rpx 12rpx 12rpx;
+			// border-style: dotted;
+			margin-left: 28rpx;
+			background: #FFFFFF;
+
+			.label-shibie {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 646rpx;
+				height: 84rpx;
+				background: #FFC400;
+				border-radius: 42rpx;
+				margin-left: 24rpx;
+				margin-top: 88rpx;
+				margin-bottom: 100rpx;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #FFFFFF;
+				line-height: 32rpx;
+				text-align: center;
+				font-style: normal;
+			}
+		}
+
+	}
+</style>

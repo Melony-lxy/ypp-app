@@ -1,7 +1,7 @@
 import config from '@/config'
 import storage from '@/utils/storage'
 import constant from '@/utils/constant'
-import { login, logout, getInfo } from '@/api/login'
+import { login, logout, getInfo, getIOSInfo, loginPhone} from '@/api/login'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const baseUrl = config.baseUrl
@@ -12,7 +12,8 @@ const user = {
     name: storage.get(constant.name),
     avatar: storage.get(constant.avatar),
     roles: storage.get(constant.roles),
-    permissions: storage.get(constant.permissions)
+    permissions: storage.get(constant.permissions),
+	ifLogin: storage.get(constant.ifLogin)
   },
 
   mutations: {
@@ -34,7 +35,11 @@ const user = {
     SET_PERMISSIONS: (state, permissions) => {
       state.permissions = permissions
       storage.set(constant.permissions, permissions)
-    }
+    },
+	SET_IF_LOGIN: (state, ifLogin) => {
+	  state.ifLogin = ifLogin
+	  storage.set(constant.ifLogin, ifLogin)
+	}
   },
 
   actions: {
@@ -54,6 +59,23 @@ const user = {
         })
       })
     },
+	
+	// 登录
+	LoginPhone({ commit }, userInfo) {
+	  const phone = userInfo.phone
+	  const code = userInfo.code
+	  const inviteCode = userInfo.inviteCode
+	  return new Promise((resolve, reject) => {
+	    loginPhone(phone, code, inviteCode).then(res => {
+	      setToken(res.data.access_token)
+	      commit('SET_TOKEN',res.data.access_token )
+		  commit('SET_IF_LOGIN',1 )
+	      resolve(res)
+	    }).catch(error => {
+	      reject(error)
+	    })
+	  })
+	},
 
     // 获取用户信息
     GetInfo({ commit, state }) {
@@ -62,7 +84,7 @@ const user = {
           const user = res.user
 		  //const avatar = (user == null || user.avatar == "" || user.avatar == null) ? "@/static/images/profile.jpg" : baseUrl + user.avatar
 		  /* cloud */
-		  const avatar = (user == null || user.avatar == "" || user.avatar == null) ? "/static/images/profile.jpg" : user.avatar
+		  const avatar = (user == null || user.avatar == "" || user.avatar == null) ? "/static/images/profile.png" : user.avatar
 		  const username = (user == null || user.userName == "" || user.userName == null) ? "" : user.userName
           if (res.roles && res.roles.length > 0) {
             commit('SET_ROLES', res.roles)
@@ -78,6 +100,30 @@ const user = {
         })
       })
     },
+	
+	// 获取用户信息
+	GetIOSInfo({ commit, state }) {
+	  return new Promise((resolve, reject) => {
+	    getIOSInfo().then(res => {
+	      const user = res.user
+		  //const avatar = (user == null || user.avatar == "" || user.avatar == null) ? "@/static/images/profile.jpg" : baseUrl + user.avatar
+		  /* cloud */
+		  const avatar = (user == null || user.avatar == "" || user.avatar == null) ? "/static/images/profile.png" : user.avatar
+		  const username = (user == null || user.userName == "" || user.userName == null) ? "" : user.userName
+	      // if (res.roles && res.roles.length > 0) {
+	      //   commit('SET_ROLES', res.roles)
+	      //   commit('SET_PERMISSIONS', res.permissions)
+	      // } else {
+	      //   commit('SET_ROLES', ['ROLE_DEFAULT'])
+	      // }
+	      commit('SET_NAME', username)
+	      commit('SET_AVATAR', avatar)
+	      resolve(res)
+	    }).catch(error => {
+	      reject(error)
+	    })
+	  })
+	},
 
     // 退出系统
     LogOut({ commit, state }) {
