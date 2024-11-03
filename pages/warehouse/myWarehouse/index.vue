@@ -11,30 +11,33 @@
 			<view class="view-member-head">
 				<text class="text-gchy">共创会员</text>
 				<text class="text-gchy-why">什么是共创会员</text>
-				<image @click="jumpDriect" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
+				<image @click="clickMember" class="image-wenhao"
+					src="../../../static/images/warehouse/question_mark.png"></image>
 			</view>
-			<view v-if="isMember==false" class="view-white">
+			<view v-if="ifMember==0" class="view-white">
 				<view class="view-white-line">
 					<image class="image-avatar" :src="avatar"></image>
-					<text class="text-nickname-pt">{{name}}</text>
-					<label class="label-to-member"><text class="text-to-member">成为共创会员</text></label>
+					<text class="text-nickname-pt">{{nickName}}</text>
+					<label @click="toMember" class="label-to-member">
+						<text class="text-to-member">成为共创会员</text>
+					</label>
 				</view>
 				<view class="view-invite-intro-div">
 					<text class="text-invite-intro">成为共创会员，邀请他人注册，分享发展红利</text>
 				</view>
 			</view>
-			<view v-if="isMember==true" class="view-white">
+			<view v-if="ifMember==1" class="view-white">
 				<view class="view-white-line">
 					<image class="image-avatar" src="../../../static/images/warehouse/deafult_avatar.png"></image>
 					<image class="image-v" src="../../../static/images/warehouse/member.png"></image>
 					<view class="view-member-div">
-						<text class="text-nickname-member">{{name}}</text>
-						<text class="text-member-code">会员码: 088880001</text>
+						<text class="text-nickname-member">{{nickName}}</text>
+						<text class="text-member-code">会员码: {{inviterCode}}</text>
 					</view>
-					<label class="label-invite"><text class="text-invite">立即邀请</text></label>
+					<label @click="clickInvite" class="label-invite"><text class="text-invite">立即邀请</text></label>
 				</view>
 				<view class="view-invite-count-div">
-					<text class="text-invite-count">已邀请人数：0</text>
+					<text class="text-invite-count">已邀请人数：{{inviterCount}}</text>
 				</view>
 			</view>
 		</view>
@@ -45,18 +48,23 @@
 				class="text-add-baby">添加宝贝</text></label>
 		<Pagination v-if="isRuku==true" :height="1000" :width="694" :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
-			<!-- 父组件通过插槽传入的内容 -->
 			<view v-for="item in items" :key="item.id" class="view-table">
 				<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
 					class="loong-view">
 					<view class="loong-big">
 						<image class="image-loong" :src="item.imageUrls[0]"></image>
 						<view class="loong-right">
-							<text class="loong-taxt-category">{{item.productName}}</text>
-							<text class="loong-taxt-stock">库存{{item.stock}}</text>
+							<view class="view-right-first">
+								<text class="loong-taxt-category">{{item.productName}}</text>
+								<text class="loong-taxt-stock">库存：{{item.stock}}</text>
+							</view>
+							<view class="view-right-second">
+								<text class="loong-taxt-stock">总计价格：</text>
+								<text class="loong-taxt-asset">¥{{item.asset}}</text>
+							</view>
 							<label class="loong-label" @click="clickDelete">删除</label>
-							<label class="loong-label" @click="cilckRecord">记录</label>
-							<label class="loong-label">详情</label>
+							<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
+							<label class="loong-label" @click="cilckDetail">详情</label>
 						</view>
 					</view>
 					<view class="loong-little">
@@ -119,18 +127,34 @@
 				</view>
 			</uni-popup>
 		</view>
+		<view>
+			<uni-popup ref="popupMember" type="center">
+				<view class="view-popup-member">
+					<image class="image-laba" src="/static/images/head/laba.png"></image>
+					<text class="text-article-title">成为共创会员</text>
+					<text class="text-article-content">
+						注册成为会员后，用户将获得一个唯一的邀请码，分享给他人并成功邀请注册后，邀请人将获得积分奖励。 </text>
+					<text class="text-article-content">
+						积分可以用于兑换增值服务或参加活动，随着邀请的增加，会员将解锁更多特权。当被邀请者完成特定任务时，邀请人还可以获得额外的奖励。
+					</text>
+
+					<label @click="closePopupMember" class="lable-member-queding">确定</label>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
 <script setup>
-	import storage from '@/utils/storage'
-	import store from '@/store'
+	import storage from '@/utils/storage';
+	import store from '@/store';
 	import Pagination from '@/components/page/Pagination.vue';
 	import {
 		getWarehouseProductList
-	} from '@/api/product/productTemp.js'
+	} from '@/api/product/productTemp.js';
 	import {
 		ref,
+		computed,
 		onMounted
 	} from "vue";
 	import {
@@ -138,13 +162,16 @@
 	} from '@/enum/BanknoteCaregory.js';
 
 	//常规参数
-	const name = ref(store.state.user.name);
-	const avatar = ref(store.state.user.avatar);
-	const ifLogin = ref(store.state.user.ifLogin);
-	const isRuku = ref(true);
-	const isMember = ref(true);
-	const popupShow = ref(true);
-	const popup = ref(null)
+	const nickName = computed(() => store.state.user.nickName);
+	const avatar = computed(() => store.state.user.avatar);
+	const ifLogin = computed(() => store.state.user.ifLogin);
+	const ifMember = computed(() => store.state.user.ifMember);
+	const inviterCode = computed(() => store.state.user.inviterCode);
+	const inviterCount = computed(() => store.state.user.inviterCount);
+
+	const isRuku = ref(false);
+	const popupMember = ref(null);
+	const popup = ref(null);
 
 	const san = ref('#B6802B');
 	const shi = ref('#ABABAB');
@@ -162,6 +189,7 @@
 	const fetchItems = (pageNum) => {
 		return new Promise((resolve) => {
 			getWarehouseProductList(pageNum, pageSize).then(res => {
+				// console.log('res:', JSON.stringify(res));
 				if (res.code == 200) {
 					const newItems = res.data.rows;
 					noMoreData.value = !res.data.hasNext;
@@ -173,7 +201,7 @@
 
 
 	const check = (type, tagList) => {
-		console.log(type)
+		// console.log(type)
 		tagLittleList.value = tagList;
 		if (type == 1) {
 			san.value = '#B6802B'
@@ -222,12 +250,27 @@
 			url: '/pages/warehouse/deletePhoto/index'
 		});
 	};
-	const cilckRecord = () => {
+	const cilckRecord = (productCategoryId) => {
+		console.log('Navigating with productCategoryId:', productCategoryId);
 		uni.navigateTo({
-			url: '/pages/warehouse/record/index'
+			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
 		});
 	};
-
+	const cilckDetail = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/numberDefaultDetail/index'
+		});
+	};
+	const toMember = () => {
+		uni.navigateTo({
+			url: '/pages/member/member/index'
+		});
+	};
+	const clickInvite = () => {
+		uni.navigateTo({
+			url: '/pages/member/invite/index'
+		});
+	};
 
 
 
@@ -235,14 +278,13 @@
 		popup.value.open()
 	};
 	const closePopup = () => {
-		// TODO 做一些其他的事情，before-close 为 true 的情况下，手动执行 close 才会关闭对话框
 		popup.value.close()
 	}
-	const confirm = (value) => {
-		// 输入框的值
-		console.log(value)
-		// TODO 做一些其他的事情，手动执行 close 才会关闭对话框
-		popup.value.close()
+	const clickMember = (e) => {
+		popupMember.value.open()
+	};
+	const closePopupMember = () => {
+		popupMember.value.close()
 	}
 
 
@@ -251,14 +293,18 @@
 
 	// 下拉刷新操作
 	const handleRefresh = async (pageNum) => {
-		console.log('刷新页码:', pageNum);
+		// console.log('刷新页码:', pageNum);
 		const newItems = await fetchItems(pageNum);
 		items.value = newItems;
+		if (items.value.length > 0) {
+			isRuku.value = true;
+			uni.setStorageSync('isRuku', true);
+		}
 	};
 
 	// 上拉加载更多操作
 	const handleLoadMore = async (pageNum) => {
-		console.log('加载页码:', pageNum);
+		// console.log('加载页码:', pageNum);
 		const newItems = await fetchItems(pageNum);
 		items.value = [...items.value, ...newItems]; // 追加新数据
 	};
@@ -272,7 +318,8 @@
 				url: '/pages/login'
 			});
 		} else {
-			handleRefresh();
+			isRuku.value = uni.getStorageSync('isRuku');
+				handleRefresh();
 		}
 
 	};
@@ -399,7 +446,7 @@
 				background-repeat: no-repeat;
 				width: 662rpx;
 				height: 176rpx;
-				margin-top: 24rpx;
+				margin-top: 15rpx;
 				margin-left: 25rpx;
 
 				.view-white-line {
@@ -459,15 +506,17 @@
 					}
 
 					.view-member-div {
-						margin-left: 20rpx;
+						margin-left: 10rpx;
 						margin-top: 20rpx;
 						display: flex;
-						flex-wrap: wrap;
-						width: 350rpx;
+						flex-direction: column;
+						width: 370rpx;
+						// border-style: solid;
 
 						.text-nickname-member {
-							width: 282rpx;
-							height: 30rpx;
+							display: block;
+							// width: 282rpx;
+							// height: 30rpx;
 							font-family: PingFangSC, PingFang SC;
 							font-weight: 500;
 							font-size: 29rpx;
@@ -478,8 +527,9 @@
 						}
 
 						.text-member-code {
-							width: 230rpx;
-							height: 26rpx;
+							display: block;
+							// width: 230rpx;
+							// height: 26rpx;s
 							font-family: PingFangSC, PingFang SC;
 							font-weight: 400;
 							font-size: 25rpx;
@@ -499,7 +549,7 @@
 						display: flex;
 						justify-content: center;
 						align-items: center;
-						margin-left: 20rpx;
+						// margin-left: 20rpx;
 						margin-top: 28rpx;
 
 						.text-invite {
@@ -629,33 +679,80 @@
 						width: 474rpx;
 						height: 160rpx;
 
-						.loong-taxt-category {
+						.view-right-first {
 							width: 474rpx;
-							height: 30rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 600;
-							font-size: 30rpx;
-							color: #2C2E3A;
-							line-height: 30rpx;
-							text-align: left;
-							font-style: normal;
-							display: block;
+							// border-style: solid;
+							display: flex;
+							flex-direction: row;
+
+							// justify-content: space-between;
+							.loong-taxt-category {
+								width: 474rpx;
+								height: 30rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 600;
+								font-size: 30rpx;
+								color: #2C2E3A;
+								line-height: 30rpx;
+								text-align: left;
+								font-style: normal;
+								display: block;
+							}
+
+							.loong-taxt-stock {
+								// margin-top: 24rpx;
+								margin-bottom: 26rpx;
+								width: 200rpx;
+								height: 24rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #ABABAB;
+								line-height: 24rpx;
+								text-align: right;
+								font-style: normal;
+								display: block;
+								// border-style: solid;
+							}
+
 						}
 
-						.loong-taxt-stock {
-							margin-top: 24rpx;
-							margin-bottom: 26rpx;
-							width: 200rpx;
-							height: 24rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #ABABAB;
-							line-height: 24rpx;
-							text-align: left;
-							font-style: normal;
-							display: block;
+						.view-right-second {
+							display: flex;
+
+							.loong-taxt-stock {
+								// margin-top: 24rpx;
+								margin-bottom: 26rpx;
+								// width: 200rpx;
+								height: 24rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #ABABAB;
+								line-height: 24rpx;
+								text-align: left;
+								font-style: normal;
+								// display: block;
+								// border-style: solid;
+							}
+
+							.loong-taxt-asset {
+								// margin-top: 24rpx;
+								margin-bottom: 26rpx;
+								width: 200rpx;
+								height: 24rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #EA3342;
+								line-height: 24rpx;
+								text-align: left;
+								font-style: normal;
+								display: block;
+							}
 						}
+
+
 
 						.loong-label {
 							width: 108rpx;
@@ -872,6 +969,74 @@
 				}
 			}
 
+
+		}
+
+		.view-popup-member {
+			width: 620rpx;
+			height: 794rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+
+			.image-laba {
+				width: 234rpx;
+				height: 188rpx;
+				margin-top: 8rpx;
+				margin-left: 196rpx;
+			}
+
+			.text-article-title {
+				margin-bottom: 12rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 36rpx;
+				color: #3E3A3A;
+				line-height: 36rpx;
+				text-align: center;
+				font-style: normal;
+			}
+
+			.text-article-content {
+				text-indent: 2em;
+				/* 设置首行缩进，调整值以满足需求 */
+				white-space: pre-wrap;
+				/* 允许换行 */
+
+				width: 544rpx;
+				// height: 350rpx;
+				margin-left: 38rpx;
+				display: block;
+				// margin-top: 12rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 50rpx;
+				text-align: left;
+				font-style: normal;
+			}
+
+			.lable-member-queding {
+				margin-top: 60rpx;
+				margin-left: 28rpx;
+				width: 564rpx;
+				height: 104rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: #FFC400;
+				border-radius: 20rpx;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 36rpx;
+				color: #FFFFFF;
+				line-height: 36rpx;
+				text-align: left;
+				font-style: normal;
+			}
 
 		}
 	}

@@ -8,6 +8,7 @@
     :refresher-default-style="'black'"
     :refresher-triggered="isRefreshing"
     :style="{ height: height + 'rpx', width: width + 'rpx' }"
+	lower-threshold="70"
     class="pagination-scroll"
   >
     <!-- 插槽区域，父组件可以传入内容 -->
@@ -56,6 +57,8 @@ const refresh = () => {
 
 // 上拉加载更多
 const loadMore = () => {
+	console.log(loading.value );
+	console.log(props.noMoreData );
   if (loading.value || props.noMoreData) return;
   loading.value = true;
   currentPage.value += 1;

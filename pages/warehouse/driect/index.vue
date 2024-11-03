@@ -2,7 +2,7 @@
 	<view class="container">
 		<view class="header">
 			<view class="header-little">
-				<image class="back-button" src="/static/images/head/back_image.png"></image>
+				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
 				<text class="title-text">使用指引</text>
 			</view>
 		</view>
@@ -43,7 +43,11 @@
 		getLoongBanknoteEvaluateMenus
 	} from '@/api/product/select.js';
 
-
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
 	const onLoad = () => {
 
 
@@ -143,32 +147,36 @@
 				text-align: left;
 				font-style: normal;
 			}
-			.operation-1-gif{
+
+			.operation-1-gif {
 				width: 700rpx;
 				height: 638rpx;
 				// margin-left: 22rpx;
-				
+
 			}
 		}
 
-		.view-foot{
+		.view-foot {
 			width: 694rpx;
 			height: 484rpx;
 			background: #F8F8F8;
 			border-radius: 12rpx;
 			margin-left: 28rpx;
 			margin-bottom: 62rpx;
-			.color-shuoming{
+
+			.color-shuoming {
 				width: 654rpx;
 				height: 150rpx;
 				margin-left: 20rpx;
 				margin-top: 28rpx;
 			}
-			.view-1{
+
+			.view-1 {
 				display: flex;
 				// border-style: dotted;
 				align-items: flex-start;
-				.color-black-image{
+
+				.color-black-image {
 					display: inline-block;
 					width: 24rpx;
 					height: 24rpx;
@@ -176,7 +184,8 @@
 					margin-left: 20rpx;
 					margin-top: 36rpx;
 				}
-				.black-text{
+
+				.black-text {
 					display: inline-block;
 					margin-top: 26rpx;
 					width: 616rpx;
@@ -190,27 +199,31 @@
 					font-style: normal;
 				}
 			}
-			.view-2{
+
+			.view-2 {
 				margin-top: 30rpx;
-				.color-blue-image{
+
+				.color-blue-image {
 					display: inline-block;
 					width: 24rpx;
 					height: 24rpx;
 					margin-right: 16rpx;
 					margin-left: 20rpx;
 				}
-				.blue-text{
+
+				.blue-text {
 					width: 476rpx;
 					height: 42rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 28rpx;
-					color:  #1FADF3;
+					color: #1FADF3;
 					line-height: 42rpx;
 					text-align: left;
 					font-style: normal;
 				}
-				.gold-text{
+
+				.gold-text {
 					width: 476rpx;
 					height: 42rpx;
 					font-family: PingFangSC, PingFang SC;
@@ -222,9 +235,9 @@
 					font-style: normal;
 				}
 			}
-			
-			
-			
+
+
+
 		}
 
 

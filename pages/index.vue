@@ -1,9 +1,16 @@
 <template>
 	<view class="container">
 		<!-- 顶部导航栏 -->
-		<view class="header">
+		<view v-if="ifLogin==null||ifLogin==0" class="header">
 			<text class="title">智能生钞号码管理</text>
-			<label class="login-btn">登录</label>
+			<label @click="jmupToLogin" class="login-btn">登录</label>
+		</view>
+		<view v-if="ifLogin==1" class="header2">
+			<view class="view-avator">
+				<image class="image-avatar" :src="avatar"></image>
+				<text class="title-name">{{nickName}}</text>
+			</view>
+			<image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image>
 		</view>
 
 		<!-- 功能按钮区域 -->
@@ -22,7 +29,7 @@
 
 		<!-- 仓库管理部分 -->
 		<view class="warehouse">
-			<label class="manage-btn">立即管理</label>
+			<label @click="clickManage" class="manage-btn">立即管理</label>
 
 		</view>
 
@@ -30,6 +37,21 @@
 </template>
 
 <script setup>
+	import {
+		ref,
+		onMounted,
+		computed
+	} from "vue";
+	import store from '@/store';
+	const nickName = computed(() => store.state.user.nickName);
+	const avatar = computed(() => store.state.user.avatar);
+	const ifLogin = computed(() => store.state.user.ifLogin);
+	
+	const clickSetting = () => {
+		uni.navigateTo({
+			url: '/pages/user/accountSet/index'
+		});
+	}
 	const handleInput = () => {
 		uni.navigateTo({
 			url: '/pages/first/input/index'
@@ -41,6 +63,28 @@
 			url: '/pages/first/photo/index'
 		});
 	}
+	const clickManage = () => {
+		uni.switchTab({
+			url: '/pages/warehouse/myWarehouse/index'
+		});
+
+	}
+	
+	const jmupToLogin = () => {
+		uni.navigateTo({
+			url: '/pages/login'
+		});
+	};
+	
+	const onLoad = () => {
+		console.log('来了老弟')
+		
+		
+	
+	};
+	
+	
+	onLoad();
 </script>
 
 <style scoped lang="scss">
@@ -52,7 +96,7 @@
 		display: block;
 		margin-left: 56rpx;
 		margin-top: 28rpx;
-		
+
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -69,6 +113,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 750rpx;
+		// height: 100vh;
 		// height: 1624rpx;
 		background-image: url('/static/images/home/background.png');
 		background-size: cover;
@@ -78,8 +123,10 @@
 		.header {
 			display: flex;
 			justify-content: space-between;
+			align-items: center;
 			padding: 40rpx;
 			margin-top: 126rpx;
+			height: 80rpx;
 			// border-style: dotted;
 
 			.title {
@@ -89,13 +136,45 @@
 				color: #2C2E3A;
 				line-height: 34rpx;
 			}
+		}
 
-			.login-btn {
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 500;
-				font-size: 30rpx;
-				color: #2C2E3A;
-				line-height: 30rpx;
+		.header2 {
+			height: 100rpx;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 40rpx;
+			margin-top: 106rpx;
+			// border-style: dotted;
+
+			.view-avator {
+				display: flex;
+				align-items: center;
+				// border-style: dotted;
+
+				.image-avatar {
+					width: 72rpx;
+					height: 72rpx;
+				}
+
+				.title-name {
+					// border-style: solid;
+					width: 300rpx;
+					height: 30rpx;
+					margin-left: 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 500;
+					font-size: 30rpx;
+					color: #2C2E3A;
+					line-height: 30rpx;
+					text-align: left;
+					font-style: normal;
+				}
+			}
+
+			.image-setting {
+				width: 44rpx;
+				height: 44rpx;
 			}
 		}
 
@@ -126,7 +205,7 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					
+
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 20rpx;
@@ -162,11 +241,11 @@
 					background-image: url('/static/images/home/photo_recognition_remaining.png');
 					background-size: cover;
 					background-position: center;
-					
+
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					
+
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 20rpx;
@@ -196,18 +275,19 @@
 			background-image: url('/static/images/home/warehouse_manage.png');
 			background-size: cover;
 			background-position: center;
+
 			.manage-btn {
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
 				margin-top: 720rpx;
 				margin-left: 200rpx;
-				
+
 				width: 296rpx;
 				height: 76rpx;
 				background: #FFC400;
 				border-radius: 42rpx;
-				
+
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 28rpx;

@@ -1,17 +1,18 @@
 <template>
 	<view class="normal-login-container">
-		<view class="logo-content align-center justify-center flex">
-			<image style="width: 236rpx;height: 80rpx;" src="../static/images/login/firstPic.png" mode="widthFix">
-			</image>
-			<text class="title">每一次收藏都是传承的开始</text>
-		</view>
+		<image @click="goToIndex" class="image-back" src="/static/images/head/close_grey.png"></image>
+		<image class="image-logo" src="../static/images/login/firstPic.png" mode="widthFix">
+		</image>
+		<text class="title">每一次收藏都是传承的开始</text>
+
 		<view class="login-form-content">
 			<view class="input-item flex align-center">
 				<view class="text-phone-head">+86</view>
 				<input v-model="loginForm.phone" class="input" type="tel" placeholder="请输入你的手机号" maxlength="11" />
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码" maxlength="6" />
+				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码"
+					maxlength="6" />
 				<view class="text-code" @click="getCode" :disabled="counting">
 					{{ counting ? `${count}秒后重新获取` : '获取验证码' }}
 				</view>
@@ -50,12 +51,12 @@
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
 	import store from '@/store'
-    // import { JSONStringify } from 'lib/tool';
+	// import { JSONStringify } from 'lib/tool';
 	const codeUrl = ref("");
 	// const captchaEnabled = ref(true);
 	const isClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
-	const selectImg = ref("../static/images/login/xieyi.png");
+	const selectImg = ref("/static/images/login/xieyi_unselect.png");
 	const globalConfig = ref(config);
 	const count = ref(60); // 倒计时时长，单位为秒
 	const counting = ref(false); // 是否正在倒计时
@@ -67,14 +68,14 @@
 	});
 	// 隐私协议
 	function handlePrivacy() {
-		let site = globalConfig.value.appInfo.agreements[0];
+		let site = globalConfig.value.appInfo.agreements[1];
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
 		});
 	};
 	// 用户协议
 	function handleUserAgrement() {
-		let site = globalConfig.value.appInfo.agreements[1]
+		let site = globalConfig.value.appInfo.agreements[0]
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
 		});
@@ -83,9 +84,9 @@
 	function handleSelectPrivacy() {
 		selectEnabled.value = !selectEnabled.value;
 		if (selectEnabled.value) {
-			selectImg.value = "../static/images/login/xieyi_.png"
+			selectImg.value = "/static/images/login/xieyi_.png"
 		} else {
-			selectImg.value = "../static/images/login/xieyi.png"
+			selectImg.value = "/static/images/login/xieyi_unselect.png"
 		}
 	};
 
@@ -105,7 +106,6 @@
 			if (!reg.test(loginForm.value.phone)) {
 				uni.showToast({
 					title: '请输入正确的手机格式',
-					icon: 'none',
 					icon: 'none'
 				})
 				return
@@ -134,7 +134,7 @@
 				console.log('res:' + JSON.stringify(res))
 			}
 		} catch (err) {
-			console.log(err);
+			// console.log(err);
 			//TODO handle the exception
 		}
 	}
@@ -168,7 +168,7 @@
 				duration: 1000
 			});
 			uni.showLoading({
-			title: '加载中'
+				title: '加载中'
 			});
 			pwdLogin()
 		}
@@ -179,10 +179,10 @@
 		if (isClick.value) return; // 如果正在执行登录函数，则直接返回，防止重复点击
 		isClick.value = true; // 开始执行登录操作，设置状态为真
 		store.dispatch('LoginPhone', loginForm.value).then(res => {
-			console.log('res1:' + res)
+			// console.log('res1:' + res)
 			loginSuccess()
 		}).catch(res => {
-			console.log('res2:' + res)
+			// console.log('res2:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
 		})
@@ -191,14 +191,27 @@
 	function loginSuccess(result) {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			console.log('获取用户res1:' + res)
+			// console.log('获取用户res1:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
-			uni.switchTab({
-				url: '/pages/warehouse/myWarehouse/index'
+			// uni.switchTab({
+			// 	url: '/pages/warehouse/myWarehouse/index'
+			// });
+			uni.navigateBack({
+				delta: 1
 			});
-		})
-		uni.hideLoading();
+		}).finally(() => {
+				uni.hideLoading();
+			}
+
+		);
+
+	}
+
+	const goToIndex = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		});
 	}
 </script>
 
@@ -210,33 +223,38 @@
 	.normal-login-container {
 		width: 100%;
 
-		.logo-content {
-			width: 100%;
-			font-size: 21px;
-			text-align: center;
-			padding-top: 10%;
-			display: flex;
-			flex-direction: column;
-			// border-style: dotted;
+		.image-back {
+			width: 36rpx;
+			height: 36rpx;
+			margin-left: 40rpx;
+			margin-top: 112rpx;
+			display: block;
+		}
 
-			image {
-				border-radius: 4px;
-				margin-bottom: 20rpx;
-			}
 
-			.title {
-				margin-left: 10px;
+		.image-logo {
+			display: block;
+			width: 236rpx;
+			height: 80rpx;
+			border-radius: 4px;
+			margin-bottom: 20rpx;
+			margin-left: 258rpx;
+			margin-top: 116rpx;
+		}
 
-				width: 336rpx;
-				height: 40rpx;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 300;
-				font-size: 28rpx;
-				color: #656565;
-				line-height: 40rpx;
-				text-align: left;
-				font-style: normal;
-			}
+		.title {
+			display: block;
+			margin-left: 208rpx;
+			margin-top: 20rpx;
+			width: 336rpx;
+			height: 40rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 300;
+			font-size: 28rpx;
+			color: #656565;
+			line-height: 40rpx;
+			text-align: left;
+			font-style: normal;
 		}
 
 		.login-form-content {
@@ -264,8 +282,8 @@
 					text-align: left;
 					font-style: normal;
 				}
-				
-				.input-style{
+
+				.input-style {
 					margin-left: 44rpx;
 				}
 
@@ -355,7 +373,7 @@
 				width: 30rpx;
 				height: 30rpx;
 				margin-top: 3rpx;
-				margin-left: 40rpx;
+				margin-left: 45rpx;
 				margin-right: 10rpx;
 			}
 

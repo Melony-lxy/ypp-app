@@ -6,14 +6,19 @@ import { toast, showConfirm, tansParams } from '@/utils/common'
 
 let timeout = 10000
 const baseUrl = config.baseUrl
+const appInfo = config.appInfo
 
 const request = config => {
+	// console.log('config:'+JSON.stringify(config))
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   config.header = config.header || {}
   if (getToken() && !isToken) {
     config.header['Authorization'] = 'Bearer ' + getToken()
   }
+   config.header['deviceType'] = appInfo.deviceType
+   config.header['appVersion'] = appInfo.appVersion
+   config.header['apiVersion'] = appInfo.apiVersion
   // get请求映射params参数
   if (config.params) {
     let url = config.url + '?' + tansParams(config.params)

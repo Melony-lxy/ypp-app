@@ -27,7 +27,7 @@ export function getLoongBanknoteEvaluateMenus() {
 // 查询评级列表
 export function getLoongBanknoteEvaluates() {
 	return request({
-		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates?groupId=t000000012//t000000010',
+		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates',
 		method: 'get'
 	})
 }

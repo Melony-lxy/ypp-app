@@ -1,0 +1,427 @@
+<template>
+	<view class="container">
+		<view class="header">
+			<view class="header-little">
+				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
+				<text class="title-text">账号设置</text>
+			</view>
+		</view>
+
+
+		<view @click="outUser" class="view-little">
+			<text class="text-name">退出登陆</text>
+			<image class="image-enter" src="/static/images/user/enter.png"></image>
+		</view>
+		<view @click="cancleUser" class="view-little">
+			<text class="text-name">注销账号</text>
+			<image class="image-enter" src="/static/images/user/enter.png"></image>
+		</view>
+
+		<view>
+			<uni-popup ref="popup" type="center">
+				<view class="view-popup">
+					<image class="image-gantanhao" src="/static/images/user/gantanhao.png"></image>
+					<text class="text-article-title">用户注销</text>
+					<text class="text-article-content">
+						&nbsp;&nbsp;&nbsp;&nbsp;注销成功后，您的账户及相关信息（包括个人资料、库存记录等）将被永久删除，且无法恢复。您将无法再次通过此账户登录或使用平台的任何服务。账户中的所有权益（包括但不限于积分、虚拟资产、会员资格等）将全部清零，无法转移或恢复。
+					</text>
+					<text class="text-jinggao">
+						是否确认继续注销？
+					</text>
+					<view class="xieyi">
+						<image class="image-duihao" @click="handleSelectPrivacy" :src="selectImg" mode="widthFix">
+						</image>
+						<view class="xieyi-limian">
+							<text class="text-putong">阅读并同意</text>
+							<text @click="handleUserAgrement" class="text-kuohao">《账号注销协议》</text>
+						</view>
+					</view>
+					<view class="view-button">
+						<label @click="closePopup" class="label-quxiao">取消</label>
+						<label @click="jumpCancelUser" class="label-queding">确定</label>
+					</view>
+
+				</view>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupOut" type="center">
+				<view class="view-popup-out">
+					<text class="text-tuichu">是否确认退出登录</text>
+					<view class="view-button">
+						<label @click="closePopupOut" class="label-quxiao">取消</label>
+						<label @click="clickuserOut" class="label-queding">确定</label>
+					</view>
+
+				</view>
+			</uni-popup>
+		</view>
+	</view>
+
+</template>
+
+<script setup>
+	import {
+		ref
+	} from 'vue';
+	import Pagination from '@/components/page/Pagination.vue';
+	import config from '@/config.js';
+	import store from '@/store';
+	const globalConfig = ref(config);
+	const popup = ref(true);
+	const popupOut = ref(true);
+	const selectImg = ref("/static/images/login/xieyi_unselect.png");
+	const selectEnabled = ref(false);
+	// 勾选协议
+	const handleSelectPrivacy = () => {
+		selectEnabled.value = !selectEnabled.value;
+		if (selectEnabled.value) {
+			selectImg.value = "/static/images/login/xieyi_.png"
+		} else {
+			selectImg.value = "/static/images/login/xieyi_unselect.png"
+		}
+	};
+	// 用户协议
+	const handleUserAgrement = () => {
+		let site = globalConfig.value.appInfo.agreements[3]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
+		});
+	};
+	// 用户协议
+	const jumpCancelUser = () => {
+		console.log(selectEnabled.value)
+		if (!selectEnabled.value) {
+			uni.showToast({
+				title: '请先勾选账号注销协议',
+				icon: 'none'
+			})
+			return;
+		}
+		uni.navigateTo({
+			url: '/pages/user/cancelUser/index'
+		});
+	};
+	const cancleUser = (e) => {
+		popup.value.open()
+	};
+	const closePopup = () => {
+		popup.value.close()
+	}
+	const outUser = (e) => {
+		popupOut.value.open()
+	};
+	const closePopupOut = () => {
+		popupOut.value.close()
+	}
+	const clickuserOut = () => {
+		uni.showLoading({
+			title: '加载中'
+		});
+		store.dispatch('LogOut').then(res => {
+			uni.navigateBack({
+				delta: 1
+			});
+		}).finally(() => {
+				uni.hideLoading();
+			}
+		);
+
+	};
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+</script>
+
+<style scoped lang="scss">
+	.container {
+		width: 750rpx;
+		// height: 100vh;
+		display: flex;
+		flex-direction: column;
+
+		.header {
+			width: 750rpx;
+			height: 206rpx;
+			background: #FFFFFF;
+
+
+			.header-little {
+				width: 750rpx;
+				height: 60rpx;
+				margin-top: 118rpx;
+				display: flex;
+				align-items: center;
+
+				.back-button {
+					width: 48rpx;
+					height: 48rpx;
+					margin-left: 16rpx;
+				}
+
+				.title-text {
+					width: 136rpx;
+					height: 34rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+					text-align: left;
+					margin-left: 244rpx;
+				}
+			}
+		}
+
+		.view-little {
+			width: 694rpx;
+			height: 102rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			margin-top: 28rpx;
+			margin-left: 28rpx;
+			padding-left: 24rpx;
+			padding-right: 24rpx;
+
+			.text-name {
+				display: block;
+				width: 120rpx;
+				height: 30rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 30rpx;
+				text-align: left;
+				font-style: normal;
+			}
+
+			.image-enter {
+				display: block;
+				width: 16rpx;
+				height: 28rpx;
+			}
+		}
+
+		.view-popup {
+			width: 620rpx;
+			height: 850rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+
+			.image-gantanhao {
+				display: block;
+				width: 176rpx;
+				height: 128rpx;
+				margin-left: 222rpx;
+				margin-top: 28rpx;
+			}
+
+			.text-article-title {
+				width: 144rpx;
+				height: 36rpx;
+				margin-left: 238rpx;
+				margin-top: 20rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 36rpx;
+				color: #2C2E3B;
+				line-height: 36rpx;
+				text-align: center;
+				font-style: normal;
+			}
+
+			.text-article-content {
+				width: 548rpx;
+				height: 350rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 50rpx;
+				text-align: justify;
+				font-style: normal;
+				margin-left: 36rpx;
+				margin-top: 28rpx;
+			}
+
+			.text-jinggao {
+				width: 270rpx;
+				height: 42rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FF114D;
+				line-height: 42rpx;
+				text-align: justify;
+				font-style: normal;
+				margin-left: 36rpx;
+				margin-top: 16rpx;
+			}
+
+			.xieyi {
+				// color: #333;
+				margin-top: 24rpx;
+				display: flex;
+				flex-direction: row;
+
+
+				.image-duihao {
+					width: 30rpx;
+					height: 30rpx;
+					margin-top: 3rpx;
+					margin-left: 40rpx;
+					margin-right: 10rpx;
+				}
+
+				.xieyi-limian {
+
+
+					width: 624rpx;
+					height: 72rpx;
+
+					.text-putong {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #C2C2C2;
+						line-height: 36rpx;
+						text-align: left;
+						font-style: normal;
+					}
+
+					.text-kuohao {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #FFC400;
+						line-height: 36rpx;
+						text-align: left;
+						font-style: normal;
+					}
+				}
+
+			}
+
+			.view-button {
+				width: 620rpx;
+				height: 108rpx;
+				// border-style: dotted;
+				display: flex;
+				flex-direction: row;
+
+				.label-quxiao {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-right: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #2C2E3B;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-queding {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-left: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFC400;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+
+
+
+		}
+
+
+		.view-popup-out {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+
+			.text-tuichu {
+				width: 654rpx;
+				height: 184rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				text-align: left;
+				font-style: normal;
+			}
+
+
+			.view-button {
+				width: 620rpx;
+				height: 108rpx;
+				// border-style: dotted;
+				display: flex;
+				flex-direction: row;
+
+				.label-quxiao {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-right: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #2C2E3B;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-queding {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-left: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFC400;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+
+
+
+		}
+
+
+	}
+</style>

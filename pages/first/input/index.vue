@@ -63,7 +63,7 @@
 			</view>
 		</view>
 		<view class="view-button">
-			<label class="label-shibie">识别</label>
+			<label class="label-shibie" @click="jumpMatchNumber">识别</label>
 		</view>
 	</view>
 </template>
@@ -72,13 +72,14 @@
 		onMounted,
 		ref
 	} from 'vue';
-	import {
-		getLoongBanknoteEvaluateMenus,
-		getLoongBanknoteEvaluates
-	} from '@/api/product/select.js';
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
+		});
+	};
+	const jumpMatchNumber = () => {
+		uni.navigateTo({
+			url: '/pages/first/matchNumber/index'
 		});
 	};
 

@@ -10,16 +10,6 @@
 				"navigationBarTitleText": "登录"
 			}
 		}, {
-			"path": "pages/work/index",
-			"style": {
-				"navigationBarTitleText": "工作台"
-			}
-		}, {
-			"path": "pages/mine/index",
-			"style": {
-				"navigationBarTitleText": "我的"
-			}
-		}, {
 			"path": "pages/common/webview/index",
 			"style": {
 				"navigationBarTitleText": "浏览网页"
@@ -107,27 +97,59 @@
 			{
 				"navigationBarTitleText" : ""
 			}
+		},
+		{
+			"path" : "pages/member/member/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/invite/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/user/cancelUser/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/user/accountSet/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/warehouse/numberDefaultDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/first/matchNumber/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 	"tabBar": {
 		"color": "#000000",
 		"selectedColor": "#000000",
-		// "borderStyle": "black",
-		// "backgroundColor": "#ff5929",
-		// "backgroundImage": "/static/images/tabbar/Background-3@3x.png",
-		// "backgroundRepeat": "repeat",
 		"list": [{
 				"pagePath": "pages/index",
 				"iconPath": "static/images/tabbar/home.png",
 				"selectedIconPath": "static/images/tabbar/home_.png",
 				"text": "首页"
 			},
-			// {
-			// 	"pagePath": "pages/index",
-			// 	"iconPath": "static/images/tabbar/community.png",
-			// 	"selectedIconPath": "static/images/tabbar/community_.png",
-			// 	"text": "社区"
-			// },
 			{
 				"pagePath": "pages/price/price/index",
 				"iconPath": "static/images/tabbar/price.png",

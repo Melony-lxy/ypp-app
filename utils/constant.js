@@ -1,8 +1,14 @@
 const constant = {
-   avatar: 'vuex_avatar',
-   name: 'vuex_name',
-   roles: 'vuex_roles',
-   permissions: 'vuex_permissions'
- }
+	userId: 'vuex_user_Id',
+	userName: 'vuex_user_name',
+	nickName: 'vuex_nick_name',
+	phonenumber: 'vuex_phone_number',
+	avatar: 'vuex_avatar',
+	whetherAdmin: 'vuex_wether_admin',
+	ifLogin: 'vuex_if_login',
+	ifMember: 'vuex_if_member',
+	inviterCode: 'vuex_inviter_code',
+	inviterCount: 'vuex_inviter_count'
+}
 
- export default constant
+export default constant

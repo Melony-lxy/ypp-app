@@ -60,7 +60,7 @@
 		<view class="view-input">
 			<input class="input-aaa" placeholder="请输入连号数量"></input>
 		</view>
-		
+
 		<view class="view-button">
 			<label class="label-shibie" @click="shibieClick">识别</label>
 		</view>
@@ -80,13 +80,15 @@
 
 	const shibieClick = () => {
 		isPaused.value = !isPaused.value;
+		uni.navigateTo({
+			url: '/pages/first/matchNumber/index'
+		});
 	};
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-
 	const onload = () => {
 
 	}
@@ -311,11 +313,13 @@
 			}
 
 		}
-		.view-input{
+
+		.view-input {
 			width: 694rpx;
 			margin-left: 28rpx;
-			
+
 			background: #FFFFFF;
+
 			.input-aaa {
 				width: 338rpx;
 				height: 82rpx;
@@ -325,7 +329,7 @@
 				background-image: url('/static/images/first/input_border2.png');
 				background-size: cover;
 				background-position: center;
-			
+
 				padding-left: 18rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
@@ -336,7 +340,7 @@
 				font-style: normal;
 			}
 		}
-		
+
 		.view-button {
 			width: 694rpx;
 			background: #FFFFFF;

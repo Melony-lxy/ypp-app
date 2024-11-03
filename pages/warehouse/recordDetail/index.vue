@@ -2,87 +2,85 @@
 	<view class="container">
 		<image @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 		<view class="header">
-			<image class="image-image" src="/static/images/warehouse/loonge_example.png" />
+			<image class="image-image" :src="recordObj.imageUrls[0]" />
 		</view>
 		<view class="middle">
-			<text class="middle-text-name">2024年贺岁纪念钞</text>
-			<text class="middle-text-num">实际入库数量 38</text>
-			<text class="middle-text-time">2024-12-12 20:30:58</text>
+			<text class="middle-text-name">{{recordObj.productName}}</text>
+			<text class="middle-text-num">实际入库数量 {{recordObj.count}}</text>
+			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
 		</view>
-		<view class="leg">
-			<text class="leg-text-name">冠号详情</text>
-			<text class="leg-text-num">重复号码：9张</text>
+		<text class="leg-text-name">冠号详情</text>
+		<view class="leg" v-if="recordObj.opType==0&&recordObj.repeatNumbers.length>0">
+			<text class="leg-text-num">重复号码：{{recordObj.repeatNumbers.length}}张</text>
 			<text class="leg-text-more">更多</text>
-			<image class="image-fold" src="/static/images/warehouse/record/fold.png" />
+			<image @click="showAll" class="image-fold" src="/static/images/warehouse/record/fold.png" />
 			<view class="view-repeat">
-				<text class="repeat-text-number" v-for="item in repeatNumberList">{{item}}</text>
+				<text class="repeat-text-number" v-for="item in displayedNumbers">{{item}}</text>
 			</view>
 		</view>
 		<view class="foot1">
-			<view class="bai-box" v-for="(bai,index) in groupNumberList" :key="index">
-				<view class="view-bai-group">
-					<text class="text-bai-name">{{bai.group}}</text>
-					<text class="text-bai-num">{{bai.num}}张</text>
+			<view class="bai-box" v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+				<view class="view-bai-group" :class="bai.viewBaiGroup">
+					<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+					<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
+					<view class="view-select-box">
+						<view class="view-select-quan"></view>
+						<text class="text-select">{{bai.selectCount}}张</text>
+					</view>
+					<text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
+					<text class="text-bai-num">总计价格</text>
 				</view>
 				<view class="shi-scroll">
-					<view class="shi-box" v-for="(shi,indexShi) in bai.tenList" :key="indexShi">
+					<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
 						<view class="view-shi-group">
-							<text class="text-shi">{{shi.tenNumber}}</text>
+							<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 						</view>
-						<view class="ge-box">
-							<text class="text-ge" v-for="(ge,indexGe) in shi.geList" :key="indexGe">{{ge}}</text>
+						<view class="ge-box" :class="shi.geBox">
+							<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+								<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+							</view>
 						</view>
 					</view>
 				</view>
 			</view>
 		</view>
 	</view>
-
 </template>
 
 <script setup>
 	import {
-		ref
+		ref,
+		computed
 	} from 'vue';
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
+	import {
+		productWarehousingRecordDetailById
+	} from '@/api/product/productTemp.js';
 	import Pagination from '@/components/page/Pagination.vue';
-	const repeatNumberList = ref(['J012345671', 'J012345671', 'J012345671',
-		'J012345671', 'J012345671', 'J012345671',
-		'J012345671', 'J012345671', 'J012345671'
-	]);
-	const groupNumberList = ref([{
-			"group": "J012345601",
-			"num": 100,
-			"tenList": []
-		},
-		{
-			"group": "J012345701",
-			"num": 100,
-			"tenList": []
-		},
-		{
-			"group": "J012345801",
-			"num": 100,
-			"tenList": []
-		},
-	]);
-	// 格式化函数：固定位数，补0
-	const formatNumber = (num) => {
-		return num.toString().padStart(2, '0');
-	};
-	groupNumberList.value.forEach((group) => {
-		for (let ten = 0; ten < 10; ten++) {
-			let tenStr = (ten * 10 + 1) + '-' + ((ten + 1) * 10)
-			const tenItem = {
-				"tenNumber": tenStr,
-				"geList": []
-			};
-			for (let ge = 0; ge < 10; ge++) {
-				tenItem.geList.push(formatNumber(ge + 1));
-			}
-			group.tenList.push(tenItem);
-		}
-	});
 
+	const productTempId = ref('');
+	const opType = ref('');
+	const recordObj = ref({
+		imageUrls: [],
+		repeatNumbers: []
+	});
+	const showAllFlag = ref(false);
+	// 计算显示的数字数量
+	const displayedNumbers = computed(() => {
+		const numbers = recordObj.value.repeatNumbers || [];
+		return showAllFlag.value ? numbers : numbers.slice(0, 9);
+	});
+	const banknoteNumberGroupVoList = ref([]);
+	// 格式化函数：固定位数，补0
+	const formatNumber = (wei, num) => {
+		return num.toString().padStart(wei, '0');
+	};
+	// 格式化数字，保留两位小数
+	const formatLittleNumber = (num) => {
+		return num.toFixed(2);
+	};
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -90,11 +88,165 @@
 		});
 	};
 
-	const onLoad = () => {
+	// 点击按钮时切换显示状态
+	const showAll = () => {
+		console.log('进来了');
+		showAllFlag.value = !showAllFlag.value;
+		console.log('displayedNumbers:' + JSON.stringify(displayedNumbers.value))
+	};
 
-		// console.log(JSON.stringify(groupNumberList.value));
-	}
-	onLoad();
+	onLoad((options) => {
+		console.log('options:' + JSON.stringify(options))
+		if (options) {
+			productTempId.value = options.id || "";
+			opType.value = options.opType || "";
+		}
+		if (productTempId.value == "") {
+			productTempId.value = "c1c24ef232b045c79386403d1e01604f";
+		}
+		if (opType.value == "") {
+			opType.value = 0;
+		}
+
+		productWarehousingRecordDetailById(productTempId.value, opType.value).then(res => {
+			if (res.code == 200) {
+				dealObj(res);
+			}
+		})
+
+
+	});
+
+	const dealObj = (res) => {
+		recordObj.value = res.data;
+		let banknoteNumberGroupList = res.data.banknoteNumberGroupList;
+		const selectSet = new Set(res.data.numbers);
+		banknoteNumberGroupList.forEach((group) => {
+			let firstNumber = group.firstNumber;
+			let banknoteQuantities = group.banknoteQuantities;
+			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
+			const ownerSet = new Set(group.numberList);
+			let viewBaiGroup = '';
+			let textBaiName = '';
+			if (banknoteQuantities == 0) {
+				viewBaiGroup = 'view-bai-group2';
+				textBaiName = 'text-bai-name3';
+			} else if (banknoteQuantities > 0 && banknoteQuantities < 100) {
+				viewBaiGroup = 'view-bai-group2';
+				textBaiName = 'text-bai-name2';
+			} else if (banknoteQuantities == 100) {
+				viewBaiGroup = 'view-bai-group1';
+				textBaiName = 'text-bai-name1';
+			} else {
+
+			}
+
+			const banknoteNumberGroupVo = {
+				"firstNumber": firstNumber,
+				"lastNumber": group.lastNumber,
+				"eightTop": group.eightTop,
+				"banknoteQuantities": banknoteQuantities,
+				"price": group.price || 0,
+				"viewBaiGroup": viewBaiGroup,
+				"textBaiName": textBaiName,
+				"selectCount": 0,
+				"banknoteNumberTenGroupList": []
+			};
+			for (let ten = 0; ten < 10; ten++) {
+				let sliceNum2 = sliceNum1 + ten;
+				let nineTop = 'J' + formatNumber(8, sliceNum2);
+				let tenStr = (ten * 10 + 1) + '-' + ((ten + 1) * 10)
+				const banknoteNumberTen = {
+					"tenNumber": tenStr,
+					"firstNumber": 'J' + formatNumber(9, sliceNum2 * 10 + 1),
+					"lastNumber": 'J' + formatNumber(9, sliceNum2 * 10 + 10),
+					"nineTop": nineTop,
+					"banknoteQuantities": 0,
+					"textShi": '',
+					"geBox": '',
+					"viewGe": '',
+					"numberList": []
+				};
+				banknoteNumberGroupVo.banknoteNumberTenGroupList.push(banknoteNumberTen);
+
+				for (let ge = 0; ge < 10; ge++) {
+					let twoLast = formatNumber(2, ge + 1);
+					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
+					const ifExist = ownerSet.has(number);
+					if (ifExist) {
+						banknoteNumberTen.banknoteQuantities++;
+					}
+					const ifSelect = selectSet.has(number);
+					if (ifSelect) {
+						banknoteNumberGroupVo.selectCount++;
+					}
+					const numberVo = {
+						"number": number,
+						"oneLast": ge + 1,
+						"twoLast": twoLast,
+						"ifExist": ifExist,
+						"ifSelect": ifSelect,
+						"textGe": ''
+					}
+					banknoteNumberTen.numberList.push(numberVo);
+				}
+				let textShi = '';
+				let geBox = '';
+				let ifFull = 0;
+				if (banknoteNumberTen.banknoteQuantities == 0) {
+					textShi = 'text-shi3';
+					geBox = 'ge-box2';
+					ifFull = 3;
+				} else if (banknoteNumberTen.banknoteQuantities > 0 && banknoteNumberTen.banknoteQuantities <
+					10) {
+					textShi = 'text-shi2';
+					geBox = 'ge-box2';
+					ifFull = 2;
+				} else if (banknoteNumberTen.banknoteQuantities == 10) {
+					textShi = 'text-shi1';
+					geBox = 'ge-box1';
+					ifFull = 1;
+				} else {
+
+				}
+				banknoteNumberTen.textShi = textShi;
+				banknoteNumberTen.geBox = geBox;
+
+				banknoteNumberTen.numberList.forEach((numberVo) => {
+					if (ifFull == 1) {
+						if (numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge1-select';
+						} else {
+							numberVo.textGe = 'text-ge1';
+						}
+					} else if (ifFull == 3) {
+						if (numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge3-select';
+						} else {
+							numberVo.textGe = 'text-ge3';
+						}
+					} else if (ifFull == 2) {
+						if (numberVo.ifExist && numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge2-select';
+						} else if (numberVo.ifExist && !numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge2';
+						} else if (!numberVo.ifExist && numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge3-select';
+						} else if (!numberVo.ifExist && !numberVo.ifSelect) {
+							numberVo.textGe = 'text-ge3';
+						} else {
+
+						}
+					} else {
+
+					}
+
+				});
+
+			}
+			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
+		});
+	};
 </script>
 
 <style lang="scss" scoped>
@@ -168,33 +320,36 @@
 			}
 		}
 
+		.leg-text-name {
+			display: block;
+			width: 112rpx;
+			height: 28rpx;
+			padding-left: 28rpx;
+			margin-top: 20rpx;
+			padding-bottom: 24rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 28rpx;
+			color: #ABABAB;
+			line-height: 28rpx;
+			text-align: left;
+			font-style: normal;
+
+			padding-top: 24rpx;
+			width: 750rpx;
+			background: #FFFFFF;
+		}
+
+
 		.leg {
 			width: 750rpx;
 			padding-bottom: 20rpx;
-			margin-top: 16rpx;
-			// border-style: dotted;
 			background: #FFFFFF;
-
-			.leg-text-name {
-				display: block;
-				width: 112rpx;
-				height: 28rpx;
-				margin-left: 28rpx;
-				margin-top: 24rpx;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-				text-align: left;
-				font-style: normal;
-			}
 
 			.leg-text-num {
 				width: 620rpx;
 				height: 28rpx;
 				margin-left: 24rpx;
-				margin-top: 24rpx;
 				display: inline-block;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
@@ -228,7 +383,6 @@
 				border-radius: 12rpx;
 				margin-left: 28rpx;
 				margin-top: 16rpx;
-				// border-style: dotted;
 
 				display: flex;
 				flex-wrap: wrap;
@@ -251,118 +405,239 @@
 
 		.foot1 {
 			width: 750rpx;
-
 			padding-bottom: 50rpx;
+			border-top: 1rpx solid #D8D8D8;
 
 			.bai-box {
 				width: 750rpx;
 				height: 412rpx;
 				margin-bottom: 22rpx;
 				background: #FFFFFF;
-				border: 1rpx solid #D8D8D8;
-				// overflow-x: scroll;
 				display: flex;
 				flex-direction: row;
 
 				.view-bai-group {
 					flex: 0 0 202rpx;
 					height: 410rpx;
+					border-right: 1rpx solid #D8D8D8;
 
 					.text-bai-name {
 						display: block;
-						margin-top: 166rpx;
-						margin-bottom: 20rpx;
+						margin-top: 100rpx;
 						margin-left: 24rpx;
 						width: 156rpx;
-						height: 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 28rpx;
-						color: #2C2E3A;
 						line-height: 28rpx;
-						text-align: center;
+						text-align: left;
 						font-style: normal;
 					}
 
 					.text-bai-num {
 						display: block;
 						width: 156rpx;
-						height: 24rpx;
 						margin-left: 24rpx;
+						margin-top: 12rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 24rpx;
 						color: #ABABAB;
 						line-height: 24rpx;
-						text-align: center;
+						text-align: left;
 						font-style: normal;
 					}
+
+					.text-bai-price {
+						display: block;
+						margin-left: 24rpx;
+						margin-top: 28rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 34rpx;
+						color: #EA3752;
+						line-height: 24rpx;
+						text-align: left;
+					}
+
+					.view-select-box {
+						margin-top: 28rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+
+						.view-select-quan {
+							margin-left: 24rpx;
+							width: 44rpx;
+							height: 24rpx;
+							border: 4rpx solid #FFC400;
+							border-radius: 50%;
+						}
+
+						.text-select {
+							display: block;
+							margin-left: 12rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 600;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
+						}
+					}
+
 				}
 
 				.shi-scroll {
-					// width: 546rpx;
 					height: 412rpx;
 					overflow-x: scroll;
 					flex: 0 0 546rpx;
-					// border-style: dotted;
 					display: flex;
+
 
 					.shi-box {
 						height: 410rpx;
-						flex: 0 0 180rpx;
+						flex: 0 0 182rpx;
 
 						.view-shi-group {
-							width: 180rpx;
+							width: 182rpx;
 							height: 85rpx;
-							border: 1rpx solid #D8D8D8;
+							border-bottom: 1rpx solid #D8D8D8;
+							border-right: 1rpx solid #D8D8D8;
 							display: flex;
 							align-items: center;
 							justify-content: center;
 
 							.text-shi {
-								display: inline-flex;
+								display: flex;
 								align-items: center;
 								justify-content: center;
 								width: 122rpx;
 								height: 56rpx;
-								background: #F8F8F8;
 								border-radius: 8rpx;
 							}
 						}
 
 						.ge-box {
-							width: 180rpx;
+							width: 182rpx;
 							height: 325rpx;
-							border: 1rpx solid #D8D8D8;
 							display: flex;
 							flex-wrap: wrap;
-							justify-content: space-between;
+							border-right: 1rpx solid #D8D8D8;
 
-							// align-content: flex-end;
-							.text-ge {
-								display: inline-flex;
-								border: 4rpx solid #FFC400;
-								border-radius: 50%;
-								margin: 10rpx 7rpx;
+							.view-ge {
+								width: 90rpx;
+								height: 65rpx;
+								display: flex;
 								align-items: center;
 								justify-content: center;
-								width: 66rpx;
-								height: 36rpx;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 600;
-								font-size: 28rpx;
-								color: #1FADF3;
-								line-height: 28rpx;
-								text-align: center;
-								font-style: normal;
+
+								.text-ge {
+									display: flex;
+									align-items: center;
+									justify-content: center;
+									width: 66rpx;
+									height: 36rpx;
+									font-family: PingFangSC, PingFang SC;
+									font-weight: 500;
+									font-size: 28rpx;
+								}
 							}
 						}
 					}
-
 				}
+			}
 
+			//百盒子全满
+			.view-bai-group1 {
+				background: rgba(255, 196, 0, 0.06)
+			}
 
+			//百盒子0到99
+			.view-bai-group2 {
+				background: #FFFFFF;
+			}
 
+			//十全满
+			.text-shi1 {
+				background: rgba(255, 196, 0, 0.06);
+				color: #C8882F;
+			}
+
+			//十1到9
+			.text-shi2 {
+				background: #F8F8F8;
+				color: #2C2E3A;
+			}
+
+			//十0
+			.text-shi3 {
+				background: rgba(31, 173, 243, 0.05);
+				color: #1FADF3;
+			}
+
+			//个盒子全满
+			.ge-box1 {
+				background: rgba(255, 196, 0, 0.06)
+			}
+
+			//个盒子0到99
+			.ge-box2 {
+				background: #FFFFFF;
+			}
+
+			//百全满文字
+			.text-bai-name1 {
+				color: #C8882F;
+			}
+
+			//百1到99文字
+			.text-bai-name2 {
+				color: #2C2E3A;
+			}
+
+			//百0文字
+			.text-bai-name3 {
+				color: #1FADF3;
+			}
+
+			//十全满
+			.text-ge1 {
+				color: #2C2E3A;
+			}
+
+			//十全满选择
+			.text-ge1-select {
+				color: #2C2E3A;
+				border: 4rpx solid #FFC400;
+				border-radius: 50%;
+			}
+
+			//十1到9
+			.text-ge2 {
+				background: #FFFFFF;
+				color: #2C2E3A;
+			}
+
+			//十1到9选择
+			.text-ge2-select {
+				background: #FFFFFF;
+				color: #2C2E3A;
+				border: 4rpx solid #FFC400;
+				border-radius: 50%;
+			}
+
+			//十0
+			.text-ge3 {
+				background: rgba(31, 173, 243, 0.05);
+				color: #1FADF3;
+			}
+
+			//十0选择
+			.text-ge3-select {
+				background: rgba(31, 173, 243, 0.05);
+				color: #1FADF3;
+				border: 4rpx solid #FFC400;
+				border-radius: 50%;
 			}
 		}
 	}

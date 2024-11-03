@@ -92,3 +92,19 @@ export function getCodePhone(data) {
     timeout: 20000
   })
 }
+// 删除用户
+export function destroyUser(data) {
+  return request({
+    url: '/system/user/destroyUser',
+    method: 'post',
+    data: data
+  })
+}
+// 获取删除用户验证码
+export function destroyUserCode() {
+  return request({
+    url: '/system/user/destroyUserCode',
+    method: 'post',
+    data: {}
+  })
+}
