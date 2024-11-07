@@ -1,0 +1,701 @@
+<template>
+	<view class="container">
+		<view class="header">
+			<view class="header-little">
+				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
+				<text class="title-xq">查询结果</text>
+				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
+			</view>
+			<view class="all-jieshao">
+				<text class="text-ck">仓库内散钞</text>
+				<text class="text-sbd">识别到{{headShuliang}}</text>
+				<view>
+					<text class="text-jg-mz">总计价格：</text>
+					<text class="text-jg-sz">¥{{headPrice}}</text>
+				</view>
+			</view>
+		</view>
+
+		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
+			@onLoadMore="handleLoadMore">
+
+			<view class="foot1">
+				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
+					<view class="view-shi-box" :class="ifEdit?'view-shi-box2':'view-shi-box1'">
+						<view class="view-shi">
+							<text class="text-shi-name">{{shi.firstNumber}}</text>
+							<view class="view-select-box">
+								<view class="view-select-quan"></view>
+								<text class="text-select">{{shi.selectCount}}张</text>
+							</view>
+							<image v-if="ifEdit&&shi.ifSelectShi" class="image-xieyi"
+								src="/static/images/login/xieyi_.png" @click="clickQuanxuan('shi',false,indexShi,0)" />
+							<view v-if="ifEdit&&!shi.ifSelectShi" class="view-quan"
+								@click="clickQuanxuan('shi',true,indexShi,0)">
+							</view>
+						</view>
+						<view class="view-ge">
+							<view class="view-ge-box" @click="clickQuanxuan('ge',ge.ifSelectGe,indexShi,indexGe)"
+								v-for="(ge,indexGe) in shi.numberList">
+								<view v-if="!ifEdit||!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
+									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+								</view>
+								<view v-else class="view-text-margin"
+									:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
+									<text class="text-ge"
+										:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</Pagination>
+		<view class="view-popup-bottom" v-if="ifEdit">
+			<view class="view-box1" @click="clickQuanxuan('quan',true,0,0)">
+				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
+				<view v-else class="view-quan"></view>
+				<text class="text-quanxuan">全选</text>
+			</view>
+			<view class="view-box2" @click="clickDelete">
+				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu">删除</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import {
+		ref,
+		reactive
+	} from 'vue';
+	import Pagination from '@/components/page/Pagination.vue';
+	import {
+		findNumberList
+	} from '@/api/product/productTemp.js';
+	import {
+		getLoongBanknoteTags
+	} from '@/api/product/select.js';
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
+	//分页相关参数
+	const pageSize = 15; // 每页数据条数
+	const noMoreData = ref(false); // 无更多数据标志
+	const pageHeight = ref(0);
+	const popupBottom = ref(null);
+	const ifEdit = ref(false);
+	const ifQUanxuan = ref(false);
+	const productTempId = ref('');
+	const crownType = ref('2');
+	const fuzzyStr = ref('');
+	const tagIds = ref([]);
+	const deleteNumberList = reactive(new Set());
+	const banknoteNumberGroupVoList = ref([]);
+	const userSelectCount = ref(0);
+	const existAllNumCount = ref(0);
+
+	// const viewShiBox = ref('view-shi-box1');
+
+	const headTitle = ref('');
+	const headShuliang = ref('');
+	const headPrice = ref(0);
+
+	const clickQuanxuan = (opeType, boolType, shiIndex, geindex) => {
+		let shiVo = banknoteNumberGroupVoList.value[shiIndex];
+		let geVo = shiVo.numberList[geindex];
+		switch (opeType) {
+			case 'quan':
+				ifQUanxuan.value = !ifQUanxuan.value;
+				if (ifQUanxuan.value) {
+					banknoteNumberGroupVoList.value.forEach((groupShi) => {
+						groupShi.ifSelectShi = true;
+						groupShi.userSelectCount = groupShi.banknoteQuantities;
+						groupShi.numberList.forEach((groupGe) => {
+							groupGe.ifSelectGe = true;
+							deleteNumberList.add(groupGe.number);
+						})
+
+					});
+					userSelectCount.value = existAllNumCount.value;
+				} else {
+					banknoteNumberGroupVoList.value.forEach((groupShi) => {
+						groupShi.ifSelectShi = false;
+						groupShi.userSelectCount = 0;
+						groupShi.numberList.forEach((groupGe) => {
+							groupGe.ifSelectGe = false;
+							deleteNumberList.delete(groupGe.number);
+						})
+					});
+					userSelectCount.value = 0;
+				}
+				break;
+			case 'shi':
+				if (boolType) {
+					shiVo.ifSelectShi = true;
+					shiVo.userSelectCount = shiVo.banknoteQuantities;
+					shiVo.numberList.forEach((groupGe) => {
+						if (!groupGe.ifSelectGe && groupGe.ifExist) {
+							groupGe.ifSelectGe = true;
+							deleteNumberList.add(groupGe.number);
+							userSelectCount.value++;
+						}
+					})
+				} else {
+					shiVo.ifSelectShi = false;
+					shiVo.userSelectCount = 0;
+					shiVo.numberList.forEach((groupGe) => {
+						if (groupGe.ifSelectGe && groupGe.ifExist) {
+							groupGe.ifSelectGe = false;
+							deleteNumberList.delete(groupGe.number);
+							userSelectCount.value--;
+						}
+					})
+				}
+
+				break;
+			case 'ge':
+				if (!geVo.ifSelectGe) {
+					geVo.ifSelectGe = true;
+					deleteNumberList.add(geVo.number);
+					userSelectCount.value++;
+					shiVo.userSelectCount++;
+				} else {
+					geVo.ifSelectGe = false;
+					deleteNumberList.delete(geVo.number);
+					userSelectCount.value--;
+					shiVo.userSelectCount--;
+				}
+				break;
+			default:
+				// 其他情况的逻辑
+				break;
+		}
+		if (shiVo.userSelectCount == shiVo.banknoteQuantities) {
+			shiVo.ifSelectShi = true;
+		} else {
+			shiVo.ifSelectShi = false;
+		}
+		if (userSelectCount.value == existAllNumCount.value) {
+			ifQUanxuan.value = true;
+		} else {
+			ifQUanxuan.value = false;
+		}
+	};
+	const clickDelete = () => {
+		// console.log('删除deleteNumberList:')
+		console.log([...deleteNumberList]);
+	};
+
+	const clickEdit = () => {
+		ifEdit.value = !ifEdit.value;
+		if (ifEdit.value) {
+			pageHeight.value = pageHeight.value - 188;
+		} else {
+			pageHeight.value = pageHeight.value + 188;
+		}
+	};
+	const switchState = (index, stateBool) => {
+		banknoteNumberGroupVoList.value[index].ifDefault = stateBool;
+	};
+	// 格式化函数：固定位数，补0
+	// 格式化函数：固定位数，补0
+	const formatNumber = (wei, num) => {
+		return num.toString().padStart(wei, '0');
+	};
+	// 格式化数字，保留两位小数
+	const formatLittleNumber = (num) => {
+		return num.toFixed(2);
+	};
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+	const jumpJieshi = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/driect/index'
+		});
+	};
+	const fetchItems = (pageNum) => {
+		return new Promise((resolve) => {
+			findNumberList({
+				pageNum: pageNum,
+				pageSize: pageSize
+			}, {
+				productTempId: productTempId.value,
+				crownType: crownType.value,
+				fuzzyStr: fuzzyStr.value,
+				tagIds: tagIds.value
+			}).then(res => {
+				// console.log('res: ' + JSON.stringify(res))
+				if (res.code == 200) {
+					// console.log('进来了！！！')
+					const newItems = res.data.rows;
+					headShuliang.value = res.data.otherData.count + '张';
+					headPrice.value = res.data.otherData.sumPrice;
+					noMoreData.value = !res.data.hasNext;
+					resolve(newItems);
+				}
+			})
+		});
+	};
+	// 下拉刷新操作
+	const handleRefresh = async (pageNum) => {
+		// console.log('刷新页码:', pageNum);
+		let newItems = await fetchItems(pageNum);
+		banknoteNumberGroupVoList.value = [];
+		dealObj(newItems);
+		console.log('banknoteNumberGroupVoList:' + JSON.stringify(banknoteNumberGroupVoList.value))
+	};
+
+	// 上拉加载更多操作
+	const handleLoadMore = async (pageNum) => {
+		// console.log('加载页码:', pageNum);
+		let newItems = await fetchItems(pageNum);
+		dealObj(newItems);
+
+	};
+
+
+	onLoad((options) => {
+		console.log('options:' + JSON.stringify(options))
+		if (options) {
+			console.log('111')
+			options = {
+				productTempId: "0762c527cf1443249f7fb9f60696c193",
+				crownType: "1",
+				fuzzyStr: "",
+				tagIds: []
+			};
+			productTempId.value = options.productTempId || "";
+			crownType.value = options.crownType || "";
+			fuzzyStr.value = options.fuzzyStr || "";
+			// tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
+
+			// console.log('tagIds.value:' + tagIds.value.length)
+		} else {
+			console.log('222')
+
+			productTempId.value = options.productTempId || "";
+			crownType.value = options.crownType || "";
+			fuzzyStr.value = options.fuzzyStr || "";
+			tagIds.value = options.tagIds;
+		}
+
+
+
+
+		uni.getSystemInfo({
+			success: (res) => {
+				const windowHeight = res.windowHeight * (750 / res.windowWidth);
+				pageHeight.value = windowHeight - 376;
+			},
+		});
+		handleRefresh();
+
+	});
+
+	const dealObj = (obj) => {
+		let banknoteNumberGroupList = obj;
+		banknoteNumberGroupList.forEach((group) => {
+			const selectSet = new Set(group.selectedNumberList);
+			let firstNumber = group.firstNumber;
+			let sliceNum1 = parseInt(firstNumber.slice(1), 10);
+			const ownerSet = new Set(group.numberList);
+			const banknoteNumberGroupVo = {
+				"firstNumber": firstNumber,
+				"lastNumber": group.lastNumber,
+				"nineTop": firstNumber.slice(0, -1),
+				"price": group.hitPrice || 0,
+				"userSelectCount": 0,
+				"banknoteQuantities": 0,
+				"ifSelectShi": false,
+				"selectCount": group.selectedNumberList.length,
+				"numberList": []
+			};
+			for (let ge = 0; ge < 10; ge++) {
+				let number = 'J' + formatNumber(9, sliceNum1 + ge);
+				let twoLast = number.slice(-2);
+				if (twoLast == '00') {
+					twoLast = '100';
+				}
+				let oneLast = number.slice(-1);
+				const ifExist = ownerSet.has(number);
+				const ifSelect = selectSet.has(number);
+				let viewTextMargin = '';
+				let textGe = '';
+				if (ifExist) {
+					existAllNumCount.value++;
+					banknoteNumberGroupVo.banknoteQuantities++;
+					viewTextMargin = 'view-text-margin2';
+					if (ifSelect) {
+						textGe = 'text-ge2b';
+					} else {
+						textGe = 'text-ge2a';
+					}
+				} else {
+					viewTextMargin = 'view-text-margin1';
+					textGe = 'text-ge1';
+				}
+				const numberVo = {
+					"number": number,
+					"oneLast": oneLast,
+					"twoLast": twoLast,
+					"ifExist": ifExist,
+					"ifSelect": ifSelect,
+					"ifSelectGe": false,
+					"viewTextMargin": viewTextMargin,
+					"textGe": textGe
+				}
+				banknoteNumberGroupVo.numberList.push(numberVo);
+			}
+			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
+		});
+	};
+</script>
+
+<style scoped lang="scss">
+	/* 自定义遮罩层样式 */
+	.uni-popup-mask {
+		width: 750rpx;
+		/* 自定义宽度 */
+		height: 400rpx;
+		/* 自定义高度 */
+		background-color: rgba(0, 0, 0, 0.5);
+		/* 半透明背景 */
+		position: fixed;
+		/* 固定位置 */
+		top: 0;
+		left: 0;
+		z-index: 1000;
+		/* 在最上面 */
+	}
+
+	.container {
+		width: 750rpx;
+		// height: 100vh;
+		display: flex;
+		flex-direction: column;
+
+		.view-quan {
+			display: inline-block;
+			width: 32rpx;
+			height: 32rpx;
+			border-radius: 50%;
+			border: 2rpx solid #C2C2C2;
+		}
+
+		.image-xieyi {
+			width: 32rpx;
+			height: 32rpx;
+		}
+
+		.weizhi-top {
+			margin-top: 46rpx;
+		}
+
+		.header {
+			width: 750rpx;
+			height: 376rpx;
+			background: #FFFFFF;
+			// border: 1rpx solid green;
+
+			.header-little {
+				width: 750rpx;
+				height: 60rpx;
+				margin-top: 118rpx;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				// border: 1rpx solid red;
+				padding-left: 16rpx;
+				padding-right: 28rpx;
+
+				.back-button {
+					width: 48rpx;
+					height: 48rpx;
+					// margin-left: 16rpx;
+				}
+
+				.title-xq {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+				}
+
+
+				.label-glhm {
+					display: flex;
+					align-items: center;
+					justify-content: flex-end;
+					width: 125rpx;
+					// border:1rpx solid black;
+
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 500;
+					font-size: 30rpx;
+					color: #FFC400;
+					line-height: 30rpx;
+				}
+			}
+
+			.all-jieshao {
+				width: 750rpx;
+				height: 178rpx;
+				background: linear-gradient(180deg, #FAECB8 0%, #FEFBEF 100%);
+				border-radius: 12rpx 12rpx 0rpx 0rpx;
+				margin-top: 17rpx;
+				padding-left: 28rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				justify-content: center;
+
+				.text-ck {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #2C2E3A;
+					line-height: 30rpx;
+				}
+
+				.text-sbd {
+					display: block;
+					margin-top: 16rpx;
+					margin-bottom: 20rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #656565;
+					line-height: 28rpx;
+				}
+
+				.text-jg-mz {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+				}
+
+				.text-jg-sz {
+					ont-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #EA3752;
+					line-height: 24rpx;
+				}
+			}
+
+		}
+
+		.foot1 {
+
+			.view-shi-box1 {
+				height: 124rpx;
+			}
+
+			.view-shi-box2 {
+				height: 176rpx;
+			}
+
+			.view-shi-box {
+				margin-top: 20rpx;
+				width: 750rpx;
+				background: #FFFFFF;
+				display: flex;
+				flex-direction: row;
+
+
+				.view-shi {
+					width: 260rpx;
+					height: 100%;
+					border-right: 2rpx solid #D8D8D8;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+
+					.text-shi-name {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						width: 204rpx;
+						height: 56rpx;
+						background: rgba(31, 173, 243, 0.05);
+						border-radius: 8rpx;
+					}
+
+
+					.view-select-box {
+						margin-top: 15rpx;
+						margin-bottom: 10rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+
+						.view-select-quan {
+							// margin-left: 24rpx;
+							width: 23rpx;
+							height: 12rpx;
+							border: 2rpx solid #FFC400;
+							border-radius: 50%;
+						}
+
+						.text-select {
+							display: block;
+							margin-left: 5rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #2C2E3A;
+							line-height: 24rpx;
+						}
+					}
+				}
+
+				.view-ge {
+					width: 488rpx;
+					height: 100%;
+					overflow-x: scroll;
+					display: flex;
+					flex-direction: row;
+
+					.view-ge-box {
+						flex: 0 0 108rpx;
+						// width: 108rpx;
+						height: 100%;
+						// border: 1rpx solid green;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+					}
+
+					.view-text-margin {
+						width: 74rpx;
+						height: 55rpx;
+						border-radius: 8rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+					}
+
+					.text-ge {
+						width: 62rpx;
+						height: 36rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 28rpx;
+						line-height: 28rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+					}
+
+					.view-text-margin1 {
+						background: rgba(31, 173, 243, 0.05);
+					}
+
+					.view-text-margin2 {
+						background: rgba(255, 196, 0, 0.06);
+					}
+
+					.view-text-margin3 {
+						border: 2rpx solid #2C2E3A;
+					}
+
+					.view-text-margin4 {
+						background: #FFC400;
+					}
+
+					.text-ge1 {
+						color: #1FADF3;
+					}
+
+					.text-ge2a {
+						color: #2C2E3A;
+					}
+
+					.text-ge2b {
+						color: #2C2E3A;
+						border-radius: 50%;
+						border: 2rpx solid #FFC400;
+					}
+
+					.text-ge3 {
+						color: #2C2E3A;
+					}
+
+					.text-ge4 {
+						color: #FFFFFF;
+					}
+
+
+
+				}
+
+			}
+		}
+
+
+		.view-popup-bottom {
+			width: 750rpx;
+			height: 188rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			position: fixed;
+			bottom: 0rpx;
+			z-index: 888;
+			border: 1rpx solid #ABABAB;
+			display: flex;
+			align-items: center;
+
+			.view-box1 {
+				// border: 1rpx solid red;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				margin-left: 24rpx;
+			}
+
+			.view-box2 {
+				// border: 1rpx solid red;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				margin-left: 512rpx;
+			}
+
+
+
+			.text-quanxuan {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 500;
+				font-size: 28rpx;
+				color: #161C1F;
+				line-height: 28rpx;
+				text-align: left;
+				margin-left: 10rpx;
+			}
+
+			.image-shanchu {
+				width: 26rpx;
+				height: 34rpx;
+			}
+
+			.text-shanchu {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #ABABAB;
+				line-height: 30rpx;
+				text-align: left;
+				margin-left: 6rpx;
+			}
+		}
+	}
+</style>

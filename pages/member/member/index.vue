@@ -84,7 +84,7 @@
 	
 	
 	const checkBody = () => {
-		console.log('loginForm.value.phone: '+loginForm.value.phone)
+		// console.log('loginForm.value.phone: '+loginForm.value.phone)
 		if (loginForm.value.phone == null || loginForm.value.phone == "") {
 			uni.showToast({
 				title: '手机号不能为空',
@@ -117,7 +117,7 @@
 			title: '加载中'
 		});
 		registryMember(loginForm.value).then(res => {
-			console.log('res1:' + JSON.stringify(res))
+			// console.log('res1:' + JSON.stringify(res))
 			if(res.code==200){
 				// 设置用户信息
 				store.dispatch('GetIOSInfo').then(res => {
@@ -128,7 +128,7 @@
 				
 			}
 		}).catch(res => {
-			console.log('res2:' + res)
+			// console.log('res2:' + res)
 			isClick.value = false;
 			uni.hideLoading();
 		});

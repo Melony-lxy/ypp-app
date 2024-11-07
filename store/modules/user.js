@@ -118,9 +118,9 @@ const user = {
 			return new Promise((resolve, reject) => {
 				getIOSInfo().then(res => {
 					const user = res.user
-					console.log('user: '+JSON.stringify(user))
+					// console.log('user: '+JSON.stringify(user))
 					const userIfNull = (user == null)
-					console.log('userIfNull: '+userIfNull)
+					// console.log('userIfNull: '+userIfNull)
 					
 					const userId = (userIfNull || user.userId == null) ? 0 : user.userId
 					const userName = (userIfNull || user.userName == "" || user.userName == null) ? "" : user.userName

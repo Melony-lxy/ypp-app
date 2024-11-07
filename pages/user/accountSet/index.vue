@@ -91,7 +91,7 @@
 	};
 	// 用户协议
 	const jumpCancelUser = () => {
-		console.log(selectEnabled.value)
+		// console.log(selectEnabled.value)
 		if (!selectEnabled.value) {
 			uni.showToast({
 				title: '请先勾选账号注销协议',

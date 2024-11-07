@@ -108,7 +108,7 @@
 		})
 		uni.getSystemInfo({
 			success: function (res) {
-				console.log(res)
+				// console.log(res)
 				const windowHeight = res.windowHeight;
 				const windowWidth = res.windowWidth;
 				const bei = 750/windowWidth;

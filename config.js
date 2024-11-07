@@ -1,8 +1,9 @@
 // 应用全局配置
 const config = {
-	//baseUrl: 'https://vue.ruoyi.vip/prod-api',
-	//cloud后台网关地址
-	baseUrl: 'http://192.168.1.20:8080',
+	//正式环境url地址
+	baseUrl: 'https://yipinhui.shop/behind',
+	//本地url地址
+	// baseUrl: 'http://192.168.1.20:8080',
 	// 应用信息
 	appInfo: {
 		// 应用名称

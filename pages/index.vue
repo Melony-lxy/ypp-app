@@ -77,7 +77,7 @@
 	};
 	
 	const onLoad = () => {
-		console.log('来了老弟')
+		// console.log('来了老弟')
 		
 		
 	

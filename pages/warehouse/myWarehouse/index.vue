@@ -46,7 +46,7 @@
 		<text v-if="isRuku==false" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==false" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
-		<Pagination v-if="isRuku==true" :height="1000" :width="694" :noMoreData="noMoreData" @onRefresh="handleRefresh"
+		<Pagination v-if="isRuku==true" :height="1100" :width="694" :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 			<view v-for="item in items" :key="item.id" class="view-table">
 				<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
@@ -64,14 +64,14 @@
 							</view>
 							<label class="loong-label" @click="clickDelete">删除</label>
 							<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-							<label class="loong-label" @click="cilckDetail">详情</label>
+							<label class="loong-label" @click="cilckDetail(item.id)">详情</label>
 						</view>
 					</view>
 					<view class="loong-little">
 						<text class="loong-type-num">类型/数量</text>
 						<view class="loong-bank-big">
 							<view class="view-san">
-								<label class="label-san-name">{{item.jsonObject.san.name}}</label>
+								<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'')">{{item.jsonObject.san.name}}</label>
 								<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
 									<text class="text-san-num"
 										:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
@@ -79,7 +79,7 @@
 								</view>
 							</view>
 							<view class="view-san">
-								<label class="label-san-name">{{item.jsonObject.shi.name}}</label>
+								<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'')">{{item.jsonObject.shi.name}}</label>
 								<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
 									<text class="text-san-num"
 										:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
@@ -88,7 +88,7 @@
 								</view>
 							</view>
 							<view class="view-san">
-								<label class="label-san-name">{{item.jsonObject.bai.name}}</label>
+								<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'')">{{item.jsonObject.bai.name}}</label>
 								<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
 									<text class="text-san-num"
 										:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
@@ -101,9 +101,9 @@
 						<view class="loong-bank-little">
 							<label
 								v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
-								:key="litleItem.id" class="label-tag">
-								<text class="text-tag-name">{{litleItem.name}}</text><text
-									class="text-tag-num">x{{litleItem.count}}</text>
+								:key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id)">
+								<text class="text-tag-name">{{litleItem.name}}</text>
+								<text class="text-tag-num">x{{litleItem.count}}</text>
 							</label>
 						</view>
 					</view>
@@ -173,6 +173,7 @@
 	const popupMember = ref(null);
 	const popup = ref(null);
 
+	const crownType = ref('1');
 	const san = ref('#B6802B');
 	const shi = ref('#ABABAB');
 	const bai = ref('#ABABAB');
@@ -204,6 +205,7 @@
 		// console.log(type)
 		tagLittleList.value = tagList;
 		if (type == 1) {
+			crownType.value='1';
 			san.value = '#B6802B'
 			shi.value = '#ABABAB'
 			bai.value = '#ABABAB'
@@ -212,6 +214,7 @@
 			pic3.value = '../../../static/images/warehouse/type_number_close.png';
 
 		} else if (type == 2) {
+			crownType.value='2';
 			san.value = '#ABABAB'
 			shi.value = '#B6802B'
 			bai.value = '#ABABAB'
@@ -219,6 +222,7 @@
 			pic2.value = '../../../static/images/warehouse/type_number_open.png';
 			pic3.value = '../../../static/images/warehouse/type_number_close.png';
 		} else if (type == 3) {
+			crownType.value='3';
 			san.value = '#ABABAB'
 			shi.value = '#ABABAB'
 			bai.value = '#B6802B'
@@ -251,15 +255,32 @@
 		});
 	};
 	const cilckRecord = (productCategoryId) => {
-		console.log('Navigating with productCategoryId:', productCategoryId);
+		// console.log('Navigating with productCategoryId:', productCategoryId);
 		uni.navigateTo({
 			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckDetail = () => {
+	const cilckDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/warehouse/numberDefaultDetail/index'
+			url: '/pages/warehouse/numberDefaultDetail/index?productTempId='+id
 		});
+	};
+	const cilckNumberDetail = (crownType,id,tagId) => {
+		const tagIds = [];
+		if(tagId){
+			tagIds.push(tagId);
+		}
+		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds))
+		if(crownType=='1'){
+			uni.navigateTo({
+				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId='+id+'&crownType='+crownType+'&fuzzyStr='+'&tagIds='+tagIdsStr
+			});
+		}else{
+			uni.navigateTo({
+				url: '/pages/warehouse/findNumberDetail/index?productTempId='+id+'&crownType='+crownType+'&fuzzyStr='+''+'&tagIds='+tagIdsStr
+			});
+		}
+		
 	};
 	const toMember = () => {
 		uni.navigateTo({
@@ -334,7 +355,7 @@
 	}
 
 	.normal-login-container {
-		width: 100%;
+		width: 750rpx;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -707,7 +728,7 @@
 								font-family: PingFangSC, PingFang SC;
 								font-weight: 400;
 								font-size: 24rpx;
-								color: #ABABAB;
+								color: #C46200;
 								line-height: 24rpx;
 								text-align: right;
 								font-style: normal;

@@ -40,6 +40,7 @@ const request = config => {
           reject('后端接口连接异常')
           return
         } */
+		// console.log('response:'+JSON.stringify(response))
 		const res=response
         const code = res.data.code || 200
         const msg = errorCode[code] || res.data.msg || errorCode['default']

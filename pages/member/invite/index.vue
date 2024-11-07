@@ -51,7 +51,7 @@
 
 	const onLoad = () => {
 		getInviteCode().then(res => {
-			console.log('res1:' + JSON.stringify(res))
+			// console.log('res1:' + JSON.stringify(res))
 			if (res.code == 200) {
 				inviteCode.value = res.data.inviteCode;
 				appUrl.value = res.data.url;

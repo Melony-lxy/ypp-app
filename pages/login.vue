@@ -131,7 +131,7 @@
 				phone: loginForm.value.phone
 			});
 			if (res.code == 200) { //调用成功之后的操作
-				console.log('res:' + JSON.stringify(res))
+				console.log('验证码res:' + JSON.stringify(res))
 			}
 		} catch (err) {
 			// console.log(err);

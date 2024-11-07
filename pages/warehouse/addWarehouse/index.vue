@@ -184,10 +184,10 @@
 	};
 
 	const clickWarehousing = () => {
-		console.log('addForm.value: '+JSON.stringify(addForm.value))
+		// console.log('addForm.value: '+JSON.stringify(addForm.value))
 
 		warehousing(addForm.value).then(res => {
-			console.log('res: ' + JSON.stringify(res));
+			// console.log('res: ' + JSON.stringify(res));
 			if(res.code==200){
 				uni.switchTab({
 					url: '/pages/warehouse/myWarehouse/index'
@@ -254,7 +254,7 @@
 			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				console.log(JSON.stringify(res));
+				// console.log(JSON.stringify(res));
 				addImage.value = res.tempFilePaths[0];
 				shibie_image.value = res.tempFilePaths[0];
 				isSHibie.value = true;
@@ -262,7 +262,7 @@
 					name: 'file',
 					filePath: addImage.value
 				}).then(res => {
-					console.log(JSON.stringify(res));
+					// console.log(JSON.stringify(res));
 					addForm.value.imageUrls[0] = res.data.url;
 				})
 			}
@@ -273,7 +273,7 @@
 		popup.value.close()
 	}
 	const confirm = (value) => {
-		console.log(value)
+		// console.log(value)
 		popup.value.close()
 	}
 	const shibieClick = () => {
@@ -303,9 +303,9 @@
 			filePath: addImage.value,
 			formData: imageForm.value
 		};
-		console.log('imageData: ' + JSON.stringify(imageData))
+		// console.log('imageData: ' + JSON.stringify(imageData))
 		imageRecognitionText(imageData).then(res => {
-			console.log(JSON.stringify(res));
+			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
 			let numberGroupList = backObj.numberGroupList;

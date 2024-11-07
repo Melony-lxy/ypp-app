@@ -33,6 +33,25 @@ export function productWarehousingRecordDetailById(id, opType) {
 	})
 }
 
+// 详情   默认号码列表
+export function findDefaultNumberList(params) {
+	return request({
+		url: '/product/loongBanknote/findDefaultNumberList',
+		method: 'get',
+		params: params
+	})
+}
+
+// 号码检索
+export function findNumberList(params, data) {
+	return request({
+		url: '/product/loongBanknote/findNumberList',
+		method: 'post',
+		data: data,
+		params: params
+	})
+}
+
 // 入库接口
 export function warehousing(data) {
 	return request({

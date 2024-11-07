@@ -16,7 +16,7 @@ export function getBanknoteRateList() {
 	})
 }
 
-// 查询评级列表
+// 查询价格表菜单
 export function getLoongBanknoteEvaluateMenus() {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=1',
@@ -24,10 +24,17 @@ export function getLoongBanknoteEvaluateMenus() {
 	})
 }
 
-// 查询评级列表
+// 查询价格表
 export function getLoongBanknoteEvaluates() {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates',
+		method: 'get'
+	})
+}
+// 号码表筛选标签
+export function getLoongBanknoteTags() {
+	return request({
+		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTags',
 		method: 'get'
 	})
 }

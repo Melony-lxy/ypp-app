@@ -60,7 +60,7 @@
 	} from '@/api/product/productTemp.js';
 	import Pagination from '@/components/page/Pagination.vue';
 
-	const productTempId = ref('');
+	const recordDetailId = ref('');
 	const opType = ref('');
 	const recordObj = ref({
 		imageUrls: [],
@@ -90,25 +90,25 @@
 
 	// 点击按钮时切换显示状态
 	const showAll = () => {
-		console.log('进来了');
+		// console.log('进来了');
 		showAllFlag.value = !showAllFlag.value;
-		console.log('displayedNumbers:' + JSON.stringify(displayedNumbers.value))
+		// console.log('displayedNumbers:' + JSON.stringify(displayedNumbers.value))
 	};
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
-			productTempId.value = options.id || "";
+			recordDetailId.value = options.id || "";
 			opType.value = options.opType || "";
 		}
-		if (productTempId.value == "") {
-			productTempId.value = "c1c24ef232b045c79386403d1e01604f";
+		if (recordDetailId.value == "") {
+			recordDetailId.value = "c1c24ef232b045c79386403d1e01604f";
 		}
 		if (opType.value == "") {
 			opType.value = 0;
 		}
 
-		productWarehousingRecordDetailById(productTempId.value, opType.value).then(res => {
+		productWarehousingRecordDetailById(recordDetailId.value, opType.value).then(res => {
 			if (res.code == 200) {
 				dealObj(res);
 			}
@@ -170,7 +170,7 @@
 				banknoteNumberGroupVo.banknoteNumberTenGroupList.push(banknoteNumberTen);
 
 				for (let ge = 0; ge < 10; ge++) {
-					let twoLast = formatNumber(2, ge + 1);
+					let twoLast = formatNumber(2, ten * 10 + ge + 1);
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					if (ifExist) {
@@ -640,5 +640,6 @@
 				border-radius: 50%;
 			}
 		}
+	
 	}
 </style>
