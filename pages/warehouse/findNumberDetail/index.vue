@@ -52,12 +52,12 @@
 									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
 								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge"
-										@click="clickQuanxuan('ge',ge.ifSelectGe,index,indexShi,indexGe)"
-										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+									<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 										<text v-if="!ifEdit||!ge.ifExist" class="text-ge"
+											@click="jumpDetailPop('1',ge.number,'')"
 											:class="ge.textGe">{{ge.twoLast}}</text>
 										<text v-else class="text-ge"
+											@click="clickQuanxuan('ge',ge.ifSelectGe,index,indexShi,indexGe)"
 											:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
 									</view>
 								</view>
@@ -96,6 +96,8 @@
 				<text class="text-shanchu">删除</text>
 			</view>
 		</view>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
+			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
 	</view>
 </template>
 
@@ -105,6 +107,7 @@
 		reactive
 	} from 'vue';
 	import Pagination from '@/components/page/Pagination.vue';
+	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		findNumberList
 	} from '@/api/product/productTemp.js';
@@ -135,6 +138,23 @@
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
+
+	const numberDetailPop = ref(false);
+	const numberCrownType = ref('');
+	const numberFirst = ref('');
+	const numberLast = ref('');
+
+	const jumpDetailPop = (crownType, first, last) => {
+		numberCrownType.value = crownType;
+		numberFirst.value = first;
+		numberLast.value = last;
+		console.log('进来了跳转')
+		numberDetailPop.value = true;
+	};
+	const closePopNumberDetail = () => {
+		console.log('进来了跳转222')
+		numberDetailPop.value = false;
+	};
 
 	const clickQuanxuan = (opeType, boolType, baiIndex, shiIndex, geindex) => {
 		let baiVo = banknoteNumberGroupVoList.value[baiIndex];
@@ -515,6 +535,7 @@
 			}
 			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
 		});
+
 	};
 </script>
 

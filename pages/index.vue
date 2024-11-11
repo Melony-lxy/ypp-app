@@ -16,12 +16,16 @@
 		<!-- 功能按钮区域 -->
 		<view class="button-area">
 			<view class="btn-item1" @click="handleInput">
-				<view class="text-shengyu1">今日剩余10次</view>
+				<view class="view-shengyu1">
+					<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
+				</view>
 				<image class="image-input" src="/static/images/home/input.png"></image>
 				<label class="label-input">一键输入</label>
 			</view>
 			<view class="btn-item2" @click="handlePhoto">
-				<view class="text-shengyu2">今日剩余10次</view>
+				<view class="view-shengyu2">
+				<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+				</view>
 				<image class="image-photo" src="/static/images/home/photograph.png"></image>
 				<label class="label-photo">一键拍照</label>
 			</view>
@@ -42,11 +46,18 @@
 		onMounted,
 		computed
 	} from "vue";
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
+	import {
+		getSearchTimes
+	} from '@/api/product/productTemp.js';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
-	
+	const searchTimes = ref(0);
+
 	const clickSetting = () => {
 		uni.navigateTo({
 			url: '/pages/user/accountSet/index'
@@ -69,22 +80,31 @@
 		});
 
 	}
-	
+
 	const jmupToLogin = () => {
 		uni.navigateTo({
 			url: '/pages/login'
 		});
 	};
-	
-	const onLoad = () => {
-		// console.log('来了老弟')
-		
-		
-	
-	};
-	
-	
-	onLoad();
+
+	onLoad(() => {
+		uni.getSystemInfo({
+			success: (res) => {
+				let keyStr = res.deviceId;
+				getSearchTimes({
+					keyStr: keyStr
+				}, ifLogin.value).then(res => {
+					// console.log('res:' + JSON.stringify(res))
+					if (!ifLogin.value) {
+						searchTimes.value = res.data.times;
+					} else {
+						searchTimes.value = res.data.loginTimes;
+					}
+				})
+			},
+		});
+
+	});
 </script>
 
 <style scoped lang="scss">
@@ -194,17 +214,22 @@
 				background-image: url('/static/images/home/input_recognition.png');
 				background-size: cover;
 				background-position: center;
-
+				.view-shengyu1{
+					width: 336rpx;
+					display: flex;
+					justify-content: flex-end;
+				}
 				.text-shengyu1 {
-					width: 162rpx;
+					width: auto;
 					height: 40rpx;
-					margin-left: 174rpx;
+					padding-left: 32rpx;
+					padding-right: 8rpx;
 					background-image: url('/static/images/home/input_recognition_remaining.png');
 					background-size: cover;
 					background-position: center;
-					display: flex;
+					display: inline-flex;
 					align-items: center;
-					justify-content: center;
+					justify-content: flex-end;
 
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
@@ -233,11 +258,16 @@
 				background-image: url('/static/images/home/photo_recognition.png');
 				background-size: cover;
 				background-position: center;
-
+				.view-shengyu2{
+					width: 336rpx;
+					display: flex;
+					justify-content: flex-end;
+				}
 				.text-shengyu2 {
-					width: 162rpx;
+					width: auto;
 					height: 40rpx;
-					margin-left: 174rpx;
+					padding-left: 32rpx;
+					padding-right: 8rpx;
 					background-image: url('/static/images/home/photo_recognition_remaining.png');
 					background-size: cover;
 					background-position: center;

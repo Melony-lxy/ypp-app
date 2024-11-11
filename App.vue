@@ -6,8 +6,8 @@
 			// tabbar中间按钮点击事件
 			uni.onTabBarMidButtonTap(function(e) {
 				uni.navigateTo({
-					url: "/pages/release/release/index",
-					animationType: "slide-in-bottom", // 动画类型
+					url: "/pages/price/price/index",
+					animationType: "auto", // 动画类型
 					animationDuration: 150, // 窗口动画持续时间，单位为 ms
 					fail(err) {
 						// console.log(err)

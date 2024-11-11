@@ -35,12 +35,12 @@
 							</view>
 						</view>
 						<view class="view-ge">
-							<view class="view-ge-box" @click="clickQuanxuan('ge',ge.ifSelectGe,indexShi,indexGe)"
-								v-for="(ge,indexGe) in shi.numberList">
-								<view v-if="!ifEdit||!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
+							<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
+								<view v-if="!ifEdit||!ge.ifExist" @click="jumpDetailPop('1',ge.number,'')" class="view-text-margin" :class="ge.viewTextMargin">
 									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 								</view>
 								<view v-else class="view-text-margin"
+									@click="clickQuanxuan('ge',ge.ifSelectGe,indexShi,indexGe)"
 									:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
 									<text class="text-ge"
 										:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
@@ -62,6 +62,8 @@
 				<text class="text-shanchu">删除</text>
 			</view>
 		</view>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
+			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
 	</view>
 </template>
 
@@ -71,6 +73,7 @@
 		reactive
 	} from 'vue';
 	import Pagination from '@/components/page/Pagination.vue';
+	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		findNumberList
 	} from '@/api/product/productTemp.js';
@@ -101,6 +104,23 @@
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
+
+	const numberDetailPop = ref(false);
+	const numberCrownType = ref('');
+	const numberFirst = ref('');
+	const numberLast = ref('');
+
+	const jumpDetailPop = (crownType, first, last) => {
+		numberCrownType.value = crownType;
+		numberFirst.value = first;
+		numberLast.value = last;
+		console.log('进来了跳转')
+		numberDetailPop.value = true;
+	};
+	const closePopNumberDetail = () => {
+		console.log('进来了跳转222')
+		numberDetailPop.value = false;
+	};
 
 	const clickQuanxuan = (opeType, boolType, shiIndex, geindex) => {
 		let shiVo = banknoteNumberGroupVoList.value[shiIndex];

@@ -16,48 +16,24 @@
 				<image class="image-select-list" src="/static/images/first/select_list.png"></image>
 			</label>
 			<label class="label-aaa">
-				<text class="text-j">J</text>
+				<text class="text-j">J0</text>
 			</label>
 			<view>
-				<input class="input-aaa" placeholder="请输入8位数字"></input>
-				<input class="input-aaa" placeholder="请输入连号数量"></input>
+				<input class="input-aaa" type="number" maxlength="8" v-model="number" placeholder="请输入8位数字"></input>
+				<input class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum"
+					placeholder="请输入连号数量"></input>
 			</view>
 		</view>
 		<view class="view-tag">
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">散钞</text>
+			<view class="view-select-box" @click="clickSelect(index,item)" v-for="(item,index) in banknoteTypeList">
+				<view class="view-select" v-if="index != selectIndex"></view>
+				<image class="image-selected" v-if="index == selectIndex" src="/static/images/first/selected.png">
+				</image>
+				<text class="text-type">{{item}}</text>
 			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标十</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标二十</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标百</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">十连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">二十连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">百连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">捆货</text>
-			</view>
-			<view class="view-select-box" style="width: 340rpx;">
-				<image class="image-selected" src="/static/images/first/selected.png"></image>
+			<view class="view-select-box" @click="clickSelect(6,'连号')" style="width: 340rpx;">
+				<view class="view-select" v-if="6 != selectIndex"></view>
+				<image class="image-selected" v-if="6 == selectIndex" src="/static/images/first/selected.png"></image>
 				<text class="text-type">连号</text>
 				<text class="text-type2">*最多输入100个连号</text>
 			</view>
@@ -70,17 +46,73 @@
 <script setup>
 	import {
 		onMounted,
-		ref
+		ref,
+		watch
 	} from 'vue';
+	import {
+		ConsecutiveNumTypeEnum
+	} from "../../../enum/ConsecutiveNumTypeEnum";
+	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
+	const selectIndex = ref(0);
+	const imageForm = ref({
+		crownType: '1',
+		joinNum: '',
+		typeName: '散钞',
+		numberList: []
+	});
+	const number = ref('');
+	watch(number, (newValue, oldValue) => {
+		console.log(`Name changed from ${oldValue} to ${newValue}`);
+		imageForm.value.numberList = ['J0' + newValue];
+		// 在这里执行副作用操作，比如发请求或更新其他数据
+	});
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
 	const jumpMatchNumber = () => {
+
+		console.log('objStr:' + JSON.stringify(imageForm.value));
+		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
+		console.log('objStr:' + objStr);
+
 		uni.navigateTo({
-			url: '/pages/first/matchNumber/index'
+			url: '/pages/first/matchNumber/index?objStr=' + objStr
 		});
+
+	};
+
+	const clickSelect = (index, typeName) => {
+		selectIndex.value = index;
+		imageForm.value.typeName = typeName;
+		switch (index) {
+			case 0:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
+				break;
+			case 1:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.SHI_LIAN.code;
+				break;
+			case 2:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BAI_LIAN.code;
+				break;
+			case 3:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 10;
+				break;
+			case 4:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 20;
+				break;
+			case 5:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 100;
+				break;
+			case 6:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+			default:
+				break;
+		}
 	};
 
 	const onload = () => {
@@ -89,12 +121,13 @@
 	onload();
 </script>
 <style lang="scss" scoped>
-	.page{
+	.page {
 		background: #F8F8F8;
 	}
+
 	.container {
 		width: 750rpx;
-		
+
 
 		.back-button {
 			width: 48rpx;
@@ -165,7 +198,7 @@
 				width: 308rpx;
 				height: 82rpx;
 				margin: 20rpx 15rpx;
-				background-image: url('/static/images/first/input_border.png');
+				background-image: url('/static/images/first/input_border_308_82.png');
 				background-size: cover;
 				background-position: center;
 				display: flex;
@@ -204,7 +237,7 @@
 				width: 308rpx;
 				height: 82rpx;
 				margin: 20rpx 15rpx;
-				background-image: url('/static/images/first/input_border.png');
+				background-image: url('/static/images/first/input_border_308_82.png');
 				background-size: cover;
 				background-position: center;
 

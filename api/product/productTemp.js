@@ -42,12 +42,69 @@ export function findDefaultNumberList(params) {
 	})
 }
 
+// 修改评级
+export function updateRate(data) {
+	return request({
+		url: '/product/loongBanknote/updateRate',
+		method: 'post',
+		data: data
+	})
+}
+
 // 号码检索
 export function findNumberList(params, data) {
 	return request({
 		url: '/product/loongBanknote/findNumberList',
 		method: 'post',
 		data: data,
+		params: params
+	})
+}
+
+// 配号
+export function matchNumber(params, data, ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/noToken/loongBanknote/matchNumber';
+	} else {
+		url = '/product/loongBanknote/matchNumber';
+	}
+	console.log('ifLogin:' + ifLogin);
+	console.log('url:' + url);
+	return request({
+		url: url,
+		method: 'post',
+		data: data,
+		params: params
+	})
+}
+
+// 号码详情
+export function getNumDetail(data, ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/noToken/loongBanknote/getNumDetail';
+	} else {
+		url = '/product/loongBanknote/getNumDetail';
+	}
+	return request({
+		url: url,
+		method: 'post',
+		data: data
+	})
+}
+
+// 次数获取
+export function getSearchTimes(params, ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/userNum/noToken/getSearchTimes';
+	} else {
+		url = '/product/userNum/getSearchTimes';
+	}
+	return request({
+		url: url,
+		method: 'get',
 		params: params
 	})
 }

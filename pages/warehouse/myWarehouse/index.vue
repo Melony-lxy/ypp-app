@@ -159,7 +159,7 @@
 	} from "vue";
 	import {
 		BanknoteCaregoryEnum
-	} from '@/enum/BanknoteCaregory.js';
+	} from '@/enum/BanknoteCaregoryEnum.js';
 
 	//常规参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -331,10 +331,7 @@
 	};
 
 	const onLoad = () => {
-		if (ifLogin.value == undefined ||
-			ifLogin.value == null ||
-			ifLogin.value == '' ||
-			ifLogin.value == 0) {
+		if (!ifLogin.value) {
 			uni.reLaunch({
 				url: '/pages/login'
 			});

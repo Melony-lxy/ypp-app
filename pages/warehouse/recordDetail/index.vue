@@ -37,13 +37,15 @@
 						</view>
 						<view class="ge-box" :class="shi.geBox">
 							<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-								<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+								<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 							</view>
 						</view>
 					</view>
 				</view>
 			</view>
 		</view>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
+			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
 	</view>
 </template>
 
@@ -59,7 +61,7 @@
 		productWarehousingRecordDetailById
 	} from '@/api/product/productTemp.js';
 	import Pagination from '@/components/page/Pagination.vue';
-
+	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	const recordDetailId = ref('');
 	const opType = ref('');
 	const recordObj = ref({
@@ -67,6 +69,24 @@
 		repeatNumbers: []
 	});
 	const showAllFlag = ref(false);
+	
+	const numberDetailPop = ref(false);
+	const numberCrownType = ref('');
+	const numberFirst = ref('');
+	const numberLast = ref('');
+	
+	const jumpDetailPop = (crownType, first, last) => {
+		numberCrownType.value = crownType;
+		numberFirst.value = first;
+		numberLast.value = last;
+		console.log('进来了跳转')
+		numberDetailPop.value = true;
+	};
+	const closePopNumberDetail = () => {
+		console.log('进来了跳转222')
+		numberDetailPop.value = false;
+	};
+	
 	// 计算显示的数字数量
 	const displayedNumbers = computed(() => {
 		const numbers = recordObj.value.repeatNumbers || [];

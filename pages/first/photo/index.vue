@@ -12,53 +12,28 @@
 			<text class="text-shibie-num">识别号码</text>
 			<view class="view-shibie-grey">
 				<view class="view-border-border">
-					<image class="image-shibie-iamge" :src="shibie_image"></image>
+					<image class="image-shibie-iamge" @click="clickAddImage" :src="shibie_image"></image>
 					<image class="image-scan" :class="{ 'paused': isPaused }"
 						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
 			</view>
 		</view>
 		<view class="view-tag">
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">散钞</text>
+			<view class="view-select-box" @click="clickSelect(index)" v-for="(item,index) in banknoteTypeList">
+				<view class="view-select" v-if="index != selectIndex"></view>
+				<image class="image-selected" v-if="index == selectIndex" src="/static/images/first/selected.png">
+				</image>
+				<text class="text-type">{{item}}</text>
 			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标十</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标二十</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">标百</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">十连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">二十连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">百连</text>
-			</view>
-			<view class="view-select-box">
-				<view class="view-select"></view>
-				<text class="text-type">捆货</text>
-			</view>
-			<view class="view-select-box" style="width: 340rpx;">
-				<image class="image-selected" src="/static/images/first/selected.png"></image>
+			<view class="view-select-box" @click="clickSelect(6)" style="width: 340rpx;">
+				<image class="image-selected" v-if="6 == selectIndex" src="/static/images/first/selected.png"></image>
+				<view class="view-select" v-if="6 != selectIndex"></view>
 				<text class="text-type">连号</text>
 				<text class="text-type2">*最多输入100个连号</text>
 			</view>
 		</view>
 		<view class="view-input">
-			<input class="input-aaa" placeholder="请输入连号数量"></input>
+			<input class="input-aaa" maxlength="3" v-model="imageForm.joinNum" type="number" placeholder="请输入连号数量"></input>
 		</view>
 
 		<view class="view-button">
@@ -72,28 +47,120 @@
 		ref
 	} from 'vue';
 	import {
-		getLoongBanknoteEvaluateMenus,
-		getLoongBanknoteEvaluates
-	} from '@/api/product/select.js';
+		onLoad,
+	} from "@dcloudio/uni-app";
+	import {
+		ConsecutiveNumTypeEnum
+	} from "../../../enum/ConsecutiveNumTypeEnum";
+	import {
+		BanknoteCaregoryEnum
+	} from "../../../enum/BanknoteCaregoryEnum";
+	import {
+		imageRecognitionTextSearch
+	} from '@/api/product/productTemp.js';
+	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
+	const selectIndex = ref(0);
 	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
 	const isPaused = ref(true);
+	const numberList = ref([]);
+	const imageForm = ref({
+		crownType: '1',
+		banknoteType: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,
+		joinNum: '',
+		numberList: []
+	});
+	// const addForm = ref({
+	// 	ifFirst: '1',
+	// 	keyStr: '',
+	// 	crownType: '',
+	// 	numberList: []
+	// });
 
 	const shibieClick = () => {
-		isPaused.value = !isPaused.value;
-		uni.navigateTo({
-			url: '/pages/first/matchNumber/index'
-		});
+		if(!isPaused.value) return;
+		isPaused.value = false;
+		let imageData = {
+			name: 'file',
+			filePath: shibie_image.value,
+			formData: imageForm.value
+		};
+		// console.log('imageData: ' + JSON.stringify(imageData))
+		imageRecognitionTextSearch(imageData).then(res => {
+			console.log(JSON.stringify(res));
+			imageForm.value.numberList = res.data;
+			let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
+			uni.navigateTo({
+				url: '/pages/first/matchNumber/index?objStr='+objStr
+			});
+		}).finally(() => {
+			isPaused.value = true;
+		})
+		
 	};
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-	const onload = () => {
-
-	}
-	onload();
+	const clickAddImage = () => {
+		uni.chooseImage({
+			count: 1, //默认9
+			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sourceType: ['album', 'camera'], //从相册选择
+			success: function(res) {
+				// console.log(JSON.stringify(res));
+				shibie_image.value = res.tempFilePaths[0];
+				
+			}
+		});
+	};
+	
+	const clickSelect = (index) => {
+		selectIndex.value = index;
+		switch (index) {
+			case 0:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
+				break;
+			case 1:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.SHI_LIAN.code;
+				break;
+			case 2:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BAI_LIAN.code;
+				break;
+			case 3:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 10;
+				break;
+			case 4:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 20;
+				break;
+			case 5:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 100;
+				break;
+			case 6:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+			default:
+				break;
+		}
+	};
+	onLoad((options) => {
+	
+		uni.getSystemInfo({
+			success: (res) => {
+				// console.log('res:'+JSON.stringify(res));
+				// addForm.keyStr=res.deviceId;
+				
+			},
+		});
+		
+	
+	});
+	
 </script>
+
+
 <style lang="scss" scoped>
 	@keyframes scan-animation {
 		0% {
@@ -326,7 +393,7 @@
 				// margin: 20rpx 15rpx;
 				margin-top: 10rpx;
 				margin-left: 24rpx;
-				background-image: url('/static/images/first/input_border2.png');
+				background-image: url('/static/images/first/input_border_338_82.png');
 				background-size: cover;
 				background-position: center;
 
