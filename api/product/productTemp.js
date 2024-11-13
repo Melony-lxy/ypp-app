@@ -117,6 +117,14 @@ export function warehousing(data) {
 		data: data
 	})
 }
+// 删除接口
+export function deleteStock(data) {
+	return request({
+		url: '/product/productTemp/deleteStock',
+		method: 'post',
+		data: data
+	})
+}
 
 // 图像上传
 export function uploadPost(data) {

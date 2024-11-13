@@ -62,7 +62,7 @@
 								<text class="loong-taxt-stock">总计价格：</text>
 								<text class="loong-taxt-asset">¥{{item.asset}}</text>
 							</view>
-							<label class="loong-label" @click="clickDelete">删除</label>
+							<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
 							<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
 							<label class="loong-label" @click="cilckDetail(item.id)">详情</label>
 						</view>
@@ -71,7 +71,8 @@
 						<text class="loong-type-num">类型/数量</text>
 						<view class="loong-bank-big">
 							<view class="view-san">
-								<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'')">{{item.jsonObject.san.name}}</label>
+								<label class="label-san-name"
+									@click="cilckNumberDetail('1',item.id,'')">{{item.jsonObject.san.name}}</label>
 								<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
 									<text class="text-san-num"
 										:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
@@ -79,7 +80,8 @@
 								</view>
 							</view>
 							<view class="view-san">
-								<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'')">{{item.jsonObject.shi.name}}</label>
+								<label class="label-san-name"
+									@click="cilckNumberDetail('2',item.id,'')">{{item.jsonObject.shi.name}}</label>
 								<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
 									<text class="text-san-num"
 										:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
@@ -88,7 +90,8 @@
 								</view>
 							</view>
 							<view class="view-san">
-								<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'')">{{item.jsonObject.bai.name}}</label>
+								<label class="label-san-name"
+									@click="cilckNumberDetail('3',item.id,'')">{{item.jsonObject.bai.name}}</label>
 								<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
 									<text class="text-san-num"
 										:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
@@ -101,7 +104,8 @@
 						<view class="loong-bank-little">
 							<label
 								v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
-								:key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id)">
+								:key="litleItem.id" class="label-tag"
+								@click="cilckNumberDetail(crownType,item.id,litleItem.id)">
 								<text class="text-tag-name">{{litleItem.name}}</text>
 								<text class="text-tag-num">x{{litleItem.count}}</text>
 							</label>
@@ -187,6 +191,9 @@
 	const pageSize = 15; // 每页数据条数
 	const noMoreData = ref(false); // 无更多数据标志
 
+	const productCategoryId = ref('');
+	const productTempId = ref('');
+
 	const fetchItems = (pageNum) => {
 		return new Promise((resolve) => {
 			getWarehouseProductList(pageNum, pageSize).then(res => {
@@ -205,7 +212,7 @@
 		// console.log(type)
 		tagLittleList.value = tagList;
 		if (type == 1) {
-			crownType.value='1';
+			crownType.value = '1';
 			san.value = '#B6802B'
 			shi.value = '#ABABAB'
 			bai.value = '#ABABAB'
@@ -214,7 +221,7 @@
 			pic3.value = '../../../static/images/warehouse/type_number_close.png';
 
 		} else if (type == 2) {
-			crownType.value='2';
+			crownType.value = '2';
 			san.value = '#ABABAB'
 			shi.value = '#B6802B'
 			bai.value = '#ABABAB'
@@ -222,7 +229,7 @@
 			pic2.value = '../../../static/images/warehouse/type_number_open.png';
 			pic3.value = '../../../static/images/warehouse/type_number_close.png';
 		} else if (type == 3) {
-			crownType.value='3';
+			crownType.value = '3';
 			san.value = '#ABABAB'
 			shi.value = '#ABABAB'
 			bai.value = '#B6802B'
@@ -246,12 +253,14 @@
 	};
 	const clickText = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/deleteText/index'
+			url: '/pages/warehouse/deleteText/index?productCategoryId=' + productCategoryId.value +
+				'&productTempId=' + productTempId.value
 		});
 	};
 	const clickPhoto = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/deletePhoto/index'
+			url: '/pages/warehouse/deletePhoto/index?productCategoryId=' + productCategoryId.value +
+				'&productTempId=' + productTempId.value
 		});
 	};
 	const cilckRecord = (productCategoryId) => {
@@ -262,25 +271,27 @@
 	};
 	const cilckDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/warehouse/numberDefaultDetail/index?productTempId='+id
+			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id
 		});
 	};
-	const cilckNumberDetail = (crownType,id,tagId) => {
+	const cilckNumberDetail = (crownType, id, tagId) => {
 		const tagIds = [];
-		if(tagId){
+		if (tagId) {
 			tagIds.push(tagId);
 		}
 		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds))
-		if(crownType=='1'){
+		if (crownType == '1') {
 			uni.navigateTo({
-				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId='+id+'&crownType='+crownType+'&fuzzyStr='+'&tagIds='+tagIdsStr
+				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + id + '&crownType=' +
+					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr
 			});
-		}else{
+		} else {
 			uni.navigateTo({
-				url: '/pages/warehouse/findNumberDetail/index?productTempId='+id+'&crownType='+crownType+'&fuzzyStr='+''+'&tagIds='+tagIdsStr
+				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
+					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr
 			});
 		}
-		
+
 	};
 	const toMember = () => {
 		uni.navigateTo({
@@ -295,8 +306,10 @@
 
 
 
-	const clickDelete = (e) => {
-		popup.value.open()
+	const clickDelete = ( productTempIdCan, productCategoryIdCan) => {
+		productCategoryId.value = productCategoryIdCan;
+		productTempId.value = productTempIdCan;
+		popup.value.open();
 	};
 	const closePopup = () => {
 		popup.value.close()
@@ -337,7 +350,7 @@
 			});
 		} else {
 			isRuku.value = uni.getStorageSync('isRuku');
-				handleRefresh();
+			handleRefresh();
 		}
 
 	};
@@ -720,7 +733,7 @@
 							.loong-taxt-stock {
 								// margin-top: 24rpx;
 								margin-bottom: 26rpx;
-								width: 200rpx;
+								width: 250rpx;
 								height: 24rpx;
 								font-family: PingFangSC, PingFang SC;
 								font-weight: 400;

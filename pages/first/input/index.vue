@@ -35,7 +35,7 @@
 				<view class="view-select" v-if="6 != selectIndex"></view>
 				<image class="image-selected" v-if="6 == selectIndex" src="/static/images/first/selected.png"></image>
 				<text class="text-type">连号</text>
-				<text class="text-type2">*最多输入100个连号</text>
+				<text class="text-type2">*最多输入100张连号</text>
 			</view>
 		</view>
 		<view class="view-button">

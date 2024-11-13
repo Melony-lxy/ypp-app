@@ -1,22 +1,1019 @@
 <template>
-	<view>
-		
+	<view class="normal-login-container">
+		<view class="view-head">
+			<image @click="backClick" class="image-cha" src="../../../static/images/head/close.png">
+			</image>
+			<text class="text-head-add">号码删除</text>
+			<label class="button-confirm">
+				<text class="text-confirm" @click="clickWarehousing">确定</text>
+			</label>
+		</view>
+		<view class="view-select">
+
+			<text class="text-add-image">添加图片</text>
+			<view class="view-image-litle-box">
+				<image class="image-add" @click="clickAddImage" :src="addImage"></image>
+				<image @click="closeShibie" class="quan-cha" v-if="isSHibie==true"
+					src="/static/images/head/quan_cha.png"></image>
+			</view>
+
+
+			<view v-if="isSHibie==true" class="view-select-div-box">
+				<text class="text-add-image">分类</text>
+				<view class="view-classification-big">
+					<label
+						:class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'"
+						@click="getElementAttributes(index,'.label-classification')" v-for="(item, index) in biaoqian"
+						:key="index">
+						{{ item.name }}
+					</label>
+				</view>
+				<image class="image-select" :style="{ marginLeft: classificationLeft }"
+					src="../../../static/images/warehouse/addWarehouse/select.png"></image>
+				<view class="view-classification-little">
+					<view class="view-class-little1">
+						<label class="label-class-little"
+							:class="selectedLabelIndex2 === index ? 'label-class-little-selected' : 'label-class-little'"
+							@click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
+							{{ item.name }}
+						</label>
+					</view>
+					<view class="view-class-little2">
+						<label
+							:class="selectedLabelIndex3 === index ? 'label-class-little-selected' : 'label-class-little'"
+							@click="clickClass3(index,item.id)" v-for="(item, index) in biaoqian3" :key="index">
+							{{ item.name }}
+						</label>
+					</view>
+				</view>
+				<!-- <text class="text-add-image">评级</text>
+				<view class="view-classification-big">
+					<label class="label-rate"
+						:class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'"
+						@click="getElementAttributes(index,'.label-rate')" v-for="(item, index) in rate" :key="index">
+						{{ item.name }}
+					</label>
+				</view>
+				<image class="image-select" :style="{ marginLeft: rateLeft }"
+					src="../../../static/images/warehouse/addWarehouse/select.png"></image>
+				<view class="view-rate-little">
+					<label class="label-rate-little"
+						:class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
+						@click="clickRate2(index,item.id)" v-for="(item, index) in rateLittle" :key="index">
+						{{ item.name }}
+					</label>
+				</view> -->
+			</view>
+		</view>
+
+		<view v-if="isSHibie==true" class="view-foot-before">
+			<text class="text-shibie-num">识别号码</text>
+			<view v-if="isFirstClick==true" class="view-shibie-grey">
+				<view class="view-border-border">
+					<image class="image-shibie-iamge" :src="shibie_image"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }"
+						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+				</view>
+				<label @click="shibieClick" class="lable-shibie-text">识别号码</label>
+			</view>
+			<view v-if="isFirstClick==false" class="view-shibie-grey" style="display: flex; flex-direction: row;">
+				<view class="view-border-border" style="left: 24rpx;">
+					<image class="image-shibie-iamge" :src="shibie_image"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }"
+						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+				</view>
+				<image @click="shibieClick" class="re-identify-image"
+					src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
+				<text @click="shibieClick" class="re-identify-text">重新识别</text>
+			</view>
+			<view v-if="isFirstClick==false" class="view-number">
+				<label class="lianhao-type">{{xianshType}}</label>
+				<view class="view-for-number">
+					<text v-for="item in numberList" :key="item.id" class="text-number">{{item}}</text>
+				</view>
+			</view>
+		</view>
+		<view>
+			<uni-popup ref="popup" type="bottom">
+				<view class="view-popup">
+					<view class="popup-header">
+						<text class="text-title">选择冠号类型</text>
+						<image @click="closePopup" class="image-cha" src="/static/images/head/close_grey.png"></image>
+					</view>
+					<view class="view-tag">
+						<view class="view-select-box" v-for="(item,index) in banknoteTypeList">
+							<view @click="clickSelect(index)" v-if="index != selectIndex" class="view-select-quan">
+							</view>
+							<image @click="clickSelect(index)" v-if="index == selectIndex" class="image-selected"
+								src="/static/images/first/selected.png"></image>
+							<text class="text-type">{{item}}</text>
+						</view>
+					</view>
+					<view class="view-tag2">
+						<view class="view-select-box">
+							<view @click="clickSelect(8)" v-if="8 != selectIndex" class="view-select-quan"></view>
+							<image @click="clickSelect(8)" v-if="8 == selectIndex" class="image-selected"
+								src="/static/images/first/selected.png"></image>
+							<text class="text-type">连号</text>
+						</view>
+						<input v-model="imageForm.joinNum " type="number" class="input-text" />
+					</view>
+					<label @click="imageTextClick" class="label-queren">确认</label>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
-<script>
-	export default {
-		data() {
-			return {
-				
+<script setup>
+	import {
+		ref
+	} from "vue";
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
+	import {
+		getMoneyItemList,
+		getBanknoteRateList
+	} from '@/api/product/select.js';
+	import {
+		deleteStock,
+		uploadPost,
+		imageRecognitionText
+	} from '@/api/product/productTemp.js';
+	import {
+		ConsecutiveNumTypeEnum
+	} from "../../../enum/ConsecutiveNumTypeEnum";
+	const isSHibie = ref(false);
+	const isFirstClick = ref(true);
+	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
+	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
+	const productTempId = ref('');
+	const isPaused = ref(true);
+	const classificationLeft = ref('70rpx');
+	const rateLeft = ref('70rpx');
+	const biaoqian = ref([]);
+	const biaoqian2 = ref([]);
+	const biaoqian3 = ref([]);
+	const rate = ref([]);
+	const rateLittle = ref([]);
+	const selectedLabelIndex = ref(0);
+	const selectedLabelIndex2 = ref(0);
+	const selectedLabelIndex3 = ref(0);
+	const selectedLabelRateIndex = ref(0);
+	const selectedLabelRateIndex2 = ref(null);
+	const popupShow = ref(true);
+	const popup = ref(null);
+	const selectIndex = ref(0);
+	const xianshType = ref('');
+	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
+	const addForm = ref({
+		productCategoryId: "",
+		productTempId:"",
+		// rateId: "",
+		imageUrls: [],
+		numbers: ''
+		// storageType: '1'
+	});
+	const imageForm = ref({
+		crownType: '1',
+		banknoteType: '',
+		joinNum: ''
+	});
+	const numberList = ref([]);
+	const backClick = () => {
+		// 在C页面内 navigateBack，将返回A页面
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+
+	const clickWarehousing = () => {
+		console.log('addForm.value: '+JSON.stringify(addForm.value))
+
+		deleteStock(addForm.value).then(res => {
+			// console.log('res: ' + JSON.stringify(res));
+			if (res.code == 200) {
+				uni.switchTab({
+					url: '/pages/warehouse/myWarehouse/index'
+				});
+
 			}
-		},
-		methods: {
-			
+		})
+	};
+	const clickSelect = (index) => {
+		selectIndex.value = index;
+		if (index == 8) {
+			xianshType.value = '连号'
+		} else {
+			xianshType.value = banknoteTypeList.value[index]
 		}
+		// console.log('xianshType.value:' + xianshType.value)
+		switch (index) {
+			case 0:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 1:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.SHI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 2:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.ER_SHI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 3:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BAI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 4:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 5:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 6:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 7:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BUNDLE.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 8:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				break;
+			default:
+				break;
+		}
+	};
+	const closeShibie = () => {
+		isSHibie.value = false;
+		addImage.value = '../../../static/images/warehouse/addWarehouse/add_image.png';
+	};
+	const clickAddImage = () => {
+		uni.chooseImage({
+			count: 1, //默认9
+			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sourceType: ['album', 'camera'], //从相册选择
+			success: function(res) {
+				// console.log(JSON.stringify(res));
+				addImage.value = res.tempFilePaths[0];
+				shibie_image.value = res.tempFilePaths[0];
+				isSHibie.value = true;
+				uploadPost({
+					name: 'file',
+					filePath: addImage.value
+				}).then(res => {
+					// console.log(JSON.stringify(res));
+					addForm.value.imageUrls[0] = res.data.url;
+				})
+			}
+		});
+
+	};
+	const closePopup = () => {
+		popup.value.close()
 	}
+	const confirm = (value) => {
+		// console.log(value)
+		popup.value.close()
+	}
+	const shibieClick = () => {
+		if (!isPaused.value) return;
+		popup.value.open();
+	};
+
+	const clickClass2 = (index) => {
+		selectedLabelIndex2.value = index;
+		selectedLabelIndex3.value = 0;
+	};
+	const clickClass3 = (index, id) => {
+		selectedLabelIndex3.value = index;
+		addForm.value.productCategoryId = id;
+		imageForm.value.banknoteType = id;
+	};
+	const clickRate2 = (index, id) => {
+		selectedLabelRateIndex2.value = index;
+		addForm.value.rateId = id;
+	};
+	//号码识别接口
+	const imageTextClick = () => {
+		popup.value.close();
+		isPaused.value = false;
+		let imageData = {
+			name: 'file',
+			filePath: addImage.value,
+			formData: imageForm.value
+		};
+		// console.log('imageData: ' + JSON.stringify(imageData))
+		imageRecognitionText(imageData).then(res => {
+			// console.log(JSON.stringify(res));
+			isFirstClick.value = false;
+			let backObj = res.data;
+			let numberGroupList = backObj.numberGroupList;
+			xianshType.value = backObj.typeDesc + '：';
+			numberList.value = [];
+			addForm.value.numbers = [];
+			numberGroupList.map(item => addForm.value.numbers.push(...item.numberList));
+
+			switch (backObj.type) {
+				case ConsecutiveNumTypeEnum.LOOSE.code:
+					numberGroupList.map(item => numberList.value.push(...item.numberList));
+					xianshType.value = xianshType.value + numberList.value.length + '张';
+					break;
+				case ConsecutiveNumTypeEnum.SHI_LIAN.code:
+					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
+					xianshType.value = xianshType.value + numberGroupList.length + '组';
+					break;
+				case ConsecutiveNumTypeEnum.ER_SHI_LIAN.code:
+					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
+					xianshType.value = xianshType.value + numberGroupList.length + '组';
+					break;
+				case ConsecutiveNumTypeEnum.BAI_LIAN.code:
+					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
+					xianshType.value = xianshType.value + numberGroupList.length + '刀';
+					break;
+				case ConsecutiveNumTypeEnum.BUNDLE.code:
+					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
+					xianshType.value = xianshType.value + numberGroupList.length + '捆';
+					break;
+				case ConsecutiveNumTypeEnum.CUSTOM.code:
+					numberGroupList.map(item => numberList.value.push(...item.numberList));
+					xianshType.value = xianshType.value + numberList.value.length + '张';
+					break;
+				default:
+					break;
+			}
+
+		}).finally(() => {
+			isPaused.value = true;
+		})
+	};
+
+	const getElementAttributes = (index, className) => {
+		const systemInfo = uni.getSystemInfoSync();
+		const windowWidth = systemInfo.windowWidth;
+		const aa = 750 / windowWidth;
+		uni.createSelectorQuery()
+			.selectAll(className) // 选择所有元素
+			.boundingClientRect((data) => {
+				if (data && data[index]) {
+					let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
+					if (marginLeft <= 30) {
+						marginLeft = 30.0;
+					} else if (marginLeft >= 625) {
+						marginLeft = 625;
+					} else {}
+					if (className == '.label-classification') {
+						classificationLeft.value = marginLeft + 'rpx';
+					} else if (className == '.label-rate') {
+						rateLeft.value = marginLeft + 'rpx';
+					} else {}
+				}
+			})
+			.exec();
+
+
+		if (className == '.label-classification') {
+			selectedLabelIndex.value = index;
+			selectedLabelIndex2.value = 0;
+			selectedLabelIndex3.value = 0;
+			biaoqian2.value = biaoqian.value[0].childList;
+			biaoqian3.value = biaoqian.value[0].childList[0].childList;
+			addForm.value.productCategoryId = biaoqian3.value[0].id;
+			imageForm.value.banknoteType = biaoqian3.value[0].id;
+		} else if (className == '.label-rate') {
+			selectedLabelRateIndex.value = index;
+			selectedLabelRateIndex2.value = null;
+			rateLittle.value = rate.value[0].list;
+			addForm.value.productCategoryId = "";
+		} else {}
+
+	};
+
+
+
+	onLoad((options) => {
+		if (options) {
+			addForm.value.productTempId = options.productTempId;
+		}
+
+		// console.log('进来了，大兄弟')
+		getBanknoteRateList().then(res => {
+			rate.value = res.data;
+			rateLittle.value = res.data[0].list;
+			getElementAttributes(0, '.label-rate');
+
+		})
+
+		getMoneyItemList().then(res => {
+			biaoqian.value = res.data;
+			biaoqian2.value = res.data[0].childList;
+			biaoqian3.value = res.data[0].childList[0].childList;
+			getElementAttributes(0, '.label-classification');
+			// console.log(res)
+		})
+	});
 </script>
 
-<style>
+<style lang="scss" scoped>
+	@keyframes scan-animation {
+		0% {
+			top: 0%;
+		}
 
+		100% {
+			top: 85%;
+		}
+	}
+
+	.label-common {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		padding: 12rpx 28rpx;
+		margin-right: 20rpx;
+		border-radius: 12rpx;
+		white-space: nowrap;
+
+
+		font-family: PingFangSC, PingFang SC;
+		font-weight: 600;
+		font-size: 26rpx;
+		line-height: 26rpx;
+		text-align: left;
+		font-style: normal;
+	}
+
+	.label-common-big {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		padding: 12rpx 28rpx;
+		margin-right: 20rpx;
+		border-radius: 12rpx;
+		white-space: nowrap;
+
+
+		font-family: PingFangSC, PingFang SC;
+		font-weight: 600;
+		font-size: 26rpx;
+		line-height: 26rpx;
+		text-align: left;
+		font-style: normal;
+	}
+
+
+	page {
+		background-color: #F8F8F8;
+	}
+
+	.normal-login-container {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+
+		.view-head {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			z-index: 1000;
+
+			width: 750rpx;
+			height: 228rpx;
+			background: #FFFFFF;
+			display: flex;
+			flex-wrap: nowrap;
+
+			.image-cha {
+				width: 36rpx;
+				height: 36rpx;
+				margin-top: 152rpx;
+				margin-left: 28rpx;
+			}
+
+			.text-head-add {
+				width: 136rpx;
+				height: 34rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				text-align: left;
+				font-style: normal;
+				margin-top: 152rpx;
+				margin-left: 28rpx;
+			}
+
+			.button-confirm {
+				width: 140rpx;
+				height: 56rpx;
+				background: #FFC400;
+				border-radius: 28rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				margin-top: 142rpx;
+				margin-left: 350rpx;
+
+				.text-confirm {
+					width: 60rpx;
+					height: 28rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 25rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					text-align: center;
+					font-style: normal;
+				}
+			}
+
+		}
+
+		.view-select {
+			width: 694rpx;
+			height: auto;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-left: 28rpx;
+			margin-top: 248rpx;
+			padding-bottom: 92rpx;
+
+			display: flex;
+			flex-direction: column;
+
+			.text-add-image {
+				width: 112rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: left;
+				font-style: normal;
+				margin-top: 32rpx;
+				margin-left: 24rpx;
+			}
+
+			.view-image-litle-box {
+				// border-style: solid;
+				display: flex;
+				flex-direction: row;
+			}
+
+			.image-add {
+				display: block;
+				width: 200rpx;
+				height: 200rpx;
+				margin-top: 32rpx;
+				margin-left: 24rpx;
+			}
+
+			.quan-cha {
+				display: block;
+				width: 32rpx;
+				height: 32rpx;
+				margin-top: 30rpx;
+				margin-left: -30rpx;
+			}
+
+			.view-select-div-box {
+				// border-style: solid;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.view-classification-big {
+				margin-top: 24rpx;
+				display: flex;
+				flex-wrap: nowrap;
+				overflow-x: auto;
+				white-space: nowrap;
+				padding: 10rpx;
+				margin-left: 24rpx;
+
+				.label-classification,
+				.label-rate {
+					@extend .label-common-big;
+					background: #F8F8F8;
+					color: #2C2E3A;
+				}
+
+				.label-classification-selected,
+				.label-rate-selected {
+					@extend .label-common-big;
+					background: #FDF1DE;
+					color: #B6802B;
+				}
+			}
+
+			.image-select {
+				width: 38rpx;
+				height: 16rpx;
+				// margin-left: 100rpx;
+			}
+
+			.view-classification-little {
+				width: 646rpx;
+				height: 196rpx;
+				background: #F8F8F8;
+				margin-left: 24rpx;
+
+				.view-class-little1 {
+					width: 646rpx;
+					height: 98rpx;
+					// border-style: dotted;
+					display: flex;
+					flex-wrap: nowrap;
+					overflow-x: auto;
+					white-space: nowrap;
+					padding: 36rpx 30rpx 18rpx;
+
+					// margin-left: 0rpx;
+					.label-class-little {
+						@extend .label-common;
+						background: #FFFFFF;
+						color: #2C2E3A;
+					}
+
+					.label-class-little-selected {
+						@extend .label-common;
+						background: #FDF1DE;
+						color: #B6802B;
+					}
+				}
+
+				.view-class-little2 {
+					width: 646rpx;
+					height: 98rpx;
+					// border-style: dotted;
+					display: flex;
+					flex-wrap: nowrap;
+					overflow-x: auto;
+					white-space: nowrap;
+					padding: 18rpx 30rpx 36rpx;
+
+					// margin-left: 0rpx;
+					.label-class-little {
+						@extend .label-common;
+						background: #FFFFFF;
+						color: #2C2E3A;
+					}
+
+					.label-class-little-selected {
+						@extend .label-common;
+						background: #FDF1DE;
+						color: #B6802B;
+					}
+				}
+
+
+			}
+
+			.view-rate-big {}
+
+			.view-rate-little {
+				width: 646rpx;
+				height: 137rpx;
+				background: #F8F8F8;
+				margin-left: 24rpx;
+
+				display: flex;
+				flex-wrap: nowrap;
+				overflow-x: auto;
+				white-space: nowrap;
+				padding: 45rpx 30rpx;
+
+				.label-rate-little {
+					@extend .label-common;
+					background: #FFFFFF;
+					color: #2C2E3A;
+				}
+
+				.label-rate-little-selected {
+					@extend .label-common;
+					background: #FDF1DE;
+					color: #B6802B;
+				}
+			}
+
+		}
+
+		.view-foot-before {
+			width: 694rpx;
+			// height: 416rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-left: 28rpx;
+			margin-top: 20rpx;
+			margin-bottom: 20rpx;
+
+			.text-shibie-num {
+				width: 112rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: left;
+				font-style: normal;
+				display: block;
+				margin-top: 28rpx;
+				margin-left: 24rpx;
+			}
+
+			.view-shibie-grey {
+				width: 646rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				margin-left: 24rpx;
+				margin-top: 24rpx;
+				padding-top: 22rpx;
+				padding-bottom: 24rpx;
+
+				.view-border-border {
+					width: 188rpx;
+					height: 188rpx;
+					left: 230rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					background-image: url('../../../static/images/warehouse/addWarehouse/border_image.png');
+					background-size: cover;
+					background-position: center;
+					background-repeat: no-repeat;
+					position: relative;
+					overflow: hidden;
+
+					.image-shibie-iamge {
+						width: 152rpx;
+						height: 152rpx;
+						margin: 18rpx;
+					}
+
+					.image-scan {
+						width: 188rpx;
+						height: 70rpx;
+						position: absolute;
+						animation: scan-animation 1s infinite alternate;
+						left: 0;
+
+						&.paused {
+							animation-play-state: paused;
+						}
+					}
+				}
+
+				.re-identify-image {
+					width: 28rpx;
+					height: 32rpx;
+					margin-left: 50rpx;
+					margin-top: 150rpx;
+				}
+
+				.re-identify-text {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFC400;
+					line-height: 28rpx;
+					text-align: left;
+					font-style: normal;
+					margin-left: 4rpx;
+					margin-top: 154rpx;
+				}
+
+
+				.lable-shibie-text {
+					margin-top: 18rpx;
+					margin-left: 220rpx;
+					width: 208rpx;
+					height: 56rpx;
+					background: #FFC400;
+					border-radius: 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					font-style: normal;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+				}
+			}
+
+			.view-number {
+				width: 646rpx;
+				margin-left: 24rpx;
+				margin-top: 24rpx;
+				margin-bottom: 20rpx;
+
+				.lianhao-type {
+					width: 200rpx;
+					height: 50rpx;
+					margin-bottom: 20rpx;
+					background: #FDF1DE;
+					border-radius: 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #B6802B;
+					line-height: 26rpx;
+					font-style: normal;
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.view-for-number {
+					width: 646rpx;
+					display: flex;
+					flex-wrap: wrap;
+
+					.text-number {
+						width: 154rpx;
+						height: 28rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						text-align: left;
+						font-style: normal;
+						margin: 12rpx 28rpx;
+					}
+				}
+
+			}
+		}
+
+		.view-popup {
+			width: 750rpx;
+			height: 778rpx;
+			background: #F8F8F8;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+
+			.popup-header {
+				display: flex;
+				align-items: center;
+				margin-top: 34rpx;
+				// border-style: dotted;
+
+				.text-title {
+					margin-left: 292rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #656565;
+					line-height: 28rpx;
+					text-align: left;
+					font-style: normal;
+				}
+
+				.image-cha {
+					width: 34rpx;
+					height: 34rpx;
+					margin-left: 210rpx;
+					// margin-right: 26rpx;
+				}
+			}
+
+			.view-tag {
+				width: 694rpx;
+				height: 188rpx;
+				background: #FFFFFF;
+				// border-style: dotted;
+				margin-left: 28rpx;
+				margin-top: 36rpx;
+				display: flex;
+				flex-wrap: wrap;
+				align-content: space-around;
+
+				.view-select-box {
+					display: inline-flex;
+					// border-style: dotted;
+					margin: 25rpx 25rpx;
+					width: 120rpx;
+
+					.view-select-quan {
+						width: 28rpx;
+						height: 28rpx;
+						border: 2rpx solid #ABABAB;
+						border-radius: 100%;
+
+					}
+
+					.text-type {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						text-align: left;
+						font-style: normal;
+						margin-left: 8rpx;
+					}
+
+					.image-selected {
+						width: 28rpx;
+						height: 28rpx;
+					}
+				}
+			}
+
+			.view-tag2 {
+				width: 694rpx;
+				height: 208rpx;
+				background: #FFFFFF;
+				// border-style: dotted;
+				margin-left: 28rpx;
+				margin-top: 20rpx;
+				display: flex;
+				flex-wrap: wrap;
+				flex-direction: column;
+				// align-content: space-around;
+
+				.view-select-box {
+					display: inline-flex;
+					// border-style: dotted;
+					// margin: 25rpx 25rpx;
+					margin-left: 25rpx;
+					margin-top: 36rpx;
+					margin-bottom: 28rpx;
+					width: 120rpx;
+
+					.view-select-quan {
+						width: 28rpx;
+						height: 28rpx;
+						border: 2rpx solid #ABABAB;
+						border-radius: 100%;
+
+					}
+
+					.text-type {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						text-align: left;
+						font-style: normal;
+						margin-left: 8rpx;
+					}
+
+					.image-selected {
+						width: 28rpx;
+						height: 28rpx;
+					}
+				}
+
+				.input-text {
+					width: 654rpx;
+					height: 80rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					margin-left: 20rpx;
+					padding: 26rpx 20rpx;
+				}
+
+			}
+
+			.label-queren {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 694rpx;
+				height: 84rpx;
+				background: #FFC400;
+				border-radius: 42rpx;
+				margin-left: 28rpx;
+				margin-top: 88rpx;
+				margin-bottom: 100rpx;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #FFFFFF;
+				line-height: 32rpx;
+				text-align: center;
+				font-style: normal;
+			}
+
+
+		}
+
+
+
+
+	}
 </style>
