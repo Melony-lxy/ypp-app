@@ -24,10 +24,17 @@ export function getLoongBanknoteEvaluateMenus() {
 	})
 }
 
-// 查询价格表
+// 查询单个价格
 export function getLoongBanknoteEvaluates() {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates',
+		method: 'get'
+	})
+}
+// 查询价格表
+export function getLoongBanknoteTagGroups(evaluateMenuId) {
+	return request({
+		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId='+evaluateMenuId,
 		method: 'get'
 	})
 }

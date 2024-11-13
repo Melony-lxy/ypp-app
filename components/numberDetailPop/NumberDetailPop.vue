@@ -223,12 +223,12 @@
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
 		console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		// updateRate(updateRateForm.value).then(res => {
+		updateRate(updateRateForm.value).then(res => {
 
-		// }).finally(() => {
-		// 	rateEdit.value = false;
-		// 	getNumDetailMethod();
-		// })
+		}).finally(() => {
+			rateEdit.value = false;
+			getNumDetailMethod();
+		})
 
 
 	}

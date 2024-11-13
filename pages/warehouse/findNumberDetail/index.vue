@@ -19,53 +19,40 @@
 		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 
-			<view class="foot1">
+			<view class="foot1" v-if="!ifEdit">
 				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-					<view class="bai-box bai-box1" v-if="bai.ifDefault||ifEdit">
-						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup">
+					<view class="bai-box bai-box1" v-if="bai.ifDefault">
+						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
+							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 							<view class="view-select-box">
 								<view class="view-select-quan"></view>
 								<text class="text-select">{{bai.selectCount}}张</text>
 							</view>
-							<text v-if="!ifEdit" class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
-							<text v-if="!ifEdit" class="text-bai-num">总计价格</text>
-							<image v-if="ifEdit&&bai.ifSelectBai&&bai.banknoteQuantities>0"
-								class="image-xieyi  weizhi-top" src="/static/images/login/xieyi_.png"
-								@click="clickQuanxuan('bai',false,index,0,0)" />
-							<view v-if="ifEdit&&!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top"
-								@click="clickQuanxuan('bai',true,index,0,0)">
-							</view>
-							<image v-if="!ifEdit" @click="switchState(index,false)" class="image-close"
+							<text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
+							<text class="text-bai-num">总计价格</text>
+							<image @click.stop="switchState(index,false)" class="image-close"
 								src="/static/images/warehouse/numberDetail/close.png"></image>
 						</view>
 						<view class="shi-scroll">
 							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
 								:key="indexShi">
-								<view class="view-shi-group view-shi-group1">
-									<image v-if="ifEdit&&shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
-										src="/static/images/login/xieyi_.png"
-										@click="clickQuanxuan('shi',false,index,indexShi,0)" />
-									<view v-if="ifEdit&&!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan"
-										@click="clickQuanxuan('shi',true,index,indexShi,0)" />
+								<view class="view-shi-group view-shi-group1"
+									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
 									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
 								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-										<text v-if="!ifEdit||!ge.ifExist" class="text-ge"
-											@click="jumpDetailPop('1',ge.number,'')"
-											:class="ge.textGe">{{ge.twoLast}}</text>
-										<text v-else class="text-ge"
-											@click="clickQuanxuan('ge',ge.ifSelectGe,index,indexShi,indexGe)"
-											:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'')"
+										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 
-					<view class="bai-box bai-box2" v-if="!bai.ifDefault&&!ifEdit">
+					<view class="bai-box bai-box2">
 						<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup">
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 							<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
@@ -84,9 +71,53 @@
 				</view>
 
 			</view>
+
+			<view class="foot1" v-else>
+				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+					<view class="bai-box bai-box1">
+						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
+							@click="clickQuanxuan('bai',index,0,0)">
+							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
+							<view class="view-select-box">
+								<view class="view-select-quan"></view>
+								<text class="text-select">{{bai.selectCount}}张</text>
+							</view>
+							<image v-if="bai.ifSelectBai&&bai.banknoteQuantities>0" class="image-xieyi  weizhi-top"
+								src="/static/images/login/xieyi_.png" />
+							<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
+							</view>
+						</view>
+						<view class="shi-scroll">
+							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
+								:key="indexShi">
+								<view class="view-shi-group view-shi-group1"
+									@click="clickQuanxuan('shi',index,indexShi,0)">
+									<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
+										src="/static/images/login/xieyi_.png" />
+									<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
+									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+								</view>
+								<view class="ge-box" :class="shi.geBox">
+									<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
+										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+										<text v-if="!ge.ifExist" class="text-ge"
+											:class="ge.textGe">{{ge.twoLast}}</text>
+										<text v-else class="text-ge"
+											:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+									</view>
+								</view>
+							</view>
+						</view>
+					</view>
+
+
+				</view>
+
+			</view>
 		</Pagination>
 		<view class="view-popup-bottom" v-if="ifEdit">
-			<view class="view-box1" @click="clickQuanxuan('quan',true,0,0,0)">
+			<view class="view-box1" @click="clickQuanxuan('quan',0,0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
@@ -156,7 +187,7 @@
 		numberDetailPop.value = false;
 	};
 
-	const clickQuanxuan = (opeType, boolType, baiIndex, shiIndex, geindex) => {
+	const clickQuanxuan = (opeType, baiIndex, shiIndex, geindex) => {
 		let baiVo = banknoteNumberGroupVoList.value[baiIndex];
 		let shiVo = baiVo.banknoteNumberTenGroupList[shiIndex];
 		let geVo = shiVo.numberList[geindex];
@@ -198,7 +229,10 @@
 
 				break;
 			case 'bai':
-				if (boolType) {
+				if (baiVo.banknoteQuantities == 0) {
+					break;
+				}
+				if (!baiVo.ifSelectBai) {
 					baiVo.ifSelectBai = true;
 					baiVo.userSelectCount = baiVo.banknoteQuantities;
 					baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
@@ -229,7 +263,10 @@
 				}
 				break;
 			case 'shi':
-				if (boolType) {
+				if (shiVo.banknoteQuantities == 0) {
+					break;
+				}
+				if (!shiVo.ifSelectShi) {
 					shiVo.ifSelectShi = true;
 					shiVo.userSelectCount = shiVo.banknoteQuantities;
 					shiVo.numberList.forEach((groupGe) => {
@@ -255,6 +292,9 @@
 
 				break;
 			case 'ge':
+				if (!geVo.ifExist) {
+					break;
+				}
 				if (!geVo.ifSelectGe) {
 					geVo.ifSelectGe = true;
 					deleteNumberList.add(geVo.number);
@@ -289,6 +329,7 @@
 			ifQUanxuan.value = false;
 		}
 	};
+	
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
 		console.log([...deleteNumberList]);

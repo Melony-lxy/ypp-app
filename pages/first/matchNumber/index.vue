@@ -203,14 +203,14 @@
 
 	onLoad((options) => {
 		if (options) {
-			// let obj = JSON.parse(decodeURIComponent(options.objStr));
-			// console.log('obj:' + JSON.stringify(obj));
-			let obj = {
-				"crownType": "2",
-				"joinNum": "",
-				"typeName": "标十",
-				"numberList": ["J001113901"]
-			};
+			let obj = JSON.parse(decodeURIComponent(options.objStr));
+			console.log('obj:' + JSON.stringify(obj));
+			// let obj = {
+			// 	"crownType": "2",
+			// 	"joinNum": "",
+			// 	"typeName": "标十",
+			// 	"numberList": ["J001113901"]
+			// };
 			searchForm.value.crownType = obj.crownType;
 			searchForm.value.consecutiveCount = obj.joinNum;
 			searchForm.value.numberList = obj.numberList;
@@ -236,9 +236,10 @@
 			let groupVo = group.loongBanknoteNumberVo;
 			const selectSet = new Set(group.selectedNumberList);
 			let firstNumber = groupVo.firstNumber;
-			let banknoteQuantities = groupVo.numberList.length || 0;
+			let numberList = groupVo.numberList || [];
+			let banknoteQuantities = numberList.length || 0;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
-			const ownerSet = new Set(groupVo.numberList);
+			const ownerSet = new Set(numberList);
 			let viewBaiGroup = '';
 			let textBaiName = '';
 			if (banknoteQuantities == 0) {
@@ -592,8 +593,8 @@
 						justify-content: center;
 						background: #F8F8F8;
 						border-radius: 12rpx;
-						padding: 12rpx 20rpx;
-						margin-top: 25rpx;
+						padding: 5rpx 20rpx;
+						margin-top: 10rpx;
 						margin-left: 18rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;

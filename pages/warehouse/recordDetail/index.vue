@@ -20,7 +20,8 @@
 		</view>
 		<view class="foot1">
 			<view class="bai-box" v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-				<view class="view-bai-group" :class="bai.viewBaiGroup">
+				<view class="view-bai-group" :class="bai.viewBaiGroup"
+					@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
 					<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 					<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 					<view class="view-select-box">
@@ -31,13 +32,16 @@
 					<text class="text-bai-num">总计价格</text>
 				</view>
 				<view class="shi-scroll">
-					<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+					<view class="shi-box" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)"
+						v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
 						<view class="view-shi-group">
 							<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 						</view>
 						<view class="ge-box" :class="shi.geBox">
-							<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-								<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+							<view class="view-ge" @click="jumpDetailPop('1',ge.number,'')"
+								v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+								<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
+									:class="ge.textGe">{{ge.twoLast}}</text>
 							</view>
 						</view>
 					</view>
@@ -69,12 +73,12 @@
 		repeatNumbers: []
 	});
 	const showAllFlag = ref(false);
-	
+
 	const numberDetailPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
-	
+
 	const jumpDetailPop = (crownType, first, last) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
@@ -86,7 +90,7 @@
 		console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
-	
+
 	// 计算显示的数字数量
 	const displayedNumbers = computed(() => {
 		const numbers = recordObj.value.repeatNumbers || [];
@@ -660,6 +664,6 @@
 				border-radius: 50%;
 			}
 		}
-	
+
 	}
 </style>

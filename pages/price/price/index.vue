@@ -16,87 +16,103 @@
 		</view>
 		<image class="image-selected-sanjiao" :style="{marginLeft: sanjiaoLeft}"
 			src="/static/images/price/selected_sanjiao.png"></image>
-		<view class="middle-view" v-if="ifSan==true">
+		<view class="middle-view">
 			<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'"
-				@click="getElementAttributes(index)" v-for="(item, index) in menus" :key="index">
+				@click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
-		<view class="table-container" :style="{ height: containerHeight}">
-		    <view class="table">
-		      <!-- 表头 -->
-		      <view class="row header-row">
-		        <view class="cell header-cell" v-for="(header, index) in headers" :key="index">{{ header }}</view>
-		      </view>
-		      <!-- 表格内容 -->
-		      <view class="row" v-for="(row, rowIndex) in rows" :key="rowIndex">
-		        <view class="cell sticky-col">{{ row.name }}</view>
-		        <view class="cell" v-for="(cell, cellIndex) in row.data" :key="cellIndex">{{ cell }}</view>
-		      </view>
-		    </view>
-		  </view>
+
+		<view class="table-container">
+			<view class="view-box-head">
+				<view class="view-header-first">{{headerVo.name}}</view>
+				<scroll-view :scroll-x="true" class="scroll-gd" :scroll-left="scrollLeft" @scroll="updateScroll">
+					<view class="view-header" v-for="(header, index) in headerVo.littleHeaders" :key="index">
+						{{ header }}
+					</view>
+				</scroll-view>
+			</view>
+
+			<view class="view-zw"></view>
+
+			<view class="view-box-body" :class="rowIndex%2==0?'row-white':'row-yellow'" 
+			v-for="(row, rowIndex) in rows" :key="rowIndex">
+				<view class="view-header-cell">{{ row.name }}</view>
+				<scroll-view scroll-x="true" class="scroll-list" :scroll-left="scrollLeft" @scroll="updateScroll">
+					<view class="content-cell" v-for="(cell, cellIndex) in row.prices" :key="cellIndex">
+						{{ cell==0?'--':cell }}
+					</view>
+				</scroll-view>
+			</view>
+
+
+		</view>
+
 	</view>
 </template>
 <script setup>
 	import {
-		ref
+		ref,
+		watch,
+		nextTick
 	} from 'vue';
 	import {
-		getLoongBanknoteEvaluateMenus
+		getLoongBanknoteEvaluateMenus,
+		getLoongBanknoteTagGroups
 	} from '@/api/product/select.js';
 	const hengLeft = ref('100rpx');
 	const sanjiaoLeft = ref('110rpx');
 	const containerHeight = ref(null);
-	const ifSan = ref(true);
+	// const ifSan = ref(true);
+	const allMenus = ref();
 	const menus = ref([]);
 	const selectedLabelIndex = ref(0);
-	
-	const headers = ref(["名称 价格", "带4", "无4", "无47", "带4", "无4", "无47", "带4", "无4", "无47"]);
-	const rows = ref([
-	  { name: "尾 (101、201、501)", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称2", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称3", data: ["2345", "1998099", "1998099","2345", "1998099", "1998099","2345", "1998099", "1998099"] },
-	  { name: "标签名称4", data: ["--", "1998099", "1998099","--", "1998099", "1998099","--", "1998099", "1998099"] },
-	]);
+
+	const headerVo = ref({
+		name: '名称/价格',
+		littleHeaders: []
+	});
+	const rows = ref([]);
+	const scrollLeft = ref(0);
+	// const throttleTimer = ref(null); // 节流标志
+
+	// 更新滚动偏移量
+	const updateScroll = (event) => {
+		// console.log('event:' + JSON.stringify(event))
+		scrollLeft.value = event.detail.scrollLeft;
+
+
+	}
 
 	const clickTab = (type) => {
 		if (type == 1) {
 			hengLeft.value = '100rpx';
 			sanjiaoLeft.value = '110rpx';
+			menus.value = allMenus.value.sanchao;
 		} else if (type == 2) {
 			hengLeft.value = '350rpx';
 			sanjiaoLeft.value = '360rpx';
+			menus.value = allMenus.value.biaoshi;
 		} else if (type == 3) {
 			hengLeft.value = '600rpx';
 			sanjiaoLeft.value = '610rpx';
+			menus.value = allMenus.value.biaobai;
 		} else {
 
 		}
+		selectedLabelIndex.value
+		dealPrice(menus.value[0].id);
 	};
-	
+
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
 
-	const getElementAttributes = (index) => {
+	const getElementAttributes = (index, id) => {
 		selectedLabelIndex.value = index;
+		dealPrice(id);
 	};
 
 	const setActiveTab = (tab) => {
@@ -107,19 +123,52 @@
 		selectedSubTab.value = subTab;
 	};
 
+	const dealPrice = (evaluateMenuId) => {
+		uni.showLoading({
+			title: '加载中'
+		});
+		getLoongBanknoteTagGroups(evaluateMenuId).then(res => {
+			// console.log('res:' + JSON.stringify(res))
+			headerVo.value.littleHeaders = [];
+			let priceList = res.data;
+			priceList[0].secondTagList.forEach(priceVo => {
+				headerVo.value.littleHeaders.push(priceVo.name);
+			});
+			rows.value = [];
+			priceList.forEach(priceVo => {
+				let name = priceVo.name;
+				let prices = [];
+				priceVo.secondTagList.forEach(temp => {
+					prices.push(temp.loongBanknoteTagGroupVo.price);
+				})
+				rows.value.push({
+					name: name,
+					prices: prices
+				});
+			});
+		}).finally(() => {
+			uni.hideLoading();
+			// console.log('headerVo.value:' + JSON.stringify(headerVo.value))
+			// console.log('rows.value:' + JSON.stringify(rows.value))
+		})
+
+	}
+
 	const onLoad = () => {
 		getLoongBanknoteEvaluateMenus().then(res => {
-			sanjiaoLeft.value = true;
-			menus.value = res.data.sanchao;
+			// console.log('res:' + JSON.stringify(res))
+			allMenus.value = res.data;
+			menus.value = allMenus.value.sanchao;
+			dealPrice(menus.value[0].id);
 		})
 		uni.getSystemInfo({
-			success: function (res) {
+			success: function(res) {
 				// console.log(res)
 				const windowHeight = res.windowHeight;
 				const windowWidth = res.windowWidth;
-				const bei = 750/windowWidth;
-				const height = bei*windowHeight;
-				const heightTemp =  height - 420;
+				const bei = 750 / windowWidth;
+				const height = bei * windowHeight;
+				const heightTemp = height - 420;
 				containerHeight.value = heightTemp + 'rpx';
 			}
 		});
@@ -154,7 +203,9 @@
 		width: 750rpx;
 		display: flex;
 		flex-direction: column;
-		overflow: hidden;
+		// overflow: hidden;
+		background: rgba(255, 255, 255, 1);
+		height: 100vh;
 
 		.header {
 			width: 750rpx;
@@ -245,52 +296,146 @@
 
 
 		.table-container {
+			width: 750rpx;
+			flex: 1;
+			overflow-y: auto;
+			padding-bottom: 0;
+			margin-bottom: 0;
 
-			overflow: auto;
+			.view-box-head {
+				width: 750rpx;
+				height: 92rpx;
+				display: flex;
+				flex-direction: row;
+				position: fixed;
+				z-index: 20;
+				background: #F8F8F8;
 
-			width: 100%;
-			  height: 600rpx; 
-			  margin-bottom: 0;
-
-			.table {
-				display: table;
-				width: 100%;
-				border-collapse: collapse;
-
-				.row {
-					display: table-row;
+				.view-header-first {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #ABABAB;
+					line-height: 28rpx;
+					width: 240rpx;
+					// flex: 0 0 240rpx;
+					height: 92rpx;
+					white-space: normal;
+					border-right: 1rpx solid #D8D8D8;
 				}
 
-				.cell {
-					display: table-cell;
-					padding: 10px;
-					border: 1px solid #ddd;
-					text-align: center;
-				}
+				.scroll-gd {
 
-				.header-cell {
-					background-color: #f5f5f5;
-					font-weight: bold;
-					position: sticky;
-					top: 0;
-					/* 固定表头 */
-					z-index: 2;
-					/* 确保表头位于内容上层 */
-				}
+					// width: 700rpx;
+					border: 1rpx red;
+					width: 510rpx;
+					height: 92rpx;
 
-				.sticky-col {
-					background-color: #fff;
-					position: sticky;
-					left: 0;
-					/* 固定第一列 */
-					z-index: 1;
-					/* 确保列固定后在表头下方 */
+					white-space: nowrap;
+					overflow-x: scroll;
+
+					.view-header {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+						// flex-wrap: wrap;
+						text-align: center;
+						vertical-align: middle;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #ABABAB;
+						line-height: 28rpx;
+						width: 200rpx;
+						// flex: 0 0 200rpx;
+						height: 92rpx;
+						border-left: 1rpx solid #D8D8D8;
+						white-space: normal
+					}
 				}
 			}
 
+			.view-zw {
+				margin-top: 92rpx;
+			}
+
+			.view-box-body {
+				width: 750rpx;
+				height: 124rpx;
+				display: flex;
+				flex-direction: row;
+
+				.view-header-cell {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					text-align: center;
+					vertical-align: middle;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					width: 240rpx;
+					height: 124rpx;
+					white-space: normal;
+					border-right: 1rpx solid #D8D8D8;
+				}
+
+				.scroll-list {
+					width: 510rpx;
+					white-space: nowrap;
+					overflow-x: scroll;
+
+					.content-cell {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+						text-align: center;
+						vertical-align: middle;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						width: 200rpx;
+						height: 124rpx;
+						white-space: normal;
+						border-left: 1rpx solid #D8D8D8;
+						// border-left: 1rpx solid red;
+						// border-bottom: 1rpx solid #D8D8D8;
+					}
+
+				}
+
+
+			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			.row-white {
+				background: #FFFFFF;
+			}
+
+			.row-yellow {
+				background: #FEFBEB;
+			}
+
 		}
-
-
 
 	}
 </style>

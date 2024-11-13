@@ -60,7 +60,7 @@
 	} from '@/api/product/productTemp.js';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
-	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
+	const shibie_image = ref('');
 	const isPaused = ref(true);
 	const numberList = ref([]);
 	const imageForm = ref({
@@ -108,7 +108,8 @@
 			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				// console.log(JSON.stringify(res));
+				console.log(JSON.stringify(res));
+				console.log(JSON.stringify(res.tempFilePaths[0]));
 				shibie_image.value = res.tempFilePaths[0];
 				
 			}
@@ -147,13 +148,12 @@
 	};
 	onLoad((options) => {
 	
-		uni.getSystemInfo({
-			success: (res) => {
-				// console.log('res:'+JSON.stringify(res));
-				// addForm.keyStr=res.deviceId;
-				
-			},
-		});
+		if (options) {
+			let obj = JSON.parse(decodeURIComponent(options.objStr));
+			console.log('obj:' + JSON.stringify(obj));
+			console.log(JSON.stringify(obj.tempFilePaths[0]));
+			shibie_image.value = obj.tempFilePaths[0];
+		}
 		
 	
 	});

@@ -70,9 +70,20 @@
 	}
 
 	const handlePhoto = () => {
-		uni.navigateTo({
-			url: '/pages/first/photo/index'
+		uni.chooseImage({
+			count: 1, //默认9
+			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sourceType: ['album', 'camera'], //从相册选择
+			success: function(res) {
+				// console.log(JSON.stringify(res));
+				// shibie_image.value = res.tempFilePaths[0];
+				let objStr = encodeURIComponent(JSON.stringify(res))
+				uni.navigateTo({
+					url: '/pages/first/photo/index?objStr='+objStr
+				});
+			}
 		});
+		
 	}
 	const clickManage = () => {
 		uni.switchTab({

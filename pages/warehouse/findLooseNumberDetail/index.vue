@@ -19,32 +19,53 @@
 		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 
-			<view class="foot1">
+			<view class="foot1" v-if="!ifEdit">
 				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
-					<view class="view-shi-box" :class="ifEdit?'view-shi-box2':'view-shi-box1'">
-						<view class="view-shi">
+					<view class="view-shi-box view-shi-box1">
+						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
 							<text class="text-shi-name">{{shi.firstNumber}}</text>
 							<view class="view-select-box">
 								<view class="view-select-quan"></view>
 								<text class="text-select">{{shi.selectCount}}张</text>
 							</view>
-							<image v-if="ifEdit&&shi.ifSelectShi" class="image-xieyi"
-								src="/static/images/login/xieyi_.png" @click="clickQuanxuan('shi',false,indexShi,0)" />
-							<view v-if="ifEdit&&!shi.ifSelectShi" class="view-quan"
-								@click="clickQuanxuan('shi',true,indexShi,0)">
-							</view>
 						</view>
 						<view class="view-ge">
 							<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-								<view v-if="!ifEdit||!ge.ifExist" @click="jumpDetailPop('1',ge.number,'')" class="view-text-margin" :class="ge.viewTextMargin">
+								<view @click="jumpDetailPop('1',ge.number,'')" class="view-text-margin"
+									:class="ge.viewTextMargin">
+									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+
+			<view class="foot1" v-else>
+				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
+					<view class="view-shi-box view-shi-box2">
+						<view class="view-shi" @click="clickQuanxuan('shi',indexShi,0)">
+							<text class="text-shi-name">{{shi.firstNumber}}</text>
+							<view class="view-select-box">
+								<view class="view-select-quan"></view>
+								<text class="text-select">{{shi.selectCount}}张</text>
+							</view>
+							<image v-if="shi.ifSelectShi" class="image-xieyi" src="/static/images/login/xieyi_.png" />
+							<view v-if="!shi.ifSelectShi" class="view-quan">
+							</view>
+						</view>
+						<view class="view-ge">
+							<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
+								v-for="(ge,indexGe) in shi.numberList">
+								<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
 									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 								</view>
 								<view v-else class="view-text-margin"
-									@click="clickQuanxuan('ge',ge.ifSelectGe,indexShi,indexGe)"
 									:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
 									<text class="text-ge"
 										:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
 								</view>
+
 							</view>
 						</view>
 					</view>
@@ -52,7 +73,7 @@
 			</view>
 		</Pagination>
 		<view class="view-popup-bottom" v-if="ifEdit">
-			<view class="view-box1" @click="clickQuanxuan('quan',true,0,0)">
+			<view class="view-box1" @click="clickQuanxuan('quan',0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
@@ -122,7 +143,7 @@
 		numberDetailPop.value = false;
 	};
 
-	const clickQuanxuan = (opeType, boolType, shiIndex, geindex) => {
+	const clickQuanxuan = (opeType, shiIndex, geindex) => {
 		let shiVo = banknoteNumberGroupVoList.value[shiIndex];
 		let geVo = shiVo.numberList[geindex];
 		switch (opeType) {
@@ -152,7 +173,10 @@
 				}
 				break;
 			case 'shi':
-				if (boolType) {
+				if (shiVo.banknoteQuantities == 0) {
+					break;
+				}
+				if (!shiVo.ifSelectShi) {
 					shiVo.ifSelectShi = true;
 					shiVo.userSelectCount = shiVo.banknoteQuantities;
 					shiVo.numberList.forEach((groupGe) => {
@@ -176,6 +200,9 @@
 
 				break;
 			case 'ge':
+				if (!geVo.ifExist) {
+					break;
+				}
 				if (!geVo.ifSelectGe) {
 					geVo.ifSelectGe = true;
 					deleteNumberList.add(geVo.number);
@@ -267,7 +294,7 @@
 		let newItems = await fetchItems(pageNum);
 		banknoteNumberGroupVoList.value = [];
 		dealObj(newItems);
-		console.log('banknoteNumberGroupVoList:' + JSON.stringify(banknoteNumberGroupVoList.value))
+		// console.log('banknoteNumberGroupVoList:' + JSON.stringify(banknoteNumberGroupVoList.value))
 	};
 
 	// 上拉加载更多操作
@@ -283,26 +310,19 @@
 		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			console.log('111')
-			options = {
-				productTempId: "0762c527cf1443249f7fb9f60696c193",
-				crownType: "1",
-				fuzzyStr: "",
-				tagIds: []
-			};
+			// options = {
+			// 	productTempId: "0762c527cf1443249f7fb9f60696c193",
+			// 	crownType: "1",
+			// 	fuzzyStr: "",
+			// 	tagIds: []
+			// };
 			productTempId.value = options.productTempId || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
-			// tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
+			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 
-			// console.log('tagIds.value:' + tagIds.value.length)
-		} else {
-			console.log('222')
-
-			productTempId.value = options.productTempId || "";
-			crownType.value = options.crownType || "";
-			fuzzyStr.value = options.fuzzyStr || "";
-			tagIds.value = options.tagIds;
-		}
+			console.log('tagIds.value:' + JSON.stringify(tagIds.value))
+		} 
 
 
 
