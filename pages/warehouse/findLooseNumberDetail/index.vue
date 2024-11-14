@@ -21,8 +21,10 @@
 
 			<view class="foot1" v-if="!ifEdit">
 				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
-					<view class="view-shi-box view-shi-box1">
-						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
+					<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
+						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false)">
+							<image v-if="shi.ifContainGhpp" class="image-ghpp"
+								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-shi-name">{{shi.firstNumber}}</text>
 							<view class="view-select-box">
 								<view class="view-select-quan"></view>
@@ -31,9 +33,10 @@
 						</view>
 						<view class="view-ge">
 							<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-								<view @click="jumpDetailPop('1',ge.number,'')" class="view-text-margin"
+								<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp)" class="view-text-margin"
 									:class="ge.viewTextMargin">
 									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+									<text v-if="ge.ifGhpp" class="view-xhd">•</text>
 								</view>
 							</view>
 						</view>
@@ -65,7 +68,6 @@
 									<text class="text-ge"
 										:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
 								</view>
-
 							</view>
 						</view>
 					</view>
@@ -84,7 +86,7 @@
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia"></NumberDetailPop>
 	</view>
 </template>
 
@@ -130,11 +132,13 @@
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
+	const ifYijia = ref(false);
 
-	const jumpDetailPop = (crownType, first, last) => {
+	const jumpDetailPop = (crownType, first, last, yj) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
+		ifYijia.value = yj;
 		console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
@@ -322,7 +326,7 @@
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 
 			console.log('tagIds.value:' + JSON.stringify(tagIds.value))
-		} 
+		}
 
 
 
@@ -340,10 +344,11 @@
 	const dealObj = (obj) => {
 		let banknoteNumberGroupList = obj;
 		banknoteNumberGroupList.forEach((group) => {
-			const selectSet = new Set(group.selectedNumberList);
+			const selectSet = new Set(group.selectedNumberList || []);
 			let firstNumber = group.firstNumber;
 			let sliceNum1 = parseInt(firstNumber.slice(1), 10);
-			const ownerSet = new Set(group.numberList);
+			const ownerSet = new Set(group.numberList || []);
+			const ghppSet = new Set(group.stockAllList || []);
 			const banknoteNumberGroupVo = {
 				"firstNumber": firstNumber,
 				"lastNumber": group.lastNumber,
@@ -352,6 +357,7 @@
 				"userSelectCount": 0,
 				"banknoteQuantities": 0,
 				"ifSelectShi": false,
+				"ifContainGhpp": false,
 				"selectCount": group.selectedNumberList.length,
 				"numberList": []
 			};
@@ -366,6 +372,7 @@
 				const ifSelect = selectSet.has(number);
 				let viewTextMargin = '';
 				let textGe = '';
+				let ifGhpp = false;
 				if (ifExist) {
 					existAllNumCount.value++;
 					banknoteNumberGroupVo.banknoteQuantities++;
@@ -378,6 +385,10 @@
 				} else {
 					viewTextMargin = 'view-text-margin1';
 					textGe = 'text-ge1';
+					ifGhpp = ghppSet.has(number);
+					if (ifGhpp) {
+						banknoteNumberGroupVo.ifContainGhpp = true;
+					}
 				}
 				const numberVo = {
 					"number": number,
@@ -386,6 +397,7 @@
 					"ifExist": ifExist,
 					"ifSelect": ifSelect,
 					"ifSelectGe": false,
+					"ifGhpp": ifGhpp,
 					"viewTextMargin": viewTextMargin,
 					"textGe": textGe
 				}
@@ -411,6 +423,21 @@
 		left: 0;
 		z-index: 1000;
 		/* 在最上面 */
+	}
+
+	.image-ghpp {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 156rpx;
+		height: 40rpx;
+	}
+
+	.view-xhd {
+		font-size: 40rpx;
+		color: #FF5500;
+		margin-top: -20rpx;
+		margin-left: -17rpx;
 	}
 
 	.container {
@@ -523,7 +550,7 @@
 				}
 
 				.text-jg-sz {
-					ont-family: PingFangSC, PingFang SC;
+					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #EA3752;
@@ -559,8 +586,10 @@
 					flex-direction: column;
 					align-items: center;
 					justify-content: center;
+					position: relative;
 
 					.text-shi-name {
+						margin-top: 16rpx;
 						display: flex;
 						align-items: center;
 						justify-content: center;
@@ -580,8 +609,8 @@
 
 						.view-select-quan {
 							// margin-left: 24rpx;
-							width: 23rpx;
-							height: 12rpx;
+							width: 35rpx;
+							height: 20rpx;
 							border: 2rpx solid #FFC400;
 							border-radius: 50%;
 						}

@@ -23,7 +23,9 @@
 				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 					<view class="bai-box bai-box1" v-if="bai.ifDefault">
 						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
+							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia)">
+							<image v-if="bai.ifContainGhpp" class="image-ghpp"
+								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 							<view class="view-select-box">
@@ -39,29 +41,33 @@
 							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
 								:key="indexShi">
 								<view class="view-shi-group view-shi-group1"
-									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
+									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia)">
 									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
 								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'')"
+									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia)"
 										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+										<text v-if="ge.ifGhpp" class="view-xhd">•</text>
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 
-					<view class="bai-box bai-box2">
-						<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup">
+					<view class="bai-box bai-box2" v-if="!bai.ifDefault">
+						<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup"
+							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia)">
+							<image v-if="bai.ifContainGhpp" class="image-ghpp"
+								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 							<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
-							<image @click="switchState(index,true)" class="image-open"
+							<image @click.stop="switchState(index,true)" class="image-open"
 								src="/static/images/warehouse/numberDetail/open.png"></image>
 						</view>
 						<view class="shi-scroll">
 							<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-								:key="indexShi">
+								:key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,ge.ifYijia)">
 								<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 									<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
@@ -128,7 +134,7 @@
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia"></NumberDetailPop>
 	</view>
 </template>
 
@@ -174,11 +180,13 @@
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
+	const ifYijia = ref(false);
 
-	const jumpDetailPop = (crownType, first, last) => {
+	const jumpDetailPop = (crownType, first, last, yj) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
+		ifYijia.value = yj;
 		console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
@@ -329,7 +337,7 @@
 			ifQUanxuan.value = false;
 		}
 	};
-	
+
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
 		console.log([...deleteNumberList]);
@@ -441,11 +449,12 @@
 		let banknoteNumberGroupList = obj;
 
 		banknoteNumberGroupList.forEach((group) => {
-			const selectSet = new Set(group.selectedNumberList);
+			const selectSet = new Set(group.selectedNumberList || []);
 			let firstNumber = group.firstNumber;
 			let banknoteQuantities = group.numberList.length;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
 			const ownerSet = new Set(group.numberList);
+			const ghppSet = new Set(group.stockAllList || []);
 			let viewBaiGroup = '';
 			let textBaiName = '';
 			if (banknoteQuantities == 0) {
@@ -472,6 +481,8 @@
 				"ifDefault": false,
 				"userSelectCount": 0,
 				"ifSelectBai": false,
+				"ifContainGhpp": false,
+				"ifYijia": false,
 				"selectCount": group.selectedNumberList.length,
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
@@ -491,18 +502,26 @@
 					"viewGe": '',
 					"userSelectCount": 0,
 					"ifSelectShi": false,
+					"ifYijia": false,
 					"numberList": []
 				};
 
-
+				let tenPpCount = 0;
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					const ifSelect = selectSet.has(number);
+					let ifGhpp = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 						existAllNumCount.value++;
+					} else {
+						ifGhpp = ghppSet.has(number);
+						if (ifGhpp) {
+							banknoteNumberGroupVo.ifContainGhpp = true;
+							tenPpCount += 1;
+						}
 					}
 					// }
 					const numberVo = {
@@ -512,9 +531,14 @@
 						"ifExist": ifExist,
 						"ifSelect": ifSelect,
 						"ifSelectGe": false,
+						"ifGhpp": ifGhpp,
+						"ifYijia": ifGhpp,
 						"textGe": ''
 					}
 					banknoteNumberTen.numberList.push(numberVo);
+				}
+				if (tenPpCount == 10) {
+					banknoteNumberTen.ifYijia = true;
 				}
 				let textShi = '';
 				let geBox = '';
@@ -595,6 +619,21 @@
 		left: 0;
 		z-index: 1000;
 		/* 在最上面 */
+	}
+
+	.image-ghpp {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 156rpx;
+		height: 40rpx;
+	}
+
+	.view-xhd {
+		font-size: 40rpx;
+		color: #FF5500;
+		margin-top: -20rpx;
+		margin-left: -17rpx;
 	}
 
 	.container {
@@ -707,7 +746,7 @@
 				}
 
 				.text-jg-sz {
-					ont-family: PingFangSC, PingFang SC;
+					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #EA3752;
@@ -725,18 +764,18 @@
 			border-top: 1rpx solid #D8D8D8;
 
 			.image-close {
-				left: 90rpx;
-				top: 93rpx;
-				position: relative;
+				right: 0;
+				bottom: 0;
+				position: absolute;
 				display: block;
 				width: 16rpx;
 				height: 18rpx;
 			}
 
 			.image-open {
-				left: 90rpx;
-				top: 30rpx;
-				position: relative;
+				right: 0;
+				bottom: 0;
+				position: absolute;
 				display: block;
 				width: 16rpx;
 				height: 18rpx;
@@ -762,7 +801,7 @@
 					height: 410rpx;
 				}
 
-				.view-bai-height-group2 {
+				.view-bai-group-height-2 {
 					height: 143rpx;
 				}
 
@@ -775,11 +814,13 @@
 					flex-direction: column;
 					justify-content: center;
 					align-items: center;
+					position: relative;
 
 					.text-bai-name {
 						display: block;
 						// margin-top: 100rpx;
 						// margin-left: 24rpx;
+						margin-top: 16rpx;
 						width: 156rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;

@@ -456,7 +456,7 @@
 				}
 
 				.text-jg-sz {
-					ont-family: PingFangSC, PingFang SC;
+					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #EA3752;
@@ -946,7 +946,7 @@
 				background-position: center;
 				width: 446rpx;
 				height: 208rpx;
-				ont-family: PingFangSC, PingFang SC;
+				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 34rpx;
 				color: #B6802B;

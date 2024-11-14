@@ -28,7 +28,7 @@
 			</view>
 			<view v-if="ifMember==1" class="view-white">
 				<view class="view-white-line">
-					<image class="image-avatar" src="../../../static/images/warehouse/deafult_avatar.png"></image>
+					<image class="image-avatar" :src="avatar"></image>
 					<image class="image-v" src="../../../static/images/warehouse/member.png"></image>
 					<view class="view-member-div">
 						<text class="text-nickname-member">{{nickName}}</text>
@@ -161,6 +161,9 @@
 		computed,
 		onMounted
 	} from "vue";
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
 	import {
 		BanknoteCaregoryEnum
 	} from '@/enum/BanknoteCaregoryEnum.js';
@@ -342,21 +345,45 @@
 		const newItems = await fetchItems(pageNum);
 		items.value = [...items.value, ...newItems]; // 追加新数据
 	};
+	const loginSuccess=()=> {
+		// 设置用户信息
+		store.dispatch('GetIOSInfo').then(res => {
+			console.log('获取用户res1:' + JSON.stringify(res))
+			console.log('avatar:' + avatar.value)
+		}).finally(() => {
+				// uni.hideLoading();
+			}
+	
+		);
+	
+	}
 
-	const onLoad = () => {
+	// const onLoad = () => {
+	// 	if (!ifLogin.value) {
+	// 		uni.reLaunch({
+	// 			url: '/pages/login'
+	// 		});
+	// 	} else {
+	// 		isRuku.value = uni.getStorageSync('isRuku');
+	// 		handleRefresh();
+	// 	}
+
+	// };
+
+
+	// onLoad();
+	
+	onLoad((options) => {
 		if (!ifLogin.value) {
 			uni.reLaunch({
 				url: '/pages/login'
 			});
 		} else {
 			isRuku.value = uni.getStorageSync('isRuku');
+			loginSuccess();
 			handleRefresh();
 		}
-
-	};
-
-
-	onLoad();
+	});
 </script>
 
 <style lang="scss" scoped>

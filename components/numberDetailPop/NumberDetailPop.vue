@@ -75,7 +75,12 @@
 							<text class="text-list-base text-title4">{{item.price}}</text>
 						</view>
 					</view>
-
+				</view>
+				<view v-if="ifYijia" class="view-yijia">
+					<image class="image-yijia" src="/static/images/warehouse/numberDetail/yjgnjqqd.png"></image>
+					<view class="view-yijia-little">
+						<label class="yijia-label">去议价</label>
+					</view>
 				</view>
 			</view>
 		</uni-popup>
@@ -172,6 +177,10 @@
 		numberLast: {
 			type: String,
 			default: '',
+		},
+		ifYijia: {
+			type: Boolean,
+			default: true,
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -352,6 +361,7 @@
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
 		display: flex;
 		flex-direction: column;
+		position: relative;
 
 		.view-pop-head {
 			width: 750rpx;
@@ -747,6 +757,44 @@
 		.text-title4 {
 			width: 168rpx;
 		}
+		
+		.view-yijia{
+			width: 750rpx;
+			height: 242rpx;
+			display: flex;
+			position: relative;
+			.image-yijia{
+				width: 432rpx;
+				height: 96rpx;
+				margin-left: 96rpx;
+				position: absolute;
+			}
+			.view-yijia-little{
+				width: 750rpx;
+				height: 188rpx;
+				margin-top: 54rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+				// border-style: solid;
+				.yijia-label{
+					width: 574rpx;
+					height: 90rpx;
+					margin-left: 96rpx;
+					margin-top: 40rpx;
+					background: #ABABAB;
+					border-radius: 52rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #FFFFFF;
+					line-height: 30rpx;
+					
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+		}
 	}
 
 	.pop-remark {
@@ -895,7 +943,7 @@
 			margin-left: 28rpx;
 			margin-top: 30rpx;
 
-			ont-family: PingFangSC, PingFang SC;
+			font-family: PingFangSC, PingFang SC;
 			font-weight: 400;
 			font-size: 26rpx;
 			line-height: 42rpx;

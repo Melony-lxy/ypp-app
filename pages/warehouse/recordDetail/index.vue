@@ -28,8 +28,8 @@
 						<view class="view-select-quan"></view>
 						<text class="text-select">{{bai.selectCount}}张</text>
 					</view>
-					<text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
-					<text class="text-bai-num">总计价格</text>
+					<!-- <text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
+					<text class="text-bai-num">总计价格</text> -->
 				</view>
 				<view class="shi-scroll">
 					<view class="shi-box" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)"
@@ -447,7 +447,7 @@
 
 					.text-bai-name {
 						display: block;
-						margin-top: 100rpx;
+						margin-top: 140rpx;
 						margin-left: 24rpx;
 						width: 156rpx;
 						font-family: PingFangSC, PingFang SC;

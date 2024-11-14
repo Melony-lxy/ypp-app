@@ -65,7 +65,7 @@ export function findNumberList(params, data) {
 export function matchNumber(params, data, ifLogin) {
 	let url = '';
 	if (!ifLogin) {
-		url = '/product/noToken/loongBanknote/matchNumber';
+		url = '/product/loongBanknote/noToken/matchNumber';
 	} else {
 		url = '/product/loongBanknote/matchNumber';
 	}
@@ -83,7 +83,7 @@ export function matchNumber(params, data, ifLogin) {
 export function getNumDetail(data, ifLogin) {
 	let url = '';
 	if (!ifLogin) {
-		url = '/product/noToken/loongBanknote/getNumDetail';
+		url = '/product/loongBanknote/noToken/getNumDetail';
 	} else {
 		url = '/product/loongBanknote/getNumDetail';
 	}
