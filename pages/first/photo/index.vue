@@ -32,7 +32,7 @@
 				<text class="text-type2">*最多输入100张连号</text>
 			</view>
 		</view>
-		<view class="view-input">
+		<view class="view-input" v-if="6 == selectIndex">
 			<input class="input-aaa" maxlength="3" v-model="imageForm.joinNum" type="number" placeholder="请输入连号数量"></input>
 		</view>
 
@@ -86,7 +86,7 @@
 		};
 		// console.log('imageData: ' + JSON.stringify(imageData))
 		imageRecognitionTextSearch(imageData).then(res => {
-			console.log(JSON.stringify(res));
+			// console.log(JSON.stringify(res));
 			imageForm.value.numberList = res.data;
 			let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 			uni.navigateTo({
@@ -108,8 +108,8 @@
 			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				console.log(JSON.stringify(res));
-				console.log(JSON.stringify(res.tempFilePaths[0]));
+				// console.log(JSON.stringify(res));
+				// console.log(JSON.stringify(res.tempFilePaths[0]));
 				shibie_image.value = res.tempFilePaths[0];
 				
 			}
@@ -150,8 +150,8 @@
 	
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
-			console.log('obj:' + JSON.stringify(obj));
-			console.log(JSON.stringify(obj.tempFilePaths[0]));
+			// console.log('obj:' + JSON.stringify(obj));
+			// console.log(JSON.stringify(obj.tempFilePaths[0]));
 			shibie_image.value = obj.tempFilePaths[0];
 		}
 		

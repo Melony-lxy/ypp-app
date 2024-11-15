@@ -141,11 +141,11 @@
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
-		console.log('进来了跳转')
+		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
-		console.log('进来了跳转222')
+		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
 	const clickTag = (name, introduction) => {
@@ -157,21 +157,30 @@
 		popupTag.value.close()
 	}
 	const fetchItems = (pageNum) => {
-		console.log('ifLogin111:' + ifLogin.value);
+		// console.log('ifLogin111:' + ifLogin.value);
 		return new Promise((resolve) => {
 			matchNumber({
 				pageNum: pageNum,
 				pageSize: pageSize
 			}, searchForm.value, ifLogin.value).then(res => {
-				console.log('res: ' + JSON.stringify(res))
+				// console.log('res: ' + JSON.stringify(res))
 				if (res.code == 200) {
 					// console.log('进来了！！！')
 					const newItems = res.data.rows;
 					const otherData = res.data.otherData;
 					headShuliang.value = '';
-					headShuliang.value += ((otherData.count || 0) + '个散钞、');
-					headShuliang.value += ((otherData.count10 || 0) + '个标十、');
-					headShuliang.value += ((otherData.count100 || 0) + '个标百、');
+					let count = otherData.count || 0;
+					let count10 = otherData.count10 || 0;
+					let count100 = otherData.count100 || 0
+					if (count > 0) {
+						headShuliang.value += (count + '个散钞、');
+					}
+					if (count10 > 0) {
+						headShuliang.value += (count10 + '个标十、');
+					}
+					if (count100 > 0) {
+						headShuliang.value += (count100 + '个标百、');
+					}
 					headShuliang.value = headShuliang.value.slice(0, -1);
 					headPrice.value = otherData.sumPrice;
 					noMoreData.value = !res.data.hasNext;
@@ -204,7 +213,7 @@
 	onLoad((options) => {
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
-			console.log('obj:' + JSON.stringify(obj));
+			// console.log('obj:' + JSON.stringify(obj));
 			// let obj = {
 			// 	"crownType": "2",
 			// 	"joinNum": "",
@@ -225,7 +234,7 @@
 			},
 		});
 
-		console.log('searchForm:' + JSON.stringify(searchForm.value));
+		// console.log('searchForm:' + JSON.stringify(searchForm.value));
 		handleRefresh();
 	});
 
@@ -291,6 +300,9 @@
 
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
+					if (twoLast == '100') {
+						twoLast = '00';
+					}
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					const ifSelect = selectSet.has(number);

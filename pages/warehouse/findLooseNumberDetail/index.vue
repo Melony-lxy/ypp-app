@@ -139,11 +139,11 @@
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifYijia.value = yj;
-		console.log('进来了跳转')
+		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
-		console.log('进来了跳转222')
+		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
 
@@ -236,7 +236,7 @@
 	};
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
-		console.log([...deleteNumberList]);
+		// console.log([...deleteNumberList]);
 	};
 
 	const clickEdit = () => {
@@ -311,9 +311,9 @@
 
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
-			console.log('111')
+			// console.log('111')
 			// options = {
 			// 	productTempId: "0762c527cf1443249f7fb9f60696c193",
 			// 	crownType: "1",
@@ -325,7 +325,7 @@
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 
-			console.log('tagIds.value:' + JSON.stringify(tagIds.value))
+			// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 		}
 
 
@@ -364,9 +364,6 @@
 			for (let ge = 0; ge < 10; ge++) {
 				let number = 'J' + formatNumber(9, sliceNum1 + ge);
 				let twoLast = number.slice(-2);
-				if (twoLast == '00') {
-					twoLast = '100';
-				}
 				let oneLast = number.slice(-1);
 				const ifExist = ownerSet.has(number);
 				const ifSelect = selectSet.has(number);
@@ -434,10 +431,18 @@
 	}
 
 	.view-xhd {
+		display: block;
 		font-size: 40rpx;
 		color: #FF5500;
-		margin-top: -20rpx;
-		margin-left: -17rpx;
+		// right: 0;
+		// top: 0;
+		left: 45rpx;
+		bottom: 20rpx;
+		margin: 0;
+		padding: 0;
+		// right: 0rpx;
+		// top: 0rpx;
+		position: absolute;
 	}
 
 	.container {
@@ -642,6 +647,7 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
+						
 					}
 
 					.view-text-margin {
@@ -651,6 +657,8 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
+						position: relative;
+						// border: 1rpx solid;
 					}
 
 					.text-ge {

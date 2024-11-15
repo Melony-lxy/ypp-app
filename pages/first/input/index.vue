@@ -20,7 +20,7 @@
 			</label>
 			<view>
 				<input class="input-aaa" type="number" maxlength="8" v-model="number" placeholder="请输入8位数字"></input>
-				<input class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum"
+				<input v-if="6 == selectIndex" class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum"
 					placeholder="请输入连号数量"></input>
 			</view>
 		</view>
@@ -62,7 +62,7 @@
 	});
 	const number = ref('');
 	watch(number, (newValue, oldValue) => {
-		console.log(`Name changed from ${oldValue} to ${newValue}`);
+		// console.log(`Name changed from ${oldValue} to ${newValue}`);
 		imageForm.value.numberList = ['J0' + newValue];
 		// 在这里执行副作用操作，比如发请求或更新其他数据
 	});
@@ -72,10 +72,16 @@
 		});
 	};
 	const jumpMatchNumber = () => {
-
-		console.log('objStr:' + JSON.stringify(imageForm.value));
+		if(number.value.length!=8){
+			uni.showToast({
+				title: '请输入8位数字',
+				icon: 'none'
+			})
+			return;
+		}
+		// console.log('objStr:' + JSON.stringify(imageForm.value));
 		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
-		console.log('objStr:' + objStr);
+		// console.log('objStr:' + objStr);
 
 		uni.navigateTo({
 			url: '/pages/first/matchNumber/index?objStr=' + objStr

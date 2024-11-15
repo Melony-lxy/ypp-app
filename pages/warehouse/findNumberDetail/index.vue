@@ -187,11 +187,11 @@
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifYijia.value = yj;
-		console.log('进来了跳转')
+		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
-		console.log('进来了跳转222')
+		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
 
@@ -340,7 +340,7 @@
 
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
-		console.log([...deleteNumberList]);
+		// console.log([...deleteNumberList]);
 	};
 
 	const clickEdit = () => {
@@ -509,6 +509,9 @@
 				let tenPpCount = 0;
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
+					if (twoLast == '100') {
+						twoLast = '00';
+					}
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					const ifSelect = selectSet.has(number);
@@ -632,8 +635,11 @@
 	.view-xhd {
 		font-size: 40rpx;
 		color: #FF5500;
-		margin-top: -20rpx;
-		margin-left: -17rpx;
+		// margin-top: -20rpx;
+		// margin-left: -17rpx;
+		position: absolute;
+		top: 0;
+		right: 0;
 	}
 
 	.container {
@@ -944,7 +950,7 @@
 								display: flex;
 								align-items: center;
 								justify-content: center;
-
+								position: relative;
 								.text-ge {
 									display: flex;
 									align-items: center;

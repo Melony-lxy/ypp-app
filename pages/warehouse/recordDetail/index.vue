@@ -83,11 +83,11 @@
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
-		console.log('进来了跳转')
+		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
-		console.log('进来了跳转222')
+		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
 
@@ -195,6 +195,9 @@
 
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
+					if (twoLast == '100') {
+						twoLast = '00';
+					}
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					if (ifExist) {

@@ -169,15 +169,15 @@
 						name: 'file',
 						filePath: imagePath.value
 					}).then(res => {
-						console.log(JSON.stringify(res));
+						// console.log(JSON.stringify(res));
 						addForm.value.imageUrls[0] = res.data.url;
 						
-						console.log('addForm:' + JSON.stringify(addForm.value));
+						// console.log('addForm:' + JSON.stringify(addForm.value));
 						clickWarehousing();
 					})
 				},
 				fail: (err) => {
-					console.log('生成图片失败', err);
+					// console.log('生成图片失败', err);
 				}
 			});
 		});
@@ -187,7 +187,7 @@
 	
 	
 	const clickWarehousing = () => {
-		console.log('addForm.value: '+JSON.stringify(addForm.value))
+		// console.log('addForm.value: '+JSON.stringify(addForm.value))
 	
 		deleteStock(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));

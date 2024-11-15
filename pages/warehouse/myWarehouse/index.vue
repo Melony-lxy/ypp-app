@@ -100,7 +100,8 @@
 								</view>
 							</view>
 						</view>
-						<image class="image-driect" src="../../../static/images/warehouse/direct.png"></image>
+						<image class="image-driect" :style="{marginLeft:driectMarginLeft}"
+							src="../../../static/images/warehouse/direct.png"></image>
 						<view class="loong-bank-little">
 							<label
 								v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
@@ -163,6 +164,7 @@
 	} from "vue";
 	import {
 		onLoad,
+		onShow
 	} from "@dcloudio/uni-app";
 	import {
 		BanknoteCaregoryEnum
@@ -188,6 +190,7 @@
 	const pic2 = ref('../../../static/images/warehouse/type_number_close.png');
 	const pic3 = ref('../../../static/images/warehouse/type_number_close.png');
 	const tagLittleList = ref([]);
+	const driectMarginLeft = ref('70rpx');
 
 	//分页相关参数
 	const items = ref([]);
@@ -216,6 +219,7 @@
 		tagLittleList.value = tagList;
 		if (type == 1) {
 			crownType.value = '1';
+			driectMarginLeft.value = '70rpx';
 			san.value = '#B6802B'
 			shi.value = '#ABABAB'
 			bai.value = '#ABABAB'
@@ -225,6 +229,7 @@
 
 		} else if (type == 2) {
 			crownType.value = '2';
+			driectMarginLeft.value = '290rpx';
 			san.value = '#ABABAB'
 			shi.value = '#B6802B'
 			bai.value = '#ABABAB'
@@ -233,6 +238,7 @@
 			pic3.value = '../../../static/images/warehouse/type_number_close.png';
 		} else if (type == 3) {
 			crownType.value = '3';
+			driectMarginLeft.value = '510rpx';
 			san.value = '#ABABAB'
 			shi.value = '#ABABAB'
 			bai.value = '#B6802B'
@@ -309,7 +315,7 @@
 
 
 
-	const clickDelete = ( productTempIdCan, productCategoryIdCan) => {
+	const clickDelete = (productTempIdCan, productCategoryIdCan) => {
 		productCategoryId.value = productCategoryIdCan;
 		productTempId.value = productTempIdCan;
 		popup.value.open();
@@ -345,38 +351,24 @@
 		const newItems = await fetchItems(pageNum);
 		items.value = [...items.value, ...newItems]; // 追加新数据
 	};
-	const loginSuccess=()=> {
+	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			console.log('获取用户res1:' + JSON.stringify(res))
-			console.log('avatar:' + avatar.value)
+			// console.log('获取用户res1:' + JSON.stringify(res))
+			// console.log('avatar:' + avatar.value)
 		}).finally(() => {
 				// uni.hideLoading();
 			}
-	
+
 		);
-	
+
 	}
 
-	// const onLoad = () => {
-	// 	if (!ifLogin.value) {
-	// 		uni.reLaunch({
-	// 			url: '/pages/login'
-	// 		});
-	// 	} else {
-	// 		isRuku.value = uni.getStorageSync('isRuku');
-	// 		handleRefresh();
-	// 	}
-
-	// };
-
-
-	// onLoad();
-	
-	onLoad((options) => {
+	onShow(() => {
+		// console.log('ifLogin.value:' + ifLogin.value)
 		if (!ifLogin.value) {
 			uni.reLaunch({
-				url: '/pages/login'
+				url: '/pages/login?tabNum=1'
 			});
 		} else {
 			isRuku.value = uni.getStorageSync('isRuku');
@@ -916,7 +908,7 @@
 						width: 38rpx;
 						height: 16rpx;
 						display: block;
-						margin-left: 510rpx;
+						// margin-left: 70rpx;
 					}
 
 					.loong-bank-little {

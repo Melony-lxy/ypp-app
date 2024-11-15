@@ -48,12 +48,15 @@
 	import {
 		ref
 	} from "vue";
+	import {
+		onLoad
+	} from "@dcloudio/uni-app";
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
 	import store from '@/store'
 	// import { JSONStringify } from 'lib/tool';
 	const codeUrl = ref("");
-	// const captchaEnabled = ref(true);
+	const tabNum = ref(0);
 	const isClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
 	const selectImg = ref("/static/images/login/xieyi_unselect.png");
@@ -162,13 +165,13 @@
 				duration: 1000
 			});
 		} else {
-			uni.showToast({
-				title: '登录中，请耐心等待...',
-				mask: false,
-				duration: 1000
-			});
+			// uni.showToast({
+			// 	title: '登录中，请耐心等待...',
+			// 	mask: false,
+			// 	duration: 1000
+			// });
 			uni.showLoading({
-				title: '加载中'
+				title: '登录中，请耐心等待...'
 			});
 			pwdLogin()
 		}
@@ -194,12 +197,21 @@
 			// console.log('获取用户res1:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
-			// uni.switchTab({
-			// 	url: '/pages/warehouse/myWarehouse/index'
+			if(tabNum.value==0){
+				uni.switchTab({
+					url: '/pages/index'
+				});
+			}else if(tabNum.value==1){
+				uni.switchTab({
+					url: '/pages/warehouse/myWarehouse/index'
+				});
+			}else{
+				
+			}
+			
+			// uni.navigateBack({
+			// 	delta: 1
 			// });
-			uni.navigateBack({
-				delta: 1
-			});
 		}).finally(() => {
 				uni.hideLoading();
 			}
@@ -213,6 +225,12 @@
 			url: '/pages/index'
 		});
 	}
+	
+	onLoad((options) => {
+		if (options) {
+			tabNum.value = options.tabNum;
+		} 
+	});
 </script>
 
 <style lang="scss" scoped>

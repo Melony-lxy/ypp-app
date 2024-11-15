@@ -134,6 +134,13 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+		{
+			"path" : "pages/index/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 	"tabBar": {
@@ -160,7 +167,8 @@
 		],
 		"midButton": {
 			"text": "价格",
-			"iconPath": "static/images/tabbar/price.png"
+			"iconPath": "static/images/tabbar/price.png",
+			"height": "45px"
 		}
 	},
 	"globalStyle": {

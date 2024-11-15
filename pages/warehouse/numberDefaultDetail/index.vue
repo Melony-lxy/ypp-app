@@ -12,7 +12,7 @@
 			</view>
 			<view class="view-search" v-if="!ifEdit">
 				<image class="image-search" src="/static/images/warehouse/numberDetail/search.png"></image>
-				<input v-model="fuzzyStr" class="number-serach-input" placeholder="输入搜索号码" />
+				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" placeholder="输入搜索号码" />
 				<text class="text-search" @click="clickSearch">搜索</text>
 			</view>
 		</view>
@@ -452,15 +452,22 @@
 	const clickSearch = () => {
 		tagIds.value = [];
 		crownType.value = '1';
+		if (fuzzyStr.value.length < 3) {
+			uni.showToast({
+				title: '号码位数至少3位',
+				icon: 'none'
+			})
+			return;
+		}
 		cilckNumberDetail();
 	};
 	const clickMoreQD = (tagId) => {
-		console.log('tagId gd:' + tagId)
+		// console.log('tagId gd:' + tagId)
 		tagIds.value.push(tagId);
 		cilckNumberDetail();
 	};
 	const clickHMXZ = (tagId, index, indexTag) => {
-		console.log('tagId hm:' + tagId)
+		// console.log('tagId hm:' + tagId)
 		let hmTag = hmTagList.value[index];
 		let tagList = hmTag.list;
 		tagList.forEach(p => {
@@ -474,7 +481,7 @@
 			}
 		})
 
-		console.log('tagIds.value:' + JSON.stringify(tagIds.value))
+		// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 	};
 	const switchState = (index, stateBool) => {
 		banknoteNumberGroupVoList.value[index].ifDefault = stateBool;
@@ -510,7 +517,10 @@
 			findDefaultNumberList({
 				productTempId: productTempId.value,
 				pageNum: pageNum,
-				pageSize: pageSize
+				pageSize: pageSize,
+				sortType: 1,
+				isAsc: "asc",
+				orderByColumn: "eightTop"
 			}).then(res => {
 				// console.log('res: ' + JSON.stringify(res))
 				if (res.code == 200) {
@@ -539,10 +549,10 @@
 
 	const cilckNumberDetail = () => {
 		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
-		console.log('productTempId:' + productTempId.value)
-		console.log('crownType:' + crownType.value)
-		console.log('fuzzyStr:' + fuzzyStr.value)
-		console.log('tagIdsStr:' + JSON.stringify(tagIds.value))
+		// console.log('productTempId:' + productTempId.value)
+		// console.log('crownType:' + crownType.value)
+		// console.log('fuzzyStr:' + fuzzyStr.value)
+		// console.log('tagIdsStr:' + JSON.stringify(tagIds.value))
 		if (crownType.value == '1' && !fuzzyStr.value) {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
@@ -646,6 +656,9 @@
 				let tenPpCount = 0;
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
+					if (twoLast == '100') {
+						twoLast = '00';
+					}
 					let number = 'J' + formatNumber(9, sliceNum2 * 10 + 1 + ge);
 					const ifExist = ownerSet.has(number);
 					let ifGhpp = false;
@@ -748,8 +761,11 @@
 	.view-xhd {
 		font-size: 40rpx;
 		color: #FF5500;
-		margin-top: -20rpx;
-		margin-left: -17rpx;
+		// margin-top: -20rpx;
+		// margin-left: -17rpx;
+		right: 0rpx;
+		top: 0rpx;
+		position: absolute;
 	}
 
 	.container {
@@ -847,14 +863,16 @@
 				}
 
 				.number-serach-input {
-					width: 606rpx;
+					width: 586rpx;
 					height: 72rpx;
 					margin-left: 28rpx;
 					padding-left: 60rpx;
 					// padding-top: 22rpx;
 					// padding-bottom: 22rpx;
 					background: #F8F8F8;
-					border-radius: 12rpx;
+					// border-radius: 12rpx;
+					border-top-left-radius: 12rpx;
+					border-bottom-left-radius: 12rpx;
 
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
@@ -866,14 +884,23 @@
 				}
 
 				.text-search {
-					margin-left: 28rpx;
+					// margin-left: 28rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 30rpx;
-					color: #C2C2C2;
+					color: #FFC400;
 					line-height: 30rpx;
-					text-align: left;
-					font-style: normal;
+					background: #F8F8F8;
+					border-top-right-radius: 12rpx;
+					border-bottom-right-radius: 12rpx;
+					// text-align: left;
+					// font-style: normal;
+					width: 108rpx;
+					height: 72rpx;
+					border-left: 2rpx dashed #D8D8D8;
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
 			}
 		}
@@ -1111,6 +1138,7 @@
 								display: flex;
 								align-items: center;
 								justify-content: center;
+								position: relative;
 
 								.text-ge {
 									display: flex;
@@ -1359,7 +1387,7 @@
 				}
 
 				.view-tag-2 {
-					// padding-top: 25rpx;
+					padding-top: 60rpx;
 					width: 694rpx;
 					height: 770rpx;
 					// border: 1rpx solid red;

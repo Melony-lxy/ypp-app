@@ -24,7 +24,7 @@
 			</view>
 			<view class="btn-item2" @click="handlePhoto">
 				<view class="view-shengyu2">
-				<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+					<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
 				</view>
 				<image class="image-photo" src="/static/images/home/photograph.png"></image>
 				<label class="label-photo">一键拍照</label>
@@ -48,6 +48,7 @@
 	} from "vue";
 	import {
 		onLoad,
+		onTabItemTap
 	} from "@dcloudio/uni-app";
 	import {
 		getSearchTimes
@@ -79,11 +80,11 @@
 				// shibie_image.value = res.tempFilePaths[0];
 				let objStr = encodeURIComponent(JSON.stringify(res))
 				uni.navigateTo({
-					url: '/pages/first/photo/index?objStr='+objStr
+					url: '/pages/first/photo/index?objStr=' + objStr
 				});
 			}
 		});
-		
+
 	}
 	const clickManage = () => {
 		uni.switchTab({
@@ -94,10 +95,10 @@
 
 	const jmupToLogin = () => {
 		uni.navigateTo({
-			url: '/pages/login'
+			url: '/pages/login?tabNum=0'
 		});
 	};
-	const loginSuccess=()=> {
+	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
 			// console.log('获取用户res1:' + res)
@@ -112,9 +113,9 @@
 		}).finally(() => {
 				// uni.hideLoading();
 			}
-	
+
 		);
-	
+
 	}
 	onLoad(() => {
 		uni.getSystemInfo({
@@ -132,7 +133,7 @@
 				})
 			},
 		});
-		if(ifLogin.value){
+		if (ifLogin.value) {
 			loginSuccess();
 		}
 	});
@@ -245,11 +246,13 @@
 				background-image: url('/static/images/home/input_recognition.png');
 				background-size: cover;
 				background-position: center;
-				.view-shengyu1{
+
+				.view-shengyu1 {
 					width: 336rpx;
 					display: flex;
 					justify-content: flex-end;
 				}
+
 				.text-shengyu1 {
 					width: auto;
 					height: 40rpx;
@@ -289,11 +292,13 @@
 				background-image: url('/static/images/home/photo_recognition.png');
 				background-size: cover;
 				background-position: center;
-				.view-shengyu2{
+
+				.view-shengyu2 {
 					width: 336rpx;
 					display: flex;
 					justify-content: flex-end;
 				}
+
 				.text-shengyu2 {
 					width: auto;
 					height: 40rpx;

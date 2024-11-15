@@ -231,7 +231,7 @@
 	const clickRateQD = () => {
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
-		console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
+		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
 		updateRate(updateRateForm.value).then(res => {
 
 		}).finally(() => {
@@ -289,7 +289,7 @@
 	};
 
 	onLoad(() => {
-		console.log('props:' + JSON.stringify(props));
+		// console.log('props:' + JSON.stringify(props));
 		if (props.crownType == '1') {
 			title.value = '散钞';
 			guanhao.value = '冠号:' + props.numberFirst;
@@ -300,7 +300,7 @@
 			title.value = '标百';
 			guanhao.value = '冠号:' + props.numberFirst + '...' + props.numberLast;
 		} else {
-			console.log('类型不存在！！！')
+			// console.log('类型不存在！！！')
 		}
 		getBanknoteRateList().then(res => {
 			rate.value = res.data;
