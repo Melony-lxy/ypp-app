@@ -6,7 +6,7 @@
 			<label @click="jmupToLogin" class="login-btn">登录</label>
 		</view>
 		<view v-if="ifLogin==1" class="header2">
-			<view class="view-avator">
+			<view class="view-avator" @click="jumpUpdateUser">
 				<image class="image-avatar" :src="avatar"></image>
 				<text class="title-name">{{nickName}}</text>
 			</view>
@@ -89,6 +89,12 @@
 	const clickManage = () => {
 		uni.switchTab({
 			url: '/pages/warehouse/myWarehouse/index'
+		});
+
+	}
+	const jumpUpdateUser = () => {
+		uni.navigateTo({
+			url: '/pages/user/updateUser/index'
 		});
 
 	}

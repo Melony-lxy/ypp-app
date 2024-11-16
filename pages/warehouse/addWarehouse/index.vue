@@ -116,7 +116,7 @@
 								src="/static/images/first/selected.png"></image>
 							<text class="text-type">连号</text>
 						</view>
-						<input v-model="imageForm.joinNum " type="number" class="input-text" />
+						<input v-model="imageForm.joinNum" placeholder="输入数量" type="number" class="input-text" />
 					</view>
 					<label @click="imageTextClick" class="label-queren">确认</label>
 				</view>

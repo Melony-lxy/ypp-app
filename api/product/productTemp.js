@@ -112,7 +112,7 @@ export function getSearchTimes(params, ifLogin) {
 // 入库接口
 export function warehousing(data) {
 	return request({
-		url: '/product/productTemp/warehousing',
+		url: '/product/productTemp/warehousing2',
 		method: 'post',
 		data: data
 	})

@@ -39,3 +39,12 @@ export function uploadAvatar(data) {
     filePath: data.filePath
   })
 }
+
+// 修改用户个人信息
+export function updateUser(data) {
+  return request({
+    url: '/system/user/update',
+    method: 'post',
+    data: data
+  })
+}
