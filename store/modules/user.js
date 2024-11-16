@@ -173,6 +173,7 @@ const user = {
 					commit('SET_INVITER_COUNT', 0)
 					removeToken()
 					storage.clean()
+					uni.removeStorageSync('isRuku');
 					resolve()
 				}).catch(error => {
 					reject(error)
@@ -199,6 +200,7 @@ const user = {
 					commit('SET_INVITER_COUNT', 0)
 					removeToken()
 					storage.clean()
+					uni.removeStorageSync('isRuku');
 					resolve()
 				}).catch(error => {
 					reject(error)
