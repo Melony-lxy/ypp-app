@@ -54,9 +54,9 @@
 						{{ item.name }}
 					</label>
 				</view>
-				<image class="image-select" :style="{ marginLeft: rateLeft }"
+				<image class="image-select" :style="{ marginLeft: rateLeft }" v-if="rateLittle.length>0"
 					src="../../../static/images/warehouse/addWarehouse/select.png"></image>
-				<view class="view-rate-little">
+				<view class="view-rate-little" v-if="rateLittle.length>0">
 					<label class="label-rate-little"
 						:class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
 						@click="clickRate2(index,item.id)" v-for="(item, index) in rateLittle" :key="index">
@@ -85,6 +85,28 @@
 				<image @click="shibieClick" class="re-identify-image"
 					src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
 				<text @click="shibieClick" class="re-identify-text">重新识别</text>
+			</view>
+			<text class="text-shibie-num">备注</text>
+			<view class="pop-remark">
+				<view class="view-cfwz">
+					<text class="text-cfwz">存放位置</text>
+					<scroll-view class="view-guzi" scroll-x="true" :scroll-left="scrollLeft">
+						<view class="view-guzi-little" v-for="(gz,index) in guiziList">
+							<label class="label-guizi"
+								:class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'"
+								@click="guiziIndex=index">{{gz}}</label>
+						</view>
+					</scroll-view>
+					<image class="image-shu" src="/static/images/first/shu_yinying.png"></image>
+					<image class="image-jia" @click="opeGuiziList('add')" src="/static/images/first/jia.png"></image>
+					<image class="image-jian" @click="opeGuiziList('subtract')" src="/static/images/first/jian.png">
+					</image>
+				</view>
+				<view class="view-gmjg">
+					<text class="text-gmjg">购买价格</text>
+					<input v-model="bzPrice" placeholder="请输入价格" class="input-gmjg" type="digit"></input>
+				</view>
+				<textarea v-model="bzOther" placeholder="请输入其他备注内容" class="textarea-qt"></textarea>
 			</view>
 			<view v-if="isFirstClick==false" class="view-number">
 				<label class="lianhao-type">{{xianshType}}</label>
@@ -127,7 +149,8 @@
 
 <script setup>
 	import {
-		ref
+		ref,
+		watch
 	} from "vue";
 	import {
 		getMoneyItemList,
@@ -156,18 +179,25 @@
 	const selectedLabelIndex = ref(0);
 	const selectedLabelIndex2 = ref(0);
 	const selectedLabelIndex3 = ref(0);
-	const selectedLabelRateIndex = ref(0);
+	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
 	const popup = ref(null);
 	const selectIndex = ref(0);
 	const xianshType = ref('');
+	const guiziList = ref([1, 2, 3, 4, 5]);
+	const guiziIndex = ref(0);
+	const bzPrice = ref('');
+	const bzOther = ref('');
+	const scrollLeft = ref(0);
+	const isRukuLoading =ref(false);
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
 	const addForm = ref({
 		productCategoryId: "",
 		rateId: "",
 		imageUrls: [],
 		numbers: '',
+		remark: '',
 		storageType: '1'
 	});
 	const imageForm = ref({
@@ -176,24 +206,67 @@
 		joinNum: ''
 	});
 	const numberList = ref([]);
+
+	watch([guiziIndex, bzPrice, bzOther], ([newGuiziIndex, newBzPrice, newBzOther]) => {
+		// 拼接 remark
+		let str = '';
+		if (newGuiziIndex) {
+			//存放在1号柜采购价格288元
+			str = '存放在' + guiziList.value[newGuiziIndex] + '号柜';
+		}
+		if (newBzPrice) {
+			str = '采购价格' + newBzPrice + '元';
+		}
+		if (newBzOther) {
+			str += newBzOther;
+		}
+		addForm.value.remark = str;
+		// console.log('addForm.value.remark:' + addForm.value.remark)
+	});
+
 	const backClick = () => {
 		// 在C页面内 navigateBack，将返回A页面
 		uni.navigateBack({
 			delta: 1
 		});
 	};
+	const opeGuiziList = (ope) => {
+		let length = guiziList.value.length;
+		if (ope == 'add') {
+			if (length == 0) {
+				guiziList.value.push(1);
+				scrollLeft.value = 390;
+			} else {
+				guiziList.value.push(guiziList.value[length - 1] + 1);
+				scrollLeft.value += 72;
+			}
+		} else if (ope == 'subtract') {
+			if (length > 0) {
+				guiziList.value.pop();
+				scrollLeft.value -= 72;
+			}
+		} else {
+
+		}
+
+	}
 
 	const clickWarehousing = () => {
 		// console.log('addForm.value: '+JSON.stringify(addForm.value))
-
+		if(isRukuLoading.value){
+			return;
+		}
+		isRukuLoading.value = true;
 		warehousing(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
-			if(res.code==200){
-				uni.switchTab({
-					url: '/pages/warehouse/myWarehouse/index'
+			if (res.code == 200) {
+				uni.reLaunch({
+					url: '/pages/warehouse/myWarehouse/index?msg='+res.data.msg
 				});
 
 			}
+		}).finally(()=>{
+			isRukuLoading.value = false;
 		})
 	};
 	const clickSelect = (index) => {
@@ -247,6 +320,34 @@
 	const closeShibie = () => {
 		isSHibie.value = false;
 		addImage.value = '../../../static/images/warehouse/addWarehouse/add_image.png';
+		addForm.value = {
+			productCategoryId: "",
+			rateId: "",
+			imageUrls: [],
+			numbers: '',
+			remark: '',
+			storageType: '1'
+		};
+		// biaoqian.value = res.data;
+		biaoqian2.value = biaoqian.value[0].childList;
+		biaoqian3.value =biaoqian.value[0].childList[0].childList;
+		getElementAttributes(0, '.label-classification');
+		rateLittle.value = [];
+
+
+		selectedLabelIndex.value = 0;
+		selectedLabelIndex2.value = 0;
+		selectedLabelIndex3.value = 0;
+		selectedLabelRateIndex.value = null;
+		selectedLabelRateIndex2.value = null;
+
+		isSHibie.value = false;
+		isFirstClick.value = true;
+		
+		guiziIndex.value = 0;
+		bzPrice.value = '';
+		bzOther.value = '';
+		
 	};
 	const clickAddImage = () => {
 		uni.chooseImage({
@@ -384,7 +485,7 @@
 			selectedLabelRateIndex.value = index;
 			selectedLabelRateIndex2.value = null;
 			rateLittle.value = rate.value[0].list;
-			addForm.value.productCategoryId = "";
+			// addForm.value.productCategoryId = "";
 		} else {}
 
 	};
@@ -394,8 +495,8 @@
 		// console.log('进来了，大兄弟')
 		getBanknoteRateList().then(res => {
 			rate.value = res.data;
-			rateLittle.value = res.data[0].list;
-			getElementAttributes(0, '.label-rate');
+			// rateLittle.value = res.data[0].list;
+			// getElementAttributes(0, '.label-rate');
 
 		})
 
@@ -536,7 +637,7 @@
 			border-radius: 12rpx;
 			margin-left: 28rpx;
 			margin-top: 248rpx;
-			padding-bottom: 92rpx;
+			padding-bottom: 24rpx;
 
 			display: flex;
 			flex-direction: column;
@@ -707,6 +808,7 @@
 			margin-left: 28rpx;
 			margin-top: 20rpx;
 			margin-bottom: 20rpx;
+			padding-bottom: 28rpx;
 
 			.text-shibie-num {
 				width: 112rpx;
@@ -802,6 +904,145 @@
 					align-items: center;
 				}
 			}
+
+
+			.pop-remark {
+				width: 694rpx;
+				// height: 370rpx;
+				background: #FFFFFF;
+				// border-radius: 20rpx 20rpx 0rpx 0rpx;
+				// border: 1rpx solid;
+
+				.view-cfwz {
+					width: 694rpx;
+					height: 60rpx;
+					margin-top: 24rpx;
+					// border: 1rpx solid;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+
+					.text-cfwz {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						margin-left: 28rpx;
+					}
+
+					.view-guzi {
+						width: 390rpx;
+						height: 50rpx;
+						margin-left: 12rpx;
+						// border: 1rpx solid;
+						white-space: nowrap;
+						overflow-x: scroll;
+
+						.view-guzi-little {
+							margin-left: 16rpx;
+							margin-right: 16rpx;
+							display: inline-block;
+
+							.label-guizi {
+								width: 60rpx;
+								height: 50rpx;
+								border-radius: 12rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 600;
+								font-size: 26rpx;
+								line-height: 26rpx;
+								display: flex;
+								align-items: center;
+								justify-content: center;
+
+							}
+						}
+
+
+						.label-guizi-select {
+							background: #FDF1DE;
+							color: #AE823C;
+						}
+
+						.label-guizi-no-select {
+							background: #F8F8F8;
+							color: #2C2E39;
+						}
+					}
+
+					.image-shu {
+						width: 12rpx;
+						height: 56rpx;
+					}
+
+					.image-jia {
+						width: 28rpx;
+						height: 28rpx;
+						margin-left: 24rpx;
+						margin-right: 40rpx;
+					}
+
+					.image-jian {
+						width: 28rpx;
+						height: 4rpx;
+					}
+				}
+
+				.view-gmjg {
+					width: 694rpx;
+					// height: 70rpx;
+					margin-top: 32rpx;
+					// border: 1rpx solid;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+
+					.text-gmjg {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						margin-left: 28rpx;
+					}
+
+					.input-gmjg {
+						margin-left: 12rpx;
+						padding-left: 20rpx;
+						// padding-top: 10rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						line-height: 26rpx;
+						width: 328rpx;
+						height: 66rpx;
+						background: url('/static/images/first/input_border_328_66.png');
+						background-size: cover;
+					}
+				}
+
+				.textarea-qt {
+					width: 646rpx;
+					height: 132rpx;
+					background: url('/static/images/first/input_border_646_132.png');
+					background-size: cover;
+					margin-left: 24rpx;
+					margin-top: 30rpx;
+
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 26rpx;
+					line-height: 42rpx;
+					padding-left: 16rpx;
+					padding-top: 16rpx;
+				}
+
+
+
+			}
+
+
 
 			.view-number {
 				width: 646rpx;
@@ -1002,11 +1243,7 @@
 				font-style: normal;
 			}
 
-
 		}
-
-
-
 
 	}
 </style>

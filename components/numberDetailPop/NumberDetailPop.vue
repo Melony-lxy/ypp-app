@@ -56,7 +56,7 @@
 					<text class="text-beizhu">备注</text>
 					<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
 					<text class="text-bianji">编辑</text>
-					<text class="text-neirong">存放在1号柜采购价格288元</text>
+					<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
 				</view>
 				<view class="view-number-title" v-if="numberDetailList.length>0">
 					<text class="text-title-base text-title1">序号</text>
@@ -66,11 +66,13 @@
 				</view>
 				<view class="view-number-list">
 					<view v-for="(item,index) in numberDetailList">
-						<view class="view-number-list-ds" :class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
+						<view class="view-number-list-ds"
+							:class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
 							<text class="text-list-base text-title1">{{index+1}}</text>
 							<text class="text-list-base text-title2">{{item.number}}</text>
 							<view class="view-text-list-base">
-								<text class="tag-text-style" v-for="tagVo in item.loongBanknoteTagList">{{tagVo.name}} </text>
+								<text class="tag-text-style" v-for="tagVo in item.loongBanknoteTagList">{{tagVo.name}}
+								</text>
 							</view>
 							<text class="text-list-base text-title4">{{item.price}}</text>
 						</view>
@@ -94,8 +96,10 @@
 				<view class="view-cfwz">
 					<text class="text-cfwz">存放位置</text>
 					<scroll-view class="view-guzi" scroll-x="true" :scroll-left="scrollLeft">
-						<view class="view-guzi-little" v-for="gz in guiziList">
-							<label class="label-guizi label-guizi-select">{{gz}}</label>
+						<view class="view-guzi-little" v-for="(gz,index) in guiziList">
+							<label class="label-guizi"
+								:class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'"
+								@click="guiziIndex=index">{{gz}}</label>
 						</view>
 					</scroll-view>
 					<image class="image-shu" src="/static/images/first/shu_yinying.png"></image>
@@ -105,10 +109,10 @@
 				</view>
 				<view class="view-gmjg">
 					<text class="text-gmjg">购买价格</text>
-					<input placeholder="请输入价格" class="input-gmjg"></input>
+					<input v-model="bzPrice" placeholder="请输入价格" class="input-gmjg" type="digit"></input>
 				</view>
-				<textarea placeholder="请输入其他备注内容" class="textarea-qt"></textarea>
-				<label class="label-remark-qd" @click="closeRemark">确定</label>
+				<textarea v-model="bzOther" placeholder="请输入其他备注内容" class="textarea-qt"></textarea>
+				<label class="label-remark-qd" @click="clickRemarkQD">确定</label>
 			</view>
 		</uni-popup>
 
@@ -129,7 +133,7 @@
 	} from "@dcloudio/uni-app";
 	import {
 		getNumDetail,
-		updateRate
+		updateRate,addRemark
 	} from '@/api/product/productTemp.js';
 	import {
 		getBanknoteRateList
@@ -143,6 +147,7 @@
 	const popNumberDetail = ref(null);
 	const popRemark = ref(null);
 	const userPrice = ref(null);
+	const userRemark = ref('');
 	const userRate = ref({
 		id: ''
 	});
@@ -151,6 +156,8 @@
 	const guiziList = ref([1, 2, 3, 4, 5]);
 	const guiziIndex = ref(0);
 	const scrollLeft = ref(0);
+	const bzPrice = ref('');
+	const bzOther = ref('');
 
 	const rate = ref([]);
 	const rateLittle = ref([]);
@@ -158,6 +165,11 @@
 	const selectedLabelRateIndex2 = ref(null);
 	const rateLeft = ref('70rpx');
 
+	const updateRemarkForm = ref({
+		crownType: '',
+		firstNumber: '',
+		remark: '',
+	})
 	const updateRateForm = ref({
 		crownType: '',
 		number: '',
@@ -184,6 +196,24 @@
 		}
 	});
 	const emit = defineEmits(['close']);
+	
+	watch([guiziIndex, bzPrice, bzOther], ([newGuiziIndex, newBzPrice, newBzOther]) => {
+		// 拼接 remark
+		let str = '';
+		if (newGuiziIndex) {
+			//存放在1号柜采购价格288元
+			str = '存放在' + guiziList.value[newGuiziIndex] + '号柜';
+		}
+		if (newBzPrice) {
+			str = '采购价格' + newBzPrice + '元';
+		}
+		if (newBzOther) {
+			str += newBzOther;
+		}
+		updateRemarkForm.value.remark = str;
+		console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
+	});
+
 
 	const openPopNumberDetail = () => {
 		popNumberDetail.value.open();
@@ -238,8 +268,17 @@
 			rateEdit.value = false;
 			getNumDetailMethod();
 		})
+	}
+	const clickRemarkQD = () => {
+		updateRemarkForm.value.crownType = props.crownType;
+		updateRemarkForm.value.firstNumber = props.numberFirst;
+		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
+		addRemark(updateRemarkForm.value).then(res => {
 
-
+		}).finally(() => {
+			popRemark.value.close()
+			getNumDetailMethod();
+		})
 	}
 
 	const getNumDetailMethod = () => {
@@ -248,9 +287,11 @@
 			number: props.numberFirst
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
+			// console.log('objData:'+JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
+			userRemark.value = objData.remark;
 			numberDetailList.value = objData.numberDetailVoList;
 		})
 	}
@@ -694,15 +735,14 @@
 				background: #FEFBEB;
 			}
 
-			.view-number-list-shuang {
-				
-			}
-			
-			.view-number-list-ds{
+			.view-number-list-shuang {}
+
+			.view-number-list-ds {
 				width: 750rpx;
 				display: flex;
 				flex-direction: row;
-				.tag-text-style{
+
+				.tag-text-style {
 					display: inline-flex;
 					flex-wrap: wrap;
 					padding: 5rpx 9rpx;
@@ -711,7 +751,7 @@
 
 
 		}
-		
+
 		.text-list-base {
 			font-family: PingFangSC, PingFang SC;
 			font-weight: 400;
@@ -722,6 +762,7 @@
 			align-items: center;
 			justify-content: center;
 		}
+
 		.view-text-list-base {
 			// padding: 28rpx 9rpx;
 			padding-top: 14rpx;
@@ -757,26 +798,29 @@
 		.text-title4 {
 			width: 168rpx;
 		}
-		
-		.view-yijia{
+
+		.view-yijia {
 			width: 750rpx;
 			height: 242rpx;
 			display: flex;
 			position: relative;
-			.image-yijia{
+
+			.image-yijia {
 				width: 432rpx;
 				height: 96rpx;
 				margin-left: 96rpx;
 				position: absolute;
 			}
-			.view-yijia-little{
+
+			.view-yijia-little {
 				width: 750rpx;
 				height: 188rpx;
 				margin-top: 54rpx;
 				background: #FFFFFF;
 				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+
 				// border-style: solid;
-				.yijia-label{
+				.yijia-label {
 					width: 574rpx;
 					height: 90rpx;
 					margin-left: 96rpx;
@@ -788,7 +832,7 @@
 					font-size: 30rpx;
 					color: #FFFFFF;
 					line-height: 30rpx;
-					
+
 					display: flex;
 					align-items: center;
 					justify-content: center;

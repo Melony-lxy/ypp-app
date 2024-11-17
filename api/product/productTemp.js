@@ -50,6 +50,14 @@ export function updateRate(data) {
 		data: data
 	})
 }
+// 添加备注
+export function addRemark(data) {
+	return request({
+		url: '/product/loongBanknote/addRemark',
+		method: 'post',
+		data: data
+	})
+}
 
 // 号码检索
 export function findNumberList(params, data) {

@@ -376,6 +376,18 @@
 			handleRefresh();
 		}
 	});
+	
+	onLoad((options) => {
+		// console.log('ifLogin.value:' + ifLogin.value)
+		if(options){
+			if(options.msg){
+				uni.showToast({
+					title: options.msg,
+					icon: 'none'
+				})
+			}
+		}
+	});
 </script>
 
 <style lang="scss" scoped>

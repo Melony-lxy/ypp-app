@@ -8,6 +8,7 @@
 			<text class="middle-text-name">{{recordObj.productName}}</text>
 			<text class="middle-text-num">实际入库数量 {{recordObj.count}}</text>
 			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
+			<text class="middle-text-bz">备注：{{recordObj.remark}}</text>
 		</view>
 		<text class="leg-text-name">冠号详情</text>
 		<view class="leg" v-if="recordObj.opType==0&&recordObj.repeatNumbers.length>0">
@@ -318,7 +319,7 @@
 
 		.middle {
 			width: 750rpx;
-			height: 148rpx;
+			height: 200rpx;
 			background: #FFFFFF;
 
 			.middle-text-name {
@@ -344,6 +345,15 @@
 
 			.middle-text-time {
 				@extend .text-common;
+			}
+			.middle-text-bz{
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #656565;
+				line-height: 28rpx;
+				display: block;
+				margin: 28rpx;
 			}
 		}
 
