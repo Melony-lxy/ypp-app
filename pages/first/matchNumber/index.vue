@@ -6,7 +6,7 @@
 				<text class="title-xq">查询结果</text>
 			</view>
 			<view class="all-jieshao">
-				<text class="text-ck">配号为{{headTitle}}</text>
+				<text class="text-ck">{{headTitle}}</text>
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
 					<text class="text-jg-mz">总计价格：</text>

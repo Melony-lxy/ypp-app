@@ -169,7 +169,7 @@
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
 	const addForm = ref({
 		productCategoryId: "",
-		productTempId:"",
+		productTempId: "",
 		// rateId: "",
 		imageUrls: [],
 		numbers: ''
@@ -189,13 +189,13 @@
 	};
 
 	const clickWarehousing = () => {
-		console.log('addForm.value: '+JSON.stringify(addForm.value))
+		console.log('addForm.value: ' + JSON.stringify(addForm.value))
 
 		deleteStock(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
-				uni.switchTab({
-					url: '/pages/warehouse/myWarehouse/index'
+				uni.reLaunch({
+					url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg
 				});
 
 			}
@@ -389,7 +389,7 @@
 			selectedLabelRateIndex.value = index;
 			selectedLabelRateIndex2.value = null;
 			rateLittle.value = rate.value[0].list;
-			addForm.value.productCategoryId = "";
+			// addForm.value.productCategoryId = "";
 		} else {}
 
 	};
@@ -714,6 +714,7 @@
 			margin-left: 28rpx;
 			margin-top: 20rpx;
 			margin-bottom: 20rpx;
+			padding-bottom: 28rpx;
 
 			.text-shibie-num {
 				width: 112rpx;
@@ -839,8 +840,8 @@
 					flex-wrap: wrap;
 
 					.text-number {
-						width: 154rpx;
-						height: 28rpx;
+						// width: 154rpx;
+						// height: 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
@@ -848,7 +849,7 @@
 						line-height: 28rpx;
 						text-align: left;
 						font-style: normal;
-						margin: 12rpx 28rpx;
+						margin: 12rpx 25rpx;
 					}
 				}
 

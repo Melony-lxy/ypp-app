@@ -213,6 +213,7 @@
 				.image-avatar {
 					width: 72rpx;
 					height: 72rpx;
+					border-radius: 100%;
 				}
 
 				.title-name {

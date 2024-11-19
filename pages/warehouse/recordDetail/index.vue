@@ -2,7 +2,7 @@
 	<view class="container">
 		<image @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 		<view class="header">
-			<image class="image-image" :src="recordObj.imageUrls[0]" />
+			<image class="image-image" :src="imageSrc" />
 		</view>
 		<view class="middle">
 			<text class="middle-text-name">{{recordObj.productName}}</text>
@@ -52,6 +52,12 @@
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
 	</view>
+	<view class="container-huabu">
+		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"
+			@touchstart="handleCanvasTouchStart"></canvas>
+		<image v-if="imagePath" :src="imagePath"
+			style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
+	</view>
 </template>
 
 <script setup>
@@ -73,6 +79,8 @@
 		imageUrls: [],
 		repeatNumbers: []
 	});
+	const imageSrc = ref('');
+	const numTemList = ref([]);
 	const showAllFlag = ref(false);
 
 	const numberDetailPop = ref(false);
@@ -120,6 +128,63 @@
 		// console.log('displayedNumbers:' + JSON.stringify(displayedNumbers.value))
 	};
 
+	// 生成图片
+	const generateImage = () => {
+		const ctx = uni.createCanvasContext('myCanvas');
+		// 设置背景颜色为白色
+		ctx.setFillStyle('#F8F8F8');
+		ctx.fillRect(0, 0, 750, 750);
+		// 绘制文字
+		ctx.setFillStyle('#2C2E3A'); // 文字颜色
+		ctx.setFontSize(14); // 字体大小
+
+		const maxNumbersPerRow = 4; // 每行绘制 10 个号码
+		const margin = 1; // 每个号码之间的间距
+		const numberWidth = 90; // 假设每个号码的宽度为 50rpx
+		const numberHeight = 14; // 假设每个号码的高度为 30rpx
+
+		let x = 10; // 文字的起始 x 坐标
+		let y = numberHeight; // 文字的起始 y 坐标
+
+		for (let i = 0; i < numTemList.value.length; i++) {
+			let str = numTemList.value[i];
+			if (i < (numTemList.value.length - 1)) {
+				str += '、'
+			} else {
+				str += '...'
+			}
+			ctx.fillText(str, x, y); // 绘制每个号码
+
+			x += numberWidth; // 计算下一个号码的 x 坐标
+
+			// 如果当前行已满，换行
+			if ((i + 1) % maxNumbersPerRow === 0) {
+				x = 10; // 重置 x 坐标
+				y += numberHeight + margin; // 增加 y 坐标，换到下一行
+			}
+		}
+
+
+		// 完成绘制后，导出图片
+		ctx.draw(false, () => {
+			uni.canvasToTempFilePath({
+				canvasId: 'myCanvas',
+				success: (res) => {
+					
+					// console.log(JSON.stringify(res.tempFilePath))
+					imageSrc.value = res.tempFilePath;
+
+				},
+				fail: (err) => {
+					// console.log('生成图片失败', err);
+				}
+			});
+		});
+
+
+	};
+
+
 	onLoad((options) => {
 		// console.log('options:' + JSON.stringify(options))
 		if (options) {
@@ -136,6 +201,15 @@
 		productWarehousingRecordDetailById(recordDetailId.value, opType.value).then(res => {
 			if (res.code == 200) {
 				dealObj(res);
+				numTemList.value = res.data.numbers.slice(0, 100);
+				if (res.data.imageUrls&&res.data.imageUrls.length > 0) {
+					imageSrc.value = res.data.imageUrls[0];
+				} else {
+					
+					generateImage();
+				}
+
+
 			}
 		})
 
@@ -346,7 +420,8 @@
 			.middle-text-time {
 				@extend .text-common;
 			}
-			.middle-text-bz{
+
+			.middle-text-bz {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
@@ -678,5 +753,17 @@
 			}
 		}
 
+	}
+
+	.container-huabu {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		// padding: 20rpx;
+		border: 1rpx solid;
+		position: fixed;
+		z-index: -999;
+		top: -9999px;
 	}
 </style>

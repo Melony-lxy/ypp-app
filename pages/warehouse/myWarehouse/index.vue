@@ -64,7 +64,7 @@
 							</view>
 							<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
 							<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-							<label class="loong-label" @click="cilckDetail(item.id)">详情</label>
+							<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId)">详情</label>
 						</view>
 					</view>
 					<view class="loong-little">
@@ -72,7 +72,7 @@
 						<view class="loong-bank-big">
 							<view class="view-san">
 								<label class="label-san-name"
-									@click="cilckNumberDetail('1',item.id,'')">{{item.jsonObject.san.name}}</label>
+									@click="cilckNumberDetail('1',item.id,'',item.productCategoryId)">{{item.jsonObject.san.name}}</label>
 								<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
 									<text class="text-san-num"
 										:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
@@ -81,7 +81,7 @@
 							</view>
 							<view class="view-san">
 								<label class="label-san-name"
-									@click="cilckNumberDetail('2',item.id,'')">{{item.jsonObject.shi.name}}</label>
+									@click="cilckNumberDetail('2',item.id,'',item.productCategoryId)">{{item.jsonObject.shi.name}}</label>
 								<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
 									<text class="text-san-num"
 										:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
@@ -91,7 +91,7 @@
 							</view>
 							<view class="view-san">
 								<label class="label-san-name"
-									@click="cilckNumberDetail('3',item.id,'')">{{item.jsonObject.bai.name}}</label>
+									@click="cilckNumberDetail('3',item.id,'',item.productCategoryId)">{{item.jsonObject.bai.name}}</label>
 								<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
 									<text class="text-san-num"
 										:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
@@ -106,7 +106,7 @@
 							<label
 								v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
 								:key="litleItem.id" class="label-tag"
-								@click="cilckNumberDetail(crownType,item.id,litleItem.id)">
+								@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId)">
 								<text class="text-tag-name">{{litleItem.name}}</text>
 								<text class="text-tag-num">x{{litleItem.count}}</text>
 							</label>
@@ -278,12 +278,13 @@
 			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckDetail = (id) => {
+	const cilckDetail = (id, productCategoryId) => {
 		uni.navigateTo({
-			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id
+			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id +
+				'&productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckNumberDetail = (crownType, id, tagId) => {
+	const cilckNumberDetail = (crownType, id, tagId, productCategoryId) => {
 		const tagIds = [];
 		if (tagId) {
 			tagIds.push(tagId);
@@ -292,12 +293,14 @@
 		if (crownType == '1') {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + id + '&crownType=' +
-					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr
+					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
+					productCategoryId
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
-					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr
+					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
+					productCategoryId
 			});
 		}
 
@@ -376,11 +379,11 @@
 			handleRefresh();
 		}
 	});
-	
+
 	onLoad((options) => {
 		// console.log('ifLogin.value:' + ifLogin.value)
-		if(options){
-			if(options.msg){
+		if (options) {
+			if (options.msg) {
 				uni.showToast({
 					title: options.msg,
 					icon: 'none'
@@ -520,6 +523,7 @@
 						height: 72rpx;
 						margin-left: 20rpx;
 						margin-top: 20rpx;
+						border-radius: 100%;
 					}
 
 					.image-v {

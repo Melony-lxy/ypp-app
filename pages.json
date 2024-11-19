@@ -136,54 +136,59 @@
 			}
 		},
 		{
-			"path" : "pages/index/index",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/user/updateUser/index",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/user/updateUser/index",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/user/updateNickName/index",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/user/updateNickName/index",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/user/priceTable/priceTable",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
 	],
 	"tabBar": {
 		"color": "#000000",
 		"selectedColor": "#000000",
+		"height": "50px",
 		"list": [{
 				"pagePath": "pages/index",
 				"iconPath": "static/images/tabbar/home.png",
 				"selectedIconPath": "static/images/tabbar/home_.png",
 				"text": "首页"
 			},
-			// {
-			// 	"pagePath": "pages/price/price/index",
-			// 	"iconPath": "static/images/tabbar/price.png",
-			// 	"selectedIconPath": "static/images/tabbar/price_.png",
-			// 	"text": "价格"
-			// },
+			{
+				"pagePath": "pages/price/price/index",
+				"iconPath": "static/images/tabbar/price.png",
+				"selectedIconPath": "static/images/tabbar/price_.png",
+				"text": "价格"
+			},
 			{
 				"pagePath": "pages/warehouse/myWarehouse/index",
 				"iconPath": "static/images/tabbar/mine.png",
 				"selectedIconPath": "static/images/tabbar/mine_.png",
 				"text": "我的仓库"
 			}
-		],
-		"midButton": {
-			"text": "价格",
-			"iconPath": "static/images/tabbar/price.png",
-			"height": "45px"
-		}
+		]
+		// ,
+		// "midButton": {
+		// 	"text": "价格",
+		// 	"iconPath": "static/images/tabbar/price.png",
+		// 	"height": "45px"
+		// }
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
@@ -195,7 +200,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "", //模式名称
-			// "path": "pages/warehouse/addWarehouse/index", //启动页面，必选
+			// "path": "pages/user/priceTable/priceTable", //启动页面，必选
 			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

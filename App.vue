@@ -12,16 +12,16 @@
 		console.log('App Launch')
 
 		// tabbar中间按钮点击事件
-		uni.onTabBarMidButtonTap((e) => {
-			uni.navigateTo({
-				url: "/pages/price/price/index",
-				animationType: "auto", // 动画类型
-				animationDuration: 150, // 窗口动画持续时间，单位为 ms
-				fail(err) {
-					console.error(err)
-				}
-			})
-		});
+		// uni.onTabBarMidButtonTap((e) => {
+		// 	uni.navigateTo({
+		// 		url: "/pages/price/price/index",
+		// 		animationType: "auto", // 动画类型
+		// 		animationDuration: 150, // 窗口动画持续时间，单位为 ms
+		// 		fail(err) {
+		// 			console.error(err)
+		// 		}
+		// 	})
+		// });
 
 
 

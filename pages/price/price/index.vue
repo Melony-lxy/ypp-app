@@ -23,68 +23,60 @@
 			</label>
 		</view>
 
-		<view class="table-container">
-			<view class="view-box-head">
-				<view class="view-header-first">{{headerVo.name}}</view>
-				<scroll-view :scroll-x="true" class="scroll-gd" :scroll-left="scrollLeft" @scroll="updateScroll">
-					<view class="view-header" v-for="(header, index) in headerVo.littleHeaders" :key="index">
-						{{ header }}
-					</view>
-				</scroll-view>
+		<view class="table-container" :style="{width: 750+'rpx'}">
+			<!-- 表头行 -->
+			<view class="tr-title" :style="{width: bigWidth+'rpx'}">
+				<view class="th-title">名称/价格</view>
+				<view class="th-content" v-for="(row, index) in rowHeaderList" :key="index">{{row}}</view>
+
 			</view>
-
-			<view class="view-zw"></view>
-
-			<view class="view-box-body" :class="rowIndex%2==0?'row-white':'row-yellow'" 
-			v-for="(row, rowIndex) in rows" :key="rowIndex">
-				<view class="view-header-cell">{{ row.name }}</view>
-				<scroll-view scroll-x="true" class="scroll-list" :scroll-left="scrollLeft" @scroll="updateScroll">
-					<view class="content-cell" v-for="(cell, cellIndex) in row.prices" :key="cellIndex">
-						{{ cell==0?'--':cell }}
+			<!-- 表格数据行 -->
+			<!-- <view class="view-heng-zw"></view> -->
+			<view v-for="(item, index) in rowList" :key="index">
+				<view class="tr-content" :style="{width: bigWidth+'rpx'}" :class="index%2==0?'row-white':'row-yellow'">
+					<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{columnHeaderList[index]}}
 					</view>
-				</scroll-view>
+					<view class="td-content" v-for="(vo, indexVo) in item" :key="indexVo" @click="jumpTrend(vo.id)">
+						{{ vo.price==0?'--':vo.price }}
+					</view>
+				</view>
 			</view>
-
-
 		</view>
-
 	</view>
 </template>
 <script setup>
 	import {
 		ref,
-		watch,
-		nextTick
+		computed
 	} from 'vue';
 	import {
 		getLoongBanknoteEvaluateMenus,
 		getLoongBanknoteTagGroups
 	} from '@/api/product/select.js';
+	import store from '@/store';
+	const whetherAdmin = computed(() => store.state.user.whetherAdmin);
+	const ifLogin = computed(() => store.state.user.ifLogin);
+
+
 	const hengLeft = ref('100rpx');
 	const sanjiaoLeft = ref('110rpx');
 	const containerHeight = ref(null);
-	// const ifSan = ref(true);
 	const allMenus = ref();
 	const menus = ref([]);
 	const selectedLabelIndex = ref(0);
+	const selectedTabIndex = ref(1);
 
-	const headerVo = ref({
-		name: '名称/价格',
-		littleHeaders: []
-	});
-	const rows = ref([]);
-	const scrollLeft = ref(0);
-	// const throttleTimer = ref(null); // 节流标志
+	const rowHeaderList = ref([]);
+	const columnHeaderList = ref([]);
+	const rowList = ref([]);
 
-	// 更新滚动偏移量
-	const updateScroll = (event) => {
-		// console.log('event:' + JSON.stringify(event))
-		scrollLeft.value = event.detail.scrollLeft;
+	const bigWidth = ref(0);
 
-
-	}
-
+	//切换tab页
 	const clickTab = (type) => {
+		if (selectedTabIndex.value == type) {
+			return;
+		}
 		if (type == 1) {
 			hengLeft.value = '100rpx';
 			sanjiaoLeft.value = '110rpx';
@@ -100,8 +92,18 @@
 		} else {
 
 		}
-		selectedLabelIndex.value
+		selectedTabIndex.value = type;
+		selectedLabelIndex.value = 0;
 		dealPrice(menus.value[0].id);
+	};
+
+	//切换价格表
+	const getElementAttributes = (index, id) => {
+		if (selectedLabelIndex.value == index) {
+			return;
+		}
+		selectedLabelIndex.value = index;
+		dealPrice(id);
 	};
 
 	const clickBack = () => {
@@ -109,10 +111,10 @@
 			delta: 1
 		});
 	};
-
-	const getElementAttributes = (index, id) => {
-		selectedLabelIndex.value = index;
-		dealPrice(id);
+	const jumpTrend = (groupId) => {
+		uni.navigateTo({
+			url: '/pages/price/priceTrend/index?groupId=' + groupId
+		})
 	};
 
 	const setActiveTab = (tab) => {
@@ -129,51 +131,42 @@
 		});
 		getLoongBanknoteTagGroups(evaluateMenuId).then(res => {
 			// console.log('res:' + JSON.stringify(res))
-			headerVo.value.littleHeaders = [];
+			rowHeaderList.value = [];
 			let priceList = res.data;
 			priceList[0].secondTagList.forEach(priceVo => {
-				headerVo.value.littleHeaders.push(priceVo.name);
+				rowHeaderList.value.push(priceVo.name);
 			});
-			rows.value = [];
+			rowList.value = [];
+			columnHeaderList.value = [];
 			priceList.forEach(priceVo => {
-				let name = priceVo.name;
+				columnHeaderList.value.push(priceVo.name);
 				let prices = [];
 				priceVo.secondTagList.forEach(temp => {
-					prices.push(temp.loongBanknoteTagGroupVo.price);
+					let obj = {
+						id: temp.loongBanknoteTagGroupVo.id,
+						price: temp.loongBanknoteTagGroupVo.price
+					}
+					prices.push(obj);
 				})
-				rows.value.push({
-					name: name,
-					prices: prices
-				});
+				rowList.value.push(prices);
+
 			});
+
+			bigWidth.value = 240 + rowHeaderList.value.length * 200;
+			// console.log('bigWidth.value:' + bigWidth.value);
+			// console.log('rowHeaderList.value:' + JSON.stringify(rowHeaderList.value));
 		}).finally(() => {
 			uni.hideLoading();
-			// console.log('headerVo.value:' + JSON.stringify(headerVo.value))
-			// console.log('rows.value:' + JSON.stringify(rows.value))
 		})
 
 	}
 
 	const onLoad = () => {
-		getLoongBanknoteEvaluateMenus().then(res => {
-			// console.log('res:' + JSON.stringify(res))
+		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
 			dealPrice(menus.value[0].id);
 		})
-		uni.getSystemInfo({
-			success: function(res) {
-				// console.log(res)
-				const windowHeight = res.windowHeight;
-				const windowWidth = res.windowWidth;
-				const bei = 750 / windowWidth;
-				const height = bei * windowHeight;
-				const heightTemp = height - 420;
-				containerHeight.value = heightTemp + 'rpx';
-			}
-		});
-
-
 	};
 
 
@@ -201,10 +194,11 @@
 
 	.container {
 		width: 750rpx;
+		padding-top: 0;
 		display: flex;
 		flex-direction: column;
-		// overflow: hidden;
 		background: rgba(255, 255, 255, 1);
+		font-family: PingFangSC, PingFang SC;
 		height: 100vh;
 
 		.header {
@@ -295,135 +289,105 @@
 		}
 
 
+
 		.table-container {
-			width: 750rpx;
 			flex: 1;
-			overflow-y: auto;
-			padding-bottom: 0;
-			margin-bottom: 0;
+			display: flex;
+			flex-direction: column;
+			overflow: auto;
 
-			.view-box-head {
-				width: 750rpx;
+
+
+			.tr-title {
+				display: flex;
+				flex-direction: row;
 				height: 92rpx;
-				display: flex;
-				flex-direction: row;
-				position: fixed;
-				z-index: 20;
-				background: #F8F8F8;
 
-				.view-header-first {
-					display: inline-flex;
-					align-items: center;
-					justify-content: center;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #ABABAB;
-					line-height: 28rpx;
-					width: 240rpx;
-					// flex: 0 0 240rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+
+
+				position: sticky;
+				top: 0;
+				z-index: 1;
+
+				.th-title {
+					flex: 0 0 240rpx;
 					height: 92rpx;
-					white-space: normal;
-					border-right: 1rpx solid #D8D8D8;
-				}
-
-				.scroll-gd {
-
-					// width: 700rpx;
-					border: 1rpx red;
-					width: 510rpx;
-					height: 92rpx;
-
-					white-space: nowrap;
-					overflow-x: scroll;
-
-					.view-header {
-						display: inline-flex;
-						align-items: center;
-						justify-content: center;
-						// flex-wrap: wrap;
-						text-align: center;
-						vertical-align: middle;
-						font-family: PingFangSC, PingFang SC;
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #ABABAB;
-						line-height: 28rpx;
-						width: 200rpx;
-						// flex: 0 0 200rpx;
-						height: 92rpx;
-						border-left: 1rpx solid #D8D8D8;
-						white-space: normal
-					}
-				}
-			}
-
-			.view-zw {
-				margin-top: 92rpx;
-			}
-
-			.view-box-body {
-				width: 750rpx;
-				height: 124rpx;
-				display: flex;
-				flex-direction: row;
-
-				.view-header-cell {
-					display: inline-flex;
+					display: flex;
 					align-items: center;
 					justify-content: center;
 					text-align: center;
 					vertical-align: middle;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-					width: 240rpx;
-					height: 124rpx;
-					white-space: normal;
 					border-right: 1rpx solid #D8D8D8;
+
+					position: sticky;
+					left: 0;
+					background-color: #F8F8F8;
 				}
 
-				.scroll-list {
-					width: 510rpx;
-					white-space: nowrap;
-					overflow-x: scroll;
+				.th-content {
+					flex: 0 0 200rpx;
+					height: 92rpx;
+					background-color: #F8F8F8;
+					border-left: 1rpx solid #D8D8D8;
+					text-align: center;
+					vertical-align: middle;
 
-					.content-cell {
-						display: inline-flex;
-						align-items: center;
-						justify-content: center;
-						text-align: center;
-						vertical-align: middle;
-						font-family: PingFangSC, PingFang SC;
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #2C2E3A;
-						line-height: 28rpx;
-						width: 200rpx;
-						height: 124rpx;
-						white-space: normal;
-						border-left: 1rpx solid #D8D8D8;
-						// border-left: 1rpx solid red;
-						// border-bottom: 1rpx solid #D8D8D8;
-					}
-
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
+			}
 
-
+			.view-heng-zw {
+				margin-top: 92rpx;
 			}
 
 
 
+			.tr-content {
+				display: flex;
+				flex-direction: row;
+				height: 124rpx;
+				// border: 1rpx solid black;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
 
 
 
+				.td-title {
+					width: 240rpx;
+					height: 124rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					text-align: center;
+					vertical-align: middle;
+					border-right: 1rpx solid #D8D8D8;
 
+					position: sticky;
+					left: 0;
+					// background-color: aquamarine;
+				}
 
-
-
-
+				.td-content {
+					width: 200rpx;
+					height: 124rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					text-align: center;
+					vertical-align: middle;
+					border-left: 1rpx solid #D8D8D8;
+				}
+			}
 
 
 
@@ -435,7 +399,13 @@
 				background: #FEFBEB;
 			}
 
+
 		}
+
+		
+
+
+
 
 	}
 </style>

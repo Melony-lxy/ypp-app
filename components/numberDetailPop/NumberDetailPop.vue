@@ -192,7 +192,7 @@
 		},
 		ifYijia: {
 			type: Boolean,
-			default: true,
+			default: false,
 		}
 	});
 	const emit = defineEmits(['close']);

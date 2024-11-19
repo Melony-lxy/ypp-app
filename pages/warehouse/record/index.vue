@@ -14,7 +14,7 @@
 					<image class="record-image" :src="item.imageUrls[0]"></image>
 					<view class="view-text">
 						<text class="text1">{{item.productName}}</text>
-						<text class="text-beizhu">备注：这是一个shighisrfhis4jrg</text>
+						<text class="text-beizhu">备注：{{item.remark?item.remark:'暂无备注'}}</text>
 						<text class="text2">实际入库数量{{item.count}}</text>
 						<text class="text2">{{item.opDateTime}}</text>
 					</view>

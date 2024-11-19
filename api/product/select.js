@@ -17,24 +17,42 @@ export function getBanknoteRateList() {
 }
 
 // 查询价格表菜单
-export function getLoongBanknoteEvaluateMenus() {
+export function getLoongBanknoteEvaluateMenus(ifLogin, ifAdmin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=' + 0;
+	} else {
+		url = '/product/loongBanknoteEvaluate/getLoongBanknoteEvaluateMenus?ifAdmin=' + ifAdmin;
+	}
+	// url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=' + 1;
 	return request({
-		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=1',
+		url: url,
 		method: 'get'
 	})
 }
 
-// 查询单个价格
-export function getLoongBanknoteEvaluates() {
+// 查询单个价格趋势Echarts
+export function getLoongBanknoteEvaluates(groupId) {
 	return request({
-		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates',
+		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates?groupId=' + groupId,
 		method: 'get'
 	})
 }
+// 查询单个价格趋势
+export function getTrends(groupId) {
+	return request({
+		url: '/product/loongBanknoteEvaluate/noToken/getTrends?groupId=' + groupId,
+		method: 'get'
+	})
+}
+
+
+
 // 查询价格表
 export function getLoongBanknoteTagGroups(evaluateMenuId) {
 	return request({
-		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId='+evaluateMenuId,
+		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId=' +
+			evaluateMenuId,
 		method: 'get'
 	})
 }

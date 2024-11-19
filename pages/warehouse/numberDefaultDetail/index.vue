@@ -187,7 +187,7 @@
 	import Pagination from '@/components/page/Pagination.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
-		findDefaultNumberList
+		findDefaultNumberList,deleteStock
 	} from '@/api/product/productTemp.js';
 	import {
 		getLoongBanknoteTags
@@ -207,6 +207,7 @@
 	const ifQUanxuan = ref(false);
 
 	const productTempId = ref('');
+	const productCategoryId = ref('');
 	const crownType = ref('1');
 	const fuzzyStr = ref('');
 	const tagIds = ref([]);
@@ -232,6 +233,13 @@
 	const numberFirst = ref('');
 	const numberLast = ref('');
 	const ifYijia = ref(false);
+
+	const deleteForm = ref({
+		productCategoryId: "",
+		productTempId: "",
+		imageUrls: [],
+		numbers: []
+	});
 
 	const jumpDetailPop = (crownType, first, last, yj) => {
 		numberCrownType.value = crownType;
@@ -394,6 +402,20 @@
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
 		// console.log([...deleteNumberList]);
+		deleteForm.value.productCategoryId = productCategoryId.value;
+		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.numbers = [...deleteNumberList];
+		deleteStock(deleteForm.value).then(res => {
+			// console.log('res: ' + JSON.stringify(res));
+			if (res.code == 200) {
+				uni.showToast({
+					title: res.msg,
+					icon: 'none'
+				})
+				ifEdit.value=false;
+				handleRefresh();
+			}
+		})
 	};
 	const clickShaiXUan = (e) => {
 		popup.value.open();
@@ -556,13 +578,14 @@
 		if (crownType.value == '1' && !fuzzyStr.value) {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
-					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr
+					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
+					'&productCategoryId=' + productCategoryId.value
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
-					tagIdsStr
+					tagIdsStr + '&productCategoryId=' + productCategoryId.value
 			});
 		}
 
@@ -570,9 +593,10 @@
 
 
 	onLoad((options) => {
-		// console.log('options:' + JSON.stringify(options))
+		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			productTempId.value = options.productTempId || "";
+			productCategoryId.value = options.productCategoryId || "";
 		}
 
 

@@ -67,7 +67,7 @@
 						</view>
 						<view class="shi-scroll">
 							<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-								:key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,ge.ifYijia)">
+								:key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia)">
 								<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 									<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
@@ -146,7 +146,8 @@
 	import Pagination from '@/components/page/Pagination.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
-		findNumberList
+		findNumberList,
+		deleteStock
 	} from '@/api/product/productTemp.js';
 	import {
 		getLoongBanknoteTags
@@ -162,6 +163,7 @@
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
 	const productTempId = ref('');
+	const productCategoryId = ref('');
 	const crownType = ref('2');
 	const fuzzyStr = ref('');
 	const tagIds = ref([]);
@@ -181,6 +183,13 @@
 	const numberFirst = ref('');
 	const numberLast = ref('');
 	const ifYijia = ref(false);
+
+	const deleteForm = ref({
+		productCategoryId: "",
+		productTempId: "",
+		imageUrls: [],
+		numbers: []
+	});
 
 	const jumpDetailPop = (crownType, first, last, yj) => {
 		numberCrownType.value = crownType;
@@ -341,6 +350,20 @@
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
 		// console.log([...deleteNumberList]);
+		deleteForm.value.productCategoryId = productCategoryId.value;
+		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.numbers = [...deleteNumberList];
+		deleteStock(deleteForm.value).then(res => {
+			// console.log('res: ' + JSON.stringify(res));
+			if (res.code == 200) {
+				uni.showToast({
+					title: res.msg,
+					icon: 'none'
+				})
+				ifEdit.value = false;
+				handleRefresh();
+			}
+		})
 	};
 
 	const clickEdit = () => {
@@ -425,6 +448,7 @@
 		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			productTempId.value = options.productTempId || "";
+			productCategoryId.value = options.productCategoryId || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
@@ -951,6 +975,7 @@
 								align-items: center;
 								justify-content: center;
 								position: relative;
+
 								.text-ge {
 									display: flex;
 									align-items: center;

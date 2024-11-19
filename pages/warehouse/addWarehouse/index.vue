@@ -1069,20 +1069,21 @@
 
 				.view-for-number {
 					width: 646rpx;
+					height: auto;
+					overflow-x: hidden;
 					display: flex;
 					flex-wrap: wrap;
 
 					.text-number {
-						width: 154rpx;
-						height: 28rpx;
+						display: block;
+						// width: 154rpx;
+						// height: 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #2C2E3A;
 						line-height: 28rpx;
-						text-align: left;
-						font-style: normal;
-						margin: 12rpx 28rpx;
+						margin: 12rpx 25rpx;
 					}
 				}
 
