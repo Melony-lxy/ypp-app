@@ -51,20 +51,20 @@
 						</view>
 					</view>
 				</view>
-				<view class="view-remark">
+				<view class="view-remark" v-if="ifBeizhu">
 					<image class="image-edit" src="/static/images/first/edit.png" />
 					<text class="text-beizhu">备注</text>
 					<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
 					<text class="text-bianji">编辑</text>
 					<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
 				</view>
-				<view class="view-number-title" v-if="numberDetailList.length>0">
+				<view class="view-number-title" v-if="numberDetailList.length>1">
 					<text class="text-title-base text-title1">序号</text>
 					<text class="text-title-base text-title2">冠号</text>
 					<text class="text-title-base text-title3">标签</text>
 					<text class="text-title-base  text-title4">参考价格(元)</text>
 				</view>
-				<view class="view-number-list">
+				<view class="view-number-list" v-if="numberDetailList.length>1">
 					<view v-for="(item,index) in numberDetailList">
 						<view class="view-number-list-ds"
 							:class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
@@ -133,7 +133,8 @@
 	} from "@dcloudio/uni-app";
 	import {
 		getNumDetail,
-		updateRate,addRemark
+		updateRate,
+		addRemark
 	} from '@/api/product/productTemp.js';
 	import {
 		getBanknoteRateList
@@ -190,13 +191,17 @@
 			type: String,
 			default: '',
 		},
+		ifBeizhu: {
+			type: Boolean,
+			default: false,
+		},
 		ifYijia: {
 			type: Boolean,
 			default: false,
 		}
 	});
 	const emit = defineEmits(['close']);
-	
+
 	watch([guiziIndex, bzPrice, bzOther], ([newGuiziIndex, newBzPrice, newBzOther]) => {
 		// 拼接 remark
 		let str = '';

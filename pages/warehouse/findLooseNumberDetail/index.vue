@@ -22,7 +22,7 @@
 			<view class="foot1" v-if="!ifEdit">
 				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
 					<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
-						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false)">
+						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false,true)">
 							<image v-if="shi.ifContainGhpp" class="image-ghpp"
 								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-shi-name">{{shi.firstNumber}}</text>
@@ -33,7 +33,7 @@
 						</view>
 						<view class="view-ge">
 							<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-								<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp)" class="view-text-margin"
+								<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)" class="view-text-margin"
 									:class="ge.viewTextMargin">
 									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 									<text v-if="ge.ifGhpp" class="view-xhd">•</text>
@@ -81,12 +81,14 @@
 				<text class="text-quanxuan">全选</text>
 			</view>
 			<view class="view-box2" @click="clickDelete">
-				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu">删除</text>
+				<!-- <image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image> -->
+				<image v-if="ifQUanxuan" class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<image v-if="!ifQUanxuan" class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu" :class="ifQUanxuan?'text-shanchu-yellow':'text-shanchu-gery'">删除</text>
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu"></NumberDetailPop>
 	</view>
 </template>
 
@@ -134,6 +136,7 @@
 	const numberFirst = ref('');
 	const numberLast = ref('');
 	const ifYijia = ref(false);
+	const ifBeizhu = ref(false);
 	
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -142,11 +145,12 @@
 		numbers: []
 	});
 
-	const jumpDetailPop = (crownType, first, last, yj) => {
+	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifYijia.value = yj;
+		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
@@ -791,10 +795,16 @@
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 30rpx;
-				color: #ABABAB;
+				// color: #ABABAB;
 				line-height: 30rpx;
 				text-align: left;
 				margin-left: 6rpx;
+			}
+			.text-shanchu-gery {
+				color: #ABABAB;
+			}
+			.text-shanchu-yellow {
+				color: #FFC400;
 			}
 		}
 	}

@@ -20,9 +20,12 @@
 		</view>
 
 		<view class="view-button">
+			
+		</view>
+		<view class="view-temp">
 			<label class="label-button">立即邀请</label>
 		</view>
-
+		
 	</view>
 
 </template>
@@ -70,12 +73,14 @@
 		// height: 100vh;
 		display: flex;
 		flex-direction: column;
+		// position: relative;
 
 		.header {
 			width: 750rpx;
 			height: 206rpx;
 			background: #FFFFFF;
-
+			position: fixed;
+			z-index: 5;
 
 			.header-little {
 				width: 750rpx;
@@ -105,10 +110,11 @@
 		}
 
 		.view-neck {
+			margin-top: 226rpx;
 			width: 670rpx;
 			height: 1332rpx;
 			margin-left: 40rpx;
-			margin-top: 20rpx;
+			// margin-top: 20rpx;
 			display: flex;
 			flex-direction: column;
 			background-image: url('/static/images/member/background_image.png');
@@ -155,6 +161,8 @@
 		}
 
 		.view-button {
+			// position: fixed;
+			
 			width: 750rpx;
 			height: 458rpx;
 			margin-top: -230rpx;
@@ -165,17 +173,30 @@
 			background-repeat: no-repeat;
 			z-index: 1;
 
+			
+		}
+		
+		.view-temp{
+			width: 750rpx;
+			height:200rpx;
+			// border: 1rpx solid;
+			// background: #FFFFFF;
+			position: fixed;
+			bottom: 0;
+			z-index: 6;
+			background: linear-gradient(to bottom, rgba(255, 196, 0, 0.1), rgba(255, 255, 255, 0.1));
+
 			.label-button {
 				width: 670rpx;
 				height: 104rpx;
 				background: #FFC400;
 				border-radius: 52rpx;
 				margin-left: 40rpx;
-				margin-top: 292rpx;
+				margin-top: 40rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-
+			
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 34rpx;
@@ -183,9 +204,12 @@
 				line-height: 34rpx;
 				text-align: left;
 				font-style: normal;
+				
+				
 			}
+			
 		}
-
+		
 
 	}
 </style>

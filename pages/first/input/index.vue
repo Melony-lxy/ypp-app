@@ -41,6 +41,7 @@
 		<view class="view-button">
 			<label class="label-shibie" @click="jumpMatchNumber">识别</label>
 		</view>
+		<view class="view-history"></view>
 	</view>
 </template>
 <script setup>
@@ -133,6 +134,7 @@
 
 	.container {
 		width: 750rpx;
+		position: relative;
 
 
 		.back-button {
@@ -339,6 +341,17 @@
 				text-align: center;
 				font-style: normal;
 			}
+		}
+		
+		
+		.view-history{
+			position: absolute;
+			width: 308rpx;
+			height: auto;
+			
+			background: #F8F8F8;
+			box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0,0,0,0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0,0,0,0.02);
+			border-radius: 12rpx;
 		}
 
 	}

@@ -10,6 +10,16 @@
 			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
 			<text class="middle-text-bz">备注：{{recordObj.remark}}</text>
 		</view>
+		<view class="view-ppcg" v-if="recordObj.matchSuccessList&&recordObj.matchSuccessList.length>0">
+			<text class="text-ppcg-mc">匹配成功冠号</text>
+			<view class="view-ph-list-box">
+				<view class="view-ph-list" v-for="item in recordObj.matchSuccessList">
+					<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+					<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+				</view>
+			</view>
+			<image class="image-ppcg" src="/static/images/warehouse/record/ppcg.png"></image>
+		</view>
 		<text class="leg-text-name">冠号详情</text>
 		<view class="leg" v-if="recordObj.opType==0&&recordObj.repeatNumbers.length>0">
 			<text class="leg-text-num">重复号码：{{recordObj.repeatNumbers.length}}张</text>
@@ -22,7 +32,7 @@
 		<view class="foot1">
 			<view class="bai-box" v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 				<view class="view-bai-group" :class="bai.viewBaiGroup"
-					@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
+					@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,true)">
 					<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 					<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 					<view class="view-select-box">
@@ -33,15 +43,15 @@
 					<text class="text-bai-num">总计价格</text> -->
 				</view>
 				<view class="shi-scroll">
-					<view class="shi-box" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)"
+					<view class="shi-box" 
 						v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
-						<view class="view-shi-group">
+						<view class="view-shi-group" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.banknoteQuantities>0)">
 							<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 						</view>
 						<view class="ge-box" :class="shi.geBox">
-							<view class="view-ge" @click="jumpDetailPop('1',ge.number,'')"
+							<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifExist)"
 								v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-								<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
+								<text  class="text-ge"
 									:class="ge.textGe">{{ge.twoLast}}</text>
 							</view>
 						</view>
@@ -50,7 +60,7 @@
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"
@@ -77,7 +87,8 @@
 	const opType = ref('');
 	const recordObj = ref({
 		imageUrls: [],
-		repeatNumbers: []
+		repeatNumbers: [],
+		matchSuccessList: []
 	});
 	const imageSrc = ref('');
 	const numTemList = ref([]);
@@ -87,12 +98,14 @@
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
+	const ifBeizhu = ref(false);
 
-	const jumpDetailPop = (crownType, first, last) => {
+	const jumpDetailPop = (crownType, first, last, ifbz) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
-		// console.log('进来了跳转')
+		ifBeizhu.value = ifbz;
+		// console.log('进来了跳转:'+ifbz)
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
@@ -170,7 +183,7 @@
 			uni.canvasToTempFilePath({
 				canvasId: 'myCanvas',
 				success: (res) => {
-					
+
 					// console.log(JSON.stringify(res.tempFilePath))
 					imageSrc.value = res.tempFilePath;
 
@@ -202,10 +215,10 @@
 			if (res.code == 200) {
 				dealObj(res);
 				numTemList.value = res.data.numbers.slice(0, 100);
-				if (res.data.imageUrls&&res.data.imageUrls.length > 0) {
+				if (res.data.imageUrls && res.data.imageUrls.length > 0) {
 					imageSrc.value = res.data.imageUrls[0];
 				} else {
-					
+
 					generateImage();
 				}
 
@@ -218,6 +231,23 @@
 
 	const dealObj = (res) => {
 		recordObj.value = res.data;
+		// recordObj.value.matchSuccessList = [
+		// 	{
+		// 	type: '2',
+		// 	firstNumber: 'J012345601',
+		// 	lastNumber: 'J012345610'
+		// },
+		// {
+		// 	type: '2',
+		// 	firstNumber: 'J012345601',
+		// 	lastNumber: 'J012345610'
+		// },
+		// {
+		// 	type: '3',
+		// 	firstNumber: 'J012345601',
+		// 	lastNumber: 'J012345610'
+		// },
+		// ];
 		let banknoteNumberGroupList = res.data.banknoteNumberGroupList;
 		const selectSet = new Set(res.data.numbers);
 		banknoteNumberGroupList.forEach((group) => {
@@ -432,6 +462,74 @@
 			}
 		}
 
+		.view-ppcg {
+			margin-top: 20rpx;
+			padding-bottom: 20rpx;
+			width: 750rpx;
+			min-height: 142rpx;
+			height: auto;
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			background: #FFFFFF;
+
+			.text-ppcg-mc {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFC400;
+				line-height: 28rpx;
+				margin-left: 28rpx;
+				margin-top: 24rpx;
+			}
+
+			.view-ph-list-box {
+				width: 500rpx;
+				margin-left: 28rpx;
+				// border: 1rpx solid;
+
+				.view-ph-list {
+					margin-top: 20rpx;
+					height: 40rpx;
+					display: flex;
+					align-items: center;
+					// justify-content: center;
+
+					.text-aa {
+						background: rgba(196, 98, 0, 0.12);
+						border-radius: 8rpx;
+						padding: 8rpx 16rpx;
+
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #C46200;
+						line-height: 24rpx;
+					}
+
+					.text-bb {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 40rpx;
+						margin-left: 10rpx;
+					}
+				}
+			}
+
+
+			.image-ppcg {
+				width: 136rpx;
+				height: 118rpx;
+				position: absolute;
+				top: 24rpx;
+				right: 28rpx;
+			}
+		}
+
+
+
 		.leg-text-name {
 			display: block;
 			width: 112rpx;
@@ -633,6 +731,7 @@
 							width: 182rpx;
 							height: 325rpx;
 							display: flex;
+							flex-direction: column;
 							flex-wrap: wrap;
 							border-right: 1rpx solid #D8D8D8;
 

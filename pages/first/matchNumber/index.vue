@@ -27,7 +27,7 @@
 					<view class="view-little-box" :class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
 						<view class="view-title-box">
 							<text class="text-hao1">{{bai.firstNumberWai}}</text>
-							<text class="text-hao1">...</text>
+							<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
 							<text class="text-hao1">{{bai.lastNumberWai}}</text>
 							<text class="text-ckjg">参考价格</text>
 							<text class="text-jiage">¥{{bai.price}}</text>
@@ -173,13 +173,13 @@
 					let count10 = otherData.count10 || 0;
 					let count100 = otherData.count100 || 0
 					if (count > 0) {
-						headShuliang.value += (count + '个散钞、');
+						headShuliang.value += (count + '张散钞、');
 					}
 					if (count10 > 0) {
-						headShuliang.value += (count10 + '个标十、');
+						headShuliang.value += (count10 + '组标十、');
 					}
 					if (count100 > 0) {
-						headShuliang.value += (count100 + '个标百、');
+						headShuliang.value += (count100 + '刀标百、');
 					}
 					headShuliang.value = headShuliang.value.slice(0, -1);
 					headPrice.value = otherData.sumPrice;
@@ -607,7 +607,7 @@
 						border-radius: 12rpx;
 						padding: 5rpx 20rpx;
 						margin-top: 10rpx;
-						margin-left: 18rpx;
+						margin-left: 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 26rpx;
@@ -756,6 +756,7 @@
 							width: 182rpx;
 							height: 325rpx;
 							display: flex;
+							flex-direction: column;
 							flex-wrap: wrap;
 							border-left: 1rpx solid #D8D8D8;
 

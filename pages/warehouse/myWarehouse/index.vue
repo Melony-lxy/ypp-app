@@ -147,6 +147,21 @@
 				</view>
 			</uni-popup>
 		</view>
+		<view>
+			<uni-popup ref="popupPeihao" type="center">
+				<view class="view-popup-peihao">
+					<view class="view-ph-list-box">
+						<view class="view-ph-list" v-for="item in matchSuccessList">
+							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -160,7 +175,8 @@
 	import {
 		ref,
 		computed,
-		onMounted
+		onMounted,
+		nextTick
 	} from "vue";
 	import {
 		onLoad,
@@ -181,6 +197,10 @@
 	const isRuku = ref(false);
 	const popupMember = ref(null);
 	const popup = ref(null);
+	const popupPeihao = ref(null);
+
+	const matchSuccessList = ref([]);
+	const recordDetailId = ref('');
 
 	const crownType = ref('1');
 	const san = ref('#B6802B');
@@ -256,6 +276,7 @@
 		});
 	};
 	const jumpAdd = () => {
+		// popupPeihao.value.open();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
 		});
@@ -316,6 +337,12 @@
 		});
 	};
 
+	const jumpRecordetail = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/recordDetail/index?id=' + recordDetailId.value
+		});
+	};
+
 
 
 	const clickDelete = (productTempIdCan, productCategoryIdCan) => {
@@ -325,6 +352,9 @@
 	};
 	const closePopup = () => {
 		popup.value.close()
+	}
+	const clickClosePeihao = () => {
+		popupPeihao.value.close()
 	}
 	const clickMember = (e) => {
 		popupMember.value.open()
@@ -367,6 +397,19 @@
 
 	}
 
+	// 在 onMounted 中根据参数执行操作
+	onMounted(() => {
+		// console.log('onMounted 执行:'+JSON.stringify(popupPeihao.value));
+		// if (matchSuccessList.value && matchSuccessList.value.length > 0) {
+		// 	popupPeihao.value.open();
+		// }
+		// nextTick(() => {
+
+		//   });
+		// popupPeihao.value.open();
+
+	});
+
 	onShow(() => {
 		// console.log('ifLogin.value:' + ifLogin.value)
 		if (!ifLogin.value) {
@@ -381,14 +424,29 @@
 	});
 
 	onLoad((options) => {
-		// console.log('ifLogin.value:' + ifLogin.value)
+		console.log('options:' + JSON.stringify(options))
 		if (options) {
-			if (options.msg) {
+			if (options.matchSuccessList && options.matchSuccessList.length > 0) {
+				recordDetailId.value = options.recordDetailId;
+				matchSuccessList.value = JSON.parse(decodeURIComponent(options.matchSuccessList)) || [];
+
+				if (matchSuccessList.value && matchSuccessList.value.length > 0) {
+					setTimeout(() => {
+					    popupPeihao.value.open();
+					    console.log('onMounted 执行:' + JSON.stringify(popupPeihao.value));
+					  }, 500); // 3秒延时
+					
+				}
+
+
+			} else if (options.msg) {
 				uni.showToast({
 					title: options.msg,
 					icon: 'none'
 				})
-			}
+			} else {}
+
+
 		}
 	});
 </script>
@@ -1105,5 +1163,73 @@
 			}
 
 		}
+
+		.view-popup-peihao {
+			width: 712rpx;
+			height: 754rpx;
+			// border: 1rpx solid;
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop.png');
+			background-repeat: no-repeat;
+			background-size: cover;
+			display: flex;
+			flex-direction: column;
+
+			.view-ph-list-box {
+				// border: 1rpx solid;
+				margin-left: 100rpx;
+				margin-top: 350rpx;
+				width: 500rpx;
+				height: 256rpx;
+				overflow-y: scroll;
+
+				.view-ph-list {
+					width: 500rpx;
+					height: 40rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					margin-top: 20rpx;
+
+					.text-aa {
+						background: rgba(196, 98, 0, 0.12);
+						border-radius: 8rpx;
+						padding: 8rpx 16rpx;
+
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #C46200;
+						line-height: 24rpx;
+					}
+
+					.text-bb {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 40rpx;
+						margin-left: 10rpx;
+					}
+
+				}
+
+			}
+
+			.view-button {
+				margin-left: 100rpx;
+				width: 500rpx;
+				height: 145rpx;
+				// border: 1rpx solid;
+			}
+		}
+
+		.image-guanbi {
+			width: 56rpx;
+			height: 56rpx;
+			margin-top: 60rpx;
+			margin-left: 330rpx;
+		}
+
+
 	}
 </style>

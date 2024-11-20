@@ -6,6 +6,7 @@
 				<text class="title-text">使用指引</text>
 			</view>
 		</view>
+		<view class="view-zw"></view>
 		<text class="text-czsy">操作使用</text>
 		<view class="view-neck">
 			<image class="operation-1-image" src="/static/images/warehouse/direct/operation_1.png"></image>
@@ -19,18 +20,23 @@
 		</view>
 		<text class="text-czsy">颜色标识说明</text>
 		<view class="view-foot">
-			<image class="color-shuoming" src="/static/images/warehouse/direct/color_identification.png"></image>
+			<image class="color-shuoming" src="/static/images/warehouse/direct/ysbssm.png"></image>
 			<view class="view-1">
 				<image class="color-black-image" src="/static/images/warehouse/direct/black_spot.png"></image>
-				<text class="black-text">黑色标十数组里有缺失的号码，在黑色标识里的红色标识即为确实号码。</text>
+				<text class="black-text">黑色标十数组里有缺失的号码，在黑色标识里的红色标识即为缺失号码。</text>
 			</view>
 			<view class="view-2">
 				<image class="color-blue-image" src="/static/images/warehouse/direct/gold_spot.png"></image>
 				<text class="gold-text">金色表示标十数组里没有缺失的号码。</text>
 			</view>
 			<view class="view-2">
-				<image class="color-blue-image" src="/static/images/warehouse/direct/blue_spot.png"></image>
+				<image class="color-blue-image" src="/static/images/warehouse/direct/blue_spot.png">
+				</image>
 				<text class="blue-text">蓝色表示标十数组里全是缺失的号码。</text>
+			</view>
+			<view class="view-1">
+				<image class="color-black-image" src="/static/images/warehouse/direct/red_spot.png"></image>
+				<text class="black-text">红色圆点表示有匹配成功的冠号，可点击去去议价购买。</text>
 			</view>
 		</view>
 	</view>
@@ -69,10 +75,11 @@
 		.header {
 			width: 750rpx;
 			height: 434rpx;
-			background-image: url('/static/images/warehouse/direct/head_image.png');
+			background-image: url('/static/images/warehouse/direct/head_tou_image.png');
 			background-size: cover;
 			background-position: center;
-			// border-style: dotted;
+			position: fixed;
+			z-index: 20;
 
 			.header-little {
 				width: 750rpx;
@@ -101,7 +108,9 @@
 			}
 
 		}
-
+		.view-zw{
+			margin-top: 434rpx;
+		}
 		.text-czsy {
 			display: block;
 			margin-left: 28rpx;
@@ -158,11 +167,13 @@
 
 		.view-foot {
 			width: 694rpx;
-			height: 484rpx;
+			height: 580rpx;
 			background: #F8F8F8;
 			border-radius: 12rpx;
 			margin-left: 28rpx;
 			margin-bottom: 62rpx;
+			margin-top: 20rpx;
+			// border: 1rpx solid;
 
 			.color-shuoming {
 				width: 654rpx;

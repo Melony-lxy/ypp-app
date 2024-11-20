@@ -127,10 +127,11 @@
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
+				// console.log('res:' + JSON.stringify(res))
 				getSearchTimes({
 					keyStr: keyStr
 				}, ifLogin.value).then(res => {
-					// console.log('res:' + JSON.stringify(res))
+					
 					if (!ifLogin.value) {
 						searchTimes.value = res.data.times;
 					} else {

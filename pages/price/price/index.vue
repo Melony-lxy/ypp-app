@@ -1,10 +1,10 @@
 <template>
 	<view class="container">
 		<view class="header">
-			<view class="header-little">
+			<!-- <view class="header-little">
 				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
 				<text class="title-text">价格</text>
-			</view>
+			</view> -->
 
 			<view class="tabs">
 				<label class="text-tab" @click="clickTab(1)">散钞</label>
@@ -203,39 +203,41 @@
 
 		.header {
 			width: 750rpx;
-			height: 272rpx;
+			height: 180rpx;
 			background: #F5C142;
 
-			.header-little {
-				width: 750rpx;
-				height: 60rpx;
-				margin-top: 100rpx;
-				display: flex;
-				align-items: center;
+			// .header-little {
+			// 	margin-top: 50rpx;
+			// 	width: 750rpx;
+			// 	height: 60rpx;
+			// 	margin-top: 100rpx;
+			// 	display: flex;
+			// 	align-items: center;
 
-				.back-button {
-					width: 48rpx;
-					height: 48rpx;
-					margin-left: 16rpx;
-				}
+			// 	.back-button {
+			// 		width: 48rpx;
+			// 		height: 48rpx;
+			// 		margin-left: 16rpx;
+			// 	}
 
-				.title-text {
-					width: 68rpx;
-					height: 34rpx;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 500;
-					font-size: 34rpx;
-					color: #2C2E3A;
-					line-height: 34rpx;
-					text-align: left;
-					margin-left: 278rpx;
-				}
-			}
+			// 	.title-text {
+			// 		width: 68rpx;
+			// 		height: 34rpx;
+			// 		font-family: PingFangSC, PingFang SC;
+			// 		font-weight: 500;
+			// 		font-size: 34rpx;
+			// 		color: #2C2E3A;
+			// 		line-height: 34rpx;
+			// 		text-align: left;
+			// 		margin-left: 278rpx;
+			// 	}
+			// }
 
 			.tabs {
 				width: 750rpx;
 				height: 60rpx;
-				margin-top: 50rpx;
+				margin-top: 115rpx;
+				// border: 1rpx solid;
 
 				.text-tab {
 					font-family: PingFangSC, PingFang SC;
@@ -253,7 +255,7 @@
 					width: 52rpx;
 					height: 8rpx;
 					display: block;
-					margin-top: 10rpx;
+					margin-top: 8rpx;
 				}
 			}
 		}

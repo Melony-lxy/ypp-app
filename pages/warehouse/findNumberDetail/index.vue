@@ -23,7 +23,7 @@
 				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 					<view class="bai-box bai-box1" v-if="bai.ifDefault">
 						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia)">
+							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
 							<image v-if="bai.ifContainGhpp" class="image-ghpp"
 								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
@@ -41,11 +41,11 @@
 							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
 								:key="indexShi">
 								<view class="view-shi-group view-shi-group1"
-									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia)">
+									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
 									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
 								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia)"
+									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
 										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 										<text v-if="ge.ifGhpp" class="view-xhd">•</text>
@@ -57,7 +57,7 @@
 
 					<view class="bai-box bai-box2" v-if="!bai.ifDefault">
 						<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia)">
+							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
 							<image v-if="bai.ifContainGhpp" class="image-ghpp"
 								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
@@ -67,7 +67,8 @@
 						</view>
 						<view class="shi-scroll">
 							<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-								:key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia)">
+								:key="indexShi"
+								@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
 								<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 									<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 								</view>
@@ -129,12 +130,15 @@
 				<text class="text-quanxuan">全选</text>
 			</view>
 			<view class="view-box2" @click="clickDelete">
-				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu">删除</text>
+				<!-- <image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image> -->
+				<image v-if="ifQUanxuan" class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<image v-if="!ifQUanxuan" class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu" :class="ifQUanxuan?'text-shanchu-yellow':'text-shanchu-gery'">删除</text>
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
+		</NumberDetailPop>
 	</view>
 </template>
 
@@ -183,6 +187,7 @@
 	const numberFirst = ref('');
 	const numberLast = ref('');
 	const ifYijia = ref(false);
+	const ifBeizhu = ref(false);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -191,11 +196,12 @@
 		numbers: []
 	});
 
-	const jumpDetailPop = (crownType, first, last, yj) => {
+	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifYijia.value = yj;
+		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
@@ -966,6 +972,7 @@
 							height: 325rpx;
 							display: flex;
 							flex-wrap: wrap;
+							flex-direction: column;
 							border-left: 1rpx solid #D8D8D8;
 
 							.view-ge {
@@ -1151,10 +1158,18 @@
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 30rpx;
-				color: #ABABAB;
+				// color: #ABABAB;
 				line-height: 30rpx;
 				text-align: left;
 				margin-left: 6rpx;
+			}
+
+			.text-shanchu-gery {
+				color: #ABABAB;
+			}
+
+			.text-shanchu-yellow {
+				color: #FFC400;
 			}
 		}
 	}

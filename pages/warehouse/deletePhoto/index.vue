@@ -3,9 +3,9 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-cha" src="../../../static/images/head/close.png">
 			</image>
-			<text class="text-head-add">号码删除</text>
+			<text class="text-head-add">拍照删除</text>
 			<label class="button-confirm">
-				<text class="text-confirm" @click="clickWarehousing">确定</text>
+				<text class="text-confirm" @click="clickOpenPoupRk">删除</text>
 			</label>
 		</view>
 		<view class="view-select">
@@ -46,23 +46,6 @@
 						</label>
 					</view>
 				</view>
-				<!-- <text class="text-add-image">评级</text>
-				<view class="view-classification-big">
-					<label class="label-rate"
-						:class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'"
-						@click="getElementAttributes(index,'.label-rate')" v-for="(item, index) in rate" :key="index">
-						{{ item.name }}
-					</label>
-				</view>
-				<image class="image-select" :style="{ marginLeft: rateLeft }"
-					src="../../../static/images/warehouse/addWarehouse/select.png"></image>
-				<view class="view-rate-little">
-					<label class="label-rate-little"
-						:class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
-						@click="clickRate2(index,item.id)" v-for="(item, index) in rateLittle" :key="index">
-						{{ item.name }}
-					</label>
-				</view> -->
 			</view>
 		</view>
 
@@ -116,9 +99,18 @@
 								src="/static/images/first/selected.png"></image>
 							<text class="text-type">连号</text>
 						</view>
-						<input v-model="imageForm.joinNum " type="number" class="input-text" />
+						<input v-model="joinNum" placeholder="输入数量" type="number" class="input-text" />
 					</view>
 					<label @click="imageTextClick" class="label-queren">确认</label>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupRk" type="center">
+				<view class="view-popup-ru">
+					<view class="view-tishi-kuang">确定删除{{tishiText}}的纪念钞吗？</view>
+					<view class="view-qx" @click="clickClosePoupRk">取消</view>
+					<view class="view-qd" @click="clickWarehousing">确定</view>
 				</view>
 			</uni-popup>
 		</view>
@@ -127,7 +119,7 @@
 
 <script setup>
 	import {
-		ref
+		ref,watch
 	} from "vue";
 	import {
 		onLoad,
@@ -164,23 +156,30 @@
 	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
 	const popup = ref(null);
+	const popupRk = ref(null);
 	const selectIndex = ref(0);
 	const xianshType = ref('');
+	const tishiText = ref('');
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
 	const addForm = ref({
 		productCategoryId: "",
 		productTempId: "",
-		// rateId: "",
 		imageUrls: [],
-		numbers: ''
-		// storageType: '1'
+		numbers: []
 	});
 	const imageForm = ref({
 		crownType: '1',
 		banknoteType: '',
 		joinNum: ''
 	});
+	const joinNum = ref('');
 	const numberList = ref([]);
+	
+	// 使用 watch 监听属性的变化
+	watch(joinNum, (newValue, oldValue) => {
+		// console.log('')
+		imageForm.value.joinNum = newValue;
+	});
 	const backClick = () => {
 		// 在C页面内 navigateBack，将返回A页面
 		uni.navigateBack({
@@ -189,7 +188,10 @@
 	};
 
 	const clickWarehousing = () => {
-		console.log('addForm.value: ' + JSON.stringify(addForm.value))
+		// console.log('addForm.value: ' + JSON.stringify(addForm.value))
+
+		popupRk.value.open();
+
 
 		deleteStock(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
@@ -203,51 +205,12 @@
 	};
 	const clickSelect = (index) => {
 		selectIndex.value = index;
-		if (index == 8) {
-			xianshType.value = '连号'
-		} else {
-			xianshType.value = banknoteTypeList.value[index]
-		}
-		// console.log('xianshType.value:' + xianshType.value)
-		switch (index) {
-			case 0:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 1:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.SHI_LIAN.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 2:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.ER_SHI_LIAN.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 3:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.BAI_LIAN.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 4:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 5:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 6:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 7:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.BUNDLE.code;
-				imageForm.value.joinNum = '';
-				break;
-			case 8:
-				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
-				break;
-			default:
-				break;
-		}
+		// if (index == 8) {
+		// 	xianshType.value = '连号'
+		// } else {
+		// 	xianshType.value = banknoteTypeList.value[index]
+		// }
+
 	};
 	const closeShibie = () => {
 		isSHibie.value = false;
@@ -274,6 +237,13 @@
 		});
 
 	};
+	const clickOpenPoupRk = () => {
+		popupRk.value.open()
+	}
+	const clickClosePoupRk = (value) => {
+		// console.log(value)
+		popupRk.value.close()
+	}
 	const closePopup = () => {
 		popup.value.close()
 	}
@@ -303,6 +273,49 @@
 	const imageTextClick = () => {
 		popup.value.close();
 		isPaused.value = false;
+
+
+		switch (selectIndex.value) {
+			case 0:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 1:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.SHI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 2:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.ER_SHI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 3:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BAI_LIAN.code;
+				imageForm.value.joinNum = '';
+				break;
+			case 4:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 10;
+				break;
+			case 5:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 20;
+				break;
+			case 6:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				imageForm.value.joinNum = 100;
+				break;
+			case 7:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.BUNDLE.code;
+				imageForm.value.joinNum = joinNum.value;
+				break;
+			case 8:
+				imageForm.value.crownType = ConsecutiveNumTypeEnum.CUSTOM.code;
+				break;
+			default:
+				break;
+		}
+
+
 		let imageData = {
 			name: 'file',
 			filePath: addImage.value,
@@ -315,6 +328,7 @@
 			let backObj = res.data;
 			let numberGroupList = backObj.numberGroupList;
 			xianshType.value = backObj.typeDesc + '：';
+			tishiText.value = backObj.typeDesc;
 			numberList.value = [];
 			addForm.value.numbers = [];
 			numberGroupList.map(item => addForm.value.numbers.push(...item.numberList));
@@ -323,26 +337,32 @@
 				case ConsecutiveNumTypeEnum.LOOSE.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
 					xianshType.value = xianshType.value + numberList.value.length + '张';
+					tishiText.value =  numberList.value.length + '张'+tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.SHI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '组';
+					tishiText.value =  numberList.value.length + '组'+tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.ER_SHI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '组';
+					tishiText.value =  numberList.value.length + '组'+tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.BAI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '刀';
+					tishiText.value =  numberList.value.length + '刀'+tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.BUNDLE.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '捆';
+					tishiText.value =  numberList.value.length + '捆'+tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.CUSTOM.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
-					xianshType.value = xianshType.value + numberList.value.length + '张';
+					xianshType.value = xianshType.value + numberList.value.length + '连';
+					tishiText.value =  numberList.value.length + '连'+tishiText.value;
 					break;
 				default:
 					break;
@@ -985,6 +1005,12 @@
 					border-radius: 12rpx;
 					margin-left: 20rpx;
 					padding: 26rpx 20rpx;
+					
+					
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 28rpx;
+					line-height: 28rpx;
 				}
 
 			}
@@ -1011,6 +1037,62 @@
 			}
 
 
+		}
+
+		.view-popup-ru {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 182rpx;
+				// border: 1rpx solid;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-qx {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				border-right: 1rpx solid #EAEAEA;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 48rpx;
+			}
+
+			.view-qd {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #F4BC62;
+				line-height: 48rpx;
+			}
 		}
 
 
