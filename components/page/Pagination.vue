@@ -7,8 +7,7 @@
     :refresher-threshold="70"
     :refresher-default-style="'black'"
     :refresher-triggered="isRefreshing"
-    :style="{ height: height + 'rpx', width: width + 'rpx' }"
-	lower-threshold="30"
+    style="width: 100%; height: 100%;"
     class="pagination-scroll"
   >
     <!-- 插槽区域，父组件可以传入内容 -->

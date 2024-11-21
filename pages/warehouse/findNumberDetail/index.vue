@@ -8,14 +8,18 @@
 			</view>
 			<view class="all-jieshao">
 				<text class="text-ck">仓库内{{headTitle}}</text>
+				<view class="view-tag-tiojian" v-if="headTagStr">
+					<text class="text-tag-tioajian">{{headTagStr}}</text>
+				</view>
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
 					<text class="text-jg-mz">总计价格：</text>
-					<text class="text-jg-sz">¥{{headPrice}}</text>
+					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
+					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
 			</view>
 		</view>
-
+		<view class="view-page-shi-bai">
 		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 
@@ -123,6 +127,7 @@
 
 			</view>
 		</Pagination>
+		</view>
 		<view class="view-popup-bottom" v-if="ifEdit">
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
@@ -181,6 +186,7 @@
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
+	const headTagStr = ref('');
 
 	const numberDetailPop = ref(false);
 	const numberCrownType = ref('');
@@ -458,7 +464,7 @@
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
-
+			headTagStr.value = options.tagNames || "";
 			// console.log('tagIds.value:' + tagIds.value.length)
 		}
 
@@ -674,7 +680,7 @@
 
 	.container {
 		width: 750rpx;
-		// height: 100vh;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 
@@ -697,7 +703,7 @@
 
 		.header {
 			width: 750rpx;
-			height: 376rpx;
+			// height: 206rpx;
 			background: #FFFFFF;
 			// border: 1rpx solid green;
 
@@ -744,11 +750,12 @@
 
 			.all-jieshao {
 				width: 750rpx;
-				height: 178rpx;
+				// height: 178rpx;
 				background: linear-gradient(180deg, #FAECB8 0%, #FEFBEF 100%);
 				border-radius: 12rpx 12rpx 0rpx 0rpx;
 				margin-top: 17rpx;
 				padding-left: 28rpx;
+				padding-bottom: 24rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: flex-start;
@@ -760,6 +767,29 @@
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
+					margin-top: 32rpx;
+				}
+				
+				.view-tag-tiojian {
+				
+					// white-space: nowrap;
+					max-width: 694rpx;
+				
+					background: #FFFFFF;
+					border-radius: 12rpx;
+					opacity: 0.5;
+				
+					padding: 10rpx 20rpx;
+					// margin: 10rpx 0rpx;
+					margin-top: 12rpx;
+				
+					.text-tag-tioajian {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #B6802B;
+						line-height: 38rpx;
+					}
 				}
 
 				.text-sbd {
@@ -792,7 +822,12 @@
 
 		}
 
-
+		.view-page-shi-bai{
+			flex: 1;
+			width: 750rpx;
+			display: flex;
+			overflow-y: hidden;
+		}
 
 		.foot1 {
 			width: 750rpx;

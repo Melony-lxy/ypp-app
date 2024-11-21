@@ -74,7 +74,7 @@
 								<text class="tag-text-style" v-for="tagVo in item.loongBanknoteTagList">{{tagVo.name}}
 								</text>
 							</view>
-							<text class="text-list-base text-title4">{{item.price}}</text>
+							<text class="text-list-base text-title4">{{formatLittleNumber(item.price)}}</text>
 						</view>
 					</view>
 				</view>
@@ -218,7 +218,11 @@
 		updateRemarkForm.value.remark = str;
 		console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
 	});
-
+	
+	// 格式化数字，保留两位小数
+	const formatLittleNumber = (num) => {
+		return num.toFixed(2);
+	};
 
 	const openPopNumberDetail = () => {
 		popNumberDetail.value.open();

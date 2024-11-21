@@ -46,75 +46,83 @@
 		<text v-if="isRuku==false" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==false" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
-		<Pagination v-if="isRuku==true" :height="1100" :width="694" :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore">
-			<view v-for="item in items" :key="item.id" class="view-table">
-				<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
-					class="loong-view">
-					<view class="loong-big">
-						<image class="image-loong" :src="item.imageUrls[0]"></image>
-						<view class="loong-right">
-							<view class="view-right-first">
-								<text class="loong-taxt-category">{{item.productName}}</text>
-								<text class="loong-taxt-stock">库存：{{item.stock}}</text>
-							</view>
-							<view class="view-right-second">
-								<text class="loong-taxt-stock">总计价格：</text>
-								<text class="loong-taxt-asset">¥{{item.asset}}</text>
-							</view>
-							<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
-							<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-							<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId)">详情</label>
-						</view>
-					</view>
-					<view class="loong-little">
-						<text class="loong-type-num">类型/数量</text>
-						<view class="loong-bank-big">
-							<view class="view-san">
-								<label class="label-san-name"
-									@click="cilckNumberDetail('1',item.id,'',item.productCategoryId)">{{item.jsonObject.san.name}}</label>
-								<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
-									<text class="text-san-num"
-										:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
-									<image class="image-san-driect" :src="pic1"></image>
+
+
+		<view class="view-page-warehouse">
+			<Pagination v-if="isRuku==true" :noMoreData="noMoreData" @onRefresh="handleRefresh"
+				@onLoadMore="handleLoadMore">
+				<view v-for="item in items" :key="item.id">
+					<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
+						class="loong-view">
+						<view class="loong-big">
+							<image class="image-loong" :src="item.imageUrls[0]"></image>
+							<view class="loong-right">
+								<view class="view-right-first">
+									<text class="loong-taxt-category">{{item.productName}}</text>
+									<text class="loong-taxt-stock">库存：{{item.stock}}</text>
 								</view>
-							</view>
-							<view class="view-san">
-								<label class="label-san-name"
-									@click="cilckNumberDetail('2',item.id,'',item.productCategoryId)">{{item.jsonObject.shi.name}}</label>
-								<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
-									<text class="text-san-num"
-										:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
-									<image class="image-san-driect" :src="pic2">
-									</image>
+								<view class="view-right-second">
+									<text class="loong-taxt-stock">总计价格：</text>
+									<text class="loong-taxt-asset">¥{{item.asset}}</text>
 								</view>
-							</view>
-							<view class="view-san">
-								<label class="label-san-name"
-									@click="cilckNumberDetail('3',item.id,'',item.productCategoryId)">{{item.jsonObject.bai.name}}</label>
-								<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
-									<text class="text-san-num"
-										:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
-									<image class="image-san-driect" :src="pic3">
-									</image>
-								</view>
+								<label class="loong-label"
+									@click="clickDelete(item.id,item.productCategoryId)">删除</label>
+								<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
+								<label class="loong-label"
+									@click="cilckDetail(item.id,item.productCategoryId)">详情</label>
 							</view>
 						</view>
-						<image class="image-driect" :style="{marginLeft:driectMarginLeft}"
-							src="../../../static/images/warehouse/direct.png"></image>
-						<view class="loong-bank-little">
-							<label
-								v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
-								:key="litleItem.id" class="label-tag"
-								@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId)">
-								<text class="text-tag-name">{{litleItem.name}}</text>
-								<text class="text-tag-num">x{{litleItem.count}}</text>
-							</label>
+						<view class="loong-little">
+							<text class="loong-type-num">类型/数量</text>
+							<view class="loong-bank-big">
+								<view class="view-san">
+									<label class="label-san-name"
+										@click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'')">{{item.jsonObject.san.name}}</label>
+									<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
+										<text class="text-san-num"
+											:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
+										<image class="image-san-driect" :src="pic1"></image>
+									</view>
+								</view>
+								<view class="view-san">
+									<label class="label-san-name"
+										@click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'')">{{item.jsonObject.shi.name}}</label>
+									<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
+										<text class="text-san-num"
+											:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
+										<image class="image-san-driect" :src="pic2">
+										</image>
+									</view>
+								</view>
+								<view class="view-san">
+									<label class="label-san-name"
+										@click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'')">{{item.jsonObject.bai.name}}</label>
+									<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
+										<text class="text-san-num"
+											:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
+										<image class="image-san-driect" :src="pic3">
+										</image>
+									</view>
+								</view>
+							</view>
+							<image class="image-driect" :style="{marginLeft:driectMarginLeft}"
+								src="../../../static/images/warehouse/direct.png"></image>
+							<view class="loong-bank-little">
+								<label
+									v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
+									:key="litleItem.id" class="label-tag"
+									@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
+									<text class="text-tag-name">{{litleItem.name}}</text>
+									<text class="text-tag-num">x{{litleItem.count}}</text>
+								</label>
+							</view>
 						</view>
 					</view>
 				</view>
-			</view>
-		</Pagination>
+			</Pagination>
+		</view>
+
+
 		<view>
 			<uni-popup ref="popup" type="bottom">
 				<view class="view-popup">
@@ -305,7 +313,7 @@
 				'&productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckNumberDetail = (crownType, id, tagId, productCategoryId) => {
+	const cilckNumberDetail = (crownType, id, tagId, productCategoryId, tagNames) => {
 		const tagIds = [];
 		if (tagId) {
 			tagIds.push(tagId);
@@ -315,13 +323,13 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId
+					productCategoryId + '&tagNames=' + tagNames
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId
+					productCategoryId + '&tagNames=' + tagNames
 			});
 		}
 
@@ -432,10 +440,10 @@
 
 				if (matchSuccessList.value && matchSuccessList.value.length > 0) {
 					setTimeout(() => {
-					    popupPeihao.value.open();
-					    console.log('onMounted 执行:' + JSON.stringify(popupPeihao.value));
-					  }, 500); // 3秒延时
-					
+						popupPeihao.value.open();
+						console.log('onMounted 执行:' + JSON.stringify(popupPeihao.value));
+					}, 500); // 3秒延时
+
 				}
 
 
@@ -458,6 +466,7 @@
 
 	.normal-login-container {
 		width: 750rpx;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -775,265 +784,278 @@
 			}
 		}
 
-		.view-table {
-			.loong-view {
+		.view-page-warehouse {
+			flex: 1;
+			display: flex;
+			width: 750rpx;
+			overflow-y: hidden;
+			// border: 1rpx solid;
+		}
+
+		.loong-view {
+			width: 694rpx;
+			margin-left: 28rpx;
+			// border: 1rpx solid;
+			// height: 594rpx;
+
+			.loong-big {
 				width: 694rpx;
-				// height: 594rpx;
+				height: 224rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx 6rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+				border-radius: 12rpx;
+				display: flex;
+				flex-direction: row;
 
-				.loong-big {
-					width: 694rpx;
-					height: 224rpx;
-					background: #FFFFFF;
-					box-shadow: 0rpx 6rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+				.image-loong {
+					width: 160rpx;
+					height: 160rpx;
 					border-radius: 12rpx;
-					display: flex;
-					flex-direction: row;
-
-					.image-loong {
-						width: 160rpx;
-						height: 160rpx;
-						border-radius: 12rpx;
-						margin-left: 20rpx;
-						margin-top: 32rpx;
-					}
-
-					.loong-right {
-						margin-left: 16rpx;
-						margin-top: 32rpx;
-						width: 474rpx;
-						height: 160rpx;
-
-						.view-right-first {
-							width: 474rpx;
-							// border-style: solid;
-							display: flex;
-							flex-direction: row;
-
-							// justify-content: space-between;
-							.loong-taxt-category {
-								width: 474rpx;
-								height: 30rpx;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 600;
-								font-size: 30rpx;
-								color: #2C2E3A;
-								line-height: 30rpx;
-								text-align: left;
-								font-style: normal;
-								display: block;
-							}
-
-							.loong-taxt-stock {
-								// margin-top: 24rpx;
-								margin-bottom: 26rpx;
-								width: 250rpx;
-								height: 24rpx;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 24rpx;
-								color: #C46200;
-								line-height: 24rpx;
-								text-align: right;
-								font-style: normal;
-								display: block;
-								// border-style: solid;
-							}
-
-						}
-
-						.view-right-second {
-							display: flex;
-
-							.loong-taxt-stock {
-								// margin-top: 24rpx;
-								margin-bottom: 26rpx;
-								// width: 200rpx;
-								height: 24rpx;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 24rpx;
-								color: #ABABAB;
-								line-height: 24rpx;
-								text-align: left;
-								font-style: normal;
-								// display: block;
-								// border-style: solid;
-							}
-
-							.loong-taxt-asset {
-								// margin-top: 24rpx;
-								margin-bottom: 26rpx;
-								width: 200rpx;
-								height: 24rpx;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 24rpx;
-								color: #EA3342;
-								line-height: 24rpx;
-								text-align: left;
-								font-style: normal;
-								display: block;
-							}
-						}
-
-
-
-						.loong-label {
-							width: 108rpx;
-							height: 56rpx;
-							border-radius: 12rpx;
-							border: 2rpx solid #D8D8D8;
-							display: inline-flex;
-							margin-left: 45rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 28rpx;
-							justify-content: center;
-							align-items: center;
-							font-style: normal;
-						}
-					}
+					margin-left: 20rpx;
+					margin-top: 32rpx;
 				}
 
-				.loong-little {
-					width: 662rpx;
+				.loong-right {
 					margin-left: 16rpx;
-					background: #FFFFFF;
-					box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
-					border-radius: 0rpx 0rpx 12rpx 12rpx;
-					padding-bottom: 30rpx;
-					padding-left: 24rpx;
+					margin-top: 32rpx;
+					width: 474rpx;
+					height: 160rpx;
 
-					.loong-type-num {
-						display: inline-block;
-						margin-top: 24rpx;
-						margin-bottom: 16rpx;
-						width: 108rpx;
-						height: 24rpx;
-						font-family: PingFangSC, PingFang SC;
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						line-height: 24rpx;
-						text-align: left;
-						font-style: normal;
-					}
-
-					.loong-bank-big {
-						width: 614rpx;
-						height: 90rpx;
+					.view-right-first {
+						width: 474rpx;
+						// border-style: solid;
 						display: flex;
 						flex-direction: row;
-						justify-content: space-between;
-						// border-style: dashed;
 
-						.view-san {
-							width: 188rpx;
-							height: 90rpx;
-
-							.label-san-name {
-								width: 188rpx;
-								height: 50rpx;
-								background: #F8F8F8;
-								border-radius: 12rpx;
-								display: inline-flex;
-								justify-content: center;
-								align-items: center;
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 26rpx;
-								color: #2C2E3A;
-								line-height: 26rpx;
-								font-style: normal;
-							}
-
-							.view-little-num-image {
-								margin-top: 10rpx;
-								display: flex;
-								justify-content: center;
-								align-items: center;
-								width: 188rpx;
-								// border-style: dashed;
-
-								.text-san-num {
-									height: 24rpx;
-									font-family: PingFangSC, PingFang SC;
-									font-weight: 500;
-									font-size: 24rpx;
-									// color: #B6802B;
-									// color: #ABABAB;
-									line-height: 24rpx;
-									text-align: left;
-									font-style: normal;
-								}
-
-								.image-san-driect {
-									width: 14rpx;
-									height: 10rpx;
-									margin-left: 8rpx;
-								}
-							}
+						// justify-content: space-between;
+						.loong-taxt-category {
+							width: 474rpx;
+							height: 30rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 600;
+							font-size: 30rpx;
+							color: #2C2E3A;
+							line-height: 30rpx;
+							text-align: left;
+							font-style: normal;
+							display: block;
 						}
+
+						.loong-taxt-stock {
+							// margin-top: 24rpx;
+							margin-bottom: 26rpx;
+							width: 250rpx;
+							height: 24rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #C46200;
+							line-height: 24rpx;
+							text-align: right;
+							font-style: normal;
+							display: block;
+							// border-style: solid;
+						}
+
 					}
 
-					.image-driect {
-						width: 38rpx;
-						height: 16rpx;
-						display: block;
-						// margin-left: 70rpx;
-					}
-
-					.loong-bank-little {
-						width: 614rpx;
-						background-color: rgba(200, 136, 46, 0.1);
-
+					.view-right-second {
 						display: flex;
-						flex-wrap: wrap;
-						/* 如果 label 太多，自动换行 */
-						justify-content: space-between;
-						/* 让 label 之间均匀分布 */
-						padding: 10rpx;
 
-						.label-tag {
-							// width: 172rpx;
-							height: 50rpx;
-							background: #FFFFFF;
-							border-radius: 12rpx;
-							margin: 10rpx;
-							display: inline-block;
-							/* 保证 label 是内联块级元素 */
-							margin-bottom: 10rpx;
-							/* 控制上下间距 */
-							padding: 12rpx 28rpx;
-							text-align: center;
-
-							.text-tag-name {
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 26rpx;
-								color: #C8882F;
-								line-height: 26rpx;
-								text-align: left;
-								font-style: normal;
-							}
-
-							.text-tag-num {
-								font-family: PingFangSC, PingFang SC;
-								font-weight: 400;
-								font-size: 26rpx;
-								color: #ABABAB;
-								line-height: 26rpx;
-								text-align: left;
-								font-style: normal;
-							}
+						.loong-taxt-stock {
+							// margin-top: 24rpx;
+							margin-bottom: 26rpx;
+							// width: 200rpx;
+							height: 24rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
+							text-align: left;
+							font-style: normal;
+							// display: block;
+							// border-style: solid;
 						}
 
+						.loong-taxt-asset {
+							// margin-top: 24rpx;
+							margin-bottom: 26rpx;
+							width: 200rpx;
+							height: 24rpx;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #EA3342;
+							line-height: 24rpx;
+							text-align: left;
+							font-style: normal;
+							display: block;
+						}
+					}
+
+
+
+					.loong-label {
+						width: 108rpx;
+						height: 56rpx;
+						border-radius: 12rpx;
+						border: 2rpx solid #D8D8D8;
+						display: inline-flex;
+						margin-left: 45rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						justify-content: center;
+						align-items: center;
+						font-style: normal;
 					}
 				}
 			}
+
+			.loong-little {
+				width: 662rpx;
+				margin-left: 16rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+				border-radius: 0rpx 0rpx 12rpx 12rpx;
+				padding-bottom: 30rpx;
+				padding-left: 24rpx;
+
+				.loong-type-num {
+					display: inline-block;
+					margin-top: 24rpx;
+					margin-bottom: 16rpx;
+					width: 108rpx;
+					height: 24rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+					text-align: left;
+					font-style: normal;
+				}
+
+				.loong-bank-big {
+					width: 614rpx;
+					height: 90rpx;
+					display: flex;
+					flex-direction: row;
+					justify-content: space-between;
+					// border-style: dashed;
+
+					.view-san {
+						width: 188rpx;
+						height: 90rpx;
+
+						.label-san-name {
+							width: 188rpx;
+							height: 50rpx;
+							background: #F8F8F8;
+							border-radius: 12rpx;
+							display: inline-flex;
+							justify-content: center;
+							align-items: center;
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #2C2E3A;
+							line-height: 26rpx;
+							font-style: normal;
+						}
+
+						.view-little-num-image {
+							margin-top: 10rpx;
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							width: 188rpx;
+							// border-style: dashed;
+
+							.text-san-num {
+								height: 24rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 500;
+								font-size: 24rpx;
+								// color: #B6802B;
+								// color: #ABABAB;
+								line-height: 24rpx;
+								text-align: left;
+								font-style: normal;
+							}
+
+							.image-san-driect {
+								width: 14rpx;
+								height: 10rpx;
+								margin-left: 8rpx;
+							}
+						}
+					}
+				}
+
+				.image-driect {
+					width: 38rpx;
+					height: 16rpx;
+					display: block;
+					// margin-left: 70rpx;
+				}
+
+				.loong-bank-little {
+					width: 614rpx;
+					background-color: rgba(200, 136, 46, 0.1);
+
+					display: flex;
+					flex-wrap: wrap;
+					/* 如果 label 太多，自动换行 */
+					justify-content: space-between;
+					/* 让 label 之间均匀分布 */
+					padding: 10rpx;
+
+					.label-tag {
+						// width: 172rpx;
+						height: 50rpx;
+						background: #FFFFFF;
+						border-radius: 12rpx;
+						margin: 10rpx;
+						display: inline-block;
+						/* 保证 label 是内联块级元素 */
+						margin-bottom: 10rpx;
+						/* 控制上下间距 */
+						padding: 12rpx 28rpx;
+						text-align: center;
+
+						.text-tag-name {
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #C8882F;
+							line-height: 26rpx;
+							text-align: left;
+							font-style: normal;
+						}
+
+						.text-tag-num {
+							font-family: PingFangSC, PingFang SC;
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #ABABAB;
+							line-height: 26rpx;
+							text-align: left;
+							font-style: normal;
+						}
+					}
+
+				}
+			}
 		}
+
+
+
+
+
 
 		.view-popup {
 			width: 750rpx;

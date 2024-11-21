@@ -245,7 +245,7 @@
 			width: 694rpx;
 			height: 384rpx;
 			margin-left: 28rpx;
-			// border-style: dotted;
+			// border:1rpx dotted;
 
 
 			.btn-item1 {
@@ -342,6 +342,7 @@
 		}
 
 		.warehouse {
+			// border:1rpx solid;
 			width: 694rpx;
 			height: 832rpx;
 			margin-left: 28rpx;

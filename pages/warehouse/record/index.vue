@@ -6,8 +6,8 @@
 				<text class="title-text">记录</text>
 			</view>
 		</view>
-
-		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
+		<view class="view-page-record">
+		<Pagination  :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 			<view class="foot1">
 				<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" v-for="(item,index) in items">
@@ -23,6 +23,7 @@
 				</view>
 			</view>
 		</Pagination>
+		</view>
 	</view>
 
 </template>
@@ -107,6 +108,7 @@
 <style lang="scss" scoped>
 	.container {
 		width: 750rpx;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
@@ -116,8 +118,7 @@
 			width: 750rpx;
 			height: 206rpx;
 			background: #FFFFFF;
-			// position: fixed;
-			// z-index: 2;
+			
 
 			.header-little {
 				width: 750rpx;
@@ -146,7 +147,12 @@
 			}
 		}
 
-
+		.view-page-record{
+			flex: 1;
+			width: 750rpx;
+			display: flex;
+			overflow-y: hidden;
+		}
 
 		.foot1 {
 			width: 750rpx;

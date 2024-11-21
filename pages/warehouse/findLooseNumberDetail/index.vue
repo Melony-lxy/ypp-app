@@ -8,72 +8,78 @@
 			</view>
 			<view class="all-jieshao">
 				<text class="text-ck">仓库内散钞</text>
+				<view class="view-tag-tiojian" v-if="headTagStr">
+					<text class="text-tag-tioajian">{{headTagStr}}</text>
+				</view>
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
 					<text class="text-jg-mz">总计价格：</text>
-					<text class="text-jg-sz">¥{{headPrice}}</text>
+					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
+					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
 			</view>
 		</view>
+		<view class="view-page-loose">
+			<Pagination :noMoreData="noMoreData" @onRefresh="handleRefresh" @onLoadMore="handleLoadMore">
 
-		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore">
-
-			<view class="foot1" v-if="!ifEdit">
-				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
-					<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
-						<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false,true)">
-							<image v-if="shi.ifContainGhpp" class="image-ghpp"
-								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
-							<text class="text-shi-name">{{shi.firstNumber}}</text>
-							<view class="view-select-box">
-								<view class="view-select-quan"></view>
-								<text class="text-select">{{shi.selectCount}}张</text>
+				<view class="foot1" v-if="!ifEdit">
+					<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
+						<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
+							<view class="view-shi"
+								@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false,true)">
+								<image v-if="shi.ifContainGhpp" class="image-ghpp"
+									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<text class="text-shi-name">{{shi.firstNumber}}</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{shi.selectCount}}张</text>
+								</view>
 							</view>
-						</view>
-						<view class="view-ge">
-							<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-								<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)" class="view-text-margin"
-									:class="ge.viewTextMargin">
-									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-									<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+							<view class="view-ge">
+								<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
+									<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)"
+										class="view-text-margin" :class="ge.viewTextMargin">
+										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+										<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
-			</view>
 
-			<view class="foot1" v-else>
-				<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
-					<view class="view-shi-box view-shi-box2">
-						<view class="view-shi" @click="clickQuanxuan('shi',indexShi,0)">
-							<text class="text-shi-name">{{shi.firstNumber}}</text>
-							<view class="view-select-box">
-								<view class="view-select-quan"></view>
-								<text class="text-select">{{shi.selectCount}}张</text>
-							</view>
-							<image v-if="shi.ifSelectShi" class="image-xieyi" src="/static/images/login/xieyi_.png" />
-							<view v-if="!shi.ifSelectShi" class="view-quan">
-							</view>
-						</view>
-						<view class="view-ge">
-							<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
-								v-for="(ge,indexGe) in shi.numberList">
-								<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
-									<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+				<view class="foot1" v-else>
+					<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
+						<view class="view-shi-box view-shi-box2">
+							<view class="view-shi" @click="clickQuanxuan('shi',indexShi,0)">
+								<text class="text-shi-name">{{shi.firstNumber}}</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{shi.selectCount}}张</text>
 								</view>
-								<view v-else class="view-text-margin"
-									:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
-									<text class="text-ge"
-										:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+								<image v-if="shi.ifSelectShi" class="image-xieyi"
+									src="/static/images/login/xieyi_.png" />
+								<view v-if="!shi.ifSelectShi" class="view-quan">
+								</view>
+							</view>
+							<view class="view-ge">
+								<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
+									v-for="(ge,indexGe) in shi.numberList">
+									<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
+										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+									</view>
+									<view v-else class="view-text-margin"
+										:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
+										<text class="text-ge"
+											:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
-			</view>
-		</Pagination>
+			</Pagination>
+		</view>
 		<view class="view-popup-bottom" v-if="ifEdit">
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
@@ -88,7 +94,8 @@
 			</view>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu"></NumberDetailPop>
+			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
+		</NumberDetailPop>
 	</view>
 </template>
 
@@ -100,7 +107,8 @@
 	import Pagination from '@/components/page/Pagination.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
-		findNumberList,deleteStock
+		findNumberList,
+		deleteStock
 	} from '@/api/product/productTemp.js';
 	import {
 		getLoongBanknoteTags
@@ -130,6 +138,7 @@
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
+	const headTagStr = ref('');
 
 	const numberDetailPop = ref(false);
 	const numberCrownType = ref('');
@@ -137,7 +146,7 @@
 	const numberLast = ref('');
 	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
-	
+
 	const deleteForm = ref({
 		productCategoryId: "",
 		productTempId: "",
@@ -251,7 +260,7 @@
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
-		console.log('deleteForm.value:'+JSON.stringify(deleteForm.value))
+		console.log('deleteForm.value:' + JSON.stringify(deleteForm.value))
 		deleteStock(deleteForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
@@ -259,7 +268,7 @@
 					title: res.msg,
 					icon: 'none'
 				})
-				ifEdit.value=false;
+				ifEdit.value = false;
 				handleRefresh();
 			}
 		})
@@ -351,6 +360,7 @@
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
+			headTagStr.value = options.tagNames || "";
 
 			// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 		}
@@ -474,7 +484,7 @@
 
 	.container {
 		width: 750rpx;
-		// height: 100vh;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 
@@ -497,7 +507,7 @@
 
 		.header {
 			width: 750rpx;
-			height: 376rpx;
+			// height: 376rpx;
 			background: #FFFFFF;
 			// border: 1rpx solid green;
 
@@ -544,11 +554,11 @@
 
 			.all-jieshao {
 				width: 750rpx;
-				height: 178rpx;
 				background: linear-gradient(180deg, #FAECB8 0%, #FEFBEF 100%);
 				border-radius: 12rpx 12rpx 0rpx 0rpx;
 				margin-top: 17rpx;
 				padding-left: 28rpx;
+				padding-bottom: 24rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: flex-start;
@@ -560,7 +570,32 @@
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
+					margin-top: 32rpx;
 				}
+
+				.view-tag-tiojian {
+
+					// white-space: nowrap;
+					max-width: 694rpx;
+
+					background: #FFFFFF;
+					border-radius: 12rpx;
+					opacity: 0.5;
+
+					padding: 10rpx 20rpx;
+					// margin: 10rpx 0rpx;
+					margin-top: 12rpx;
+
+					.text-tag-tioajian {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #B6802B;
+						line-height: 38rpx;
+					}
+				}
+
+
 
 				.text-sbd {
 					display: block;
@@ -571,6 +606,7 @@
 					font-size: 28rpx;
 					color: #656565;
 					line-height: 28rpx;
+					// border: 1rpx solid;
 				}
 
 				.text-jg-mz {
@@ -590,6 +626,13 @@
 				}
 			}
 
+		}
+
+		.view-page-loose {
+			flex: 1;
+			width: 750rpx;
+			display: flex;
+			overflow-y: hidden;
 		}
 
 		.foot1 {
@@ -674,7 +717,7 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						
+
 					}
 
 					.view-text-margin {
@@ -751,9 +794,9 @@
 			height: 188rpx;
 			background: #FFFFFF;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-			position: fixed;
-			bottom: 0rpx;
-			z-index: 888;
+			// position: fixed;
+			// bottom: 0rpx;
+			// z-index: 888;
 			border: 1rpx solid #ABABAB;
 			display: flex;
 			align-items: center;
@@ -800,9 +843,11 @@
 				text-align: left;
 				margin-left: 6rpx;
 			}
+
 			.text-shanchu-gery {
 				color: #ABABAB;
 			}
+
 			.text-shanchu-yellow {
 				color: #FFC400;
 			}
