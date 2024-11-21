@@ -8,7 +8,7 @@
 		</view>
 		<view class="view-page-record">
 		<Pagination  :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore">
+			@onLoadMore="handleLoadMore" >
 			<view class="foot1">
 				<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" v-for="(item,index) in items">
 					<image class="record-image" :src="item.imageUrls[0]"></image>
@@ -45,7 +45,8 @@
 	const items = ref([]);
 	const pageSize = 15; // 每页数据条数
 	const noMoreData = ref(false); // 无更多数据标志
-	const pageHeight = ref(0); // 无更多数据标志
+	// const pageLoading = ref(false); // 无更多数据标志
+	// const pageHeight = ref(0); // 无更多数据标志
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -62,9 +63,11 @@
 		return new Promise((resolve) => {
 			productWarehousingRecordPageList(pageNum, pageSize).then(res => {
 				// console.log('res:', JSON.stringify(res));
+				console.log('接口调用了');
 				if (res.code == 200) {
-					const newItems = res.data.rows;
+					const newItems = res.data.rows||[];
 					noMoreData.value = !res.data.hasNext;
+					
 					resolve(newItems);
 				}
 			})
@@ -75,6 +78,7 @@
 		// console.log('刷新页码:', pageNum);
 		const newItems = await fetchItems(pageNum);
 		items.value = newItems;
+		// console.log('调用完成');
 		// if (items.value.length > 0) {
 		// 	isRuku.value = true;
 		// }
@@ -89,12 +93,12 @@
 
 
 	onLoad((options) => {
-		uni.getSystemInfo({
-			success: (res) => {
-				const windowHeight = res.windowHeight * (750 / res.windowWidth);
-				pageHeight.value = windowHeight - 206;
-			},
-		});
+		// uni.getSystemInfo({
+		// 	success: (res) => {
+		// 		const windowHeight = res.windowHeight * (750 / res.windowWidth);
+		// 		pageHeight.value = windowHeight - 206;
+		// 	},
+		// });
 		if (options) {
 			productCategoryId.value = options.productCategoryId || "";
 			productCategoryId.value = 'dc2456b4c0c246eeadfa8161e394f93a';
@@ -152,6 +156,8 @@
 			width: 750rpx;
 			display: flex;
 			overflow-y: hidden;
+			// border: 1rpx solid; 
+			// padding-bottom: 20rpx;
 		}
 
 		.foot1 {
