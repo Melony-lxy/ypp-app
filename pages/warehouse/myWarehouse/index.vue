@@ -157,7 +157,7 @@
 		</view>
 		<view>
 			<uni-popup ref="popupPeihao" type="center">
-				<view class="view-popup-peihao">
+				<view class="view-popup-peihao view-popup-peihao_pt" >
 					<view class="view-ph-list-box">
 						<view class="view-ph-list" v-for="item in matchSuccessList">
 							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
@@ -167,6 +167,22 @@
 					<view class="view-button" @click="jumpRecordetail"></view>
 				</view>
 				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupPeihao100" type="center">
+				<view class="view-popup-peihao view-popup-peihao_100">
+					<view class="view-ph-list-box">
+						<view class="view-ph-list" v-for="item in tag100AddedList">
+							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
 		</view>
@@ -206,8 +222,10 @@
 	const popupMember = ref(null);
 	const popup = ref(null);
 	const popupPeihao = ref(null);
+	const popupPeihao100 = ref(null);
 
 	const matchSuccessList = ref([]);
+	const tag100AddedList = ref([]);
 	const recordDetailId = ref('');
 
 	const crownType = ref('1');
@@ -284,7 +302,10 @@
 		});
 	};
 	const jumpAdd = () => {
+		// matchSuccessList.value = [{type:'1',firstNumber:'J012345671',lastNumber:'J012345680'}];
+		// tag100AddedList.value = [{firstNumber:'J012345671',lastNumber:'J012345680'}];
 		// popupPeihao.value.open();
+		// popupPeihao100.value.open();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
 		});
@@ -364,6 +385,9 @@
 	const clickClosePeihao = () => {
 		popupPeihao.value.close()
 	}
+	const clickClosePeihao100 = () => {
+		popupPeihao100.value.close()
+	}
 	const clickMember = (e) => {
 		popupMember.value.open()
 	};
@@ -405,18 +429,6 @@
 
 	}
 
-	// 在 onMounted 中根据参数执行操作
-	onMounted(() => {
-		// console.log('onMounted 执行:'+JSON.stringify(popupPeihao.value));
-		// if (matchSuccessList.value && matchSuccessList.value.length > 0) {
-		// 	popupPeihao.value.open();
-		// }
-		// nextTick(() => {
-
-		//   });
-		// popupPeihao.value.open();
-
-	});
 
 	onShow(() => {
 		// console.log('ifLogin.value:' + ifLogin.value)
@@ -434,18 +446,20 @@
 	onLoad((options) => {
 		console.log('options:' + JSON.stringify(options))
 		if (options) {
-			if (options.matchSuccessList && options.matchSuccessList.length > 0) {
-				recordDetailId.value = options.recordDetailId;
-				matchSuccessList.value = JSON.parse(decodeURIComponent(options.matchSuccessList)) || [];
+			recordDetailId.value = options.recordDetailId || '';
+			matchSuccessList.value = JSON.parse(decodeURIComponent(options.matchSuccessList)) || [];
+			tag100AddedList.value = JSON.parse(decodeURIComponent(options.tag100AddedList)) || [];
+			let msg = options.msg || '';
 
-				if (matchSuccessList.value && matchSuccessList.value.length > 0) {
-					setTimeout(() => {
-						popupPeihao.value.open();
-						console.log('onMounted 执行:' + JSON.stringify(popupPeihao.value));
-					}, 500); // 3秒延时
+			if (tag100AddedList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihao100.value.open();
+				}, 500); 
 
-				}
-
+			} else if (matchSuccessList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihao.value.open();
+				}, 500); 
 
 			} else if (options.msg) {
 				uni.showToast({
@@ -1186,11 +1200,19 @@
 
 		}
 
+		.view-popup-peihao_pt {
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop.png');
+		}
+
+		.view-popup-peihao_100 {
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop_100.png');
+		}
+
 		.view-popup-peihao {
 			width: 712rpx;
 			height: 754rpx;
 			// border: 1rpx solid;
-			background: url('/static/images/warehouse/addWarehouse/peihao_pop.png');
+
 			background-repeat: no-repeat;
 			background-size: cover;
 			display: flex;

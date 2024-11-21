@@ -278,29 +278,14 @@
 		isRukuLoading.value = true;
 		warehousing(addForm.value).then(res => {
 			console.log('res: ' + JSON.stringify(res));
-			// res.data.matchSuccessList = [
-			// 	{
-			// 	type: '2',
-			// 	firstNumber: 'J012345601',
-			// 	lastNumber: 'J012345610'
-			// },
-			// {
-			// 	type: '2',
-			// 	firstNumber: 'J012345601',
-			// 	lastNumber: 'J012345610'
-			// },
-			// {
-			// 	type: '3',
-			// 	firstNumber: 'J012345601',
-			// 	lastNumber: 'J012345610'
-			// },
-			// ];
+			let matchSuccessListStr= encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
+			let tag100AddedListStr= encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			if (res.code == 200) {
 				uni.reLaunch({
 					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg +
 						'&recordDetailId=' + res.data.id +
-						'&matchSuccessList=' + encodeURIComponent(JSON.stringify(res.data
-							.matchSuccessList || []))
+						'&matchSuccessList=' + matchSuccessListStr+
+						'&tag100AddedList=' + tag100AddedListStr
 				});
 
 			}
