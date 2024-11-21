@@ -54,7 +54,8 @@
                     "hdpi" : "/static/logo/480-762@1x.png",
                     "xhdpi" : "/static/logo/720-1242@1x.png",
                     "xxhdpi" : "/static/logo/1080-1882@1x.png"
-                }
+                },
+                "useOriginalMsgbox" : true
             },
             "icons" : {
                 "android" : {

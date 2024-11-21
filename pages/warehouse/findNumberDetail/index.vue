@@ -20,7 +20,7 @@
 			</view>
 		</view>
 		<view class="view-page-shi-bai">
-		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
+		<Pagination  :noMoreData="noMoreData" @onRefresh="handleRefresh"
 			@onLoadMore="handleLoadMore">
 
 			<view class="foot1" v-if="!ifEdit">

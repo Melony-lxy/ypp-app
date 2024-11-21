@@ -10,7 +10,8 @@
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
 					<text class="text-jg-mz">总计价格：</text>
-					<text class="text-jg-sz">¥{{headPrice}}</text>
+					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
+					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
 			</view>
 		</view>
@@ -18,59 +19,61 @@
 			<text class="text-gh">冠号</text>
 			<text class="text-mc">名称</text>
 		</view>
+		<view class="view-page-peihao">
+			<Pagination :noMoreData="noMoreData" @onRefresh="handleRefresh" @onLoadMore="handleLoadMore">
 
-		<Pagination :height="pageHeight" :width="750" :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore">
-
-			<view class="foot1">
-				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-					<view class="view-little-box" :class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
-						<view class="view-title-box">
-							<text class="text-hao1">{{bai.firstNumberWai}}</text>
-							<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
-							<text class="text-hao1">{{bai.lastNumberWai}}</text>
-							<text class="text-ckjg">参考价格</text>
-							<text class="text-jiage">¥{{bai.price}}</text>
-							<view @click="bai.ifzk=!bai.ifzk" class="view-ckpp">查看匹配
-								<image class="image-zk" src="/static/images/first/zhankai.png">
-								</image>
-							</view>
-						</view>
-						<view class="view-tag-box">
-							<text class="text-tag-aa" @click="clickTag(tag.name,tag.introduction)"
-								v-for="(tag,index) in bai.tagList">{{tag.name}}</text>
-						</view>
-					</view>
-					<view class="bai-box" v-if="bai.ifzk">
-						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
-							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
-							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
-							<view class="view-select-box">
-								<view class="view-select-quan"></view>
-								<text class="text-select">{{bai.selectCount}}张</text>
-							</view>
-							<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
-							<text class="text-bai-num">总计价格</text>
-						</view>
-						<view class="shi-scroll">
-							<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-								:key="indexShi">
-								<view class="view-shi-group" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
-									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+				<view class="foot1">
+					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+						<view class="view-little-box"
+							:class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
+							<view class="view-title-box">
+								<text class="text-hao1">{{bai.firstNumberWai}}</text>
+								<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
+								<text class="text-hao1">{{bai.lastNumberWai}}</text>
+								<text class="text-ckjg">参考价格</text>
+								<text class="text-jiage">¥{{bai.price}}</text>
+								<view @click="bai.ifzk=!bai.ifzk" class="view-ckpp">查看匹配
+									<image class="image-zk" src="/static/images/first/zhankai.png">
+									</image>
 								</view>
-								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-										<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
-											:class="ge.textGe">{{ge.twoLast}}</text>
+							</view>
+							<view class="view-tag-box">
+								<text class="text-tag-aa" @click="clickTag(tag.name,tag.introduction)"
+									v-for="(tag,index) in bai.tagList">{{tag.name}}</text>
+							</view>
+						</view>
+						<view class="bai-box" v-if="bai.ifzk">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
+								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
+								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{bai.selectCount}}张</text>
+								</view>
+								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
+								<text class="text-bai-num">总计价格</text>
+							</view>
+							<view class="shi-scroll">
+								<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
+									:key="indexShi">
+									<view class="view-shi-group"
+										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
+										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+									</view>
+									<view class="ge-box" :class="shi.geBox">
+										<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+											<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
+												:class="ge.textGe">{{ge.twoLast}}</text>
+										</view>
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 				</view>
-			</view>
-		</Pagination>
+			</Pagination>
+		</view>
 		<view>
 			<uni-popup ref="popupTag" type="center">
 				<view class="view-popup-tag">
@@ -389,7 +392,7 @@
 <style scoped lang="scss">
 	.container {
 		width: 750rpx;
-		// height: 100vh;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 
@@ -504,7 +507,12 @@
 			}
 		}
 
-
+		.view-page-peihao {
+			flex: 1;
+			width: 750rpx;
+			display: flex;
+			overflow-y: hidden;
+		}
 
 		.foot1 {
 			width: 750rpx;
