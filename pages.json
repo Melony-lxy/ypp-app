@@ -9,7 +9,18 @@
 			"style": {
 				"navigationBarTitleText": "登录"
 			}
-		}, 
+		},
+		{
+			"path": "pages/common/webview/index",
+			"style": {
+				"navigationBarTitleText": "浏览网页"
+			}
+		}, {
+			"path": "pages/common/textview/index",
+			"style": {
+				"navigationBarTitleText": "浏览文本"
+			}
+		},
 		{
 			"path": "pages/warehouse/record/index",
 			"style": {
@@ -179,7 +190,7 @@
 		"navigationBarTitleText": "RuoYi",
 		"navigationBarBackgroundColor": "#FFFFFF",
 		"navigationStyle": "custom",
-		"rpxCalcMaxDeviceWidth":500
+		"rpxCalcMaxDeviceWidth": 500
 	},
 	"condition": { //模式配置，仅开发期间生效
 		"current": 0, //当前激活的模式(list 的索引项)

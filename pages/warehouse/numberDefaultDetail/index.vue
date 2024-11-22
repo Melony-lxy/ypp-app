@@ -21,7 +21,15 @@
 			<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 		</view>
 		<view class="view-page-class">
-			<Pagination :noMoreData="noMoreData" @onRefresh="handleRefresh" @onLoadMore="handleLoadMore">
+			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
+				:default-page-no="0" :default-page-size="10">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
@@ -118,7 +126,7 @@
 						</view>
 					</view>
 				</view>
-			</Pagination>
+			</z-paging>
 		</view>
 
 		<view>
@@ -185,9 +193,12 @@
 <script setup>
 	import {
 		ref,
-		reactive
+		reactive,
+		onMounted
 	} from 'vue';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		findDefaultNumberList,
@@ -198,12 +209,15 @@
 	} from '@/api/product/select.js';
 	import {
 		onLoad,
+		onShow
 	} from "@dcloudio/uni-app";
 	//分页相关参数
 	// const items = ref([]);
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
+	// const pageSize = 10; // 每页数据条数
+	// const noMoreData = ref(false); // 无更多数据标志
 	// const pageHeight = ref(0);
+	const paging = ref(null);
+	// const allHeight = ref(0);
 	const popup = ref(null);
 	// const ifPopBottom = ref(null);
 	const popupBottom = ref(null);
@@ -247,6 +261,32 @@
 		numbers: []
 	});
 
+
+	const queryList = (pageNo, pageSize) => {
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+		findDefaultNumberList({
+			productTempId: productTempId.value,
+			pageNum: pageNo,
+			pageSize: pageSize,
+			sortType: 1,
+			isAsc: "asc",
+			orderByColumn: "eightTop"
+		}).then(res => {
+			// console.log('res: ' + JSON.stringify(res))
+			if (res.code == 200) {
+				const newItems = res.data.rows;
+				if (res.data.hasNext) {
+					paging.value.completeByNoMore(dealObj(newItems), false);
+				} else {
+					paging.value.completeByNoMore(dealObj(newItems), true);
+				}
+			}
+		}).catch(res => {
+			paging.value.complete(false);
+		})
+	};
+
 	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
@@ -256,6 +296,7 @@
 		// console.log('进来了跳转:'+ifbz)
 		numberDetailPop.value = true;
 	};
+
 	const closePopNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
@@ -434,11 +475,6 @@
 
 	const clickEdit = () => {
 		ifEdit.value = !ifEdit.value;
-		// if (ifEdit.value) {
-		// 	pageHeight.value = pageHeight.value - 188;
-		// } else {
-		// 	pageHeight.value = pageHeight.value + 188;
-		// }
 	};
 	const checkTag = (num) => {
 		selectCPTag.value = num;
@@ -454,7 +490,7 @@
 		} else {
 
 		}
-		
+
 		tagObj.value.san.forEach(m => {
 			m.list.forEach(n => {
 				n.ifSelect = false;
@@ -487,7 +523,7 @@
 			selectCPTag.value = 1;
 			tagIds.value = [];
 			tagNames.value = [];
-			
+
 			tagObj.value.san.forEach(m => {
 				m.list.forEach(n => {
 					n.ifSelect = false;
@@ -550,13 +586,13 @@
 		}
 		cilckNumberDetail();
 	};
-	const clickMoreQD = (tagId,tagName) => {
+	const clickMoreQD = (tagId, tagName) => {
 		// console.log('tagId gd:' + tagId)
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
 		cilckNumberDetail();
 	};
-	const clickHMXZ = (tagId, index, indexTag,tagName) => {
+	const clickHMXZ = (tagId, index, indexTag, tagName) => {
 		// console.log('tagId hm:' + tagId)
 		let hmTag = hmTagList.value[index];
 		let tagList = hmTag.list;
@@ -605,66 +641,28 @@
 			url: '/pages/warehouse/driect/index'
 		});
 	};
-	const fetchItems = (pageNum) => {
-		return new Promise((resolve) => {
-			findDefaultNumberList({
-				productTempId: productTempId.value,
-				pageNum: pageNum,
-				pageSize: pageSize,
-				sortType: 1,
-				isAsc: "asc",
-				orderByColumn: "eightTop"
-			}).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					// console.log('进来了！！！')
-					const newItems = res.data.rows;
-					noMoreData.value = !res.data.hasNext;
-					resolve(newItems);
-				}
-			})
-		});
-	};
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		banknoteNumberGroupVoList.value = [];
-		dealObj(newItems);
-	};
-
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		dealObj(newItems);
-	};
 
 	const cilckNumberDetail = () => {
 		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
-		// console.log('productTempId:' + productTempId.value)
-		// console.log('crownType:' + crownType.value)
-		// console.log('fuzzyStr:' + fuzzyStr.value)
-		// console.log('tagIdsStr:' + JSON.stringify(tagIds.value))
 		let headTagStr = '';
-		if(tagNames.value.length>0){
-			for (let i=0;i<tagNames.value.length;i++) {
-				headTagStr=headTagStr+tagNames.value[i]+'、';
+		if (tagNames.value.length > 0) {
+			for (let i = 0; i < tagNames.value.length; i++) {
+				headTagStr = headTagStr + tagNames.value[i] + '、';
 			}
-			headTagStr=headTagStr.slice(0, -1);
+			headTagStr = headTagStr.slice(0, -1);
 		}
-		
+
 		if (crownType.value == '1' && !fuzzyStr.value) {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
-					'&productCategoryId=' + productCategoryId.value+'&tagNames='+headTagStr
+					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
-					tagIdsStr + '&productCategoryId=' + productCategoryId.value+'&tagNames='+headTagStr
+					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr
 			});
 		}
 
@@ -672,20 +670,17 @@
 
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
+		// uni.getSystemInfo({
+		// 	success: (res) => {
+		// 		const windowHeight = res.windowHeight;
+		// 		allHeight.value = res.windowHeight;
+		// 	},
+		// });
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
 		}
-
-
-		// uni.getSystemInfo({
-		// 	success: (res) => {
-		// 		const windowHeight = res.windowHeight * (750 / res.windowWidth);
-		// 		pageHeight.value = windowHeight - 400;
-		// 	},
-		// });
-		handleRefresh();
 
 
 		getLoongBanknoteTags().then(res => {
@@ -695,11 +690,21 @@
 		})
 
 	});
+	onShow((options) => {
+		if (selectTab.value == 2) {
+			tagIds.value = [];
+			tagNames.value = [];
+		}
+	});
 
+	// onMounted(() => {
+	// 	paging.value.reload(true);
+	// })
 
 
 	const dealObj = (obj) => {
 		let banknoteNumberGroupList = obj;
+		let tempList = [];
 		banknoteNumberGroupList.forEach((group) => {
 			let firstNumber = group.firstNumber;
 			let banknoteQuantities = group.numberList.length;
@@ -831,8 +836,10 @@
 					banknoteNumberGroupVo.banknoteTenBoxGroupList.push(banknoteNumberTen);
 				}
 			}
-			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
+			tempList.push(banknoteNumberGroupVo);
 		});
+
+		return tempList;
 	};
 </script>
 
@@ -1057,6 +1064,7 @@
 			// border: 1rpx solid;
 			width: 750rpx;
 			overflow-y: hidden;
+			// background: #FFFFFF;
 		}
 
 		.foot1 {

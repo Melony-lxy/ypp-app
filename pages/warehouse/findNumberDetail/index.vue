@@ -13,120 +13,123 @@
 				</view>
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
-					<text class="text-jg-mz">总计价格：</text>
+					<text class="text-jg-mz">散钞总计：</text>
 					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
 					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
 			</view>
 		</view>
 		<view class="view-page-shi-bai">
-		<Pagination  :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore">
-
-			<view class="foot1" v-if="!ifEdit">
-				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-					<view class="bai-box bai-box1" v-if="bai.ifDefault">
-						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-							<image v-if="bai.ifContainGhpp" class="image-ghpp"
-								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
-							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
-							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
-							<view class="view-select-box">
-								<view class="view-select-quan"></view>
-								<text class="text-select">{{bai.selectCount}}张</text>
+			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
+				:default-page-no="0" :default-page-size="10">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+				<view class="foot1" v-if="!ifEdit">
+					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+						<view class="bai-box bai-box1" v-if="bai.ifDefault">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
+								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+								<image v-if="bai.ifContainGhpp" class="image-ghpp"
+									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{bai.selectCount}}张</text>
+								</view>
+								<text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
+								<text class="text-bai-num">总计价格</text>
+								<image @click.stop="switchState(index,false)" class="image-close"
+									src="/static/images/warehouse/numberDetail/close.png"></image>
 							</view>
-							<text class="text-bai-price">{{formatLittleNumber(bai.price)}}</text>
-							<text class="text-bai-num">总计价格</text>
-							<image @click.stop="switchState(index,false)" class="image-close"
-								src="/static/images/warehouse/numberDetail/close.png"></image>
+							<view class="shi-scroll">
+								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
+									:key="indexShi">
+									<view class="view-shi-group view-shi-group1"
+										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+									</view>
+									<view class="ge-box" :class="shi.geBox">
+										<view class="view-ge"
+											@click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
+											v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+											<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+										</view>
+									</view>
+								</view>
+							</view>
 						</view>
-						<view class="shi-scroll">
-							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-								:key="indexShi">
-								<view class="view-shi-group view-shi-group1"
+
+						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
+							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup"
+								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+								<image v-if="bai.ifContainGhpp" class="image-ghpp"
+									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
+								<image @click.stop="switchState(index,true)" class="image-open"
+									src="/static/images/warehouse/numberDetail/open.png"></image>
+							</view>
+							<view class="shi-scroll">
+								<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
+									:key="indexShi"
 									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
-									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-								</view>
-								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
-										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-										<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+									<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
+										<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
 
-					<view class="bai-box bai-box2" v-if="!bai.ifDefault">
-						<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup"
-							@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-							<image v-if="bai.ifContainGhpp" class="image-ghpp"
-								src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
-							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
-							<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
-							<image @click.stop="switchState(index,true)" class="image-open"
-								src="/static/images/warehouse/numberDetail/open.png"></image>
-						</view>
-						<view class="shi-scroll">
-							<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-								:key="indexShi"
-								@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
-								<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
-									<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-								</view>
-							</view>
-						</view>
-					</view>
 				</view>
 
-			</view>
-
-			<view class="foot1" v-else>
-				<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-					<view class="bai-box bai-box1">
-						<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-							@click="clickQuanxuan('bai',index,0,0)">
-							<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
-							<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
-							<view class="view-select-box">
-								<view class="view-select-quan"></view>
-								<text class="text-select">{{bai.selectCount}}张</text>
-							</view>
-							<image v-if="bai.ifSelectBai&&bai.banknoteQuantities>0" class="image-xieyi  weizhi-top"
-								src="/static/images/login/xieyi_.png" />
-							<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
-							</view>
-						</view>
-						<view class="shi-scroll">
-							<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-								:key="indexShi">
-								<view class="view-shi-group view-shi-group1"
-									@click="clickQuanxuan('shi',index,indexShi,0)">
-									<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
-										src="/static/images/login/xieyi_.png" />
-									<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
-									<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+				<view class="foot1" v-else>
+					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+						<view class="bai-box bai-box1">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
+								@click="clickQuanxuan('bai',index,0,0)">
+								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{bai.selectCount}}张</text>
 								</view>
-								<view class="ge-box" :class="shi.geBox">
-									<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
-										v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-										<text v-if="!ge.ifExist" class="text-ge"
-											:class="ge.textGe">{{ge.twoLast}}</text>
-										<text v-else class="text-ge"
-											:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+								<image v-if="bai.ifSelectBai&&bai.banknoteQuantities>0" class="image-xieyi  weizhi-top"
+									src="/static/images/login/xieyi_.png" />
+								<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
+								</view>
+							</view>
+							<view class="shi-scroll">
+								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
+									:key="indexShi">
+									<view class="view-shi-group view-shi-group1"
+										@click="clickQuanxuan('shi',index,indexShi,0)">
+										<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
+											src="/static/images/login/xieyi_.png" />
+										<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
+										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+									</view>
+									<view class="ge-box" :class="shi.geBox">
+										<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
+											v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+											<text v-if="!ge.ifExist" class="text-ge"
+												:class="ge.textGe">{{ge.twoLast}}</text>
+											<text v-else class="text-ge"
+												:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+										</view>
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
-
-
 				</view>
-
-			</view>
-		</Pagination>
+			</z-paging>
 		</view>
 		<view class="view-popup-bottom" v-if="ifEdit">
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0,0)">
@@ -152,7 +155,9 @@
 		ref,
 		reactive
 	} from 'vue';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		findNumberList,
@@ -165,9 +170,12 @@
 		onLoad,
 	} from "@dcloudio/uni-app";
 	//分页相关参数
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
-	const pageHeight = ref(0);
+
+	// const pageSize = 15; // 每页数据条数
+	// const noMoreData = ref(false); // 无更多数据标志
+	// const pageHeight = ref(0);
+	const pagingNumber = ref(null);
+
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
@@ -201,6 +209,65 @@
 		imageUrls: [],
 		numbers: []
 	});
+
+	// const fetchItems = (pageNum) => {
+	// 	return new Promise((resolve) => {
+	// 		findNumberList({
+	// 			pageNum: pageNum,
+	// 			pageSize: pageSize
+	// 		}, {
+	// 			productTempId: productTempId.value,
+	// 			crownType: crownType.value,
+	// 			fuzzyStr: fuzzyStr.value,
+	// 			tagIds: tagIds.value
+	// 		}).then(res => {
+	// 			// console.log('res: ' + JSON.stringify(res))
+	// 			if (res.code == 200) {
+	// 				// console.log('进来了！！！')
+	// 				const newItems = res.data.rows;
+	// 				if (crownType.value == '1') {
+	// 					headTitle.value = '散钞';
+	// 					headShuliang.value = res.data.otherData.count + '张';
+	// 				} else if (crownType.value == '2') {
+	// 					headTitle.value = '标十';
+	// 					headShuliang.value = res.data.otherData.count + '组';
+	// 				} else if (crownType.value == '3') {
+	// 					headTitle.value = '标百';
+	// 					headShuliang.value = res.data.otherData.count + '刀';
+	// 				}
+	// 				headPrice.value = res.data.otherData.sumPrice;
+	// 				noMoreData.value = !res.data.hasNext;
+	// 				resolve(newItems);
+	// 			}
+	// 		})
+	// 	});
+	// };
+
+	const queryList = (pageNo, pageSize) => {
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+		findNumberList({
+			pageNum: pageNo,
+			pageSize: pageSize
+		}, {
+			productTempId: productTempId.value,
+			crownType: crownType.value,
+			fuzzyStr: fuzzyStr.value,
+			tagIds: tagIds.value
+		}).then(res => {
+			// console.log('res: ' + JSON.stringify(res))
+			if (res.code == 200) {
+				const newItems = res.data.rows;
+				if (res.data.hasNext) {
+					pagingNumber.value.completeByNoMore(dealObj(newItems), false);
+				} else {
+					pagingNumber.value.completeByNoMore(dealObj(newItems), true);
+				}
+			}
+		}).catch(res => {
+			pagingNumber.value.complete(false);
+		})
+	};
 
 	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
@@ -380,11 +447,6 @@
 
 	const clickEdit = () => {
 		ifEdit.value = !ifEdit.value;
-		if (ifEdit.value) {
-			pageHeight.value = pageHeight.value - 188;
-		} else {
-			pageHeight.value = pageHeight.value + 188;
-		}
 	};
 	const switchState = (index, stateBool) => {
 		banknoteNumberGroupVoList.value[index].ifDefault = stateBool;
@@ -408,52 +470,7 @@
 			url: '/pages/warehouse/driect/index'
 		});
 	};
-	const fetchItems = (pageNum) => {
-		return new Promise((resolve) => {
-			findNumberList({
-				pageNum: pageNum,
-				pageSize: pageSize
-			}, {
-				productTempId: productTempId.value,
-				crownType: crownType.value,
-				fuzzyStr: fuzzyStr.value,
-				tagIds: tagIds.value
-			}).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					// console.log('进来了！！！')
-					const newItems = res.data.rows;
-					if (crownType.value == '1') {
-						headTitle.value = '散钞';
-						headShuliang.value = res.data.otherData.count + '张';
-					} else if (crownType.value == '2') {
-						headTitle.value = '标十';
-						headShuliang.value = res.data.otherData.count + '组';
-					} else if (crownType.value == '3') {
-						headTitle.value = '标百';
-						headShuliang.value = res.data.otherData.count + '刀';
-					}
-					headPrice.value = res.data.otherData.sumPrice;
-					noMoreData.value = !res.data.hasNext;
-					resolve(newItems);
-				}
-			})
-		});
-	};
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		banknoteNumberGroupVoList.value = [];
-		dealObj(newItems);
-	};
 
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		dealObj(newItems);
-	};
 
 
 	onLoad((options) => {
@@ -468,22 +485,13 @@
 			// console.log('tagIds.value:' + tagIds.value.length)
 		}
 
-
-		uni.getSystemInfo({
-			success: (res) => {
-				const windowHeight = res.windowHeight * (750 / res.windowWidth);
-				pageHeight.value = windowHeight - 376;
-			},
-		});
-		handleRefresh();
-
 	});
 
 
 
 	const dealObj = (obj) => {
 		let banknoteNumberGroupList = obj;
-
+		let tempList = [];
 		banknoteNumberGroupList.forEach((group) => {
 			const selectSet = new Set(group.selectedNumberList || []);
 			let firstNumber = group.firstNumber;
@@ -637,8 +645,10 @@
 					banknoteNumberGroupVo.banknoteTenBoxGroupList.push(banknoteNumberTen);
 				}
 			}
-			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
+			tempList.push(banknoteNumberGroupVo);
 		});
+
+		return tempList;
 
 	};
 </script>
@@ -769,20 +779,20 @@
 					line-height: 30rpx;
 					margin-top: 32rpx;
 				}
-				
+
 				.view-tag-tiojian {
-				
+
 					// white-space: nowrap;
 					max-width: 694rpx;
-				
+
 					background: #FFFFFF;
 					border-radius: 12rpx;
 					opacity: 0.5;
-				
+
 					padding: 10rpx 20rpx;
 					// margin: 10rpx 0rpx;
 					margin-top: 12rpx;
-				
+
 					.text-tag-tioajian {
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
@@ -822,7 +832,7 @@
 
 		}
 
-		.view-page-shi-bai{
+		.view-page-shi-bai {
 			flex: 1;
 			width: 750rpx;
 			display: flex;
@@ -1149,9 +1159,9 @@
 			height: 188rpx;
 			background: #FFFFFF;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-			position: fixed;
-			bottom: 0rpx;
-			z-index: 888;
+			// position: fixed;
+			// bottom: 0rpx;
+			// z-index: 888;
 			border: 1rpx solid #ABABAB;
 			display: flex;
 			align-items: center;

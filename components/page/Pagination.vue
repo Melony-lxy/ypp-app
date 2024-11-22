@@ -1,15 +1,17 @@
 <template>
-	<scroll-view :scroll-y="true" @scrolltolower="loadMore" @refresherrefresh="refresh" :refresher-enabled="true"
-		:refresher-threshold="70" :refresher-default-style="'black'"
-		:refresher-triggered="isRefreshing" :scroll-top="scrollTop" @scroll="scrollEve" class="pagination-scroll">
+	<scroll-view :scroll-y="true" @scrolltolower="loadMore" 
+	@refresherrefresh="refresh" :refresher-enabled="true"
+		:refresher-threshold="70" :lower-threshold="400" :refresher-default-style="'black'" 
+		:refresher-triggered="isRefreshing" :style="{height:height+'px'}"
+		 @scroll="scrollEve" class="pagination-scroll">
 		<!-- 插槽区域，父组件可以传入内容 -->
 		<slot></slot>
 
 
-		<view v-if="loading" class="loading-text">加载中...</view>
+		<!-- <view v-if="loading" class="loading-text">加载中...</view> -->
 
 		<!-- 底部无更多数据提示 -->
-		<view v-if="noMoreData" class="no-more-text">没有更多数据了</view>
+		<!-- <view v-if="noMoreData" class="no-more-text">没有更多数据了</view> -->
 	</scroll-view>
 </template>
 
@@ -49,7 +51,9 @@
 	const scrollEve = (e) => {
 		scrollTop.value = e.detail.scrollTop;
 		scrollHeight.value = e.detail.scrollHeight;
-
+		console.log('e.detail.scrollTop:'+e.detail.scrollTop)
+		console.log('e.detail.scrollHeight:'+e.detail.scrollHeight)
+		console.log('差值:'+(e.detail.scrollHeight-e.detail.scrollTop))
 	};
 
 	// 下拉刷新
@@ -74,10 +78,10 @@
 		setTimeout(() => {
 			console.log('设置loading.value = false;')
 			loading.value = false;
-			if (scrollHeight.value - scrollTop.value < 1000) {
-				scrollTop.value = scrollHeight.value - 1000;
-			}
-		}, 3000);
+			// if (scrollHeight.value - scrollTop.value < 1000) {
+			// 	scrollTop.value = scrollHeight.value - 1000;
+			// }
+		}, 1500);
 	};
 </script>
 
@@ -86,9 +90,16 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		height: 100%;
+		overflow-y: scroll;
+		/* height: 100%; */
+		
+		
 
 		/* border: 1rpx solid red; */
+		/* margin-top: 20px;
+		margin-bottom: 20rpx; */
+		/* padding-bottom: 20px;
+		padding-top: 20px; */
 	}
 
 	.loading-text,

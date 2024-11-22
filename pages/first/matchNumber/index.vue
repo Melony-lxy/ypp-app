@@ -20,7 +20,14 @@
 			<text class="text-mc">名称</text>
 		</view>
 		<view class="view-page-peihao">
-			<Pagination :noMoreData="noMoreData" @onRefresh="handleRefresh" @onLoadMore="handleLoadMore">
+			<z-paging ref="pagingMatch" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
+				:default-page-no="0" :default-page-size="10">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
 
 				<view class="foot1">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
@@ -72,7 +79,7 @@
 						</view>
 					</view>
 				</view>
-			</Pagination>
+			</z-paging>
 		</view>
 		<view>
 			<uni-popup ref="popupTag" type="center">
@@ -100,7 +107,9 @@
 		computed
 	} from 'vue';
 	import store from '@/store';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		onLoad,
@@ -109,9 +118,12 @@
 		matchNumber
 	} from '@/api/product/productTemp.js';
 	//分页相关参数
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
-	const pageHeight = ref(0);
+	
+	// const pageSize = 15; // 每页数据条数
+	// const noMoreData = ref(false); // 无更多数据标志
+	// const pageHeight = ref(0);
+	const pagingMatch = ref(null);
+	
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
@@ -131,6 +143,64 @@
 		numberList: []
 	});
 	const ifLogin = computed(() => store.state.user.ifLogin);
+	
+	
+	// const fetchItems = (pageNum) => {
+	// 	// console.log('ifLogin111:' + ifLogin.value);
+	// 	return new Promise((resolve) => {
+	// 		matchNumber({
+	// 			pageNum: pageNum,
+	// 			pageSize: pageSize
+	// 		}, searchForm.value, ifLogin.value).then(res => {
+	// 			// console.log('res: ' + JSON.stringify(res))
+	// 			if (res.code == 200) {
+	// 				// console.log('进来了！！！')
+	// 				const newItems = res.data.rows;
+	// 				const otherData = res.data.otherData;
+	// 				headShuliang.value = '';
+	// 				let count = otherData.count || 0;
+	// 				let count10 = otherData.count10 || 0;
+	// 				let count100 = otherData.count100 || 0
+	// 				if (count > 0) {
+	// 					headShuliang.value += (count + '张散钞、');
+	// 				}
+	// 				if (count10 > 0) {
+	// 					headShuliang.value += (count10 + '组标十、');
+	// 				}
+	// 				if (count100 > 0) {
+	// 					headShuliang.value += (count100 + '刀标百、');
+	// 				}
+	// 				headShuliang.value = headShuliang.value.slice(0, -1);
+	// 				headPrice.value = otherData.sumPrice;
+	// 				noMoreData.value = !res.data.hasNext;
+	// 				resolve(newItems);
+	// 			}
+	// 		})
+	// 	});
+	// };
+	
+	const queryList = (pageNo, pageSize) => {
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+		matchNumber({
+				pageNum: pageNum,
+				pageSize: pageSize
+			}, searchForm.value, ifLogin.value).then(res => {
+			// console.log('res: ' + JSON.stringify(res))
+			if (res.code == 200) {
+				const newItems = res.data.rows;
+				if (res.data.hasNext) {
+					pagingMatch.value.completeByNoMore(dealObj(newItems), false);
+				} else {
+					pagingMatch.value.completeByNoMore(dealObj(newItems), true);
+				}
+			}
+		}).catch(res => {
+			pagingMatch.value.complete(false);
+		})
+	};
+	
+	
 	// 格式化函数：固定位数，补0
 	// 格式化函数：固定位数，补0
 	const formatNumber = (wei, num) => {
@@ -159,53 +229,8 @@
 	const closePopupTag = () => {
 		popupTag.value.close()
 	}
-	const fetchItems = (pageNum) => {
-		// console.log('ifLogin111:' + ifLogin.value);
-		return new Promise((resolve) => {
-			matchNumber({
-				pageNum: pageNum,
-				pageSize: pageSize
-			}, searchForm.value, ifLogin.value).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					// console.log('进来了！！！')
-					const newItems = res.data.rows;
-					const otherData = res.data.otherData;
-					headShuliang.value = '';
-					let count = otherData.count || 0;
-					let count10 = otherData.count10 || 0;
-					let count100 = otherData.count100 || 0
-					if (count > 0) {
-						headShuliang.value += (count + '张散钞、');
-					}
-					if (count10 > 0) {
-						headShuliang.value += (count10 + '组标十、');
-					}
-					if (count100 > 0) {
-						headShuliang.value += (count100 + '刀标百、');
-					}
-					headShuliang.value = headShuliang.value.slice(0, -1);
-					headPrice.value = otherData.sumPrice;
-					noMoreData.value = !res.data.hasNext;
-					resolve(newItems);
-				}
-			})
-		});
-	};
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		banknoteNumberGroupVoList.value = [];
-		dealObj(newItems);
-	};
-
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		dealObj(newItems);
-	};
+	
+	
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -229,21 +254,11 @@
 			headTitle.value = obj.typeName;
 		}
 
-		uni.getSystemInfo({
-			success: (res) => {
-				searchForm.value.keyStr = res.deviceId;
-				const windowHeight = res.windowHeight * (750 / res.windowWidth);
-				pageHeight.value = windowHeight - 448;
-			},
-		});
-
-		// console.log('searchForm:' + JSON.stringify(searchForm.value));
-		handleRefresh();
 	});
 
 	const dealObj = (obj) => {
 		let banknoteNumberGroupList = obj;
-
+		let tempList = [];
 		banknoteNumberGroupList.forEach((group) => {
 			let groupVo = group.loongBanknoteNumberVo;
 			const selectSet = new Set(group.selectedNumberList);
@@ -382,8 +397,10 @@
 					banknoteNumberGroupVo.banknoteTenBoxGroupList.push(banknoteNumberTen);
 				}
 			}
-			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
-		});
+			tempList.push(banknoteNumberGroupVo);
+			});
+			
+			return tempList;
 
 	};
 </script>

@@ -1,6 +1,5 @@
 <template>
 	<view>
-
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">

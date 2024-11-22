@@ -7,22 +7,33 @@
 			</view>
 		</view>
 		<view class="view-page-record">
-		<Pagination  :noMoreData="noMoreData" @onRefresh="handleRefresh"
-			@onLoadMore="handleLoadMore" >
-			<view class="foot1">
-				<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" v-for="(item,index) in items">
-					<image class="record-image" :src="item.imageUrls[0]"></image>
-					<view class="view-text">
-						<text class="text1">{{item.productName}}</text>
-						<text class="text-beizhu">备注：{{item.remark?item.remark:'暂无备注'}}</text>
-						<text class="text2">实际入库数量{{item.count}}</text>
-						<text class="text2">{{item.opDateTime}}</text>
+			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10"
+				:use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange"
+				>
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+				<view class="foot1">
+					<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" :key="item.zp_index"
+						:id="`zp-id-${item.zp_index}`" v-for="(item,index) in virtualList">
+						<image class="record-image" :src="item.imageUrls && item.imageUrls[0] ? item.imageUrls[0] : ''">
+						</image>
+						<!-- <view>第：{{item.zp_index}}</view> -->
+						<view class="view-text">
+							<text class="text1">{{item.productName}}</text>
+							<text class="text-beizhu">备注：{{item.remark?item.remark:'暂无备注'}}</text>
+							<text class="text2">实际入库数量{{item.count}}</text>
+							<text class="text2">{{item.opDateTime}}</text>
+						</view>
+						<image v-if="item.opType==1" class="delete-image"
+							src="/static/images/warehouse/record/delete.png">
+						</image>
 					</view>
-					<image v-if="item.opType==1" class="delete-image" src="/static/images/warehouse/record/delete.png">
-					</image>
 				</view>
-			</view>
-		</Pagination>
+			</z-paging>
 		</view>
 	</view>
 
@@ -30,7 +41,8 @@
 
 <script setup>
 	import {
-		ref
+		ref,
+		onMounted
 	} from 'vue';
 	import {
 		onLoad,
@@ -38,74 +50,64 @@
 	import {
 		productWarehousingRecordPageList
 	} from '@/api/product/productTemp.js';
-	import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	const productCategoryId = ref('');
 
 	//分页相关参数
 	const items = ref([]);
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
-	// const pageLoading = ref(false); // 无更多数据标志
-	// const pageHeight = ref(0); // 无更多数据标志
+	const paging = ref(null); // 无更多数据标志
+	const virtualList = ref([]);
+
+	const virtualListChange = (vList) => {
+		// console.log('Jinaliele!!!:'+JSON.stringify(vList))
+		virtualList.value = vList;
+		console.log('virtualList长度为:' + virtualList.value.length)
+		// virtualList.value = vList;
+	}
 
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-	const cilckRecordDetail = (id,opType) => {
+	const cilckRecordDetail = (id, opType) => {
 		uni.navigateTo({
-			url: '/pages/warehouse/recordDetail/index?id='+id+'&opType='+opType
+			url: '/pages/warehouse/recordDetail/index?id=' + id + '&opType=' + opType
 		});
 	};
 
-	const fetchItems = (pageNum) => {
-		return new Promise((resolve) => {
-			productWarehousingRecordPageList(pageNum, pageSize).then(res => {
-				// console.log('res:', JSON.stringify(res));
-				console.log('接口调用了');
-				if (res.code == 200) {
-					const newItems = res.data.rows||[];
-					noMoreData.value = !res.data.hasNext;
-					
-					resolve(newItems);
+	const queryList = (pageNo, pageSize) => {
+
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+
+		productWarehousingRecordPageList(pageNo, pageSize).then(res => {
+			// console.log('res:', JSON.stringify(res));
+			// console.log('接口调用了');
+			if (res.code == 200) {
+				const newItems = res.data.rows || [];
+				// noMoreData.value = !res.data.hasNext;
+				// items.value = [...items.value, ...newItems];
+				if (res.data.hasNext) {
+					paging.value.completeByNoMore(newItems, false);
+				} else {
+					paging.value.completeByNoMore(newItems, true);
 				}
-			})
-		});
-	};
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		const newItems = await fetchItems(pageNum);
-		items.value = newItems;
-		// console.log('调用完成');
-		// if (items.value.length > 0) {
-		// 	isRuku.value = true;
-		// }
-	};
+				// console.log('pading:'+paging.value)
+			}
+		}).catch(res => {
+			paging.value.complete(false);
+		})
 
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		const newItems = await fetchItems(pageNum);
-		items.value = [...items.value, ...newItems]; // 追加新数据
 	};
 
 
+	onMounted(() => {
+		// paging.value.reload(true);
+	})
 	onLoad((options) => {
-		// uni.getSystemInfo({
-		// 	success: (res) => {
-		// 		const windowHeight = res.windowHeight * (750 / res.windowWidth);
-		// 		pageHeight.value = windowHeight - 206;
-		// 	},
-		// });
-		if (options) {
-			productCategoryId.value = options.productCategoryId || "";
-			productCategoryId.value = 'dc2456b4c0c246eeadfa8161e394f93a';
-		}
-		if (productCategoryId.value != undefined && productCategoryId.value != "") {
-			handleRefresh();
-		}
+
 	});
 </script>
 
@@ -122,7 +124,7 @@
 			width: 750rpx;
 			height: 206rpx;
 			background: #FFFFFF;
-			
+
 
 			.header-little {
 				width: 750rpx;
@@ -151,7 +153,7 @@
 			}
 		}
 
-		.view-page-record{
+		.view-page-record {
 			flex: 1;
 			width: 750rpx;
 			display: flex;
@@ -162,11 +164,7 @@
 
 		.foot1 {
 			width: 750rpx;
-			// position: absolute;
-			// z-index: 1;
-			// top: 206rpx;
-			// border-style: solid;
-			// height: 1000rpx;
+
 
 			.view-little {
 				width: 694rpx;

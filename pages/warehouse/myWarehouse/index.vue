@@ -49,8 +49,14 @@
 
 
 		<view class="view-page-warehouse">
-			<Pagination v-if="isRuku==true" :noMoreData="noMoreData" @onRefresh="handleRefresh"
-				@onLoadMore="handleLoadMore">
+			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
+				:default-page-size="10">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
 				<view v-for="item in items" :key="item.id">
 					<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
 						class="loong-view">
@@ -119,7 +125,7 @@
 						</view>
 					</view>
 				</view>
-			</Pagination>
+			</z-paging>
 		</view>
 
 
@@ -157,7 +163,7 @@
 		</view>
 		<view>
 			<uni-popup ref="popupPeihao" type="center">
-				<view class="view-popup-peihao view-popup-peihao_pt" >
+				<view class="view-popup-peihao view-popup-peihao_pt">
 					<view class="view-ph-list-box">
 						<view class="view-ph-list" v-for="item in matchSuccessList">
 							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
@@ -192,7 +198,9 @@
 <script setup>
 	import storage from '@/utils/storage';
 	import store from '@/store';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import {
 		getWarehouseProductList
 	} from '@/api/product/productTemp.js';
@@ -240,23 +248,31 @@
 
 	//分页相关参数
 	const items = ref([]);
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
+	const pagingWarehouse = ref(null); // 无更多数据标志
+
 
 	const productCategoryId = ref('');
 	const productTempId = ref('');
 
-	const fetchItems = (pageNum) => {
-		return new Promise((resolve) => {
-			getWarehouseProductList(pageNum, pageSize).then(res => {
-				// console.log('res:', JSON.stringify(res));
-				if (res.code == 200) {
-					const newItems = res.data.rows;
-					noMoreData.value = !res.data.hasNext;
-					resolve(newItems);
+	const queryList = (pageNo, pageSize) => {
+
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+
+		getWarehouseProductList(pageNo, pageSize).then(res => {
+			// console.log('res: ' + JSON.stringify(res))
+			if (res.code == 200) {
+				const newItems = res.data.rows;
+				if (res.data.hasNext) {
+					pagingWarehouse.value.completeByNoMore(newItems, false);
+				} else {
+					pagingWarehouse.value.completeByNoMore(newItems, true);
 				}
-			})
-		});
+			}
+		}).catch(res => {
+			pagingWarehouse.value.complete(false);
+		})
+
 	};
 
 
@@ -395,27 +411,6 @@
 		popupMember.value.close()
 	}
 
-
-
-
-
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		const newItems = await fetchItems(pageNum);
-		items.value = newItems;
-		if (items.value.length > 0) {
-			isRuku.value = true;
-			uni.setStorageSync('isRuku', true);
-		}
-	};
-
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		const newItems = await fetchItems(pageNum);
-		items.value = [...items.value, ...newItems]; // 追加新数据
-	};
 	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
@@ -429,7 +424,6 @@
 
 	}
 
-
 	onShow(() => {
 		// console.log('ifLogin.value:' + ifLogin.value)
 		if (!ifLogin.value) {
@@ -439,7 +433,10 @@
 		} else {
 			isRuku.value = uni.getStorageSync('isRuku');
 			loginSuccess();
-			handleRefresh();
+			// setTimeout(() => {
+			//    pagingWarehouse.value.reload(true);
+			//   }, 500);
+			
 		}
 	});
 
@@ -447,19 +444,21 @@
 		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
-			matchSuccessList.value = JSON.parse(decodeURIComponent(options.matchSuccessList)) || [];
-			tag100AddedList.value = JSON.parse(decodeURIComponent(options.tag100AddedList)) || [];
+			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options
+				.matchSuccessList)) : [];
+			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options
+				.tag100AddedList)) : [];
 			let msg = options.msg || '';
 
 			if (tag100AddedList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao100.value.open();
-				}, 500); 
+				}, 500);
 
 			} else if (matchSuccessList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao.value.open();
-				}, 500); 
+				}, 500);
 
 			} else if (options.msg) {
 				uni.showToast({
@@ -467,8 +466,6 @@
 					icon: 'none'
 				})
 			} else {}
-
-
 		}
 	});
 </script>

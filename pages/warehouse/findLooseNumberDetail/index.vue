@@ -13,15 +13,21 @@
 				</view>
 				<text class="text-sbd">识别到{{headShuliang}}</text>
 				<view>
-					<text class="text-jg-mz">总计价格：</text>
+					<text class="text-jg-mz">散钞总计：</text>
 					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
 					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
 			</view>
 		</view>
 		<view class="view-page-loose">
-			<Pagination :noMoreData="noMoreData" @onRefresh="handleRefresh" @onLoadMore="handleLoadMore">
-
+			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
+				:default-page-no="0" :default-page-size="10">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
 						<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
@@ -78,7 +84,7 @@
 						</view>
 					</view>
 				</view>
-			</Pagination>
+			</z-paging>
 		</view>
 		<view class="view-popup-bottom" v-if="ifEdit">
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0)">
@@ -104,7 +110,9 @@
 		ref,
 		reactive
 	} from 'vue';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import {
 		findNumberList,
@@ -117,9 +125,13 @@
 		onLoad,
 	} from "@dcloudio/uni-app";
 	//分页相关参数
-	const pageSize = 15; // 每页数据条数
-	const noMoreData = ref(false); // 无更多数据标志
-	const pageHeight = ref(0);
+	
+	// const pageSize = 15; // 每页数据条数
+	// const noMoreData = ref(false); // 无更多数据标志
+	// const pageHeight = ref(0);
+	const pagingLoose = ref(null);
+	
+	
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
@@ -153,6 +165,57 @@
 		imageUrls: [],
 		numbers: []
 	});
+	
+	// const fetchItems = (pageNum) => {
+	// 	return new Promise((resolve) => {
+	// 		findNumberList({
+	// 			pageNum: pageNum,
+	// 			pageSize: pageSize
+	// 		}, {
+	// 			productTempId: productTempId.value,
+	// 			crownType: crownType.value,
+	// 			fuzzyStr: fuzzyStr.value,
+	// 			tagIds: tagIds.value
+	// 		}).then(res => {
+	// 			// console.log('res: ' + JSON.stringify(res))
+	// 			if (res.code == 200) {
+	// 				// console.log('进来了！！！')
+	// 				const newItems = res.data.rows;
+	// 				headShuliang.value = res.data.otherData.count + '张';
+	// 				headPrice.value = res.data.otherData.sumPrice;
+	// 				noMoreData.value = !res.data.hasNext;
+	// 				resolve(newItems);
+	// 			}
+	// 		})
+	// 	});
+	// };
+	
+	
+	const queryList = (pageNo, pageSize) => {
+		console.log('pageNo:' + (pageNo));
+		console.log('pageSize:' + pageSize);
+		findNumberList({
+				pageNum: pageNo,
+				pageSize: pageSize
+			}, {
+				productTempId: productTempId.value,
+				crownType: crownType.value,
+				fuzzyStr: fuzzyStr.value,
+				tagIds: tagIds.value
+			}).then(res => {
+			// console.log('res: ' + JSON.stringify(res))
+			if (res.code == 200) {
+				const newItems = res.data.rows;
+				if (res.data.hasNext) {
+					pagingLoose.value.completeByNoMore(dealObj(newItems), false);
+				} else {
+					pagingLoose.value.completeByNoMore(dealObj(newItems), true);
+				}
+			}
+		}).catch(res => {
+			pagingLoose.value.complete(false);
+		})
+	};
 
 	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
@@ -276,11 +339,6 @@
 
 	const clickEdit = () => {
 		ifEdit.value = !ifEdit.value;
-		if (ifEdit.value) {
-			pageHeight.value = pageHeight.value - 188;
-		} else {
-			pageHeight.value = pageHeight.value + 188;
-		}
 	};
 	const switchState = (index, stateBool) => {
 		banknoteNumberGroupVoList.value[index].ifDefault = stateBool;
@@ -304,82 +362,24 @@
 			url: '/pages/warehouse/driect/index'
 		});
 	};
-	const fetchItems = (pageNum) => {
-		return new Promise((resolve) => {
-			findNumberList({
-				pageNum: pageNum,
-				pageSize: pageSize
-			}, {
-				productTempId: productTempId.value,
-				crownType: crownType.value,
-				fuzzyStr: fuzzyStr.value,
-				tagIds: tagIds.value
-			}).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					// console.log('进来了！！！')
-					const newItems = res.data.rows;
-					headShuliang.value = res.data.otherData.count + '张';
-					headPrice.value = res.data.otherData.sumPrice;
-					noMoreData.value = !res.data.hasNext;
-					resolve(newItems);
-				}
-			})
-		});
-	};
-	// 下拉刷新操作
-	const handleRefresh = async (pageNum) => {
-		// console.log('刷新页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		banknoteNumberGroupVoList.value = [];
-		dealObj(newItems);
-		// console.log('banknoteNumberGroupVoList:' + JSON.stringify(banknoteNumberGroupVoList.value))
-	};
-
-	// 上拉加载更多操作
-	const handleLoadMore = async (pageNum) => {
-		// console.log('加载页码:', pageNum);
-		let newItems = await fetchItems(pageNum);
-		dealObj(newItems);
-
-	};
-
+	
 
 	onLoad((options) => {
 		// console.log('options:' + JSON.stringify(options))
 		if (options) {
-			// console.log('111')
-			// options = {
-			// 	productTempId: "0762c527cf1443249f7fb9f60696c193",
-			// 	crownType: "1",
-			// 	fuzzyStr: "",
-			// 	tagIds: []
-			// };
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 			headTagStr.value = options.tagNames || "";
-
-			// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 		}
-
-
-
-
-		uni.getSystemInfo({
-			success: (res) => {
-				const windowHeight = res.windowHeight * (750 / res.windowWidth);
-				pageHeight.value = windowHeight - 376;
-			},
-		});
-		handleRefresh();
 
 	});
 
 	const dealObj = (obj) => {
 		let banknoteNumberGroupList = obj;
+		let tempList = [];
 		banknoteNumberGroupList.forEach((group) => {
 			const selectSet = new Set(group.selectedNumberList || []);
 			let firstNumber = group.firstNumber;
@@ -437,8 +437,10 @@
 				}
 				banknoteNumberGroupVo.numberList.push(numberVo);
 			}
-			banknoteNumberGroupVoList.value.push(banknoteNumberGroupVo);
-		});
+			tempList.push(banknoteNumberGroupVo);
+			});
+			
+			return tempList;
 	};
 </script>
 

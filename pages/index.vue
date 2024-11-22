@@ -2,7 +2,7 @@
 	<view class="container">
 		<!-- 顶部导航栏 -->
 		<view v-if="ifLogin==null||ifLogin==0" class="header">
-			<text class="title">智能生钞号码管理</text>
+			<text class="title">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-btn">登录</label>
 		</view>
 		<view v-if="ifLogin==1" class="header2">
