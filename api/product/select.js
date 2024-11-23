@@ -49,10 +49,15 @@ export function getTrends(groupId) {
 
 
 // 查询价格表
-export function getLoongBanknoteTagGroups(evaluateMenuId) {
+export function getLoongBanknoteTagGroups(evaluateMenuId,ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId=' +evaluateMenuId;
+	} else {
+		url = '/product/loongBanknoteEvaluate/getLoongBanknoteTagGroups?evaluateMenuId=' +evaluateMenuId;
+	}
 	return request({
-		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId=' +
-			evaluateMenuId,
+		url: url,
 		method: 'get'
 	})
 }

@@ -198,13 +198,9 @@
 		}
 	};
 
-	onload = () => {
-		// uni.setStorageSync('history_list_key', historyList.value);
-		// console.log(uni.getStorageSync('history_list_key'))
+	onLoad(() => {
 		historyList.value = uni.getStorageSync('history_list_key') || [];
-
-	}
-	onload();
+	})
 </script>
 <style lang="scss" scoped>
 	.page {
@@ -215,7 +211,7 @@
 		width: 750rpx;
 		position: relative;
 		height: 100vh;
-		border: 1rpx solid;
+		// border: 1rpx solid;
 
 
 		.back-button {
