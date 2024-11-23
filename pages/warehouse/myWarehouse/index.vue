@@ -2,7 +2,7 @@
 	<view class="normal-login-container">
 		<view class="view-my">
 			<text class="text-my-title">我的仓库</text>
-			<label v-if="isRuku==true" class="label-my">
+			<label v-if="isRuku==2" class="label-my">
 				<image class="image-my" src="../../../static/images/warehouse/add.png"></image>
 				<text class="text-my-add" @click="jumpAdd()">添加宝贝</text>
 			</label>
@@ -41,16 +41,16 @@
 				</view>
 			</view>
 		</view>
-		<image v-if="isRuku==false" class="image-placeholder"
+		<image v-if="isRuku==1" class="image-placeholder"
 			src="../../../static/images/warehouse/placeholder_image.png"></image>
-		<text v-if="isRuku==false" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-		<label @click="jumpAdd()" v-if="isRuku==false" class="label-add-baby"><text
+		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
+		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
 
 
-		<view class="view-page-warehouse">
+		<view class="view-page-warehouse" v-if="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
-				:default-page-size="10">
+				:default-page-size="10" :auto-clean-list-when-reload="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -226,7 +226,7 @@
 	const inviterCode = computed(() => store.state.user.inviterCode);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 
-	const isRuku = ref(false);
+	const isRuku = ref(0);
 	const popupMember = ref(null);
 	const popup = ref(null);
 	const popupPeihao = ref(null);
@@ -256,18 +256,24 @@
 
 	const queryList = (pageNo, pageSize) => {
 
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 
 		getWarehouseProductList(pageNo, pageSize).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
+				if(res.data.hasContent){
+					isRuku.value=2;
+				}else{
+					isRuku.value=1;
+				}
 				const newItems = res.data.rows;
 				if (res.data.hasNext) {
 					pagingWarehouse.value.completeByNoMore(newItems, false);
 				} else {
 					pagingWarehouse.value.completeByNoMore(newItems, true);
 				}
+				
 			}
 		}).catch(res => {
 			pagingWarehouse.value.complete(false);
@@ -431,17 +437,17 @@
 				url: '/pages/login?tabNum=1'
 			});
 		} else {
-			isRuku.value = uni.getStorageSync('isRuku');
+			// isRuku.value = uni.getStorageSync('isRuku');
 			loginSuccess();
-			// setTimeout(() => {
-			//    pagingWarehouse.value.reload(true);
-			//   }, 500);
+			setTimeout(() => {
+			   pagingWarehouse.value.reload();
+			  }, 500);
 			
 		}
 	});
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
 			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options

@@ -15,11 +15,17 @@
 				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" placeholder="输入搜索号码" />
 				<text class="text-search" @click="clickSearch">搜索</text>
 			</view>
+			<view class="view-neck">
+				<view class="view-pp" @click="clickPipei">
+					<image v-if="match==1" class="image-kpp" src="/static/images/login/lan_dui.png"></image>
+					<image v-if="match==0" class="image-kpp" src="/static/images/login/lan_yuan.png"></image>
+					<text class="text-kpp">可匹配</text>
+				</view>
+
+				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
+			</view>
 		</view>
-		<view class="view-neck">
-			<text class="text-qnhm">全部号码</text>
-			<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
-		</view>
+
 		<view class="view-page-class">
 			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
 				:default-page-no="0" :default-page-size="10">
@@ -178,11 +184,25 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
 			</view>
-			<view class="view-box2" @click="clickDelete">
-				<image v-if="ifQUanxuan" class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
-				<image v-if="!ifQUanxuan" class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu" :class="ifQUanxuan?'text-shanchu-yellow':'text-shanchu-gery'">删除</text>
+
+			<view class="view-box2" v-if="userSelectCount==0">
+				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu text-shanchu-gery">删除</text>
 			</view>
+			<view class="view-box2" v-else @click="clickOpenPoupSc">
+				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<text class="text-shanchu text-shanchu-yellow">删除</text>
+			</view>
+
+		</view>
+		<view>
+			<uni-popup ref="popupDelete" type="center">
+				<view class="view-popup-sc">
+					<view class="view-tishi-kuang">确定要删除这{{userSelectCount}}张吗？</view>
+					<view class="view-qx" @click="clickClosePoupSc">取消</view>
+					<view class="view-qd" @click="clickDelete">确定</view>
+				</view>
+			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
@@ -211,25 +231,21 @@
 		onLoad,
 		onShow
 	} from "@dcloudio/uni-app";
-	//分页相关参数
-	// const items = ref([]);
-	// const pageSize = 10; // 每页数据条数
-	// const noMoreData = ref(false); // 无更多数据标志
-	// const pageHeight = ref(0);
 	const paging = ref(null);
-	// const allHeight = ref(0);
 	const popup = ref(null);
-	// const ifPopBottom = ref(null);
+	const popupDelete = ref(null);
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
 
 	const productTempId = ref('');
+	const match = ref(0);
 	const productCategoryId = ref('');
 	const crownType = ref('1');
 	const fuzzyStr = ref('');
 	const tagIds = ref([]);
 	const tagNames = ref([]);
+	const more = ref('0');
 	const guigeTagId = ref('');
 	const touhaoTagId = ref('');
 	const weihaoTagId = ref('');
@@ -261,12 +277,30 @@
 		numbers: []
 	});
 
+	const clickOpenPoupSc = () => {
+		popupDelete.value.open()
+	}
+	const clickClosePoupSc = () => {
+		popupDelete.value.close()
+	}
+
+	const clickPipei = () => {
+		if (match.value == 0) {
+			match.value = 1;
+		} else if (match.value == 1) {
+			match.value = 0;
+		} else {}
+		paging.value.reload();
+	}
+
 
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
+		// console.log('match.value:' + match.value);
 		findDefaultNumberList({
 			productTempId: productTempId.value,
+			match: match.value,
 			pageNum: pageNo,
 			pageSize: pageSize,
 			sortType: 1,
@@ -461,7 +495,8 @@
 					icon: 'none'
 				})
 				ifEdit.value = false;
-				handleRefresh();
+				paging.value.reload();
+				popupDelete.value.close();
 			}
 		})
 	};
@@ -517,13 +552,14 @@
 			selectCPTag.value = 1;
 			tagIds.value = [];
 			tagNames.value = [];
+			more.value = '0';
 		} else {
 			tabLeft.value = ['text-tab-unselect', 'text-tab-unselect-left'];
 			tabRight.value = ['text-tab-select', 'text-tab-select-right'];
 			selectCPTag.value = 1;
 			tagIds.value = [];
 			tagNames.value = [];
-
+			more.value = '1';
 			tagObj.value.san.forEach(m => {
 				m.list.forEach(n => {
 					n.ifSelect = false;
@@ -577,6 +613,7 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		crownType.value = '1';
+		more.value = '0';
 		if (fuzzyStr.value.length < 3) {
 			uni.showToast({
 				title: '号码位数至少3位',
@@ -652,7 +689,7 @@
 			headTagStr = headTagStr.slice(0, -1);
 		}
 
-		if (crownType.value == '1' && !fuzzyStr.value) {
+		if (crownType.value == '1' && !fuzzyStr.value && more.value != '1') {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
@@ -662,7 +699,8 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
-					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr
+					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
+					'&more=' + more.value
 			});
 		}
 
@@ -905,7 +943,7 @@
 			width: 750rpx;
 			// height: 302rpx;
 			background: #FFFFFF;
-			padding-bottom: 20rpx;
+			padding-bottom: 28rpx;
 
 
 			.header-little {
@@ -1014,48 +1052,58 @@
 					justify-content: center;
 				}
 			}
-		}
 
-		.view-neck {
-			width: 750rpx;
-			height: 102rpx;
-			// border-style: solid;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding-left: 28rpx;
-			padding-right: 28rpx;
-
-			.text-qnhm {
-				width: 112rpx;
-				height: 28rpx;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-				text-align: left;
-				font-style: normal;
-			}
-
-			.label-glhm {
+			.view-neck {
+				width: 750rpx;
+				height: 60rpx;
+				margin-top: 32rpx;
+				// border: 1rpx solid;
 				display: flex;
 				align-items: center;
-				justify-content: center;
-				width: 162rpx;
-				height: 52rpx;
-				background: #FFC400;
-				border-radius: 26rpx;
+				justify-content: space-between;
+				padding-left: 28rpx;
+				padding-right: 28rpx;
 
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 26rpx;
-				color: #FFFFFF;
-				line-height: 26rpx;
-				// text-align: left;
-				font-style: normal;
+				.view-pp {
+					display: flex;
+					align-items: center;
+				}
+
+				.image-kpp {
+					width: 30rpx;
+					height: 30rpx;
+				}
+
+				.text-kpp {
+					margin-left: 2rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #1FADF3;
+					line-height: 30rpx;
+				}
+
+				.label-glhm {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					width: 162rpx;
+					height: 52rpx;
+					background: #FFC400;
+					border-radius: 26rpx;
+
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #FFFFFF;
+					line-height: 26rpx;
+					// text-align: left;
+					font-style: normal;
+				}
 			}
 		}
+
+
 
 
 		.view-page-class {
@@ -1064,13 +1112,14 @@
 			// border: 1rpx solid;
 			width: 750rpx;
 			overflow-y: hidden;
+			margin-top: 20rpx;
 			// background: #FFFFFF;
 		}
 
 		.foot1 {
 			width: 750rpx;
 			padding-bottom: 50rpx;
-			border-top: 1rpx solid #D8D8D8;
+			// border-top: 1rpx solid #D8D8D8;
 
 			.image-close {
 				// left: 90rpx;
@@ -1627,6 +1676,62 @@
 
 			.text-shanchu-yellow {
 				color: #FFC400;
+			}
+		}
+
+		.view-popup-sc {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 182rpx;
+				// border: 1rpx solid;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-qx {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				border-right: 1rpx solid #EAEAEA;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 48rpx;
+			}
+
+			.view-qd {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #F4BC62;
+				line-height: 48rpx;
 			}
 		}
 	}

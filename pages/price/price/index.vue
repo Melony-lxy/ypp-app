@@ -1,10 +1,6 @@
 <template>
 	<view class="container">
 		<view class="header">
-			<!-- <view class="header-little">
-				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-				<text class="title-text">价格</text>
-			</view> -->
 
 			<view class="tabs">
 				<label class="text-tab" @click="clickTab(1)">散钞</label>
@@ -34,9 +30,10 @@
 			<!-- <view class="view-heng-zw"></view> -->
 			<view v-for="(item, index) in rowList" :key="index">
 				<view class="tr-content" :style="{width: bigWidth+'rpx'}" :class="index%2==0?'row-white':'row-yellow'">
-					<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{columnHeaderList[index]}}
+					<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{item.columnName}}
 					</view>
-					<view class="td-content" v-for="(vo, indexVo) in item" :key="indexVo" @click="jumpTrend(vo.id)">
+					<view class="td-content" v-for="(vo, indexVo) in item.prices" :key="indexVo"
+						@click="jumpTrend(vo.id)">
 						{{ vo.price==0?'--':vo.price }}
 					</view>
 				</view>
@@ -67,7 +64,7 @@
 	const selectedTabIndex = ref(1);
 
 	const rowHeaderList = ref([]);
-	const columnHeaderList = ref([]);
+	// const columnHeaderList = ref([]);
 	const rowList = ref([]);
 
 	const bigWidth = ref(0);
@@ -137,9 +134,10 @@
 				rowHeaderList.value.push(priceVo.name);
 			});
 			rowList.value = [];
-			columnHeaderList.value = [];
+			// columnHeaderList.value = [];
 			priceList.forEach(priceVo => {
-				columnHeaderList.value.push(priceVo.name);
+				// columnHeaderList.value.push(priceVo.name);
+				let columnName = priceVo.name;
 				let prices = [];
 				priceVo.secondTagList.forEach(temp => {
 					let obj = {
@@ -148,7 +146,10 @@
 					}
 					prices.push(obj);
 				})
-				rowList.value.push(prices);
+				rowList.value.push({
+					prices: prices,
+					columnName: columnName
+				});
 
 			});
 
@@ -205,33 +206,6 @@
 			width: 750rpx;
 			height: 180rpx;
 			background: #F5C142;
-
-			// .header-little {
-			// 	margin-top: 50rpx;
-			// 	width: 750rpx;
-			// 	height: 60rpx;
-			// 	margin-top: 100rpx;
-			// 	display: flex;
-			// 	align-items: center;
-
-			// 	.back-button {
-			// 		width: 48rpx;
-			// 		height: 48rpx;
-			// 		margin-left: 16rpx;
-			// 	}
-
-			// 	.title-text {
-			// 		width: 68rpx;
-			// 		height: 34rpx;
-			// 		font-family: PingFangSC, PingFang SC;
-			// 		font-weight: 500;
-			// 		font-size: 34rpx;
-			// 		color: #2C2E3A;
-			// 		line-height: 34rpx;
-			// 		text-align: left;
-			// 		margin-left: 278rpx;
-			// 	}
-			// }
 
 			.tabs {
 				width: 750rpx;
@@ -404,7 +378,7 @@
 
 		}
 
-		
+
 
 
 

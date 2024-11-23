@@ -92,12 +92,23 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
 			</view>
-			<view class="view-box2" @click="clickDelete">
-				<!-- <image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image> -->
-				<image v-if="ifQUanxuan" class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
-				<image v-if="!ifQUanxuan" class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu" :class="ifQUanxuan?'text-shanchu-yellow':'text-shanchu-gery'">删除</text>
+			<view class="view-box2" v-if="userSelectCount==0">
+				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu text-shanchu-gery">删除</text>
 			</view>
+			<view class="view-box2" v-else @click="clickOpenPoupSc">
+				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<text class="text-shanchu text-shanchu-yellow">删除</text>
+			</view>
+		</view>
+		<view>
+			<uni-popup ref="popupDelete" type="center">
+				<view class="view-popup-sc">
+					<view class="view-tishi-kuang">确定要删除这{{userSelectCount}}张吗？</view>
+					<view class="view-qx" @click="clickClosePoupSc">取消</view>
+					<view class="view-qd" @click="clickDelete">确定</view>
+				</view>
+			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
@@ -124,14 +135,9 @@
 	import {
 		onLoad,
 	} from "@dcloudio/uni-app";
-	//分页相关参数
-	
-	// const pageSize = 15; // 每页数据条数
-	// const noMoreData = ref(false); // 无更多数据标志
-	// const pageHeight = ref(0);
 	const pagingLoose = ref(null);
-	
-	
+
+
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
@@ -145,7 +151,7 @@
 	const userSelectCount = ref(0);
 	const existAllNumCount = ref(0);
 
-	// const viewShiBox = ref('view-shi-box1');
+	const popupDelete = ref(null);
 
 	const headTitle = ref('');
 	const headShuliang = ref('');
@@ -165,7 +171,7 @@
 		imageUrls: [],
 		numbers: []
 	});
-	
+
 	// const fetchItems = (pageNum) => {
 	// 	return new Promise((resolve) => {
 	// 		findNumberList({
@@ -189,20 +195,25 @@
 	// 		})
 	// 	});
 	// };
-	
-	
+	const clickOpenPoupSc = () => {
+		popupDelete.value.open()
+	}
+	const clickClosePoupSc = () => {
+		popupDelete.value.close()
+	}
+
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 		findNumberList({
-				pageNum: pageNo,
-				pageSize: pageSize
-			}, {
-				productTempId: productTempId.value,
-				crownType: crownType.value,
-				fuzzyStr: fuzzyStr.value,
-				tagIds: tagIds.value
-			}).then(res => {
+			pageNum: pageNo,
+			pageSize: pageSize
+		}, {
+			productTempId: productTempId.value,
+			crownType: crownType.value,
+			fuzzyStr: fuzzyStr.value,
+			tagIds: tagIds.value
+		}).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
@@ -211,6 +222,8 @@
 				} else {
 					pagingLoose.value.completeByNoMore(dealObj(newItems), true);
 				}
+				headShuliang.value = formatNumber1000(res.data.otherData.count) + '张';
+				headPrice.value = res.data.otherData.sumPrice;
 			}
 		}).catch(res => {
 			pagingLoose.value.complete(false);
@@ -323,7 +336,7 @@
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
-		console.log('deleteForm.value:' + JSON.stringify(deleteForm.value))
+		// console.log('deleteForm.value:' + JSON.stringify(deleteForm.value))
 		deleteStock(deleteForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
@@ -332,7 +345,8 @@
 					icon: 'none'
 				})
 				ifEdit.value = false;
-				handleRefresh();
+				pagingLoose.value.reload();
+				popupDelete.value.close();
 			}
 		})
 	};
@@ -352,6 +366,9 @@
 	const formatLittleNumber = (num) => {
 		return num.toFixed(2);
 	};
+	const formatNumber1000 = (number) => {
+		return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	}
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -362,7 +379,7 @@
 			url: '/pages/warehouse/driect/index'
 		});
 	};
-	
+
 
 	onLoad((options) => {
 		// console.log('options:' + JSON.stringify(options))
@@ -438,9 +455,9 @@
 				banknoteNumberGroupVo.numberList.push(numberVo);
 			}
 			tempList.push(banknoteNumberGroupVo);
-			});
-			
-			return tempList;
+		});
+
+		return tempList;
 	};
 </script>
 
@@ -852,6 +869,62 @@
 
 			.text-shanchu-yellow {
 				color: #FFC400;
+			}
+		}
+
+		.view-popup-sc {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 182rpx;
+				// border: 1rpx solid;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-qx {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				border-right: 1rpx solid #EAEAEA;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 48rpx;
+			}
+
+			.view-qd {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #F4BC62;
+				line-height: 48rpx;
 			}
 		}
 	}

@@ -4,12 +4,16 @@
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 				<text class="title-text">记录</text>
+				<view class="view-pp-box" @click="clickPipei">
+					<image v-if="match==1" class="image-ppcg" src="/static/images/login/xieyi_.png"></image>
+					<view v-if="match==0" class="quan-ppcg"></view>
+					<text class="text-ppcg">匹配成功</text>
+				</view>
 			</view>
 		</view>
 		<view class="view-page-record">
 			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10"
-				:use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange"
-				>
+				:use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -59,6 +63,8 @@
 	const paging = ref(null); // 无更多数据标志
 	const virtualList = ref([]);
 
+	const match = ref(0);
+
 	const virtualListChange = (vList) => {
 		// console.log('Jinaliele!!!:'+JSON.stringify(vList))
 		virtualList.value = vList;
@@ -76,13 +82,22 @@
 			url: '/pages/warehouse/recordDetail/index?id=' + id + '&opType=' + opType
 		});
 	};
+	
+	const clickPipei = () => {
+		if (match.value == 0) {
+			match.value = 1;
+		} else if (match.value == 1) {
+			match.value = 0;
+		} else {}
+		paging.value.reload();
+	}
 
 	const queryList = (pageNo, pageSize) => {
 
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 
-		productWarehousingRecordPageList(pageNo, pageSize).then(res => {
+		productWarehousingRecordPageList(pageNo, pageSize, match.value).then(res => {
 			// console.log('res:', JSON.stringify(res));
 			// console.log('接口调用了');
 			if (res.code == 200) {
@@ -148,7 +163,34 @@
 					color: #2C2E3A;
 					line-height: 34rpx;
 					text-align: left;
-					margin-left: 278rpx;
+					margin-left: 250rpx;
+				}
+
+				.view-pp-box {
+					display: flex;
+					align-items: center;
+					margin-left: 100rpx;
+				}
+
+				.image-ppcg {
+					width: 30rpx;
+					height: 30rpx;
+				}
+
+				.quan-ppcg {
+					width: 30rpx;
+					height: 30rpx;
+					border: 2rpx solid #FFC400;
+					border-radius: 50%;
+				}
+
+				.text-ppcg {
+					margin-left: 2rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #FFC400;
+					line-height: 30rpx;
 				}
 			}
 		}

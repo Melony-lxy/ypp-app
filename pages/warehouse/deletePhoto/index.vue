@@ -5,7 +5,7 @@
 			</image>
 			<text class="text-head-add">拍照删除</text>
 			<label class="button-confirm">
-				<text class="text-confirm" @click="clickOpenPoupRk">删除</text>
+				<text class="text-confirm" @click="clickOpenPoupSc">删除</text>
 			</label>
 		</view>
 		<view class="view-select">
@@ -106,10 +106,10 @@
 			</uni-popup>
 		</view>
 		<view>
-			<uni-popup ref="popupRk" type="center">
-				<view class="view-popup-ru">
+			<uni-popup ref="popupDelete" type="center">
+				<view class="view-popup-sc">
 					<view class="view-tishi-kuang">确定删除{{tishiText}}的纪念钞吗？</view>
-					<view class="view-qx" @click="clickClosePoupRk">取消</view>
+					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickWarehousing">确定</view>
 				</view>
 			</uni-popup>
@@ -156,7 +156,7 @@
 	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
 	const popup = ref(null);
-	const popupRk = ref(null);
+	const popupDelete = ref(null);
 	const selectIndex = ref(0);
 	const xianshType = ref('');
 	const tishiText = ref('');
@@ -189,9 +189,6 @@
 
 	const clickWarehousing = () => {
 		// console.log('addForm.value: ' + JSON.stringify(addForm.value))
-
-		popupRk.value.open();
-
 
 		deleteStock(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
@@ -237,12 +234,11 @@
 		});
 
 	};
-	const clickOpenPoupRk = () => {
-		popupRk.value.open()
+	const clickOpenPoupSc = () => {
+		popupDelete.value.open()
 	}
-	const clickClosePoupRk = (value) => {
-		// console.log(value)
-		popupRk.value.close()
+	const clickClosePoupSc = () => {
+		popupDelete.value.close()
 	}
 	const closePopup = () => {
 		popup.value.close()
@@ -1039,7 +1035,7 @@
 
 		}
 
-		.view-popup-ru {
+		.view-popup-sc {
 			width: 654rpx;
 			height: 292rpx;
 			background: #FFFFFF;

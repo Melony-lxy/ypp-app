@@ -41,7 +41,15 @@
 		<view class="view-button">
 			<label class="label-shibie" @click="jumpMatchNumber">识别</label>
 		</view>
-		<view class="view-history"></view>
+		<view class="view-history">
+			<view v-for="item in historyPPList">
+				<view class="view-hao-box" @click="clickBd(item.haoma)">
+					<text :class="wenben.isMatch?'text-haoma-yellow':'text-haoma-black'"
+						v-for="wenben in item.wenbList">{{wenben.haomapd}}</text>
+				</view>
+				<view class="view-fgx"></view>
+			</view>
+		</view>
 	</view>
 </template>
 <script setup>
@@ -51,35 +59,103 @@
 		watch
 	} from 'vue';
 	import {
+		onLoad
+	} from "@dcloudio/uni-app";
+	import {
 		ConsecutiveNumTypeEnum
 	} from "../../../enum/ConsecutiveNumTypeEnum";
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const imageForm = ref({
 		crownType: '1',
-		joinNum: '',
+		joinNum: null,
 		typeName: '散钞',
 		numberList: []
 	});
 	const number = ref('');
+	const historyList = ref([])
+	const historyPPList = ref([])
 	watch(number, (newValue, oldValue) => {
 		// console.log(`Name changed from ${oldValue} to ${newValue}`);
 		imageForm.value.numberList = ['J0' + newValue];
 		// 在这里执行副作用操作，比如发请求或更新其他数据
+
+		historyPPList.value = [];
+		if (!newValue || historyList.value.length == 0 || newValue.length == 8) {
+			return;
+		}
+
+		historyList.value.forEach(p => {
+			if (p.includes(newValue)) {
+				const regex = new RegExp(`(${newValue})`, "g");
+				let wenbenList = [];
+				let match;
+				let lastIndex = 0;
+				while ((match = regex.exec(p)) !== null) {
+					if (lastIndex < match.index) {
+						wenbenList.push({
+							haomapd: p.slice(lastIndex, match.index),
+							isMatch: false
+						});
+					}
+					wenbenList.push({
+						haomapd: match[1],
+						isMatch: true
+					});
+
+					lastIndex = regex.lastIndex;
+				}
+				if (lastIndex < p.length) {
+					wenbenList.push({
+						haomapd: p.slice(lastIndex),
+						isMatch: false
+					});
+				}
+				let bigObj = {
+					haoma: p,
+					wenbList: wenbenList
+				}
+				historyPPList.value.push(bigObj);
+			}
+		})
 	});
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
+	const clickBd = (haoma) => {
+		number.value = haoma;
+	};
 	const jumpMatchNumber = () => {
-		if(number.value.length!=8){
+		if (number.value.length != 8) {
 			uni.showToast({
 				title: '请输入8位数字',
 				icon: 'none'
 			})
 			return;
 		}
+		// console.log('imageForm.value:' + JSON.stringify(imageForm.value))
+		// debugger; 
+		if (selectIndex.value == 6) {
+			if (!imageForm.value.joinNum || imageForm.value.joinNum > 100 || imageForm.value.joinNum == 0) {
+				uni.showToast({
+					title: '连号长度需要在1到100',
+					icon: 'none'
+				})
+				return;
+			}
+		}
+
+		if (!historyList.value.includes(number.value)) {
+			historyList.value.push(number.value);
+			if (historyList.value.length > 100) {
+				historyList.value.shift();
+			}
+			uni.setStorageSync('history_list_key', historyList.value);
+		}
+
+
 		// console.log('objStr:' + JSON.stringify(imageForm.value));
 		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 		// console.log('objStr:' + objStr);
@@ -122,7 +198,10 @@
 		}
 	};
 
-	const onload = () => {
+	onload = () => {
+		// uni.setStorageSync('history_list_key', historyList.value);
+		// console.log(uni.getStorageSync('history_list_key'))
+		historyList.value = uni.getStorageSync('history_list_key') || [];
 
 	}
 	onload();
@@ -135,6 +214,8 @@
 	.container {
 		width: 750rpx;
 		position: relative;
+		height: 100vh;
+		border: 1rpx solid;
 
 
 		.back-button {
@@ -227,9 +308,9 @@
 
 				.text-j {
 					font-family: PingFangSC, PingFang SC;
-					font-weight: 600;
+					font-weight: 400;
 					font-size: 26rpx;
-					color: #ABABAB;
+					color: #2C2E3A;
 					line-height: 26rpx;
 					text-align: center;
 					font-style: normal;
@@ -342,16 +423,49 @@
 				font-style: normal;
 			}
 		}
-		
-		
-		.view-history{
+
+
+		.view-history {
 			position: absolute;
 			width: 308rpx;
-			height: auto;
-			
+			// height: auto;
+			max-height: 600rpx;
+			top: 604rpx;
+			right: 60rpx;
+			overflow-y: scroll;
+
 			background: #F8F8F8;
-			box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0,0,0,0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0,0,0,0.02);
+			box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0, 0, 0, 0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0, 0, 0, 0.02);
 			border-radius: 12rpx;
+
+			.text-haoma-yellow {
+				color: #FFC400;
+			}
+
+			.text-haoma-black {
+				color: #2C2E3A;
+			}
+
+			.view-hao-box {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+
+				line-height: 28rpx;
+
+				width: 305rpx;
+				height: 65rpx;
+				display: flex;
+				align-items: center;
+				padding-left: 18rpx;
+			}
+
+			.view-fgx {
+				width: 270rpx;
+				height: 2rpx;
+				border: 2rpx solid #F3F3F3;
+				margin-left: 18rpx;
+			}
 		}
 
 	}

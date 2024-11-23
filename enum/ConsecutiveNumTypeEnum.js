@@ -21,6 +21,6 @@ export const ConsecutiveNumTypeEnum = {
 	},
 	CUSTOM: {
 		code: '6',
-		info: '连号70周年纪念钞'
+		info: '连号'
 	}
 }

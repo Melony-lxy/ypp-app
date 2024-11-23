@@ -13,7 +13,17 @@
 		</view>
 		<textarea v-model="textNt" @input="onInputChange" class="textarea-input" placeholder="请输入要删除的冠号" />
 		<text class="text-tishi">*冠号之间支持空格、逗号、顿号区分号码</text>
-		<label class="label-button" @click="clickDelete">确定删除</label>
+		<label class="label-button" @click="clickOpenPoupSc">确定删除</label>
+		
+		<view>
+			<uni-popup ref="popupDelete" type="center">
+				<view class="view-popup-sc">
+					<view class="view-tishi-kuang">确定要删除这{{addForm.numbers.length}}张吗？</view>
+					<view class="view-qx" @click="clickClosePoupSc">取消</view>
+					<view class="view-qd" @click="clickDelete">确定</view>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"
@@ -21,6 +31,7 @@
 		<image v-if="imagePath" :src="imagePath"
 			style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
 	</view>
+	
 </template>
 
 <script setup>
@@ -44,9 +55,46 @@
 	const productTempId = ref('');
 	const textNt = ref('');
 	const imagePath = ref('');
-	const numTemList = ref([
+	const numTemList = ref([]);
+	const popupDelete = ref(null);
+	
+	const clickOpenPoupSc = () => {
+		if (!textNt.value) {
+			uni.showToast({
+				title: '号码不能为空',
+				icon: 'none'
+			})
+			return;
+		}
+		let strList = textNt.value.split("、");
+		// strList.forEach(item => {
+		// 	if (!/^J0\d{8}$/.test(item)) {
+		// 		uni.showToast({
+		// 			title: item + '是不合法的',
+		// 			icon: 'none'
+		// 		})
+		// 		return;
+		// 	}
+		// });
 		
-	]);
+		for (const item of strList) {
+		  if (!/^J0\d{8}$/.test(item)) {
+		    uni.showToast({
+		      title: item + '是不合法的',
+		      icon: 'none'
+		    });
+		   return;
+		  }
+		}
+
+		
+		addForm.value.numbers = strList;
+		numTemList.value = strList.slice(0,100);
+		popupDelete.value.open()
+	}
+	const clickClosePoupSc = () => {
+		popupDelete.value.close()
+	}
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -58,25 +106,6 @@
 		});
 	};
 	const clickDelete = () => {
-		if (!textNt.value) {
-			uni.showToast({
-				title: '号码不能为空',
-				icon: 'none'
-			})
-			return;
-		}
-		let strList = textNt.value.split("、");
-		strList.forEach(item => {
-			if (!/^J0\d{8}$/.test(item)) {
-				uni.showToast({
-					title: item + '是不合法的',
-					icon: 'none'
-				})
-				return;
-			}
-		});
-		addForm.value.numbers = strList;
-		numTemList.value = strList.slice(0,100);
 		 generateImage();
 		
 	};
@@ -337,7 +366,61 @@
 		}
 
 
-
+		.view-popup-sc {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+		
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+		
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 182rpx;
+				// border: 1rpx solid;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		
+			.view-qx {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				border-right: 1rpx solid #EAEAEA;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 48rpx;
+			}
+		
+			.view-qd {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #F4BC62;
+				line-height: 48rpx;
+			}
+		}
 
 
 	}

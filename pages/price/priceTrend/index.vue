@@ -28,7 +28,7 @@
 		<view class="foot1">
 			<image class="image-horn" src="/static/images/price/priceTrend/remind.png"></image>
 			<text class="text-remind">提示</text>
-			<text class="text-intro">价格信息仅作为参考，交易时请按实际情况评</text>
+			<text class="text-intro">价格信息仅作为参考，交易时请按实际情况评估</text>
 		</view>
 	</view>
 </template>

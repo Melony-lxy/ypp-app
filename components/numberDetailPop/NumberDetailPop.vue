@@ -154,7 +154,7 @@
 	const numberDetailList = ref([]);
 	const userTagList = ref([]);
 	const guiziList = ref([1, 2, 3, 4, 5]);
-	const guiziIndex = ref(0);
+	const guiziIndex = ref(null);
 	const scrollLeft = ref(0);
 	const bzPrice = ref('');
 	const bzOther = ref('');

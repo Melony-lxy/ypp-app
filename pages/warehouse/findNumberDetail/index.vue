@@ -7,7 +7,11 @@
 				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 			</view>
 			<view class="all-jieshao">
-				<text class="text-ck">仓库内{{headTitle}}</text>
+				<view v-if="fuzzyStr" class="view-fuzzy">
+					<text class="text-ghname">冠号：</text>
+					<text class="text-ghzhi">{{fuzzyStr}}</text>
+				</view>
+				<text v-if="!fuzzyStr" class="text-ck">仓库内{{headTitle}}</text>
 				<view class="view-tag-tiojian" v-if="headTagStr">
 					<text class="text-tag-tioajian">{{headTagStr}}</text>
 				</view>
@@ -137,12 +141,23 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
 			</view>
-			<view class="view-box2" @click="clickDelete">
-				<!-- <image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image> -->
-				<image v-if="ifQUanxuan" class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
-				<image v-if="!ifQUanxuan" class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu" :class="ifQUanxuan?'text-shanchu-yellow':'text-shanchu-gery'">删除</text>
+			<view class="view-box2" v-if="userSelectCount==0">
+				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<text class="text-shanchu text-shanchu-gery">删除</text>
 			</view>
+			<view class="view-box2" v-else @click="clickOpenPoupSc">
+				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<text class="text-shanchu text-shanchu-yellow">删除</text>
+			</view>
+		</view>
+		<view>
+			<uni-popup ref="popupDelete" type="center">
+				<view class="view-popup-sc">
+					<view class="view-tishi-kuang">确定要删除这{{userSelectCount}}张吗？</view>
+					<view class="view-qx" @click="clickClosePoupSc">取消</view>
+					<view class="view-qd" @click="clickDelete">确定</view>
+				</view>
+			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
@@ -169,11 +184,7 @@
 	import {
 		onLoad,
 	} from "@dcloudio/uni-app";
-	//分页相关参数
 
-	// const pageSize = 15; // 每页数据条数
-	// const noMoreData = ref(false); // 无更多数据标志
-	// const pageHeight = ref(0);
 	const pagingNumber = ref(null);
 
 	const popupBottom = ref(null);
@@ -183,9 +194,9 @@
 	const productCategoryId = ref('');
 	const crownType = ref('2');
 	const fuzzyStr = ref('');
+	const more = ref('0');
 	const tagIds = ref([]);
-	// const tagObj = ref([]);
-	// const hmTagList = ref([]);
+
 	const deleteNumberList = reactive(new Set());
 	const banknoteNumberGroupVoList = ref([]);
 	const userSelectCount = ref(0);
@@ -202,6 +213,8 @@
 	const numberLast = ref('');
 	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
+
+	const popupDelete = ref(null);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -243,9 +256,16 @@
 	// 	});
 	// };
 
+	const clickOpenPoupSc = () => {
+		popupDelete.value.open()
+	}
+	const clickClosePoupSc = () => {
+		popupDelete.value.close()
+	}
+
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 		findNumberList({
 			pageNum: pageNo,
 			pageSize: pageSize
@@ -253,11 +273,27 @@
 			productTempId: productTempId.value,
 			crownType: crownType.value,
 			fuzzyStr: fuzzyStr.value,
-			tagIds: tagIds.value
+			tagIds: tagIds.value,
+			more: more.value
 		}).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
+
+				const otherData = res.data.otherData;
+
+				if (crownType.value == '1') {
+					headTitle.value = '散钞';
+					headShuliang.value = formatNumber1000(otherData.count) + '张';
+				} else if (crownType.value == '2') {
+					headTitle.value = '标十';
+					headShuliang.value = formatNumber1000(otherData.count) + '组';
+				} else if (crownType.value == '3') {
+					headTitle.value = '标百';
+					headShuliang.value = formatNumber1000(otherData.count) + '刀';
+				}
+				headPrice.value = otherData.sumPrice;
+
 				if (res.data.hasNext) {
 					pagingNumber.value.completeByNoMore(dealObj(newItems), false);
 				} else {
@@ -440,7 +476,8 @@
 					icon: 'none'
 				})
 				ifEdit.value = false;
-				handleRefresh();
+				pagingNumber.value.reload();
+				popupDelete.value.close();
 			}
 		})
 	};
@@ -471,20 +508,35 @@
 		});
 	};
 
-
+	const formatNumber1000=(number)=> {
+		return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	}
 
 	onLoad((options) => {
+		// options = {
+		// 	"productTempId": "753384d1872a49c3aa158a2cfddd4135",
+		// 	"crownType": "1",
+		// 	"fuzzyStr": "5678",
+		// 	"tagIds": "[]",
+		// 	"productCategoryId": "dc2456b4c0c246eeadfa8161e394f93a",
+		// 	"tagNames": ""
+		// }
 		// console.log('options:' + JSON.stringify(options))
+		// console.log('formatNumber1000:' + formatNumber1000(0))
+		// console.log('formatNumber1000:' + formatNumber1000(1))
+		// console.log('formatNumber1000:' + formatNumber1000(89))
+		// console.log('formatNumber1000:' + formatNumber1000(899))
+		// console.log('formatNumber1000:' + formatNumber1000(8999))
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
+			more.value = options.more || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 			headTagStr.value = options.tagNames || "";
 			// console.log('tagIds.value:' + tagIds.value.length)
 		}
-
 	});
 
 
@@ -770,6 +822,27 @@
 				flex-direction: column;
 				align-items: flex-start;
 				justify-content: center;
+
+				.view-fuzzy {
+					margin-top: 32rpx;
+
+					// border: 1rpx solid;
+					.text-ghname {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 30rpx;
+						color: #656565;
+						line-height: 30rpx;
+					}
+
+					.text-ghzhi {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #2C2E3A;
+						line-height: 30rpx;
+					}
+				}
 
 				.text-ck {
 					font-family: PingFangSC, PingFang SC;
@@ -1215,6 +1288,62 @@
 
 			.text-shanchu-yellow {
 				color: #FFC400;
+			}
+		}
+
+		.view-popup-sc {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 182rpx;
+				// border: 1rpx solid;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-qx {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				border-right: 1rpx solid #EAEAEA;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 48rpx;
+			}
+
+			.view-qd {
+				flex: 0 0 325rpx;
+				height: 110rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #F4BC62;
+				line-height: 48rpx;
 			}
 		}
 	}

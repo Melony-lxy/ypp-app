@@ -117,13 +117,9 @@
 	import {
 		matchNumber
 	} from '@/api/product/productTemp.js';
-	//分页相关参数
 	
-	// const pageSize = 15; // 每页数据条数
-	// const noMoreData = ref(false); // 无更多数据标志
-	// const pageHeight = ref(0);
 	const pagingMatch = ref(null);
-	
+
 	const headTitle = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
@@ -143,8 +139,8 @@
 		numberList: []
 	});
 	const ifLogin = computed(() => store.state.user.ifLogin);
-	
-	
+
+
 	// const fetchItems = (pageNum) => {
 	// 	// console.log('ifLogin111:' + ifLogin.value);
 	// 	return new Promise((resolve) => {
@@ -178,17 +174,36 @@
 	// 		})
 	// 	});
 	// };
-	
+
 	const queryList = (pageNo, pageSize) => {
 		console.log('pageNo:' + (pageNo));
 		console.log('pageSize:' + pageSize);
 		matchNumber({
-				pageNum: pageNum,
-				pageSize: pageSize
-			}, searchForm.value, ifLogin.value).then(res => {
+			pageNum: pageNo,
+			pageSize: pageSize
+		}, searchForm.value, ifLogin.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
+				searchForm.value.ifFirst = '0';
+
+				const otherData = res.data.otherData;
+				headShuliang.value = '';
+				let count = otherData.count || 0;
+				let count10 = otherData.count10 || 0;
+				let count100 = otherData.count100 || 0
+				if (count > 0) {
+					headShuliang.value += (count + '张散钞、');
+				}
+				if (count10 > 0) {
+					headShuliang.value += (count10 + '组标十、');
+				}
+				if (count100 > 0) {
+					headShuliang.value += (count100 + '刀标百、');
+				}
+				headShuliang.value = headShuliang.value.slice(0, -1);
+				headPrice.value = otherData.sumPrice;
+
 				if (res.data.hasNext) {
 					pagingMatch.value.completeByNoMore(dealObj(newItems), false);
 				} else {
@@ -199,8 +214,8 @@
 			pagingMatch.value.complete(false);
 		})
 	};
-	
-	
+
+
 	// 格式化函数：固定位数，补0
 	// 格式化函数：固定位数，补0
 	const formatNumber = (wei, num) => {
@@ -229,8 +244,8 @@
 	const closePopupTag = () => {
 		popupTag.value.close()
 	}
-	
-	
+
+
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -239,15 +254,15 @@
 	};
 
 	onLoad((options) => {
+
+		uni.getSystemInfo({
+			success: (res) => {
+				searchForm.value.keyStr = res.deviceId;;
+			},
+		});
+
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
-			// console.log('obj:' + JSON.stringify(obj));
-			// let obj = {
-			// 	"crownType": "2",
-			// 	"joinNum": "",
-			// 	"typeName": "标十",
-			// 	"numberList": ["J001113901"]
-			// };
 			searchForm.value.crownType = obj.crownType;
 			searchForm.value.consecutiveCount = obj.joinNum;
 			searchForm.value.numberList = obj.numberList;
@@ -398,9 +413,9 @@
 				}
 			}
 			tempList.push(banknoteNumberGroupVo);
-			});
-			
-			return tempList;
+		});
+
+		return tempList;
 
 	};
 </script>

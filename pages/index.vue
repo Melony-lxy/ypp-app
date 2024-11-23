@@ -48,7 +48,7 @@
 	} from "vue";
 	import {
 		onLoad,
-		onTabItemTap
+		onShow
 	} from "@dcloudio/uni-app";
 	import {
 		getSearchTimes
@@ -131,7 +131,6 @@
 				getSearchTimes({
 					keyStr: keyStr
 				}, ifLogin.value).then(res => {
-					
 					if (!ifLogin.value) {
 						searchTimes.value = res.data.times;
 					} else {
@@ -143,6 +142,25 @@
 		if (ifLogin.value) {
 			loginSuccess();
 		}
+	});
+	
+	onShow(() => {
+		uni.getSystemInfo({
+			success: (res) => {
+				let keyStr = res.deviceId;
+				// console.log('res:' + JSON.stringify(res))
+				getSearchTimes({
+					keyStr: keyStr
+				}, ifLogin.value).then(res => {
+					if (!ifLogin.value) {
+						searchTimes.value = res.data.times;
+					} else {
+						searchTimes.value = res.data.loginTimes;
+					}
+				})
+			},
+		});
+		
 	});
 </script>
 

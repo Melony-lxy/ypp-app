@@ -78,6 +78,18 @@
 
 	const shibieClick = () => {
 		if(!isPaused.value) return;
+		
+		if (selectIndex.value == 6) {
+			if (!imageForm.value.joinNum || imageForm.value.joinNum > 100 || imageForm.value.joinNum == 0) {
+				uni.showToast({
+					title: '连号长度需要在1到100',
+					icon: 'none'
+				})
+				return;
+			}
+		
+		}
+		
 		isPaused.value = false;
 		let imageData = {
 			name: 'file',
