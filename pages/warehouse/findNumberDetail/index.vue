@@ -75,7 +75,11 @@
 								<image v-if="bai.ifContainGhpp" class="image-ghpp"
 									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
-								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
+								<!-- <text class="text-bai-num">{{bai.banknoteQuantities}}张</text> -->
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{bai.selectCount}}张</text>
+								</view>
 								<image @click.stop="switchState(index,true)" class="image-open"
 									src="/static/images/warehouse/numberDetail/open.png"></image>
 							</view>
@@ -732,7 +736,7 @@
 
 	.view-xhd {
 		font-size: 40rpx;
-		color: #FF5500;
+		color: #FFC400;
 		// margin-top: -20rpx;
 		// margin-left: -17rpx;
 		position: absolute;
@@ -1032,7 +1036,7 @@
 							font-family: PingFangSC, PingFang SC;
 							font-weight: 600;
 							font-size: 24rpx;
-							color: #ABABAB;
+							color:  #EA3752;
 							line-height: 24rpx;
 						}
 					}

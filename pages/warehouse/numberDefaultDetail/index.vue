@@ -908,7 +908,7 @@
 
 	.view-xhd {
 		font-size: 40rpx;
-		color: #FF5500;
+		color: #FFC400;
 		// margin-top: -20rpx;
 		// margin-left: -17rpx;
 		right: 0rpx;

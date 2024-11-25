@@ -34,7 +34,7 @@
 		<!-- 仓库管理部分 -->
 		<view class="warehouse">
 			<label @click="clickManage" class="manage-btn">立即管理</label>
-
+			<image class="image-ai" src="/static/images/first/AISmart.png"></image>
 		</view>
 
 	</view>
@@ -368,6 +368,7 @@
 			background-image: url('/static/images/home/warehouse_manage.png');
 			background-size: cover;
 			background-position: center;
+			position: relative;
 
 			.manage-btn {
 				display: inline-flex;
@@ -387,6 +388,14 @@
 				color: #FFFFFF;
 				line-height: 40rpx;
 				text-align: center;
+			}
+			
+			.image-ai{
+				position: absolute;
+				top: 28rpx;
+				left: 6rpx;
+				width: 160rpx;
+				height: 51rpx;
 			}
 
 		}

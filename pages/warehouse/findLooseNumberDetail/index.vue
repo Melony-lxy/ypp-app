@@ -489,7 +489,7 @@
 	.view-xhd {
 		display: block;
 		font-size: 40rpx;
-		color: #FF5500;
+		color: #FFC400;
 		// right: 0;
 		// top: 0;
 		left: 45rpx;

@@ -65,7 +65,7 @@
 							<view class="loong-right">
 								<view class="view-right-first">
 									<text class="loong-taxt-category">{{item.productName}}</text>
-									<text class="loong-taxt-stock">库存：{{item.stock}}</text>
+									<text class="loong-taxt-stock">总库存：{{item.stock}}</text>
 								</view>
 								<view class="view-right-second">
 									<text class="loong-taxt-stock">总计价格：</text>

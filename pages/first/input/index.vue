@@ -273,7 +273,7 @@
 		.view-input {
 			width: 694rpx;
 			background: #FFFFFF;
-			// border-style: dotted;
+			// border:1rpx dotted;
 			margin-left: 28rpx;
 			display: flex;
 			flex-wrap: wrap;
