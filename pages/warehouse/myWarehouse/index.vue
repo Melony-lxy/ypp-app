@@ -41,8 +41,8 @@
 				</view>
 			</view>
 		</view>
-		<image v-if="isRuku==1" class="image-placeholder"
-			src="../../../static/images/warehouse/placeholder_image.png"></image>
+		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
+		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
@@ -115,7 +115,7 @@
 								src="../../../static/images/warehouse/direct.png"></image>
 							<view class="loong-bank-little">
 								<label
-									v-for="litleItem in (tagLittleList.length==0?item.jsonObject.san.countList:tagLittleList)"
+									v-for="litleItem in (tagLittleList)"
 									:key="litleItem.id" class="label-tag"
 									@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
 									<text class="text-tag-name">{{litleItem.name}}</text>
@@ -262,16 +262,18 @@
 		getWarehouseProductList(pageNo, pageSize).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
-				if(res.data.hasContent){
-					isRuku.value=2;
-				}else{
-					isRuku.value=1;
-				}
-				const newItems = res.data.rows;
-				if (res.data.hasNext) {
-					pagingWarehouse.value.completeByNoMore(newItems, false);
+				if (res.data.hasContent) {
+					isRuku.value = 2;
+					const newItems = res.data.rows;
+					if (res.data.hasNext) {
+						pagingWarehouse.value.completeByNoMore(newItems, false);
+					} else {
+						pagingWarehouse.value.completeByNoMore(newItems, true);
+					}
+					
+					tagLittleList.value=newItems[0].jsonObject.san.countList;
 				} else {
-					pagingWarehouse.value.completeByNoMore(newItems, true);
+					isRuku.value = 1;
 				}
 				
 			}
@@ -284,7 +286,9 @@
 
 	const check = (type, tagList) => {
 		// console.log(type)
+		// console.log('tagList:'+JSON.stringify(tagList))
 		tagLittleList.value = tagList;
+		
 		if (type == 1) {
 			crownType.value = '1';
 			driectMarginLeft.value = '70rpx';
@@ -440,9 +444,9 @@
 			// isRuku.value = uni.getStorageSync('isRuku');
 			loginSuccess();
 			setTimeout(() => {
-			   pagingWarehouse.value.reload();
-			  }, 500);
-			
+				pagingWarehouse.value.reload();
+			}, 500);
+
 		}
 	});
 
