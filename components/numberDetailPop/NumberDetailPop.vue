@@ -215,7 +215,7 @@
 			str += newBzOther;
 		}
 		updateRemarkForm.value.remark = str;
-		console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
+		// console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
 	});
 	
 	// 格式化数字，保留两位小数

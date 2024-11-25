@@ -166,7 +166,7 @@
 			}]
 		};
 		chartData.value = JSON.parse(JSON.stringify(res));
-		console.log('chartData:' + JSON.stringify(res))
+		// console.log('chartData:' + JSON.stringify(res))
 	};
 	const checkChart = (index, name, type) => {
 		selectTagId.value = index;
@@ -185,17 +185,17 @@
 		// options = {
 		// 	"groupId": "t000000012//t000000000"
 		// };
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			groupId.value = options.groupId || "";
 			getLoongBanknoteEvaluates(groupId.value).then(res => {
 
-				console.log(res)
+				// console.log(res)
 				dataObj.value = res.data;
 				getServerData(tagList.value[0].name, tagList.value[0].type);
 			})
 			getTrends(groupId.value).then(res => {
-				console.log(res)
+				// console.log(res)
 
 
 				time.value = res.data.time;

@@ -51,14 +51,14 @@
 	const scrollEve = (e) => {
 		scrollTop.value = e.detail.scrollTop;
 		scrollHeight.value = e.detail.scrollHeight;
-		console.log('e.detail.scrollTop:'+e.detail.scrollTop)
-		console.log('e.detail.scrollHeight:'+e.detail.scrollHeight)
-		console.log('差值:'+(e.detail.scrollHeight-e.detail.scrollTop))
+		// console.log('e.detail.scrollTop:'+e.detail.scrollTop)
+		// console.log('e.detail.scrollHeight:'+e.detail.scrollHeight)
+		// console.log('差值:'+(e.detail.scrollHeight-e.detail.scrollTop))
 	};
 
 	// 下拉刷新
 	const refresh = () => {
-		console.log('下拉进行！！！')
+		// console.log('下拉进行！！！')
 		isRefreshing.value = true;
 		currentPage.value = 0;
 		emit('onRefresh', currentPage.value);
@@ -70,13 +70,13 @@
 
 	// 上拉加载更多
 	const loadMore = () => {
-		console.log(loading.value || props.noMoreData);
+		// console.log(loading.value || props.noMoreData);
 		if (loading.value || props.noMoreData) return;
 		loading.value = true;
 		currentPage.value += 1;
-		emit('onLoadMore', currentPage.value);
+		// emit('onLoadMore', currentPage.value);
 		setTimeout(() => {
-			console.log('设置loading.value = false;')
+			// console.log('设置loading.value = false;')
 			loading.value = false;
 			// if (scrollHeight.value - scrollTop.value < 1000) {
 			// 	scrollTop.value = scrollHeight.value - 1000;

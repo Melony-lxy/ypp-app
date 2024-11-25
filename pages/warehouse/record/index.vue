@@ -68,7 +68,7 @@
 	const virtualListChange = (vList) => {
 		// console.log('Jinaliele!!!:'+JSON.stringify(vList))
 		virtualList.value = vList;
-		console.log('virtualList长度为:' + virtualList.value.length)
+		// console.log('virtualList长度为:' + virtualList.value.length)
 		// virtualList.value = vList;
 	}
 

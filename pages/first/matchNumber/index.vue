@@ -176,8 +176,8 @@
 	// };
 
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 		matchNumber({
 			pageNum: pageNo,
 			pageSize: pageSize

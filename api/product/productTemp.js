@@ -78,8 +78,8 @@ export function matchNumber(params, data, ifLogin) {
 	} else {
 		url = '/product/loongBanknote/matchNumber';
 	}
-	console.log('ifLogin:' + ifLogin);
-	console.log('url:' + url);
+	// console.log('ifLogin:' + ifLogin);
+	// console.log('url:' + url);
 	return request({
 		url: url,
 		method: 'post',
