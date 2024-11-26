@@ -9,62 +9,144 @@
 
 
 		<view class="view-neck">
-			<!-- <view class="view-qrcode">
-				<QRCode url="https://example.com" :width="170" :height="170" />
-			</view> -->
 			<view class="view-white">
-				<QRCode url="https://example.com" :width="170" :height="170" />
+				<!-- <QRCode :url="'https://www.yipinhui.shop/jump_download_android.html?inviteCode='+inviteCode"
+					:width="170" :height="170" /> -->
+				<image :src="qrCodeUrl" style="width: 170rpx;height: 170rpx" />
 			</view>
 			<label class="label-yaoqingma">{{inviteCode}}</label>
-			
+
 		</view>
 
 		<view class="view-button">
-			
+
 		</view>
 		<view class="view-temp">
-			<label class="label-button">立即邀请</label>
+			<label class="label-button" @click="clickShare">立即邀请</label>
 		</view>
-		
+		<image v-if="imagePath" :src="imagePath"
+			style="width: 335px; height:666px; border: 1rpx solid red; background: red;" />
 	</view>
+	<view class="container-huabu">
+		<canvas canvas-id="myCanvas" style="width: 335px; height:666px;" @touchstart="handleCanvasTouchStart"></canvas>
 
+	</view>
 </template>
 
 <script setup>
 	import {
-		ref
+		ref,
+		watch
 	} from 'vue';
 	import {
 		getInviteCode
 	} from '@/api/member/member.js'
-	import QRCode from '@/components/qrcode/QRCode.vue';
+	import {
+		onLoad,
+	} from "@dcloudio/uni-app";
+	import QRCode from 'qrcode-generator';
 	const inviteCode = ref("");
 	const appUrl = ref("");
+	const qrCodeUrl = ref("");
+	const imagePath = ref("");
 
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-	const cilckRecordDetail = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/recordDetail/index'
-		});
+	const clickShare = () => {
+
+		generateImage();
 	};
 
-	const onLoad = () => {
+	// 生成图片
+	const generateImage = () => {
+		const ctx = uni.createCanvasContext('myCanvas');
+
+
+
+
+		const backgroundImage = '/static/images/member/background_image.png'; // 替换为你的背景图路径
+		ctx.drawImage(backgroundImage, 0, 0, 335, 666); // 画布的宽高
+
+
+
+
+		// 绘制背景框
+		ctx.setFillStyle('rgba(255, 255, 255, 0.3)'); // 背景框的颜色
+		ctx.fillRect(125, 618, 85, 20); // 绘制背景框
+		ctx.setLineJoin('round'); // 设置线条连接处为圆角
+		  ctx.setLineCap('round'); // 设置线条端点为圆角
+
+
+		ctx.setFillStyle('#F5C242'); // 文字颜色
+		ctx.setFontSize(14); // 字体大小
+		ctx.fillText(inviteCode.value, 140, 633); // 绘制每个号码
+
+
+		const qrCodeSize = 85; // 二维码的大小
+		// 绘制二维码
+		ctx.drawImage(qrCodeUrl.value, 125, 523, qrCodeSize, qrCodeSize);
+
+		// 完成绘制后，导出图片
+		ctx.draw(false, () => {
+			uni.canvasToTempFilePath({
+				canvasId: 'myCanvas',
+				success: (res) => {
+					imagePath.value = res.tempFilePath;
+					console.log(JSON.stringify(res.tempFilePath))
+
+					uni.share({
+						provider: "weixin",
+						scene: "WXSceneSession",
+						type: 2,
+						imageUrl: imagePath.value,
+						success: function(res) {
+							console.log("success:" + JSON.stringify(res));
+						},
+						fail: function(err) {
+							console.log("fail:" + JSON.stringify(err));
+						}
+					});
+
+
+				},
+				fail: (err) => {
+					// console.log('生成图片失败', err);
+				}
+			});
+		});
+
+
+	};
+
+
+
+
+	// 生成二维码函数
+	const generateQRCode = (inviteCode) => {
+		const qr = QRCode(0, 'L'); // 0: QR_CODE_VERSION, 'L': Error Correction Level
+		qr.addData('https://www.yipinhui.shop/jump_download_android.html?inviteCode=' + inviteCode);
+		qr.make();
+		const qrCodeImageUrl = qr.createDataURL(4); // 4: Image size
+		qrCodeUrl.value = qrCodeImageUrl;
+	};
+
+
+	onLoad(() => {
 		getInviteCode().then(res => {
 			// console.log('res1:' + JSON.stringify(res))
 			if (res.code == 200) {
 				inviteCode.value = res.data.inviteCode;
 				appUrl.value = res.data.url;
+
+				generateQRCode(inviteCode.value);
 			}
 		})
 
-	};
 
-
-	onLoad();
+	});
 </script>
 
 <style scoped lang="scss">
@@ -150,8 +232,8 @@
 				text-align: center;
 				font-style: normal;
 			}
-			
-			.view-qrcode{
+
+			.view-qrcode {
 				width: 170rpx;
 				height: 170rpx;
 				border-style: solid;
@@ -162,7 +244,7 @@
 
 		.view-button {
 			// position: fixed;
-			
+
 			width: 750rpx;
 			height: 458rpx;
 			margin-top: -230rpx;
@@ -173,12 +255,12 @@
 			background-repeat: no-repeat;
 			z-index: 1;
 
-			
+
 		}
-		
-		.view-temp{
+
+		.view-temp {
 			width: 750rpx;
-			height:200rpx;
+			height: 200rpx;
 			// border: 1rpx solid;
 			// background: #FFFFFF;
 			position: fixed;
@@ -196,7 +278,7 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-			
+
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 34rpx;
@@ -204,12 +286,22 @@
 				line-height: 34rpx;
 				text-align: left;
 				font-style: normal;
-				
-				
-			}
-			
-		}
-		
 
+
+			}
+
+		}
+
+	}
+
+	.container-huabu {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		// padding: 20rpx;
+
+		position: fixed;
+		z-index: 999;
 	}
 </style>
