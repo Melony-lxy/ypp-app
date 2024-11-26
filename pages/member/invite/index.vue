@@ -24,8 +24,8 @@
 		<view class="view-temp">
 			<label class="label-button" @click="clickShare">立即邀请</label>
 		</view>
-		<image v-if="imagePath" :src="imagePath"
-			style="width: 335px; height:666px; border: 1rpx solid red; background: red;" />
+		<!-- <image v-if="imagePath" :src="imagePath"
+			style="width: 335px; height:666px; border: 1rpx solid red; background: red;" /> -->
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 335px; height:666px;" @touchstart="handleCanvasTouchStart"></canvas>
@@ -97,18 +97,31 @@
 					imagePath.value = res.tempFilePath;
 					console.log(JSON.stringify(res.tempFilePath))
 
-					uni.share({
-						provider: "weixin",
-						scene: "WXSceneSession",
-						type: 2,
-						imageUrl: imagePath.value,
-						success: function(res) {
-							console.log("success:" + JSON.stringify(res));
-						},
-						fail: function(err) {
-							console.log("fail:" + JSON.stringify(err));
-						}
-					});
+					// uni.share({
+					// 	provider: "weixin",
+					// 	scene: "WXSceneSession",
+					// 	type: 2,
+					// 	imageUrl: imagePath.value,
+					// 	success: function(res) {
+					// 		console.log("success:" + JSON.stringify(res));
+					// 	},
+					// 	fail: function(err) {
+					// 		console.log("fail:" + JSON.stringify(err));
+					// 	}
+					// });
+					
+					uni.shareWithSystem({
+					  summary: '',
+					  // href: 'https://uniapp.dcloud.io',
+					  imageUrl: imagePath.value,
+					  success(){
+					    // 分享完成，请注意此时不一定是成功分享
+					  },
+					  fail(){
+					    // 分享失败
+					  }
+					})
+
 
 
 				},
@@ -127,7 +140,7 @@
 	// 生成二维码函数
 	const generateQRCode = (inviteCode) => {
 		const qr = QRCode(0, 'L'); // 0: QR_CODE_VERSION, 'L': Error Correction Level
-		qr.addData('https://www.yipinhui.shop/jump_download_android.html?inviteCode=' + inviteCode);
+		qr.addData('https://www.yipinhui.shop/jump_download.html?inviteCode=' + inviteCode);
 		qr.make();
 		const qrCodeImageUrl = qr.createDataURL(4); // 4: Image size
 		qrCodeUrl.value = qrCodeImageUrl;
