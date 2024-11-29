@@ -4,7 +4,7 @@ const config = {
 	baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
 	// baseUrl: '/apibehind',
-	// baseUrl: 'http://192.168.1.61:8080',
+	// baseUrl: 'http://192.168.1.20:8080',
 	// 应用信息
 	appInfo: {
 		// 应用名称

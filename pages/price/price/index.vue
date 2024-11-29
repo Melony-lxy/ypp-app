@@ -127,19 +127,22 @@
 			title: '加载中'
 		});
 		getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value).then(res => {
-			// console.log('res:' + JSON.stringify(res))
+			console.log('res:' + JSON.stringify(res))
 			rowHeaderList.value = [];
 			let priceList = res.data;
 			priceList[0].secondTagList.forEach(priceVo => {
 				rowHeaderList.value.push(priceVo.name);
+				// console.log(priceVo.id+':'+priceVo.name)
 			});
 			rowList.value = [];
 			// columnHeaderList.value = [];
 			priceList.forEach(priceVo => {
 				// columnHeaderList.value.push(priceVo.name);
 				let columnName = priceVo.name;
+				// console.log(priceVo.id+'--shu:--'+priceVo.name)
 				let prices = [];
 				priceVo.secondTagList.forEach(temp => {
+					// console.log(temp.id+'--heng:--'+temp.name)
 					let obj = {
 						id: temp.loongBanknoteTagGroupVo.id,
 						price: temp.loongBanknoteTagGroupVo.price
@@ -164,6 +167,7 @@
 
 	const onLoad = () => {
 		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
+			// console.log('res:' + JSON.stringify(res));
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
 			dealPrice(menus.value[0].id);
