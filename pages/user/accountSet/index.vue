@@ -6,7 +6,10 @@
 				<text class="title-text">账号设置</text>
 			</view>
 		</view>
-
+		<view @click="buyTimes" class="view-little">
+			<text class="text-name">购买搜索次数</text>
+			<image class="image-enter" src="/static/images/user/enter.png"></image>
+		</view>
 
 		<view @click="outUser" class="view-little">
 			<text class="text-name">退出登陆</text>
@@ -124,15 +127,20 @@
 				delta: 1
 			});
 		}).finally(() => {
-				uni.hideLoading();
-			}
-		);
+			uni.hideLoading();
+		});
 
 	};
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
+	};
+	const buyTimes = () => {
+		uni.showToast({
+			title: '购买搜索次数功能开发中，敬请期待',
+			icon: 'none'
+		})
 	};
 </script>
 
@@ -192,7 +200,7 @@
 
 			.text-name {
 				display: block;
-				width: 120rpx;
+				// width: 120rpx;
 				height: 30rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
