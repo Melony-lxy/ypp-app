@@ -34,7 +34,7 @@ const request = config => {
         header: config.header,
         dataType: 'json'
       }).then(response => {
-		  console.log('URL:'+(config.baseUrl || baseUrl + config.url))
+		  // console.log('URL:'+(config.baseUrl || baseUrl + config.url))
        /* let [error, res] = response
         if (error) {
           toast('后端接口连接异常')

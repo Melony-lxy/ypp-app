@@ -127,7 +127,7 @@
 			title: '加载中'
 		});
 		getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value).then(res => {
-			console.log('res:' + JSON.stringify(res))
+			// console.log('res:' + JSON.stringify(res))
 			rowHeaderList.value = [];
 			let priceList = res.data;
 			priceList[0].secondTagList.forEach(priceVo => {
