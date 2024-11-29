@@ -195,7 +195,7 @@
 		background-image: url('/static/images/home/background.png');
 		background-size: cover;
 		background-position: center;
-		overflow: hidden;
+		overflow: scroll;
 
 		.header {
 			display: flex;
