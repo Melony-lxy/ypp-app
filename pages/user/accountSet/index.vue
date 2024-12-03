@@ -11,6 +11,19 @@
 			<image class="image-enter" src="/static/images/user/enter.png"></image>
 		</view>
 
+		<view class="view-little-two">
+			<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<text class="text-name">实名认证</text>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
+			<view class="view-line"></view>
+			<view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<text class="text-name">绑定银行卡</text>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
+		</view>
+
+
 		<view @click="outUser" class="view-little">
 			<text class="text-name">退出登陆</text>
 			<image class="image-enter" src="/static/images/user/enter.png"></image>
@@ -68,7 +81,7 @@
 	import {
 		ref
 	} from 'vue';
-	import Pagination from '@/components/page/Pagination.vue';
+	// import Pagination from '@/components/page/Pagination.vue';
 	import config from '@/config.js';
 	import store from '@/store';
 	const globalConfig = ref(config);
@@ -106,6 +119,20 @@
 			url: '/pages/user/cancelUser/index'
 		});
 	};
+	
+	
+	const clickSmrz = () => {
+		uni.navigateTo({
+			url: '/pages/information/nameAuth/index'
+		});
+	};
+	
+	const clickBdyhk = () => {
+		uni.navigateTo({
+			url: '/pages/information/nameAuth/index'
+		});
+	};
+	
 	const cancleUser = (e) => {
 		popup.value.open()
 	};
@@ -147,9 +174,10 @@
 <style scoped lang="scss">
 	.container {
 		width: 750rpx;
-		// height: 100vh;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
+		background: #F8F8F8;
 
 		.header {
 			width: 750rpx;
@@ -184,6 +212,16 @@
 			}
 		}
 
+		.view-little-two {
+			width: 694rpx;
+			margin-top: 28rpx;
+			margin-left: 28rpx;
+			border-radius: 12rpx;
+			overflow: hidden;
+			// border: 1rpx solid;
+			position: relative;
+		}
+
 		.view-little {
 			width: 694rpx;
 			height: 102rpx;
@@ -198,24 +236,35 @@
 			padding-left: 24rpx;
 			padding-right: 24rpx;
 
-			.text-name {
-				display: block;
-				// width: 120rpx;
-				height: 30rpx;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
-				font-size: 30rpx;
-				color: #2C2E3B;
-				line-height: 30rpx;
-				text-align: left;
-				font-style: normal;
-			}
 
-			.image-enter {
-				display: block;
-				width: 16rpx;
-				height: 28rpx;
-			}
+		}
+
+		.view-line {
+			width: 646rpx;
+			height: 2rpx;
+			// margin-left: 52rpx;
+			border: 1rpx solid #F3F3F3;
+			position: absolute;
+			left: 24rpx;
+		}
+
+		.text-name {
+			display: block;
+			// width: 120rpx;
+			height: 30rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 30rpx;
+			color: #2C2E3B;
+			line-height: 30rpx;
+			text-align: left;
+			font-style: normal;
+		}
+
+		.image-enter {
+			display: block;
+			width: 16rpx;
+			height: 28rpx;
 		}
 
 		.view-popup {

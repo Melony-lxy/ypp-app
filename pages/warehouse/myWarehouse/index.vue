@@ -36,8 +36,9 @@
 					</view>
 					<label @click="clickInvite" class="label-invite"><text class="text-invite">立即邀请</text></label>
 				</view>
-				<view class="view-invite-count-div">
+				<view class="view-invite-count-div" @click="clickInviteList">
 					<text class="text-invite-count">已邀请人数：{{inviterCount}}</text>
+					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
 		</view>
@@ -325,6 +326,11 @@
 	const jumpDriect = () => {
 		uni.navigateTo({
 			url: '/pages/warehouse/driect/index'
+		});
+	};
+	const clickInviteList = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/inviteList/index'
 		});
 	};
 	const jumpAdd = () => {
@@ -723,9 +729,12 @@
 				.view-invite-count-div {
 					margin-left: 20rpx;
 					margin-top: 24rpx;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
 
 					.text-invite-count {
-						width: 172rpx;
+						// width: 172rpx;
 						height: 26rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
@@ -734,6 +743,12 @@
 						line-height: 26rpx;
 						text-align: left;
 						font-style: normal;
+					}
+					
+					.image-shuru{
+						width: 16rpx;
+					    height: 24rpx;
+						margin-left: 6rpx;
 					}
 				}
 

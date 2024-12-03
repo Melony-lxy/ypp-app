@@ -8,11 +8,19 @@ export function getInviteCode() {
 	})
 }
 
+// 查看会员邀请列表
+export function getInvitedList() {
+	return request({
+		url: '/member/operation/getInvitedList',
+		method: 'get'
+	})
+}
+
 // 注册会员
 export function registryMember(data) {
-  return request({
-    url: '/member/operation/registryMember',
-    method: 'post',
-    data: data
-  })
+	return request({
+		url: '/member/operation/registryMember',
+		method: 'post',
+		data: data
+	})
 }
