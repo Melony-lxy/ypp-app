@@ -165,51 +165,9 @@
 		</view>
 		<label class="label-qd" @click="clickJumpName">确定</label>
 
-		<view>
-			<uni-popup ref="popupArea" type="bottom">
-				<view class="view-popup-area">
-					<view class="view-popup-area-head">
-						<text class="text-xz-diqu">选择银行卡所在地区</text>
-						<image class="image-cha" src="/static/images/head/close_grey.png" @click="clickAreaClose">
-						</image>
-					</view>
-					<view class="view-xuanze-zhan">
-						<text class="text-zuanze-zhan" @click="areaTab=0">{{shengName||'省份'}}</text>
-						<image class="image-kuozhan" src="/static/images/head/yellow_kuozhan.png"></image>
-						<text class="text-zuanze-zhan" @click="areaTab=1">{{shiName||'城市'}}</text>
-						<image class="image-kuozhan" src="/static/images/head/yellow_kuozhan.png"></image>
-						<text class="text-zuanze-zhan" @click="areaTab=2">{{quName||'地区'}}</text>
-					</view>
-					<text class="text-little-mz" v-show="areaTab==0">选择省份</text>
-					<view class="view-select-box" v-show="areaTab==0">
-						<view class="view-select-little-box" v-for="(item,index) in shengList" :key="index"
-							@click="clickXzdq(index,item.name)">
-							<text class="text-select-little"
-								:class="index==shengIndex?'text-select-little-selected':''">{{item.name}}</text>
-							<image class="image-select-little" src="/static/images/user/enter.png" />
-						</view>
-					</view>
-					<text class="text-little-mz" v-show="areaTab==1">选择城市</text>
-					<view class="view-select-box" v-show="areaTab==1">
-						<view class="view-select-little-box" v-for="(item,index) in shiList" :key="index"
-							@click="clickXzdq(index,item.name)">
-							<text class="text-select-little"
-								:class="index==shiIndex?'text-select-little-selected':''">{{item.name}}</text>
-							<image class="image-select-little" src="/static/images/user/enter.png" />
-						</view>
-					</view>
-					<text class="text-little-mz" v-show="areaTab==2">选择地区</text>
-					<view class="view-select-box" v-show="areaTab==2">
-						<view class="view-select-little-box" v-for="(item,index) in quList" :key="index"
-							@click="clickXzdq(index,item.name)">
-							<text class="text-select-little"
-								:class="index==quIndex?'text-select-little-selected':''">{{item.name}}</text>
-							<image class="image-select-little" src="/static/images/user/enter.png" />
-						</view>
-					</view>
-				</view>
-			</uni-popup>
-		</view>
+		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
+		:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
+		</AreaSelect>
 	</view>
 </template>
 
@@ -222,9 +180,7 @@
 		onLoad,
 		onShow
 	} from "@dcloudio/uni-app";
-	import {
-		regionsList
-	} from '/enum/regionsEnum.js'
+	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
 	// 获取日期方法
 	const getDate = (type) => {
 		const date = new Date();
@@ -251,19 +207,12 @@
 	const idLicenseYxlx = ref(null);
 	const idCardYxlx = ref(null);
 
-	const shengList = ref([]);
-	const shiList = ref([]);
-	const quList = ref([]);
-	const popupArea = ref(null);
-	const regions = ref(regionsList);
-	const shengName = ref('');
-	const shiName = ref('');
-	const quName = ref('');
+
+	const areaAll = ref('');
+	const areaSelectPop = ref(false);
 	const shengIndex = ref(null);
 	const shiIndex = ref(null);
 	const quIndex = ref(null);
-	const areaAll = ref('');
-	const areaTab = ref(0);
 
 
 	const bindDateChange = (e) => {
@@ -279,49 +228,34 @@
 		date4.value = e.detail.value;
 	};
 
-	const clickAreaOpen = () => {
-		popupArea.value.open()
-	};
-	const clickAreaClose = () => {
-		popupArea.value.close()
-	}
+
 
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-	const clickXzdq = (index, name) => {
-		if (areaTab.value == 0) {
-			shengName.value = name;
-			shengIndex.value = index;
-			shiList.value = shengList.value[index].items;
-			areaTab.value = 1;
-		} else if (areaTab.value == 1) {
-			shiName.value = name;
-			shiIndex.value = index;
-			quList.value = shiList.value[index].items;
-			areaTab.value = 2;
-		} else if (areaTab.value == 2) {
-			quName.value = name;
-			quIndex.value = index;
-			areaAll.value = '';
-			areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
-			popupArea.value.close();
-			areaTab.value = 0;
-		} else {}
+
+	const closeAreaSelectPop = () => {
+		areaSelectPop.value = false;
 	};
+	const clickAreaOpen = () => {
+		areaSelectPop.value = true;
+	};
+	// 处理选项选择
+	const handleOptionSelected = (sheng, shi, qu, allName) => {
+		areaAll.value = allName;
+		shengIndex.value = sheng;
+		shiIndex.value = shi;
+		quIndex.value = qu;
+	};
+
+
 	const clickJumpName = () => {
 		uni.navigateTo({
 			url: '/pages/information/enterpriseBankCard/index'
 		});
 	};
-
-	onLoad(() => {
-		shengList.value = regions.value;
-		shiList.value = shengList.value[0].items;
-		quList.value = shiList.value[0].items;
-	});
 </script>
 
 
@@ -445,106 +379,7 @@
 
 		}
 
-		.view-popup-area {
-			width: 750rpx;
-			height: 80vh;
-			background: #FFFFFF;
-			border-radius: 20rpx 20rpx 0rpx 0rpx;
-			display: flex;
-			flex-direction: column;
 
-			.view-popup-area-head {
-				width: 750rpx;
-				height: 106rpx;
-				position: relative;
-
-				display: flex;
-				align-items: center;
-				justify-content: center;
-
-				.text-xz-diqu {
-					font-weight: 600;
-					font-size: 30rpx;
-					color: #656565;
-					line-height: 30rpx;
-				}
-
-				.image-cha {
-					width: 34rpx;
-					height: 34rpx;
-					position: absolute;
-					right: 24rpx;
-				}
-			}
-
-
-			.view-xuanze-zhan {
-				font-weight: 600;
-				font-size: 30rpx;
-				color: #FFC400;
-				line-height: 30rpx;
-				padding-left: 28rpx;
-				display: flex;
-				align-items: center;
-				width: 750rpx;
-				overflow-x: scroll;
-
-				.text-zuanze-zhan {
-					white-space: nowrap;
-				}
-
-				.image-kuozhan {
-					// width: 68rpx;
-					height: 10rpx;
-					flex: 0 0 68rpx;
-					padding-left: 12rpx;
-					padding-right: 12rpx;
-				}
-			}
-
-			.text-little-mz {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-				margin-top: 40rpx;
-				margin-left: 28rpx;
-			}
-
-			.view-select-box {
-				flex: 1;
-				display: flex;
-				flex-direction: column;
-				padding-left: 28rpx;
-				overflow-y: scroll;
-
-				.view-select-little-box {
-					width: 694rpx;
-					flex: 0 0 94rpx;
-					border-bottom: 2rpx solid #F3F3F3;
-					display: flex;
-					align-items: center;
-					justify-content: space-between;
-
-					.text-select-little {
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #2C2E3B;
-						line-height: 30rpx;
-					}
-
-					.text-select-little-selected {
-						color: #FFC400;
-					}
-
-
-					.image-select-little {
-						width: 16rpx;
-						height: 24rpx;
-					}
-				}
-			}
-		}
 
 
 		.label-qd {
