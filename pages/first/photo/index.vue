@@ -19,13 +19,13 @@
 			</view>
 		</view>
 		<view class="view-tag">
-			<view class="view-select-box" @click="clickSelect(index)" v-for="(item,index) in banknoteTypeList">
+			<view class="view-select-box" @click="clickSelect(index,item)" v-for="(item,index) in banknoteTypeList">
 				<view class="view-select" v-if="index != selectIndex"></view>
 				<image class="image-selected" v-if="index == selectIndex" src="/static/images/first/selected.png">
 				</image>
 				<text class="text-type">{{item}}</text>
 			</view>
-			<view class="view-select-box" @click="clickSelect(6)" style="width: 340rpx;">
+			<view class="view-select-box" @click="clickSelect(6,'连号')" style="width: 340rpx;">
 				<image class="image-selected" v-if="6 == selectIndex" src="/static/images/first/selected.png"></image>
 				<view class="view-select" v-if="6 != selectIndex"></view>
 				<text class="text-type">连号</text>
@@ -67,6 +67,7 @@
 		crownType: '1',
 		banknoteType: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,
 		joinNum: '',
+		typeName: '散钞',
 		numberList: []
 	});
 	// const addForm = ref({
@@ -132,8 +133,9 @@
 		});
 	};
 	
-	const clickSelect = (index) => {
+	const clickSelect = (index, typeName) => {
 		selectIndex.value = index;
+		imageForm.value.typeName = typeName;
 		switch (index) {
 			case 0:
 				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
