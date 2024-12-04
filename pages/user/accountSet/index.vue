@@ -11,17 +11,27 @@
 			<image class="image-enter" src="/static/images/user/enter.png"></image>
 		</view>
 
-		<!-- <view class="view-little-two">
-			<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+		<view class="view-little-two">
+			<view class="view-little" @click="clickSmrz"
+				style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 				<text class="text-name">实名认证</text>
+
+				<view class="text-wc">
+					<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
+					已实名认证个人用户
+				</view>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 			<view class="view-line"></view>
-			<view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+			<view class="view-little" @click="clickBdyhk"
+				style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 				<text class="text-name">绑定银行卡</text>
+				<view class="text-wc">
+					已绑定
+				</view>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-		</view> -->
+		</view>
 
 
 		<view @click="outUser" class="view-little">
@@ -69,10 +79,24 @@
 						<label @click="closePopupOut" class="label-quxiao">取消</label>
 						<label @click="clickuserOut" class="label-queding">确定</label>
 					</view>
-
 				</view>
 			</uni-popup>
 		</view>
+
+		<view>
+			<uni-popup ref="popupYhk" type="center">
+				<view class="view-popup-yhk">
+					<image class="iamge-laba" src="/static/images/head/laba.png"></image>
+					<text class="text-bdthk">绑定银行卡</text>
+					<text class="text-tishi">绑定银行卡之前，需要先进行实名认证。</text>
+					<view class="view-button">
+						<label @click="closePopupYhk" class="label-quxiao">取消</label>
+						<label @click="clickSmrz" class="label-queding">去实名</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+
 	</view>
 
 </template>
@@ -87,6 +111,7 @@
 	const globalConfig = ref(config);
 	const popup = ref(true);
 	const popupOut = ref(true);
+	const popupYhk = ref(true);
 	const selectImg = ref("/static/images/login/xieyi_unselect.png");
 	const selectEnabled = ref(false);
 	// 勾选协议
@@ -119,20 +144,25 @@
 			url: '/pages/user/cancelUser/index'
 		});
 	};
-	
-	
+
+
 	const clickSmrz = () => {
 		uni.navigateTo({
 			url: '/pages/information/nameAuth/index'
 		});
 	};
-	
+
 	const clickBdyhk = () => {
-		uni.navigateTo({
-			url: '/pages/information/nameAuth/index'
-		});
+		popupYhk.value.open()
+		// uni.navigateTo({
+		// 	url: '/pages/information/nameAuth/index'
+		// });
 	};
-	
+
+	const closePopupYhk = () => {
+		popupYhk.value.close()
+	}
+
 	const cancleUser = (e) => {
 		popup.value.open()
 	};
@@ -265,6 +295,24 @@
 			display: block;
 			width: 16rpx;
 			height: 28rpx;
+		}
+
+		.image-dun-dui {
+			width: 28rpx;
+			height: 32rpx;
+			margin-right: 10rpx;
+		}
+
+		.text-wc {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #ABABAB;
+			line-height: 28rpx;
+			display: flex;
+			align-items: center;
+			right: 50rpx;
+			position: absolute;
 		}
 
 		.view-popup {
@@ -475,8 +523,77 @@
 				}
 			}
 
+		}
 
 
+		.view-popup-yhk {
+			width: 620rpx;
+			height: 500rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.iamge-laba {
+			width: 234rpx;
+			height: 188rpx;
+			margin-top: 20rpx;
+		}
+
+		.text-bdthk {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 36rpx;
+			color: #2C2E3B;
+			line-height: 36rpx;
+			margin-top: 10rpx;
+		}
+
+		.text-tishi {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 30rpx;
+			color: #2C2E3B;
+			line-height: 50rpx;
+			margin-top: 24rpx;
+		}
+
+		.view-button {
+			width: 620rpx;
+			height: 108rpx;
+			margin-top: 62rpx;
+			border-top: 2rpx solid #EAEAEA;
+			display: flex;
+			flex-direction: row;
+
+			.label-quxiao {
+				width: 309rpx;
+				height: 108rpx;
+				border-right: 2rpx solid #EAEAEA;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3B;
+				line-height: 48rpx;
+			}
+
+			.label-queding {
+				width: 309rpx;
+				height: 108rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #FFC400;
+				line-height: 48rpx;
+			}
 		}
 
 

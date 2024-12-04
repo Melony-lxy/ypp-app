@@ -11,7 +11,7 @@
 					<text class="text-zdm">姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入真实姓名" type="nickname" maxlength="8" class="text-zhi" />
+					<input placeholder="输入真实姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -22,7 +22,7 @@
 					<text class="text-zdm">身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" class="text-zhi" />
+					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -47,7 +47,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-						<view>{{date}}</view>
+						<view v-if="date">{{date}}</view>
+						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -60,7 +61,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date2" :start="startDate" :end="endDate" @change="bindDateChange2">
-						<view>{{date2}}</view>
+						<view v-if="date2">{{date2}}</view>
+						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -68,12 +70,36 @@
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
 		</view>
+		
+		<view>
+			<uni-popup ref="popupCaogao" type="center">
+				<view class="view-popup">
+					<text class="text-tuichu">检测到未完成的草稿，是否继续上次申请？</text>
+					<view class="view-button">
+						<label @click="closePopupCaogao" class="label-quxiao">取消</label>
+						<label @click="clickCaogao" class="label-queding">确定</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupBaocun" type="center">
+				<view class="view-popup">
+					<text class="text-tuichu">是否确定退出当前编辑</text>
+					<view class="view-button">
+						<label @click="closePopupBaocun" class="label-quxiao">存草稿</label>
+						<label @click="clickBaocun" class="label-queding">确定</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
 <script setup>
 	import {
-		ref,computed
+		ref,computed,
+		onMounted
 	} from 'vue';
 	
 	// 获取日期方法
@@ -92,12 +118,22 @@
 	  day = day > 9 ? day : '0' + day;
 	  return `${year}-${month}-${day}`;
 	};
-	const date = ref(getDate());
-	const date2 = ref('输入日期');
+	const date = ref('');
+	const date2 = ref('');
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
 	const idYxlx = ref(null);
+	
+	const popupCaogao = ref(null);
+	const popupBaocun = ref(null);
+	
+	const closePopupCaogao = () => {
+		popupCaogao.value.close()
+	}
+	const closePopupBaocun = () => {
+		popupBaocun.value.close()
+	}
 	
 	const bindDateChange = (e) => {
 	  date.value = e.detail.value;
@@ -116,6 +152,10 @@
 			url: '/pages/information/personalBankCard/index'
 		});
 	};
+	onMounted(() => {
+		popupCaogao.value.open();
+		popupBaocun.value.open();
+	});
 </script>
 
 <style scoped lang="scss">
@@ -239,6 +279,71 @@
 				justify-content: center;
 				align-items: center;
 			}
+		}
+		
+		.view-popup {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+		
+			.text-tuichu {
+				width: 654rpx;
+				height: 184rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+		
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				text-align: left;
+				font-style: normal;
+			}
+		
+		
+			.view-button {
+				width: 620rpx;
+				height: 108rpx;
+				// border-style: dotted;
+				display: flex;
+				flex-direction: row;
+		
+				.label-quxiao {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-right: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #2C2E3B;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+		
+				.label-queding {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-left: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFC400;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+		
 		}
 	}
 </style>

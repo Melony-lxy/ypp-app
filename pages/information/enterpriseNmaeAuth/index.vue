@@ -23,7 +23,8 @@
 					<text class="text-zdm">营业执照编号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -48,7 +49,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-						<view>{{date}}</view>
+						<view v-if="date">{{date}}</view>
+						<view v-else style="color: #ABABAB;">选择日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -61,7 +63,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date2" :start="startDate" :end="endDate" @change="bindDateChange2">
-						<view>{{date2}}</view>
+						<view v-if="date2">{{date2}}</view>
+						<view v-else style="color: #ABABAB;">选择日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -74,7 +77,7 @@
 				</view>
 				<view class="view-little-input-box">
 					<text v-if="areaAll" class="text-zdy">{{areaAll}}</text>
-					<text v-else class="text-zhi" style="color: #808080;">选择地区</text>
+					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -85,7 +88,8 @@
 					<text class="text-zdm">注册地址(详细信息)</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入地址" type="nickname" maxlength="8" class="text-zhi" />
+					<input placeholder="输入地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -96,7 +100,8 @@
 					<text class="text-zdm">法人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入法人姓名" type="nickname" maxlength="8" class="text-zhi" />
+					<input placeholder="输入法人姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -107,7 +112,8 @@
 					<text class="text-zdm">法人身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" class="text-zhi" />
+					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -132,7 +138,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date3" :start="startDate" :end="endDate" @change="bindDateChange3">
-						<view>{{date3}}</view>
+						<view v-if="date3">{{date3}}</view>
+						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -145,7 +152,8 @@
 				</view>
 				<view class="view-little-input-box">
 					<picker mode="date" :value="date4" :start="startDate" :end="endDate" @change="bindDateChange4">
-						<view>{{date4}}</view>
+						<view v-if="date4">{{date4}}</view>
+						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -157,7 +165,8 @@
 					<text class="text-zdm">联系人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入姓名" type="nickname" maxlength="8" class="text-zhi" />
+					<input placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -167,13 +176,37 @@
 		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
 			:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
 		</AreaSelect>
+
+		<view>
+			<uni-popup ref="popupCaogao" type="center">
+				<view class="view-popup">
+					<text class="text-tuichu">检测到未完成的草稿，是否继续上次申请？</text>
+					<view class="view-button">
+						<label @click="closePopupCaogao" class="label-quxiao">取消</label>
+						<label @click="clickCaogao" class="label-queding">确定</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupBaocun" type="center">
+				<view class="view-popup">
+					<text class="text-tuichu">是否确定退出当前编辑</text>
+					<view class="view-button">
+						<label @click="closePopupBaocun" class="label-quxiao">存草稿</label>
+						<label @click="clickBaocun" class="label-queding">确定</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
 <script setup>
 	import {
 		ref,
-		computed
+		computed,
+		onMounted
 	} from 'vue';
 	import {
 		onLoad,
@@ -196,10 +229,10 @@
 		day = day > 9 ? day : '0' + day;
 		return `${year}-${month}-${day}`;
 	};
-	const date = ref(getDate());
-	const date2 = ref('输入日期');
-	const date3 = ref(getDate());
-	const date4 = ref('输入日期');
+	const date = ref('');
+	const date2 = ref('');
+	const date3 = ref('');
+	const date4 = ref('');
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
@@ -212,6 +245,9 @@
 	const shengIndex = ref(null);
 	const shiIndex = ref(null);
 	const quIndex = ref(null);
+
+	const popupCaogao = ref(null);
+	const popupBaocun = ref(null);
 
 
 	const bindDateChange = (e) => {
@@ -227,7 +263,12 @@
 		date4.value = e.detail.value;
 	};
 
-
+	const closePopupCaogao = () => {
+		popupCaogao.value.close()
+	}
+	const closePopupBaocun = () => {
+		popupBaocun.value.close()
+	}
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -255,12 +296,15 @@
 			url: '/pages/information/enterpriseBankCard/index'
 		});
 	};
+
+	onMounted(() => {
+		popupCaogao.value.open();
+		popupBaocun.value.open();
+	});
 </script>
 
 
 <style scoped lang="scss">
-	
-
 	.container {
 		width: 750rpx;
 		height: 100vh;
@@ -404,5 +448,71 @@
 			align-items: center;
 
 		}
+
+		.view-popup {
+			width: 654rpx;
+			height: 292rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			display: flex;
+			flex-direction: column;
+
+			.text-tuichu {
+				width: 654rpx;
+				height: 184rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				text-align: left;
+				font-style: normal;
+			}
+
+
+			.view-button {
+				width: 620rpx;
+				height: 108rpx;
+				// border-style: dotted;
+				display: flex;
+				flex-direction: row;
+
+				.label-quxiao {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-right: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #2C2E3B;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-queding {
+					width: 309rpx;
+					height: 108rpx;
+					border-top: 1rpx solid #EAEAEA;
+					border-left: 1rpx solid #EAEAEA;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFC400;
+					line-height: 48rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+
+		}
+
 	}
 </style>
