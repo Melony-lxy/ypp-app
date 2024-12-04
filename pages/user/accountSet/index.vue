@@ -11,7 +11,7 @@
 			<image class="image-enter" src="/static/images/user/enter.png"></image>
 		</view>
 
-		<view class="view-little-two">
+		<!-- <view class="view-little-two">
 			<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 				<text class="text-name">实名认证</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
@@ -21,7 +21,7 @@
 				<text class="text-name">绑定银行卡</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-		</view>
+		</view> -->
 
 
 		<view @click="outUser" class="view-little">

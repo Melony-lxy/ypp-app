@@ -11,7 +11,8 @@
 					<text class="text-zdm">企业名称</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入名称" type="nickname" maxlength="8" class="text-zhi" />
+					<input placeholder="输入名称" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
+						class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -22,7 +23,7 @@
 					<text class="text-zdm">营业执照编号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入编号" type="idcard" maxlength="18" class="text-zhi" />
+					<input placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -66,7 +67,6 @@
 				</view>
 			</view>
 
-			<!-- ******************************************************************************************************************** -->
 			<view class="view-input-box" @click="clickAreaOpen">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
@@ -78,7 +78,6 @@
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-			<!-- ******************************************************************************************************************** -->
 
 			<view class="view-input-box">
 				<view class="view-little-input-box">
@@ -166,7 +165,7 @@
 		<label class="label-qd" @click="clickJumpName">确定</label>
 
 		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-		:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
+			:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
 		</AreaSelect>
 	</view>
 </template>
@@ -260,6 +259,8 @@
 
 
 <style scoped lang="scss">
+	
+
 	.container {
 		width: 750rpx;
 		height: 100vh;
@@ -333,8 +334,11 @@
 						font-size: 28rpx;
 						line-height: 28rpx;
 						text-align: right;
+						color: #2C2E3A;
 						// border: 1rpx solid;
 					}
+
+
 
 					.text-zdy {
 						font-weight: 400;
