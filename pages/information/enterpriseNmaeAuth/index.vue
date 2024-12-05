@@ -343,6 +343,7 @@
 			display: flex;
 			flex-direction: column;
 			padding-left: 28rpx;
+			overflow-y: auto;
 
 			.view-input-box {
 				width: 694rpx;

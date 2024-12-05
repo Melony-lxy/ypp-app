@@ -1,6 +1,5 @@
 <template>
 	<view class="container">
-		<!-- 顶部导航栏 -->
 		<view v-if="ifLogin==null||ifLogin==0" class="header">
 			<text class="title">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-btn">登录</label>
@@ -12,31 +11,34 @@
 			</view>
 			<image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image>
 		</view>
-
-		<!-- 功能按钮区域 -->
-		<view class="button-area">
-			<view class="btn-item1" @click="handleInput">
-				<view class="view-shengyu1">
-					<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
-				</view>
-				<image class="image-input" src="/static/images/home/input.png"></image>
-				<label class="label-input">一键输入</label>
+		<view class="view-body">
+			<view class="view-zixun" @click="jumpRedian">
+				<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
+				<text class="text-redian-ming">中国人民银行蛇钞发行通知吧啦吧啦吧啦…</text>
+				<text class="text-redian-shijian">2021/09/25 09:00</text>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-			<view class="btn-item2" @click="handlePhoto">
-				<view class="view-shengyu2">
-					<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+			<view class="button-area">
+				<view class="btn-item1" @click="handleInput">
+					<view class="view-shengyu1">
+						<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
+					</view>
+					<image class="image-input" src="/static/images/home/input.png"></image>
+					<label class="label-input">一键输入</label>
 				</view>
-				<image class="image-photo" src="/static/images/home/photograph.png"></image>
-				<label class="label-photo">一键拍照</label>
+				<view class="btn-item2" @click="handlePhoto">
+					<view class="view-shengyu2">
+						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+					</view>
+					<image class="image-photo" src="/static/images/home/photograph.png"></image>
+					<label class="label-photo">一键拍照</label>
+				</view>
+			</view>
+			<view class="warehouse">
+				<label @click="clickManage" class="manage-btn">立即管理</label>
+				<image class="image-ai" src="/static/images/first/AISmart.png"></image>
 			</view>
 		</view>
-
-		<!-- 仓库管理部分 -->
-		<view class="warehouse">
-			<label @click="clickManage" class="manage-btn">立即管理</label>
-			<image class="image-ai" src="/static/images/first/AISmart.png"></image>
-		</view>
-
 	</view>
 </template>
 
@@ -98,6 +100,12 @@
 		});
 
 	}
+	const jumpRedian = () => {
+		uni.navigateTo({
+			url: '/pages/first/noticeList/index'
+		});
+	
+	}
 
 	const jmupToLogin = () => {
 		uni.navigateTo({
@@ -143,7 +151,7 @@
 			loginSuccess();
 		}
 	});
-	
+
 	onShow(() => {
 		uni.getSystemInfo({
 			success: (res) => {
@@ -160,7 +168,7 @@
 				})
 			},
 		});
-		
+
 	});
 </script>
 
@@ -190,12 +198,11 @@
 		display: flex;
 		flex-direction: column;
 		width: 750rpx;
-		// height: 100vh;
-		// height: 1624rpx;
+		height: 100vh;
 		background-image: url('/static/images/home/background.png');
-		background-size: cover;
+		background-size: 750rpx 1624rpx;
 		background-position: center;
-		overflow: scroll;
+
 
 		.header {
 			display: flex;
@@ -256,14 +263,67 @@
 			}
 		}
 
+		.view-body {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			overflow-y: scroll;
+		}
+
+		.view-zixun {
+			width: 694rpx;
+			flex: 0 0 124rpx;
+			background: linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 100%);
+			border-radius: 12rpx;
+			margin-left: 28rpx;
+			position: relative;
+
+			.image-redian {
+				width: 68rpx;
+				height: 68rpx;
+				position: absolute;
+				left: 18rpx;
+				top: 28rpx;
+			}
+
+			.text-redian-ming {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				position: absolute;
+				left: 98rpx;
+				top: 28rpx;
+			}
+
+			.text-redian-shijian {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				position: absolute;
+				left: 98rpx;
+				bottom: 28rpx;
+			}
+
+			.image-enter {
+				width: 16rpx;
+				height: 24rpx;
+				position: absolute;
+				top: 30rpx;
+				right: 18rpx;
+			}
+		}
+
 		.button-area {
 			display: flex;
-			// justify-content: space-around;
-			margin: 40rpx 0;
+			margin-top: 20rpx;
 			width: 694rpx;
-			height: 384rpx;
+			flex: 0 0 384rpx;
 			margin-left: 28rpx;
-			// border:1rpx dotted;
+			// border: 1rpx dotted;
 
 
 			.btn-item1 {
@@ -360,9 +420,9 @@
 		}
 
 		.warehouse {
-			// border:1rpx solid;
+			// border: 1rpx solid;
 			width: 694rpx;
-			height: 832rpx;
+			flex: 0 0 832rpx;
 			margin-left: 28rpx;
 			margin-top: 20rpx;
 			background-image: url('/static/images/home/warehouse_manage.png');
@@ -389,10 +449,10 @@
 				line-height: 40rpx;
 				text-align: center;
 			}
-			
-			.image-ai{
+
+			.image-ai {
 				position: absolute;
-				top: 28rpx;
+				top: 20rpx;
 				left: 6rpx;
 				width: 160rpx;
 				height: 51rpx;
