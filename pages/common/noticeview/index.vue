@@ -8,8 +8,15 @@
 	import {
 		ref
 	} from 'vue';
+	import {
+		onLoad
+	} from "@dcloudio/uni-app";
+	const url = ref('');
 	
-	const url = ref('http://www.pbc.gov.cn/huobijinyinju/147948/2991918/5165999/index.html');
+	onLoad((options)=>{
+		console.log(options)
+		url.value = JSON.parse(decodeURIComponent(options.noticeLink)) || '';
+	})
 </script>
 
 <style scoped lang="scss">

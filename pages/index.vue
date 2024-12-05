@@ -14,8 +14,15 @@
 		<view class="view-body">
 			<view class="view-zixun" @click="jumpRedian">
 				<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
-				<text class="text-redian-ming">中国人民银行蛇钞发行通知吧啦吧啦吧啦…</text>
-				<text class="text-redian-shijian">2021/09/25 09:00</text>
+
+				<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
+					<swiper-item class="swiper-item-class" v-for="item in newsList">
+						<text class="text-redian-ming">{{item.noticeTitle}}</text>
+						<text class="text-redian-shijian">{{item.createTime}}</text>
+					</swiper-item>
+				</swiper>
+
+
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 			<view class="button-area">
@@ -55,11 +62,17 @@
 	import {
 		getSearchTimes
 	} from '@/api/product/productTemp.js';
+	import {
+		getNoticeTop
+	} from '@/api/system/user.js';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
+
+	// 资讯数据
+	const newsList = ref([]);
 
 	const clickSetting = () => {
 		uni.navigateTo({
@@ -104,7 +117,7 @@
 		uni.navigateTo({
 			url: '/pages/first/noticeList/index'
 		});
-	
+
 	}
 
 	const jmupToLogin = () => {
@@ -150,9 +163,19 @@
 		if (ifLogin.value) {
 			loginSuccess();
 		}
+		getNoticeTop().then(res => {
+			// console.log(JSON.stringify(res))
+			newsList.value = res.data;
+		});
 	});
 
 	onShow(() => {
+
+		getNoticeTop().then(res => {
+			// console.log(JSON.stringify(res))
+			newsList.value = res.data;
+		});
+
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
@@ -168,6 +191,7 @@
 				})
 			},
 		});
+
 
 	});
 </script>
@@ -286,27 +310,43 @@
 				top: 28rpx;
 			}
 
-			.text-redian-ming {
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
+			.swiper-class {
+				width: 540rpx;
+				height: 68rpx;
 				position: absolute;
 				left: 98rpx;
 				top: 28rpx;
+				// border: 1rpx solid red;
+
+				.swiper-item-class {
+					width: 540rpx;
+					height: 68rpx;
+					display: flex;
+					flex-direction: column;
+
+					.text-redian-ming {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						overflow-x: hidden;
+						text-overflow: ellipsis; // 超出显示省略号
+						white-space: nowrap; // 不换行
+					}
+
+					.text-redian-shijian {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						margin-top: 16rpx;
+					}
+				}
+
 			}
 
-			.text-redian-shijian {
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #ABABAB;
-				line-height: 24rpx;
-				position: absolute;
-				left: 98rpx;
-				bottom: 28rpx;
-			}
 
 			.image-enter {
 				width: 16rpx;
