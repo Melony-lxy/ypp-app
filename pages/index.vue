@@ -63,7 +63,7 @@
 		getSearchTimes
 	} from '@/api/product/productTemp.js';
 	import {
-		getNoticeTop
+		getNoticeTop,getQiangGeng
 	} from '@/api/system/user.js';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
@@ -174,6 +174,10 @@
 		getNoticeTop().then(res => {
 			// console.log(JSON.stringify(res))
 			newsList.value = res.data;
+		});
+		getQiangGeng().then(res => {
+			console.log(JSON.stringify(res))
+			
 		});
 
 		uni.getSystemInfo({

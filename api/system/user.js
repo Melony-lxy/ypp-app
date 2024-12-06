@@ -22,6 +22,14 @@ export function getUserProfile() {
 	})
 }
 
+// 查询是否强更
+export function getQiangGeng() {
+	return request({
+		url: '/system/agg/noToken/upgrade',
+		method: 'get'
+	})
+}
+
 // 修改用户个人信息
 export function updateUserProfile(data) {
 	return request({

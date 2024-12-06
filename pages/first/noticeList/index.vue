@@ -14,7 +14,7 @@
 					<customNomore />
 				</template>
 
-				<view class="view-little-box" v-for="item in newsList" @click="goToDetail(item.noticeLink)">
+				<view class="view-little-box" v-for="item in newsList" @click="goToDetail(item)">
 					<view class="content">
 						<view class="main-title">{{ item.noticeTitle }}</view>
 						<view class="sub-title">{{ item.noticeSubHead }}</view>
@@ -49,13 +49,23 @@
 		});
 	};
 	// 跳转详情页
-	const goToDetail = (noticeLink) => {
-		console.log(noticeLink)
-		let link = encodeURIComponent(JSON.stringify(noticeLink))
-		console.log(link)
-		uni.navigateTo({
-			url: '/pages/common/noticeview/index?noticeLink=' + link
-		})
+	const goToDetail = (item) => {
+		// console.log(JSON.stringify(item))
+		if (item.jump == '0') {
+			// console.log(item.noticeLink)
+			let link = encodeURIComponent(JSON.stringify(item.noticeLink))
+			// console.log(link)
+			uni.navigateTo({
+				url: '/pages/common/noticeview/index?noticeLink=' + link
+			})
+		} else if (item.jump == '1') {
+			let content = encodeURIComponent(JSON.stringify(item.noticeContent))
+			uni.navigateTo({
+				url: '/pages/first/noticeDeatil/index?content=' + content + '&time=' + item.createTime +
+					'&title=' + item.noticeTitle
+			})
+		}
+
 	}
 
 	const queryList = (pageNo, pageSize) => {
@@ -66,6 +76,8 @@
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
+				// newItems[1].noticeImageUrl ='';
+					
 				if (res.data.hasNext) {
 					paging.value.completeByNoMore(newItems, false);
 				} else {
@@ -124,7 +136,9 @@
 
 			.view-little-box {
 				width: 694rpx;
-				flex: 0 0 232rpx;
+				// flex: 0 0 210rpx;
+				padding-top: 10rpx;
+				padding-bottom: 10rpx;
 				border-bottom: 2rpx solid #F3F3F3;
 				display: flex;
 				flex-direction: row;
@@ -136,7 +150,7 @@
 					flex: 1;
 					display: flex;
 					flex-direction: column;
-					height: 232rpx;
+					height: 182rpx;
 					// align-items: center;
 					justify-content: center;
 					// border: 1rpx solid red;\
