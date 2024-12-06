@@ -2,7 +2,7 @@
 	<view class="container">
 		<view class="view-header">
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">咨询详情</text>
+			<text class="title-text">咨讯详情</text>
 		</view>
 		<text class="text-first-title">{{title}}</text>
 		<text class="text-time">{{time}}</text>
