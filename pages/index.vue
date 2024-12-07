@@ -176,7 +176,7 @@
 			newsList.value = res.data;
 		});
 		getQiangGeng().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			
 		});
 

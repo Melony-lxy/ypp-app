@@ -336,7 +336,7 @@
 					}
 
 					.text-lxmj {
-						ont-weight: 600;
+						font-weight: 600;
 						font-size: 26rpx;
 						color: #FFC400;
 						line-height: 26rpx;
@@ -527,7 +527,7 @@
 					}
 
 					.text-ckzj-black {
-						ont-weight: 600;
+						font-weight: 600;
 						font-size: 34rpx;
 						color: #2C2E3A;
 						line-height: 28rpx;
