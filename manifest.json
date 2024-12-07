@@ -92,19 +92,6 @@
     "uniStatistics" : {
         "enable" : false
     },
-    // "h5": {
-    //     "devServer": {
-    //         "proxy": {
-    //             "/apibehind": {
-    //                 "target": "https://www.yipinhui.shop/behind",
-    //                 "changeOrigin": true,
-    //                 "pathRewrite": {
-    //                     "^/apibehind": ""
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
     "vueVersion" : "3",
     "locale" : "zh-Hans"
 }

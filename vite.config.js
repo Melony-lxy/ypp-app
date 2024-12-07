@@ -10,8 +10,8 @@ export default defineConfig(() => {
 			// host: '192.168.1.69',
 			proxy: {
 				'/apibehind': {
-					// target: 'https://www.yipinhui.shop/behind', 
-					target: 'http://1.15.232.172:8080', 
+					target: 'https://www.yipinhui.shop/behind', 
+					// target: 'http://1.15.232.172:8080', 
 					changeOrigin: true, // 是否允许跨域
 					rewrite: (path) => path.replace(/^\/apibehind/, ''), // 去掉 /api 前缀
 				},
