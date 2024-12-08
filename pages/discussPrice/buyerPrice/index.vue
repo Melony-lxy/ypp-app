@@ -84,7 +84,6 @@
 					</view>
 					<view v-if="[2, 3, 4, 5, 6, 0].includes(selectTabIndex)"
 						class="view-jiage-box view-jiage-box-yellow">
-						
 						<text class="text-ckzj-red"
 							v-if="[2, 3,4,5].includes(selectTabIndex)">¥{{item.totalPrice}}</text>
 						<text class="text-ckzj-black" v-if="[6].includes(selectTabIndex)">¥{{item.totalPrice}}</text>
@@ -92,8 +91,29 @@
 						<text class="text-ckzj-name-yellow" v-if="[4,5,6].includes(selectTabIndex)">卖家报价:</text>
 						<text class="text-scx" v-if="[4,5,6].includes(selectTabIndex)">参考总价:¥{{item.totalPrice}}</text>
 					</view>
-
-
+					<view v-if="[4, 5, 6].includes(selectTabIndex)" class="view-clock">
+						<image class="image-clock" src="/static/images/discussPrice/clock.png"></image>
+						<text v-if="selectTabIndex==4" class="text-clock">议价剩余时间：23小时23分</text>
+						<text v-if="selectTabIndex==5" class="text-clock">议价时间已失效</text>
+						<text v-if="selectTabIndex==6" class="text-clock">支付剩余时间：1小时23分</text>
+					</view>
+					<view v-if="selectTabIndex==6" class="view-que-xian">
+						<view class="view-qian-banyuan"></view>
+						<view class="view-yuan-xian"></view>
+						<view class="view-hou-banyuan"></view>
+					</view>
+					<view v-if="selectTabIndex==6" class="view-mjty">
+						<text class="text-mjtyjg">¥290000.00</text>
+						<text class="text-mjtyyj">卖家已同意议价:</text>
+					</view>
+					<view v-if="[3,4, 5, 6].includes(selectTabIndex)" class="view-button">
+						<label v-if="selectTabIndex==3" class="label-yellow">提出议价</label>
+						<label v-if="selectTabIndex==4" class="label-yellow">接受议价</label>
+						<label v-if="selectTabIndex==5" class="label-yellow">继续议价</label>
+						<label v-if="selectTabIndex==6" class="label-yellow">去支付</label>
+						<label v-if="selectTabIndex==4" class="label-white">提出议价</label>
+						<label v-if="[4,5,6].includes(selectTabIndex)" class="label-white">查看记录</label>
+					</view>
 				</view>
 
 			</z-paging>
@@ -115,7 +135,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	const paging = ref(null);
-	const selectTabIndex = ref(3)
+	const selectTabIndex = ref(6)
 	const tabList = ref(['全部', '已被终止', '未回复', '1', '2', '3', '4']);
 	const styleType = ref(null);
 	const yiJiaList = ref([]);
@@ -495,18 +515,17 @@
 					align-items: center;
 
 					.text-ckzj-gery {
-						font-weight: 400;
-						font-size: 26rpx;
-						color: #ABABAB;
-						line-height: 26rpx;
-						margin-right: 20rpx;
-					}
-
-					.text-ckzj-name-gery {
 						font-weight: 600;
 						font-size: 34rpx;
 						color: #ABABAB;
 						line-height: 28rpx;
+					}
+
+					.text-ckzj-name-gery {
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
 					}
 
 					.text-scx {
@@ -542,6 +561,132 @@
 					}
 
 
+				}
+
+				.view-clock {
+					width: 654rpx;
+					height: 30rpx;
+					// border: 1rpx solid;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+					display: flex;
+					align-items: center;
+
+					.image-clock {
+						width: 26rpx;
+						height: 26rpx;
+						margin-right: 5rpx;
+					}
+
+					.text-clock {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #BF7D2B;
+						line-height: 28rpx;
+					}
+
+				}
+
+				.view-que-xian {
+					width: 654rpx;
+					height: 46rpx;
+					// border: 1rpx solid;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+					position: relative;
+
+					.view-qian-banyuan {
+						width: 44rpx;
+						height: 44rpx;
+						border-radius: 100%;
+						background: #F8F8F8;
+						position: absolute;
+						right: 650rpx;
+					}
+
+					.view-yuan-xian {
+						width: 650rpx;
+						height: 2rpx;
+						border: 2rpx dashed #F3F3F3;
+					}
+
+					.view-hou-banyuan {
+						width: 44rpx;
+						height: 44rpx;
+						border-radius: 100%;
+						background: #F8F8F8;
+						position: absolute;
+						left: 650rpx;
+					}
+				}
+
+				.view-mjty {
+					width: 654rpx;
+					height: 30rpx;
+					// border: 1rpx solid;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+					display: flex;
+					flex-direction: row-reverse;
+					align-items: center;
+
+					.text-mjtyyj {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #BF7D2B;
+						line-height: 28rpx;
+					}
+
+					.text-mjtyjg {
+						font-weight: 600;
+						font-size: 34rpx;
+						color: #FF5500;
+						line-height: 28rpx;
+					}
+				}
+
+				.view-button {
+					width: 654rpx;
+					height: 60rpx;
+					// border: 1rpx solid;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+					display: flex;
+					flex-direction: row-reverse;
+					align-items: center;
+
+					.label-white {
+						width: 168rpx;
+						height: 56rpx;
+						border-radius: 28rpx;
+						border: 2rpx solid #D8D8D8;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E39;
+						line-height: 28rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						margin-left: 24rpx;
+					}
+
+					.label-yellow {
+						width: 168rpx;
+						height: 56rpx;
+						border-radius: 28rpx;
+						background: #FFC400;
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #FFFFFF;
+						line-height: 28rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						margin-left: 24rpx;
+					}
 				}
 
 

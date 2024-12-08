@@ -6,42 +6,53 @@
 				<text class="title-text">账号设置</text>
 			</view>
 		</view>
-		<view @click="buyTimes" class="view-little">
-			<text class="text-name">购买搜索次数</text>
-			<image class="image-enter" src="/static/images/user/enter.png"></image>
-		</view>
 
-		<!-- <view class="view-little-two">
-			<view class="view-little" @click="clickSmrz"
-				style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
-				<text class="text-name">实名认证</text>
-
-				<view class="text-wc">
-					<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-					已实名认证个人用户
-				</view>
+		<view class="view-body">
+			<view @click="buyTimes" class="view-little">
+				<text class="text-name">购买搜索次数</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-			<view class="view-line"></view>
-			<view class="view-little" @click="clickBdyhk"
-				style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
-				<text class="text-name">绑定银行卡</text>
-				<view class="text-wc">
-					已绑定
+
+			<!-- <view class="view-little-two">
+				<view class="view-little" @click="clickSmrz"
+					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+					<text class="text-name">实名认证</text>
+
+					<view class="text-wc">
+						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
+						已实名认证个人用户
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
+				<view class="view-line"></view>
+				<view class="view-little" @click="clickBdyhk"
+					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+					<text class="text-name">绑定银行卡</text>
+					<view class="text-wc">
+						已绑定
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+			</view> -->
+
+
+			<view @click="outUser" class="view-little">
+				<text class="text-name">退出登陆</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-		</view> -->
+			<view @click="cancleUser" class="view-little">
+				<text class="text-name">注销账号</text>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
 
 
-		<view @click="outUser" class="view-little">
-			<text class="text-name">退出登陆</text>
-			<image class="image-enter" src="/static/images/user/enter.png"></image>
+			<view class="xieyi-limian-aa">
+				<text @click="handleUserAgrement" class="text-kuohao-aa">《艺品品用户协议》</text>
+				<text @click="handlePrivacy" class="text-kuohao-aa">《艺品品隐私协议》</text>
+			</view>
+
 		</view>
-		<view @click="cancleUser" class="view-little">
-			<text class="text-name">注销账号</text>
-			<image class="image-enter" src="/static/images/user/enter.png"></image>
-		</view>
+
 
 		<view>
 			<uni-popup ref="popup" type="center">
@@ -59,7 +70,7 @@
 						</image>
 						<view class="xieyi-limian">
 							<text class="text-putong">阅读并同意</text>
-							<text @click="handleUserAgrement" class="text-kuohao">《账号注销协议》</text>
+							<text @click="handleUserZhuxiao" class="text-kuohao">《账号注销协议》</text>
 						</view>
 					</view>
 					<view class="view-button">
@@ -124,7 +135,7 @@
 		}
 	};
 	// 用户协议
-	const handleUserAgrement = () => {
+	const handleUserZhuxiao = () => {
 		let site = globalConfig.value.appInfo.agreements[3]
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
@@ -157,6 +168,21 @@
 		// uni.navigateTo({
 		// 	url: '/pages/information/nameAuth/index'
 		// });
+	};
+
+	// 隐私协议
+	const handlePrivacy = () => {
+		let site = globalConfig.value.appInfo.agreements[1];
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
+		});
+	};
+	// 用户协议
+	const handleUserAgrement = () => {
+		let site = globalConfig.value.appInfo.agreements[0]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
+		});
 	};
 
 	const closePopupYhk = () => {
@@ -208,10 +234,11 @@
 		display: flex;
 		flex-direction: column;
 		background: #F8F8F8;
+		overflow-y: hidden;
 
 		.header {
 			width: 750rpx;
-			height: 206rpx;
+			flex: 0 0 206rpx;
 			background: #FFFFFF;
 
 
@@ -242,78 +269,114 @@
 			}
 		}
 
-		.view-little-two {
-			width: 694rpx;
-			margin-top: 28rpx;
-			margin-left: 28rpx;
-			border-radius: 12rpx;
-			overflow: hidden;
-			// border: 1rpx solid;
-			position: relative;
-		}
+		.view-body {
+			flex: 1;
+			width: 750rpx;
 
-		.view-little {
-			width: 694rpx;
-			height: 102rpx;
-			background: #FFFFFF;
-			border-radius: 12rpx;
 			display: flex;
-			flex-direction: row;
-			justify-content: space-between;
-			align-items: center;
-			margin-top: 28rpx;
-			margin-left: 28rpx;
-			padding-left: 24rpx;
-			padding-right: 24rpx;
+			flex-direction: column;
+			overflow-y: scroll;
+
+			.view-little-two {
+				width: 694rpx;
+				margin-top: 28rpx;
+				margin-left: 28rpx;
+				border-radius: 12rpx;
+				display: flex;
+				flex-direction: column;
+				// overflow: hidden;
+				// border: 1rpx solid;
+				position: relative;
+			}
+
+			.view-little {
+				width: 694rpx;
+				// height: 102rpx;
+				flex: 0 0 102rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				display: flex;
+				flex-direction: row;
+				justify-content: space-between;
+				align-items: center;
+				margin-top: 28rpx;
+				margin-left: 28rpx;
+				padding-left: 24rpx;
+				padding-right: 24rpx;
 
 
+			}
+
+			.view-line {
+				width: 646rpx;
+				height: 2rpx;
+				// margin-left: 52rpx;
+				border: 1rpx solid #F3F3F3;
+				position: absolute;
+				left: 24rpx;
+				top: 102rpx;
+			}
+
+			.text-name {
+				display: block;
+				// width: 120rpx;
+				height: 30rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 30rpx;
+				text-align: left;
+				font-style: normal;
+			}
+
+			.image-enter {
+				display: block;
+				width: 16rpx;
+				height: 28rpx;
+			}
+
+			.image-dun-dui {
+				width: 28rpx;
+				height: 32rpx;
+				margin-right: 10rpx;
+			}
+
+			.text-wc {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				right: 50rpx;
+				position: absolute;
+			}
+
+			.xieyi-limian-aa {
+
+
+				width: 750rpx;
+				flex: 0 0 100rpx;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				justify-content: center;
+
+				.text-kuohao-aa {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #FFC400;
+					line-height: 36rpx;
+					text-align: left;
+					font-style: normal;
+				}
+			}
 		}
 
-		.view-line {
-			width: 646rpx;
-			height: 2rpx;
-			// margin-left: 52rpx;
-			border: 1rpx solid #F3F3F3;
-			position: absolute;
-			left: 24rpx;
-		}
 
-		.text-name {
-			display: block;
-			// width: 120rpx;
-			height: 30rpx;
-			font-family: PingFangSC, PingFang SC;
-			font-weight: 400;
-			font-size: 30rpx;
-			color: #2C2E3B;
-			line-height: 30rpx;
-			text-align: left;
-			font-style: normal;
-		}
-
-		.image-enter {
-			display: block;
-			width: 16rpx;
-			height: 28rpx;
-		}
-
-		.image-dun-dui {
-			width: 28rpx;
-			height: 32rpx;
-			margin-right: 10rpx;
-		}
-
-		.text-wc {
-			font-family: PingFangSC, PingFang SC;
-			font-weight: 400;
-			font-size: 28rpx;
-			color: #ABABAB;
-			line-height: 28rpx;
-			display: flex;
-			align-items: center;
-			right: 50rpx;
-			position: absolute;
-		}
 
 		.view-popup {
 			width: 620rpx;
