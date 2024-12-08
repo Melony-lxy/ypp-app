@@ -1,3 +1,6 @@
 # yph-app-vue3
 
-易品会安卓项目
+艺品会安卓项目
+
+
+架构 vue3  scss  组合式编程   uniapp

@@ -186,11 +186,11 @@
 			</view>
 
 			<view class="view-box2" v-if="userSelectCount==0">
-				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
+				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
 				<text class="text-shanchu text-shanchu-gery">删除</text>
 			</view>
 			<view class="view-box2" v-else @click="clickOpenPoupSc">
-				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
+				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
 				<text class="text-shanchu text-shanchu-yellow">删除</text>
 			</view>
 
