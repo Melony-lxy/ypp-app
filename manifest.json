@@ -52,7 +52,12 @@
             },
             /* SDK配置 */
             "sdkConfigs" : {
-                "share" : {}
+                "share" : {
+                    "weixin" : {
+                        "appid" : "wx6b2b0b5fec9aae3e",
+                        "UniversalLinks" : ""
+                    }
+                }
             },
             "splashscreen" : {
                 "androidStyle" : "default",
@@ -77,7 +82,8 @@
     "quickapp" : {},
     /* 小程序特有相关 */
     "mp-weixin" : {
-        "appid" : "",
+        "appid" : "wx6b2b0b5fec9aae3e",
+        "path" : "pages/index/index",
         "setting" : {
             "urlCheck" : false
         },

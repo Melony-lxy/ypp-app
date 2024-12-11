@@ -194,7 +194,7 @@
 					}
 
 					.text-bianji {
-						ont-weight: 400;
+						font-weight: 400;
 						font-size: 26rpx;
 						color: #BF7D2B;
 						line-height: 26rpx;

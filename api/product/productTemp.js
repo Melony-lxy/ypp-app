@@ -10,14 +10,15 @@ export function getWarehouseProductList(pageNum, pageSize) {
 }
 
 // 查询入库记录列表
-export function productWarehousingRecordPageList(pageNum, pageSize, match) {
+export function productWarehousingRecordPageList(pageNum, pageSize, match, newlyAddedTag100) {
 	return request({
 		url: '/product/productTemp/productWarehousingRecordPageList',
 		method: 'get',
 		params: {
 			pageNum: pageNum,
 			pageSize: pageSize,
-			match: match
+			match: match,
+			newlyAddedTag100: newlyAddedTag100
 		}
 	})
 }

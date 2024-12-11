@@ -45,6 +45,7 @@
 				<label @click="clickManage" class="manage-btn">立即管理</label>
 				<image class="image-ai" src="/static/images/first/AISmart.png"></image>
 			</view>
+			<view class="view-beian">沪ICP备2024081529号</view>
 		</view>
 	</view>
 </template>
@@ -228,7 +229,7 @@
 		width: 750rpx;
 		height: 100vh;
 		background-image: url('/static/images/home/background.png');
-		background-size: 750rpx 1624rpx;
+		background-size: cover;
 		background-position: center;
 
 
@@ -503,7 +504,19 @@
 			}
 
 		}
-
+		
+		.view-beian{
+			flex: 0 0 60rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 500;
+			font-size: 24rpx;
+			color: #ABABAB;
+			line-height: 40rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		
 
 	}
 </style>
