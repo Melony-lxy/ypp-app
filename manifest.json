@@ -57,6 +57,11 @@
                         "appid" : "wx6b2b0b5fec9aae3e",
                         "UniversalLinks" : ""
                     }
+                },
+                "payment" : {
+                    "alipay" : {
+                        "__platform__" : [ "ios", "android" ]
+                    }
                 }
             },
             "splashscreen" : {

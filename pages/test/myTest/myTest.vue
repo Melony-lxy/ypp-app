@@ -10,27 +10,56 @@
 		computed
 	} from 'vue';
 	const gotoXcx = () => {
-		var weixinShare = null;
-		plus.share.getServices(function(services) {
-			for (var i in services) {
-				var service = services[i];
-				// 获取微信分享对象
-				if (service.id == 'weixin') {
-					weixinShare = service;
-					break;
-				}
+		const data = [{
+				"id": "sinaweibo",
+				"description": "新浪微博",
+				"authenticated": false,
+				"accessToken": "",
+				"nativeClient": false
+			},
+			{
+				"id": "qq",
+				"description": "QQ",
+				"authenticated": false,
+				"accessToken": "",
+				"nativeClient": true
+			},
+			{
+				"id": "weixin",
+				"description": "微信",
+				"authenticated": true,
+				"accessToken": "",
+				"nativeClient": true
 			}
-			weixinShare.send( {
-				content: '我正在使用HBuilderX开发App，赶紧跟我一起来体验！'
-			}, function(){
-				// 分享成功
-			}, function(err) {
-		    // 分享操作失败
-		    // err.code是错误码
-			})
-		}, function(err) {
-			// 获取 services 失败
-		})
+		];
+
+		plus.share.getServices(
+			(data) => {
+				let sweixin = null;
+				data.forEach(item => {
+					if (item.id === "weixin") {
+						sweixin = item
+					}
+				})
+				if (sweixin) {
+					// 跳转到微信小程序
+					sweixin.launchMiniProgram({
+						id: "wx6b2b0b5fec9aae3e", //微信小程序原生id
+						path: '/pages/index/index',
+						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
+						type: 2, // 微信小程序版本类型，
+					});
+				} else {
+					uni.showToast({
+						title: "请安装微信",
+						icon: "none",
+					});
+				}
+			},
+			(err) => {
+				console.log("跳转失败");
+			}
+		);
 
 
 	};

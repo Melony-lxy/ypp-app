@@ -45,7 +45,7 @@
 				<label @click="clickManage" class="manage-btn">立即管理</label>
 				<image class="image-ai" src="/static/images/first/AISmart.png"></image>
 			</view>
-			<view class="view-beian">沪ICP备2024081529号</view>
+			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
 </template>
