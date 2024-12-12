@@ -785,13 +785,17 @@
 
 
 		.view-popup-begin-yijia {
-			width: 654rpx;
-			height: 560rpx;
-			background-image: url('/static/images/discussPrice/yijia_bottom.png');
+			width: 812rpx;
+			height: 922rpx;
+			background-image: url('/static/images/discussPrice/yijia_bottom2.png');
 			background-size: cover;
 			position: relative;
 			display: flex;
 			flex-direction: column;
+			margin-left: 150rpx;
+			margin-bottom: 300rpx;
+			padding-top: 362rpx;
+			// border: 1rpx solid;
 
 			.text-ksyj {
 				display: block;
@@ -804,6 +808,7 @@
 			}
 
 			.text-ksyj-duan {
+				width: 600rpx;
 				font-weight: 400;
 				font-size: 30rpx;
 				color: #2C2E3A;
