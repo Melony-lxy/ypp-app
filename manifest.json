@@ -19,7 +19,8 @@
         /* 模块配置 */
         "modules" : {
             "Camera" : {},
-            "Share" : {}
+            "Share" : {},
+            "Payment" : {}
         },
         /* 应用发布信息 */
         "distribute" : {
@@ -54,13 +55,18 @@
             "sdkConfigs" : {
                 "share" : {
                     "weixin" : {
-                        "appid" : "wx6b2b0b5fec9aae3e",
+                        "appid" : "wxbc46d360f6ce8412",
                         "UniversalLinks" : ""
                     }
                 },
                 "payment" : {
                     "alipay" : {
-                        "__platform__" : [ "ios", "android" ]
+                        "__platform__" : [ "android" ]
+                    },
+                    "weixin" : {
+                        "__platform__" : [ "android" ],
+                        "appid" : "wxbc46d360f6ce8412",
+                        "UniversalLinks" : ""
                     }
                 }
             },
