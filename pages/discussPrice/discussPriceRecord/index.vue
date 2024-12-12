@@ -44,7 +44,7 @@
 
 					<view class="relate-colum sellers">
 						<view class="sub-title">卖家议价</view>
-						<view class="item-row" v-for="(item, i) in 5" :key="`s-${i}`">
+						<view class="item-row" v-for="(item, i) in 3" :key="`s-${i}`">
 							<view class="right-info">
 								<view class="price yellow">¥2888.<text class="number_split">00</text></view>
 								<view class="date">2024-12-12 10:25</view>
@@ -271,6 +271,8 @@
 						flex: 1;
 						padding: 0 28rpx;
 						
+					    &:first-child .item-row {  border: none !important;}
+						
 						&.mine {
 							background: #FFFDF7;
 							box-shadow: 4rpx 0rpx 10rpx 0rpx #FFF1C8;
@@ -286,14 +288,16 @@
 							line-height: 28rpx;
 							text-align: center;
 							padding: 26rpx 0;
+							border-bottom: 1px dashed #D8D8D8;
 						}
-
+						
 						.item-row {
 							height: 114rpx;
 							display: flex;
 							border-top: 1px dashed #D8D8D8;
 							align-items: center;
 							justify-content: space-between;
+						
 
 							.number-icon {
 								width: 26rpx;
