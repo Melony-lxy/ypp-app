@@ -12,6 +12,9 @@
     </view>
     <!-- view-body -->
     <view class="view-body">
+	
+						
+						
       <view class="card-section">
         <view class="address">上海市上海市黄浦区龙华东路金融A座289</view>
         <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
@@ -109,7 +112,7 @@
 
     <view class="fixed-bottom">
       <view class="inner-section">
-        <button class="contact-btn">
+        <button class="contact-btn" open-type="contact" @click="contactUs">
           <image src="../../../static/images/order/contact.png"></image>联系
         </button>
         <view class="btn-group">
@@ -126,6 +129,11 @@
 const clickBack = () => {
   uni.navigateBack({ delta: 1 });
 };
+
+const contactUs = (e) => {
+	console.log(e)
+	alert(e)
+}
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
@@ -137,6 +145,7 @@ const clickBack = () => {
   flex-direction: column;
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
+  background: #F8F8F8;
 }
 
 .fixed-bottom {
@@ -159,6 +168,7 @@ const clickBack = () => {
       background: none;
       border: none;
       margin: 0;
+	  line-height: 30rpx;
 
       &:after {
         display: none;
