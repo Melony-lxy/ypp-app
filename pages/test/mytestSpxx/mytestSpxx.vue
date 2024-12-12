@@ -15,7 +15,7 @@
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	const numberDetailPop = ref(false);
 	const closePopNumberDetail = () => {
-		// console.log('进来了跳转222111444')
+		// console.log('进来了跳转222111444666')
 		numberDetailPop.value = false;
 	};
 	const gotoXcx = () => {
