@@ -2,10 +2,10 @@
 	<view class="container">
 		<view class="view-header">
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">实名认证</text>
+			<text class="title-text">议价记录</text>
 		</view>
 		<view class="view-body">
-			
+			1
 		</view>
 	</view>
 </template>
