@@ -106,10 +106,10 @@
 			// 固定前缀
 			let topic = 'alipays://platformapi/startapp?saId=10000007&qrcode=';
 			let qrCodeUrl = res.data.qr_code;
-			console.log(qrCodeUrl)
-			plus.runtime.openURL(topic + qrCodeUrl, function(error) {
-				console.error('打开第三方应用失败: ' + error.message);
-			})
+			console.log(topic+qrCodeUrl)
+			// plus.runtime.openURL(topic + qrCodeUrl, function(error) {
+			// 	console.error('打开第三方应用失败: ' + error.message);
+			// })
 		})
 	};
 </script>

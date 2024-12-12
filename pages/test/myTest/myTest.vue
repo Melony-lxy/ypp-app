@@ -44,7 +44,7 @@
 				if (sweixin) {
 					// 跳转到微信小程序
 					sweixin.launchMiniProgram({
-						id: "wx6b2b0b5fec9aae3e", //微信小程序原生id
+						id: "gh_83381fcddd3c", //微信小程序原生id
 						path: '/pages/index/index',
 						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
 						type: 2, // 微信小程序版本类型，
