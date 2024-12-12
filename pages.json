@@ -257,6 +257,14 @@
 				"navigationBarTitleText" : ""
 			}
 		},
+		,
+		{
+			"path" : "pages/order/orderDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
 		{
 			"path" : "pages/discussPrice/discussPriceRecord/index",
 			"style" : 
