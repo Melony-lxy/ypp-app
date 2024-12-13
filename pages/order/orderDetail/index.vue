@@ -1,15 +1,12 @@
 <!-- 卖家已发货 -->
 <template>
   <view class="container">
-    <!-- navi-header -->
-    <view class="navi-header">
-      <image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-
-      <view class="header-info">
-        <view class="title">卖家已发货</view>
-        <view class="sub-title">还剩7天自动确认收货</view>
-      </view>
-    </view>
+	<!-- custom-nav-bar -->
+	<custom-nav-bar>
+	  <view class="title">卖家已发货</view>
+	  <view class="sub-title">还剩7天自动确认收货</view>
+	</custom-nav-bar>
+	
     <!-- view-body -->
     <view class="view-body">
       <view class="card-section">
@@ -23,7 +20,7 @@
           <view class="user-name">对方用户昵称</view>
         </view>
         <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-		<view v-show="IS_SHOW">
+		<view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
         <!-- select-gh-box start -->
         <view class="select-gh-box">
           <view class="select-header"><text>已选冠号</text><text>参考价格</text></view>
@@ -75,8 +72,8 @@
           </view>
 		  </view>
         </view>
-		<view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW ? 'opened' : ''">
-		<text>{{ IS_SHOW ? '收起' : '展开'}}</text>
+		<view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
+		<text>{{ IS_SHOW_ALL ? '收起' : '展开'}}</text>
 		<image src="../../../static/images/order/arr-up.png"></image>
 		</view>
         <!-- order-info-box END -->
@@ -130,13 +127,10 @@
 </template>
 <script setup>
 import { ref } from 'vue'
-const IS_SHOW = ref(true)
-const clickBack = () => {
-  uni.navigateBack({ delta: 1 });
-};
+const IS_SHOW_ALL = ref(false)
 
 const toggleEvent = ()=> {
-  IS_SHOW.value = !IS_SHOW.value
+  IS_SHOW_ALL.value = !IS_SHOW_ALL.value
 }
 const contactUs = (e) => {
 	console.log(e)
@@ -153,6 +147,23 @@ const contactUs = (e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  
+  
+  .sub-title {
+    font-weight: 400;
+    font-size: 24rpx;
+    color: #656565;
+    line-height: 24rpx;
+    padding-top: 16rpx;
+  }
+}
+
+.control-box {
+  overflow: hidden;
+  
+  &.part-info {
+	  height: 600rpx;
+  }
 }
 
 .fixed-bottom {
@@ -187,30 +198,6 @@ const contactUs = (e) => {
         display: block;
         margin: 0 auto;
 
-      }
-    }
-
-    .btn {
-      height: 76rpx;
-      line-height: 76rpx;
-      border-radius: 38rpx;
-      border: 2rpx solid #D8D8D8;
-      padding: 0 28rpx;
-      box-shadow: none;
-      outline: none;
-      color: #2C2E39;
-      font-size: 28rpx;
-      display: inline-block;
-      margin-left: 24rpx;
-
-      &:after {
-        display: none;
-      }
-
-      &.btn-confirm {
-        background: #FFC400;
-        color: #fff;
-        border: none
       }
     }
   }
@@ -314,7 +301,7 @@ const contactUs = (e) => {
 	  margin: 0 auto;
 	  width: 140rpx;
 	  text-align: center;
-	  height: 40rpx;
+	  padding: 16rpx 0;
 	  
 	  image { 
 		width: 24rpx;
