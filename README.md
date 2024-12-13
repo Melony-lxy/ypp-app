@@ -2,11 +2,14 @@
 
 艺品会安卓项目
 
-111222
 
 
-架构 vue3  scss  组合式编程   uniapp
+架构 
+vue3  scss  组合式编程   uniapp
 
+
+
+代码提交
 git add .
 git commit -am '我的的修改'
 git pull --no-rebase

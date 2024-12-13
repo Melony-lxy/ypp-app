@@ -26,7 +26,7 @@
 				</view>
 				<view class="view-tishi">
 					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
-					检测到该号码同时存在于3个用户且匹配到标十数组内的所有散钞
+					{{ifDan?'匹配到该用户标百数组内的所有标十':'检测到该号码同时存在于3个用户且匹配到标十数组内的所有散钞'}}
 				</view>
 				<view class="view-list"></view>
 				<view class="view-button">
@@ -59,7 +59,7 @@
 
 
 	const popNumberDetail = ref(null);
-
+	const ifDan = ref(true);
 
 
 	const props = defineProps({
@@ -253,7 +253,7 @@
 
 		.view-tishi {
 			width: 694rpx;
-			height: 80rpx;
+			// height: 80rpx;
 			font-weight: 600;
 			font-size: 28rpx;
 			color: #804E29;
@@ -266,11 +266,13 @@
 				height: 27rpx;
 			}
 		}
-		.view-list{
+
+		.view-list {
 			flex: 1;
 			border: 1rpx dashed;
 		}
-		.view-button{
+
+		.view-button {
 			width: 750rpx;
 			height: 176rpx;
 			background: #FFFFFF;
@@ -278,21 +280,24 @@
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
 			display: flex;
 			align-items: center;
-			.view-unselect{
+
+			.view-unselect {
 				width: 32rpx;
 				height: 32rpx;
 				border: 2rpx solid #C2C2C2;
 				border-radius: 100%;
 				margin-left: 28rpx;
 			}
-			.text-quanxuan{
+
+			.text-quanxuan {
 				font-weight: 500;
 				font-size: 28rpx;
 				color: #161C1F;
 				line-height: 28rpx;
 				margin-left: 10rpx;
 			}
-			.label-qqrspxx{
+
+			.label-qqrspxx {
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
@@ -307,7 +312,7 @@
 				margin-left: 8rpx;
 			}
 		}
-		
+
 
 	}
 </style>
