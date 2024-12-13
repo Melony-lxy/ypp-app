@@ -26,3 +26,4 @@ git push origin test
 合并分支
 git checkout test
 git merge text_ys
+git push origin test
