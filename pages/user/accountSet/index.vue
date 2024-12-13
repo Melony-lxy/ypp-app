@@ -50,7 +50,8 @@
 				<text @click="handleUserAgrement" class="text-kuohao-aa">《艺品品用户协议》</text>
 				<text @click="handlePrivacy" class="text-kuohao-aa">《艺品品隐私协议》</text>
 			</view>
-
+			
+			<view class="view-lxwm">联系我们 400-6080-660</view>
 		</view>
 
 
@@ -374,6 +375,18 @@
 					font-style: normal;
 				}
 			}
+			
+			.view-lxwm{
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 40rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+			}
+			
 		}
 
 
