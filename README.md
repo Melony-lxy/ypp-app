@@ -27,3 +27,14 @@ git push origin test
 git checkout test
 git merge text_ys
 git push origin test
+
+
+查看提交状态
+git status
+
+
+查看分支情况
+git branch -a
+
+删除本地分支 git branch -D 本地分支名
+删除远程分支 git push origin --delete 远程分支名
