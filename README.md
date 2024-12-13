@@ -16,3 +16,13 @@ git pull --no-rebase
 //如果冲突处理冲突
 git add .
 git push origin main
+
+
+新建分支
+git checkout -b test
+git push origin test
+
+
+合并分支
+git checkout test
+git merge text_ys
