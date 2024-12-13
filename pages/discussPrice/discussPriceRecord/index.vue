@@ -100,6 +100,7 @@ const clickJumpName = () => {
 </script>
 
 <style scoped lang="scss">
+@import "@/static/scss/orderCommon.scss";
 .container {
   width: 750rpx;
   height: 100vh;

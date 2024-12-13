@@ -12,20 +12,18 @@
     </view>
     <!-- view-body -->
     <view class="view-body">
-	
-						
-						
       <view class="card-section">
         <view class="address">上海市上海市黄浦区龙华东路金融A座289</view>
         <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
       </view>
-
+	  
       <view class="card-section calendar-bind">
         <view class="avatar-info">
           <image class="avatar" src="../../../static/images/profile.png"></image>
           <view class="user-name">对方用户昵称</view>
         </view>
         <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
+		<view v-show="IS_SHOW">
         <!-- select-gh-box start -->
         <view class="select-gh-box">
           <view class="select-header"><text>已选冠号</text><text>参考价格</text></view>
@@ -75,7 +73,12 @@
           <view>
             <!-- <image class="upload-img" src="../../../static/components/no_more.png"></image> -->
           </view>
+		  </view>
         </view>
+		<view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW ? 'opened' : ''">
+		<text>{{ IS_SHOW ? '收起' : '展开'}}</text>
+		<image src="../../../static/images/order/arr-up.png"></image>
+		</view>
         <!-- order-info-box END -->
       </view>
       <!-- bargaining-records start -->
@@ -110,7 +113,7 @@
       <!-- bargaining-records END -->
     </view>
 
-    <view class="fixed-bottom">
+    <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section">
         <button class="contact-btn" open-type="contact" @click="contactUs">
           <image src="../../../static/images/order/contact.png"></image>联系
@@ -126,13 +129,17 @@
   </view>
 </template>
 <script setup>
+import { ref } from 'vue'
+const IS_SHOW = ref(true)
 const clickBack = () => {
   uni.navigateBack({ delta: 1 });
 };
 
+const toggleEvent = ()=> {
+  IS_SHOW.value = !IS_SHOW.value
+}
 const contactUs = (e) => {
 	console.log(e)
-	alert(e)
 }
 </script>
 <style scoped lang="scss">
@@ -212,7 +219,8 @@ const contactUs = (e) => {
 .view-body {
   flex: 1;
   padding: 20rpx 28rpx;
-  overflow-y: auto;
+  overflow-y: scroll;
+   -webkit-overflow-scrolling: touch;
 
   .card-section {
     background: #fff;
@@ -299,7 +307,29 @@ const contactUs = (e) => {
         }
       }
     }
-
+	.toggle-btn {
+	  color: #ABABAB;
+	  font-size: 26rpx;
+	  font-weight: 500;
+	  margin: 0 auto;
+	  width: 140rpx;
+	  text-align: center;
+	  height: 40rpx;
+	  
+	  image { 
+		width: 24rpx;
+		height: 16rpx;
+		margin: 0 0 0 10rpx;
+		transition: all 0.2s ease-in-out;
+		transform: rotate(-180deg);
+	  }
+	  
+	  &.opened {
+		image {
+			transform: rotate(-360deg);
+		}  
+	  }
+	}
     .order-info-box {
       .order-item {
         display: flex;
