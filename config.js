@@ -12,7 +12,7 @@ const config = {
 		// 应用版本
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.0.3",
+		appVersion: "1.0.4",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		// 应用logo
