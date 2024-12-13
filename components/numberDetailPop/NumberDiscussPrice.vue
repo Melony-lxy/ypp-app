@@ -15,20 +15,62 @@
 							<text class="text-ckjg">参考价格</text>
 							<text class="text-ghbq">冠号标签</text>
 							<view class="view-tag-box">
-								<text class="text-tag">带4</text>
-								<text class="text-tag">尾3</text>
-								<text class="text-tag">全小号</text>
-								<text class="text-tag">龙四带4(不含8)</text>
-								<text class="text-tag">金马王(仅05689)</text>
+								<text class="text-tag"
+									v-for="item in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{item}}</text>
 							</view>
 						</view>
 					</view>
 				</view>
-				<view class="view-tishi">
-					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
-					{{ifDan?'匹配到该用户标百数组内的所有标十':'检测到该号码同时存在于3个用户且匹配到标十数组内的所有散钞'}}
+				<view class="view-zhuangshi" v-if="ifDan" style="width: 694rpx;">
+					<image class="image-qian" src="/static/components/numberDiscuss/left_join.png"></image>
+					<image class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
+					<image class="image-hou" src="/static/components/numberDiscuss/right_join.png"></image>
 				</view>
-				<view class="view-list"></view>
+				<view class="view-tishi" v-if="!ifDan">
+					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
+					检测到该号码同时存在于3个用户且匹配到标十数组内的所有散钞
+				</view>
+				<view v-if="ifDan" class="view-list-dan">
+					<view class="view-tishi" style="position: sticky; top: 0rpx; width: 654rpx;">
+						<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
+						匹配到该用户标百数组内的所有标十
+					</view>
+					<view class="view-hezi-dan" v-for="(item,index) in 20" :key="index">
+						<view class="view-unselect" style="margin-left: 0rpx;"></view>
+						<view class="view-dan-box">
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">J012345611</view>
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">...</view>
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">J012345611</view>
+							<view>
+								<text class="text-tag-cai" v-for="tag in ['全品','PMG68']">{{tag}}</text>
+							</view>
+							<view class="view-ckjg" :class="index%2==0?'view-ckjg-black':'view-ckjg-red'">¥1990.00
+							</view>
+							<view class="view-ckjg-zi">参考价格</view>
+						</view>
+						<view class="view-line"></view>
+						<view class="view-tag-box-content">
+							<text class="text-tag-bq" :class="index%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
+								v-for="tag in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{tag}}</text>
+						</view>
+					</view>
+				</view>
+				<view v-if="!ifDan" class="view-list">
+					<view class="view-first-column">
+						<view class="view-first-column-head">用户</view>
+						<view class="view-first-column-contentd">冠号详情</view>
+					</view>
+					
+					<view class="view-content-column">
+						<view class="view-first-row">
+							<view class="view-row-content" v-for="column in 20">hh</view>
+						</view>
+						<view class="view-content-row" v-for="row in 20">
+							<view class="view-content-content" v-for="column in 20">qq</view>
+						</view>
+					</view>
+					<view class="view-yh-line"></view>
+				</view>
 				<view class="view-button">
 					<view class="view-unselect"></view>
 					<text class="text-quanxuan">全选用户</text>
@@ -59,7 +101,7 @@
 
 
 	const popNumberDetail = ref(null);
-	const ifDan = ref(true);
+	const ifDan = ref(false);
 
 
 	const props = defineProps({
@@ -120,6 +162,62 @@
 </script>
 
 <style scoped lang="scss">
+	.view-unselect {
+		width: 32rpx;
+		height: 32rpx;
+		border: 2rpx solid #C2C2C2;
+		border-radius: 100%;
+		margin-left: 48rpx;
+	}
+
+	.view-hm {
+		font-weight: 600;
+		font-size: 28rpx;
+
+		line-height: 28rpx;
+	}
+
+	.view-hm-grey {
+		color: #ABABAB;
+	}
+
+	.view-hm-black {
+		color: #2C2E3A;
+	}
+
+	.text-tag-cai {
+		font-weight: 400;
+		font-size: 22rpx;
+		color: #BF7D2B;
+		line-height: 22rpx;
+		background: #FDF1DE;
+		border-radius: 16rpx;
+		padding: 4rpx 14rpx;
+		display: inline-block;
+		margin-left: 3rpx;
+	}
+
+	.view-ckjg-black {
+		color: #2C2E3A;
+	}
+
+	.view-ckjg {
+		font-weight: 600;
+		font-size: 28rpx;
+		line-height: 28rpx;
+	}
+
+	.view-ckjg-red {
+		color: #FF5500;
+	}
+
+	.view-ckjg-zi {
+		font-weight: 400;
+		font-size: 24rpx;
+		color: #ABABAB;
+		line-height: 24rpx;
+	}
+
 	.pop-number-detail {
 		width: 750rpx;
 		height: 90vh;
@@ -251,8 +349,45 @@
 
 		}
 
+		.view-zhuangshi {
+			width: 686rpx;
+			height: 60rpx;
+			margin-left: 28rpx;
+			margin-top: -20rpx;
+			display: flex;
+			flex-direction: row;
+			align-items: flex-end;
+			// border: 1rpx solid;
+			position: relative;
+
+			.image-qian {
+				display: block;
+				width: 14rpx;
+				height: 56rpx;
+				position: absolute;
+				left: 20rpx;
+			}
+
+			.image-line {
+				display: block;
+				width: 686rpx;
+				height: 6rpx;
+				position: absolute;
+				bottom: 20rpx;
+			}
+
+			.image-hou {
+				display: block;
+				width: 14rpx;
+				height: 56rpx;
+				position: absolute;
+				right: 20rpx;
+			}
+		}
+
+
 		.view-tishi {
-			width: 694rpx;
+			// width: 694rpx;
 			// height: 80rpx;
 			font-weight: 600;
 			font-size: 28rpx;
@@ -267,9 +402,177 @@
 			}
 		}
 
+		.view-list-dan {
+			flex: 1;
+			margin-top: -25rpx;
+			padding-top: 10rpx;
+			width: 694rpx;
+			background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+			border-radius: 12rpx 12rpx 12rpx 0rpx;
+			border: 2rpx solid #F8F8F8;
+			margin-left: 28rpx;
+			// padding-left: 28rpx;
+
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
+			// position: relative;
+
+
+			.view-hezi-dan {
+				width: 654rpx;
+				flex: 0 0 242rpx;
+				margin-left: 20rpx;
+				// border-top: 1rpx solid #D8D8D8;
+				border-bottom: 2rpx dashed #D8D8D8;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+
+				.view-dan-box {
+					width: 188rpx;
+					height: 186rpx;
+					// border: 1rpx solid;
+					margin-left: 14rpx;
+
+
+
+				}
+
+				.view-line {
+					width: 2rpx;
+					height: 188rpx;
+					border: 1rpx solid;
+					border-image: linear-gradient(270deg, rgba(218, 218, 218, 0), rgba(216, 216, 216, 1), rgba(216, 216, 216, 0)) 1 1;
+					margin-left: 18rpx;
+					margin-right: 18rpx;
+				}
+
+				.view-tag-box-content {
+					width: 380rpx;
+					height: 186rpx;
+					// border: 1rpx solid;
+
+
+					display: flex;
+					flex-direction: row;
+					flex-wrap: wrap;
+					align-content: center;
+
+					.text-tag-bq {
+						margin-left: 10rpx;
+						margin-top: 10rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						height: 26rpx;
+						white-space: nowrap;
+
+						font-weight: 400;
+						font-size: 26rpx;
+						line-height: 26rpx;
+					}
+
+					.text-tag-bq-gery {
+						color: #ABABAB;
+					}
+
+					.text-tag-bq-black {
+						color: #2C2E3A;
+					}
+				}
+			}
+		}
+
 		.view-list {
 			flex: 1;
-			border: 1rpx dashed;
+			display: flex;
+			flex-direction: row;
+			overflow: auto;
+			position: relative;
+
+			.view-first-column {
+				width: 100rpx;
+				height: 100%;
+				border-right: 2rpx solid #D8D8D8;
+				display: flex;
+				flex-direction: column;
+				
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+				.view-first-column-head{
+					height: 104rpx;
+					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+				.view-first-column-contentd{
+					width: 100rpx;
+					flex: 1;
+					padding-left: 20rpx;
+					padding-right: 20rpx;
+					padding-top: 32rpx;
+					display: flex;
+				}
+			}
+
+			.view-yh-line {
+				width: 750rpx;
+				height: 4rpx;
+				background: linear-gradient(301deg, #C2E9B7 0%, #FFC400 100%);
+				position: absolute;
+				left: 0rpx;
+				top: 102rpx;
+			}
+
+			.view-content-column {
+				width: 648rpx;
+				height: 100%;
+				overflow-y: scroll;
+				overflow-x: visible;
+				// display: flex;
+				// flex-direction: column;
+				// z-index: 1;
+
+				.view-first-row {
+					width: 648rpx;
+					height: 104rpx;
+					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+					border-radius: 12rpx 12rpx 0rpx 0rpx;
+					border: 2rpx solid #F8F8F8;
+					display: flex;
+					flex-direction: row;
+					
+					position: sticky;
+					top: 0rpx;
+					.view-row-content{
+						flex:0 0 280rpx;
+						height: 100%;
+						// background: #FFFDF7;
+						border-right: 2rpx solid #D8D8D8;
+					}
+				}
+
+				.view-content-row {
+					width: 648rpx;
+					min-height: 392rpx;
+					background: #FFFDF7;
+					border-bottom: 2rpx solid #D8D8D8;
+					display: flex;
+					flex-direction: row;
+
+					.view-content-content {
+						flex:0 0 280rpx;
+						height: auto;
+						// background: #FFFDF7;
+						border-right: 2rpx solid #D8D8D8;
+						// border: 1rpx solid;
+					}
+				}
+			}
 		}
 
 		.view-button {
@@ -281,13 +584,7 @@
 			display: flex;
 			align-items: center;
 
-			.view-unselect {
-				width: 32rpx;
-				height: 32rpx;
-				border: 2rpx solid #C2C2C2;
-				border-radius: 100%;
-				margin-left: 28rpx;
-			}
+
 
 			.text-quanxuan {
 				font-weight: 500;
