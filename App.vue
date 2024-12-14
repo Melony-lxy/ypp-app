@@ -3,8 +3,7 @@
 		onLoad,
 		onLaunch,
 		onShow,
-		onHide,
-		onTabItemTap
+		onHide
 	} from "@dcloudio/uni-app";
 
 	// 页面显示时的操作
@@ -22,9 +21,7 @@
 		// 		}
 		// 	})
 		// });
-
-
-
+		
 	})
 
 
