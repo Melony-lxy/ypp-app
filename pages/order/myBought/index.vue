@@ -7,85 +7,126 @@
       styleType="button" activeColor="#ABABAB"></uni-segmented-control>
 
     <view class="view-body">
+<!-- 	 <view v-show="current === 1">
+		<scroll-view
+		   :style="{ height: `calc(100vh - 206rpx - 80rpx)`}"
+			scroll-anchoring
+			enableBackToTop="true"
+			@scrolltolower="loadmore()"
+			scroll-with-animation
+			scroll-y
+			lower-threshold="150"
+			class="scoll-page">
+			  <view class="list-wrap">
+				<navigator url="/pages/proDetail/proDetail" hover-class="navigator-hover" class="item-row" v-for="(item, i) in dataList">
+				  <view><image src="https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" mode="aspectFit"></image></view>
+				  <view>{{ i }}</view>	
+				</navigator>
+
+			  </view>
+			<uni-load-more :status="noMoreData ? 'noMoreData' : 'loading'"></uni-load-more>
+		</scroll-view>
+		
+	 </view> -->
       <!-- 全部订单 -->
-      <view v-show="current === 0">
-        <view class="card-section" v-for="(item, i) in dataList" :key="`item-${i}`"
-          :class="`orderBox-${item.orderStatus}`">
-          <view class="order-status" v-if="item.orderStatus !== ''">
-            <view class="order-mark" :class="`status-${item.orderStatus}`"><text class="icon"></text>{{
-              MAP_STATUS[item.orderStatus] }}</view>
-          </view>
-          <view class="avatar-info">
-            <image class="avatar" :src="item.avatar" mode="aspectFill"></image>
-            <view class="user-name">对方用户昵称</view>
-            <view class="contact-seller">联系卖家</view>
-          </view>
-          <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-          <view class="selected-info">
-            <view class="selected-title">成交冠号(共8张)</view>
-            <view class="selected-main">
-              J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-            </view>
-            <!-- 待支付 -->
-            <block v-if="item.orderStatus === 0">
-              <view class="total-price">
-                <text class="t0">参考总价:¥199090.00</text><text class="t1">需付款:</text> <text
-                  class="t2">¥290000.</text><text class="t3">00</text>
-              </view>
-            </block>
-            <block v-else>
-              <view class="total-price">
-                <text class="t0">参考总价:¥199090.00</text><text class="t1">成交总价:</text> <text
-                  class="t2">¥290000.</text><text class="t3">00</text>
-              </view>
-            </block>
-          </view>
-		  <!-- 默认状态 -->
-		  <block v-if="item.orderStatus === ''">
-		    <view class="action-row">
-		      <button class="btn" @click="openDelayPop">延长收货</button>
-			  <button class="btn">申请售后</button>
-		      <button class="btn btn-confirm">确认收货</button>
+		
+		
+		
+	<view v-show="current === 0">
+		<scroll-view
+		   :style="{ height: `calc(100vh - 206rpx - 80rpx)`}"
+			scroll-anchoring
+			enableBackToTop="true"
+			@scrolltolower="loadmore()"
+			scroll-with-animation
+			scroll-y
+			lower-threshold="150"
+			class="scoll-page">
+		  <view class="card-section" v-for="(item, i) in dataList" :key="`item-${i}`"
+		    :class="`orderBox-${item.orderStatus}`">
+		    <view class="order-status" v-if="item.orderStatus !== ''">
+		      <view class="order-mark" :class="`status-${item.orderStatus}`"><text class="icon"></text>{{
+		        MAP_STATUS[item.orderStatus] }}</view>
 		    </view>
-		  </block>
-          <!-- 待支付 -->
-          <block v-if="item.orderStatus === 0">
-            <view class="time-row">
-              <view class="time">支付剩余时间:1:59:59</view>
-              <view><button class="btn btn-confirm">继续支付</button></view>
-            </view>
-          </block>
-          <!-- 售后中 -->
-          <block v-if="item.orderStatus === 1">
-            <view class="action-row">
-              <button class="btn">售后详情</button>
-              <button class="btn btn-confirm">确认收货</button>
-            </view>
-          </block>
-
-          <block v-if="item.orderStatus === 2">
-            <!-- 退款成功 -->
-            <view class="total-price ver-mid spe-info">
-              <view class="refund-txt">已退款成功</view>
-              <view>
-                <text class="t1">退款金额:</text>
-                <text class="t2">¥290000.</text><text class="t3">00</text>
-              </view>
-            </view>
-            <!-- 退款失败 -->
-            <view class="total-price ver-mid spe-info">
-              <view class="refund-txt fail">退款失败</view>
-              <view>
-                <text style="color:#BF7D2B">查看原因</text> <uni-icons color="#BF7D2B" custom-prefix="custom-icon"
-                  type="right" size="14"></uni-icons>
-
-              </view>
-            </view>
-          </block>
-
-        </view>
-      </view>
+		    <view class="avatar-info">
+		      <image class="avatar" :src="item.avatar" mode="aspectFill"></image>
+		      <view class="user-name">对方用户昵称</view>
+		      <view class="contact-seller">联系卖家</view>
+		    </view>
+		    <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
+		    <view class="selected-info">
+		      <view class="selected-title">成交冠号(共8张)</view>
+		      <view class="selected-main">
+		        J012345608、J012345608、J012345608
+		        J012345608、J012345608、J012345608
+		      </view>
+		      <!-- 待支付 -->
+		      <block v-if="item.orderStatus === 0">
+		        <view class="total-price">
+		          <text class="t0">参考总价:¥199090.00</text><text class="t1">需付款:</text> <text
+		            class="t2">¥290000.</text><text class="t3">00</text>
+		        </view>
+		      </block>
+		      <block v-else>
+		        <view class="total-price">
+		          <text class="t0">参考总价:¥199090.00</text><text class="t1">成交总价:</text> <text
+		            class="t2">¥290000.</text><text class="t3">00</text>
+		        </view>
+		      </block>
+		    </view>
+				  <!-- 默认状态 -->
+				  <block v-if="item.orderStatus === ''">
+				    <view class="action-row">
+				      <button class="btn" @click="openDelayPop">延长收货</button>
+					  <button class="btn">申请售后</button>
+				      <button class="btn btn-confirm">确认收货</button>
+				    </view>
+				  </block>
+		    <!-- 待支付 -->
+		    <block v-if="item.orderStatus === 0">
+		      <view class="time-row">
+		        <view class="time">支付剩余时间:1:59:59</view>
+		        <view><button class="btn btn-confirm">继续支付</button></view>
+		      </view>
+		    </block>
+		    <!-- 售后中 -->
+		    <block v-if="item.orderStatus === 1">
+		      <view class="action-row">
+		        <button class="btn">售后详情</button>
+		        <button class="btn btn-confirm">确认收货</button>
+		      </view>
+		    </block>
+		
+		    <block v-if="item.orderStatus === 2">
+		      <!-- 退款成功 -->
+		      <view class="total-price ver-mid spe-info">
+		        <view class="refund-txt">已退款成功</view>
+		        <view>
+		          <text class="t1">退款金额:</text>
+		          <text class="t2">¥290000.</text><text class="t3">00</text>
+		        </view>
+		      </view>
+		      <!-- 退款失败 -->
+		      <view class="total-price ver-mid spe-info">
+		        <view class="refund-txt fail">退款失败</view>
+		        <view>
+		          <text style="color:#BF7D2B">查看原因</text> <uni-icons color="#BF7D2B" custom-prefix="custom-icon"
+		            type="right" size="14"></uni-icons>
+		
+		        </view>
+		      </view>
+		    </block>
+		
+		  </view>
+		  <uni-load-more :status="noMoreData ? 'noMoreData' : 'loading'"></uni-load-more>
+		</scroll-view>
+	</view>
+		
+		
+		
+		
+		
+		
     </view>
 	<!-- 延长收货pop -->
 	<uni-popup ref="delayDeliveryPop" type="center" :animation="false">
@@ -104,17 +145,11 @@
 </template>
 <script setup>
 import { ref } from "vue";
+import { onLoad,onUnload } from "@dcloudio/uni-app"
 const tabMenuList = ref(['全部订单', '待支付', '待收货', '退款中', '已成功'])
 const current = ref(0)
 const delayDeliveryPop = ref(null)
 const toast = ref(null)
-
-// /** 页面类型 */
-// const MAP_PAGE_TYPE = ref({
-//   1: '我买到的',
-//   2: '我卖出的'
-// })
-
 /** 我买到的订单状态 */
 const MAP_STATUS = ref({
   0: '待支付',
@@ -124,7 +159,7 @@ const MAP_STATUS = ref({
   4: '交易关闭',
   5: '异常',
 })
-
+const noMoreData = ref(false)
 /** 测试数据 */
 const dataList = ref([{
   orderStatus: 0,
@@ -156,6 +191,35 @@ const dataList = ref([{
 }
 ])
 
+
+let params = {
+  pageNumber: 1,
+  pageSize: 10,
+  keyword: '',
+  categoryId: ''
+}
+onLoad((e) => {
+  // params.categoryId = e.categoryId
+  params.categoryId = '1348576427264204947'
+  getGoodsHandle()
+})
+
+const loadmore = () => {
+  if(noMoreData.value) return
+  params.pageNumber++
+  getGoodsHandle()
+}
+const getGoodsHandle = async() => {
+	console.log('getGoodsHandle')
+	const { pageNumber, pageSize, keyword, categoryId } = params
+	const { data } = await uni.request({
+	  url: `https://buyer-api.pickmall.cn/buyer/goods/goods/es?pageNumber=${pageNumber}&pageSize=${pageSize}&keyword=${keyword}&categoryId=${categoryId}`
+	})
+	if(data.code !== 200) return
+	const { records, pages } = data.result
+	if(pageNumber + 1 > pages) noMoreData.value = true
+	dataList.value.push(...records)
+}
 
 const tabClick = (e) => {
   if (current.value != e.currentIndex) {
