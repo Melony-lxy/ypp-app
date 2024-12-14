@@ -200,9 +200,16 @@ const tabClick = (e) => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #f8f8f8;
+}
+
+.view-body {
+  flex: 1;
+  padding: 20rpx 28rpx;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+  background: #F8F8F8;
 }
 
 .custom-dialog {
@@ -250,13 +257,6 @@ const tabClick = (e) => {
 			&:after { display: none;}
 		}
 	}
-}
-.view-body {
-  flex: 1;
-  padding: 20rpx 28rpx;
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-  background: #F8F8F8;
 }
 
 .card-section {

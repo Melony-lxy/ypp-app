@@ -1,5 +1,5 @@
 <template>
-	<view class="custom-nav-bar">
+	<view class="custom-nav-bar" @touchmove.prevent>
 		<image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image>
 	
 		<view class="header-info">

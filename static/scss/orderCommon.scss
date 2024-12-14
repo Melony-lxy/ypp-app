@@ -202,6 +202,7 @@
   border-radius: 38rpx;
   border: 2rpx solid #D8D8D8;
   padding: 0 28rpx;
+  min-width: 192rpx;
   box-shadow: none;
   outline: none;
   color: #2C2E39;
@@ -216,7 +217,9 @@
   &.btn-confirm {
     background: #FFC400;
     color: #fff;
-    border: none
+    border: none;
+	
+	&:active { background: #f4bc0e;}
   }
 }
 
@@ -224,4 +227,41 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+}
+// fixed-bottom
+.fixed-bottom {
+  height: 172rpx;
+  background: #fff;
+  border-top: 1rpx solid #EBEBEB;
+
+  .inner-section {
+    height: 110rpx;
+    padding: 34rpx 28rpx 0;
+    display: flex;
+    justify-content: space-between;
+
+    .contact-btn {
+      width: 80rpx;
+      height: 100rpx;
+      padding: 4rpx 0 0;
+      font-size: 22rpx;
+      color: #656565;
+      background: none;
+      border: none;
+      margin: 0;
+	  line-height: 30rpx;
+
+      &:after {
+        display: none;
+      }
+
+      image {
+        width: 44rpx;
+        height: 44rpx;
+        display: block;
+        margin: 0 auto;
+
+      }
+    }
+  }
 }

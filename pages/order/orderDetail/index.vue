@@ -120,7 +120,6 @@
           <button class="btn">申请售后</button>
           <button class="btn btn-confirm">确认收货</button>
         </view>
-
       </view>
     </view>
   </view>
@@ -163,43 +162,6 @@ const contactUs = (e) => {
   
   &.part-info {
 	  height: 600rpx;
-  }
-}
-
-.fixed-bottom {
-  height: 172rpx;
-  background: #fff;
-  border-top: 1rpx solid #EBEBEB;
-
-  .inner-section {
-    height: 110rpx;
-    padding: 34rpx 12rpx 0;
-    display: flex;
-    justify-content: space-between;
-
-    .contact-btn {
-      width: 80rpx;
-      height: 100rpx;
-      padding: 4rpx 0 0;
-      font-size: 22rpx;
-      color: #656565;
-      background: none;
-      border: none;
-      margin: 0;
-	  line-height: 30rpx;
-
-      &:after {
-        display: none;
-      }
-
-      image {
-        width: 44rpx;
-        height: 44rpx;
-        display: block;
-        margin: 0 auto;
-
-      }
-    }
   }
 }
 
