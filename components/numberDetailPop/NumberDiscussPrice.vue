@@ -63,10 +63,10 @@
 					
 					<view class="view-content-column">
 						<view class="view-first-row">
-							<view class="view-row-content" v-for="column in 20">hh</view>
+							<view class="view-row-content" v-for="column in 20"></view>
 						</view>
 						<view class="view-content-row" v-for="row in 20">
-							<view class="view-content-content" v-for="column in 20">qq</view>
+							<view class="view-content-content" v-for="column in 20"></view>
 						</view>
 					</view>
 					<view class="view-yh-line"></view>
