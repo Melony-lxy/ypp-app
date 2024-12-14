@@ -5,7 +5,7 @@
     <view class="view-body">
       <scroll-view>
         <!-- top-detail  start-->
-        <view class="discussprice-section top-detail">
+        <view class="discussprice-section top-detail calendar-bind">
           <view class="avatar-info">
             <image class="avatar" src="../../../static/images/profile.png"></image>
             <view class="user-name">对方用户昵称</view>
