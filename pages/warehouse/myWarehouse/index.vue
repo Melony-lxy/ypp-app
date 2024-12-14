@@ -2,9 +2,9 @@
 	<view class="normal-login-container">
 		<view class="view-my">
 			<text class="text-my-title">我的仓库</text>
-			<label v-if="isRuku==2" class="label-my">
-				<image class="image-my" src="../../../static/images/warehouse/add.png"></image>
-				<text class="text-my-add" @click="jumpAdd()">添加宝贝</text>
+			<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
+				<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
+				<text class="text-my-add" >添加宝贝</text>
 			</label>
 		</view>
 		<view class="view-member">
@@ -42,13 +42,18 @@
 				</view>
 			</view>
 		</view>
+		<view class="view-weiyue">
+			<image class="image-hong-tan" src="/static/images/warehouse/hong_tanhao.png" />
+			<text class="text-b-wyts">您有一次违约记录</text>
+			<image class="image-ckxq" src="/static/images/warehouse/ckxq.png" />
+		</view>
+		<view class="view-wdjy"></view>
+		<view class="view-dfk"></view>
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
-
-
 		<view class="view-page-warehouse" v-if="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
 				:default-page-size="10" :auto-clean-list-when-reload="false">
@@ -276,7 +281,7 @@
 				} else {
 					isRuku.value = 1;
 				}
-				
+				// isRuku.value = 2;
 			}
 		}).catch(res => {
 			pagingWarehouse.value.complete(false);
@@ -487,9 +492,9 @@
 </script>
 
 <style lang="scss" scoped>
-	page {
-		background: #F8F8F8;
-	}
+	// page {
+	// 	background: #F8F8F8;
+	// }
 
 	.normal-login-container {
 		width: 750rpx;
@@ -503,6 +508,7 @@
 			height: 204rpx;
 			background: linear-gradient(217deg, #F1FCFF 0%, #FCEFD3 100%);
 			background-image: url('../../../static/images/warehouse/head_image.png');
+			background-size: cover;
 			display: flex;
 			flex-direction: row;
 
@@ -523,32 +529,31 @@
 			}
 
 			.label-my {
-				margin-top: 120rpx;
-				width: 162rpx;
-				height: 52rpx;
-				background: #FFC400;
-				border-radius: 26rpx;
+				margin-top: 108rpx;
+				width: 100rpx;
+				height: 80rpx;
+				// background: #FFC400;
+				// border-radius: 26rpx;
 				display: flex;
-				justify-content: center;
+				flex-direction: column;
+				// justify-content: center;
 				align-items: center;
-				margin-left: 116rpx;
-				border-width: 0;
+				margin-left: 160rpx;
+				// border-width: 0;
+				// border: 1rpx solid;
 
 				.image-my {
-					width: 18rpx;
-					height: 18rpx;
+					width: 60rpx;
+					height: 50rpx;
 				}
 
 				.text-my-add {
-					width: 104rpx;
-					height: 26rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
-					font-size: 22rpx;
-					color: #FFFFFF;
-					line-height: 26rpx;
-					text-align: center;
-					font-style: normal;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+					margin-top: 6rpx;
 				}
 			}
 		}
@@ -561,6 +566,7 @@
 			background-size: cover;
 			background-position: center;
 			background-repeat: no-repeat;
+			z-index: 40;
 
 			.view-member-head {
 				margin-top: 30rpx;
@@ -777,6 +783,50 @@
 				}
 			}
 		}
+		
+		.view-weiyue{
+			width: 670rpx;
+			height: 100rpx;
+			background-image: url('../../../static/images/warehouse/wyd.png');
+			background-size: cover;
+			margin-top: -28rpx;
+			z-index: 20;
+			display: flex;
+			align-items: center;
+			padding-top: 10rpx;
+			.image-hong-tan{
+				width: 28rpx;
+				height: 28rpx;
+				margin-left: 24rpx;
+			}
+			.text-b-wyts{
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FF5500;
+				line-height: 28rpx;
+				margin-left: 8rpx;
+			}
+			.image-ckxq{
+				width: 152rpx;
+				height: 50rpx;
+				margin-left: 200rpx;
+			}
+		}
+		.view-wdjy{
+			width: 694rpx;
+			height: 188rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-top: 20rpx;
+		}
+		.view-dfk{
+			width: 690rpx;
+			height: 114rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-top: 10rpx;
+		}
 
 		.image-placeholder {
 			width: 268rpx;
@@ -825,6 +875,7 @@
 			display: flex;
 			width: 750rpx;
 			overflow-y: hidden;
+			margin-top: 20rpx;
 			// border: 1rpx solid;
 		}
 

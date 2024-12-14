@@ -60,13 +60,36 @@
 						<view class="view-first-column-head">用户</view>
 						<view class="view-first-column-contentd">冠号详情</view>
 					</view>
-					
+
 					<view class="view-content-column">
 						<view class="view-first-row">
-							<view class="view-row-content" v-for="column in 20"></view>
+							<view class="view-row-content" v-for="column in 20">
+								<image class="image-touxiang" src="/static/images/profile.png"></image>
+								<text class="text--nc">用户1234</text>
+							</view>
 						</view>
 						<view class="view-content-row" v-for="row in 20">
-							<view class="view-content-content" v-for="column in 20"></view>
+							<view class="view-content-content"
+								:class="columnIndex%2==0?'view-content-content-yellow':''"
+								v-for="(column,columnIndex) in 20">
+								<view class="view-unselect" style="margin-left: 0rpx;"></view>
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">J012345611
+								</view>
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...</view>
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">J012345611
+								</view>
+								<view>
+									<text class="text-tag-cai" v-for="tag in ['全品','PMG68']">{{tag}}</text>
+								</view>
+								<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">¥1990.00
+								</view>
+								<view class="view-ckjg-zi">参考价格</view>
+
+								<view class="view-tag-box-content">
+									<text class="text-tag-bq" :class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
+										v-for="tag in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{tag}}</text>
+								</view>
+							</view>
 						</view>
 					</view>
 					<view class="view-yh-line"></view>
@@ -497,19 +520,21 @@
 				border-right: 2rpx solid #D8D8D8;
 				display: flex;
 				flex-direction: column;
-				
+
 				font-weight: 400;
 				font-size: 26rpx;
 				color: #ABABAB;
 				line-height: 26rpx;
-				.view-first-column-head{
+
+				.view-first-column-head {
 					height: 104rpx;
 					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
 					display: flex;
 					align-items: center;
 					justify-content: center;
 				}
-				.view-first-column-contentd{
+
+				.view-first-column-contentd {
 					width: 100rpx;
 					flex: 1;
 					padding-left: 20rpx;
@@ -540,36 +565,56 @@
 				.view-first-row {
 					width: 648rpx;
 					height: 104rpx;
-					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+
 					border-radius: 12rpx 12rpx 0rpx 0rpx;
-					border: 2rpx solid #F8F8F8;
+					// border-right: 2rpx solid #F8F8F8;
 					display: flex;
 					flex-direction: row;
-					
+
 					position: sticky;
 					top: 0rpx;
-					.view-row-content{
-						flex:0 0 280rpx;
+
+					.view-row-content {
+						flex: 0 0 280rpx;
 						height: 100%;
 						// background: #FFFDF7;
 						border-right: 2rpx solid #D8D8D8;
+						background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+						display: flex;
+						align-items: center;
+
+						.image-touxiang {
+							width: 56rpx;
+							height: 56rpx;
+						}
+
+						.text--nc {
+							font-weight: 400;
+							font-size: 28rpx;
+							color: #2C2E3A;
+							line-height: 28rpx;
+						}
+
 					}
 				}
 
 				.view-content-row {
 					width: 648rpx;
 					min-height: 392rpx;
-					background: #FFFDF7;
+
 					border-bottom: 2rpx solid #D8D8D8;
 					display: flex;
 					flex-direction: row;
 
 					.view-content-content {
-						flex:0 0 280rpx;
+						flex: 0 0 280rpx;
 						height: auto;
-						// background: #FFFDF7;
 						border-right: 2rpx solid #D8D8D8;
 						// border: 1rpx solid;
+					}
+
+					.view-content-content-yellow {
+						background: #FFFDF7;
 					}
 				}
 			}
