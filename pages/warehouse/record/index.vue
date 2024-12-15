@@ -135,7 +135,7 @@
 		// console.log('pageSize:' + pageSize);
 
 		productWarehousingRecordPageList(pageNo, pageSize, match.value, newlyAddedTag100.value).then(res => {
-			console.log('res:', JSON.stringify(res));
+			// console.log('res:', JSON.stringify(res));
 			// console.log('接口调用了');
 			if (res.code == 200) {
 				const newItems = res.data.rows || [];

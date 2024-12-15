@@ -1,5 +1,5 @@
 <template>
-	<view>
+	<view class="view-container">
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
 		
 		<NumberDiscussPrice v-if="numberDetailPop==true" @close="closePopNumberDetail" >
@@ -24,14 +24,20 @@
 </script>
 
 <style>
-	.label-text {
-		width: 100rpx;
-		height: 100rpx;
-		border: 1rpx solid;
-		margin-top: 300rpx;
-		margin-left: 200rpx;
+	.view-container{
+		width: 750rpx;
+		height: 100vh;
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		
+		.label-text{
+			width: 200rpx;
+			height: 100rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: yellow;
+		}
 	}
 </style>

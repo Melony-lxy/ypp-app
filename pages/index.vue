@@ -64,7 +64,8 @@
 		getSearchTimes
 	} from '@/api/product/productTemp.js';
 	import {
-		getNoticeTop,getQiangGeng
+		getNoticeTop,
+		getQiangGeng
 	} from '@/api/system/user.js';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
@@ -92,6 +93,7 @@
 			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
+
 				// console.log(JSON.stringify(res));
 				// shibie_image.value = res.tempFilePaths[0];
 				let objStr = encodeURIComponent(JSON.stringify(res))
@@ -100,6 +102,40 @@
 				});
 			}
 		});
+
+		// uni.showActionSheet({
+		// 	title: '当您使用APP时，会在拍照识别、添加宝贝、头像更换时访问相机（摄像头）及相册权限。不授权上述权限，不影响APP其他功能正常使用。',
+		// 	itemList: ['相机', '相册'],
+		// 	success: function (res) {
+		// 		console.log('选中了第' + (res.tapIndex + 1) + '个按钮');
+		// 	},
+		// 	fail: function (res) {
+		// 		console.log(res.errMsg);
+		// 	}
+		// });
+
+		// // 获取设备品牌
+		// const brand = uni.getSystemInfoSync().deviceBrand.toLowerCase();
+		// console.log('brand手机品牌'+brand);
+		// const hasPermission = plus.android.checkPermission('android.permission.CAMERA');
+		//   if (hasPermission) {
+		//     console.log('相机权限已授予');
+		//     // 执行相机相关操作
+		//   } else {
+		//     console.log('相机权限未授予');
+		//     // 提示用户授予权限，或者调用申请权限的函数
+
+		//   }
+
+		// plus.android.requestPermissions(['android.permission.CAMERA'],
+		// 	(e) => {
+		// 		console.log(JSON.stringify(e))
+		// 	})
+
+		// plus.android.requestPermissions(['android.permission.READ_EXTERNAL_STORAGE'],
+		// 	(e) => {
+		// 		console.log(JSON.stringify(e))
+		// 	})
 
 	}
 	const clickManage = () => {
@@ -178,7 +214,7 @@
 		});
 		getQiangGeng().then(res => {
 			// console.log(JSON.stringify(res))
-			
+
 		});
 
 		uni.getSystemInfo({
@@ -504,8 +540,8 @@
 			}
 
 		}
-		
-		.view-beian{
+
+		.view-beian {
 			flex: 0 0 60rpx;
 			font-family: PingFangSC, PingFang SC;
 			font-weight: 500;
@@ -516,7 +552,7 @@
 			align-items: center;
 			justify-content: center;
 		}
-		
+
 
 	}
 </style>

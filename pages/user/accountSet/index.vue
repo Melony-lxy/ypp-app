@@ -13,18 +13,26 @@
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 
-			<!-- <view class="view-little-two">
+			<view class="view-little-two">
+				<view class="view-little" @click="clickBdyhk"
+					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+					<text class="text-name">违约记录</text>
+					<view class="text-wc">
+						1次
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+				<view class="view-line"></view>
 				<view class="view-little" @click="clickSmrz"
 					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">实名认证</text>
-
 					<view class="text-wc">
 						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
 						已实名认证个人用户
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-line"></view>
+				<view class="view-line2"></view>
 				<view class="view-little" @click="clickBdyhk"
 					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">绑定银行卡</text>
@@ -33,7 +41,7 @@
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-			</view> -->
+			</view>
 
 
 			<view @click="outUser" class="view-little">
@@ -51,6 +59,7 @@
 				<text @click="handlePrivacy" class="text-kuohao-aa">《艺品品隐私协议》</text>
 			</view>
 
+			<view class="view-lxwm">联系我们 400-6080-660</view>
 		</view>
 
 
@@ -309,12 +318,18 @@
 
 			.view-line {
 				width: 646rpx;
-				height: 2rpx;
-				// margin-left: 52rpx;
 				border: 1rpx solid #F3F3F3;
 				position: absolute;
 				left: 24rpx;
 				top: 102rpx;
+			}
+			
+			.view-line2 {
+				width: 646rpx;
+				border: 1rpx solid #F3F3F3;
+				position: absolute;
+				left: 24rpx;
+				bottom: 102rpx;
 			}
 
 			.text-name {
@@ -374,6 +389,18 @@
 					font-style: normal;
 				}
 			}
+
+			.view-lxwm {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 40rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				// border: 1rpx solid;
+			}
+
 		}
 
 

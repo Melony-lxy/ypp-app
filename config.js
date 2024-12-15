@@ -1,9 +1,9 @@
 // 应用全局配置
 const config = {
 	//正式环境url地址
-	// baseUrl: 'https://yipinhui.shop/behind',
+	baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
-	baseUrl: '/apibehind',
+	// baseUrl: '/apibehind',
 	//baseUrl: 'http://1.15.232.172:8080',
 	// 应用信息
 	appInfo: {
@@ -12,7 +12,7 @@ const config = {
 		// 应用版本
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.0.3",
+		appVersion: "1.0.4",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		// 应用logo

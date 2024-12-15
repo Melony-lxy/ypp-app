@@ -2,9 +2,9 @@
 	<view class="normal-login-container">
 		<view class="view-my">
 			<text class="text-my-title">我的仓库</text>
-			<label v-if="isRuku==2" class="label-my">
-				<image class="image-my" src="../../../static/images/warehouse/add.png"></image>
-				<text class="text-my-add" @click="jumpAdd()">添加宝贝</text>
+			<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
+				<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
+				<text class="text-my-add">添加宝贝</text>
 			</label>
 		</view>
 		<view class="view-member">
@@ -42,13 +42,52 @@
 				</view>
 			</view>
 		</view>
+		<view class="view-weiyue">
+			<image class="image-hong-tan" src="/static/images/warehouse/hong_tanhao.png" />
+			<text class="text-b-wyts">您有一次违约记录</text>
+			<image class="image-ckxq" src="/static/images/warehouse/ckxq.png" />
+		</view>
+		<view class="view-wdjy">
+			<view class="view-wdjy-first">
+				<text class="text-wdjy">我的交易</text>
+				<view class="text-tixian">提现
+					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
+				</view>
+			</view>
+			<view class="view-wdjy-second">
+				<view class="view-wdjy-little-box">
+					<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
+					<text class="text-tishi-weben">我买到的</text>
+					<text class="text-hong-shu">9</text>
+				</view>
+				<view class="view-wdjy-little-box">
+					<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
+					<text class="text-tishi-weben">我卖出的</text>
+					<text class="text-hong-shu">10</text>
+				</view>
+				<view class="view-wdjy-little-box">
+					<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
+					<text class="text-tishi-weben">议价</text>
+					<text class="text-hong-shu">1</text>
+				</view>
+				<view class="view-wdjy-little-box">
+					<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
+					<text class="text-tishi-weben">我的发布</text>
+					<text class="text-hong-shu">1</text>
+				</view>
+			</view>
+		</view>
+		<view class="view-dfk">
+			<text class="text-dfk">待付款</text>
+			<text class="text-hml">J012345678 J01234567 J01234567</text>
+			<text class="text-syzf">剩余支付时间：23:34:08</text>
+			<label class="label-ljzf">立即支付</label>
+		</view>
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
-
-
 		<view class="view-page-warehouse" v-if="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
 				:default-page-size="10" :auto-clean-list-when-reload="false">
@@ -115,9 +154,7 @@
 							<image class="image-driect" :style="{marginLeft:driectMarginLeft}"
 								src="../../../static/images/warehouse/direct.png"></image>
 							<view class="loong-bank-little">
-								<label
-									v-for="litleItem in (tagLittleList)"
-									:key="litleItem.id" class="label-tag"
+								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag"
 									@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
 									<text class="text-tag-name">{{litleItem.name}}</text>
 									<text class="text-tag-num">x{{litleItem.count}}</text>
@@ -271,12 +308,12 @@
 					} else {
 						pagingWarehouse.value.completeByNoMore(newItems, true);
 					}
-					
-					tagLittleList.value=newItems[0].jsonObject.san.countList;
+
+					tagLittleList.value = newItems[0].jsonObject.san.countList;
 				} else {
 					isRuku.value = 1;
 				}
-				
+				// isRuku.value = 2;
 			}
 		}).catch(res => {
 			pagingWarehouse.value.complete(false);
@@ -289,7 +326,7 @@
 		// console.log(type)
 		// console.log('tagList:'+JSON.stringify(tagList))
 		tagLittleList.value = tagList;
-		
+
 		if (type == 1) {
 			crownType.value = '1';
 			driectMarginLeft.value = '70rpx';
@@ -487,9 +524,9 @@
 </script>
 
 <style lang="scss" scoped>
-	page {
-		background: #F8F8F8;
-	}
+	// page {
+	// 	background: #F8F8F8;
+	// }
 
 	.normal-login-container {
 		width: 750rpx;
@@ -503,6 +540,7 @@
 			height: 204rpx;
 			background: linear-gradient(217deg, #F1FCFF 0%, #FCEFD3 100%);
 			background-image: url('../../../static/images/warehouse/head_image.png');
+			background-size: cover;
 			display: flex;
 			flex-direction: row;
 
@@ -523,32 +561,31 @@
 			}
 
 			.label-my {
-				margin-top: 120rpx;
-				width: 162rpx;
-				height: 52rpx;
-				background: #FFC400;
-				border-radius: 26rpx;
+				margin-top: 108rpx;
+				width: 100rpx;
+				height: 80rpx;
+				// background: #FFC400;
+				// border-radius: 26rpx;
 				display: flex;
-				justify-content: center;
+				flex-direction: column;
+				// justify-content: center;
 				align-items: center;
-				margin-left: 116rpx;
-				border-width: 0;
+				margin-left: 160rpx;
+				// border-width: 0;
+				// border: 1rpx solid;
 
 				.image-my {
-					width: 18rpx;
-					height: 18rpx;
+					width: 60rpx;
+					height: 50rpx;
 				}
 
 				.text-my-add {
-					width: 104rpx;
-					height: 26rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
-					font-size: 22rpx;
-					color: #FFFFFF;
-					line-height: 26rpx;
-					text-align: center;
-					font-style: normal;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+					margin-top: 6rpx;
 				}
 			}
 		}
@@ -561,6 +598,7 @@
 			background-size: cover;
 			background-position: center;
 			background-repeat: no-repeat;
+			z-index: 40;
 
 			.view-member-head {
 				margin-top: 30rpx;
@@ -744,10 +782,10 @@
 						text-align: left;
 						font-style: normal;
 					}
-					
-					.image-shuru{
+
+					.image-shuru {
 						width: 16rpx;
-					    height: 24rpx;
+						height: 24rpx;
 						margin-left: 6rpx;
 					}
 				}
@@ -775,6 +813,187 @@
 						margin-left: 12rpx;
 					}
 				}
+			}
+		}
+
+		.view-weiyue {
+			width: 670rpx;
+			height: 100rpx;
+			background-image: url('../../../static/images/warehouse/wyd.png');
+			background-size: cover;
+			margin-top: -28rpx;
+			z-index: 20;
+			display: flex;
+			align-items: center;
+			padding-top: 10rpx;
+
+			.image-hong-tan {
+				width: 28rpx;
+				height: 28rpx;
+				margin-left: 24rpx;
+			}
+
+			.text-b-wyts {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FF5500;
+				line-height: 28rpx;
+				margin-left: 8rpx;
+			}
+
+			.image-ckxq {
+				width: 152rpx;
+				height: 50rpx;
+				margin-left: 200rpx;
+			}
+		}
+
+
+		.view-wdjy {
+			width: 694rpx;
+			height: 188rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-top: 20rpx;
+
+			.view-wdjy-first {
+				display: flex;
+				flex-direction: row;
+				justify-content: space-between;
+				padding: 24rpx 20rpx;
+
+				.text-wdjy {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+				}
+
+				.text-tixian {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFC400;
+					line-height: 28rpx;
+				}
+
+				.image-kuozhan-yellow {
+					width: 16rpx;
+					height: 24rpx;
+				}
+			}
+
+			.view-wdjy-second {
+				display: flex;
+				flex-direction: row;
+
+				.view-wdjy-little-box {
+					width: 100rpx;
+					height: 78rpx;
+					margin: 10rpx 36rpx;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					position: relative;
+
+					.image-cdtb {
+						width: 44rpx;
+						height: 44rpx;
+					}
+
+					.text-tishi-weben {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #656565;
+						line-height: 22rpx;
+						margin-top: 12rpx;
+					}
+
+					.text-hong-shu {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 22rpx;
+						color: #FFFFFF;
+						line-height: 22rpx;
+						padding: 2rpx 10rpx;
+						background: #FF5500;
+						border-radius: 100%;
+						position: absolute;
+						top: 0rpx;
+						right: 0rpx;
+					}
+				}
+			}
+		}
+
+		.view-dfk {
+			width: 690rpx;
+			height: 114rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			margin-top: 10rpx;
+			position: relative;
+
+			.text-dfk {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				position: absolute;
+				left: 20rpx;
+				top: 16rpx;
+			}
+
+			.text-hml {
+				width: 306rpx;
+				height: 24rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				position: absolute;
+				left: 114rpx;
+				top: 20rpx;
+				white-space: nowrap;
+				/* 防止换行 */
+				overflow: hidden;
+				/* 隐藏超出部分 */
+				text-overflow: ellipsis;
+				/* 超出部分显示省略号 */
+				// border: 1rpx solid;
+			}
+
+			.text-syzf {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #BF7D2B;
+				line-height: 24rpx;
+				position: absolute;
+				left: 20rpx;
+				bottom: 28rpx;
+			}
+
+			.label-ljzf {
+				width: 160rpx;
+				height: 56rpx;
+				background: #FFC400;
+				border-radius: 28rpx;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+				padding: 14rpx 24rpx;
+				position: absolute;
+				right: 20rpx;
+				bottom: 26rpx;
 			}
 		}
 
@@ -825,6 +1044,7 @@
 			display: flex;
 			width: 750rpx;
 			overflow-y: hidden;
+			margin-top: 20rpx;
 			// border: 1rpx solid;
 		}
 
