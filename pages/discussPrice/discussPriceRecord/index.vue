@@ -1,13 +1,11 @@
 <template>
   <view class="container">
-    <view class="view-header">
-      <image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-      <text class="title-text">议价记录</text>
-    </view>
+	<custom-nav-bar>议价记录</custom-nav-bar>
+	
     <view class="view-body">
       <scroll-view>
         <!-- top-detail  start-->
-        <view class="discussprice-section top-detail">
+        <view class="discussprice-section top-detail calendar-bind">
           <view class="avatar-info">
             <image class="avatar" src="../../../static/images/profile.png"></image>
             <view class="user-name">对方用户昵称</view>
@@ -110,31 +108,6 @@ const clickJumpName = () => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
 
-  .view-header {
-    width: 750rpx;
-    height: 206rpx;
-    padding-top: 80rpx;
-    background: #FFFFFF;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    border-bottom: 4rpx solid #F3F3F3;
-
-    .back-button {
-      width: 48rpx;
-      height: 48rpx;
-      margin-left: 16rpx;
-    }
-
-    .title-text {
-      font-weight: 500;
-      font-size: 34rpx;
-      color: #2C2E3B;
-      line-height: 34rpx;
-      margin-left: 244rpx;
-    }
-  }
-
   .view-body {
     flex: 1;
     display: flex;
@@ -189,58 +162,7 @@ const clickJumpName = () => {
           color: #ABABAB;
           margin-bottom: 26rpx;
         }
-      }
-
-      .selected-info {
-        background: #FFFDF7;
-        border-radius: 12rpx;
-
-        .selected-title {
-          position: relative;
-          background: url(../../../static/images/discussPrice/yellow_title_bg.png) no-repeat;
-          background-size: 100% auto;
-          width: 272rpx;
-          height: 42rpx;
-          padding: 6rpx 0 0 20rpx;
-          color: #BF7D2B;
-          font-size: 26rpx;
-          border-radius: 12rpx 0 0 0;
-
-        }
-
-        .selected-main {
-          font-size: 28rpx;
-          font-weight: 400;
-          font-size: 28rpx;
-          color: #2C2E3A;
-          line-height: 40rpx;
-          padding: 20rpx;
-        }
-
-        .total-price {
-          height: 84rpx;
-          padding-right: 20rpx;
-          line-height: 84rpx;
-          background: #FFF8E3;
-          border-radius: 12rpx 12rpx 0rpx 0rpx;
-          text-align: right;
-
-          .t1 {
-            color: #BF7D2B;
-            font-size: 26rpx;
-          }
-
-          .t2 {
-            color: #FF5500;
-            font-size: 34rpx;
-          }
-
-          .t3 {
-            color: #FF5500;
-            font-size: 24rpx;
-          }
-        }
-      }
+      } 
     }
   }
 }
