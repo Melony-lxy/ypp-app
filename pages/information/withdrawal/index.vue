@@ -6,6 +6,7 @@
 			<navigator class="record-btn">记录</navigator>
 		</view>
 	</custom-nav-bar>
+	
 	<view class="bank-card-panel">
 		<view class="title-h1">账户余额</view>
 		<view class="account-balance"><text class="f1">¥</text><text class="f2">564788.</text><text class="f3">00</text></view>
@@ -15,15 +16,14 @@
 		</view>
 	</view>
 	
-	<view class="card-section add-bank-card">
+	<view class="card-section add-bank-card" @tap="selectBankCard">
 		<image src="../../../static/images/information/add-icon.png"></image>
 		<text>添加银行卡</text>
-		
 	</view>
 	
 	<view class="card-section account-style ver-mid">
 		<view class="label">到账方式</view>
-		<view class="card-info">
+		<view class="card-info" @tap="selectBankCard">
 			<image class="bank-logo" src="../../../static/images/information/zs-logo.png"></image>
 			<text>中国招商银行(6688)</text>
 			<uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
@@ -43,11 +43,41 @@
 		</view>
 	</view>
 	
-	<button class="subimt-btn">提现</button>
+	<button class="subimt-btn" @tap="openConfirmPop">提现</button>
+	
+	<custom-confirm ref="withdrawalPop" title="确认提现" @sumitEvent="withdrawalHandle">
+		 将提现<text class="orange-txt">299250元</text>至尾号为<text class="orange-txt">6868的中国招商银行卡</text>中，操作成功后无法取消，请您仔细核对后再点击确定
+	</custom-confirm>
+	
+	<uni-popup ref="bankCardPopup" class="custom-popup" type="bottom">
+		sdf
+	</uni-popup>
   </view>
 </template>
 
 <script setup>
+import { ref } from 'vue'
+const withdrawalPop = ref(null)
+const bankCardPopup = ref(null)
+
+//选择、新增银行卡
+const selectBankCard = () => {
+  bankCardPopup.value.open()
+}
+//提现确认
+const openConfirmPop = () => {
+  withdrawalPop.value.open()	
+}
+
+//提交
+const withdrawalHandle = () => {
+  withdrawalPop.value.close()
+  
+  uni.navigateTo({
+  	url: 'pages/information/withdrawalSuccess/index'
+  });
+  //...
+}
 	
 </script>
 <style scoped lang="scss">
@@ -68,7 +98,7 @@
 		border: none; 
 	}
   }
-  
+  .orange-txt { color: #ff4100; }
   .spe-navi {
 	 width: 100%;
 	 
@@ -257,7 +287,21 @@
 	  &:after {
 		  display: none;
 	  }
+	  
+	   &:active { opacity: 0.9;}
   }
+}
+
+::v-deep {
+  .custom-popup {
+	
+	.uni-popup__wrapper {
+		background: #fff !important;
+		height: 600rpx;
+		border-radius: 24rpx 24rpx 0 0;
+	}	
+  }
+
 }
 
 

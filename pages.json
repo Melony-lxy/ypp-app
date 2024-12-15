@@ -326,6 +326,13 @@
 			{
 				"navigationBarTitleText" : "提现"
 			}
+		},
+		{
+			"path" : "pages/information/withdrawalSuccess/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "提现成功"
+			}
 		}
 	],
 	"tabBar": {
