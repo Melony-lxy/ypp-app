@@ -93,17 +93,6 @@
         </view>
       </view>
     </view>
-	<!-- 延长收货pop -->
-	<uni-popup ref="delayDeliveryPop" type="center" :animation="false">
-		<view class="custom-dialog">
-			<view class="dialog-title">延长收货</view>
-			<view class="dialog-content">每笔订单只能延长一次，确定延长收货时间吗</view>
-			<view class="dialog-group">
-				<button class="dialog-button" @click="closeDelayPop">取消</button>
-				<button class="dialog-button btn-ok" @click="delayDeliveryHandle">确定</button>
-			</view>
-		</view>
-	</uni-popup>
 	
 	<custom-toast ref="toast" />
   </view>
@@ -173,23 +162,6 @@ const tabClick = (e) => {
     current.value = e.currentIndex;
   }
 }
-// //打开延长收货pop
-// const openDelayPop = ()=> {
-// 	delayDeliveryPop.value.open()
-// }
-
-// //关闭延长收货pop
-// const closeDelayPop = ()=> {
-// 	delayDeliveryPop.value.close()
-// }
-// //延长收货请求
-// const delayDeliveryHandle = () => {
-// 	closeDelayPop()
-//     toast.value.show({
-// 	  message: '延长收货设置成功',
-// 	  duration: 1500
-//     })
-// }
 
 </script>
 
@@ -210,53 +182,6 @@ const tabClick = (e) => {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
   background: #F8F8F8;
-}
-
-.custom-dialog {
-	background: #fff;
-	width: 654rpx;
-	border-radius: 16rpx;
-	backdrop-filter: blur(10px);
-	overflow: hidden;
-	
-	.dialog-title {
-		text-align: center;
-		font-weight: 600;
-		font-size: 34rpx;
-		color: #2C2E3A;
-		line-height: 34rpx;
-		padding: 40rpx 24rpx;
-	}
-	
-	.dialog-content {
-		color: #2C2E3A;
-		font-weight: 400;
-		font-size: 30rpx;
-		padding: 10rpx 28rpx 40rpx;
-		
-	}
-	
-	.dialog-group {
-		display: flex;
-		border-top: 1rpx solid #EAEAEA;
-		
-		.dialog-button {
-			flex: 1;
-			border: none;
-			border-radius: 0;
-			font-size: 34rpx;
-			background: #fff;
-			
-			&:active { background: #eee;}
-			
-			&.btn-ok { 
-				color: #FFC400; 
-				border-left: 1rpx solid #EAEAEA;
-			}
-			
-			&:after { display: none;}
-		}
-	}
 }
 
 .card-section {

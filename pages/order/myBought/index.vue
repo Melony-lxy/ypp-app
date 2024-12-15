@@ -115,20 +115,11 @@
         </scroll-view>
       </view>
     </view>
-    <!-- 延长收货pop -->
-    <uni-popup ref="delayDeliveryPop" type="center" :animation="false">
-      <view class="custom-dialog">
-        <view class="dialog-title">延长收货</view>
-        <view class="dialog-content">每笔订单只能延长一次，确定延长收货时间吗</view>
-        <view class="dialog-group">
-          <button class="dialog-button" @click="closeDelayPop">取消</button>
-          <button class="dialog-button btn-ok" @click="delayDeliveryHandle">
-            确定
-          </button>
-        </view>
-      </view>
-    </uni-popup>
-
+    
+	<!-- 延长收货pop -->
+	<custom-confirm ref="delayDeliveryPop" @sumitEvent="delayDeliveryHandle">
+	  每笔订单只能延长一次，确定延长收货时间吗
+	</custom-confirm>
     <custom-toast ref="toast" />
   </view>
 </template>
@@ -217,21 +208,21 @@ const tabClick = (e) => {
 };
 //打开延长收货pop
 const openDelayPop = () => {
-  delayDeliveryPop.value.open();
-};
+  delayDeliveryPop.value.open()
+}
 
 //关闭延长收货pop
 const closeDelayPop = () => {
-  delayDeliveryPop.value.close();
-};
+  delayDeliveryPop.value.close()
+}
 //延长收货请求
 const delayDeliveryHandle = () => {
-  closeDelayPop();
+  closeDelayPop()
   toast.value.show({
     message: "延长收货设置成功",
     duration: 1500,
-  });
-};
+  })
+}
 </script>
 
 <style scoped lang="scss">
@@ -246,55 +237,6 @@ const delayDeliveryHandle = () => {
   background: #f8f8f8;
 }
 
-.custom-dialog {
-  background: #fff;
-  width: 654rpx;
-  border-radius: 16rpx;
-  backdrop-filter: blur(10px);
-  overflow: hidden;
-
-  .dialog-title {
-    text-align: center;
-    font-weight: 600;
-    font-size: 34rpx;
-    color: #2c2e3a;
-    line-height: 34rpx;
-    padding: 40rpx 24rpx;
-  }
-
-  .dialog-content {
-    color: #2c2e3a;
-    font-weight: 400;
-    font-size: 30rpx;
-    padding: 10rpx 28rpx 40rpx;
-  }
-
-  .dialog-group {
-    display: flex;
-    border-top: 1rpx solid #eaeaea;
-
-    .dialog-button {
-      flex: 1;
-      border: none;
-      border-radius: 0;
-      font-size: 34rpx;
-      background: #fff;
-
-      &:active {
-        background: #eee;
-      }
-
-      &.btn-ok {
-        color: #ffc400;
-        border-left: 1rpx solid #eaeaea;
-      }
-
-      &:after {
-        display: none;
-      }
-    }
-  }
-}
 .view-body {
   flex: 1;
   padding: 20rpx 28rpx;

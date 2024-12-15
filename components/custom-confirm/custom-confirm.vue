@@ -1,0 +1,97 @@
+<!-- 定义确认弹出窗组件 -->
+<template>
+  <uni-popup ref="customConfirm" type="center" :animation="false">
+    <view class="confirm-confirm">
+      <view class="confirm-title">{{ props.title }}</view>
+      <view class="confirm-content">
+		  <slot></slot>
+	  </view>
+      <view class="confirm-group">
+        <button class="confirm-button" @click="close">取消</button>
+        <button class="confirm-button btn-ok" @click="emits('sumitEvent')">
+          确定
+        </button>
+      </view>
+    </view>
+  </uni-popup>
+</template>
+ 
+ <script setup>
+import { ref } from 'vue'
+const customConfirm = ref(null)
+
+const props = defineProps({
+  title: {
+    type: String,
+    default: "确认",
+  },
+  check: {
+    type: Function,
+    default: () => {}
+  }
+})
+
+const emits = defineEmits(['sumitEvent'])
+
+const open = () => {
+  customConfirm.value.open()
+}
+
+const close = ()=> {
+  customConfirm.value.close()
+}
+
+defineExpose({ open, close })
+ </script>
+ 
+<style scoped>
+.confirm-confirm {
+  background: #fff;
+  width: 654rpx;
+  border-radius: 16rpx;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+
+  .confirm-title {
+    text-align: center;
+    font-weight: 600;
+    font-size: 34rpx;
+    color: #2c2e3a;
+    line-height: 34rpx;
+    padding: 40rpx 24rpx;
+  }
+
+  .confirm-content {
+    color: #2c2e3a;
+    font-weight: 400;
+    font-size: 30rpx;
+    padding: 10rpx 28rpx 40rpx;
+  }
+
+  .confirm-group {
+    display: flex;
+    border-top: 1rpx solid #eaeaea;
+
+    .confirm-button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      font-size: 34rpx;
+      background: #fff;
+
+      &:active {
+        background: #eee;
+      }
+
+      &.btn-ok {
+        color: #ffc400;
+        border-left: 1rpx solid #eaeaea;
+      }
+
+      &:after {
+        display: none;
+      }
+    }
+  }
+}
+</style>
