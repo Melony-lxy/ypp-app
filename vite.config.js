@@ -7,7 +7,7 @@ export default defineConfig(() => {
 	return {
 		server: {
 			port: '3002',
-			host: '192.168.1.84',
+			// host: '192.168.1.88',
 			proxy: {
 				'/apibehind': {
 					target: 'https://www.yipinhui.shop/behind', 
