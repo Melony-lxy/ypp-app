@@ -136,6 +136,15 @@ export function deleteStock(data) {
 	})
 }
 
+// 议价详情接口
+export function toNegotiate(data) {
+	return request({
+		url: '/product/match/toNegotiate',
+		method: 'post',
+		data: data
+	})
+}
+
 // 图像上传
 export function uploadPost(data) {
 	return upload({

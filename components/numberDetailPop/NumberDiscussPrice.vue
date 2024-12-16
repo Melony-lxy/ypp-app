@@ -117,36 +117,19 @@
 		onLoad,
 	} from "@dcloudio/uni-app";
 	import {
-		getNumDetail,
-		updateRate,
-		addRemark
+		toNegotiate
 	} from '@/api/product/productTemp.js';
 
 
 	const popNumberDetail = ref(null);
 	const ifDan = ref(false);
+	const yijiaDetail = ref(null);
 
 
 	const props = defineProps({
-		crownType: {
-			type: String,
-			default: '1',
-		},
 		numberFirst: {
 			type: String,
 			default: '',
-		},
-		numberLast: {
-			type: String,
-			default: '',
-		},
-		ifBeizhu: {
-			type: Boolean,
-			default: false,
-		},
-		ifYijia: {
-			type: Boolean,
-			default: false,
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -175,7 +158,9 @@
 
 
 	onLoad(() => {
-
+		toNegotiate().then(res=>{
+			
+		})
 
 	});
 	onMounted(() => {

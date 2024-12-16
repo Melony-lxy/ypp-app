@@ -204,9 +204,11 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
+		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" >
+		</NumberDiscussPrice>
 	</view>
 </template>
 
@@ -216,10 +218,10 @@
 		reactive,
 		onMounted
 	} from 'vue';
-	// import Pagination from '@/components/page/Pagination.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import {
 		findDefaultNumberList,
 		deleteStock
@@ -264,6 +266,7 @@
 	const selectCPTag = ref(1);
 
 	const numberDetailPop = ref(false);
+	const numberDiscussDetailPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
@@ -332,8 +335,11 @@
 	};
 
 	const closePopNumberDetail = () => {
-		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
+	};
+const closePopDiscussNumberDetail = () => {
+		// console.log('进来了跳转222')
+		numberDiscussDetailPop.value = false;
 	};
 
 
