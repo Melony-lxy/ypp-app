@@ -50,7 +50,7 @@
 								<image @click.stop="switchState(index,false)" class="image-close"
 									src="/static/images/warehouse/numberDetail/close.png"></image>
 							</view>
-							<view class="shi-scroll">
+							<view class="shi-scroll" @touchmove.stop>
 								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
 									:key="indexShi">
 									<view class="view-shi-group view-shi-group1"
@@ -83,7 +83,7 @@
 								<image @click.stop="switchState(index,true)" class="image-open"
 									src="/static/images/warehouse/numberDetail/open.png"></image>
 							</view>
-							<view class="shi-scroll">
+							<view class="shi-scroll" @touchmove.stop>
 								<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
 									:key="indexShi"
 									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
@@ -113,7 +113,7 @@
 								<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
 								</view>
 							</view>
-							<view class="shi-scroll">
+							<view class="shi-scroll" @touchmove.stop>
 								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
 									:key="indexShi">
 									<view class="view-shi-group view-shi-group1"
@@ -166,6 +166,8 @@
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" >
+		</NumberDiscussPrice>
 	</view>
 </template>
 
@@ -178,6 +180,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import {
 		findNumberList,
 		deleteStock
@@ -212,6 +215,7 @@
 	const headTagStr = ref('');
 
 	const numberDetailPop = ref(false);
+	const numberDiscussDetailPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
@@ -316,11 +320,20 @@
 		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
-		numberDetailPop.value = true;
+		if(!yj){
+			numberDetailPop.value = true;
+		}else{
+			numberDiscussDetailPop.value = true;
+		}
 	};
 	const closePopNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
+	};
+	
+	const closePopDiscussNumberDetail = () => {
+		// console.log('进来了跳转222')
+		numberDiscussDetailPop.value = false;
 	};
 
 	const clickQuanxuan = (opeType, baiIndex, shiIndex, geindex) => {
@@ -1048,6 +1061,15 @@
 					overflow-x: scroll;
 					flex: 0 0 546rpx;
 					display: flex;
+					
+					/* 添加以下属性 */
+					white-space: nowrap;
+					-webkit-overflow-scrolling: touch;
+					/* 增加 iOS 滚动流畅度 */
+					/* 防止内容被压缩 */
+					flex-shrink: 0;
+					/* 确保水平滚动 */
+					overflow-y: hidden;
 
 					.shi-box1 {
 						height: 410rpx;

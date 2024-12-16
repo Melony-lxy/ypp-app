@@ -158,8 +158,8 @@
 
 
 	onLoad(() => {
-		toNegotiate().then(res=>{
-			
+		toNegotiate({crownNumber:props.numberFirst}).then(res=>{
+			yijiaDetail.value = res.data;
 		})
 
 	});

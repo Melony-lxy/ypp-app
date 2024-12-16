@@ -1,10 +1,10 @@
 <script setup>
-	import { TUILogin } from '@tencentcloud/tui-core';
-	import { TUIChatKit } from './TUIKit';
-	TUIChatKit.init();
-	uni.$SDKAppID = 1600042933;
-	uni.$userID = '666'; // Your userID
-	uni.$userSig = 'eJwtzF0LgjAUxvHvsuuQeea2FLoRoS6KQAuad9LO5CCFb8Ug*u6Zevn8Hvh-2OVYBG-sWcIg4Gwzb7L4HMnRzEqplQfbVG1LliWh4pxHEAuxPOhb6nFyKSVM16IjPf6mRQQSxBbWCtVT1aRNp-aQGY86Lk2e*xjLMavPhfPiFd70wQ33rhCn6rpj3x9Sti-4';
+	// import { TUILogin } from '@tencentcloud/tui-core';
+	// import { TUIChatKit } from './TUIKit';
+	// TUIChatKit.init();
+	// uni.$SDKAppID = 1600042933;
+	// uni.$userID = '666'; // Your userID
+	// uni.$userSig = 'eJwtzF0LgjAUxvHvsuuQeea2FLoRoS6KQAuad9LO5CCFb8Ug*u6Zevn8Hvh-2OVYBG-sWcIg4Gwzb7L4HMnRzEqplQfbVG1LliWh4pxHEAuxPOhb6nFyKSVM16IjPf6mRQQSxBbWCtVT1aRNp-aQGY86Lk2e*xjLMavPhfPiFd70wQ33rhCn6rpj3x9Sti-4';
 
 	
 	import {
@@ -30,13 +30,13 @@
 		// 	})
 		// });
 		
-		 TUILogin.login({
-			   SDKAppID: uni.$SDKAppID,
-			   userID: uni.$userID, 
-			   userSig: uni.$userSig, 
-			   useUploadPlugin: true, // If you need to send rich media messages, please set to true.
-			   framework: `vue3` // framework used vue2 / vue3
-			 }).catch(() => {});
+		 // TUILogin.login({
+			//    SDKAppID: uni.$SDKAppID,
+			//    userID: uni.$userID, 
+			//    userSig: uni.$userSig, 
+			//    useUploadPlugin: true, // If you need to send rich media messages, please set to true.
+			//    framework: `vue3` // framework used vue2 / vue3
+			//  }).catch(() => {});
 		
 	})
 

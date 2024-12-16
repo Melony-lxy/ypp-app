@@ -41,7 +41,7 @@
 									<text class="text-select">{{shi.selectCount}}张</text>
 								</view>
 							</view>
-							<view class="view-ge">
+							<view class="view-ge" @touchmove.stop>
 								<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
 									<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)"
 										class="view-text-margin" :class="ge.viewTextMargin">
@@ -68,7 +68,7 @@
 								<view v-if="!shi.ifSelectShi" class="view-quan">
 								</view>
 							</view>
-							<view class="view-ge">
+							<view class="view-ge" @touchmove.stop>
 								<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
 									v-for="(ge,indexGe) in shi.numberList">
 									<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
@@ -113,6 +113,9 @@
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst"
+			@close="closePopDiscussNumberDetail">
+		</NumberDiscussPrice>
 	</view>
 </template>
 
@@ -125,6 +128,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import {
 		findNumberList,
 		deleteStock
@@ -159,6 +163,7 @@
 	const headTagStr = ref('');
 
 	const numberDetailPop = ref(false);
+	const numberDiscussDetailPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
@@ -237,11 +242,19 @@
 		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
-		numberDetailPop.value = true;
+		if (!yj) {
+			numberDetailPop.value = true;
+		} else {
+			numberDiscussDetailPop.value = true;
+		}
 	};
 	const closePopNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
+	};
+	const closePopDiscussNumberDetail = () => {
+		// console.log('进来了跳转222')
+		numberDiscussDetailPop.value = false;
 	};
 
 	const clickQuanxuan = (opeType, shiIndex, geindex) => {
@@ -728,6 +741,16 @@
 					display: flex;
 					flex-direction: row;
 
+
+					/* 添加以下属性 */
+					white-space: nowrap;
+					-webkit-overflow-scrolling: touch;
+					/* 增加 iOS 滚动流畅度 */
+					/* 防止内容被压缩 */
+					flex-shrink: 0;
+					/* 确保水平滚动 */
+					overflow-y: hidden;
+
 					.view-ge-box {
 						flex: 0 0 108rpx;
 						// width: 108rpx;
@@ -737,6 +760,9 @@
 						align-items: center;
 						justify-content: center;
 
+
+						/* 添加以下属性 */
+						flex-shrink: 0;
 					}
 
 					.view-text-margin {

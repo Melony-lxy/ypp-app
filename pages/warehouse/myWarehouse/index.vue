@@ -561,9 +561,9 @@
 			}
 
 			.label-my {
-				margin-top: 108rpx;
+				margin-top: 84rpx;
 				width: 100rpx;
-				height: 80rpx;
+				height: 104rpx;
 				// background: #FFC400;
 				// border-radius: 26rpx;
 				display: flex;
@@ -575,8 +575,8 @@
 				// border: 1rpx solid;
 
 				.image-my {
-					width: 60rpx;
-					height: 50rpx;
+					width: 84rpx;
+					height: 70rpx;
 				}
 
 				.text-my-add {
