@@ -3,7 +3,7 @@
 	<custom-nav-bar>
 		<view class="spe-navi ver-mid">
 			<text class="title">提现</text>
-			<navigator class="record-btn">记录</navigator>
+			<navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator>
 		</view>
 	</custom-nav-bar>
 	
@@ -72,10 +72,9 @@ const openConfirmPop = () => {
 //提交
 const withdrawalHandle = () => {
   withdrawalPop.value.close()
-  
   uni.navigateTo({
-  	url: 'pages/information/withdrawalSuccess/index'
-  });
+    url: '/pages/information/withdrawalSuccess/index'
+  })
   //...
 }
 	
