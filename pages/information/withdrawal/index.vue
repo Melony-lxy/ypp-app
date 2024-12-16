@@ -300,7 +300,6 @@ const withdrawalHandle = () => {
 		border-radius: 24rpx 24rpx 0 0;
 	}	
   }
-
 }
 
 

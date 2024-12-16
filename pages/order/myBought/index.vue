@@ -10,7 +10,7 @@
 	  </view>
 	</view>
 
-    <view class="view-body">
+    <view class="view-body smooth-scrolling">
       <!-- 全部订单 -->
       <view v-show="current === 0">
         <scroll-view
@@ -124,7 +124,7 @@
 			<!-- 待收货、待签收 -->
 			<block v-if="item.orderStatus === 6 || item.orderStatus === 7">
               <view class="action-row">
-                <button class="btn">申请售后</button>
+                <button class="btn" @tap="applyAfterSales">申请售后</button>
                 <button class="btn btn-confirm">确认收货</button>
               </view>
             </block>
@@ -173,46 +173,29 @@
 	<!-- toast提示 -->
     <custom-toast ref="toast" />
 	<!-- 选择售后类型pop -->
-	<SelectAfterSalesTypePop></SelectAfterSalesTypePop>
+	<SelectAfterSalesTypePop ref="selectAfterSalesType"></SelectAfterSalesTypePop>
   </view>
 </template>
 <script setup>
 import { ref } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app";
-import SelectAfterSalesTypePop from './components/SelectAfterSalesTypePop.vue'
+import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 const tabMenuList = ref([
-  {
-	  name: '全部订单',
-	  count: ''
-  },
-  {
-  	  name: '待支付',
-  	  count: 12
-  },
-  {
-  	  name: '待收货',
-  	  count: 3
-  },
-  {
-  	  name: '退款中',
-  	  count: ''
-  },
-  {
-  	  name: '已成功',
-  	  count: ''
-  },
-  {
-  	  name: '待收货',
-  	  count: 3
-  },
-  {
-  	  name: '退款中',
-  	  count: ''
-  },
-  {
-  	  name: '已成功',
-  	  count: ''
-  },
+  { name: '全部订单', count: '' },
+  { name: '待支付', count: 12 },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待支付', count: 12 },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' }
 ])
 const current = ref(0);
 const delayDeliveryPop = ref(null);
@@ -241,82 +224,26 @@ const MAP_AFTER_SALES = {
   6: "拦截中" 
 }
 
-const getAfterSalesInfo = (v) => {
-	if(v === '') return ''
-	return MAP_AFTER_SALES[v] || ''
-}
 
-const noMoreData = ref(false);
+const noMoreData = ref(false)
 /** 测试数据 */
 const dataList = ref([
-  {
-    orderStatus: 0,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_476.jpg",
-  },
-  {
-    orderStatus: 6,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 7,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-	afterSalesStatus: 0
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 1
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 2
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 3
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 4
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 5
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  	afterSalesStatus: 6
-  },
-  {
-    orderStatus: 2,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_10829.jpg",
-  },
-  {
-    orderStatus: 3,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_710.jpg",
-  },
-  {
-    orderStatus: 4,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 5,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 8,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-]);
+  { orderStatus: 0, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_476.jpg"},
+  { orderStatus: 6, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+  { orderStatus: 7, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 0 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 1 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 2 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 3 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 4 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 5 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 6 },
+  { orderStatus: 2, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_10829.jpg" },
+  { orderStatus: 3, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_710.jpg" },
+  { orderStatus: 4, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
+  { orderStatus: 5, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+  { orderStatus: 8, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+])
 
 let params = {
   pageNumber: 1,
@@ -368,6 +295,18 @@ const delayDeliveryHandle = () => {
     message: "延长收货设置成功",
     duration: 1500,
   })
+}
+
+//售后对应状态
+const getAfterSalesInfo = (v) => {
+	if(v === '') return ''
+	return MAP_AFTER_SALES[v] || ''
+}
+
+//申请售后
+const selectAfterSalesType = ref(null)
+const applyAfterSales = () => {
+	selectAfterSalesType.value.openPop()
 }
 </script>
 
