@@ -3,20 +3,19 @@
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
-					<text class="text-title">配号</text>
+					<text class="text-title">散钞</text>
 					<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
 				</view>
 				<view class="view-second-box">
-					<text class="text-gh">冠号:J012345608</text>
+					<text class="text-gh">冠号:{{crownNumberInfo.crownNumber}}</text>
 					<image class="image-money" src="/static/components/numberDiscuss/green_money.png"></image>
 					<view class="view-second-little-wai">
 						<view class="view-second-little">
-							<text class="text-ckjg-zhi">¥19900.00</text>
+							<text class="text-ckjg-zhi">¥{{crownNumberInfo.referencePrice}}</text>
 							<text class="text-ckjg">参考价格</text>
 							<text class="text-ghbq">冠号标签</text>
 							<view class="view-tag-box">
-								<text class="text-tag"
-									v-for="item in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{item}}</text>
+								<text class="text-tag" v-for="item in crownNumberInfo.tagNames">{{item}}</text>
 							</view>
 						</view>
 					</view>
@@ -35,23 +34,28 @@
 						<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
 						匹配到该用户标百数组内的所有标十
 					</view>
-					<view class="view-hezi-dan" v-for="(item,index) in 20" :key="index">
+					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVo.userCrownNumberDetailList"
+						:key="index">
 						<view class="view-unselect" style="margin-left: 0rpx;"></view>
 						<view class="view-dan-box">
-							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">J012345611</view>
-							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">...</view>
-							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">J012345611</view>
-							<view>
-								<text class="text-tag-cai" v-for="tag in ['全品','PMG68']">{{tag}}</text>
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">
+								{{item.firstNumber}}
 							</view>
-							<view class="view-ckjg" :class="index%2==0?'view-ckjg-black':'view-ckjg-red'">¥1990.00
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">...</view>
+							<view class="view-hm" :class="index%2==0?'view-hm-grey':'view-hm-black'">{{item.lastNumber}}
+							</view>
+							<view>
+								<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
+							</view>
+							<view class="view-ckjg" :class="index%2==0?'view-ckjg-black':'view-ckjg-red'">
+								¥{{item.referencePrice}}
 							</view>
 							<view class="view-ckjg-zi">参考价格</view>
 						</view>
 						<view class="view-line"></view>
 						<view class="view-tag-box-content">
 							<text class="text-tag-bq" :class="index%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
-								v-for="tag in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{tag}}</text>
+								v-for="tag in item.tagNames">{{tag}}</text>
 						</view>
 					</view>
 				</view>
@@ -63,31 +67,37 @@
 
 					<view class="view-content-column">
 						<view class="view-first-row">
-							<view class="view-row-content" v-for="column in 20">
-								<image class="image-touxiang" src="/static/images/profile.png"></image>
-								<text class="text--nc">用户1234</text>
+							<view class="view-row-content" v-for="column in userCrownNumberVoList">
+								<image class="image-touxiang" :src="column.avatar"></image>
+								<text class="text--nc">{{column.userName}}</text>
 							</view>
 						</view>
-						<view class="view-content-row" v-for="row in 20">
+						<view class="view-content-row" v-for="row in userCrownNumberVoList">
 							<view class="view-content-content"
 								:class="columnIndex%2==0?'view-content-content-yellow':''"
 								v-for="(column,columnIndex) in 20">
 								<view class="view-unselect" style="margin-left: 0rpx;"></view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">J012345611
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+									{{row.firstNumber}}
 								</view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...</view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">J012345611
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...
+								</view>
+								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+									{{row.lastNumber}}
 								</view>
 								<view>
-									<text class="text-tag-cai" v-for="tag in ['全品','PMG68']">{{tag}}</text>
+									<text class="text-tag-cai"
+										v-for="tag in [row.appearance,row.evaluate]">{{tag}}</text>
 								</view>
-								<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">¥1990.00
+								<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">
+									¥{{row.referencePrice}}
 								</view>
 								<view class="view-ckjg-zi">参考价格</view>
 
 								<view class="view-tag-box-content">
-									<text class="text-tag-bq" :class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
-										v-for="tag in ['带4','尾3','全小号','龙四带4(不含8)','金马王(仅05689)']">{{tag}}</text>
+									<text class="text-tag-bq"
+										:class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
+										v-for="tag in row.tagNames">{{tag}}</text>
 								</view>
 							</view>
 						</view>
@@ -124,6 +134,9 @@
 	const popNumberDetail = ref(null);
 	const ifDan = ref(false);
 	const yijiaDetail = ref(null);
+	const crownNumberInfo = ref(null);
+	const userCrownNumberVoList = ref([]);
+	const userCrownNumberVo = ref(null);
 
 
 	const props = defineProps({
@@ -158,8 +171,20 @@
 
 
 	onLoad(() => {
-		toNegotiate({crownNumber:props.numberFirst}).then(res=>{
+		toNegotiate({
+			crownNumber: props.numberFirst
+		}).then(res => {
 			yijiaDetail.value = res.data;
+			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
+				1) {
+				ifDan.value = true;
+				userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
+			} else {
+				ifDan.value = false;
+				userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
+			}
+
 		})
 
 	});

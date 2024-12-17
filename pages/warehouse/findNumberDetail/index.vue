@@ -50,23 +50,25 @@
 								<image @click.stop="switchState(index,false)" class="image-close"
 									src="/static/images/warehouse/numberDetail/close.png"></image>
 							</view>
-							<view class="shi-scroll" @touchmove.stop>
-								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-									:key="indexShi">
-									<view class="view-shi-group view-shi-group1"
-										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
-										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-									</view>
-									<view class="ge-box" :class="shi.geBox">
-										<view class="view-ge"
-											@click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
-											v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-											<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="shi-scroll">
+									<view class="shi-box shi-box1"
+										v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group view-shi-group1"
+											@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+										</view>
+										<view class="ge-box" :class="shi.geBox">
+											<view class="view-ge"
+												@click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
+												v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+												<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+											</view>
 										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
@@ -83,15 +85,17 @@
 								<image @click.stop="switchState(index,true)" class="image-open"
 									src="/static/images/warehouse/numberDetail/open.png"></image>
 							</view>
-							<view class="shi-scroll" @touchmove.stop>
-								<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-									:key="indexShi"
-									@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
-									<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
-										<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="shi-scroll">
+									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
+										:key="indexShi"
+										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
+											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 					</view>
 
@@ -113,27 +117,29 @@
 								<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
 								</view>
 							</view>
-							<view class="shi-scroll" @touchmove.stop>
-								<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-									:key="indexShi">
-									<view class="view-shi-group view-shi-group1"
-										@click="clickQuanxuan('shi',index,indexShi,0)">
-										<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
-											src="/static/images/login/xieyi_.png" />
-										<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
-										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-									</view>
-									<view class="ge-box" :class="shi.geBox">
-										<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
-											v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-											<text v-if="!ge.ifExist" class="text-ge"
-												:class="ge.textGe">{{ge.twoLast}}</text>
-											<text v-else class="text-ge"
-												:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="shi-scroll">
+									<view class="shi-box shi-box1"
+										v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group view-shi-group1"
+											@click="clickQuanxuan('shi',index,indexShi,0)">
+											<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
+												src="/static/images/login/xieyi_.png" />
+											<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
+											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+										</view>
+										<view class="ge-box" :class="shi.geBox">
+											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
+												v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<text v-if="!ge.ifExist" class="text-ge"
+													:class="ge.textGe">{{ge.twoLast}}</text>
+												<text v-else class="text-ge"
+													:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+											</view>
 										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 					</view>
 				</view>
@@ -166,7 +172,8 @@
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
 			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" >
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst"
+			@close="closePopDiscussNumberDetail">
 		</NumberDiscussPrice>
 	</view>
 </template>
@@ -320,9 +327,9 @@
 		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
-		if(!yj){
+		if (!yj) {
 			numberDetailPop.value = true;
-		}else{
+		} else {
 			numberDiscussDetailPop.value = true;
 		}
 	};
@@ -330,7 +337,7 @@
 		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
-	
+
 	const closePopDiscussNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDiscussDetailPop.value = false;
@@ -525,7 +532,7 @@
 		});
 	};
 
-	const formatNumber1000=(number)=> {
+	const formatNumber1000 = (number) => {
 		return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 	}
 
@@ -1049,27 +1056,27 @@
 							font-family: PingFangSC, PingFang SC;
 							font-weight: 600;
 							font-size: 24rpx;
-							color:  #EA3752;
+							color: #EA3752;
 							line-height: 24rpx;
 						}
 					}
 
 				}
 
-				.shi-scroll {
-					height: 412rpx;
-					overflow-x: scroll;
-					flex: 0 0 546rpx;
-					display: flex;
-					
-					/* 添加以下属性 */
+				.shi-scroll-view {
+					width: 546rpx;
+					// height: 100%;
 					white-space: nowrap;
-					-webkit-overflow-scrolling: touch;
-					/* 增加 iOS 滚动流畅度 */
-					/* 防止内容被压缩 */
-					flex-shrink: 0;
-					/* 确保水平滚动 */
+					overflow-x: scroll;
 					overflow-y: hidden;
+				}
+
+				.shi-scroll {
+					// height: 412rpx;
+					// overflow-x: scroll;
+					// flex: 0 0 546rpx;
+					width: 546rpx;
+					display: flex;
 
 					.shi-box1 {
 						height: 410rpx;

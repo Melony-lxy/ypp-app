@@ -61,21 +61,23 @@
 								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
 								<text class="text-bai-num">总计价格</text>
 							</view>
-							<view class="shi-scroll">
-								<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-									:key="indexShi">
-									<view class="view-shi-group"
-										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
-										<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-									</view>
-									<view class="ge-box" :class="shi.geBox">
-										<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-											<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
-												:class="ge.textGe">{{ge.twoLast}}</text>
+							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="shi-scroll">
+									<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
+										:key="indexShi">
+										<view class="view-shi-group"
+											@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
+											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+										</view>
+										<view class="ge-box" :class="shi.geBox">
+											<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
+													:class="ge.textGe">{{ge.twoLast}}</text>
+											</view>
 										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 					</view>
 				</view>
@@ -117,7 +119,7 @@
 	import {
 		matchNumber
 	} from '@/api/product/productTemp.js';
-	
+
 	const pagingMatch = ref(null);
 
 	const headTitle = ref('');
@@ -544,13 +546,14 @@
 			width: 750rpx;
 			display: flex;
 			overflow-y: hidden;
+			overflow-x: hidden;
 		}
 
 		.foot1 {
 			width: 750rpx;
 			padding-bottom: 50rpx;
 			// border-top: 1rpx solid #D8D8D8;
-
+			overflow-x: hidden;
 			.view-little-box1 {
 				height: 266rpx;
 			}
@@ -667,6 +670,7 @@
 				background: #FFFFFF;
 				display: flex;
 				flex-direction: row;
+				overflow-x: hidden;
 
 				.view-bai-group-height-1 {
 					height: 410rpx;
@@ -753,10 +757,19 @@
 
 				}
 
+				.shi-scroll-view {
+					width: 546rpx;
+					// height: 100%;
+					white-space: nowrap;
+					overflow-x: scroll;
+					overflow-y: hidden;
+				}
+
 				.shi-scroll {
 					height: 412rpx;
 					overflow-x: scroll;
-					flex: 0 0 546rpx;
+					// flex: 0 0 546rpx;
+					width: 546rpx;
 					display: flex;
 
 					.shi-box {

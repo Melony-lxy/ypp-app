@@ -41,15 +41,17 @@
 									<text class="text-select">{{shi.selectCount}}张</text>
 								</view>
 							</view>
-							<view class="view-ge" @touchmove.stop>
-								<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-									<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)"
-										class="view-text-margin" :class="ge.viewTextMargin">
-										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-										<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+							<scroll-view class="view-ge-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="view-ge">
+									<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
+										<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)"
+											class="view-text-margin" :class="ge.viewTextMargin">
+											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+											<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 					</view>
 				</view>
@@ -68,19 +70,21 @@
 								<view v-if="!shi.ifSelectShi" class="view-quan">
 								</view>
 							</view>
-							<view class="view-ge" @touchmove.stop>
-								<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
-									v-for="(ge,indexGe) in shi.numberList">
-									<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
-										<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-									</view>
-									<view v-else class="view-text-margin"
-										:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
-										<text class="text-ge"
-											:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+							<scroll-view class="view-ge-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="view-ge">
+									<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
+										v-for="(ge,indexGe) in shi.numberList">
+										<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
+											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+										</view>
+										<view v-else class="view-text-margin"
+											:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
+											<text class="text-ge"
+												:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+										</view>
 									</view>
 								</view>
-							</view>
+							</scroll-view>
 						</view>
 					</view>
 				</view>
@@ -176,6 +180,9 @@
 		imageUrls: [],
 		numbers: []
 	});
+
+
+
 
 	// const fetchItems = (pageNum) => {
 	// 	return new Promise((resolve) => {
@@ -665,10 +672,13 @@
 			width: 750rpx;
 			display: flex;
 			overflow-y: hidden;
+			overflow-x: hidden;
 		}
 
 		.foot1 {
+			overflow-x: hidden;
 
+			// border: 1rpx solid red;
 			.view-shi-box1 {
 				height: 124rpx;
 			}
@@ -683,6 +693,7 @@
 				background: #FFFFFF;
 				display: flex;
 				flex-direction: row;
+				overflow-x: hidden;
 
 
 				.view-shi {
@@ -734,35 +745,27 @@
 					}
 				}
 
+				.view-ge-scroll-view {
+					width: 488rpx;
+					height: 100%;
+					white-space: nowrap;
+					overflow-x: scroll;
+				}
+
 				.view-ge {
 					width: 488rpx;
 					height: 100%;
-					overflow-x: scroll;
 					display: flex;
-					flex-direction: row;
-
-
-					/* 添加以下属性 */
-					white-space: nowrap;
-					-webkit-overflow-scrolling: touch;
-					/* 增加 iOS 滚动流畅度 */
-					/* 防止内容被压缩 */
 					flex-shrink: 0;
-					/* 确保水平滚动 */
-					overflow-y: hidden;
+					flex-direction: row;
 
 					.view-ge-box {
 						flex: 0 0 108rpx;
-						// width: 108rpx;
 						height: 100%;
-						// border: 1rpx solid green;
 						display: flex;
 						align-items: center;
 						justify-content: center;
 
-
-						/* 添加以下属性 */
-						flex-shrink: 0;
 					}
 
 					.view-text-margin {
