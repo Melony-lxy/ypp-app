@@ -72,35 +72,40 @@
 								<text class="text--nc">{{column.userName}}</text>
 							</view>
 						</view>
-						<view class="view-content-row" v-for="row in userCrownNumberVoList">
-							<view class="view-content-content"
-								:class="columnIndex%2==0?'view-content-content-yellow':''"
-								v-for="(column,columnIndex) in 20">
-								<view class="view-unselect" style="margin-left: 0rpx;"></view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
-									{{row.firstNumber}}
-								</view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...
-								</view>
-								<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
-									{{row.lastNumber}}
-								</view>
-								<view>
-									<text class="text-tag-cai"
-										v-for="tag in [row.appearance,row.evaluate]">{{tag}}</text>
-								</view>
-								<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">
-									¥{{row.referencePrice}}
-								</view>
-								<view class="view-ckjg-zi">参考价格</view>
-
-								<view class="view-tag-box-content">
-									<text class="text-tag-bq"
-										:class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
-										v-for="tag in row.tagNames">{{tag}}</text>
+						<view class="view-content-row-box" :style="{width: boxWidth+'rpx'}">
+							<view class="view-content-row" v-for="(row,rowIndex) in userCrownNumberVoList">
+								<view class="view-content-content"
+									:class="rowIndex%2==0?'view-content-content-yellow':''"
+									v-for="(column,columnIndex) in row.userCrownNumberDetailList">
+									<view class="view-unselect" style="margin-left: 0rpx;"></view>
+									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+										{{column.firstNumber}}
+									</view>
+									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...
+									</view>
+									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+										{{column.lastNumber}}
+									</view>
+									<view>
+										<text class="text-tag-cai"
+											v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
+									</view>
+									<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">
+										¥{{column.referencePrice}}
+									</view>
+									<view class="view-ckjg-zi">参考价格</view>
+									<view class="view-tag-box-content">
+										<text class="text-tag-bq"
+											:class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
+											v-for="tag in column.tagNames">{{tag}}</text>
+									</view>
 								</view>
 							</view>
 						</view>
+
+
+
+
 					</view>
 					<view class="view-yh-line"></view>
 				</view>
@@ -129,7 +134,9 @@
 	import {
 		toNegotiate
 	} from '@/api/product/productTemp.js';
-
+	import {
+		negotiationList
+	} from '/enum/NegotiateVO.js'
 
 	const popNumberDetail = ref(null);
 	const ifDan = ref(false);
@@ -137,12 +144,13 @@
 	const crownNumberInfo = ref(null);
 	const userCrownNumberVoList = ref([]);
 	const userCrownNumberVo = ref(null);
+	const boxWidth = ref(280);
 
 
 	const props = defineProps({
 		numberFirst: {
 			type: String,
-			default: '',
+			default: 'J84728768',
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -171,21 +179,35 @@
 
 
 	onLoad(() => {
-		toNegotiate({
-			crownNumber: props.numberFirst
-		}).then(res => {
-			yijiaDetail.value = res.data;
-			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
-			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
-				1) {
-				ifDan.value = true;
-				userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
-			} else {
-				ifDan.value = false;
-				userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
-			}
+		// toNegotiate({
+		// 	crownNumber: props.numberFirst
+		// }).then(res => {
+		// 	yijiaDetail.value = res.data;
+		// 	crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+		// 	if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
+		// 		1) {
+		// 		ifDan.value = true;
+		// 		userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
+		// 	} else {
+		// 		ifDan.value = false;
+		// 		userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
+		// 	}
 
-		})
+		// })
+
+		console.log('进入最终了')
+		yijiaDetail.value = negotiationList.data;
+		yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
+		crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+		if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
+			1) {
+			ifDan.value = true;
+			userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
+		} else {
+			boxWidth.value=yijiaDetail.value.userCrownNumberList.length*280;
+			ifDan.value = false;
+			userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
+		}
 
 	});
 	onMounted(() => {
@@ -566,15 +588,16 @@
 			.view-content-column {
 				width: 648rpx;
 				height: 100%;
-				overflow-y: scroll;
+				overflow-y: hidden;
 				overflow-x: visible;
-				// display: flex;
-				// flex-direction: column;
+				display: flex;
+				flex-direction: column;
 				// z-index: 1;
 
 				.view-first-row {
 					width: 648rpx;
-					height: 104rpx;
+					// height: 104rpx;
+					flex: 0 0 104rpx;
 
 					border-radius: 12rpx 12rpx 0rpx 0rpx;
 					// border-right: 2rpx solid #F8F8F8;
@@ -608,25 +631,41 @@
 					}
 				}
 
-				.view-content-row {
-					width: 648rpx;
-					min-height: 392rpx;
-
-					border-bottom: 2rpx solid #D8D8D8;
+				.view-content-row-box {
+					// width: 280*7rpx;
+					// min-height: 392rpx;
+					flex: 1;
 					display: flex;
 					flex-direction: row;
+					overflow-y: scroll;
+					overflow-x: visible;
 
-					.view-content-content {
+					.view-content-row {
 						flex: 0 0 280rpx;
-						height: auto;
-						border-right: 2rpx solid #D8D8D8;
-						// border: 1rpx solid;
-					}
+						// min-height: 392rpx;
+						flex: 1;
+						// border-bottom: 2rpx solid #D8D8D8;
+						
+						display: flex;
+						flex-direction: column;
 
-					.view-content-content-yellow {
-						background: #FFFDF7;
+
+						.view-content-content {
+							width: 280rpx;
+							min-height: 392rpx;
+							border-bottom: 2rpx solid #D8D8D8;
+							border-right: 2rpx solid #D8D8D8;
+							// border: 1rpx solid;
+						}
+
+						.view-content-content-yellow {
+							background: #FFFDF7;
+						}
 					}
 				}
+
+
+
 			}
 		}
 
