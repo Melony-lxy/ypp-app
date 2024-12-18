@@ -4,7 +4,7 @@
 	<custom-nav-bar>
 		<view class="spe-navi ver-mid">
 			<text class="title">举证</text>
-			<navigator class="link" url="/pages/information/withdrawaRecord/index">历史举证</navigator>
+			<navigator class="link" url="/pages/order/adduceEvidence/history">历史举证</navigator>
 		</view>
 	</custom-nav-bar>
     <!-- view-body -->
