@@ -21,22 +21,9 @@
         </view>
         <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
 		<view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
-        <!-- select-gh-box start -->
-        <view class="select-gh-box">
-          <view class="select-header"><text>已选冠号</text><text>参考价格</text></view>
-          <view class="select-wrap">
-            <view class="item-row" v-for="(item, i) in 10" :key="`m-${i}`">
-              <view class="info-row">
-                <text class="number">J012345608</text>
-                <text class="price">¥1990.00</text>
-              </view>
-              <view class="mark-row">
-                <text class="mark">全品</text><text class="mark">PMG68</text>
-              </view>
-            </view>
-          </view>
-        </view>
-        <!-- select-gh-box END -->
+        <!-- 已选冠号列表 -->
+		<SelectedCrownNumberList />
+		
         <!-- order-info-box start -->
         <view class="order-info-box">
           <view class="order-item">
@@ -78,36 +65,8 @@
 		</view>
         <!-- order-info-box END -->
       </view>
-      <!-- bargaining-records start -->
-      <view class="card-section bargaining-records">
-        <view class="relate-title">相关议价记录</view>
-        <view class="relate-main">
-          <!-- 我的议价 start -->
-          <view class="relate-colum mine">
-            <view class="sub-title">我的议价</view>
-            <view class="item-row" v-for="(item, i) in 5" :key="`m-${i}`">
-              <image class="number-icon" :src="`../../../static/images/discussPrice/number0${i + 1}.png`"></image>
-              <view class="right-info">
-                <view class="price">¥2888.<text class="number_split">00</text></view>
-                <view class="date">2024-12-12 10:25</view>
-              </view>
-            </view>
-          </view>
-          <!-- 我的议价 END -->
-          <!-- 买家议价 start -->
-          <view class="relate-colum sellers">
-            <view class="sub-title">买家议价</view>
-            <view class="item-row" v-for="(item, i) in 3" :key="`s-${i}`">
-              <view class="right-info">
-                <view class="price yellow">¥2888.<text class="number_split">00</text></view>
-                <view class="date">2024-12-12 10:25</view>
-              </view>
-            </view>
-          </view>
-          <!-- 买家议价 END -->
-        </view>
-      </view>
-      <!-- bargaining-records END -->
+      <!-- 相关议价格记录  -->
+      <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="买家议价" />
     </view>
 
     <view class="fixed-bottom" @touchmove.prevent>
@@ -125,6 +84,8 @@
   </view>
 </template>
 <script setup>
+import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
+import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import { ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
 
@@ -203,59 +164,6 @@ const contactUs = (e) => {
       margin-bottom: 20rpx;
     }
 
-    .select-gh-box {
-      .select-header {
-        display: flex;
-        justify-content: space-between;
-        font-size: 26rpx;
-        color: #ababab;
-        margin-bottom: 12rpx;
-      }
-
-      .select-wrap {
-        background: #fffdf7;
-        border-radius: 12rpx;
-        padding: 0 20rpx;
-        margin-bottom: 12rpx;
-
-        .item-row {
-          padding: 24rpx 0;
-          border-bottom: 1rpx solid #d8d8d8;
-
-          &:last-child {
-            border: none;
-          }
-
-          .info-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 28rpx;
-            line-height: 28rpx;
-            color: #2c2e3a;
-            margin-bottom: 12rpx;
-
-            .number {
-              font-weight: 600;
-            }
-
-            .price {
-              font-weight: 400;
-            }
-          }
-
-          .mark {
-            background: #fdf1de;
-            border-radius: 16rpx;
-            display: inline-block;
-            color: #bf7d2b;
-            font-size: 22rpx;
-            padding: 4rpx 14rpx;
-            margin-right: 10rpx;
-          }
-        }
-      }
-    }
 	.toggle-btn {
 	  color: #ABABAB;
 	  font-size: 26rpx;

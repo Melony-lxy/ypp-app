@@ -11,7 +11,6 @@
 	</view>
 
     <view class="view-body smooth-scrolling">
-		<button class="btn btn-confirm" @click="openRefusePop">拒收</button>
       <!-- 全部订单 -->
       <view v-show="current === 0">
         <scroll-view
@@ -79,7 +78,7 @@
             <!-- 默认状态 -->
     <!--       <block v-if="item.orderStatus === ''">
               <view class="action-row">
-                <button class="btn" @click="openDelayPop">延长收货</button>
+                <button class="btn" @click="openPop">延长收货</button>
                 <button class="btn">申请售后</button>
                 <button class="btn btn-confirm">确认收货</button>
               </view>
@@ -88,7 +87,7 @@
             <block v-if="item.orderStatus === 0">
               <view class="time-row">
                 <view class="time">支付剩余时间:1:59:59</view>
-                <view><button class="btn btn-confirm">继续支付</button></view>
+                <view><navigator url="/pages/order/continuePayment/index"><button class="btn btn-confirm">继续支付</button></navigator></view>
               </view>
             </block>
             <!-- 售后中 -->
@@ -96,12 +95,12 @@
               <view class="action-row">
 				  <!-- 等待卖家处理 -->
 				  <block v-if="item.afterSalesStatus === 0">
-					<button class="btn btn-confirm">撤销申请</button>			  
+					<button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>			  
 				  </block>
 				  <!-- 卖家已拒绝您的申请 -->
 				  <!-- 商家已同意您的售后申请 -->
 				  <block v-else-if="item.afterSalesStatus === 4">
-				  	  <button class="btn btn-confirm">去退货</button>			  
+				  	<navigator url="/pages/order/deliverGoods/index"><button class="btn btn-confirm">去退货</button></navigator>			  
 				  </block>
 				  
 				  <!-- 拦截中-->
@@ -112,14 +111,14 @@
 				  <block v-else>
 					  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
 					  <button class="btn" @click="goAdduceEvidence">去举证</button>
-				  	 <button class="btn btn-confirm">撤销申请</button>			  
+				  	 <button class="btn btn-confirm"  @click="openPop(cancelApplyPopDom)">撤销申请</button>			  
 				  </block>
               </view>
             </block>
 			<!-- 平台介入中 -->
 			<block v-if="item.orderStatus === 8">
 			  <view class="action-row">
-			    <button class="btn btn-confirm">关闭申请</button>
+			    <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">关闭申请</button>
 			  </view>
 			</block>
 			<!-- 待收货、待签收 -->
@@ -168,9 +167,9 @@
     </view>
     
 	<!-- 延长收货pop -->
-	<custom-confirm ref="delayDeliveryPop" @sumitEvent="delayDeliveryHandle">
+<!-- 	<custom-confirm ref="delayDeliveryPop" @sumitEvent="delayDeliveryHandle">
 	  每笔订单只能延长一次，确定延长收货时间吗
-	</custom-confirm>
+	</custom-confirm> -->
 	<!-- toast提示 -->
     <custom-toast ref="toast" />
 	<!-- 选择售后类型pop -->
@@ -180,6 +179,10 @@
 	<!-- 拒绝 -->
 	<Refuse ref="refuseDom"></Refuse>
 	
+	<!-- 撤销申请pop -->
+	<custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
+	  请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
+	</custom-confirm>
   </view>
 </template>
 <script setup>
@@ -207,7 +210,7 @@ const tabMenuList = ref([
   { name: '已成功', count: '' }
 ])
 const current = ref(0)
-const delayDeliveryPop = ref(null)
+const cancelApplyPopDom = ref(null)
 const toast = ref(null)
 const isShowPop = ref(false)
 /** 我买到的订单状态 */
@@ -289,22 +292,18 @@ const tabClick = (i) => {
   }
 }
 //打开延长收货pop
-const openDelayPop = () => {
-  delayDeliveryPop.value.open()
+const openPop = (v) => {
+  v.open()
 }
 
-//关闭延长收货pop
-const closeDelayPop = () => {
-  delayDeliveryPop.value.close()
-}
-//延长收货请求
-const delayDeliveryHandle = () => {
-  closeDelayPop()
+const confirmCallBackHandle = () => {
+  cancelApplyPopDom.value.close()
   toast.value.show({
-    message: "延长收货设置成功",
+    message: "已撤销申请",
     duration: 1500,
   })
 }
+
 
 //售后对应状态
 const getAfterSalesInfo = (v) => {

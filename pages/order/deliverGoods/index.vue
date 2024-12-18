@@ -56,7 +56,11 @@
 </template>
 <script setup>
 import { ref, watchEffect } from 'vue'
+const logisticsValue = ref('')
 
+const submitHandle = () => {
+	
+}
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
