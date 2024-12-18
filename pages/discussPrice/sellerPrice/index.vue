@@ -2,7 +2,16 @@
 	<view class="container">
 		<view class="view-header">
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">我的议价</text>
+			<view class="title-text" :class="ifmyYijia?'title-text-black':'title-text-grey'" @click="ifmyYijia=true">
+				我的议价
+				<image class="image-xuanze-tou" v-if="ifmyYijia"
+					src="/static/images/discussPrice/xuanzhong_yellow.png" />
+			</view>
+			<view class="title-text" :class="ifmyYijia?'title-text-grey':'title-text-black'" @click="ifmyYijia=false">
+				我收到的议价
+				<image class="image-xuanze-tou" v-if="!ifmyYijia"
+					src="/static/images/discussPrice/xuanzhong_yellow.png" />
+			</view>
 		</view>
 		<view class="view-tab">
 			<view class="view-tab-little" v-for="(item,index) in tabList" @click="clickSelectTab(index)">
@@ -125,7 +134,24 @@
 		</view>
 		<view>
 			<uni-popup ref="popUpdate" type="bottom">
-				<view class="view-popup-update"></view>
+				<view class="view-popup-update">
+					<view class="view-popup-area-head">
+						<text class="text-xz-diqu">修改冠号详情</text>
+						<image class="image-cha" src="/static/images/head/close_grey.png" @click="clickAreaClose">
+						</image>
+					</view>
+					<view class="view-xzpx">冠号</view>
+					<view class="view-haoma">J012345608</view>
+					<view class="view-px">
+
+					</view>
+					<view class="view-pj">
+						<text class="text-xzpj">选择评级</text>
+						<!-- <ClassificationSelect/> -->
+						<RateSelect></RateSelect>
+					</view>
+					<label class="label-xgqd">确定</label>
+				</view>
 			</uni-popup>
 		</view>
 		<view>
@@ -174,12 +200,16 @@
 	} from "@dcloudio/uni-app";
 	import {
 		negotiationList
-	} from '/enum/Test.js'
+	} from '/enum/Test.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import RateSelect from '@/components/rateSelect/RateSelect.vue';
+	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
+	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
 	const paging = ref(null);
 	const selectTabIndex = ref(6)
 	const tabList = ref(['全部', '已被终止', '未回复', '1', '2', '3', '4']);
+	const ifmyYijia = ref(true);
 	const styleType = ref(null);
 	const yiJiaList = ref([]);
 	const popUpdate = ref(null);
@@ -200,8 +230,8 @@
 		paging.value.reload();
 	};
 	onMounted(() => {
-		// popUpdate.value.open();
-		popbeginYijia.value.open();
+		popUpdate.value.open();
+		// popbeginYijia.value.open();
 		// popConfirmYijia.value.open();
 	});
 </script>
@@ -231,12 +261,29 @@
 				margin-left: 16rpx;
 			}
 
+			.title-text-black {
+				color: #2C2E3B;
+			}
+
+			.title-text-grey {
+				color: #ABABAB;
+			}
+
 			.title-text {
 				font-weight: 500;
 				font-size: 34rpx;
-				color: #2C2E3B;
+
 				line-height: 34rpx;
-				margin-left: 244rpx;
+				margin-left: 100rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+
+				.image-xuanze-tou {
+					width: 88rpx;
+					height: 8rpx;
+					margin-top: 10rpx;
+				}
 			}
 		}
 
@@ -781,6 +828,97 @@
 			height: 1142rpx;
 			background: #F8F8F8;
 			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+			
+
+			.view-popup-area-head {
+				width: 750rpx;
+				height: 106rpx;
+				position: relative;
+
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				.text-xz-diqu {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #656565;
+					line-height: 30rpx;
+					
+				}
+
+				.image-cha {
+					width: 34rpx;
+					height: 34rpx;
+					position: absolute;
+					right: 24rpx;
+				}
+			}
+			.view-xzpx{
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #656565;
+				line-height: 28rpx;
+				margin-left: 28rpx;
+				margin-top: 4rpx;
+			}
+			.view-haoma{
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+				margin-left: 28rpx;
+				margin-top: 14rpx;
+			}
+			.view-px {
+				width: 694rpx;
+				height: 342rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				margin-left: 28rpx;
+				margin-top: 24rpx;
+			}
+			.text-xzpj{
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #656565;
+				line-height: 28rpx;
+				margin-bottom: 30rpx;
+				display: block;
+			}
+			.view-pj {
+				width: 694rpx;
+				height: 368rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				margin-left: 28rpx;
+				margin-top: 20rpx;
+				padding: 24rpx;
+			}
+			.label-xgqd{
+				width: 694rpx;
+				height: 90rpx;
+				background: #FFC400;
+				border-radius: 42rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #FFFFFF;
+				line-height: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-left: 28rpx;
+				margin-top: 52rpx;
+				
+			}
+			
+
 		}
 
 

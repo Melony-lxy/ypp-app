@@ -68,6 +68,14 @@
                         "appid" : "wxbc46d360f6ce8412",
                         "UniversalLinks" : ""
                     }
+                },
+                "statics" : {
+                    "umeng" : {
+                        "appkey_ios" : "",
+                        "channelid_ios" : "",
+                        "appkey_android" : "",
+                        "channelid_android" : ""
+                    }
                 }
             },
             "splashscreen" : {

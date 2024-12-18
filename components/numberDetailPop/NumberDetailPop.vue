@@ -27,24 +27,9 @@
 							</view>
 							<view class="view-yellow-a2" v-if="rateEdit">
 								<text class="text-xgpj">修改评级</text>
-								<view class="view-classification-big">
-									<label class="label-rate"
-										:class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'"
-										@click="getElementAttributes(index,'.label-rate')" v-for="(item, index) in rate"
-										:key="index">
-										{{ item.name }}
-									</label>
-								</view>
-								<image class="image-select" :style="{ marginLeft: rateLeft }"
-									src="/static/images/warehouse/addWarehouse/select.png"></image>
-								<view class="view-rate-little">
-									<label class="label-rate-little"
-										:class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
-										@click="clickRate2(index,item.id)" v-for="(item, index) in rateLittle"
-										:key="index">
-										{{ item.name }}
-									</label>
-								</view>
+								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
+									:selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2"
+									@updateRate="updateRateId" :rateId="userRate.id" />
 								<label class="label-rate-qd" @click="clickRateQD">确定</label>
 							</view>
 						</view>
@@ -138,6 +123,7 @@
 	import {
 		getBanknoteRateList
 	} from '@/api/product/select.js';
+	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const title = ref('');
@@ -159,9 +145,9 @@
 	const bzPrice = ref('');
 	const bzOther = ref('');
 
-	const rate = ref([]);
-	const rateLittle = ref([]);
-	const selectedLabelRateIndex = ref(0);
+	// const rate = ref([]);
+	// const rateLittle = ref([]);
+	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const rateLeft = ref('70rpx');
 
@@ -304,36 +290,42 @@
 		})
 	}
 
-	const getElementAttributes = (index, className) => {
-		const systemInfo = uni.getSystemInfoSync();
-		const windowWidth = systemInfo.windowWidth;
-		const aa = 750 / windowWidth;
-		uni.createSelectorQuery()
-			.selectAll(className)
-			.boundingClientRect((data) => {
-				if (data && data[index]) {
-					let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
-					if (marginLeft <= 30) {
-						marginLeft = 30.0;
-					} else if (marginLeft >= 625) {
-						marginLeft = 625;
-					} else {}
-					if (className == '.label-rate') {
-						rateLeft.value = marginLeft + 'rpx';
-					} else {}
-				}
-			})
-			.exec();
+	// const getElementAttributes = (index, className) => {
+	// 	const systemInfo = uni.getSystemInfoSync();
+	// 	const windowWidth = systemInfo.windowWidth;
+	// 	const aa = 750 / windowWidth;
+	// 	uni.createSelectorQuery()
+	// 		.selectAll(className)
+	// 		.boundingClientRect((data) => {
+	// 			if (data && data[index]) {
+	// 				let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
+	// 				if (marginLeft <= 30) {
+	// 					marginLeft = 30.0;
+	// 				} else if (marginLeft >= 625) {
+	// 					marginLeft = 625;
+	// 				} else {}
+	// 				if (className == '.label-rate') {
+	// 					rateLeft.value = marginLeft + 'rpx';
+	// 				} else {}
+	// 			}
+	// 		})
+	// 		.exec();
 
 
-		if (className == '.label-rate') {
-			selectedLabelRateIndex.value = index;
-			selectedLabelRateIndex2.value = null;
-			rateLittle.value = rate.value[0].list;
-		}
-	};
-	const clickRate2 = (index, id) => {
-		selectedLabelRateIndex2.value = index;
+	// 	if (className == '.label-rate') {
+	// 		selectedLabelRateIndex.value = index;
+	// 		selectedLabelRateIndex2.value = null;
+	// 		rateLittle.value = rate.value[0].list;
+	// 	}
+	// };
+	// const clickRate2 = (index, id) => {
+	// 	selectedLabelRateIndex2.value = index;
+	// 	updateRateForm.value.rateId = id;
+	// };
+	
+	const updateRateId = (id, index, index2) => {
+		selectedLabelRateIndex.value = index;
+		selectedLabelRateIndex2.value = index2;
 		updateRateForm.value.rateId = id;
 	};
 
@@ -351,11 +343,11 @@
 		} else {
 			// console.log('类型不存在！！！')
 		}
-		getBanknoteRateList().then(res => {
-			rate.value = res.data;
-			rateLittle.value = res.data[0].list;
-			getElementAttributes(0, '.label-rate');
-		})
+		// getBanknoteRateList().then(res => {
+		// 	rate.value = res.data;
+		// 	rateLittle.value = res.data[0].list;
+		// 	getElementAttributes(0, '.label-rate');
+		// })
 
 		getNumDetailMethod();
 
@@ -579,60 +571,60 @@
 							margin-left: 20rpx;
 						}
 
-						.view-classification-big {
-							margin-top: 24rpx;
-							display: flex;
-							flex-wrap: nowrap;
-							overflow-x: auto;
-							white-space: nowrap;
-							padding: 10rpx;
-							margin-left: 15rpx;
+						// .view-classification-big {
+						// 	margin-top: 24rpx;
+						// 	display: flex;
+						// 	flex-wrap: nowrap;
+						// 	overflow-x: auto;
+						// 	white-space: nowrap;
+						// 	padding: 10rpx;
+						// 	margin-left: 15rpx;
 
 
-							.label-rate {
-								@extend .label-common-big;
-								background: #F8F8F8;
-								color: #2C2E3A;
-							}
+						// 	.label-rate {
+						// 		@extend .label-common-big;
+						// 		background: #F8F8F8;
+						// 		color: #2C2E3A;
+						// 	}
 
 
-							.label-rate-selected {
-								@extend .label-common-big;
-								background: #FDF1DE;
-								color: #B6802B;
-							}
-						}
+						// 	.label-rate-selected {
+						// 		@extend .label-common-big;
+						// 		background: #FDF1DE;
+						// 		color: #B6802B;
+						// 	}
+						// }
 
-						.image-select {
-							width: 38rpx;
-							height: 16rpx;
-							// margin-left: 100rpx;
-						}
+						// .image-select {
+						// 	width: 38rpx;
+						// 	height: 16rpx;
+						// 	// margin-left: 100rpx;
+						// }
 
-						.view-rate-little {
-							width: 646rpx;
-							height: 137rpx;
-							background: #F8F8F8;
-							margin-left: 20rpx;
+						// .view-rate-little {
+						// 	width: 646rpx;
+						// 	height: 137rpx;
+						// 	background: #F8F8F8;
+						// 	margin-left: 20rpx;
 
-							display: flex;
-							flex-wrap: nowrap;
-							overflow-x: auto;
-							white-space: nowrap;
-							padding: 45rpx 30rpx;
+						// 	display: flex;
+						// 	flex-wrap: nowrap;
+						// 	overflow-x: auto;
+						// 	white-space: nowrap;
+						// 	padding: 45rpx 30rpx;
 
-							.label-rate-little {
-								@extend .label-common;
-								background: #FFFFFF;
-								color: #2C2E3A;
-							}
+						// 	.label-rate-little {
+						// 		@extend .label-common;
+						// 		background: #FFFFFF;
+						// 		color: #2C2E3A;
+						// 	}
 
-							.label-rate-little-selected {
-								@extend .label-common;
-								background: #FDF1DE;
-								color: #B6802B;
-							}
-						}
+						// 	.label-rate-little-selected {
+						// 		@extend .label-common;
+						// 		background: #FDF1DE;
+						// 		color: #B6802B;
+						// 	}
+						// }
 
 						.label-rate-qd {
 							width: 156rpx;

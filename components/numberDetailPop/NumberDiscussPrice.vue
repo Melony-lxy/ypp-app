@@ -78,23 +78,26 @@
 									:class="rowIndex%2==0?'view-content-content-yellow':''"
 									v-for="(column,columnIndex) in row.userCrownNumberDetailList">
 									<view class="view-unselect" style="margin-left: 0rpx;"></view>
-									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'"
+									style="margin-top: 10rpx;">
 										{{column.firstNumber}}
 									</view>
 									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...
 									</view>
-									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">
+									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'"
+									style="margin-bottom: 10rpx;">
 										{{column.lastNumber}}
 									</view>
-									<view>
+									<view style="margin-top: 10rpx;">
 										<text class="text-tag-cai"
 											v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
 									</view>
-									<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'">
+									<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'"
+									style="margin-top: 10rpx;">
 										¥{{column.referencePrice}}
 									</view>
-									<view class="view-ckjg-zi">参考价格</view>
-									<view class="view-tag-box-content">
+									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
+									<view class="view-tag-box-content" style="margin-top: 16rpx;">
 										<text class="text-tag-bq"
 											:class="columnIndex%2==0?'text-tag-bq-gery':'text-tag-bq-black'"
 											v-for="tag in column.tagNames">{{tag}}</text>
@@ -102,10 +105,6 @@
 								</view>
 							</view>
 						</view>
-
-
-
-
 					</view>
 					<view class="view-yh-line"></view>
 				</view>
@@ -197,7 +196,7 @@
 
 		console.log('进入最终了')
 		yijiaDetail.value = negotiationList.data;
-		yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
+		// yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
 		crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
 		if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
 			1) {
@@ -653,6 +652,8 @@
 						.view-content-content {
 							width: 280rpx;
 							min-height: 392rpx;
+							padding-left: 16rpx;
+							padding-top: 16rpx;
 							border-bottom: 2rpx solid #D8D8D8;
 							border-right: 2rpx solid #D8D8D8;
 							// border: 1rpx solid;

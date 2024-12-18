@@ -20,32 +20,9 @@
 
 			<view v-if="isSHibie==true" class="view-select-div-box">
 				<text class="text-add-image">分类</text>
-				<view class="view-classification-big">
-					<label
-						:class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'"
-						@click="getElementAttributes(index,'.label-classification')" v-for="(item, index) in biaoqian"
-						:key="index">
-						{{ item.name }}
-					</label>
-				</view>
-				<image class="image-select" :style="{ marginLeft: classificationLeft }"
-					src="../../../static/images/warehouse/addWarehouse/select.png"></image>
-				<view class="view-classification-little">
-					<view class="view-class-little1">
-						<label class="label-class-little"
-							:class="selectedLabelIndex2 === index ? 'label-class-little-selected' : 'label-class-little'"
-							@click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
-							{{ item.name }}
-						</label>
-					</view>
-					<view class="view-class-little2">
-						<label
-							:class="selectedLabelIndex3 === index ? 'label-class-little-selected' : 'label-class-little'"
-							@click="clickClass3(index,item.id)" v-for="(item, index) in biaoqian3" :key="index">
-							{{ item.name }}
-						</label>
-					</view>
-				</view>
+				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
+					:selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2"
+					:selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
 			</view>
 		</view>
 
@@ -119,7 +96,8 @@
 
 <script setup>
 	import {
-		ref,watch
+		ref,
+		watch
 	} from "vue";
 	import {
 		onLoad,
@@ -136,19 +114,13 @@
 	import {
 		ConsecutiveNumTypeEnum
 	} from "../../../enum/ConsecutiveNumTypeEnum";
+	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
 	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
 	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
 	const productTempId = ref('');
 	const isPaused = ref(true);
-	const classificationLeft = ref('70rpx');
-	const rateLeft = ref('70rpx');
-	const biaoqian = ref([]);
-	const biaoqian2 = ref([]);
-	const biaoqian3 = ref([]);
-	const rate = ref([]);
-	const rateLittle = ref([]);
 	const selectedLabelIndex = ref(0);
 	const selectedLabelIndex2 = ref(0);
 	const selectedLabelIndex3 = ref(0);
@@ -174,7 +146,7 @@
 	});
 	const joinNum = ref('');
 	const numberList = ref([]);
-	
+
 	// 使用 watch 监听属性的变化
 	watch(joinNum, (newValue, oldValue) => {
 		// console.log('')
@@ -211,7 +183,28 @@
 	};
 	const closeShibie = () => {
 		isSHibie.value = false;
+		isFirstClick.value = true;
+		selectIndex.value = 0;
+		joinNum.value = '';
 		addImage.value = '../../../static/images/warehouse/addWarehouse/add_image.png';
+
+		addForm.value = {
+			productCategoryId: "",
+			productTempId: "",
+			imageUrls: [],
+			numbers: []
+		};
+		addForm.value.productTempId = productTempId.value;
+		imageForm.value = {
+			crownType: '1',
+			banknoteType: '',
+			joinNum: ''
+		};
+
+		selectedLabelIndex.value = 0;
+		selectedLabelIndex2.value = 0;
+		selectedLabelIndex3.value = 0;
+
 	};
 	const clickAddImage = () => {
 		uni.chooseImage({
@@ -252,18 +245,12 @@
 		popup.value.open();
 	};
 
-	const clickClass2 = (index) => {
-		selectedLabelIndex2.value = index;
-		selectedLabelIndex3.value = 0;
-	};
-	const clickClass3 = (index, id) => {
-		selectedLabelIndex3.value = index;
+	const updateClassificationId = (id, index, index2, index3) => {
+		selectedLabelIndex.value = index;
+		selectedLabelIndex2.value = index2;
+		selectedLabelIndex3.value = index3;
 		addForm.value.productCategoryId = id;
 		imageForm.value.banknoteType = id;
-	};
-	const clickRate2 = (index, id) => {
-		selectedLabelRateIndex2.value = index;
-		addForm.value.rateId = id;
 	};
 	//号码识别接口
 	const imageTextClick = () => {
@@ -333,32 +320,32 @@
 				case ConsecutiveNumTypeEnum.LOOSE.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
 					xianshType.value = xianshType.value + numberList.value.length + '张';
-					tishiText.value =  numberList.value.length + '张'+tishiText.value;
+					tishiText.value = numberList.value.length + '张' + tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.SHI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '组';
-					tishiText.value =  numberList.value.length + '组'+tishiText.value;
+					tishiText.value = numberList.value.length + '组' + tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.ER_SHI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '组';
-					tishiText.value =  numberList.value.length + '组'+tishiText.value;
+					tishiText.value = numberList.value.length + '组' + tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.BAI_LIAN.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '刀';
-					tishiText.value =  numberList.value.length + '刀'+tishiText.value;
+					tishiText.value = numberList.value.length + '刀' + tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.BUNDLE.code:
 					numberGroupList.map(item => numberList.value.push(item.firstNum + '~' + item.lastNum));
 					xianshType.value = xianshType.value + numberGroupList.length + '捆';
-					tishiText.value =  numberList.value.length + '捆'+tishiText.value;
+					tishiText.value = numberList.value.length + '捆' + tishiText.value;
 					break;
 				case ConsecutiveNumTypeEnum.CUSTOM.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
 					xianshType.value = xianshType.value + numberList.value.length + '连';
-					tishiText.value =  numberList.value.length + '连'+tishiText.value;
+					tishiText.value = numberList.value.length + '连' + tishiText.value;
 					break;
 				default:
 					break;
@@ -369,69 +356,15 @@
 		})
 	};
 
-	const getElementAttributes = (index, className) => {
-		const systemInfo = uni.getSystemInfoSync();
-		const windowWidth = systemInfo.windowWidth;
-		const aa = 750 / windowWidth;
-		uni.createSelectorQuery()
-			.selectAll(className) // 选择所有元素
-			.boundingClientRect((data) => {
-				if (data && data[index]) {
-					let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
-					if (marginLeft <= 30) {
-						marginLeft = 30.0;
-					} else if (marginLeft >= 625) {
-						marginLeft = 625;
-					} else {}
-					if (className == '.label-classification') {
-						classificationLeft.value = marginLeft + 'rpx';
-					} else if (className == '.label-rate') {
-						rateLeft.value = marginLeft + 'rpx';
-					} else {}
-				}
-			})
-			.exec();
-
-
-		if (className == '.label-classification') {
-			selectedLabelIndex.value = index;
-			selectedLabelIndex2.value = 0;
-			selectedLabelIndex3.value = 0;
-			biaoqian2.value = biaoqian.value[0].childList;
-			biaoqian3.value = biaoqian.value[0].childList[0].childList;
-			addForm.value.productCategoryId = biaoqian3.value[0].id;
-			imageForm.value.banknoteType = biaoqian3.value[0].id;
-		} else if (className == '.label-rate') {
-			selectedLabelRateIndex.value = index;
-			selectedLabelRateIndex2.value = null;
-			rateLittle.value = rate.value[0].list;
-			// addForm.value.productCategoryId = "";
-		} else {}
-
-	};
-
 
 
 	onLoad((options) => {
 		if (options) {
 			addForm.value.productTempId = options.productTempId;
+			productTempId.value = options.productTempId;;
 		}
 
-		// console.log('进来了，大兄弟')
-		getBanknoteRateList().then(res => {
-			rate.value = res.data;
-			rateLittle.value = res.data[0].list;
-			getElementAttributes(0, '.label-rate');
 
-		})
-
-		getMoneyItemList().then(res => {
-			biaoqian.value = res.data;
-			biaoqian2.value = res.data[0].childList;
-			biaoqian3.value = res.data[0].childList[0].childList;
-			getElementAttributes(0, '.label-classification');
-			// console.log(res)
-		})
 	});
 </script>
 
@@ -446,41 +379,7 @@
 		}
 	}
 
-	.label-common {
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
-		padding: 12rpx 28rpx;
-		margin-right: 20rpx;
-		border-radius: 12rpx;
-		white-space: nowrap;
 
-
-		font-family: PingFangSC, PingFang SC;
-		font-weight: 600;
-		font-size: 26rpx;
-		line-height: 26rpx;
-		text-align: left;
-		font-style: normal;
-	}
-
-	.label-common-big {
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
-		padding: 12rpx 28rpx;
-		margin-right: 20rpx;
-		border-radius: 12rpx;
-		white-space: nowrap;
-
-
-		font-family: PingFangSC, PingFang SC;
-		font-weight: 600;
-		font-size: 26rpx;
-		line-height: 26rpx;
-		text-align: left;
-		font-style: normal;
-	}
 
 
 	page {
@@ -604,120 +503,6 @@
 				// border-style: solid;
 				display: flex;
 				flex-direction: column;
-			}
-
-			.view-classification-big {
-				margin-top: 24rpx;
-				display: flex;
-				flex-wrap: nowrap;
-				overflow-x: auto;
-				white-space: nowrap;
-				padding: 10rpx;
-				margin-left: 24rpx;
-
-				.label-classification,
-				.label-rate {
-					@extend .label-common-big;
-					background: #F8F8F8;
-					color: #2C2E3A;
-				}
-
-				.label-classification-selected,
-				.label-rate-selected {
-					@extend .label-common-big;
-					background: #FDF1DE;
-					color: #B6802B;
-				}
-			}
-
-			.image-select {
-				width: 38rpx;
-				height: 16rpx;
-				// margin-left: 100rpx;
-			}
-
-			.view-classification-little {
-				width: 646rpx;
-				height: 196rpx;
-				background: #F8F8F8;
-				margin-left: 24rpx;
-
-				.view-class-little1 {
-					width: 646rpx;
-					height: 98rpx;
-					// border-style: dotted;
-					display: flex;
-					flex-wrap: nowrap;
-					overflow-x: auto;
-					white-space: nowrap;
-					padding: 36rpx 30rpx 18rpx;
-
-					// margin-left: 0rpx;
-					.label-class-little {
-						@extend .label-common;
-						background: #FFFFFF;
-						color: #2C2E3A;
-					}
-
-					.label-class-little-selected {
-						@extend .label-common;
-						background: #FDF1DE;
-						color: #B6802B;
-					}
-				}
-
-				.view-class-little2 {
-					width: 646rpx;
-					height: 98rpx;
-					// border-style: dotted;
-					display: flex;
-					flex-wrap: nowrap;
-					overflow-x: auto;
-					white-space: nowrap;
-					padding: 18rpx 30rpx 36rpx;
-
-					// margin-left: 0rpx;
-					.label-class-little {
-						@extend .label-common;
-						background: #FFFFFF;
-						color: #2C2E3A;
-					}
-
-					.label-class-little-selected {
-						@extend .label-common;
-						background: #FDF1DE;
-						color: #B6802B;
-					}
-				}
-
-
-			}
-
-			.view-rate-big {}
-
-			.view-rate-little {
-				width: 646rpx;
-				height: 137rpx;
-				background: #F8F8F8;
-				margin-left: 24rpx;
-
-				display: flex;
-				flex-wrap: nowrap;
-				overflow-x: auto;
-				white-space: nowrap;
-				padding: 45rpx 30rpx;
-
-				.label-rate-little {
-					@extend .label-common;
-					background: #FFFFFF;
-					color: #2C2E3A;
-				}
-
-				.label-rate-little-selected {
-					@extend .label-common;
-					background: #FDF1DE;
-					color: #B6802B;
-				}
 			}
 
 		}
@@ -1001,8 +786,8 @@
 					border-radius: 12rpx;
 					margin-left: 20rpx;
 					padding: 26rpx 20rpx;
-					
-					
+
+
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 28rpx;
