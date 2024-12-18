@@ -2,31 +2,50 @@
 <template>
   <uni-popup ref="popup" class="custom-popup" type="bottom">
     <view class="pop-header">
-		选择售后类型 
-		<uni-icons class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="closeempty" size="22"></uni-icons></view>
+		<view class="icon-cell">
+			<uni-icons v-if="showType === 2" @click="showType = 1" class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="back" size="22"></uni-icons>
+		</view>
+		<view class="title">{{ title }}</view> 
+		<view class="icon-cell">
+			<uni-icons @click="closeHandle" class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="closeempty" size="22"></uni-icons>
+		</view>
+	</view>
     
 	<view class="pop-body">
-		showType {{ showType }}
-	<!-- 选择售后类型pop -->
-	<SelectAfterSalesType v-if="showType === 1" @nextCallback="nextStep" />
-	<confirmRefundInformation v-if="showType === 2" />
+	    <!-- 选择售后类型pop -->
+	    <SelectAfterSalesType v-show="showType === 1" @nextCallback="nextStep" />
+	    <confirmRefundInformation v-show="showType === 2" />
 	</view>
   </uni-popup>
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { computed, ref, nextTick } from "vue"
 import SelectAfterSalesType from './SelectAfterSalesType.vue'
 import confirmRefundInformation from './confirmRefundInformation.vue'
+const emit = defineEmits(['closePop'])
 const popup = ref(null)
 const showType = ref(1) //2=>下一步: 确认退款信息
-
+const title = computed(() => {
+	return showType.value === 1 ? '选择售后类型' : '确认退款信息'
+})
 const openPop = () => {
   popup.value.open()
 }
 
+const closePop = () => {
+  popup.value.close()
+}
+
 const nextStep = (v) => {
 	showType.value = 2
+}
+
+const closeHandle = () => {
+	closePop()
+	setTimeout(() => {
+	  emit('closePop', false)
+	}, 500)
 }
 defineExpose({ openPop })
 </script>
@@ -40,12 +59,13 @@ defineExpose({ openPop })
 	text-align: center;
 	font-weight: 600;
 	font-size: 32rpx;
+	padding: 0 26rpx;
 	color: #656565;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 	
 	.close-btn {
-		position: absolute;
-		right: 24rpx;
-		top: 16rpx;
 		line-height: 50rpx;
 	}
   }

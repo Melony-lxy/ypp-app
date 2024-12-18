@@ -38,7 +38,6 @@
     </view>
 
     <button class="subimt-btn" @tap="submitHandle">下一步</button>
-
     {{ formData }}
   </view>
 </template>
@@ -248,13 +247,13 @@ defineExpose({ openPop })
   }
 
   .subimt-btn {
-    height: 104rpx;
-    line-height: 104rpx;
+    height: 90rpx;
+    line-height: 90rpx;
     background: #ffc400;
     border-radius: 52rpx;
     text-align: center;
     font-weight: 600;
-    font-size: 34rpx;
+    font-size: 32rpx;
     color: #fff;
     margin: 0 28rpx;
     display: block;

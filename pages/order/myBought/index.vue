@@ -11,6 +11,7 @@
 	</view>
 
     <view class="view-body smooth-scrolling">
+		<button class="btn btn-confirm" @click="openRefusePop">拒收</button>
       <!-- 全部订单 -->
       <view v-show="current === 0">
         <scroll-view
@@ -105,12 +106,12 @@
 				  
 				  <!-- 拦截中-->
 				  <block v-else-if="item.afterSalesStatus === 6">
-				  	  <button class="btn btn-confirm">平台介入</button>			  
+				  	  <button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>			  
 				  </block>
 				  
 				  <block v-else>
-					  <button class="btn">平台介入</button>
-					  <button class="btn">去举证</button>
+					  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+					  <button class="btn" @click="goAdduceEvidence">去举证</button>
 				  	 <button class="btn btn-confirm">撤销申请</button>			  
 				  </block>
               </view>
@@ -173,13 +174,21 @@
 	<!-- toast提示 -->
     <custom-toast ref="toast" />
 	<!-- 选择售后类型pop -->
-	<SelectAfterSalesTypePop ref="selectAfterSalesType"></SelectAfterSalesTypePop>
+	<SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)"></SelectAfterSalesTypePop>
+    <!-- 平台介入 -->
+	<PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
+	<!-- 拒绝 -->
+	<Refuse ref="refuseDom"></Refuse>
+	
   </view>
 </template>
 <script setup>
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app";
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
+import PlatformIntervention from '../components/PlatformIntervention.vue'
+import Refuse from '../components/Refuse.vue'
+
 const tabMenuList = ref([
   { name: '全部订单', count: '' },
   { name: '待支付', count: 12 },
@@ -197,9 +206,10 @@ const tabMenuList = ref([
   { name: '退款中', count: '' },
   { name: '已成功', count: '' }
 ])
-const current = ref(0);
-const delayDeliveryPop = ref(null);
-const toast = ref(null);
+const current = ref(0)
+const delayDeliveryPop = ref(null)
+const toast = ref(null)
+const isShowPop = ref(false)
 /** 我买到的订单状态 */
 // 待支付 待收货  待签收  售后中 平台介入中 交易成功 交易关闭 异常
 const MAP_STATUS = ref({
@@ -223,7 +233,6 @@ const MAP_AFTER_SALES = {
   5: "商家已拒收了您发的商品",
   6: "拦截中" 
 }
-
 
 const noMoreData = ref(false)
 /** 测试数据 */
@@ -250,24 +259,24 @@ let params = {
   pageSize: 10,
   keyword: "",
   categoryId: "",
-};
+}
 onLoad((e) => {
   // params.categoryId = e.categoryId
   params.categoryId = "1348576427264204947";
   getGoodsHandle();
-});
+})
 
 const loadmore = () => {
-  if (noMoreData.value) return;
-  params.pageNumber++;
-  getGoodsHandle();
+  if (noMoreData.value) return
+  params.pageNumber++
+  getGoodsHandle()
 };
 const getGoodsHandle = async () => {
   console.log("getGoodsHandle");
-  const { pageNumber, pageSize, keyword, categoryId } = params;
+  const { pageNumber, pageSize, keyword, categoryId } = params
   const { data } = await uni.request({
     url: `https://buyer-api.pickmall.cn/buyer/goods/goods/es?pageNumber=${pageNumber}&pageSize=${pageSize}&keyword=${keyword}&categoryId=${categoryId}`,
-  });
+  })
   if (data.code !== 200) return
   const { records, pages } = data.result
   if (pageNumber + 1 > pages) noMoreData.value = true
@@ -306,8 +315,37 @@ const getAfterSalesInfo = (v) => {
 //申请售后
 const selectAfterSalesType = ref(null)
 const applyAfterSales = () => {
-	selectAfterSalesType.value.openPop()
+	setIsShowPop(true)
+	nextTick(() => {
+	  selectAfterSalesType.value.openPop()
+	})
 }
+
+//平台介入
+const platformInterventionDom = ref(null)
+const openPlatformInterventionPop = () => {
+	platformInterventionDom.value.openPop()
+}
+
+//拒绝
+const refuseDom = ref(null)
+const openRefusePop = () => {
+	refuseDom.value.openPop()
+}
+
+//举证
+const goAdduceEvidence = () => {
+  uni.navigateTo({
+    url: '/pages/order/adduceEvidence/index'
+  })	
+}
+///pages/order/myBought/index
+
+const setIsShowPop = (v) => {
+	isShowPop.value = v
+}
+
+defineExpose({ isShowPop })
 </script>
 
 <style scoped lang="scss">

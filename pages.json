@@ -340,6 +340,20 @@
 			{
 				"navigationBarTitleText" : "提现记录"
 			}
+		},
+		{
+			"path" : "pages/order/adduceEvidence/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "举证"
+			}
+		},
+		{
+			"path" : "pages/order/adduceEvidence/history",
+			"style" : 
+			{
+				"navigationBarTitleText" : "历史举证"
+			}
 		}
 	],
 	"tabBar": {
@@ -383,7 +397,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "", //模式名称
-			"path": "pages/order/myBought/index" //启动页面，必选
+			"path": "pages/order/adduceEvidence/history" //启动页面，必选
 			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}
