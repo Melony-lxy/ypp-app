@@ -1,93 +1,163 @@
 <!-- 卖家已发货 -->
 <template>
   <view class="container">
-	<!-- custom-nav-bar -->
-	<custom-nav-bar>
-	  <view class="title">卖家已发货</view>
-	  <view class="sub-title">还剩7天自动确认收货</view>
-	</custom-nav-bar>
-	
+    <!-- custom-nav-bar -->
+    <custom-nav-bar>
+      <!-- 待签收 -->
+      <view v-if="orderState === 7">还剩<text style="color: #ff5500;">1天12小时14分钟</text>自动收货</view>
+      <block v-else>{{ getTitle }}</block>
+    </custom-nav-bar>
+
     <!-- view-body -->
     <view class="view-body">
-      <view class="card-section">
+      orderState {{ orderState }} {{ orderState === 1 }}
+      <!-- 待支付 -->
+      <view class="card-section" v-if="orderState === 0 || orderState === 6">
         <view class="address">上海市上海市黄浦区龙华东路金融A座289</view>
         <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
       </view>
-	  
+
       <view class="card-section calendar-bind">
         <view class="avatar-info">
           <image class="avatar" src="../../../static/images/profile.png"></image>
           <view class="user-name">对方用户昵称</view>
         </view>
         <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-		<view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
-        <!-- 已选冠号列表 -->
-		<SelectedCrownNumberList />
-		
-        <!-- order-info-box start -->
-        <view class="order-info-box">
-          <view class="order-item">
-            <label>参考总价:</label>
-            <view class="value price">¥1990.<text>00</text></view>
-          </view>
-          <view class="order-item">
-            <label>成交总价:</label>
-            <view class="value price">¥1990.<text>00</text></view>
-          </view>
-          <view class="order-item">
-            <label>订单编号:</label>
-            <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
-          </view>
-          <view class="order-item">
-            <label>创建时间:</label>
-            <view class="value">2024-11-27 13:10:30</view>
-          </view>
-          <view class="order-item">
-            <label>付款时间:</label>
-            <view class="value">2024-11-27 13:10:30</view>
-          </view>
+        <view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
+          <!-- 已选冠号列表 -->
+          <SelectedCrownNumberList />
 
-          <view class="order-item">
-            <label>快递单号:</label>
-            <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+          <!-- order-info-box start -->
+          <view class="order-info-box">
+            <view class="order-item">
+              <label>参考总价:</label>
+              <view class="value price">¥1990.<text>00</text></view>
+            </view>
+            <view class="order-item">
+              <label>成交总价:</label>
+              <view class="value price">¥1990.<text>00</text></view>
+            </view>
+            <view class="order-item">
+              <label>订单编号:</label>
+              <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+            </view>
+            <view class="order-item">
+              <label>创建时间:</label>
+              <view class="value">2024-11-27 13:10:30</view>
+            </view>
+
+              <view class="order-item">
+                <label>付款时间:</label>
+                <view class="value">2024-11-27 13:10:30</view>
+              </view>
+
+              <view class="order-item">
+                <label>快递单号:</label>
+                <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+              </view>
+              <view class="order-item">
+                <label>上传照片:</label>
+              </view>
+
           </view>
-          <view class="order-item">
-            <label>上传照片:</label>
-          </view>
-          <view>
-            <!-- <image class="upload-img" src="../../../static/components/no_more.png"></image> -->
-          </view>
-		  </view>
         </view>
-		<view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
-		<text>{{ IS_SHOW_ALL ? '收起' : '展开'}}</text>
-		<image src="../../../static/images/order/arr-up.png"></image>
-		</view>
+        <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
+          <text>{{ IS_SHOW_ALL ? '收起' : '展开' }}</text>
+          <image src="../../../static/images/order/arr-up.png"></image>
+        </view>
         <!-- order-info-box END -->
       </view>
       <!-- 相关议价格记录  -->
       <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="买家议价" />
     </view>
-
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section">
         <button class="contact-btn" open-type="contact" @click="contactUs">
           <image src="../../../static/images/order/contact.png"></image>联系
         </button>
-        <view class="btn-group">
-          <button class="btn">延长收货</button>
-          <button class="btn">申请售后</button>
-          <button class="btn btn-confirm">确认收货</button>
-        </view>
+        <!-- 待支付 -->
+        <block v-if="orderState === 0">
+          <view class="right-info">
+            <view class="price-info">
+              <text>合计:</text>
+              <view class="price">¥268800.00</view>
+            </view>
+            <view class="pay-btn">
+              <view class="pay">继续付款</view>
+              <view class="remaining-time">剩余05:39:07</view>
+            </view>
+          </view>
+        </block>
+        <!-- 卖家去发货（待发货） -->
+        <block v-if="orderState === 11">
+          <view class="right-info">
+            <navigator url="/pages/order/deliverGoods/index">
+              <view class="pay-btn">
+                <view class="pay">去发货</view>
+                <view class="remaining-time">剩余05:39:07</view>
+              </view>
+            </navigator>
+          </view>
+        </block>
+        <!-- 待签收 -->
+        <block v-if="orderState === 7">
+          <view class="right-info">
+            <view class="btn-group">
+              <button class="btn">申请售后</button>
+              <button class="btn btn-confirm">确认收货</button>
+            </view>
+          </view>
+        </block>
+
+        <!-- 已发货 -->
+        <block v-if="orderState === 12">
+          <view class="right-info">
+            <view class="btn-group">
+              <button class="btn btn-confirm">提醒收货</button>
+            </view>
+          </view>
+        </block>
       </view>
     </view>
+
   </view>
 </template>
+
 <script setup>
+/***
+我买到的
+const MAP_STATUS = ref({
+  0: "待支付",
+  1: "售后中",
+  2: "退款",
+  3: "交易成功",
+  4: "交易关闭",
+  5: "异常",
+  6: "待收货",
+  7: "待签收",
+  8: "平台介入中",
+})
+我卖出的订单状态
+const MAP_STATUS = ref({
+  1: "售后中",
+  3: "交易成功",
+  4: "交易关闭",
+  5: "异常",
+  8: "平台介入中", 
+  10: "已提交",
+  11: "待发货",
+  12: "已发货"
+})
+
+**/
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
+const test = ref('123')
+const type = ref('12')
+const orderState = ref('')
 
 const toggleEvent = ()=> {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -95,6 +165,21 @@ const toggleEvent = ()=> {
 const contactUs = (e) => {
 	console.log(e)
 }
+const _TITLE = {
+  0: '继续支付',
+  7: '待收货订单详情',
+  12: '已发货订单详情'
+  // 1: '继续支付',
+}
+
+const getTitle = computed(() => {
+	return _TITLE[orderState.value] || '订单详情'
+})
+onLoad((e) => {
+  const { orderStatus = '' } = e
+  orderState.value = orderStatus !== '' &&  orderStatus*1
+})
+
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
@@ -187,40 +272,6 @@ const contactUs = (e) => {
 		}  
 	  }
 	}
-    .order-info-box {
-      .order-item {
-        display: flex;
-        justify-content: space-between;
-        padding: 12rpx 0;
-        font-size: 28rpx;
-
-        label {
-          color: #2C2E3A;
-        }
-
-        .value {
-          color: #ABABAB;
-          flex: 1;
-          text-align: right;
-        }
-
-        .price {
-          font-weight: 600;
-          font-size: 28rpx;
-          color: #2C2E3A;
-        }
-
-        .color_deep {
-          color: #2C2E3A !important;
-        }
-
-      }
-
-      .upload-img {
-        width: 150rpx;
-        height: 150rpx;
-      }
-    }
   }
 }
 </style>

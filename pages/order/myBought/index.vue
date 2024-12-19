@@ -47,47 +47,41 @@
               <view class="user-name">对方用户昵称</view>
               <view class="contact-seller">联系卖家</view>
             </view>
-            <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-            <view class="selected-info">
-              <view class="selected-title">成交冠号(共8张)</view>
-              <view class="selected-main">
-                J012345608、J012345608、J012345608
-                J012345608、J012345608、J012345608
-              </view>
-              <!-- 待支付 -->
-              <block v-if="item.orderStatus === 0">
-                <view class="total-price">
-                  <text class="t0">参考总价:¥199090.00</text
-                  ><text class="t1">需付款:</text>
-                  <text class="t2">¥290000.</text><text class="t3">00</text>
-                </view>
-              </block>
-              <block v-else>
-                <view class="total-price">
-                  <text class="t0">参考总价:¥199090.00</text><text class="t1">成交总价:</text>
-                  <text class="t2">¥290000.</text><text class="t3">00</text>
-				  <!-- 待收货 -->
-				  <view class="receipt-tip" v-if="item.orderStatus === 6">
-					  卖家催收了该订单，记得确认收货哦～
-					  <image class="monster-icon" src="../../../static/images/order/monster-icon.png"></image>
-					  <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons>
+			<view @click="goDetailPage(item)">
+				<view class="pro-info">商品名称：2024年贺岁纪念钞</view>
+				<view class="selected-info">
+				  <view class="selected-title">成交冠号(共8张)</view>
+				  <view class="selected-main">
+					J012345608、J012345608、J012345608
+					J012345608、J012345608、J012345608
 				  </view>
-                </view>
-              </block>
-            </view>
-            <!-- 默认状态 -->
-    <!--       <block v-if="item.orderStatus === ''">
-              <view class="action-row">
-                <button class="btn" @click="openPop">延长收货</button>
-                <button class="btn">申请售后</button>
-                <button class="btn btn-confirm">确认收货</button>
-              </view>
-            </block> -->
+				  <!-- 待支付 -->
+				  <block v-if="item.orderStatus === 0">
+					<view class="total-price">
+					  <text class="t0">参考总价:¥199090.00</text
+					  ><text class="t1">需付款:</text>
+					  <text class="t2">¥290000.</text><text class="t3">00</text>
+					</view>
+				  </block>
+				  <block v-else>
+					<view class="total-price">
+					  <text class="t0">参考总价:¥199090.00</text><text class="t1">成交总价:</text>
+					  <text class="t2">¥290000.</text><text class="t3">00</text>
+					  <!-- 待收货 -->
+					  <view class="receipt-tip" v-if="item.orderStatus === 6">
+						  卖家催收了该订单，记得确认收货哦～
+						  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+						  <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons>
+					  </view>
+					</view>
+				  </block>
+				</view>
+			</view>
             <!-- 待支付 -->
             <block v-if="item.orderStatus === 0">
               <view class="time-row">
                 <view class="time">支付剩余时间:1:59:59</view>
-                <view><navigator url="/pages/order/continuePayment/index"><button class="btn btn-confirm">继续支付</button></navigator></view>
+                <view><button class="btn btn-confirm">继续支付</button></view>
               </view>
             </block>
             <!-- 售后中 -->
@@ -166,10 +160,6 @@
       </view>
     </view>
     
-	<!-- 延长收货pop -->
-<!-- 	<custom-confirm ref="delayDeliveryPop" @sumitEvent="delayDeliveryHandle">
-	  每笔订单只能延长一次，确定延长收货时间吗
-	</custom-confirm> -->
 	<!-- toast提示 -->
     <custom-toast ref="toast" />
 	<!-- 选择售后类型pop -->
@@ -236,7 +226,20 @@ const MAP_AFTER_SALES = {
   5: "商家已拒收了您发的商品",
   6: "拦截中" 
 }
-
+//跳转到订单详情
+const goDetailPage = (item) => {
+	const { orderStatus, afterSalesStatus } = item
+	let url = `/pages/order/orderDetail/index?orderStatus=${item.orderStatus}`
+	//售后中
+	if(orderStatus === 1) {
+	  url = `/pages/order/orderDetail/afterSalesDetail?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}`
+	}
+	//异常订单
+	if(orderStatus === 5) {
+	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}`
+	}
+	uni.navigateTo({ url })
+}
 const noMoreData = ref(false)
 /** 测试数据 */
 const dataList = ref([
@@ -413,7 +416,7 @@ defineExpose({ isShowPop })
 	  font-size: 26rpx;
 	  color: #FFC400;
 	  padding-right: 24rpx;
-	  background: url(../../../static/images/order/arr-right.png) no-repeat right center;
+	  background: url(/static/images/order/arr-right.png) no-repeat right center;
 	  background-size: 16rpx auto;
 	  display: inline-block;
 	  margin-left: 10rpx;
@@ -514,20 +517,20 @@ defineExpose({ isShowPop })
 	  // 8: "平台介入中", 
 	  //待支付
       &.status-0 .icon {
-        background: url(../../../static/images/order/waitPaying.png) no-repeat
+        background: url(/static/images/order/waitPaying.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
 	  
 	  //售后中、平台介入中
       &.status-1 .icon, &.status-8 .icon {
-        background: url(../../../static/images/order/afterSale.png) no-repeat
+        background: url(/static/images/order/afterSale.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
 	  //退款
       &.status-2 .icon {
-        background: url(../../../static/images/order/refund.png) no-repeat
+        background: url(/static/images/order/refund.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
@@ -546,13 +549,13 @@ defineExpose({ isShowPop })
       }
 	  //异常
       &.status-5 .icon {
-        background: url(../../../static/images/order/abnormal.png) no-repeat
+        background: url(/static/images/order/abnormal.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
 	  //待收货
 	  &.status-6 .icon, &.status-7 .icon {
-	    background: url(../../../static/images/order/toBesigned.png) no-repeat
+	    background: url(/static/images/order/car.png) no-repeat
 	      center center;
 	    background-size: 32rpx 32rpx;
 	  }
@@ -580,7 +583,7 @@ defineExpose({ isShowPop })
       color: #bf7d2b;
       font-size: 28rpx;
       padding-left: 30rpx;
-      background: url(../../../static/images/order/clock.png) no-repeat left
+      background: url(/static/images/order/clock.png) no-repeat left
         center;
       background-size: 26rpx 26rpx;
     }

@@ -20,23 +20,22 @@
       <view>退款上传图片</view>
       <view class="image-list">
         <view class="image-cell" v-for="item in 5">
-          <image src="../../../../static/images/information/personal_selected.png"></image>
+          <image src="/static/images/information/personal_selected.png"></image>
         </view>
       </view>
-	  
-	  <view class="ver-mid item-row">
+	  <!-- 仅退款可以修改金额 -->
+	  <view class="ver-mid item-row" v-if="props._afterSalesType === 2">
 		  <view class="label">退款金额</view>
 		  <view class="value">
-			<!--  ¥290000.00 -->
-			   <input class="input" v-model="refundPrice" placeholder="请输入" />
-			  <image class="edit" src="../../../../static/images/order/edit-icon.png"></image>
+			   <input class="input" v-model="refundPrice" type="number" placeholder="请输入" />
+			  <image class="edit" src="/static/images/order/edit-icon.png"></image>
 		   </view>
 	  </view>
 
 	  <view class="ver-mid item-row">
 		  <view class="label">退款总金额</view>
 		  <view class="value">
-			 <text class="refund-text">¥290000.00</text>
+			 <text class="refund-text">¥{{ refundPrice }}</text>
 		   </view>
 	  </view>	  
 	  
@@ -47,6 +46,7 @@
 
 <script setup>
 import { ref } from 'vue'
+const props = defineProps(['_afterSalesType'])
 const refundPrice = ref(290000.00)
 </script>
 

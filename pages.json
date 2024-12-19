@@ -282,7 +282,14 @@
 			"path" : "pages/order/orderDetail/index",
 			"style" : 
 			{
-				"navigationBarTitleText" : "卖家已发货"
+				"navigationBarTitleText" : "订单详情"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/afterSalesDetail",
+			"style" : 
+			{
+				"navigationBarTitleText" : "售后详情"
 			}
 		},
 		{
@@ -304,13 +311,6 @@
 			"style" : 
 			{
 				"navigationBarTitleText" : "我卖出的"
-			}
-		},
-		{
-			"path" : "pages/order/continuePayment/index",
-			"style" : 
-			{
-				"navigationBarTitleText" : "继续支付"
 			}
 		},
 		{
@@ -353,6 +353,13 @@
 			"style" : 
 			{
 				"navigationBarTitleText" : "历史举证"
+			}
+		},
+		{
+			"path" : "pages/order/abnormalOrder/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "异常订单"
 			}
 		}
 	],
@@ -397,7 +404,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "", //模式名称
-			"path": "pages/order/adduceEvidence/history" //启动页面，必选
+			"path": "pages/order/orderDetail/afterSalesDetail" //启动页面，必选
 			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

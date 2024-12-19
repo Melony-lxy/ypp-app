@@ -14,7 +14,7 @@
 	<view class="pop-body">
 	    <!-- 选择售后类型pop -->
 	    <SelectAfterSalesType v-show="showType === 1" @nextCallback="nextStep" />
-	    <confirmRefundInformation v-show="showType === 2" />
+	    <confirmRefundInformation v-show="showType === 2" :_afterSalesType="_afterSalesType" />
 	</view>
   </uni-popup>
 </template>
@@ -26,6 +26,7 @@ import confirmRefundInformation from './confirmRefundInformation.vue'
 const emit = defineEmits(['closePop'])
 const popup = ref(null)
 const showType = ref(1) //2=>下一步: 确认退款信息
+const _afterSalesType = ref(1)
 const title = computed(() => {
 	return showType.value === 1 ? '选择售后类型' : '确认退款信息'
 })
@@ -37,7 +38,8 @@ const closePop = () => {
   popup.value.close()
 }
 
-const nextStep = (v) => {
+const nextStep = (afterSalesType) => {
+	_afterSalesType.value = afterSalesType
 	showType.value = 2
 }
 

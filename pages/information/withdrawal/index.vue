@@ -17,14 +17,14 @@
 	</view>
 	
 	<view class="card-section add-bank-card" @tap="selectBankCard">
-		<image src="../../../static/images/information/add-icon.png"></image>
+		<image src="/static/images/information/add-icon.png"></image>
 		<text>添加银行卡</text>
 	</view>
 	
 	<view class="card-section account-style ver-mid">
 		<view class="label">到账方式</view>
 		<view class="card-info" @tap="selectBankCard">
-			<image class="bank-logo" src="../../../static/images/information/zs-logo.png"></image>
+			<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
 			<text>中国招商银行(6688)</text>
 			<uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
 		</view>
@@ -49,20 +49,23 @@
 		 将提现<text class="orange-txt">299250元</text>至尾号为<text class="orange-txt">6868的中国招商银行卡</text>中，操作成功后无法取消，请您仔细核对后再点击确定
 	</custom-confirm>
 	
-	<uni-popup ref="bankCardPopup" class="custom-popup" type="bottom">
-		sdf
-	</uni-popup>
+<!-- 	<uni-popup ref="bankCardPopup" class="custom-popup" type="bottom">
+	  <view class="pop-header">选择提现到账账户</view>
+	</uni-popup> -->
+	<!-- 选择银行卡 -->
+	<SelectBankCard ref="bankCardPopup" />
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import SelectBankCard from './components/SelectBankCard.vue'
 const withdrawalPop = ref(null)
 const bankCardPopup = ref(null)
 
 //选择、新增银行卡
 const selectBankCard = () => {
-  bankCardPopup.value.open()
+	bankCardPopup.value.openPop()
 }
 //提现确认
 const openConfirmPop = () => {
@@ -116,7 +119,7 @@ const withdrawalHandle = () => {
   .bank-card-panel {
 	  width: 714rpx;
 	  height: 346rpx;
-	  background: url(../../../static/images/information/withdraw_bg.png) no-repeat center center;
+	  background: url(/static/images/information/withdraw_bg.png) no-repeat center center;
 	  background-size: 100% 100%;
 	  color: #804E29;
 	  position: relative;

@@ -114,7 +114,7 @@ const submitHandle = () => {
     const reason = res.reason || res.reason2
     console.log({ type: formData.type, ...res, reason })
 	
-	emits('nextCallback', 666)
+	emits('nextCallback', formData.type)
   })
 }
 
