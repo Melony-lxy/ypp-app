@@ -102,7 +102,7 @@
     /* 小程序特有相关 */
     "mp-weixin" : {
         "appid" : "wx6b2b0b5fec9aae3e",
-        "path" : "pages/index/index",
+        "path" : "pages/pay/pay",
         "setting" : {
             "urlCheck" : false
         },

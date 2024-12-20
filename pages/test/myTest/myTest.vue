@@ -9,32 +9,48 @@
 		ref,
 		computed
 	} from 'vue';
+	import {
+		getToken
+	} from '@/utils/auth'
 	const gotoXcx = () => {
-		const data = [{
-				"id": "sinaweibo",
-				"description": "新浪微博",
-				"authenticated": false,
-				"accessToken": "",
-				"nativeClient": false
-			},
-			{
-				"id": "qq",
-				"description": "QQ",
-				"authenticated": false,
-				"accessToken": "",
-				"nativeClient": true
-			},
-			{
-				"id": "weixin",
-				"description": "微信",
-				"authenticated": true,
-				"accessToken": "",
-				"nativeClient": true
-			}
-		];
+		// const data = [{
+		// 		"id": "sinaweibo",
+		// 		"description": "新浪微博",
+		// 		"authenticated": false,
+		// 		"accessToken": "",
+		// 		"nativeClient": false
+		// 	},
+		// 	{
+		// 		"id": "qq",
+		// 		"description": "QQ",
+		// 		"authenticated": false,
+		// 		"accessToken": "",
+		// 		"nativeClient": true
+		// 	},
+		// 	{
+		// 		"id": "weixin",
+		// 		"description": "微信",
+		// 		"authenticated": true,
+		// 		"accessToken": "",
+		// 		"nativeClient": true
+		// 	}
+		// ];
+
+		const objData = {
+			"orderCode": "2412180942204499",
+			"payType": "WECHAT",
+			"token": 'Bearer ' + getToken(),
+			"wxOpenId": "",
+			"aliPayUserId": ""
+		}
+		
+		let payObj = encodeURIComponent(JSON.stringify(objData))
+		console.log(payObj)
+		console.log('Bearer ' + getToken())
 
 		plus.share.getServices(
 			(data) => {
+				console.log(JSON.stringify(data))
 				let sweixin = null;
 				data.forEach(item => {
 					if (item.id === "weixin") {
@@ -45,7 +61,7 @@
 					// 跳转到微信小程序
 					sweixin.launchMiniProgram({
 						id: "gh_83381fcddd3c", //微信小程序原生id
-						path: '/pages/index/index',
+						path: '/pages/pay/pay?payObj='+payObj,
 						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
 						type: 2, // 微信小程序版本类型，
 					});
