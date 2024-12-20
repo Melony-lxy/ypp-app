@@ -1,4 +1,4 @@
-<!-- 卖家已发货 -->
+<!-- 除售后中、异常、平台介入中 的订单详情 -->
 <template>
   <view class="container">
     <!-- custom-nav-bar -->

@@ -1,4 +1,4 @@
-<!-- 售后详情 -->
+<!-- 售后中 详情 我买到的 买家-->
 <template>
   <view class="container">
     <!-- custom-nav-bar -->
@@ -6,12 +6,12 @@
 
     <!-- view-body -->
     <view class="view-body">
-		afterSalesState {{ afterSalesState }}
+		afterSalesState {{ afterSalesState }}  _pageType: {{ _pageType }}
 		<view>currentStep {{ currentStep }}</view>
       <view class="section-box bg">
-        <view class="step-section">
+        <view class="step-section" style="margin-right: -30rpx;">
           <view class="step-cell" v-for="(step, i) in _STEP_LIST" :key="`s-${i}`"
-            :class="currentStep === (i + 1) && 'current'">
+            :class="{current : currentStep === (i + 1), finished: (i + 1) < currentStep, spe: _pageType == 2 }">
             <text class="step-number">{{ i + 1 }}</text>
             <view class="step-info">{{ step }}</view>
           </view>
@@ -44,7 +44,7 @@
 				<view><image class="info-icon" src="/static/images/order/info.png"></image>卖家已拒绝</view>
 				<view class="view-history">
 					<navigator url="/pages/order/adduceEvidence/history">
-					  历史举证1<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
+					  历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
 					</navigator>
 				</view>
 			</view>
@@ -203,9 +203,19 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 
 const currentStep = ref()
 const orderState = ref('')
-//我买到的 买家
-const _STEP_LIST = ref(['商家处理', '寄回商品', '退款结束'])
+/**
+ * _pageType
+ * 1： 我买到页面跳转过来的
+ * 2: 我卖出的
+*/
+const _pageType = ref(1) 
 const afterSalesState = ref('')
+
+const _STEP_LIST = computed(() => {
+	const _step1 = ['商家处理', '寄回商品', '退款结束'] // 我买到的 买家
+	const _step2 = ['买家申请售后','处理售后', '买家退货', '退款完毕'] //我卖出的 卖家
+	return _pageType.value === 2 ? _step2  : _step1
+})
 
 const imageList = ref(['https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg','https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg'])
 const previewImage = (url) => {
@@ -220,11 +230,12 @@ const revokeApply= () => {
 }
 
 onLoad((e) => {
-  const { orderStatus = '', afterSalesType = '' } = e
+  const { orderStatus = '', afterSalesType = '', pageType } = e
   const _orderState = orderStatus !== '' && orderStatus * 1
   const  _afterSalesState = afterSalesType !== '' && afterSalesType * 1
   orderState.value = _orderState
   afterSalesState.value = _afterSalesState
+  _pageType.value = pageType*1 || 1
   
   //待处理
   if(_afterSalesState === 0) currentStep.value = 1
@@ -248,171 +259,6 @@ const goAdduceEvidence = () => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
+@import "./afterSalesDetail.scss"
 
-.container {
-  width: 750rpx;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  font-family: PingFangSC, PingFang SC;
-  overflow: hidden;
-  background: #F8F8F8;
-
-}
-
-.view-body {
-  flex: 1;
-  padding: 20rpx 28rpx;
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-  
-  .info-icon {
-	width: 34rpx;
-	height: 34rpx;
-	display: inline-block;
-	vertical-align: middle;
-	margin: -10rpx 10rpx 0 0;
-  }
-  .arrow-icon {
-	  width: 16rpx;
-	  height: 24rpx;
-	  display: inline-block;
-	  vertical-align: middle;
-	  margin: -4rpx 0 0 10rpx;
-  }
-  .order-item {
-    .black {
-      color: #2C2E3A;
-    }
-
-    .font-big {
-      font-size: 34rpx;
-    }
-  }
-
-  .refund-info {
-    font-weight: 400;
-    font-size: 28rpx;
-    color: #ABABAB;
-    text-align: right;
-    margin: -6rpx 0 5rpx;
-  }
-
-  .section-box {
-    padding: 24rpx;
-    background: #fff;
-    border-radius: 12rpx;
-    margin-bottom: 20rpx;
-
-
-    &.bg {
-      position: relative;
-      background: linear-gradient(#FFFDF5 0%, #fff 100%);
-
-      &:after {
-        content: '';
-        width: 178rpx;
-        height: 178rpx;
-        display: block;
-        background: url('/static/images/order/clock_bg.png') no-repeat right top;
-        background-size: 178rpx 178rpx;
-        position: absolute;
-        right: 0;
-        top: 0;
-      }
-    }
-
-    .info-row {
-      font-weight: 400;
-      font-size: 28rpx;
-      color: #2C2E3A;
-      margin-bottom: 16rpx;
-    }
-
-    .title {
-      font-weight: 600;
-      font-size: 34rpx;
-      color: #2C2E3A;
-      margin-bottom: 4rpx;
-      margin-bottom: 14rpx;
-	  position: relative;
-	  z-index: 100;
-	  .view-history {
-		 font-weight: 600;
-		 font-size: 28rpx;
-		 color: #FFC400; 
-	  }
-    }
-
-    .desc {
-      font-size: 24rpx;
-      color: #ABABAB;
-    }
-
-    .tel {
-      font-weight: 500;
-      font-size: 28rpx;
-      color: #BF7D2B;
-    }
-  }
-
-  .step-section {
-    display: flex;
-
-    .step-cell {
-      flex: 1;
-      position: relative;
-      margin-bottom: 30rpx;
-
-      &:after {
-        content: '';
-        width: 30rpx;
-        height: 16rpx;
-        display: inline-block;
-        background: url('/static/images/order/step-arrow.png') no-repeat;
-        background-size: 100% 100%;
-        position: absolute;
-        right: 20rpx;
-        top: 15rpx;
-      }
-
-      &:last-child:after {
-        display: none;
-      }
-
-      .step-number {
-        width: 38rpx;
-        height: 38rpx;
-        line-height: 40rpx;
-        background: #ABABAB;
-        border-radius: 50%;
-        text-align: center;
-        font-weight: 600;
-        font-size: 26rpx;
-        color: #FFFFFF;
-        text-align: center;
-        display: inline-block;
-        margin-right: 12rpx;
-        box-sizing: border-box;
-      }
-
-      &.current {
-        .step-number {
-          background: #FFC400;
-        }
-
-        .step-info {
-          color: #2C2E3A;
-        }
-      }
-
-      .step-info {
-        font-weight: 600;
-        font-size: 24rpx;
-        color: #ABABAB;
-        display: inline-block;
-      }
-    }
-  }
-}
 </style>

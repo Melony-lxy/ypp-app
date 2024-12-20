@@ -286,7 +286,21 @@
 			}
 		},
 		{
-			"path" : "pages/order/orderDetail/afterSalesDetail",
+			"path" : "pages/order/orderDetail/afterSalesDetail_buyer",
+			"style" : 
+			{
+				"navigationBarTitleText" : "售后详情"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/afterSalesDetail_seller",
+			"style" : 
+			{
+				"navigationBarTitleText" : "处理售后"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/platformIntervention",
 			"style" : 
 			{
 				"navigationBarTitleText" : "售后详情"
@@ -404,7 +418,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "", //模式名称
-			"path": "pages/order/orderDetail/afterSalesDetail" //启动页面，必选
+			"path": "pages/order/mysold/index" //启动页面，必选
 			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

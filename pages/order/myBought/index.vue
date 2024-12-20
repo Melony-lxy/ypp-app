@@ -232,11 +232,18 @@ const goDetailPage = (item) => {
 	let url = `/pages/order/orderDetail/index?orderStatus=${item.orderStatus}`
 	//售后中
 	if(orderStatus === 1) {
-	  url = `/pages/order/orderDetail/afterSalesDetail?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}`
+	   /**
+		 * pageType: 1 我买到的  2:我卖出的
+       */
+	  url = `/pages/order/orderDetail/afterSalesDetail_buyer?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}&pageType=1`
 	}
 	//异常订单
 	if(orderStatus === 5) {
-	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}`
+	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}&pageType=1`
+	}
+	//平台介入中
+	if(orderStatus === 8) {
+	  url = `/pages/order/orderDetail/platformIntervention?orderStatus=${item.orderStatus}&pageType=1`
 	}
 	uni.navigateTo({ url })
 }

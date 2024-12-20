@@ -271,11 +271,15 @@ const goDetailPage = (item) => {
 	let url = `/pages/order/orderDetail/index?orderStatus=${item.orderStatus}`
 	//售后中
 	if(orderStatus === 1) {
-	  url = `/pages/order/orderDetail/afterSalesDetail?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}`
+	  url = `/pages/order/orderDetail/afterSalesDetail_seller?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}&pageType=2`
 	}
 	//异常订单
 	if(orderStatus === 5) {
-	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}`
+	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}&pageType=2`
+	}
+	//平台介入中
+	if(orderStatus === 8) {
+	  url = `/pages/order/orderDetail/platformIntervention?orderStatus=${item.orderStatus}&pageType=2`
 	}
 	uni.navigateTo({ url })
 }
