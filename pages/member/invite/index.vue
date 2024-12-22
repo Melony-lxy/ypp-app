@@ -13,6 +13,7 @@
 				<!-- <QRCode :url="'https://www.yipinhui.shop/jump_download_android.html?inviteCode='+inviteCode"
 					:width="170" :height="170" /> -->
 				<image :src="qrCodeUrl" style="width: 170rpx;height: 170rpx" />
+				<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png" />
 			</view>
 			<label class="label-yaoqingma">{{inviteCode}}</label>
 
@@ -64,12 +65,8 @@
 	const generateImage = () => {
 		const ctx = uni.createCanvasContext('myCanvas');
 
-
-
-
 		const backgroundImage = '/static/images/member/background_image.png'; // 替换为你的背景图路径
 		ctx.drawImage(backgroundImage, 0, 0, 335, 666); // 画布的宽高
-
 
 
 
@@ -77,7 +74,7 @@
 		ctx.setFillStyle('rgba(255, 255, 255, 0.3)'); // 背景框的颜色
 		ctx.fillRect(125, 618, 85, 20); // 绘制背景框
 		ctx.setLineJoin('round'); // 设置线条连接处为圆角
-		  ctx.setLineCap('round'); // 设置线条端点为圆角
+		ctx.setLineCap('round'); // 设置线条端点为圆角
 
 
 		ctx.setFillStyle('#F5C242'); // 文字颜色
@@ -89,6 +86,9 @@
 		// 绘制二维码
 		ctx.drawImage(qrCodeUrl.value, 125, 523, qrCodeSize, qrCodeSize);
 
+		const backgroundImageLogo = '/static/logo/mipmap-hdpi/1024-1024.png'; // 替换为你的背景图路径
+		ctx.drawImage(backgroundImageLogo, 160, 558, 15, 15); // 画布的宽高
+
 		// 完成绘制后，导出图片
 		ctx.draw(false, () => {
 			uni.canvasToTempFilePath({
@@ -97,29 +97,16 @@
 					imagePath.value = res.tempFilePath;
 					console.log(JSON.stringify(res.tempFilePath))
 
-					// uni.share({
-					// 	provider: "weixin",
-					// 	scene: "WXSceneSession",
-					// 	type: 2,
-					// 	imageUrl: imagePath.value,
-					// 	success: function(res) {
-					// 		console.log("success:" + JSON.stringify(res));
-					// 	},
-					// 	fail: function(err) {
-					// 		console.log("fail:" + JSON.stringify(err));
-					// 	}
-					// });
-					
 					uni.shareWithSystem({
-					  summary: '',
-					  // href: 'https://www.yipinhui.shop/privacy_policy.html',
-					  imageUrl: imagePath.value,
-					  success(){
-					    // 分享完成，请注意此时不一定是成功分享
-					  },
-					  fail(){
-					    // 分享失败
-					  }
+						summary: '',
+						// href: 'https://www.yipinhui.shop/privacy_policy.html',
+						imageUrl: imagePath.value,
+						success() {
+							// 分享完成，请注意此时不一定是成功分享
+						},
+						fail() {
+							// 分享失败
+						}
 					})
 
 
@@ -140,7 +127,7 @@
 	// 生成二维码函数
 	const generateQRCode = (inviteCode) => {
 		const qr = QRCode(0, 'L'); // 0: QR_CODE_VERSION, 'L': Error Correction Level
-		qr.addData('https://www.yipinhui.shop/jump_download.html?inviteCode=' + inviteCode);
+		qr.addData(appUrl.value);
 		qr.make();
 		const qrCodeImageUrl = qr.createDataURL(4); // 4: Image size
 		qrCodeUrl.value = qrCodeImageUrl;
@@ -148,15 +135,27 @@
 
 
 	onLoad(() => {
-		getInviteCode().then(res => {
-			// console.log('res1:' + JSON.stringify(res))
-			if (res.code == 200) {
-				inviteCode.value = res.data.inviteCode;
-				appUrl.value = res.data.url;
+		// getInviteCode().then(res => {
+		// 	console.log('res1:' + JSON.stringify(res))
+		// 	if (res.code == 200) {
+		// 		inviteCode.value = res.data.inviteCode;
+		// 		appUrl.value = res.data.url;
 
-				generateQRCode(inviteCode.value);
+		// 		generateQRCode(inviteCode.value);
+		// 	}
+		// })
+
+		let res = {
+			"msg": "操作成功",
+			"code": 200,
+			"data": {
+				"inviteCode": "000030",
+				"url": "https://www.yipinhui.shop/jump_download.html?inviteCode=000030"
 			}
-		})
+		};
+		inviteCode.value = res.data.inviteCode;
+		appUrl.value = res.data.url;
+		generateQRCode(inviteCode.value);
 
 
 	});
@@ -224,6 +223,19 @@
 				background: #FFFFFF;
 				margin-left: 250rpx;
 				margin-top: 1046rpx;
+				position: relative;
+				// border: 1rpx solid red;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				.image-logo {
+					width: 30rpx;
+					height: 30rpx;
+					position: absolute;
+					// left: 70rpx;
+					// top: 70rpx;
+				}
 			}
 
 			.label-yaoqingma {
