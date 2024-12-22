@@ -4,7 +4,8 @@ const config = {
 	baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
 	// baseUrl: '/apibehind',
-	//baseUrl: 'http://1.15.232.172:8080',
+	// baseUrl: 'http://1.15.232.172:8080',
+	// baseUrl: 'http://192.168.1.88:8080',
 	// 应用信息
 	appInfo: {
 		// 应用名称
@@ -12,7 +13,7 @@ const config = {
 		// 应用版本
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.0.4",
+		appVersion: "1.0.5",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",

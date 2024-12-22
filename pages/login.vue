@@ -180,10 +180,11 @@
 	// 密码登录
 	async function pwdLogin() {
 		/* this.$modal.closeLoading() */
+		console.log('loginForm:' + JSON.stringify(loginForm.value))
 		if (isClick.value) return; // 如果正在执行登录函数，则直接返回，防止重复点击
 		isClick.value = true; // 开始执行登录操作，设置状态为真
 		store.dispatch('LoginPhone', loginForm.value).then(res => {
-			// console.log('res1:' + res)
+			console.log('res1:' + res)
 			loginSuccess()
 		}).catch(res => {
 			// console.log('res2:' + res)

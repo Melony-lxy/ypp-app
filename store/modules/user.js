@@ -97,7 +97,7 @@ const user = {
 		}, userInfo) {
 			const phone = userInfo.phone
 			const code = userInfo.code
-			const inviterCode = userInfo.inviterCode
+			const inviterCode = userInfo.inviteCode
 			return new Promise((resolve, reject) => {
 				loginPhone(phone, code, inviterCode).then(res => {
 					setToken(res.data.access_token)
