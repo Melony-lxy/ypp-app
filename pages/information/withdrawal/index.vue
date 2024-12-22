@@ -1,10 +1,9 @@
 <template>
   <view class="container">
 	<custom-nav-bar>
-		<view class="spe-navi ver-mid">
-			<text class="title">提现</text>
-			<navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator>
-		</view>
+		<text>提现</text>
+		<template #right><navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator></template>
+
 	</custom-nav-bar>
 	
 	<view class="bank-card-panel">
@@ -53,7 +52,7 @@
 	  <view class="pop-header">选择提现到账账户</view>
 	</uni-popup> -->
 	<!-- 选择银行卡 -->
-	<SelectBankCard ref="bankCardPopup" />
+	<SelectBankCard ref="bankCardPopup" @callBack="getSelectedBankInfo" />
   </view>
 </template>
 
@@ -80,6 +79,10 @@ const withdrawalHandle = () => {
   })
   //...
 }
+
+const getSelectedBankInfo = (bankInfo) => {
+  console.log(bankInfo)
+}
 	
 </script>
 <style scoped lang="scss">
@@ -101,21 +104,14 @@ const withdrawalHandle = () => {
 	}
   }
   .orange-txt { color: #ff4100; }
-  .spe-navi {
-	 width: 100%;
-	 
-	 .title { flex: 1;}
-	 .record-btn {
-		 position: absolute;
-		 right: 28rpx;
-		 color: #FFC400;
-		 display: inline-block;
-		 width: 100rpx;
-		 font-size: 34rpx;
+  .record-btn {
+	color: #FFC400;
+	display: inline-block;
+	width: 100rpx;
+	font-size: 34rpx;
 		 
-		 &.navigator-hover {  background: none;}
-	 }
-  }
+	&.navigator-hover {  background: none;}
+   }
   .bank-card-panel {
 	  width: 714rpx;
 	  height: 346rpx;

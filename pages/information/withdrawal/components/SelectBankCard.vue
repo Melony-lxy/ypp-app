@@ -10,13 +10,17 @@
 	</view>
     
 	<view class="pop-body">
-	  <view class="card-item current">
+	  <view class="card-item" v-for="(bank, i) in dataList" @click="setBankId(bank)" :class="(bank.id === currentBankId) && 'current'" :key="`b-${i}`">
 		<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
-		<text class="bank-name">中国招商银行(6688)</text>
+		<text class="bank-name">{{ bank.name }}</text>
 	  </view>
-	  <view class="card-item">
-	  	<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
-	  	<text class="bank-name">中国招商银行(6688)</text>
+	  
+	  <view class="add-card">
+		<view>
+			<image class="add-icon" src="/static/images/information/add-icon.png"></image>
+			<text>添加银行卡</text>
+		</view>
+		<uni-icons custom-prefix="custom-icon" type="right" color="#C2C2C2" size="18"></uni-icons>
 	  </view>
 	</view>
   </uni-popup>
@@ -24,6 +28,12 @@
 
 <script setup>
 import { computed, ref, nextTick } from "vue"
+const emits = defineEmits(['callBack'])
+const dataList = ref([
+	{ name: '中国招商银行(6688)', id: '123' },
+	{ name: '上海银行(3223)', id: '233'},
+])
+const currentBankId = ref('123')
 const popup = ref(null)
 const openPop = () => {
   popup.value.open()
@@ -31,6 +41,12 @@ const openPop = () => {
 
 const closePop = () => {
   popup.value.close()
+}
+
+const setBankId = (bank) => {
+	currentBankId.value = bank.id
+	emits('callBack', bank)
+	closePop()
 }
 
 defineExpose({ openPop })
@@ -66,9 +82,28 @@ defineExpose({ openPop })
 	  padding-bottom: 290rpx;
   }
   
+  .add-card {
+	  display: flex;
+	  vertical-align: middle;
+	  justify-content: space-between;
+	  padding: 30rpx 0;
+	  font-weight: 400;
+	  font-size: 30rpx;
+	  color: #2C2E3A;
+	  
+	  &:active { background: #fafafa; }
+	  
+	  .add-icon {
+		  width: 30rpx;
+		  height: 30rpx;
+		  display: inline-block;
+		  vertical-align: middle;
+		  margin: -5rpx 6rpx 0 0;
+	  }
+  }
   .card-item {
 	 border-bottom: 2rpx solid #F3F3F3;
-	 padding: 34rpx 0;
+	 padding: 30rpx 0;
 	 width: 100%;
 	 
 	 &.current {

@@ -1,9 +1,11 @@
 <template>
 	<view class="custom-nav-bar" @touchmove.prevent>
-		<image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image>
+		
 	
 		<view class="header-info">
-			<slot></slot>
+			<view class="back-navi"><image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image></view>
+			<view class="title"><slot></slot></view>
+			<view class="right"><slot name="right"></slot></view>
 		</view>
 	</view>
 </template>
@@ -26,24 +28,29 @@ const navBack = () => {
   .back-button {
     width: 48rpx;
     height: 48rpx;
-    position: absolute;
-    left: 16rpx;
-    bottom: 40rpx;
   }
 
   .header-info {
     height: 126rpx;
     text-align: center;
-    flex-direction: column;
     display: flex;
     align-items: center;
-    justify-content: center;
-	font-weight: 500;
-	font-size: 34rpx;
-	color: #2C2E3A;
+    justify-content: space-between;
+
 	line-height: 34rpx;
-
-
+	.back-navi {
+		min-width: 100rpx;
+		margin-left: 16rpx;
+		text-align: left;
+	}
+	.title { 
+		flex: 1; 
+		text-align: center;
+		font-weight: 500;
+		font-size: 34rpx;
+		color: #2C2E3A;
+	}
+	.right { padding-right: 28rpx; text-align: right; min-width: 100rpx; }
   }
 }
 </style>

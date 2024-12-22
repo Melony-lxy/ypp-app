@@ -375,6 +375,48 @@
 			{
 				"navigationBarTitleText" : "异常订单"
 			}
+		},
+		{
+			"path" : "pages/information/accountSettings/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "账户设置"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContractList",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约记录"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContract-detail",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约详情"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContract-rules",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约惩罚规则"
+			}
+		},
+		{
+			"path" : "pages/information/MyPublish/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我的发布"
+			}
+		},
+		{
+			"path" : "pages/information/MyPublish/detail",
+			"style" : 
+			{
+				"navigationBarTitleText" : "发布详情"
+			}
 		}
 	],
 	"tabBar": {

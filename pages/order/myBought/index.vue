@@ -375,7 +375,6 @@ defineExpose({ isShowPop })
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
   background: #f8f8f8;
-
 }
 .courier-number {
 	font-size: 28rpx;

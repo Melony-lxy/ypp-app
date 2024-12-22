@@ -2,10 +2,10 @@
 <template>
   <view class="container">
 	<custom-nav-bar>
-		<view class="spe-navi ver-mid">
-			<text class="title">举证</text>
+		举证
+		<template #right>
 			<navigator class="link" url="/pages/order/adduceEvidence/history">历史举证</navigator>
-		</view>
+		</template>
 	</custom-nav-bar>
     <!-- view-body -->
     <view class="view-body">
@@ -63,20 +63,10 @@ const submitHandle = () => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  
-  .spe-navi {
-  	 width: 100%;
-  	 
-  	 .title { flex: 1;}
-  	 .link {
-  		 position: absolute;
-  		 right: 28rpx;
-  		 color: #2C2E3A;
-  		 display: inline-block;
-  		 font-size: 30rpx;
-  		 
-  		 &.navigator-hover {  background: none;}
-  	 }
+  .link {
+  	font-weight: 500;
+  	font-size: 30rpx;
+  	color: #2C2E3A; 
   }
 }
 

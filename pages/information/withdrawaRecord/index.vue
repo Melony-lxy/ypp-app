@@ -88,7 +88,7 @@ const tabClick = (i) => {
   .menu-item { 
 	  width: 50% !important; 
 	  text-align: center;
-}
+  }
   .item-row {
     background: #fff;
     box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
