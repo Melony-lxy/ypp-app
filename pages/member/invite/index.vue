@@ -112,7 +112,7 @@
 					
 					uni.shareWithSystem({
 					  summary: '',
-					  // href: 'https://uniapp.dcloud.io',
+					  // href: 'https://www.yipinhui.shop/privacy_policy.html',
 					  imageUrl: imagePath.value,
 					  success(){
 					    // 分享完成，请注意此时不一定是成功分享

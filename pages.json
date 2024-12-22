@@ -145,6 +145,13 @@
 			}
 		},
 		{
+			"path": "pages/user/forceUpdate/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"background": "transparent"
+			}
+		},
+		{
 			"path": "pages/user/updateNickName/index",
 			"style": {
 				"navigationBarTitleText": ""

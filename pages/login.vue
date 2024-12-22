@@ -55,6 +55,7 @@
 	import config from '@/config.js'
 	import store from '@/store'
 	// import { JSONStringify } from 'lib/tool';
+	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	const codeUrl = ref("");
 	const tabNum = ref(0);
 	const isClick = ref(false); // 防止重复点击的状态
@@ -197,18 +198,18 @@
 			// console.log('获取用户res1:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
-			if(tabNum.value==0){
+			if (tabNum.value == 0) {
 				uni.switchTab({
 					url: '/pages/index'
 				});
-			}else if(tabNum.value==1){
+			} else if (tabNum.value == 1) {
 				uni.switchTab({
 					url: '/pages/warehouse/myWarehouse/index'
 				});
-			}else{
-				
+			} else {
+
 			}
-			
+
 			// uni.navigateBack({
 			// 	delta: 1
 			// });
@@ -225,11 +226,23 @@
 			url: '/pages/index'
 		});
 	}
-	
+
 	onLoad((options) => {
 		if (options) {
 			tabNum.value = options.tabNum;
-		} 
+		}
+
+		openinstall.getInstall(
+			8,
+			function(result) {
+				let bindData = JSON.parse(result.bindData);
+				loginForm.value.inviteCode = bindData.inviteCode;
+				console.log('loginForm:' + JSON.stringify(loginForm.value))
+
+			}
+		);
+
+
 	});
 </script>
 

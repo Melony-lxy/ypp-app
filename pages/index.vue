@@ -72,6 +72,7 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
+	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
 	// 资讯数据
 	const newsList = ref([]);
@@ -149,6 +150,9 @@
 
 	}
 	onLoad(() => {
+		
+		
+		
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;

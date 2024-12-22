@@ -15,6 +15,8 @@ const config = {
 		appVersion: "1.0.4",
 		apiVersion: "1.2.1",
 		deviceId: "",
+		packageName: "io.dcloud.UNIF957C85",
+		yybAppId: "1112334947",
 		// 应用logo
 		logo: "/static/logo.png",
 		// 官方网站
