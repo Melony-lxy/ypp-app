@@ -72,7 +72,6 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
-	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
 	// 资讯数据
 	const newsList = ref([]);
@@ -91,7 +90,7 @@
 	const handlePhoto = () => {
 		uni.chooseImage({
 			count: 1, //默认9
-			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
 

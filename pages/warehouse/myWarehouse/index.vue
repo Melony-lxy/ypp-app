@@ -88,7 +88,7 @@
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
 				class="text-add-baby">添加宝贝</text></label>
-		<view class="view-page-warehouse" v-if="isRuku==0||isRuku==2">
+		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
 				:default-page-size="10" :auto-clean-list-when-reload="false">
 				<template #refresher="{refresherStatus}">
@@ -298,7 +298,7 @@
 		// console.log('pageSize:' + pageSize);
 
 		getWarehouseProductList(pageNo, pageSize).then(res => {
-			// console.log('res: ' + JSON.stringify(res))
+			console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				if (res.data.hasContent) {
 					isRuku.value = 2;
@@ -313,7 +313,6 @@
 				} else {
 					isRuku.value = 1;
 				}
-				// isRuku.value = 2;
 			}
 		}).catch(res => {
 			pagingWarehouse.value.complete(false);
@@ -494,7 +493,7 @@
 	});
 
 	onLoad((options) => {
-		// console.log('options:' + JSON.stringify(options))
+		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
 			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options
@@ -508,17 +507,20 @@
 					popupPeihao100.value.open();
 				}, 500);
 
-			} else if (matchSuccessList.value.length > 0) {
+			}
+			 else if (matchSuccessList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao.value.open();
 				}, 500);
 
-			} else if (options.msg) {
+			} 
+			else if (options.msg) {
 				uni.showToast({
 					title: options.msg,
 					icon: 'none'
 				})
-			} else {}
+			} 
+			else {}
 		}
 	});
 </script>

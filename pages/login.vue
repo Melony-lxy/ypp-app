@@ -55,7 +55,7 @@
 	import config from '@/config.js'
 	import store from '@/store'
 	// import { JSONStringify } from 'lib/tool';
-	const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	const codeUrl = ref("");
 	const tabNum = ref(0);
 	const isClick = ref(false); // 防止重复点击的状态
@@ -233,15 +233,15 @@
 			tabNum.value = options.tabNum;
 		}
 
-		openinstall.getInstall(
-			8,
-			function(result) {
-				let bindData = JSON.parse(result.bindData);
-				loginForm.value.inviteCode = bindData.inviteCode;
-				console.log('loginForm:' + JSON.stringify(loginForm.value))
+		// openinstall.getInstall(
+		// 	8,
+		// 	function(result) {
+		// 		let bindData = JSON.parse(result.bindData);
+		// 		loginForm.value.inviteCode = bindData.inviteCode;
+		// 		console.log('loginForm:' + JSON.stringify(loginForm.value))
 
-			}
-		);
+		// 	}
+		// );
 
 
 	});

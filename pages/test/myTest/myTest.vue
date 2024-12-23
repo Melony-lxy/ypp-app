@@ -36,8 +36,9 @@
 		// 	}
 		// ];
 
-		const objData = {
-			"orderCode": "2412180942204499",
+		const objData = { 
+			// "orderCode": "2412180942205001",
+			"orderCode": "2412180942204001",
 			"payType": "WECHAT",
 			"token": 'Bearer ' + getToken(),
 			"wxOpenId": "",

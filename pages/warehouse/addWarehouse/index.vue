@@ -236,17 +236,16 @@
 		})
 		isRukuLoading.value = true;
 		warehousing(addForm.value).then(res => {
-			// console.log('res: ' + JSON.stringify(res));
+			console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			if (res.code == 200) {
 				uni.reLaunch({
-					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg +
+					url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg +
 						'&recordDetailId=' + res.data.id +
 						'&matchSuccessList=' + matchSuccessListStr +
 						'&tag100AddedList=' + tag100AddedListStr
 				});
-
 			}
 		}).finally(() => {
 			isRukuLoading.value = false;
@@ -305,20 +304,20 @@
 	const clickAddImage = () => {
 		uni.chooseImage({
 			count: 1, //默认9
-			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
 				// console.log(JSON.stringify(res));
 				addImage.value = res.tempFilePaths[0];
 				shibie_image.value = res.tempFilePaths[0];
 				isSHibie.value = true;
-				uploadPost({
-					name: 'file',
-					filePath: addImage.value
-				}).then(res => {
-					// console.log(JSON.stringify(res));
-					addForm.value.imageUrls[0] = res.data.url;
-				})
+				// uploadPost({
+				// 	name: 'file',
+				// 	filePath: addImage.value
+				// }).then(res => {
+				// 	// console.log(JSON.stringify(res));
+				// 	addForm.value.imageUrls[0] = res.data.url;
+				// })
 			}
 		});
 
@@ -407,9 +406,9 @@
 			filePath: addImage.value,
 			formData: imageForm.value
 		};
-		// console.log('imageData: ' + JSON.stringify(imageData))
+		console.log('imageData: ' + JSON.stringify(imageData))
 		imageRecognitionText(imageData).then(res => {
-			// console.log(JSON.stringify(res));
+			console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
 			let numberGroupList = backObj.numberGroupList;

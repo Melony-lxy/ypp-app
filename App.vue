@@ -19,14 +19,14 @@
 	import {
 		ref
 	} from 'vue'
-	const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
 	const flag = ref(0)
 	// 页面显示时的操作
 	onLaunch(() => {
 		console.log('App Launch')
 
-		openinstall.init();
+		// openinstall.init();
 		
 		
 		
