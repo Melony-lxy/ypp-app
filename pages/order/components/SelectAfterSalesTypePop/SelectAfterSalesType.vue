@@ -54,7 +54,7 @@ const typeList = ref([
 //退货退款
 const reBackReasonList = ref([
   { text: '与描述不符', value: 1 },
-  { text: '物流损坏', value: 2 },
+  { text: '物品损坏', value: 2 },
   { text: '不想要了', value: 3 },
   { text: '其它', value: 4 }
 ])

@@ -1,5 +1,8 @@
 <template>
   <view class="chooseImage">
+	<view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
+	   <image src="/static/images/order/upload-img-icon.png"></image>
+	</view>
     <!-- 图片 -->
     <block v-for="(image, index) in imageList" :key="index">
       <view class="image-item">
@@ -9,9 +12,6 @@
       </view>
     </block>
 
-    <view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
-      <image src="../../static/images/order/upload-img-icon.png"></image>
-    </view>
   </view>
 </template>
 
@@ -54,6 +54,7 @@ const chooseImageEvent = () => {
 //删除
 const deleteImage =(index) => {
 	imageList.value.splice(index, 1)
+	_tempFiles.value.splice(index, 1)
 }
 
 watchEffect(() => {
@@ -97,7 +98,7 @@ const submitHandle =() => {
 	// })
 }
 
-// defineExpose({ _tempFiles })
+defineExpose({ _tempFiles })
 </script>
 <style scoped lang="scss">
 .chooseImage {
@@ -106,7 +107,7 @@ const submitHandle =() => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10rpx;
-  padding: 10rpx;
+  padding: 10rpx 0;
 
   .upload-btn,
   .image-item {
