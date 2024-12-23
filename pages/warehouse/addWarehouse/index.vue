@@ -282,7 +282,7 @@
 			let tag100AddedListStr= encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			if (res.code == 200) {
 				uni.reLaunch({
-					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg +
+					url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg +
 						'&recordDetailId=' + res.data.id +
 						'&matchSuccessList=' + matchSuccessListStr+
 						'&tag100AddedList=' + tag100AddedListStr
@@ -339,7 +339,7 @@
 	const clickAddImage = () => {
 		uni.chooseImage({
 			count: 1, //默认9
-			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
+			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
 				// console.log(JSON.stringify(res));
