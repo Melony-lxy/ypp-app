@@ -260,6 +260,7 @@
 			}
 		},
 		{
+<<<<<<< HEAD
 			"path": "pages/order/orderDetail/index",
 			"style": {
 				"navigationBarTitleText": "卖家已发货"
@@ -275,6 +276,12 @@
 			"path": "pages/test/myTest/myTest",
 			"style": {
 				"navigationBarTitleText": ""
+=======
+			"path" : "pages/test/myTest/myTest",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+>>>>>>> test
 			}
 		},
 		{
@@ -290,9 +297,51 @@
 			}
 		},
 		{
+<<<<<<< HEAD
 			"path": "pages/order/myBought/index",
 			"style": {
 				"navigationBarTitleText": "我买到的"
+=======
+			"path" : "pages/order/orderDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "订单详情"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/afterSalesDetail_buyer",
+			"style" : 
+			{
+				"navigationBarTitleText" : "售后详情"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/afterSalesDetail_seller",
+			"style" : 
+			{
+				"navigationBarTitleText" : "处理售后"
+			}
+		},
+		{
+			"path" : "pages/order/orderDetail/platformIntervention",
+			"style" : 
+			{
+				"navigationBarTitleText" : "售后详情"
+			}
+		},
+		{
+			"path" : "pages/discussPrice/discussPriceRecord/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "议价记录"
+			}
+		},
+		{
+			"path" : "pages/order/myBought/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我买到的"
+>>>>>>> test
 			}
 		},
 		{
@@ -302,6 +351,7 @@
 			}
 		},
 		{
+<<<<<<< HEAD
 			"path": "pages/order/continuePayment/index",
 			"style": {
 				"navigationBarTitleText": "继续支付"
@@ -311,6 +361,12 @@
 			"path": "pages/order/deliverGoods/index",
 			"style": {
 				"navigationBarTitleText": "我要发货"
+=======
+			"path" : "pages/order/deliverGoods/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我要发货"
+>>>>>>> test
 			}
 		},
 		{
@@ -329,6 +385,97 @@
 			"path": "pages/test/mytestIM/mytestIM",
 			"style": {
 				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path" : "pages/information/withdrawaRecord/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "提现记录"
+			}
+		},
+		{
+			"path" : "pages/order/adduceEvidence/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "举证"
+			}
+		},
+		{
+			"path" : "pages/order/adduceEvidence/history",
+			"style" : 
+			{
+				"navigationBarTitleText" : "历史举证"
+			}
+		},
+		{
+			"path" : "pages/order/abnormalOrder/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "异常订单"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "账户设置"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContractList",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约记录"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContract-detail",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约详情"
+			}
+		},
+		{
+			"path" : "pages/information/accountSettings/breakContract-rules",
+			"style" : 
+			{
+				"navigationBarTitleText" : "违约惩罚规则"
+			}
+		},
+		{
+			"path" : "pages/information/MyPublish/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "我的发布"
+			}
+		},
+		{
+			"path" : "pages/information/MyPublish/detail",
+			"style" : 
+			{
+				"navigationBarTitleText" : "发布详情"
+			}
+		},
+		{
+			"path" : "pages/information/goodsDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "商品详情"
+			}
+		},
+		{
+			"path" : "pages/information/goodsDetail/orderConfirm",
+			"style" : 
+			{
+				"navigationBarTitleText" : "确认购买"
+			}
+		},
+		{
+			"path" : "pages/information/store/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "他的店铺"
 			}
 		}
 	],

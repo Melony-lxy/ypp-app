@@ -2,18 +2,16 @@
 <template>
   <view class="container">
     <custom-nav-bar>我买到的</custom-nav-bar>
+	
+	<view class="scroll-tab-menu">
+	  <view class="menu-item" v-for="(item,i) in tabMenuList" :class="current === i && 'active'" @click="tabClick(i)" :key='`menu-${i}`'>
+		  <text class="name">{{ item.name }}</text>
+		  <text v-if="item.count" class="count">{{ item.count }}</text>
+	  </view>
+	</view>
 
-    <uni-segmented-control
-      :current="current"
-      class="cust-segmented"
-      :values="tabMenuList"
-      @clickItem="tabClick"
-      styleType="button"
-      activeColor="#ABABAB"></uni-segmented-control>
-
-    <view class="view-body">
+    <view class="view-body smooth-scrolling">
       <!-- 全部订单 -->
-
       <view v-show="current === 0">
         <scroll-view
           :style="{ height: `calc(100vh - 206rpx - 80rpx)` }"
@@ -33,6 +31,13 @@
               <view class="order-mark" :class="`status-${item.orderStatus}`">
 				  <text class="icon"></text>{{ MAP_STATUS[item.orderStatus] }}
 			  </view>
+			  <!-- 只售后有 -->
+			  <text v-if="item.orderStatus === 1" class="after-sales-info">
+			    {{ getAfterSalesInfo(item.afterSalesStatus) }}
+				
+				<!-- 卖家提供了新的举证 显示 -->
+				<text v-if="item.afterSalesStatus === 3" class="link-btn">去查看</text>
+			  </text>
             </view>
             <view class="avatar-info">
               <image
@@ -42,37 +47,36 @@
               <view class="user-name">对方用户昵称</view>
               <view class="contact-seller">联系卖家</view>
             </view>
-            <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-            <view class="selected-info">
-              <view class="selected-title">成交冠号(共8张)</view>
-              <view class="selected-main">
-                J012345608、J012345608、J012345608
-                J012345608、J012345608、J012345608
-              </view>
-              <!-- 待支付 -->
-              <block v-if="item.orderStatus === 0">
-                <view class="total-price">
-                  <text class="t0">参考总价:¥199090.00</text
-                  ><text class="t1">需付款:</text>
-                  <text class="t2">¥290000.</text><text class="t3">00</text>
-                </view>
-              </block>
-              <block v-else>
-                <view class="total-price">
-                  <text class="t0">参考总价:¥199090.00</text
-                  ><text class="t1">成交总价:</text>
-                  <text class="t2">¥290000.</text><text class="t3">00</text>
-                </view>
-              </block>
-            </view>
-            <!-- 默认状态 -->
-            <block v-if="item.orderStatus === ''">
-              <view class="action-row">
-                <button class="btn" @click="openDelayPop">延长收货</button>
-                <button class="btn">申请售后</button>
-                <button class="btn btn-confirm">确认收货</button>
-              </view>
-            </block>
+			<view @click="goDetailPage(item)">
+				<view class="pro-info">商品名称：2024年贺岁纪念钞</view>
+				<view class="selected-info">
+				  <view class="selected-title">成交冠号(共8张)</view>
+				  <view class="selected-main">
+					J012345608、J012345608、J012345608
+					J012345608、J012345608、J012345608
+				  </view>
+				  <!-- 待支付 -->
+				  <block v-if="item.orderStatus === 0">
+					<view class="total-price">
+					  <text class="t0">参考总价:¥199090.00</text
+					  ><text class="t1">需付款:</text>
+					  <text class="t2">¥290000.</text><text class="t3">00</text>
+					</view>
+				  </block>
+				  <block v-else>
+					<view class="total-price">
+					  <text class="t0">参考总价:¥199090.00</text><text class="t1">成交总价:</text>
+					  <text class="t2">¥290000.</text><text class="t3">00</text>
+					  <!-- 待收货 -->
+					  <view class="receipt-tip" v-if="item.orderStatus === 6">
+						  卖家催收了该订单，记得确认收货哦～
+						  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+						  <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons>
+					  </view>
+					</view>
+				  </block>
+				</view>
+			</view>
             <!-- 待支付 -->
             <block v-if="item.orderStatus === 0">
               <view class="time-row">
@@ -83,10 +87,50 @@
             <!-- 售后中 -->
             <block v-if="item.orderStatus === 1">
               <view class="action-row">
-                <button class="btn">售后详情</button>
+				  <!-- 等待卖家处理 -->
+				  <block v-if="item.afterSalesStatus === 0">
+					<button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>			  
+				  </block>
+				  <!-- 卖家已拒绝您的申请 -->
+				  <!-- 商家已同意您的售后申请 -->
+				  <block v-else-if="item.afterSalesStatus === 4">
+				  	<navigator url="/pages/order/deliverGoods/index"><button class="btn btn-confirm">去退货</button></navigator>			  
+				  </block>
+				  
+				  <!-- 拦截中-->
+				  <block v-else-if="item.afterSalesStatus === 6">
+				  	  <button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>			  
+				  </block>
+				  
+				  <block v-else>
+					  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+					  <button class="btn" @click="goAdduceEvidence">去举证</button>
+				  	 <button class="btn btn-confirm"  @click="openPop(cancelApplyPopDom)">撤销申请</button>			  
+				  </block>
+              </view>
+            </block>
+			<!-- 平台介入中 -->
+			<block v-if="item.orderStatus === 8">
+			  <view class="action-row">
+			    <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">关闭申请</button>
+			  </view>
+			</block>
+			<!-- 待收货、待签收 -->
+			<block v-if="item.orderStatus === 6 || item.orderStatus === 7">
+              <view class="action-row">
+                <button class="btn" @tap="applyAfterSales">申请售后</button>
                 <button class="btn btn-confirm">确认收货</button>
               </view>
             </block>
+			<!-- 待签收 -->
+			<view class="ver-mid courier-number" v-if="item.orderStatus === 7">
+				<view class="label">快递单号:</view>
+				<view class="number-info">
+					<text class="number">302081127131030</text>
+					<text class="line">|</text>
+					<text class="copy">复制</text>
+				</view>
+			</view>
 
             <block v-if="item.orderStatus === 2">
               <!-- 退款成功 -->
@@ -116,21 +160,51 @@
       </view>
     </view>
     
-	<!-- 延长收货pop -->
-	<custom-confirm ref="delayDeliveryPop" @sumitEvent="delayDeliveryHandle">
-	  每笔订单只能延长一次，确定延长收货时间吗
-	</custom-confirm>
+	<!-- toast提示 -->
     <custom-toast ref="toast" />
+	<!-- 选择售后类型pop -->
+	<SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)"></SelectAfterSalesTypePop>
+    <!-- 平台介入 -->
+	<PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
+	<!-- 拒绝 -->
+	<Refuse ref="refuseDom"></Refuse>
+	
+	<!-- 撤销申请pop -->
+	<custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
+	  请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
+	</custom-confirm>
   </view>
 </template>
 <script setup>
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app";
-const tabMenuList = ref(["全部订单", "待支付", "待收货", "退款中", "已成功"]);
-const current = ref(0);
-const delayDeliveryPop = ref(null);
-const toast = ref(null);
+import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
+import PlatformIntervention from '../components/PlatformIntervention.vue'
+import Refuse from '../components/Refuse.vue'
+
+const tabMenuList = ref([
+  { name: '全部订单', count: '' },
+  { name: '待支付', count: 12 },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待支付', count: 12 },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' },
+  { name: '待收货', count: 3 },
+  { name: '退款中', count: '' },
+  { name: '已成功', count: '' }
+])
+const current = ref(0)
+const cancelApplyPopDom = ref(null)
+const toast = ref(null)
+const isShowPop = ref(false)
 /** 我买到的订单状态 */
+// 待支付 待收货  待签收  售后中 平台介入中 交易成功 交易关闭 异常
 const MAP_STATUS = ref({
   0: "待支付",
   1: "售后中",
@@ -138,91 +212,149 @@ const MAP_STATUS = ref({
   3: "交易成功",
   4: "交易关闭",
   5: "异常",
-});
-const noMoreData = ref(false);
+  6: "待收货" ,
+  7: "待签收", 
+  8: "平台介入中", 
+})
+//售后中 对应的状态
+const MAP_AFTER_SALES = {
+  0: "等待卖家处理",
+  1: "卖家已拒绝您的申请",
+  2: "举证中",
+  3: "卖家提供了新的举证",
+  4: "商家已同意您的售后申请",
+  5: "商家已拒收了您发的商品",
+  6: "拦截中" 
+}
+//跳转到订单详情
+const goDetailPage = (item) => {
+	const { orderStatus, afterSalesStatus } = item
+	let url = `/pages/order/orderDetail/index?orderStatus=${item.orderStatus}`
+	//售后中
+	if(orderStatus === 1) {
+	   /**
+		 * pageType: 1 我买到的  2:我卖出的
+       */
+	  url = `/pages/order/orderDetail/afterSalesDetail_buyer?orderStatus=${item.orderStatus}&afterSalesType=${afterSalesStatus}&pageType=1`
+	}
+	//异常订单
+	if(orderStatus === 5) {
+	  url = `/pages/order/abnormalOrder/index?orderStatus=${item.orderStatus}&pageType=1`
+	}
+	//平台介入中
+	if(orderStatus === 8) {
+	  url = `/pages/order/orderDetail/platformIntervention?orderStatus=${item.orderStatus}&pageType=1`
+	}
+	uni.navigateTo({ url })
+}
+const noMoreData = ref(false)
 /** 测试数据 */
 const dataList = ref([
-  {
-    orderStatus: 0,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_476.jpg",
-  },
-  {
-    orderStatus: "",
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 1,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg",
-  },
-  {
-    orderStatus: 2,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_10829.jpg",
-  },
-  {
-    orderStatus: 3,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_710.jpg",
-  },
-  {
-    orderStatus: 4,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-  {
-    orderStatus: 5,
-    avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg",
-  },
-]);
+  { orderStatus: 0, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_476.jpg"},
+  { orderStatus: 6, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+  { orderStatus: 7, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 0 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 1 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 2 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 3 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 4 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 5 },
+  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 6 },
+  { orderStatus: 2, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_10829.jpg" },
+  { orderStatus: 3, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_710.jpg" },
+  { orderStatus: 4, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
+  { orderStatus: 5, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+  { orderStatus: 8, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg"},
+])
 
 let params = {
   pageNumber: 1,
   pageSize: 10,
   keyword: "",
   categoryId: "",
-};
+}
 onLoad((e) => {
   // params.categoryId = e.categoryId
   params.categoryId = "1348576427264204947";
   getGoodsHandle();
-});
+})
 
 const loadmore = () => {
-  if (noMoreData.value) return;
-  params.pageNumber++;
-  getGoodsHandle();
+  if (noMoreData.value) return
+  params.pageNumber++
+  getGoodsHandle()
 };
 const getGoodsHandle = async () => {
   console.log("getGoodsHandle");
-  const { pageNumber, pageSize, keyword, categoryId } = params;
+  const { pageNumber, pageSize, keyword, categoryId } = params
   const { data } = await uni.request({
     url: `https://buyer-api.pickmall.cn/buyer/goods/goods/es?pageNumber=${pageNumber}&pageSize=${pageSize}&keyword=${keyword}&categoryId=${categoryId}`,
-  });
-  if (data.code !== 200) return;
-  const { records, pages } = data.result;
-  if (pageNumber + 1 > pages) noMoreData.value = true;
-  dataList.value.push(...records);
-};
+  })
+  if (data.code !== 200) return
+  const { records, pages } = data.result
+  if (pageNumber + 1 > pages) noMoreData.value = true
+  dataList.value.push(...records)
+}
 
-const tabClick = (e) => {
-  if (current.value != e.currentIndex) {
-    current.value = e.currentIndex;
+const tabClick = (i) => {
+  if (current.value != i) {
+    current.value = i
   }
-};
+}
 //打开延长收货pop
-const openDelayPop = () => {
-  delayDeliveryPop.value.open()
+const openPop = (v) => {
+  v.open()
 }
 
-//关闭延长收货pop
-const closeDelayPop = () => {
-  delayDeliveryPop.value.close()
-}
-//延长收货请求
-const delayDeliveryHandle = () => {
-  closeDelayPop()
+const confirmCallBackHandle = () => {
+  cancelApplyPopDom.value.close()
   toast.value.show({
-    message: "延长收货设置成功",
+    message: "已撤销申请",
     duration: 1500,
   })
 }
+
+
+//售后对应状态
+const getAfterSalesInfo = (v) => {
+	if(v === '') return ''
+	return MAP_AFTER_SALES[v] || ''
+}
+
+//申请售后
+const selectAfterSalesType = ref(null)
+const applyAfterSales = () => {
+	setIsShowPop(true)
+	nextTick(() => {
+	  selectAfterSalesType.value.openPop()
+	})
+}
+
+//平台介入
+const platformInterventionDom = ref(null)
+const openPlatformInterventionPop = () => {
+	platformInterventionDom.value.openPop()
+}
+
+//拒绝
+const refuseDom = ref(null)
+const openRefusePop = () => {
+	refuseDom.value.openPop()
+}
+
+//举证
+const goAdduceEvidence = () => {
+  uni.navigateTo({
+    url: '/pages/order/adduceEvidence/index'
+  })	
+}
+///pages/order/myBought/index
+
+const setIsShowPop = (v) => {
+	isShowPop.value = v
+}
+
+defineExpose({ isShowPop })
 </script>
 
 <style scoped lang="scss">
@@ -244,12 +376,89 @@ const delayDeliveryHandle = () => {
   -webkit-overflow-scrolling: touch;
   background: #f8f8f8;
 }
-
+.courier-number {
+	font-size: 28rpx;
+	margin-top: 22rpx;
+	border-top: 2rpx dashed #F3F3F3;
+	border-top: 2rpx dashed #f8f8f8;
+	padding: 25rpx 0 5rpx;
+	position: relative;
+	
+	&:before {
+		content: '';
+		width: 15rpx;         
+		height: 30rpx;      
+		background-color: #F8F8F8;
+		border-top-right-radius: 50px; 
+		border-bottom-right-radius: 50px; 
+		position: absolute;
+		left: -20rpx;
+		top: -16rpx;
+		box-shadow: inset -4rpx 1rpx 4rpx #rgba(44, 46, 58, 0.04);
+	}
+	
+	&:after {
+		content: '';
+		width: 15rpx;         
+		height: 30rpx;      
+		background-color: #F8F8F8;
+		border-top-left-radius: 50px; 
+		border-bottom-left-radius: 50px; 
+		position: absolute;
+		right: -20rpx;
+		top: -16rpx;
+		box-shadow: inset 4rpx 1rpx 4rpx rgba(44, 46, 58, 0.04);
+	}
+	
+	.label {
+		color: #2C2E3A;
+	}
+	.number { color: #BF7D2B;}
+	.line { color: #ABABAB; margin: 0 10rpx }
+	
+}
+  .link-btn {
+	  font-weight: 600;
+	  font-size: 26rpx;
+	  color: #FFC400;
+	  padding-right: 24rpx;
+	  background: url(/static/images/order/arr-right.png) no-repeat right center;
+	  background-size: 16rpx auto;
+	  display: inline-block;
+	  margin-left: 10rpx;
+  }
+.receipt-tip {
+	height: 54rpx;
+	background: linear-gradient( 270deg, #77C16C 0%, #429234 100%);
+	border-radius: 0rpx 40rpx 0rpx 0rpx;
+	padding: 0 32rpx 0 70rpx;
+	display: inline-block;
+	position: absolute;
+	top: -54rpx;
+	left: 35rpx;
+	color: #fff;
+	line-height: 54rpx;
+	
+	.monster-icon {
+	  width: 108rpx;
+	  height: 120rpx;
+	  position: absolute;
+	  left: -35rpx;
+	  top: -56rpx;
+	}
+	.uni-icons {
+		position: absolute;
+		right: -20rpx;
+		top: -35rpx;
+		cursor: pointer;
+	}
+}
+.total-price { position: relative;}
 .card-section {
   background: #fff;
   box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(44, 46, 58, 0.04);
   border-radius: 12rpx;
-  padding: 20rpx;
+  padding: 0 20rpx 20rpx;
   position: relative;
   margin-bottom: 20rpx;
 
@@ -273,17 +482,27 @@ const delayDeliveryHandle = () => {
   }
 
   .order-status {
+	margin-bottom: 20rpx;
+	.after-sales-info {
+		font-weight: 400;
+		font-size: 28rpx;
+		color: #BF7D2B;
+		margin-left: 12rpx;
+		display: inline-block;
+		margin-top: 10rpx;
+	}
     .order-mark {
       height: 48rpx;
       background: #ffc400;
+	  padding: 0 26rpx 0 16rpx;
       border-radius: 12rpx 0rpx 12rpx 0rpx;
       font-weight: 600;
       font-size: 28rpx;
       color: #fff;
       line-height: 48rpx;
-      width: 160rpx;
       text-align: center;
-      margin: -20rpx 0 20rpx -20rpx;
+      margin: 0 0 0 -20rpx;
+	  display: inline-block;
 
       .icon {
         height: 30rpx;
@@ -293,21 +512,31 @@ const delayDeliveryHandle = () => {
         margin-top: -3rpx;
         margin-right: 4rpx;
       }
-
+	  // 0: "待支付",
+	  // 1: "售后中",
+	  // 2: "退款",
+	  // 3: "交易成功",
+	  // 4: "交易关闭",
+	  // 5: "异常",
+	  // 6: "待收货" ,
+	  // 7: "待签收", 
+	  // 8: "平台介入中", 
+	  //待支付
       &.status-0 .icon {
-        background: url(../../../static/images/order/waitPaying.png) no-repeat
+        background: url(/static/images/order/waitPaying.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
-
-      &.status-1 .icon {
-        background: url(../../../static/images/order/afterSale.png) no-repeat
+	  
+	  //售后中、平台介入中
+      &.status-1 .icon, &.status-8 .icon {
+        background: url(/static/images/order/afterSale.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
-
+	  //退款
       &.status-2 .icon {
-        background: url(../../../static/images/order/refund.png) no-repeat
+        background: url(/static/images/order/refund.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
@@ -322,14 +551,21 @@ const delayDeliveryHandle = () => {
       &.status-4 {
         background: none;
         color: #ffc400;
-        padding-top: 10rpx;
+        padding: 20rpx 0 40rpx 20rpx;
       }
-
+	  //异常
       &.status-5 .icon {
-        background: url(../../../static/images/order/abnormal.png) no-repeat
+        background: url(/static/images/order/abnormal.png) no-repeat
           center center;
         background-size: 32rpx 32rpx;
       }
+	  //待收货
+	  &.status-6 .icon, &.status-7 .icon {
+	    background: url(/static/images/order/car.png) no-repeat
+	      center center;
+	    background-size: 32rpx 32rpx;
+	  }
+	  
     }
   }
 
@@ -353,7 +589,7 @@ const delayDeliveryHandle = () => {
       color: #bf7d2b;
       font-size: 28rpx;
       padding-left: 30rpx;
-      background: url(../../../static/images/order/clock.png) no-repeat left
+      background: url(/static/images/order/clock.png) no-repeat left
         center;
       background-size: 26rpx 26rpx;
     }
@@ -394,40 +630,6 @@ const delayDeliveryHandle = () => {
   .t2,
   .t3 {
     color: #ababab !important;
-  }
-}
-
-.cust-segmented {
-  height: 80rpx;
-  background: #fff;
-
-  ::v-deep {
-    .segmented-control__item--button {
-      border: none;
-      background: #fff;
-    }
-
-    .segmented-control__item--button--active {
-      background: #fff !important;
-      position: relative;
-
-      &:after {
-        content: "";
-        width: 52rpx;
-        height: 8rpx;
-        background: linear-gradient(270deg, #fff8e2 0%, #ffc400 100%);
-        border-radius: 4rpx;
-        position: absolute;
-        bottom: 6rpx;
-        left: 50%;
-        margin-left: -26rpx;
-      }
-
-      .segmented-control__text {
-        color: #2c2e3a !important;
-        font-size: 32rpx;
-      }
-    }
   }
 }
 </style>

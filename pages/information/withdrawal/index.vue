@@ -1,10 +1,9 @@
 <template>
   <view class="container">
 	<custom-nav-bar>
-		<view class="spe-navi ver-mid">
-			<text class="title">提现</text>
-			<navigator class="record-btn">记录</navigator>
-		</view>
+		<text>提现</text>
+		<template #right><navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator></template>
+
 	</custom-nav-bar>
 	
 	<view class="bank-card-panel">
@@ -17,14 +16,14 @@
 	</view>
 	
 	<view class="card-section add-bank-card" @tap="selectBankCard">
-		<image src="../../../static/images/information/add-icon.png"></image>
+		<image src="/static/images/information/add-icon.png"></image>
 		<text>添加银行卡</text>
 	</view>
 	
 	<view class="card-section account-style ver-mid">
 		<view class="label">到账方式</view>
 		<view class="card-info" @tap="selectBankCard">
-			<image class="bank-logo" src="../../../static/images/information/zs-logo.png"></image>
+			<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
 			<text>中国招商银行(6688)</text>
 			<uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
 		</view>
@@ -49,20 +48,23 @@
 		 将提现<text class="orange-txt">299250元</text>至尾号为<text class="orange-txt">6868的中国招商银行卡</text>中，操作成功后无法取消，请您仔细核对后再点击确定
 	</custom-confirm>
 	
-	<uni-popup ref="bankCardPopup" class="custom-popup" type="bottom">
-		sdf
-	</uni-popup>
+<!-- 	<uni-popup ref="bankCardPopup" class="custom-popup" type="bottom">
+	  <view class="pop-header">选择提现到账账户</view>
+	</uni-popup> -->
+	<!-- 选择银行卡 -->
+	<SelectBankCard ref="bankCardPopup" @callBack="getSelectedBankInfo" />
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import SelectBankCard from './components/SelectBankCard.vue'
 const withdrawalPop = ref(null)
 const bankCardPopup = ref(null)
 
 //选择、新增银行卡
 const selectBankCard = () => {
-  bankCardPopup.value.open()
+	bankCardPopup.value.openPop()
 }
 //提现确认
 const openConfirmPop = () => {
@@ -72,11 +74,14 @@ const openConfirmPop = () => {
 //提交
 const withdrawalHandle = () => {
   withdrawalPop.value.close()
-  
   uni.navigateTo({
-  	url: 'pages/information/withdrawalSuccess/index'
-  });
+    url: '/pages/information/withdrawalSuccess/index'
+  })
   //...
+}
+
+const getSelectedBankInfo = (bankInfo) => {
+  console.log(bankInfo)
 }
 	
 </script>
@@ -99,25 +104,18 @@ const withdrawalHandle = () => {
 	}
   }
   .orange-txt { color: #ff4100; }
-  .spe-navi {
-	 width: 100%;
-	 
-	 .title { flex: 1;}
-	 .record-btn {
-		 position: absolute;
-		 right: 28rpx;
-		 color: #FFC400;
-		 display: inline-block;
-		 width: 100rpx;
-		 font-size: 34rpx;
+  .record-btn {
+	color: #FFC400;
+	display: inline-block;
+	width: 100rpx;
+	font-size: 34rpx;
 		 
-		 &.navigator-hover {  background: none;}
-	 }
-  }
+	&.navigator-hover {  background: none;}
+   }
   .bank-card-panel {
 	  width: 714rpx;
 	  height: 346rpx;
-	  background: url(../../../static/images/information/withdraw_bg.png) no-repeat center center;
+	  background: url(/static/images/information/withdraw_bg.png) no-repeat center center;
 	  background-size: 100% 100%;
 	  color: #804E29;
 	  position: relative;
@@ -301,7 +299,6 @@ const withdrawalHandle = () => {
 		border-radius: 24rpx 24rpx 0 0;
 	}	
   }
-
 }
 
 

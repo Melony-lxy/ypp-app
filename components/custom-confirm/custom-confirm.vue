@@ -44,7 +44,7 @@ const close = ()=> {
 defineExpose({ open, close })
  </script>
  
-<style scoped>
+<style scoped lang="scss">
 .confirm-confirm {
   background: #fff;
   width: 654rpx;

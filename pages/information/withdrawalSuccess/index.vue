@@ -1,17 +1,15 @@
 <template>
   <view class="container">
     <custom-nav-bar>
-      <view class="spe-navi ver-mid">
-        <text class="title">提现</text>
-        <navigator class="record-btn">记录</navigator>
-      </view>
+		<text>提现</text>
+        <template #right><navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator></template>
     </custom-nav-bar>
 
     <view class="success-box">
       <view class="title">恭喜您提现成功</view>
       <view class="sub-info">您的余额️将在1个工作日后转入您的银行卡，届时请注意查收。</view>
-      <button class="subimt-btn">好的</button>
-	  <view class="back-btn">返回首页</view>
+	  <navigator url="/pages/information/withdrawal/index"><button class="subimt-btn">好的</button></navigator>
+	  <navigator url="/" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
     </view>
   </view>
 </template>
@@ -26,17 +24,7 @@
       border: none;
     }
   }
-
-  .spe-navi {
-    width: 100%;
-
-    .title {
-      flex: 1;
-    }
-
     .record-btn {
-      position: absolute;
-      right: 28rpx;
       color: #ffc400;
       display: inline-block;
       width: 100rpx;
@@ -46,16 +34,17 @@
         background: none;
       }
     }
-  }
 
   .success-box {
-    padding: 70rpx 28rpx;
+	margin-top: 54rpx;
+    padding: 270rpx 28rpx 100rpx;
+	background: url('/static/images/information/withDrawSuccess.png') no-repeat center top;
+	background-size: 486rpx 486rpx;
     .title {
       color: #ffc400;
       font-size: 40rpx;
       font-weight: 600;
       text-align: center;
-      margin-bottom: 20rpx;
     }
     .sub-info {
       padding: 28rpx 0;
