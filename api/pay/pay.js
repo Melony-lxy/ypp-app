@@ -3,10 +3,10 @@ import upload from '@/utils/upload'
 
 
 
-// 修改评级
+// 支付接口
 export function payScan(data) {
 	return request({
-		url: '/pay/pays/noToken/v2/trade/payment/jspay',
+		url: '/order/order/accessPaymentPage',
 		method: 'post',
 		data: data
 	})
