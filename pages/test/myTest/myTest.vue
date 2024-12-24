@@ -64,7 +64,7 @@
 						id: "gh_83381fcddd3c", //微信小程序原生id
 						path: '/pages/pay/pay?payObj='+payObj,
 						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
-						type: 2, // 微信小程序版本类型，
+						type: 0, // 微信小程序版本类型，
 					});
 				} else {
 					uni.showToast({

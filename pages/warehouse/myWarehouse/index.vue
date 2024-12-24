@@ -298,7 +298,7 @@
 		// console.log('pageSize:' + pageSize);
 
 		getWarehouseProductList(pageNo, pageSize).then(res => {
-			console.log('res: ' + JSON.stringify(res))
+			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				if (res.data.hasContent) {
 					isRuku.value = 2;
@@ -493,7 +493,7 @@
 	});
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
 			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options

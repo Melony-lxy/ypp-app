@@ -236,7 +236,7 @@
 		})
 		isRukuLoading.value = true;
 		warehousing(addForm.value).then(res => {
-			console.log('res: ' + JSON.stringify(res));
+			// console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			if (res.code == 200) {
@@ -311,13 +311,13 @@
 				addImage.value = res.tempFilePaths[0];
 				shibie_image.value = res.tempFilePaths[0];
 				isSHibie.value = true;
-				// uploadPost({
-				// 	name: 'file',
-				// 	filePath: addImage.value
-				// }).then(res => {
-				// 	// console.log(JSON.stringify(res));
-				// 	addForm.value.imageUrls[0] = res.data.url;
-				// })
+				uploadPost({
+					name: 'file',
+					filePath: addImage.value
+				}).then(res => {
+					// console.log(JSON.stringify(res));
+					addForm.value.imageUrls[0] = res.data.url;
+				})
 			}
 		});
 
@@ -331,7 +331,7 @@
 	}
 	const clickOpenPoupRk = () => {
 		popupRk.value.open()
-		console.log(JSON.stringify(addForm.value))
+		// console.log(JSON.stringify(addForm.value))
 	}
 	const clickClosePoupRk = (value) => {
 		// console.log(value)
@@ -406,9 +406,9 @@
 			filePath: addImage.value,
 			formData: imageForm.value
 		};
-		console.log('imageData: ' + JSON.stringify(imageData))
+		// console.log('imageData: ' + JSON.stringify(imageData))
 		imageRecognitionText(imageData).then(res => {
-			console.log(JSON.stringify(res));
+			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
 			let numberGroupList = backObj.numberGroupList;

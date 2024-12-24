@@ -79,13 +79,13 @@
 									v-for="(column,columnIndex) in row.userCrownNumberDetailList">
 									<view class="view-unselect" style="margin-left: 0rpx;"></view>
 									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'"
-									style="margin-top: 10rpx;">
+										style="margin-top: 10rpx;">
 										{{column.firstNumber}}
 									</view>
 									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'">...
 									</view>
 									<view class="view-hm" :class="columnIndex%2==0?'view-hm-grey':'view-hm-black'"
-									style="margin-bottom: 10rpx;">
+										style="margin-bottom: 10rpx;">
 										{{column.lastNumber}}
 									</view>
 									<view style="margin-top: 10rpx;">
@@ -93,7 +93,7 @@
 											v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
 									</view>
 									<view class="view-ckjg" :class="columnIndex%2==0?'view-ckjg-black':'view-ckjg-red'"
-									style="margin-top: 10rpx;">
+										style="margin-top: 10rpx;">
 										¥{{column.referencePrice}}
 									</view>
 									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
@@ -115,9 +115,6 @@
 				</view>
 			</view>
 		</uni-popup>
-
-
-
 	</view>
 </template>
 
@@ -140,7 +137,11 @@
 	const popNumberDetail = ref(null);
 	const ifDan = ref(false);
 	const yijiaDetail = ref(null);
-	const crownNumberInfo = ref(null);
+	const crownNumberInfo = ref({
+		crownNumber: '',
+		referencePrice: '',
+		tagNames: [],
+	});
 	const userCrownNumberVoList = ref([]);
 	const userCrownNumberVo = ref(null);
 	const boxWidth = ref(280);
@@ -178,35 +179,41 @@
 
 
 	onLoad(() => {
-		// toNegotiate({
-		// 	crownNumber: props.numberFirst
-		// }).then(res => {
-		// 	yijiaDetail.value = res.data;
-		// 	crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
-		// 	if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
-		// 		1) {
-		// 		ifDan.value = true;
-		// 		userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
-		// 	} else {
-		// 		ifDan.value = false;
-		// 		userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
-		// 	}
+		toNegotiate({
+			crownNumber: props.numberFirst
+		}).then(res => {
+			// console.log(JSON.stringify(res))
+			yijiaDetail.value = res.data;
+			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+			yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
+			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
+				1) {
+				ifDan.value = true;
+				userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
+			} else {
+				boxWidth.value=yijiaDetail.value.userCrownNumberList.length*280;
+				ifDan.value = false;
+				userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
+			}
+			
+			console.log(JSON.stringify(userCrownNumberVo.value))
+		})
 
-		// })
+		
 
-		console.log('进入最终了')
-		yijiaDetail.value = negotiationList.data;
-		// yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
-		crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
-		if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
-			1) {
-			ifDan.value = true;
-			userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
-		} else {
-			boxWidth.value=yijiaDetail.value.userCrownNumberList.length*280;
-			ifDan.value = false;
-			userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
-		}
+		// // console.log('进入最终了')
+		// yijiaDetail.value = negotiationList.data;
+		// // yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
+		// crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+		// if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
+		// 	1) {
+		// 	ifDan.value = true;
+		// 	userCrownNumberVo.value = yijiaDetail.value.userCrownNumberList[0];
+		// } else {
+		// 	boxWidth.value=yijiaDetail.value.userCrownNumberList.length*280;
+		// 	ifDan.value = false;
+		// 	userCrownNumberVoList.value = yijiaDetail.value.userCrownNumberList;
+		// }
 
 	});
 	onMounted(() => {
@@ -644,7 +651,7 @@
 						// min-height: 392rpx;
 						flex: 1;
 						// border-bottom: 2rpx solid #D8D8D8;
-						
+
 						display: flex;
 						flex-direction: column;
 
