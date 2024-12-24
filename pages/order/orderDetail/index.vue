@@ -19,13 +19,25 @@
 
       <view class="card-section calendar-bind">
         <view class="avatar-info">
-          <image class="avatar" src="../../../static/images/profile.png"></image>
+          <image class="avatar" src="/static/images/profile.png"></image>
           <view class="user-name">对方用户昵称</view>
         </view>
         <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
         <view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
           <!-- 已选冠号列表 -->
           <SelectedCrownNumberList />
+			
+		   <!-- 发布订单 -->
+  <!--        <view class="pro-info">
+            <view class="img-box">
+              <image class="img" src="/static/images/information/hsc.png"></image>
+            </view>
+            <view class="right-info">
+              <view class="title">2024年贺岁纪念钞</view>
+              <view class="desc">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</view>
+            </view>
+          </view>
+          <BankNotes /> -->
 
           <!-- order-info-box start -->
           <view class="order-info-box">
@@ -46,24 +58,24 @@
               <view class="value">2024-11-27 13:10:30</view>
             </view>
 
-              <view class="order-item">
-                <label>付款时间:</label>
-                <view class="value">2024-11-27 13:10:30</view>
-              </view>
+            <view class="order-item">
+              <label>付款时间:</label>
+              <view class="value">2024-11-27 13:10:30</view>
+            </view>
 
-              <view class="order-item">
-                <label>快递单号:</label>
-                <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
-              </view>
-              <view class="order-item">
-                <label>上传照片:</label>
-              </view>
+            <view class="order-item">
+              <label>快递单号:</label>
+              <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+            </view>
+            <view class="order-item">
+              <label>上传照片:</label>
+            </view>
 
           </view>
         </view>
         <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
           <text>{{ IS_SHOW_ALL ? '收起' : '展开' }}</text>
-          <image src="../../../static/images/order/arr-up.png"></image>
+          <image src="/static/images/order/arr-up.png"></image>
         </view>
         <!-- order-info-box END -->
       </view>
@@ -73,7 +85,7 @@
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section">
         <button class="contact-btn" open-type="contact" @click="contactUs">
-          <image src="../../../static/images/order/contact.png"></image>联系
+          <image src="/static/images/order/contact.png"></image>联系
         </button>
         <!-- 待支付 -->
         <block v-if="orderState === 0">
@@ -153,17 +165,19 @@ const MAP_STATUS = ref({
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
+import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+
 import { computed, ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
 const test = ref('123')
 const type = ref('12')
 const orderState = ref('')
 
-const toggleEvent = ()=> {
+const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
 }
 const contactUs = (e) => {
-	console.log(e)
+  console.log(e)
 }
 const _TITLE = {
   0: '继续支付',
@@ -173,11 +187,11 @@ const _TITLE = {
 }
 
 const getTitle = computed(() => {
-	return _TITLE[orderState.value] || '订单详情'
+  return _TITLE[orderState.value] || '订单详情'
 })
 onLoad((e) => {
   const { orderStatus = '' } = e
-  orderState.value = orderStatus !== '' &&  orderStatus*1
+  orderState.value = orderStatus !== '' && orderStatus * 1
 })
 
 </script>
@@ -192,8 +206,8 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  
-  
+
+
   .sub-title {
     font-weight: 400;
     font-size: 24rpx;
@@ -205,9 +219,9 @@ onLoad((e) => {
 
 .control-box {
   overflow: hidden;
-  
+
   &.part-info {
-	  height: 600rpx;
+    height: 600rpx;
   }
 }
 
@@ -215,7 +229,7 @@ onLoad((e) => {
   flex: 1;
   padding: 20rpx 28rpx;
   overflow-y: scroll;
-   -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch;
 
   .card-section {
     background: #fff;
@@ -228,7 +242,7 @@ onLoad((e) => {
       font-size: 28rpx;
       color: #2c2e3a;
       padding-left: 32rpx;
-      background: url(../../../static/images/order/address.png) no-repeat left 6rpx;
+      background: url('/static/images/order/address.png') no-repeat left 6rpx;
       background-size: 26rpx 32rpx;
       margin-bottom: 16rpx;
       line-height: 44rpx;
@@ -249,29 +263,73 @@ onLoad((e) => {
       margin-bottom: 20rpx;
     }
 
-	.toggle-btn {
-	  color: #ABABAB;
-	  font-size: 26rpx;
-	  font-weight: 500;
-	  margin: 0 auto;
-	  width: 140rpx;
-	  text-align: center;
-	  padding: 16rpx 0;
-	  
-	  image { 
-		width: 24rpx;
-		height: 16rpx;
-		margin: 0 0 0 10rpx;
-		transition: all 0.2s ease-in-out;
-		transform: rotate(-180deg);
-	  }
-	  
-	  &.opened {
-		image {
-			transform: rotate(-360deg);
-		}  
-	  }
-	}
+    .toggle-btn {
+      color: #ABABAB;
+      font-size: 26rpx;
+      font-weight: 500;
+      margin: 0 auto;
+      width: 140rpx;
+      text-align: center;
+      padding: 16rpx 0;
+
+      image {
+        width: 24rpx;
+        height: 16rpx;
+        margin: 0 0 0 10rpx;
+        transition: all 0.2s ease-in-out;
+        transform: rotate(-180deg);
+      }
+
+      &.opened {
+        image {
+          transform: rotate(-360deg);
+        }
+      }
+    }
+  }
+}
+
+.pro-info {
+  display: flex;
+  justify-content: space-between;
+
+  .img-box {
+    width: 156rpx;
+    height: 156rpx;
+    background: #FFF7DE;
+    border-radius: 12rpx;
+    margin-right: 16rpx;
+    display: flex;
+    justify-content: center;
+
+    image {
+      max-width: 70rpx;
+      max-height: 100%;
+      margin: 0 auto;
+    }
+  }
+
+  .right-info {
+    flex: 1;
+
+    .title {
+      font-weight: 500;
+      font-size: 30rpx;
+      color: #2C2E3A;
+      margin-bottom: 12rpx;
+    }
+
+    .desc {
+      height: 28rpx;
+      line-height: 28rpx;
+      margin-bottom: 24rpx;
+      color: #656565;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
   }
 }
 </style>

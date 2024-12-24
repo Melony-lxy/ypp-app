@@ -417,6 +417,27 @@
 			{
 				"navigationBarTitleText" : "发布详情"
 			}
+		},
+		{
+			"path" : "pages/information/goodsDetail/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "商品详情"
+			}
+		},
+		{
+			"path" : "pages/information/goodsDetail/orderConfirm",
+			"style" : 
+			{
+				"navigationBarTitleText" : "确认购买"
+			}
+		},
+		{
+			"path" : "pages/information/store/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "他的店铺"
+			}
 		}
 	],
 	"tabBar": {
