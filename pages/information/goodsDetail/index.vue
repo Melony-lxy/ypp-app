@@ -1,0 +1,451 @@
+<template>
+  <view class="container">
+    <view class="view-body">
+      <!-- banner-section start -->
+      <view class="banner-section">
+        <view class="nav-back"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
+        </view>
+        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :info="info" :current="current" field="content">
+          <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
+            <swiper-item v-for="(item, index) in 3" :key="index">
+              <view class="swiper-item" :class="'swiper-item' + index">
+                <image class="banner-img" src="/static/images/information/hsc.png" mode="heightFix"></image>
+              </view>
+            </swiper-item>
+          </swiper>
+        </uni-swiper-dot>
+        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ info.length }}</view>
+      </view>
+      <!-- banner-section END -->
+
+      <view class="pro-header">
+        <view class="price-row"><text class="unit">¥</text><text class="price">1680</text></view>
+        <view class="title">2024年贺岁纪念钞</view>
+        <view class="sub-info">
+          <view class="desc" :class="!showAll && 'limit'">一组888豹子无4标十+一组标百打包出售一组888豹子无4标十+一组标百打包出售</view>
+          <view class="toggle-btn" @click="showAll = !showAll">展开 <image class="arrow"
+              src="/static/images/order/arr-up.png"></image>
+          </view>
+        </view>
+        <view class="guarantee-row">
+          <view class="cell">
+            <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
+            <text>评级币</text>
+          </view>
+          <view class="cell">
+            <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+            <text>保证金</text>
+          </view>
+          <view class="cell">
+            <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+            <text>担保交易</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-box pro-detail">
+        <view class="row">
+          <view class="label">有效期</view>
+          <view class="value">2024-10-23 10:49—202</view>
+        </view>
+        <view class="row">
+          <view class="label">价格模式</view>
+          <view class="value">一口价</view>
+        </view>
+        <view class="row">
+          <view class="label">保证金</view>
+          <view class="value">
+            <view>5%</view>
+            <view class="guarantee-desc">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
+          </view>
+        </view>
+        <view class="row">
+          <view class="label">发货</view>
+          <view class="value">现货<text class="line">｜</text>包邮<text class="line">｜</text>发货地:上海</view>
+        </view>
+        <view class="row">
+          <view class="label">参数</view>
+          <view class="value">数量:100 <text class="mark">全品</text><text class="mark">PMG评级</text></view>
+        </view>
+        <view class="row">
+          <view class="label">售后</view>
+          <view class="value">退货退款</view>
+          <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
+        </view>
+      </view>
+
+      <view class="section-box user-info">
+        <view class="avatar-info">
+          <image class="avatar" src="/static/images/profile.png"></image>
+          <view>
+            <view class="user-name">用户名称</view>
+            <view>
+              <image class="icon-type" src="/static/images/information/personal.png"></image>
+              <image class="icon-type" src="/static/images/information/enterprise.png"></image>
+            </view>
+          </view>
+        </view>
+        <view class="deal-info">
+          <text class="label">交易金额</text><text class="value">15.6万</text>
+          <text class="label">交易次数</text><text class="value">168次</text>
+        </view>
+      </view>
+
+      <view class="section-box">
+        <view class="title-h2">商品详情</view>
+        <view class="sub-desc">打包出售包含冠号</view>
+		
+	    <view v-for="(item, i) in 2" :key="`list-${i}`">
+	    	<BankNotes :item="item" />
+	    </view>
+       
+      </view>
+    </view>
+
+    <view class="fixed-bottom">
+      <view class="submit-info">
+        <view class="left">
+          <view class="link">
+            <navigator url="/pages/information/store/index"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
+          </view>
+          <view class="link">
+            <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
+          </view>
+        </view>
+        <navigator url="/pages/information/goodsDetail/orderConfirm">
+			<button class="btn-submit">立即购买</button>
+		</navigator>
+      </view>
+    </view>
+
+  </view>
+</template>
+
+<script setup>
+import { computed, ref, reactive } from "vue"
+import BankNotes from './components/BankNotes.vue'
+
+const current = ref(0)
+const swiperDotIndex = ref(0)
+const showAll = ref(false)
+
+const info = ref([{
+  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
+  content: '内容 A'
+},
+{
+  colorClass: 'uni-bg-green',
+  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
+  content: '内容 B'
+}])
+
+const clickItem = (e) => { }
+
+const change = (e) => {
+  current.value = e.detail.current
+}
+</script>
+
+<style scoped lang="scss">
+.container {
+  width: 750rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: PingFangSC, PingFang SC;
+  overflow: hidden;
+  background: #F8F8F8;
+}
+
+.fixed-bottom {
+  padding-top: 20rpx;
+  height: 172rpx;
+  background: #FFFFFF;
+  box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+
+  .submit-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .btn-submit {
+      height: 84rpx;
+      line-height: 84rpx;
+      background: #FF5500;
+      border-radius: 200rpx;
+      font-weight: 600;
+      font-size: 30rpx;
+      color: #FFFFFF;
+      width: 400rpx;
+      margin-right: 28rpx;
+
+      &:active {
+        opacity: 0.9;
+      }
+
+      &:after {
+        display: none;
+      }
+    }
+
+    .left {
+      flex: 1;
+      padding-left: 28rpx;
+
+      .link {
+        display: inline-block;
+        text-align: center;
+        color: #656565;
+        font-size: 22rpx;
+        margin-right: 48rpx;
+
+        image {
+          width: 44rpx;
+          height: 44rpx;
+          display: block;
+          margin: 0 auto 8rpx;
+        }
+      }
+    }
+  }
+}
+
+.view-body {
+  flex: 1;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 60rpx;
+}
+
+.section-box {
+  background: #fff;
+  border-radius: 12rpx;
+  margin: 0 28rpx 20rpx;
+  padding: 20rpx;
+
+  .title-h2 {
+    font-weight: 500;
+    font-size: 30rpx;
+    color: #2C2E3A;
+    margin-bottom: 10rpx;
+  }
+
+  .sub-desc {
+    color: #ABABAB;
+    font-weight: 600;
+    font-size: 28rpx;
+    margin-bottom: 12rpx;
+
+
+  }
+}
+
+.user-info {
+  .avatar-info {
+    display: flex;
+    margin-bottom: 16rpx;
+
+    .avatar {
+      width: 88rpx;
+      height: 88rpx;
+      border-radius: 50%;
+      margin-right: 12rpx;
+    }
+
+    .user-name {
+      font-weight: 500;
+      font-size: 28rpx;
+      color: #2C2E3A;
+      margin-bottom: 12rpx;
+    }
+
+    .icon-type {
+      width: 72rpx;
+      height: 34rpx;
+      margin-right: 6rpx;
+    }
+  }
+
+  .deal-info {
+    .label {
+      color: #656565;
+      font-size: 24rpx;
+      margin-right: 6rpx;
+    }
+
+    .value {
+      font-weight: 600;
+      font-size: 28rpx;
+      color: #FF5500;
+      margin-right: 40rpx;
+    }
+  }
+}
+
+.pro-detail {
+  .guarantee-desc {
+    color: #C2C2C2;
+    font-size: 24rpx;
+  }
+
+  .row {
+    display: flex;
+    font-size: 28rpx;
+    padding: 10rpx 0;
+
+    .label {
+      width: 130rpx;
+      color: #ABABAB;
+    }
+
+    .value {
+      flex: 1;
+    }
+
+    .line {
+      font-size: 28rpx;
+      color: #D8D8D8;
+      margin: 0 6rpx;
+    }
+
+    .mark {
+      height: 32rpx;
+      line-height: 32rpx;
+      background: #FDF1DE;
+      border-radius: 12rpx;
+      padding: 0 14rpx;
+      display: inline-block;
+      font-size: 24rpx;
+      color: #BF7D2B;
+      margin-left: 8rpx;
+    }
+
+    .right-icon {
+      margin-top: 12rpx;
+    }
+  }
+}
+
+.pro-header {
+  padding: 28rpx;
+
+  .guarantee-row {
+    .cell {
+      display: inline-block;
+      margin-right: 24rpx;
+
+      .icon {
+        width: 40rpx;
+        height: 40rpx;
+        display: inline-block;
+        vertical-align: middle;
+        margin: -4rpx 6rpx 0 0;
+      }
+    }
+  }
+
+  .price-row {
+    color: #FF5500;
+    font-weight: bold;
+    margin-bottom: 10rpx;
+
+    .unit {
+      font-size: 32rpx;
+      margin-right: 6rpx;
+    }
+
+    .price {
+      font-size: 52rpx;
+    }
+  }
+
+  .title {
+    font-weight: 500;
+    font-size: 32rpx;
+    color: #2C2E3A;
+    margin-bottom: 12rpx;
+  }
+
+  .sub-info {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 28rpx;
+    line-height: 40rpx;
+    margin-bottom: 20rpx;
+
+    .desc {
+      flex: 1;
+      color: #656565;
+     
+      &.limit {
+        height: 40rpx;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+		 -webkit-box-orient: vertical;
+      }
+    }
+
+    .arrow {
+      width: 24rpx;
+      height: 16rpx;
+      transform: rotate(180deg);
+    }
+
+    .toggle-btn {}
+  }
+}
+
+.banner-section {
+  height: 562rpx;
+  position: relative;
+
+  .nav-back {
+    position: absolute;
+    left: 28rpx;
+    top: 108rpx;
+    background: rgba(0, 0, 0, 0.5);
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: 50%;
+    display: inline-block;
+    z-index: 100;
+    text-align: center;
+    line-height: 56rpx;
+  }
+
+  .swiper-detail {
+    position: absolute;
+    right: 26rpx;
+    bottom: 30rpx;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.5);
+    width: 72rpx;
+    height: 34rpx;
+    line-height: 34rpx;
+    display: inline-block;
+    text-align: center;
+    font-size: 24rpx;
+    color: #fff;
+    border-radius: 18rpx;
+  }
+}
+
+.swiper-box {
+  height: 562rpx;
+  background: #FFF8E1;
+
+  .banner-img {
+    height: 562rpx;
+    margin: 0 auto;
+  }
+
+  ::v-deep {
+    .uni-swiper__dots-box {
+      display: none;
+    }
+  }
+}
+</style>

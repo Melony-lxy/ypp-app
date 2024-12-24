@@ -46,11 +46,12 @@ import {
 	createSSRApp
 } from 'vue'
 
-// import {
-// 	addPermisionInterceptor,
-// 	removePermisionInterceptor
-// } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
-// addPermisionInterceptor('chooseImage', '当您使用APP时，会在拍照识别、添加宝贝、头像更换时访问相机（摄像头）及相册权限。不授权上述权限，不影响APP其他功能正常使用。', false)
+import {
+	addPermisionInterceptor,
+	removePermisionInterceptor
+} from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
+addPermisionInterceptor('chooseImage', '当您使用APP时，会在拍照识别、添加宝贝、头像更换时访问相机（摄像头）及相册权限。不授权上述权限，不影响APP其他功能正常使用。', false)
+
 
 export function createApp() {
 	const app = createSSRApp(App)

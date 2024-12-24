@@ -23,7 +23,7 @@ const show = (options) => {
 defineExpose({ show })
  </script>
  
-<style scoped>
+<style scoped lang="scss">
 .custom-toast {
   position: fixed;
   top: 50%;

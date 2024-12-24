@@ -1,0 +1,196 @@
+.container {
+  width: 750rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: PingFangSC, PingFang SC;
+  overflow: hidden;
+  background: #F8F8F8;
+}
+
+.view-body {
+  flex: 1;
+  padding: 20rpx 28rpx;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+  
+  .info-icon {
+	width: 34rpx;
+	height: 34rpx;
+	display: inline-block;
+	vertical-align: middle;
+	margin: -10rpx 10rpx 0 0;
+  }
+  .arrow-icon {
+	  width: 16rpx;
+	  height: 24rpx;
+	  display: inline-block;
+	  vertical-align: middle;
+	  margin: -4rpx 0 0 10rpx;
+  }
+  .order-item {
+    .black {
+      color: #2C2E3A;
+    }
+
+    .font-big {
+      font-size: 34rpx;
+    }
+  }
+
+  .refund-info {
+    font-weight: 400;
+    font-size: 28rpx;
+    color: #ABABAB;
+    text-align: right;
+    margin: -6rpx 0 5rpx;
+  }
+  .desc-orange { color: #BF7D2B;}
+  .section-box {
+    padding: 24rpx;
+    background: #fff;
+    border-radius: 12rpx;
+    margin-bottom: 20rpx;
+
+
+    &.bg {
+      position: relative;
+      background: linear-gradient(#FFFDF5 0%, #fff 100%);
+
+      &:after {
+        content: '';
+        width: 178rpx;
+        height: 178rpx;
+        display: block;
+        background: url('/static/images/order/clock_bg.png') no-repeat right top;
+        background-size: 178rpx 178rpx;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+    }
+
+    .info-row {
+      font-weight: 400;
+      font-size: 28rpx;
+      color: #2C2E3A;
+      margin-bottom: 16rpx;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 34rpx;
+      color: #2C2E3A;
+      margin-bottom: 4rpx;
+      margin-bottom: 14rpx;
+	  position: relative;
+	  z-index: 1;
+	  .view-history {
+		 font-weight: 600;
+		 font-size: 28rpx;
+		 color: #FFC400; 
+	  }
+    }
+	
+	.font30 { font-size: 30rpx;}
+
+    .desc {
+      font-size: 24rpx;
+      color: #ABABAB;
+    }
+
+    .tel {
+      font-weight: 500;
+      font-size: 28rpx;
+      color: #BF7D2B;
+    }
+  }
+
+  .step-section {
+    display: flex;
+
+    .step-cell {
+      flex: 1;
+      position: relative;
+      margin-bottom: 30rpx;
+	  
+	  &.finished {
+		.step-number {
+			background:url('/static/images/order/finished.png') no-repeat;
+			background-size: 100% 100%;
+			text-indent: -100rpx;
+		}
+	  }
+
+      &:after {
+        content: '';
+        width: 30rpx;
+        height: 16rpx;
+        display: inline-block;
+        background: url('/static/images/order/step-arrow.png') no-repeat;
+        background-size: 100% 100%;
+        position: absolute;
+        right: 20rpx;
+        top: 15rpx;
+      }
+
+      &:last-child:after {
+        display: none;
+      }
+
+      .step-number {
+        width: 38rpx;
+        height: 38rpx;
+        line-height: 40rpx;
+        background: #ABABAB;
+        border-radius: 50%;
+        text-align: center;
+        font-weight: 600;
+        font-size: 26rpx;
+        color: #FFFFFF;
+        text-align: center;
+        display: inline-block;
+        margin-right: 12rpx;
+        box-sizing: border-box;
+      }
+
+      &.current {
+        .step-number {
+          background: #FFC400;
+        }
+
+        .step-info {
+          color: #2C2E3A;
+        }
+      }
+
+      .step-info {
+        font-weight: 600;
+        font-size: 24rpx;
+        color: #ABABAB;
+        display: inline-block;
+      }
+	  
+	  &.spe {
+		  
+		&:first-child { min-width: 208rpx;}
+		.step-number {
+		    width: 24rpx;
+			height: 24rpx;
+			font-size: 20rpx;
+			line-height: 27rpx;
+			margin: -2rpx 4rpx 0 0;
+			vertical-align: middle;
+		}
+		 &:after {
+			width: 22rpx;
+			height: 14rpx;
+			right: 5rpx;
+		 }
+		.step-info {
+			
+		}
+	  }
+    }
+  }
+}
