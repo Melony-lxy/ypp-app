@@ -55,26 +55,35 @@
 				</view>
 			</view>
 			<view class="view-wdjy-second">
-				<view class="view-wdjy-little-box">
-					<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
-					<text class="text-tishi-weben">我买到的</text>
-					<text class="text-hong-shu">9</text>
-				</view>
-				<view class="view-wdjy-little-box">
-					<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
-					<text class="text-tishi-weben">我卖出的</text>
-					<text class="text-hong-shu">10</text>
-				</view>
-				<view class="view-wdjy-little-box">
-					<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
-					<text class="text-tishi-weben">议价</text>
-					<text class="text-hong-shu">1</text>
-				</view>
-				<view class="view-wdjy-little-box">
-					<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
-					<text class="text-tishi-weben">我的发布</text>
-					<text class="text-hong-shu">1</text>
-				</view>
+				<navigator url="/pages/order/myBought/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
+						<text class="text-tishi-weben">我买到的</text>
+						<text class="text-hong-shu">9</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/order/mySold/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
+						<text class="text-tishi-weben">我卖出的</text>
+						<text class="text-hong-shu">10</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/discussPrice/sellerPrice/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
+						<text class="text-tishi-weben">议价</text>
+						<text class="text-hong-shu">1</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/information/MyPublish/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
+						<text class="text-tishi-weben">我的发布</text>
+						<text class="text-hong-shu">1</text>
+					</view>
+				</navigator>
+		
 			</view>
 		</view>
 		<view class="view-dfk">
