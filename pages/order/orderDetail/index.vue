@@ -11,8 +11,8 @@
     <!-- view-body -->
     <view class="view-body">
       orderState {{ orderState }} {{ orderState === 1 }}
-      <!-- 待支付 -->
-      <view class="card-section" v-if="orderState === 0 || orderState === 6">
+      <!-- 待支付 待收货-->
+      <view class="card-section" v-if="orderState === 1 || orderState === 2">
         <view class="address">上海市上海市黄浦区龙华东路金融A座289</view>
         <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
       </view>
@@ -88,7 +88,7 @@
           <image src="/static/images/order/contact.png"></image>联系
         </button>
         <!-- 待支付 -->
-        <block v-if="orderState === 0">
+        <block v-if="orderState === 1">
           <view class="right-info">
             <view class="price-info">
               <text>合计:</text>
@@ -180,7 +180,7 @@ const contactUs = (e) => {
   console.log(e)
 }
 const _TITLE = {
-  0: '继续支付',
+  1: '继续支付',
   7: '待收货订单详情',
   12: '已发货订单详情'
   // 1: '继续支付',
