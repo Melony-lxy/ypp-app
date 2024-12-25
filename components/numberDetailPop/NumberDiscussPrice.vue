@@ -111,7 +111,7 @@
 				<view class="view-button">
 					<view class="view-unselect"></view>
 					<text class="text-quanxuan">全选用户</text>
-					<label class="label-qqrspxx">去确认商品信息</label>
+					<label class="label-qqrspxx" @click="goYJList">去确认商品信息</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -172,6 +172,11 @@
 			emit('close');
 		}
 	}
+	const goYJList = () => {
+		uni.redirectTo({
+			url: '/pages/discussPrice/discussPriceSuccess/index'
+		});
+	}
 
 
 
@@ -185,7 +190,7 @@
 			// console.log(JSON.stringify(res))
 			yijiaDetail.value = res.data;
 			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
-			yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
+			// yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[0]];
 			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
 				1) {
 				ifDan.value = true;

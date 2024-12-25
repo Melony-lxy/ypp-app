@@ -7,8 +7,8 @@
 		<view class="view-body">
 			<image class="image-cgyj" src="/static/images/discussPrice/yijia_success.png"></image>
 			<text class="text-ycgyj">已成功发出议价</text>
-			<label class="label-ckfblb">查看发布列表</label>
-			<view class="view-fhsy">
+			<label class="label-ckfblb" @click="clickGoPriceList">查看发布列表</label>
+			<view class="view-fhsy" @click="clickGoFirst">
 				返回首页
 				<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 			</view>
@@ -24,6 +24,18 @@
 		uni.navigateBack({
 			delta: 1
 		});
+	};
+	const clickGoFirst = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		});
+
+	};
+	const clickGoPriceList = () => {
+		uni.redirectTo({
+			url: '/pages/discussPrice/sellerPrice/index'
+		});
+	
 	};
 </script>
 
