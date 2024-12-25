@@ -260,28 +260,10 @@
 			}
 		},
 		{
-<<<<<<< HEAD
-			"path": "pages/order/orderDetail/index",
-			"style": {
-				"navigationBarTitleText": "卖家已发货"
-			}
-		},
-		{
-			"path": "pages/discussPrice/discussPriceRecord/index",
-			"style": {
-				"navigationBarTitleText": "议价记录"
-			}
-		},
-		{
-			"path": "pages/test/myTest/myTest",
-			"style": {
-				"navigationBarTitleText": ""
-=======
 			"path" : "pages/test/myTest/myTest",
 			"style" : 
 			{
 				"navigationBarTitleText" : ""
->>>>>>> test
 			}
 		},
 		{
@@ -297,11 +279,6 @@
 			}
 		},
 		{
-<<<<<<< HEAD
-			"path": "pages/order/myBought/index",
-			"style": {
-				"navigationBarTitleText": "我买到的"
-=======
 			"path" : "pages/order/orderDetail/index",
 			"style" : 
 			{
@@ -341,7 +318,6 @@
 			"style" : 
 			{
 				"navigationBarTitleText" : "我买到的"
->>>>>>> test
 			}
 		},
 		{
@@ -351,22 +327,10 @@
 			}
 		},
 		{
-<<<<<<< HEAD
-			"path": "pages/order/continuePayment/index",
-			"style": {
-				"navigationBarTitleText": "继续支付"
-			}
-		},
-		{
-			"path": "pages/order/deliverGoods/index",
-			"style": {
-				"navigationBarTitleText": "我要发货"
-=======
 			"path" : "pages/order/deliverGoods/index",
 			"style" : 
 			{
 				"navigationBarTitleText" : "我要发货"
->>>>>>> test
 			}
 		},
 		{
