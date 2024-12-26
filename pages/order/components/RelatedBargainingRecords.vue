@@ -5,11 +5,11 @@
     <view class="relate-main">
       <!-- 我的议价 start -->
       <view class="relate-colum mine">
-        <view class="sub-title">{{ leftBargainingTile }}</view>
-        <view class="item-row" v-for="(item, i) in 5" :key="`m-${i}`">
-          <image class="number-icon" :src="`../../../static/images/discussPrice/number0${i + 1}.png`"></image>
+        <view class="sub-title">我的议价</view>
+        <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.buyerList : quoted.sellerList)" :key="`m-${i}`">
+          <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
           <view class="right-info">
-            <view class="price">¥2888.<text class="number_split">00</text></view>
+            <view class="price">¥{{ item.price }}</view>
             <view class="date">2024-12-12 10:25</view>
           </view>
         </view>
@@ -17,10 +17,10 @@
       <!-- 我的议价 END -->
       <!-- 买家议价 start -->
       <view class="relate-colum sellers">
-        <view class="sub-title">{{ rightBargainingTile }}</view>
-        <view class="item-row" v-for="(item, i) in 3" :key="`s-${i}`">
+        <view class="sub-title">{{ pageType === 1 ? '卖家议价' : '买家议价' }}</view>
+        <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.sellerList : quoted.buyerList)" :key="`s-${i}`">
           <view class="right-info">
-            <view class="price yellow">¥2888.<text class="number_split">00</text></view>
+            <view class="price yellow">¥{{ item.price }}</view>
             <view class="date">2024-12-12 10:25</view>
           </view>
         </view>
@@ -32,17 +32,41 @@
 
 
 <script setup>
-import { ref, reactive } from "vue"
+import { ref, reactive, computed, watchEffect } from "vue"
+
 const props = defineProps({
-  rightBargainingTile: {
-    type: String,
-    default: "买家议价",
+  data: {
+    type: Object,
+    default: function() {
+		return {}
+	}
   },
-  leftBargainingTile: {
-    type: String,
-    default: "我的议价",
+  pageType: {
+    type: Number,
+    default: 1,
   }
 })
+
+const quoted = computed(() => {
+	let buyerList = []
+	let sellerList = []
+	const _data = props.data
+	
+	for(let i = 1; i< 6; i++) {
+	  const buyerQuotedPrice = _data[`buyerQuotedPrice${i}`]
+	  const buyerQuotedTime = _data[`buyerQuotedTime${i}`]
+	  const sellerQuotedPrice = _data[`sellerQuotedPrice${i}`]
+	  const sellerQuotedTime = _data[`sellerQuotedTime${i}`]
+	  
+	  const buyer = { price: buyerQuotedPrice, time: buyerQuotedTime }
+	  const seller = { price: sellerQuotedPrice, time: sellerQuotedTime }
+	  if(buyerQuotedPrice) buyerList.push(buyer)
+	  if(sellerQuotedPrice) sellerList.push(seller)
+	}
+	
+	return { buyerList, sellerList }
+})
+
 </script>
 
 <style scoped lang="scss">

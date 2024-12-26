@@ -47,11 +47,12 @@
       </view>
 	  
 	   <view class="section-box" style="padding-bottom: 24rpx;">
-		   <view class="title-h2">添加号码详情<text>(选填)</text></view>
-		   <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
-		     placeholder="填写" />
-		   <view style="color: #C2C2C2; font-size: 24rpx;">添加主图({{imageTotal}}/1)</view>
-		   <custom-upload-image ref="uploadImg" :MAX_COUNT="4" />
+		   <view class="title-h2">添加号码详情</view>
+		   <view>{{ formData.numbersDesc }}</view>
+		   <!-- <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
+		     placeholder="填写" /> -->
+		   <!-- <view style="color: #C2C2C2; font-size: 24rpx;">添加主图({{imageTotal}}/1)</view> -->
+		   <!-- <custom-upload-image ref="uploadImg" :MAX_COUNT="4" /> -->
 	   </view>
 	  
 	  <view class="action-row">

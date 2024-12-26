@@ -4,58 +4,68 @@
     <!-- custom-nav-bar -->
     <custom-nav-bar>
       <!-- 待签收 -->
-      <view v-if="orderState === 7">还剩<text style="color: #ff5500;">1天12小时14分钟</text>自动收货</view>
+      <view v-if="pageType == 1 && orderStatus === 3">
+		  还剩
+		  <text style="color: #ff5500;">
+			  <uni-countdown
+			  	:show-day="false" 
+			  	:hour="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
+			  	:minute="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
+			  	:second="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
+		  </text>自动收货
+	  </view>
       <block v-else>{{ getTitle }}</block>
     </custom-nav-bar>
 
     <!-- view-body -->
-    <view class="view-body">
-      orderState {{ orderState }} {{ orderState === 1 }}
+    <view class="view-body" v-if="dataInfo">
       <!-- 待支付 待收货-->
-      <view class="card-section" v-if="orderState === 1 || orderState === 2">
-        <view class="address">上海市上海市黄浦区龙华东路金融A座289</view>
-        <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
+      <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2">
+        <view class="address">{{ dataInfo.address }}</view>
+        <view class="user-info"><text class="nickName">{{ dataInfo.buyerNickName }}</text><text>18329902292</text></view>
       </view>
 
       <view class="card-section calendar-bind">
         <view class="avatar-info">
-          <image class="avatar" src="/static/images/profile.png"></image>
-          <view class="user-name">对方用户昵称</view>
+          <image class="avatar" :src="getAvatar"></image>
+          <view class="user-name" style="overflow: hidden; height: 38rpx;">{{ pageType === 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
         </view>
-        <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
+        <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName}}</view>
         <view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
           <!-- 已选冠号列表 -->
-          <SelectedCrownNumberList />
+          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownDetailVOs" />
 			
-		   <!-- 发布订单 -->
-  <!--        <view class="pro-info">
-            <view class="img-box">
-              <image class="img" src="/static/images/information/hsc.png"></image>
-            </view>
-            <view class="right-info">
-              <view class="title">2024年贺岁纪念钞</view>
-              <view class="desc">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</view>
-            </view>
-          </view>
-          <BankNotes /> -->
-
+		   <!-- 发布订单-->
+		 <block v-if="orderSource === '002'">
+			 <view class="publish-pro-info">
+				<view class="img-box">
+				  <image class="img" :src="dataInfo.itemImageUrl"></image>
+				</view>
+				<view class="right-info">
+				  <view class="title">{{ dataInfo.productName }}</view>
+				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+				</view>
+			  </view>
+			  <BankNotes />
+		  </block>
+		  
           <!-- order-info-box start -->
           <view class="order-info-box">
             <view class="order-item">
               <label>参考总价:</label>
-              <view class="value price">¥1990.<text>00</text></view>
+              <view class="value price">¥{{ dataInfo.referencePrice }}</view>
             </view>
             <view class="order-item">
               <label>成交总价:</label>
-              <view class="value price">¥1990.<text>00</text></view>
+              <view class="value price">¥{{ dataInfo.totalPrice }}</view>
             </view>
             <view class="order-item">
               <label>订单编号:</label>
-              <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+              <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text></view>
             </view>
             <view class="order-item">
               <label>创建时间:</label>
-              <view class="value">2024-11-27 13:10:30</view>
+              <view class="value">{{ dataInfo.createTime }}</view>
             </view>
 
             <view class="order-item">
@@ -63,9 +73,9 @@
               <view class="value">2024-11-27 13:10:30</view>
             </view>
 
-            <view class="order-item">
+            <view class="order-item" v-if="dataInfo.trackingNumber">
               <label>快递单号:</label>
-              <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
+              <view class="value">{{ dataInfo.trackingNumber }} | <text class="color_deep" @click="copyClipboar(dataInfo.trackingNumber)">复制</text></view>
             </view>
             <view class="order-item">
               <label>上传照片:</label>
@@ -80,55 +90,67 @@
         <!-- order-info-box END -->
       </view>
       <!-- 相关议价格记录  -->
-      <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="买家议价" />
+      <RelatedBargainingRecords :data="dataInfo.bargainOrderRecordVO" :pageType="pageType" />
     </view>
     <view class="fixed-bottom" @touchmove.prevent>
-      <view class="inner-section">
+      <view class="inner-section" v-if="dataInfo">
         <button class="contact-btn" open-type="contact" @click="contactUs">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
-        <!-- 待支付 -->
-        <block v-if="orderState === 1">
-          <view class="right-info">
-            <view class="price-info">
-              <text>合计:</text>
-              <view class="price">¥268800.00</view>
-            </view>
-            <view class="pay-btn">
-              <view class="pay">继续付款</view>
-              <view class="remaining-time">剩余05:39:07</view>
-            </view>
-          </view>
-        </block>
-        <!-- 卖家去发货（待发货） -->
-        <block v-if="orderState === 11">
-          <view class="right-info">
-            <navigator url="/pages/order/deliverGoods/index">
-              <view class="pay-btn">
-                <view class="pay">去发货</view>
-                <view class="remaining-time">剩余05:39:07</view>
-              </view>
-            </navigator>
-          </view>
-        </block>
-        <!-- 待签收 -->
-        <block v-if="orderState === 7">
-          <view class="right-info">
-            <view class="btn-group">
-              <button class="btn">申请售后</button>
-              <button class="btn btn-confirm">确认收货</button>
-            </view>
-          </view>
-        </block>
+		<!-- 买家 -->
+		<block v-if="pageType == 1">
+			<!-- 待支付 -->
+			<block v-if="orderStatus === 1">
+			  <view class="right-info">
+				<view class="price-info">
+				  <text>合计:</text>
+				  <view class="price">¥{{ dataInfo.totalPrice }}.00</view>
+				</view>
+				<view class="pay-btn">
+				  <view class="pay">继续付款</view>
+				  <view class="remaining-time">剩余
+				  <uni-countdown
+					:show-day="false" 
+					:hour="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
+					:minute="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
+					:second="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+				 </view>
+				</view>
+			  </view>
+			</block>	
+			<!-- 待签收 -->
+			<block v-if="orderStatus === 2||orderStatus === 3">
+			  <view class="right-info">
+			    <view class="btn-group">
+			      <button class="btn">申请售后</button>
+			      <button class="btn btn-confirm">确认收货</button>
+			    </view>
+			  </view>
+			</block>
+		</block>
+		<!-- 卖家 -->
+		<block v-if="pageType == 2">
+			<!-- 卖家去发货（待发货） -->
+			<block v-if="orderStatus === 2">
+			  <view class="right-info">
+				<navigator url="/pages/order/deliverGoods/index">
+				  <view class="pay-btn">
+					<view class="pay">去发货</view>
+					<view class="remaining-time">剩余05:39:07</view>
+				  </view>
+				</navigator>
+			  </view>
+			</block>
+			<!-- 已发货 -->
+			<block v-if="orderStatus === 3">
+			  <view class="right-info">
+			    <view class="btn-group">
+			      <button class="btn btn-confirm">提醒收货</button>
+			    </view>
+			  </view>
+			</block>		
+		</block>
 
-        <!-- 已发货 -->
-        <block v-if="orderState === 12">
-          <view class="right-info">
-            <view class="btn-group">
-              <button class="btn btn-confirm">提醒收货</button>
-            </view>
-          </view>
-        </block>
       </view>
     </view>
 
@@ -162,16 +184,20 @@ const MAP_STATUS = ref({
 })
 
 **/
+import { getOrderDetail } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
-const test = ref('123')
-const type = ref('12')
-const orderState = ref('')
+const orderStatus = ref('')
+const pageType = ref(1) //1：我买到的 2:我卖出的
+const orderSource = ref('001') // 001 议价订单 002 发布订单
+const orderCode = ref('')
+const _params = ref(null)
+const dataInfo = ref(null)
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -179,19 +205,70 @@ const toggleEvent = () => {
 const contactUs = (e) => {
   console.log(e)
 }
-const _TITLE = {
-  1: '继续支付',
-  7: '待收货订单详情',
-  12: '已发货订单详情'
+const BUYER_TITLE = {
+  1: '继续支付', //买家
+  2: '待收货订单详情', //买家
+  3: '已发货订单详情' //卖家
+  // 1: '继续支付',
+}
+
+const SELLER_TITLE = {
+  3: '已发货订单详情' //卖家
   // 1: '继续支付',
 }
 
 const getTitle = computed(() => {
-  return _TITLE[orderState.value] || '订单详情'
+  if(pageType === 1) {
+	return BUYER_TITLE[orderStatus.value] || '订单详情'  
+  } else {
+	return SELLER_TITLE[orderStatus.value] || '订单详情' 
+  }
 })
+
+const getAvatar = computed(() => {
+	return ((pageType.value === 1)  ? dataInfo.value.sellerAvatar 
+	                                : dataInfo.value.buyerAvatar) || '/static/images/profile.png'
+})
+// 复制
+const copyClipboar = async(value) => {
+	uni.setClipboardData({
+		data: value,
+		success: function () {
+			console.log('success')
+		}
+	})
+}
+
+const getOrderDetailHandle = async(orderCode) => {
+  const res = await getOrderDetail({ orderCode })
+  if(res.code !== 200) return
+  const { bargainDetailOrderInfoVO, orderSource, publishDetailOrderInfoVO } = res.data
+  const _dataInfo = orderSource === '001' ? bargainDetailOrderInfoVO : publishDetailOrderInfoVO
+  dataInfo.value = _dataInfo
+}
+
+//付款倒计时
+const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
+  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
+  if(!payExpireTimeStamp) return null
+  const diffStamp = nowTimeStamp - payExpireTimeStamp
+  if( diffStamp < 0) return null
+  const myDate = new Date(diffStamp)
+  //myDate.getTime() //获取时间戳
+  const h = myDate.getHours()
+  const m = myDate.getMinutes() 
+  const s = myDate.getSeconds()
+  
+  return { h,m,s}
+}
+
 onLoad((e) => {
-  const { orderStatus = '' } = e
-  orderState.value = orderStatus !== '' && orderStatus * 1
+  orderStatus.value = e.orderStatus * 1
+  pageType.value = e.pageType * 1
+  orderSource.value = e.orderSource
+  orderCode.value = e.orderCode
+  
+  getOrderDetailHandle(e.orderCode)
 })
 
 </script>
@@ -289,9 +366,10 @@ onLoad((e) => {
   }
 }
 
-.pro-info {
+.publish-pro-info {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 24rpx;
 
   .img-box {
     width: 156rpx;
@@ -319,6 +397,7 @@ onLoad((e) => {
       margin-bottom: 12rpx;
     }
 
+
     .desc {
       height: 28rpx;
       line-height: 28rpx;
@@ -332,4 +411,16 @@ onLoad((e) => {
     }
   }
 }
+	.uni-countdown {
+	  display: inline-block;
+	
+	  ::v-deep {
+	
+	    .uni-countdown__number,
+	    .uni-countdown__splitor {
+	      color: #bf7d2b !important;
+	      font-size: 24rpx !important;
+	    }
+	  }
+	}
 </style>

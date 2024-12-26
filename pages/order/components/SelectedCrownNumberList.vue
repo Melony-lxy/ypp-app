@@ -3,13 +3,13 @@
   <view class="select-gh-box">
     <view class="select-header"><text>已选冠号</text><text>参考价格</text></view>
     <view class="select-wrap">
-      <view class="item-row" v-for="(item, i) in 10" :key="`m-${i}`">
+     <view class="item-row" v-for="(item, i) in data" :key="`m-${i}`">
         <view class="info-row">
-          <text class="number">J012345608</text>
-          <text class="price">¥1990.00</text>
+          <text class="number">{{ item.crownNumber }}</text>
+          <text class="price">¥{{ item.referencePrice }}</text>
         </view>
         <view class="mark-row">
-          <text class="mark">全品</text><text class="mark">PMG68</text>
+          <text class="mark">{{ item.appearanceName }}</text><text class="mark">{{ item.certificationLabelName }}</text>
         </view>
       </view>
     </view>
@@ -18,7 +18,14 @@
 
 <script setup>
 import { ref, reactive } from "vue"
-
+const props = defineProps({
+	data: {
+		type: Array,
+		default: function() {
+			return []
+		}
+	}
+})
 </script>
 
 <style scoped lang="scss">
