@@ -34,7 +34,7 @@ const request = config => {
         header: config.header,
         dataType: 'json'
       }).then(response => {
-		  console.log('URL:'+(config.baseUrl || baseUrl + config.url))
+		  // console.log('URL:'+(config.baseUrl || baseUrl + config.url))
 		  // console.log('auth:'+JSON.stringify(config.header))
        /* let [error, res] = response
         if (error) {
