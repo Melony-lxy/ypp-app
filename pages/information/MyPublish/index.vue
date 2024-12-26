@@ -19,7 +19,7 @@
 				<view class="desc">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</view>
 				<view class="price-row">
 				  <view class="price">¥<text class="big-font">2888.</text>00</view>
-				  <text class="edit" @click="editPrice"><image src="/static/images/information/edit_price.png"></image>改价格</text>
+				  <!-- <text class="edit" @click="editPrice"><image src="/static/images/information/edit_price.png"></image>改价格</text> -->
 				</view>
 			</view>
 		  </view>
