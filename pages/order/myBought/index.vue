@@ -523,7 +523,7 @@ const queryList = (pageNo, pageSize) => {
     paging.value.complete(mockData)
   }).catch(res => {
     // paging.value.complete(false)
-	paging.value.complete([])
+	paging.value.complete(mockData)
   })
 }
 const tabClick = (i, item) => {
