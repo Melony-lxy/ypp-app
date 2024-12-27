@@ -1,6 +1,6 @@
 <!-- 编辑 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="top">
+  <uni-popup ref="popup" class="custom-popup" type="top" :animation="false">
 	<custom-nav-bar>参数</custom-nav-bar>
 	
     <view class="pop-body">
@@ -56,8 +56,8 @@
 	   </view>
 	  
 	  <view class="action-row">
-		<button class="btn">取消</button>
-		<button class="btn btn-confirm">确认</button>
+		<button class="btn" @click="closePop">取消</button>
+		<button class="btn btn-confirm" @click="submitHandle">确认</button>
 	  </view>
 	  
     </view>
@@ -91,7 +91,9 @@ const closePop = () => {
 const checkChange = (props, value) => {
   formData[props] = value
 }
-
+const submitHandle = () => {
+	closePop()
+}
 defineExpose({ openPop })
 </script>
 

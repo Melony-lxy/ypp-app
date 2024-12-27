@@ -3,26 +3,25 @@
     <view class="view-body">
       <!-- banner-section start -->
       <view class="banner-section">
-        <view class="nav-back"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
+        <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
         </view>
-        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :info="info" :current="current" field="content">
+        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
           <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
-            <swiper-item v-for="(item, index) in 3" :key="index">
+            <swiper-item v-for="(item, index) in bannerList" :key="index">
               <view class="swiper-item" :class="'swiper-item' + index">
-                <image class="banner-img" src="/static/images/information/hsc.png" mode="heightFix"></image>
+                <image class="banner-img" :src="item" mode="heightFix"></image>
               </view>
             </swiper-item>
           </swiper>
         </uni-swiper-dot>
-        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ info.length }}</view>
+        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
       </view>
       <!-- banner-section END -->
-
       <view class="pro-header">
-        <view class="price-row"><text class="unit">¥</text><text class="price">1680</text></view>
-        <view class="title">2024年贺岁纪念钞</view>
+        <view class="price-row"><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
+        <view class="title">{{ dataObj.productName }}</view>
         <view class="sub-info">
-          <view class="desc" :class="!showAll && 'limit'">一组888豹子无4标十+一组标百打包出售一组888豹子无4标十+一组标百打包出售</view>
+          <view class="desc" :class="!showAll && 'limit'">{{ dataObj.descriptionDetails }}</view>
           <view class="toggle-btn" @click="showAll = !showAll">展开 <image class="arrow"
               src="/static/images/order/arr-up.png"></image>
           </view>
@@ -124,26 +123,39 @@
 <script setup>
 import { computed, ref, reactive } from "vue"
 import BankNotes from './components/BankNotes.vue'
+import { gePublishDetail } from '@/api/information/publish.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 
 const current = ref(0)
 const swiperDotIndex = ref(0)
 const showAll = ref(false)
+const publishOrderId = ref('')
+const bannerList = ref([])
+const dataObj = ref([])
 
-const info = ref([{
-  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
-  content: '内容 A'
-},
-{
-  colorClass: 'uni-bg-green',
-  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
-  content: '内容 B'
-}])
-
-const clickItem = (e) => { }
+const clickItem = (e) => {}
 
 const change = (e) => {
   current.value = e.detail.current
 }
+
+const navBack = () => {
+  uni.navigateBack({ delta: 1 })
+}
+
+const gePublishDetailHandle = async(publishOrderId) => {
+  const res = await gePublishDetail(publishOrderId)
+  if(res.code !== 200) return
+  dataObj.value = res.data
+  const { firstItemImageUrl, itemDTOList = []} = res.data
+  const _firstItemImageUrl = firstItemImageUrl.split(',')
+  bannerList.value = [..._firstItemImageUrl]
+}
+onLoad((e) => {
+  publishOrderId.value = e.id
+  gePublishDetailHandle(e.id)
+})
+
 </script>
 
 <style scoped lang="scss">

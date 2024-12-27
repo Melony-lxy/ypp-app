@@ -4,26 +4,27 @@
     <custom-nav-bar>发布详情</custom-nav-bar>
 
     <view class="view-body">
+		
       <view class="section-card">
-        <view class="collection-name"><text>藏品名称</text> <text>2024年贺岁纪念钞</text></view>
+        <view class="collection-name"><text>藏品名称</text> <text>{{ _query.productName }}</text></view>
       </view>
-
+<button class="btn btn-confirm" @click="openEditPop">编辑</button>
       <view class="section-card">
         <view class="title-h1">打包出售包含冠号</view>
-        <view class="pack-cell" v-for="item in 3">
+        <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" src="/static/images/information/hsc.png"></image>
+              <image class="img" :src="item.imageUrls"></image>
             </view>
             <view class="right-info">
-              <view class="title ver-mid">散钞带4<text class="total-num">数量:8</text></view>
-              <view class="desc">J012345671、J012345671、J012345671、J012345671J012345671、J012345671J012345671、J012345671
-              </view>
-              <view class="reference-price">参考价:¥70.00</view>
+              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
+			  <view class="desc">{{ joinBankNoteNumber(item.bankNoteNumberDetails) }}</view>
+			 <!-- <view class="desc">J012345671、J012345671、J012345671、J012345671J012345671</view> -->
+              <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">
-                <view class="price">¥70.00</view>
+                <view class="price">¥{{ item.transactionUnitPrice }}</view>
                 <view class="btn-group">
-                  <button class="btn">删除</button>
+                  <button class="btn" v-if="publishPackageItemDTOList.length > 1">删除</button>
                   <button class="btn btn-confirm" @click="openEditPop">编辑</button>
                 </view>
               </view>
@@ -33,12 +34,12 @@
 
         <view class="bottom-summary">
           <view class="summary-title ver-mid">
-            <view>识别数量:118张</view>
+            <view>识别数量:{{ totaPublishPackage.identifyQuantity }}张</view>
             <view>出售总价</view>
           </view>
           <view class="summary-value ver-mid">
-            <view class="label">参考总价:¥2380.00</view>
-            <view class="value">¥1680.00</view>
+            <view class="label">参考总价:¥{{ totaPublishPackage.referenceTotalPrice }}</view>
+            <view class="value">¥{{ totaPublishPackage.totalSellingPrice }}</view>
           </view>
         </view>
       </view>
@@ -48,9 +49,9 @@
         <view class="cell-row">
           <view class="label">价格模式</view>
           <view class="value">
-            <view class="radio-box">
-              <view class="radio-cell active">一口价</view>
-            </view>
+			  <view class="radio-box">
+			    <view class="radio-cell" v-for="item in priceModelList" :class="(item.value === formData.priceModel) && 'active'" @click="checkChange('priceModel', item.value)">{{ item.name }}</view>
+			  </view>
           </view>
         </view>
 
@@ -58,34 +59,42 @@
           <view class="label">交易方式</view>
           <view class="value">
             <view class="radio-box">
-              <view class="radio-cell" :class="formData.dealType === 1 && 'active'" @click="formData.dealType=1">担保交易</view>
-              <view class="radio-cell" :class="formData.dealType === 2 && 'active'" @click="formData.dealType=2">非担保交易 <text class="tip">!慎选</text></view>
+              <view class="radio-cell" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
+              <view class="radio-cell" :class="formData.transactionMode === 2 && 'active'" @click="formData.transactionMode=2">非担保交易 <text class="tip">!慎选</text></view>
             </view>
           </view>
         </view>
 
+		
         <view class="cell-row-spe">
-          <view class="label">交易保证金 <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0"
-                type="help" size="22"></uni-icons>保证金说明</text></view>
+          <view class="label">
+			  交易保证金 
+			  <uni-tooltip content="示例文字" placement="top">
+			   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0"
+			    type="help" size="22"></uni-icons>保证金说明</text>
+			  </uni-tooltip>
+			  
+			 </view>
           <view class="value">
             <view class="radio-box">
-              <view class="radio-cell" v-for="item in dealBondList" :class="(item.value === formData.dealBondType) && 'active'" @click="checkChange('dealBondType', item.value)">{{ item.name }}</view>
+              <view class="radio-cell" v-for="item in dealBondList" :class="(item.value === formData.needTradeMargin) && 'active'" @click="checkChange('needTradeMargin', item.value)">{{ item.name }}</view>
             </view>
           </view>
         </view>
-		<block v-if="formData.dealBondType == 1">
+		<block v-if="formData.needTradeMargin == 1">
+		
         <view class="progress-box">
           <view class="progress-value">
             <view class="zero">0</view>
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
           </view>
-          <view class="progress-bar">
-            <!-- style="width:25%;" -->
+		  <slider @change="intervalChange" :value="formData.tradingMarginRatio" min="0" max="20" />
+    <!--      <view class="progress-bar">
             <view class="bar-active" style="width: 25%;"><text class="bar-dot"></text></view>
-          </view>
+          </view> -->
         </view>
-        <view class="total-row">保证金总金额<text class="orange">0</text>元<text class="tip">(总价金额*保证金档数)</text></view>
-        <view><label class="check-box" :class="formData.agreeRules && 'active'" @click="formData.agreeRules = !formData.agreeRules"><text class="check-icon"></text>同意保证金规则</label></view>
+        <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
+        <view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
         </block>
 	  </view>
 
@@ -94,14 +103,21 @@
 
         <view class="fh-item">
           <view class="left">当前货物状态<text class="goods-state">现货</text></view>
-          <view class="right"><text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
-                size="22"></uni-icons>发货说明</text></view>
+          <view class="right">
+			<uni-tooltip content="示例文字" placement="top">
+			   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
+			     size="22"></uni-icons>发货说明</text>
+			</uni-tooltip>
+		 </view>
         </view>
         <view class="fh-item">
           <view class="left">发货地区</view>
           <view class="right">
-            <view class="select-btn">选择发货地区<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right"
-                size="18"></uni-icons></view>
+            <view class="select-btn" @click="clickAreaOpen">
+				<text v-if="areaAll" style="color: #333;">{{ areaAll }}</text>
+				<text v-else>选择发货地区</text>
+				<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
+			</view>
           </view>
         </view>
         <view class="fh-item">
@@ -111,48 +127,150 @@
       </view>
       <view class="section-card" style="padding-bottom: 4rpx;">
         <view class="title-h1" style="margin-bottom: 0;">添加描述详情<text class="no-need">(选填)</text></view>
-        <uni-easyinput class="spe-textare" type="textarea" v-model="formData.goodsDesc"
+        <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
           placeholder="填写纪念钞的详细信息，更利于后期成交(100字以内)" />
-        <custom-upload-image ref="uploadImg" :MAX_COUNT="4" />
+		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
+        <custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
 
       <view class="section-card" style="padding-bottom: 4rpx;">
         <view class="title-h1">其他</view>
-        <view class="date-info">有效期 2 <text class="hour-cell">小时</text> 1 <text class="day-cell">天</text></view>
+        <view class="date-info">有效期 
+			<view class="radio-box" style="display: inline-block;">
+			  <view class="radio-cell" v-for="item in validityPeriodList" :class="(item.value === formData.validityPeriodUnit) && 'active'" @click="checkChange('validityPeriodUnit', item.value)">{{ item.name }}</view>
+			</view>
+		</view>
         <view class="time-row">
           <view class="label">时间<text class="tip">(最长3个月)</text></view>
-          <view class="value">12小时<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right"
-              size="18"></uni-icons></view>
+          <view class="value">
+			<uni-easyinput 
+			 type="number"
+			 class="input-field" 
+			 :clearable="false" 
+			 :trim="false"
+			 :inputBorder="false"
+			 v-model="formData.validityPeriod" 
+			 placeholder="请输入" 
+			 @input="validityPeriodInput"></uni-easyinput>
+			{{ formData.validityPeriodUnit === 0 ? '小时' : '天' }}
+			<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
+		  </view>
         </view>
+		<view class="errValid">最长{{ 3*30*24}}小时，{{ 3*30 }} 天</view>
       </view>
 
       <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text>《艺品品双方买卖协议》</text></label></view>
 	
       <button class="subimt-btn" @click="submitHandle">发布</button>
-	  {{ formData }}
+	  
     </view>
-	
+<!-- 	<div style="background: #fff; height:300rpx;">{{ formData }}</div> -->
 	<Edit ref="editDom"></Edit>
+	<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
+		:sheng="formData.shippingProvince" :shi="formData.shippingCity" :qu="quIndex">
+	</AreaSelect>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive, computed } from 'vue'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
-const dealBondList = ref([{name: '需要保证金', value: 1 }, {name: '不需要保证金 ', value: 2 }])
+import { getPublishPackageDetails, savePublishPackage } from '@/api/information/publish.js'
+import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
+const areaSelectPop = ref(false)
+const areaAll = ref('')
+const quIndex = ref(null)
+
+const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
+const _query = reactive({
+	productName: '',
+	productId: ''
+})
+const totaPublishPackage = reactive({
+	identifyQuantity: '', //识别数量
+	referenceTotalPrice: '', //参考总价
+	totalSellingPrice: ''
+})
+const priceModelList = ref([{name: '一口价', value: 0 }, {name: '议价 ', value: 1 }])
+const dealBondList = ref([{name: '需要保证金', value: 1 }, {name: '不需要保证金 ', value: 0 }])
+const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
 const progressList = ref([5, 10, 15, 20])
 const uploadImg = ref(null)
 const formData = ref({
-	dealType: 1, //交易方式
-	dealBondType: 1, //交易保证金
-	goodsDesc: '', //描述
-	agreeRules: true, //同意保证金
+	priceModel: 0, //价格模式 0一口价 1:议价
+	transactionMode: 1, //交易方式 0:不担保 1 担保
+	needTradeMargin: 1, //交易保证金
+	descriptionDetails: '', //描述
+	agreeMarginRules: true, //同意保证金
 	agreeDeal: true, //同意买卖协议
+	currentCargoStatus: 1, //当前货物状态
+	shippingProvince: null, //发货省份
+	shippingCity: null, //发货城市
+	delivery: 0, //发货方式 0: 包邮  1预售
+	tradingMarginRatio: 15, //保证金比例
+	pictureDetails: '',
+	validityPeriodUnit: 0, //有效期单位
+	validityPeriod: '' //有效期
 })
 
+const getUploadImg = (imgList) => {
+  formData.value.pictureDetails = imgList.join(',')
+}
+//保证金总金额 总价金额*保证金档数
+const marginTotal = computed(() => {
+	return (totaPublishPackage.totalSellingPrice * formData.value.tradingMarginRatio / 100) || 0
+})
+
+//选择地址
+const closeAreaSelectPop = () => {
+	areaSelectPop.value = false
+}
+const clickAreaOpen = () => {
+	areaSelectPop.value = true
+}
+
+const intervalChange = (e) => {
+  console.log(e)
+}
+//<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
+const validityPeriodInput = (v) => {
+	const MAX_HOUR = 3*30*24
+	const MAX_DAY = 3*30
+	if(formData.value.validityPeriodUnit === 0 &&  (v > MAX_HOUR)) {
+		uni.showToast({
+			title: `最长${ 3*30*24}小时`,
+			icon: 'none',
+			duration: 2000
+		});
+	}
+	if(formData.value.validityPeriodUnit === 1 &&  (v > MAX_DAY)) {
+		uni.showToast({
+			title: `最长${ 3*30}天`,
+			icon: 'none',
+			duration: 2000
+		})
+	}
+}
+// 处理选项选择
+const handleOptionSelected = (province, city, area, allName) => {
+	console.log(province, city, area, allName)
+	formData.value.shippingProvince = province
+	formData.value.shippingCity = city
+	areaAll.value = allName
+}
+
+
+const joinBankNoteNumber = (str) => {
+  const toArr = str.split(',')
+  return toArr.join('、') || ''
+}
 
 const checkChange = (props, value) => {
 	formData.value[props] = value
+	if(props === 'validityPeriodUnit') {
+		formData.value.validityPeriod = ''
+	}
 }
 
 //编辑
@@ -162,9 +280,31 @@ const openEditPop = () => {
 }
 
 const submitHandle = () => {
-  console.log(uploadImg.value._tempFiles)
   console.log(formData.value)
 }
+
+const getPublishPackageDetailsHandle = async() => {
+  const params = {
+	productId: "6568a298d5714fb1ad5fdc57456371f5",
+	productName: "2024年贺岁纪念钞",
+	bankNoteNumbers: ["J002746501",  "J002908459", "J002542413"]
+  }
+	
+  const res = await getPublishPackageDetails(params)
+  if(res.code !== 200) return
+  const { identifyQuantity, referenceTotalPrice, totalSellingPrice} = res.data
+  publishPackageItemDTOList.value = res.data.publishPackageItemDTOList
+  totaPublishPackage.identifyQuantity = identifyQuantity
+  totaPublishPackage.referenceTotalPrice = referenceTotalPrice
+  totaPublishPackage.totalSellingPrice = totalSellingPrice
+}
+
+
+
+onLoad((e) => {
+	_query.productName = e.productName || ''
+	getPublishPackageDetailsHandle()
+})
 
 </script>
 <style scoped lang="scss">
@@ -178,6 +318,16 @@ const submitHandle = () => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+
+  .errValid {
+	  color:red; 
+	  font-size: 24rpx; 
+	  margin: -15rpx 0 15rpx;
+	  text-align: right;
+  }
+  .uni-tooltip {
+  	display: inline-block
+  }
   
   .check-box {
 	.check-icon {
@@ -249,7 +399,23 @@ const submitHandle = () => {
       }
     }
 
-    .value {}
+    .value {
+		.input-field {
+			  display: inline-block;
+			  width: 180rpx !important;
+			  text-align: right;
+			  vertical-align: middle;
+			  margin-top: -4rpx;
+			  ::v-deep {
+				  .uni-easyinput__placeholder-class { font-size:28rpx }
+				.uni-input-input { font-size:32rpx;}
+				.uni-easyinput__content-input { padding: 0 !important;}
+				.uni-easyinput__content {
+					// border: none;
+				}  
+			  }
+		}
+	}
   }
 
   .no-need {
@@ -341,6 +507,35 @@ const submitHandle = () => {
 
   .progress-box {
     margin-bottom: 30rpx;
+	
+	uni-slider { 
+		margin: 0  !important;
+		
+		::v-deep {
+			.uni-slider-handle-wrapper {
+				height: 16rpx;
+			}
+			.uni-slider-track {
+				background: #FFC400 !important;
+			}
+			.uni-slider-handle { display: none;}
+			.uni-slider-handle, .uni-slider-thumb {
+				width: 24rpx !important;
+				height: 24rpx !important;
+				background: #FFFFFF;
+				box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(255, 193, 0, 0.53);
+				border: 6rpx solid #FFC400;
+				display: inline-block;
+				border-radius: 50%;
+				box-sizing: border-box;
+			}
+			.uni-slider-handle, .uni-slider-thumb {
+				margin-top: -12rpx !important;
+				margin-left: -20rpx !important;
+				
+			}
+		}
+	}
 
     .progress-value {
       margin-bottom: 4rpx;
@@ -426,7 +621,7 @@ const submitHandle = () => {
 
   .cell-row-spe {
     padding: 34rpx 0;
-
+	
     .label {
       margin-bottom: 24rpx;
     }

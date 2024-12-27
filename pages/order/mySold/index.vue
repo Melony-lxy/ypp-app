@@ -39,20 +39,35 @@
             <view class="contact-seller">联系卖家</view>
           </view>
           <view @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
-            <view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-            <view class="selected-info">
-              <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].crownNumbers.length }}张)</view>
-              <view class="selected-main">
-				{{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
-              </view>
- 
-                <view class="total-price">
-                  <text class="t0">参考总价:¥{{ item[idefOrderInfoVO(item.orderSource)].referencePrice }}</text>
-				  <text class="t1">成交总价:</text>
-                  <text class="t2">¥{{ item[idefOrderInfoVO(item.orderSource)].totalPrice }}</text>
-                </view>
-  
-            </view>
+			  
+			<view v-if="item.orderSource === '001'">
+				<view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+				<view class="selected-info">
+				  <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].crownNumbers.length }}张)</view>
+				  <view class="selected-main">
+					{{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
+				  </view>
+	 
+					<view class="total-price">
+					  <text class="t0">参考总价:¥{{ item[idefOrderInfoVO(item.orderSource)].referencePrice }}</text>
+					  <text class="t1">成交总价:</text>
+					  <text class="t2">¥{{ item[idefOrderInfoVO(item.orderSource)].totalPrice }}</text>
+					</view>
+				</view>
+			</view>
+			<!-- 发布订单 -->
+			<view class="publish-pro-info" v-if="item.orderSource === '002'"
+			  @click="goDetailPage(item.orderSource, item.publishOrderInfoVO)">
+			  <view class="img-box">
+			    <image class="img" src="/static/images/information/hsc.png"></image>
+			  </view>
+			  <view class="right-info">
+			    <view class="title">{{ item.publishOrderInfoVO.productName }}</view>
+			    <view class="desc" v-if="item.publishOrderInfoVO.descriptionDetails">{{ item.publishOrderInfoVO.descriptionDetails }}</view>
+			    <view class="price"><text class="unit">¥</text><text class="value">{{ item.publishOrderInfoVO.totalPrice}}</text>
+			    </view>
+			  </view>
+			</view>
           </view>
 
           <!-- 待发货 -->
@@ -207,6 +222,8 @@ const idefOrderInfoVO = (orderSource) => {
 const getCrownNumbers = (arr) => {
   return arr.join('、') || ''
 }
+
+
 const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo,
@@ -585,6 +602,62 @@ defineExpose({ isShowPop })
   .t2,
   .t3 {
     color: #ababab !important;
+  }
+}
+.publish-pro-info {
+  display: flex;
+  justify-content: space-between;
+
+  .img-box {
+    width: 156rpx;
+    height: 156rpx;
+    background: #FFF7DE;
+    border-radius: 12rpx;
+    margin-right: 16rpx;
+    display: flex;
+    justify-content: center;
+
+    image {
+      max-width: 70rpx;
+      max-height: 100%;
+      margin: 0 auto;
+    }
+  }
+
+  .right-info {
+    flex: 1;
+
+    .title {
+      font-weight: 500;
+      font-size: 30rpx;
+      color: #2C2E3A;
+      margin-bottom: 12rpx;
+    }
+
+    .desc {
+      height: 28rpx;
+      line-height: 28rpx;
+      margin-bottom: 24rpx;
+      color: #656565;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
+
+    .price {
+      color: #2C2E3A;
+      font-weight: 600;
+
+      .unit {
+        font-size: 24rpx;
+      }
+
+      .value {
+        font-size: 32rpx;
+      }
+    }
   }
 }
 </style>

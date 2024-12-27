@@ -1,10 +1,11 @@
 <template>
   <view class="chooseImage">
+	  
 	<view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
 	   <image src="/static/images/order/upload-img-icon.png"></image>
 	</view>
     <!-- 图片 -->
-    <block v-for="(image, index) in imageList" :key="index">
+    <block v-for="(image, index) in uploadedImgUrlList" :key="index">
       <view class="image-item">
         <uni-icons custom-prefix="custom-icon" @tap="deleteImage(index)" color="#fff" type="closeempty"
           size="10"></uni-icons>
@@ -17,6 +18,7 @@
 
 <script setup>
 import { ref, watchEffect } from 'vue'
+import { uploadPost } from '@/api/product/productTemp.js'
 const props = defineProps({
   uploadUrl: {
     type: String,
@@ -27,34 +29,45 @@ const props = defineProps({
     default: 5,
   }
 })
+
+const emits = defineEmits(['callBack'])
 const imageList = ref([])
 const _tempFiles = ref([])
 const logisticsValue = ref()
 const IS_SHOW_UPLOAD = ref(true)
 const MAX_COUNT = props.MAX_COUNT  //最多上传n张图片
+const uploadedImgUrlList = ref([]) 
 // 上传图片
-const chooseImageEvent = () => {
+const chooseImageEvent = () => {			
   uni.chooseImage({
-    count: 5, //默认9
+    count: 1, //默认9 每次最多可选择张数
     sizeType: ['original', 'compressed'], //可以指定是原图还是压缩图，默认二者都有
     sourceType: ['album', 'camera'], //从相册选择
     success: (res) => {
 	  console.log(res)
 	  const { tempFiles, tempFilePaths } = res
+	  console.log(tempFilePaths[0])
 	  /**
 	   * tempFiles: 图片的本地文件列表，每一项是一个 File 对象
 	   * tempFilePaths: 图片的本地文件路径列表
       */
 	  imageList.value = imageList.value.concat(tempFilePaths)
-	  _tempFiles.value.push(tempFiles)
+	  _tempFiles.value.concat(tempFiles)
 	  if(imageList.value.length >=  MAX_COUNT) IS_SHOW_UPLOAD.value = false
+	  uploadPost({
+	  	name: 'file',
+	  	filePath: tempFilePaths[0]
+	  }).then(res => {
+		  uploadedImgUrlList.value.push(res.data.url)
+		  emits('callBack', uploadedImgUrlList.value)
+	  })
     }
   })
 }
 //删除
 const deleteImage =(index) => {
-	imageList.value.splice(index, 1)
-	_tempFiles.value.splice(index, 1)
+	uploadedImgUrlList.value.splice(index, 1)
+	emits('callBack', uploadedImgUrlList.value)
 }
 
 watchEffect(() => {
@@ -73,32 +86,8 @@ const previewImage = (e) => {
   })
 }
 
-// 提交
-const submitHandle =() => {
-	console
-	console.log(_tempFiles)
-	// const uploadTask = uni.uploadFile({
-	//  url: props.apiUrl,
-	//  filePath: tempFilePaths[0],
-	//  name: 'file',
-	//  header:{
-	//    "Authorization": userinfo.token
-	//  },
-	//  formData: {
-	//   'user': 'test'
-	//  },
-	//  success: function (uploadFileRes) {
-	//   console.log(uploadFileRes.data)
-	//   console.log(JSON.parse(uploadFileRes.data) )
-	//   uni.showToast({
-	//     title:"上传成功",
-	//     icon:"success"
-	//   })
-	//  }
-	// })
-}
 
-defineExpose({ _tempFiles })
+defineExpose({ uploadedImgUrlList })
 </script>
 <style scoped lang="scss">
 .chooseImage {
