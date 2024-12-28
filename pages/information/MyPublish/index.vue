@@ -1,45 +1,54 @@
 <template>
   <view class="container">
-	<!-- custom-nav-bar -->
-	<custom-nav-bar>我的发布</custom-nav-bar>
-	<view class="scroll-tab-menu">
-	  <view class="menu-item" v-for="(item,i) in tabMenuList" :class="current === i && 'active'" @click="tabClick(i)" :key='`menu-${i}`'>
-		  <text class="name">{{ item }}</text>
-	  </view>
-	</view>
-	<view class="view-body">
-		
-	  <view class="section-card" v-for="item in 10">
-		  <view class="pro-info">
-			<view class="img-box">
-				<image class="img" src="/static/images/information/hsc.png"></image>
-			</view>  
-			<view class="right-info">
-				<view class="title">2024年贺岁纪念钞</view>
-				<view class="desc">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</view>
-				<view class="price-row">
-				  <view class="price">¥<text class="big-font">2888.</text>00</view>
-				  <!-- <text class="edit" @click="editPrice"><image src="/static/images/information/edit_price.png"></image>改价格</text> -->
-				</view>
-			</view>
-		  </view>
-		  <view class="action-row">
-			<view class="more">更多</view>
-			<view>
-				<block v-if="current=== 0">
-					<button class="btn" @click="confirmXJ">下架</button>
-					<button class="btn btn-confirm" >编辑</button>
-				</block>
-				<block v-if="current === 1">
-					<button class="btn btn-confirm">重新上架</button>
-				</block>
-			</view>
-		  </view>
-	  </view>
-	  
-	</view>
+    <!-- custom-nav-bar -->
+    <custom-nav-bar>我的发布</custom-nav-bar>
+    <view class="scroll-tab-menu">
+      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'" @click="tabClick(i)"
+        :key='`menu-${i}`'>
+        <text class="name">{{ item }}</text>
+      </view>
+    </view>
+    <view class="view-body">
+      <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+        <template #refresher="{ refresherStatus }">
+          <customRefresher :status="refresherStatus" />
+        </template>
+        <template #loadingMoreNoMore>
+          <customNomore />
+        </template>
+
+        <view class="section-card" v-for="(item, i) in dataList" :key="`list-${i}`">
+		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+          <view class="pro-info">
+            <view class="img-box">
+              <image class="img" :src="item.firstItemImageUrl"></image>
+            </view>
+            <view class="right-info">
+              <view class="title">{{ item.productName }}</view>
+              <view class="desc">{{ item.descriptionDetails }}</view>
+              <view class="price-row">
+                <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+              </view>
+            </view>
+          </view>
+		  </navigator>
+          <view class="action-row">
+            <view class="more">更多</view>
+            <view>
+              <block v-if="current === 0">
+                <button class="btn" @click="confirmXJ(item.id)">下架</button>
+                <button class="btn btn-confirm" @click="editPage(item)">编辑</button>
+              </block>
+              <block v-if="current === 1">
+                <navigator :url="`/pages/information/MyPublish/detail?publishOrderId=${item.id}`"><button class="btn btn-confirm">重新上架</button></navigator>
+              </block>
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
     <!-- 编辑价格 -->
-	<uni-popup ref="editPricePop" class="custom-popup" type="bottom">
+    <uni-popup ref="editPricePop" class="custom-popup" type="bottom">
 	    <view class="pop-header">
 	      <view></view>
 	      <view class="title">编辑价格</view>
@@ -70,7 +79,7 @@
 				<view class="price-out-box">
 					<view class="input-wrapper">
 					  <text class="unit">¥</text>
-					  <input v-model="currentPrice" type="number" class="input" @input="handleInput" :style="{ width: inputWidth + 'rpx' }" />
+					 <!-- <input v-model="currentPrice" type="number" class="input" @input="handleInput" :style="{ width: inputWidth + 'rpx' }" /> -->
 					  <image class="editIcon" src="/static/images/information/edit_price.png"></image>
 					</view>			
 				</view>
@@ -79,49 +88,84 @@
 	      </view>
 	    </view>
 	  </uni-popup>
-	  
-	  <!-- 下架 确认-->
-	  <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="confirmCallBackHandle">
-	    <view style="text-align: center; padding-bottom: 60rpx;">是否确定下架该产品？</view>
-	  </custom-confirm>
+
+    <!-- 下架 确认-->
+    <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle">
+      <view style="text-align: center; padding-bottom: 60rpx;">是否确定下架该产品？</view>
+    </custom-confirm>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-const tabMenuList = ref(['在售','已下架'])
+import { ref } from 'vue'
+import { myPublishList, republish, offShelf } from '@/api/information/publish.js'
+import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
+import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+
+const paging = ref(null)
+const tabMenuList = ref(['在售', '已下架'])
 const current = ref(0)
 const editPricePop = ref(null)
 const inputWidth = ref(200)
-const currentPrice = ref('2888.00')
 const confirmPopDom = ref(null)
+const dataList = ref([])
+const currentId = ref('')
 
-const tabClick = (i) => {
+
+const editPrice = () => {
+  editPricePop.value.open()
+}
+const handleInput = (event) => {
+  const value = event.detail.value
+  inputWidth.value = value.length * 20 + 100;
+}
+const confirmXJ = (id) => {
+  currentId.value = id
+  confirmPopDom.value.open()
+}
+
+const tabClick = (i, item) => {
   if (current.value != i) {
     current.value = i
   }
+  paging.value.reload()
 }
 
-const editPrice = () => {
-	editPricePop.value.open()
+const editPage = (item) => {
+	uni.$emit('update',{msg:'页面更新'})
+	uni.navigateTo({
+		url: `/pages/information/MyPublish/detail?publishOrderId=${item.id}`
+	})
 }
-const handleInput = (event) => {
-	const value = event.detail.value
-    inputWidth.value = value.length *20 + 100;
+//下架
+const offShelfHandle = async() => {
+	const res = await offShelf(currentId.value)
+	confirmPopDom.value.close()
+	if(res.code !== 200) return
+	uni.showToast({
+	  title: '下架成功',
+	  duration: 2000
+	})
+	paging.value.reload()
 }
-const confirmXJ = ()=> {
-	confirmPopDom.value.open()
-}
-const confirmCallBackHandle = () => {
-  confirmPopDom.value.close()
-  uni.showToast({
-	title: '下架成功',
-	duration: 2000
+
+const queryList = (pageNo, pageSize) => {
+  const params = {
+    orderStatus: current.value,
+    pageNum: pageNo-1,
+    pageSize: 15
+  }
+
+  myPublishList(params).then((res) => {
+    paging.value.complete(res.data.rows || [])
+  }).catch(res => {
+    paging.value.complete([])
   })
 }
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
+
 .container {
   width: 750rpx;
   height: 100vh;
@@ -130,12 +174,12 @@ const confirmCallBackHandle = () => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  
+
   .menu-item {
-  	  width: 50% !important; 
-  	  text-align: center;
+    width: 50% !important;
+    text-align: center;
   }
-  
+
   .subimt-btn {
     height: 90rpx;
     line-height: 90rpx;
@@ -149,11 +193,11 @@ const confirmCallBackHandle = () => {
     display: block;
     letter-spacing: 3rpx;
     margin-top: 45rpx;
-  
+
     &:after {
       display: none;
     }
-  
+
     &:active {
       opacity: 0.9;
     }
@@ -164,209 +208,235 @@ const confirmCallBackHandle = () => {
   flex: 1;
   padding: 20rpx 28rpx;
   overflow-y: scroll;
-   -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch;
 }
+
 .custom-popup {
-	
+
   .pop-header {
-	height: 88rpx;
-	line-height: 88rpx;
-	position: relative;
-	text-align: center;
-	font-weight: 600;
-	font-size: 32rpx;
-	padding: 0 26rpx;
-	color: #656565;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	
-	.title { flex: 1; text-align: center;}
-	
-	.close-btn {
-		line-height: 50rpx;
-	}
+    height: 88rpx;
+    line-height: 88rpx;
+    position: relative;
+    text-align: center;
+    font-weight: 600;
+    font-size: 32rpx;
+    padding: 0 26rpx;
+    color: #656565;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .title {
+      flex: 1;
+      text-align: center;
+    }
+
+    .close-btn {
+      line-height: 50rpx;
+    }
   }
+
   .pop-body {
-	  overflow-y: auto;
-	  padding: 0 28rpx 30rpx 28rpx;
-	  scroll-behavior: smooth;
-	  -webkit-overflow-scrolling: touch;
-	  padding-bottom: 290rpx;
-	  
-	  .edit-action {
-		margin-top:40rpx;
-		text-align: center;
-		background: #FFFFFF;
-		box-shadow: 6rpx 10rpx 20rpx 0rpx rgba(44,46,58,0.1);
-		border-radius: 32rpx;
-		padding: 64rpx 42rpx 64rpx;
-		margin-bottom: 100rpx;
-		
-		.edit-title { 
-			font-size: 30rpx;
-			color: #ABABAB;
-			line-height: 30rpx;
-			text-align: center;
-			margin-bottom: 50rpx;
-		}  
-	  }
-	  .price-out-box {
-		 border-bottom: 2rpx solid #D8D8D8;
-	  }
-	  .input-wrapper {
-	    width: fit-content;
-		text-align: center;
-		display: inline-block;
-		margin: 0 auto;
-		color: #FF5500;
-		font-weight: 600;
-		.unit {
-			font-size: 28rpx;
-		}
-		.editIcon {
-			width: 24rpx;
-			height: 28rpx;
-			display: inline-block;
-			vertical-align: middle;
-			margin-top: -4rpx;
-		}
-	  }
-	   
-	  .input {
-	    min-width: 180rpx; /* 最小宽度 */
-	    outline: none;
-		display: inline-block;
-		font-weight: 600;
-		font-size: 42rpx;
-		color: #FF5500;
-		vertical-align: middle;
-		margin: -6rpx 0 0;
-	  }
+    overflow-y: auto;
+    padding: 0 28rpx 30rpx 28rpx;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 290rpx;
+
+    .edit-action {
+      margin-top: 40rpx;
+      text-align: center;
+      background: #FFFFFF;
+      box-shadow: 6rpx 10rpx 20rpx 0rpx rgba(44, 46, 58, 0.1);
+      border-radius: 32rpx;
+      padding: 64rpx 42rpx 64rpx;
+      margin-bottom: 100rpx;
+
+      .edit-title {
+        font-size: 30rpx;
+        color: #ABABAB;
+        line-height: 30rpx;
+        text-align: center;
+        margin-bottom: 50rpx;
+      }
+    }
+
+    .price-out-box {
+      border-bottom: 2rpx solid #D8D8D8;
+    }
+
+    .input-wrapper {
+      width: fit-content;
+      text-align: center;
+      display: inline-block;
+      margin: 0 auto;
+      color: #FF5500;
+      font-weight: 600;
+
+      .unit {
+        font-size: 28rpx;
+      }
+
+      .editIcon {
+        width: 24rpx;
+        height: 28rpx;
+        display: inline-block;
+        vertical-align: middle;
+        margin-top: -4rpx;
+      }
+    }
+
+    .input {
+      min-width: 180rpx;
+      /* 最小宽度 */
+      outline: none;
+      display: inline-block;
+      font-weight: 600;
+      font-size: 42rpx;
+      color: #FF5500;
+      vertical-align: middle;
+      margin: -6rpx 0 0;
+    }
   }
 
   ::v-deep {
     .uni-popup__wrapper {
-	  background: #fff !important;
-	  border-radius: 20rpx 20rpx 0rpx 0rpx;
+      background: #fff !important;
+      border-radius: 20rpx 20rpx 0rpx 0rpx;
     }
   }
 }
 
 .section-card {
-	 background: #FFFFFF;
-	 border-radius: 12rpx;
-	 padding: 26rpx;
-	 margin-bottom: 20rpx;
-	 
-	 .action-row {
-		 display: flex;
-		 justify-content: space-between;
-		 align-items: center;
-		 padding-top: 24rpx;
-		 .btn {
-		 	height: 56rpx; 
-		 	line-height: 56rpx; 
-		 	min-width: 112rpx !important; 
-		 }
-		 .more {
-			font-size: 26rpx;
-			color: #ABABAB;
-			padding: 12rpx 12pr 12rpx 0;
-		 }
-	 }
-	 .pro-info {
-		 display: flex;
-		 justify-content: space-between;
-		 
-		 .img-box {
-			width: 156rpx;
-			height: 156rpx;
-			background: #FFF7DE;
-			border-radius: 12rpx;
-			margin-right: 16rpx;
-			display: flex;
-			justify-content: center;
-			
-			image {
-				max-width: 70rpx;
-				max-height: 100%;
-				margin: 0 auto;
-			}
-		 }
-		 
-		 .right-info {
-			flex: 1;
-			
-			.title {
-				font-weight: 500;
-				font-size: 30rpx;
-				color: #2C2E3A;
-				margin-bottom: 12rpx;
-			}
-			
-			.desc {
-				height: 28rpx;
-				line-height: 28rpx;
-				margin-bottom: 24rpx;
-				color: #656565;
-				overflow : hidden;
-				text-overflow: ellipsis;
-				display: -webkit-box;
-				-webkit-line-clamp: 1;
-				-webkit-box-orient: vertical;
-			}
-			.price-row {
-			  .price {
-				color: #FF5500;
-				display: inline-block;
-				font-size: 24rpx;
-				font-weight: 600;
-				margin-right: 24rpx;
-			  }
-			  .unit {
-				  font-size: 24rpx;
-				  color: #ABABAB;
-              }
-			  .big-font {
-			  	font-size: 34rpx !important;
-			  }
-			  .edit {
-				  font-size: 26rpx;
-				  color: #935223;
-				  image {
-					  width: 24rpx;
-					  height: 28rpx;
-					  vertical-align: middle;
-					  margin: -4rpx 6rpx 0 0;
-				  }
-			  }
-			}
-		 }
-	 }
-	 
-	 &.mini {
-		.pro-info {
-		  .img-box {
-			width: 118rpx;
-			height: 118rpx;
-			
-			image {
-				width: 58rpx;
-			}
-		  }
-		  .title { font-size: 28rpx;}
-		  .desc { font-size: 26rpx;}
-		  .price-row {
-			.price {
-			  color: #2C2E3A;
-			  margin-right: 0;
-			}
-			.big-font {
-				font-size: 28rpx !important;
-			}
-		  }
-		} 
-	 }
-   }
+  background: #FFFFFF;
+  border-radius: 12rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+
+  .action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24rpx;
+
+    .btn {
+      height: 56rpx;
+      line-height: 56rpx;
+      min-width: 112rpx !important;
+    }
+
+    .more {
+      font-size: 26rpx;
+      color: #ABABAB;
+      padding: 12rpx 12pr 12rpx 0;
+    }
+  }
+
+  .pro-info {
+    display: flex;
+    justify-content: space-between;
+
+    .img-box {
+      width: 156rpx;
+      height: 156rpx;
+      background: #FFF7DE;
+      border-radius: 12rpx;
+      margin-right: 16rpx;
+      display: flex;
+      justify-content: center;
+
+      image {
+        max-width: 70rpx;
+        max-height: 100%;
+        margin: 0 auto;
+      }
+    }
+
+    .right-info {
+      flex: 1;
+
+      .title {
+        font-weight: 500;
+        font-size: 30rpx;
+        color: #2C2E3A;
+        margin-bottom: 12rpx;
+      }
+
+      .desc {
+        height: 28rpx;
+        line-height: 28rpx;
+        margin-bottom: 24rpx;
+        color: #656565;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+      }
+
+      .price-row {
+        .price {
+          color: #FF5500;
+          display: inline-block;
+          font-size: 24rpx;
+          font-weight: 600;
+          margin-right: 24rpx;
+        }
+
+        .unit {
+          font-size: 24rpx;
+          color: #ABABAB;
+        }
+
+        .big-font {
+          font-size: 34rpx !important;
+        }
+
+        .edit {
+          font-size: 26rpx;
+          color: #935223;
+
+          image {
+            width: 24rpx;
+            height: 28rpx;
+            vertical-align: middle;
+            margin: -4rpx 6rpx 0 0;
+          }
+        }
+      }
+    }
+  }
+
+  &.mini {
+    .pro-info {
+      .img-box {
+        width: 118rpx;
+        height: 118rpx;
+
+        image {
+          width: 58rpx;
+        }
+      }
+
+      .title {
+        font-size: 28rpx;
+      }
+
+      .desc {
+        font-size: 26rpx;
+      }
+
+      .price-row {
+        .price {
+          color: #2C2E3A;
+          margin-right: 0;
+        }
+
+        .big-font {
+          font-size: 28rpx !important;
+        }
+      }
+    }
+  }
+}
 </style>

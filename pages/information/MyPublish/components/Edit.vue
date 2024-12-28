@@ -1,54 +1,54 @@
 <!-- 编辑 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="top">
+  <uni-popup ref="popup" class="custom-popup" type="top" :animation="false">
 	<custom-nav-bar>参数</custom-nav-bar>
 	
     <view class="pop-body">
 	   <view class="section-box">
 		   <view class="fh-item">
-		     <view class="left">标签 <text class="info">散钞、带4</text></view>
+		     <view class="left">标签 <text class="info">{{ data.bankNoteNumberTags }}</text></view>
 		     <view class="right">
 		       <view class="select-btn"><uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right"
 		           size="18"></uni-icons></view>
 		     </view>
 		   </view>
 	   </view>
-	   
       <view class="section-box">
 		<view class="fh-item">
 		  <view class="left">藏品数量</view>
-		  <view class="right">8</view>
+		  <view class="right">{{ data.productQuantity }}</view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">最小确认数量</view>
-		  <view class="right">8</view>
+		  <view class="right">{{ minimumConfirmationQuantity }}</view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">交易单价</view>
-		  <view class="right"><input class="input" type="number" v-model="formData.dealPrice"><text class="unit">¥</text></view>
+		  <view class="right"><input class="input" type="number" v-model="data.transactionUnitPrice"><text class="unit">¥</text></view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">品相</view>
-		  <view class="right">
+		  <view class="right" style="text-align: left;">
 			  <view class="radio-box">
-			    <view class="radio-cell" v-for="item in qualityTypeList" :class="(item.value === formData.qualityType) && 'active'" @click="checkChange('qualityType', item.value)">{{ item.name }}</view>
+			    <view class="radio-cell" v-for="item in productConditionList" :class="(item.value === data.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
 			  </view>
 		  </view>
 		</view>
-		
-		<view class="fh-item">
+					
+		<view class="fh-item" style="border-bottom: none;">
 		  <view class="left">鉴定机构</view>
-		  <view class="right">
-			  <view class="radio-box">
-			    <view class="radio-cell" v-for="item in gradeLevelList" :class="(item.value === formData.gradeLevelType) && 'active'" @click="checkChange('gradeLevelType', item.value)">{{ item.name }}</view>
-			  </view>
+		  <view class="right" style="text-align: left;"> 
+<!-- 			  <view class="radio-box">
+			    <view class="radio-cell" v-for="item in gradeLevelList" :class="(item.value === data.appraisalInstitution) && 'active'" @click="checkChange('appraisalInstitution', item.value)">{{ item.name }}</view>
+			  </view> -->
 		  </view>
 		</view>
+		<RateSelect :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" />
       </view>
 	  
 	   <view class="section-box" style="padding-bottom: 24rpx;">
 		   <view class="title-h2">添加号码详情</view>
-		   <view>{{ formData.numbersDesc }}</view>
+		   <view>{{ joinBankNoteNumber(data.bankNoteNumberDetails) }}</view>
 		   <!-- <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
 		     placeholder="填写" /> -->
 		   <!-- <view style="color: #C2C2C2; font-size: 24rpx;">添加主图({{imageTotal}}/1)</view> -->
@@ -56,8 +56,8 @@
 	   </view>
 	  
 	  <view class="action-row">
-		<button class="btn">取消</button>
-		<button class="btn btn-confirm">确认</button>
+		<button class="btn" @click="closePop($parent)">取消</button>
+		<button class="btn btn-confirm" @click="submitHandle($parent)">确认</button>
 	  </view>
 	  
     </view>
@@ -67,21 +67,47 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
+import RateSelect from '@/components/rateSelect/RateSelect.vue'
+const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
-const qualityTypeList = ref([{name: '全品', value: 1 }, {name: '上品 ', value: 2 }, {name: '中品 ', value: 3 }, {name: '差品 ', value: 4 }])
+const productConditionList = ref([{name: '全品', value: 0 }, {name: '上品 ', value: 1 }, {name: '中品 ', value: 2 }, {name: '差品 ', value: 3 }])
 const gradeLevelList = ref([{name: '未评级', value: 1 }, {name: 'PMG评级', value: 2 }, {name: 'ACG评级', value: 3}])
-const formData = reactive({
-	dealPrice: '70.00',
-	qualityType: 1,
-	gradeLevelType: 1,
-	numbersDesc: 'J012345671、J012345671'
-})
+const data = ref(null)
+const selectedLabelRateIndex = ref(null)
+const selectedLabelRateIndex2 = ref(null)
+const map_productCondition = {
+	0: '全品',
+	1: '上品',
+	2: '中品',
+	3: '差品'
+}
+
 const imageTotal = computed(() => {
 	return uploadImg.value?._tempFiles.length || 0
 })
-const openPop = () => {
+const openPop = (v) => {
   popup.value.open()
+  data.value = v
+}
+
+const minimumConfirmationQuantity = computed(() => {
+	const bankNoteNumberDetails = data.value.bankNoteNumberDetails || []
+	return bankNoteNumberDetails.split(',').length
+})
+
+const joinBankNoteNumber = (str) => {
+  const toArr = str.split(',')
+  return toArr.join('、') || ''
+}
+
+//鉴定机构
+const updateRateId = (appraisalInstitutionId, index, index2) => {
+	console.log(appraisalInstitutionId, index, index2)
+	data.value.appraisalInstitution = appraisalInstitutionId
+	// selectedLabelRateIndex.value = index;
+	// selectedLabelRateIndex2.value = index2;
+	// addForm.value.rateId = id;
 }
 
 const closePop = () => {
@@ -89,9 +115,21 @@ const closePop = () => {
 }
 
 const checkChange = (props, value) => {
-  formData[props] = value
+  data.value[props] = value
 }
+const submitHandle = (parent) => {
+	console.log(parent.isShowEdit)
+	const { transactionUnitPrice, productCondition, appraisalInstitution } = data.value
+	const params = {
+		minimumConfirmationQuantity: minimumConfirmationQuantity.value,
+		transactionUnitPrice,
+		productCondition,
+		appraisalInstitution
+	}
 
+	emits('callBack', params)
+	closePop()
+}
 defineExpose({ openPop })
 </script>
 
@@ -115,6 +153,26 @@ defineExpose({ openPop })
 	.close-btn {
 		line-height: 50rpx;
 	}
+  }
+  
+	  
+  .view-rate {
+	  padding-bottom: 12rpx;
+	::v-deep {
+	 .view-rate-little {
+		 display: block;
+		 background: #fff;
+	 }
+	 .view-rate-little {
+		display: block;
+		width: auto !important;
+		.label-common{
+		 display: inline-block !important;
+		 margin-bottom: 8rpx;
+		 background: #F8F8F8;
+		}
+	 }
+	}  
   }
   .pop-body {
 	  overflow-y: auto;
@@ -211,7 +269,6 @@ defineExpose({ openPop })
 	  
 	  .fh-item {
 	    display: flex;
-	    align-items: center;
 	    justify-content: space-between;
 	    font-weight: 400;
 	    font-size: 28rpx;
@@ -247,6 +304,7 @@ defineExpose({ openPop })
 	    .right {
 	      text-align: right;
 	      color: #ABABAB;
+		  flex: 1;
 	    }
 	  
 	    .select-btn {

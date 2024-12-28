@@ -79,9 +79,8 @@
             </view>
             <view class="right-info">
               <view class="title">{{ item.publishOrderInfoVO.productName }}</view>
-              <view class="desc">{{ item.publishOrderInfoVO.descriptionDetails }}</view>
-              <view class="price"><text class="unit">¥</text><text class="value">{{ item.publishOrderInfoVO.totalPrice
-                  }}</text>
+              <view class="desc" v-if="item.publishOrderInfoVO.descriptionDetails">{{ item.publishOrderInfoVO.descriptionDetails }}</view>
+              <view class="price"><text class="unit">¥</text><text class="value">{{ item.publishOrderInfoVO.totalPrice}}</text>
               </view>
             </view>
           </view>
@@ -98,7 +97,7 @@
 					:second="dateFun(item).s" />
 				  </view>
 			  </view>
-              <view><button class="btn btn-confirm">继续支付</button></view>
+              <view><button v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === 0" @click="toPay(item)" class="btn btn-confirm">继续支付</button></view>
             </view>
           </block>
           <!-- 售后中 -->
@@ -257,6 +256,13 @@ const goDetailPage = (orderSource, infoVO) => {
   }
   uni.navigateTo({ url })
 }
+
+const toPay = (item) => {
+  const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
+  const orderCode = item[idefOrderInfoVO(item.orderSource)].orderCode
+  const url = orderSource === '001' ? '/pages/order/confirmOrder/index' : '/pages/information/goodsDetail/orderConfirm'
+  uni.navigateTo({ url: `${url}?orderCode=${orderCode}` })
+}
 /** 测试数据 */
 const mockData = [
   {
@@ -324,7 +330,7 @@ const mockData = [
 		"sellerUserId": null,
 		"sellerNickName": "sdfsdfs",
 		"sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-		"orderCode": "2412171544284981",
+		"orderCode": "2412171544284982",
 		"productId": "66666",
 		"productName": "议价订单测试11111",
 		"payExpireTime": "2024-12-17T07:59:29.000+00:00",
@@ -518,12 +524,12 @@ const queryList = (pageNo, pageSize) => {
 
   getOrderBuyerList(params).then(res => {
 	const { rows = [], otherData } = res.data
-    // paging.value.complete(rows)
+    paging.value.complete(rows)
 	tabMenuList.value = [{ name: '全部订单', count: '', code: '' },...otherData.jsonArray]
-    paging.value.complete(mockData)
+    // paging.value.complete(mockData)
   }).catch(res => {
     // paging.value.complete(false)
-	paging.value.complete(mockData)
+	paging.value.complete([])
   })
 }
 const tabClick = (i, item) => {
@@ -846,7 +852,6 @@ defineExpose({ isShowPop })
       display: inline-block;
 
       ::v-deep {
-
         .uni-countdown__number,
         .uni-countdown__splitor {
           color: #bf7d2b !important;

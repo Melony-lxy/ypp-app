@@ -3,75 +3,75 @@
     <view class="view-body">
       <!-- banner-section start -->
       <view class="banner-section">
-        <view class="nav-back"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
+        <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
         </view>
-        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :info="info" :current="current" field="content">
+        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
           <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
-            <swiper-item v-for="(item, index) in 3" :key="index">
+            <swiper-item v-for="(item, index) in bannerList" :key="index">
               <view class="swiper-item" :class="'swiper-item' + index">
-                <image class="banner-img" src="/static/images/information/hsc.png" mode="heightFix"></image>
+                <image class="banner-img" :src="item" mode="heightFix"></image>
               </view>
             </swiper-item>
           </swiper>
         </uni-swiper-dot>
-        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ info.length }}</view>
+        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
       </view>
       <!-- banner-section END -->
-
       <view class="pro-header">
-        <view class="price-row"><text class="unit">¥</text><text class="price">1680</text></view>
-        <view class="title">2024年贺岁纪念钞</view>
+        <view class="price-row"><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
+        <view class="title">{{ dataObj.productName }}</view>
         <view class="sub-info">
-          <view class="desc" :class="!showAll && 'limit'">一组888豹子无4标十+一组标百打包出售一组888豹子无4标十+一组标百打包出售</view>
+          <view class="desc" :class="!showAll && 'limit'">{{ dataObj.descriptionDetails }}</view>
           <view class="toggle-btn" @click="showAll = !showAll">展开 <image class="arrow"
               src="/static/images/order/arr-up.png"></image>
           </view>
         </view>
         <view class="guarantee-row">
-          <view class="cell">
+         <view class="cell" v-if="isHaveappraisalInstitution">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
             <text>评级币</text>
           </view>
-          <view class="cell">
+          <view class="cell" v-if="dataObj.needTradeMargin">
             <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
             <text>保证金</text>
           </view>
-          <view class="cell">
+          <view class="cell" v-if="dataObj.transactionMode">
             <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
             <text>担保交易</text>
           </view>
         </view>
       </view>
-
       <view class="section-box pro-detail">
         <view class="row">
           <view class="label">有效期</view>
-          <view class="value">2024-10-23 10:49—202</view>
+          <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
         </view>
         <view class="row">
           <view class="label">价格模式</view>
-          <view class="value">一口价</view>
+          <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
         </view>
         <view class="row">
           <view class="label">保证金</view>
           <view class="value">
-            <view>5%</view>
-            <view class="guarantee-desc">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
+            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio}%` : '无' }}</view>
+            <view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
           </view>
         </view>
         <view class="row">
           <view class="label">发货</view>
-          <view class="value">现货<text class="line">｜</text>包邮<text class="line">｜</text>发货地:上海</view>
+          <view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
         </view>
         <view class="row">
           <view class="label">参数</view>
-          <view class="value">数量:100 <text class="mark">全品</text><text class="mark">PMG评级</text></view>
+          <view class="value">数量:{{ dataObj.identifyQuantity }} 
+		    <!-- <text class="mark">全品</text><text class="mark">PMG评级</text> -->
+		  </view>
         </view>
-        <view class="row">
+<!--        <view class="row">
           <view class="label">售后</view>
           <view class="value">退货退款</view>
           <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
-        </view>
+        </view> -->
       </view>
 
       <view class="section-box user-info">
@@ -95,8 +95,8 @@
         <view class="title-h2">商品详情</view>
         <view class="sub-desc">打包出售包含冠号</view>
 		
-	    <view v-for="(item, i) in 2" :key="`list-${i}`">
-	    	<BankNotes :item="item" />
+	    <view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
+	    	<BankNotes :data="item" />
 	    </view>
        
       </view>
@@ -124,26 +124,60 @@
 <script setup>
 import { computed, ref, reactive } from "vue"
 import BankNotes from './components/BankNotes.vue'
+import { gePublishDetail } from '@/api/information/publish.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 
 const current = ref(0)
 const swiperDotIndex = ref(0)
 const showAll = ref(false)
+const publishOrderId = ref('')
+const bannerList = ref([])
+const dataObj = ref([])
 
-const info = ref([{
-  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
-  content: '内容 A'
-},
-{
-  colorClass: 'uni-bg-green',
-  url: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/shuijiao.jpg',
-  content: '内容 B'
-}])
+const map_priceMode = {
+	0: '一口价',
+	1: '议价'
+}
+//currentCargoStatus
+//当前货物状态
+const map_currentCargoStatus = {
+	0: '现货'
+}
+//发货方式
+const map_delivery = {
+	0: '包邮'
+}
 
-const clickItem = (e) => { }
+const isHaveappraisalInstitution = computed(() => {
+	const itemDTOList = dataObj.value.itemDTOList || []
+	return itemDTOList.some(item => item.appraisalInstitutionId)
+})
+
+const clickItem = (e) => {}
 
 const change = (e) => {
   current.value = e.detail.current
 }
+
+const navBack = () => {
+  uni.navigateBack({ delta: 1 })
+}
+
+const gePublishDetailHandle = async(publishOrderId) => {
+  uni.showLoading({ title: '' })
+  const res = await gePublishDetail(publishOrderId)
+  uni.hideLoading()
+  if(res.code !== 200) return
+  dataObj.value = res.data
+  const { firstItemImageUrl, itemDTOList = []} = res.data
+  const _firstItemImageUrl = firstItemImageUrl.split(',')
+  bannerList.value = [..._firstItemImageUrl]
+}
+onLoad((e) => {
+  publishOrderId.value = e.id
+  gePublishDetailHandle(e.id)
+})
+
 </script>
 
 <style scoped lang="scss">
