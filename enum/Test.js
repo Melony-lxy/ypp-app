@@ -74,7 +74,8 @@ export const negotiationList0 = {
       "replyStateTime": "2024-12-26 11:20:55",
 	  "currentServerTimestamp": 1735268866000,
 	  "quotedEndTimestamp": 1735281533437,
-	  "acceptQuotedPrice": 777
+	  "acceptQuotedPrice": 777,
+	  "sellMostRecentQuotedPrice": 333
     }
   ]
 }
@@ -156,7 +157,8 @@ export const negotiationListRecevi0 = {
       "replyStateTime": "2024-12-26 11:20:55",
 	  "currentServerTimestamp": 1735268866000,
 	  "quotedEndTimestamp": 1735281533437,
-	  "acceptQuotedPrice": 888
+	  "acceptQuotedPrice": 888,
+	  "ƒ": 111
     }
   ]
 }

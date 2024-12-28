@@ -15,7 +15,6 @@
 						<text class="text-nicheng">用户昵称张三sghrsgsnjgnj</text>
 					</view>
 				</view>
-
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 

@@ -13,13 +13,14 @@
 			</view>
 			<view class="view-yijia-box">
 				<text class="text-zxmj-wenben">最新卖价</text>
-				<text class="text-zxmj">¥2888.00</text>
+				<text class="text-zxmj">¥{{newestPrice}}</text>
 				<image class="image-jiantou" src="/static/images/discussPrice/yijia_xia_jiantou.png"></image>
 				<text class="text-yj-wenben">请输入您的议价</text>
-				<text class="text-yj">¥0</text>
+				<input class="text-yj" type="digit" :value="fcYijia"></input>
 				<view class="view-line"></view>
-				<text class="text-yj-tishi">*还可提出5次议价</text>
-				<label class="label-fs">发送议价</label>
+				<text class="text-yj-tishi">*还可提出{{remainingTimes}}次议价</text>
+				<label class="label-fs" @click="clickFsyj(1)">发送议价</label>
+				<label class="label-jj" @click="clickFsyj(2)">拒绝议价</label>
 			</view>
 		</view>
 	</view>
@@ -29,14 +30,57 @@
 	import {
 		ref
 	} from 'vue';
+	import {
+		onLoad
+	} from "@dcloudio/uni-app";
+	import {
+		sellerProposedBargaining,
+		buyerProposedBargaining
+	} from '/api/trade/trade.js';
+
+
+	const fcYijia = ref('');
+	const numberList = ref([]);
+	const bargainId = ref('');
+	const newestPrice = ref('');
+	const remainingTimes = ref('');
+	const ifmyYijia = ref(true);
+
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
-	const numberList = (['J012345609', 'J012345609', 'J012345609', 'J012345609', 'J012345609', 'J012345609', 'J012345609',
-		'J012345609'
-	]);
+
+	const clickFsyj = (quotedType) => {
+		const objYj = {
+			"bargainId": bargainId.value,
+			"quotedType": quotedType,
+			"quotedPrice": fcYijia.value
+		}
+		if (ifmyYijia) {
+			buyerProposedBargaining(objYj).then(res => {
+
+			})
+		} else {
+			sellerProposedBargaining(objYj).then(res => {
+
+			})
+		}
+	};
+
+
+	onLoad((options) => {
+		console.log(JSON.parse(decodeURIComponent(options.bargainVo)))
+		// console.log()
+
+		let obj = JSON.parse(decodeURIComponent(options.bargainVo));
+		newestPrice.value = obj.newestPrice;
+		bargainId.value = obj.bargainId;
+		remainingTimes.value = obj.remainingTimes;
+		ifmyYijia.value = obj.ifmyYijia;
+		numberList.value = [...obj.numberList];
+	})
 </script>
 
 <style scoped lang="scss">
@@ -124,8 +168,8 @@
 				flex-direction: column;
 				align-items: center;
 				position: relative;
-				
-				.text-zxmj-wenben{
+
+				.text-zxmj-wenben {
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 28rpx;
@@ -133,7 +177,8 @@
 					line-height: 28rpx;
 					margin-top: 20rpx;
 				}
-				.text-zxmj{
+
+				.text-zxmj {
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
@@ -141,12 +186,14 @@
 					line-height: 34rpx;
 					margin-top: 16rpx;
 				}
-				.image-jiantou{
+
+				.image-jiantou {
 					width: 32rpx;
 					height: 32rpx;
 					margin-top: 28rpx;
 				}
-				.text-yj-wenben{
+
+				.text-yj-wenben {
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 28rpx;
@@ -154,21 +201,25 @@
 					line-height: 28rpx;
 					margin-top: 26rpx;
 				}
-				.text-yj{
+
+				.text-yj {
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #FF5500;
 					line-height: 34rpx;
 					margin-top: 36rpx;
+					text-align: center;
 				}
-				.view-line{
+
+				.view-line {
 					width: 638rpx;
 					height: 2rpx;
 					border: 1rpx solid #D8D8D8;
 					margin-top: 12rpx;
 				}
-				.text-yj-tishi{
+
+				.text-yj-tishi {
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 26rpx;
@@ -177,17 +228,36 @@
 					margin-top: 18rpx;
 					margin-left: -420rpx;
 				}
-				.label-fs{
+
+				.label-fs {
 					width: 618rpx;
 					height: 104rpx;
 					background: #FFC400;
 					border-radius: 52rpx;
-					margin-top: 252rpx;
-					
+					margin-top: 132rpx;
+
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #FFFFFF;
+					line-height: 34rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-jj {
+					width: 618rpx;
+					height: 104rpx;
+					// background: #FFC400;
+					border-radius: 52rpx;
+					margin-top: 60rpx;
+					border: 2rpx solid #FFC400;
+
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFC400;
 					line-height: 34rpx;
 					display: flex;
 					align-items: center;
