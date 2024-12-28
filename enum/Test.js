@@ -15,7 +15,7 @@ export const negotiationList0 = {
           "firstNumber": "J010778591",
           "referencePrice": 57,
           "appearance1": "全品",
-          "appearance2": "全品",
+          "appearance2": "轻微软折/严重污渍",
           "evaluateCode1": "",
           "evaluate1": "未评级",
           "evaluateCode2": "",
@@ -62,15 +62,19 @@ export const negotiationList0 = {
         }
       ],
       "currentServerTime": "2024-12-26 15:11:59",
-      "currentServerTimestamp": 1735197119964,
+      // "currentServerTimestamp": 1735197119964,
       "createTime": "2024-12-26 11:20:55",
       "sellUserId": 2192,
       "sellUserName": "祥瑞的朱雀8888",
       "sellUserAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/26/1f0277dc-50d0-49c3-957c-e7574b8bcdc9.jpeg",
-      "status": 0,
+      "sellQuotedPrice": 998,
+	  "status": 0,
       "replyState": 1,
       "replyStateDesc": "未回复",
-      "replyStateTime": "2024-12-26 11:20:55"
+      "replyStateTime": "2024-12-26 11:20:55",
+	  "currentServerTimestamp": 1735268866000,
+	  "quotedEndTimestamp": 1735281533437,
+	  "acceptQuotedPrice": 777
     }
   ]
 }
@@ -93,7 +97,7 @@ export const negotiationListRecevi0 = {
           "firstNumber": "J010778591",
           "referencePrice": 57,
           "appearance1": "全品",
-          "appearance2": "全品",
+          "appearance2": "轻微软折/严重污渍",
           "evaluateCode1": "",
           "evaluate1": "未评级",
           "evaluateCode2": "",
@@ -140,15 +144,19 @@ export const negotiationListRecevi0 = {
         }
       ],
       "currentServerTime": "2024-12-26 12:53:26",
-      "currentServerTimestamp": 1735188806197,
+      // "currentServerTimestamp": 1735188806197,
       "createTime": "2024-12-26 11:20:55",
       "buyUserId": 102,
       "buyUserName": "收藏玩家9533",
       "buyUserAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/16/b61c761b-58cc-48e7-a030-ea8e7f793ad9.jpeg",
-      "status": 0,
+      "buyQuotedPrice": 666,
+	  "status": 0,
       "replyState": 1,
       "replyStateDesc": "未回复",
-      "replyStateTime": "2024-12-26 11:20:55"
+      "replyStateTime": "2024-12-26 11:20:55",
+	  "currentServerTimestamp": 1735268866000,
+	  "quotedEndTimestamp": 1735281533437,
+	  "acceptQuotedPrice": 888
     }
   ]
 }

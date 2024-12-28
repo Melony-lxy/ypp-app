@@ -68,7 +68,8 @@
 				rateLittle.value = rate.value[selectedLabelRateIndex.value].list || [];
 				if (props.selectedLabelRateIndex2 || props.selectedLabelRateIndex2 == 0) {
 					emit('updateRate', rateLittle.value[selectedLabelRateIndex2.value].id,
-						selectedLabelRateIndex.value, selectedLabelRateIndex2.value);
+						selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
+							selectedLabelRateIndex2.value].name);
 				}
 			} else {
 				rateLittle.value = [];
@@ -80,17 +81,19 @@
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = null;
 		rateLittle.value = rate.value[index].list || [];
-		emit('updateRate', rate.value[index].id, selectedLabelRateIndex.value, null);
+		emit('updateRate', '', selectedLabelRateIndex.value, null, '');
 	};
 
 	const clickRate2 = (index, id) => {
 		selectedLabelRateIndex2.value = index;
-		emit('updateRate', id, selectedLabelRateIndex.value, selectedLabelRateIndex2.value);
+		emit('updateRate', id, selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
+			selectedLabelRateIndex2.value].name);
 	};
 
 	onLoad(() => {
 		getBanknoteRateList().then(res => {
 			rate.value = res.data || [];
+			console.log(JSON.stringify(res))
 			if (props.rateId) {
 				// 使用两层 for 循环遍历
 				for (let i = 0; i < rate.value.length; i++) {
@@ -111,7 +114,8 @@
 				rateLittle.value = rate.value[selectedLabelRateIndex.value].list || [];
 				if (selectedLabelRateIndex2.value || selectedLabelRateIndex2.value == 0) {
 					emit('updateRate', rateLittle.value[selectedLabelRateIndex2.value].id,
-						selectedLabelRateIndex.value, selectedLabelRateIndex2.value);
+						selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
+							selectedLabelRateIndex2.value].name);
 				}
 			} else {
 				rateLittle.value = [];
