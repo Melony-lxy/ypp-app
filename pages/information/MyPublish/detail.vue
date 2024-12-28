@@ -4,11 +4,9 @@
     <custom-nav-bar>发布详情</custom-nav-bar>
 
     <view class="view-body">
-		
       <view class="section-card">
-        <view class="collection-name"><text>藏品名称</text> <text>{{ _query.productName }}</text></view>
+        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName }}</text></view>
       </view>
-<button class="btn btn-confirm" @click="openEditPop">编辑</button>
       <view class="section-card">
         <view class="title-h1">打包出售包含冠号</view>
         <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
@@ -25,25 +23,23 @@
                 <view class="price">¥{{ item.transactionUnitPrice }}</view>
                 <view class="btn-group">
                   <button class="btn" v-if="publishPackageItemDTOList.length > 1">删除</button>
-                  <button class="btn btn-confirm" @click="openEditPop">编辑</button>
+                  <button class="btn btn-confirm" @click="openEditPop(item, i)">编辑</button>
                 </view>
               </view>
             </view>
           </view>
         </view>
-
         <view class="bottom-summary">
           <view class="summary-title ver-mid">
-            <view>识别数量:{{ totaPublishPackage.identifyQuantity }}张</view>
+            <view>识别数量:{{ summary.identifyQuantity }}张</view>
             <view>出售总价</view>
           </view>
           <view class="summary-value ver-mid">
-            <view class="label">参考总价:¥{{ totaPublishPackage.referenceTotalPrice }}</view>
-            <view class="value">¥{{ totaPublishPackage.totalSellingPrice }}</view>
+            <view class="label">参考总价:¥{{ summary.referenceTotalPrice }}</view>
+            <view class="value">¥{{ summary.totalSellingPrice }}</view>
           </view>
         </view>
       </view>
-
       <view class="section-card">
         <view class="title-h1">价格/库存/等备份</view>
         <view class="cell-row">
@@ -64,8 +60,6 @@
             </view>
           </view>
         </view>
-
-		
         <view class="cell-row-spe">
           <view class="label">
 			  交易保证金 
@@ -82,13 +76,12 @@
           </view>
         </view>
 		<block v-if="formData.needTradeMargin == 1">
-		
         <view class="progress-box">
           <view class="progress-value">
             <view class="zero">0</view>
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
           </view>
-		  <slider @change="intervalChange" :value="formData.tradingMarginRatio" min="0" max="20" />
+		  <slider @change="intervalChange" :value="_tradingMarginRatio" min="0" max="20" />
     <!--      <view class="progress-bar">
             <view class="bar-active" style="width: 25%;"><text class="bar-dot"></text></view>
           </view> -->
@@ -114,7 +107,7 @@
           <view class="left">发货地区</view>
           <view class="right">
             <view class="select-btn" @click="clickAreaOpen">
-				<text v-if="areaAll" style="color: #333;">{{ areaAll }}</text>
+				<text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{ formData.shippingCity }}</text>
 				<text v-else>选择发货地区</text>
 				<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 			</view>
@@ -130,7 +123,7 @@
         <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
           placeholder="填写纪念钞的详细信息，更利于后期成交(100字以内)" />
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
-        <custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="4" />
+        <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
 
       <view class="section-card" style="padding-bottom: 4rpx;">
@@ -165,7 +158,7 @@
 	  
     </view>
 <!-- 	<div style="background: #fff; height:300rpx;">{{ formData }}</div> -->
-	<Edit ref="editDom"></Edit>
+	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
 	<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
 		:sheng="formData.shippingProvince" :shi="formData.shippingCity" :qu="quIndex">
 	</AreaSelect>
@@ -173,53 +166,73 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
-import { getPublishPackageDetails, savePublishPackage } from '@/api/information/publish.js'
+import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage } from '@/api/information/publish.js'
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
 const areaSelectPop = ref(false)
 const areaAll = ref('')
 const quIndex = ref(null)
+const isShowEdit = ref(false)
+const publishOrderId = ref('')
+const _tradingMarginRatio = ref(0)
+let editItemIndex = ''
 
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
-const _query = reactive({
-	productName: '',
-	productId: ''
-})
-const totaPublishPackage = reactive({
-	identifyQuantity: '', //识别数量
-	referenceTotalPrice: '', //参考总价
-	totalSellingPrice: ''
-})
+
 const priceModelList = ref([{name: '一口价', value: 0 }, {name: '议价 ', value: 1 }])
-const dealBondList = ref([{name: '需要保证金', value: 1 }, {name: '不需要保证金 ', value: 0 }])
+const dealBondList = ref([{name: '需要保证金', value: true }, {name: '不需要保证金 ', value: false }])
 const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
 const progressList = ref([5, 10, 15, 20])
 const uploadImg = ref(null)
 const formData = ref({
+	productId: '',
+	productName: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
-	needTradeMargin: 1, //交易保证金
+	needTradeMargin: true, //交易保证金
 	descriptionDetails: '', //描述
-	agreeMarginRules: true, //同意保证金
+	agreeMarginRules: false, //同意保证金
 	agreeDeal: true, //同意买卖协议
-	currentCargoStatus: 1, //当前货物状态
+	currentCargoStatus: 0, //当前货物状态 0 现货
 	shippingProvince: null, //发货省份
 	shippingCity: null, //发货城市
 	delivery: 0, //发货方式 0: 包邮  1预售
-	tradingMarginRatio: 15, //保证金比例
-	pictureDetails: '',
+	tradingMarginRatio: 0, //保证金比例
+	pictureDetails: '', 
 	validityPeriodUnit: 0, //有效期单位
-	validityPeriod: '' //有效期
+	validityPeriod: '', //有效期
 })
+
 
 const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
 }
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
-	return (totaPublishPackage.totalSellingPrice * formData.value.tradingMarginRatio / 100) || 0
+	return (summary.value.totalSellingPrice * formData.value.tradingMarginRatio / 100) || 0
+})
+
+const updatePublishPackageItem = (item) => {
+	const currentItem = publishPackageItemDTOList.value[editItemIndex]
+	publishPackageItemDTOList.value[editItemIndex] = Object.assign(currentItem, item)
+	isShowEdit.value = false
+}
+
+const summary = computed(() => {
+		let o = {
+			identifyQuantity: 0,
+			referenceTotalPrice: 0,
+			totalSellingPrice: 0
+		}
+		publishPackageItemDTOList.value.forEach(item => {
+			const { productQuantity, referencePrice, transactionUnitPrice } = item
+			o.identifyQuantity += productQuantity*1
+			o.referenceTotalPrice += referencePrice*1
+			o.totalSellingPrice +=  transactionUnitPrice*1
+		})
+		return o
 })
 
 //选择地址
@@ -231,7 +244,7 @@ const clickAreaOpen = () => {
 }
 
 const intervalChange = (e) => {
-  console.log(e)
+  _tradingMarginRatio.value = e.detail.value
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
@@ -255,8 +268,9 @@ const validityPeriodInput = (v) => {
 // 处理选项选择
 const handleOptionSelected = (province, city, area, allName) => {
 	console.log(province, city, area, allName)
-	formData.value.shippingProvince = province
-	formData.value.shippingCity = city
+	const [_province, _city] = allName.split(',')
+	formData.value.shippingProvince = _province
+	formData.value.shippingCity = _city
 	areaAll.value = allName
 }
 
@@ -275,35 +289,74 @@ const checkChange = (props, value) => {
 
 //编辑
 const editDom = ref(null)
-const openEditPop = () => {
-	editDom.value.openPop()
+const openEditPop = (data, i) => {
+	isShowEdit.value = true
+	editItemIndex = i
+	nextTick(() => {
+	  const _v = JSON.parse(JSON.stringify(data))
+	  editDom.value.openPop(_v)
+	})
 }
 
-const submitHandle = () => {
-  console.log(formData.value)
+//新建
+const submitHandle = async() => {
+  const _publishOrderId = publishOrderId.value
+  alert(_publishOrderId)
+  const params = {
+	  ...formData.value, 
+	  publishPackageItemDTOList: publishPackageItemDTOList.value,
+	  ...summary.value,
+	  currentCargoStatus: 0,
+	  tradingMarginRatio: _tradingMarginRatio.value/100,
+	  publishOrderId: _publishOrderId,
+	  productId: _publishOrderId
+  }
+  
+  const res = publishOrderId.value ? await updatePublishPackage(params)
+								   : await savePublishPackage(params)
+  
 }
 
 const getPublishPackageDetailsHandle = async() => {
   const params = {
 	productId: "6568a298d5714fb1ad5fdc57456371f5",
-	productName: "2024年贺岁纪念钞",
+	productName: "2024年贺岁纪念钞test",
 	bankNoteNumbers: ["J002746501",  "J002908459", "J002542413"]
   }
 	
   const res = await getPublishPackageDetails(params)
   if(res.code !== 200) return
-  const { identifyQuantity, referenceTotalPrice, totalSellingPrice} = res.data
   publishPackageItemDTOList.value = res.data.publishPackageItemDTOList
-  totaPublishPackage.identifyQuantity = identifyQuantity
-  totaPublishPackage.referenceTotalPrice = referenceTotalPrice
-  totaPublishPackage.totalSellingPrice = totalSellingPrice
+  for(const key in  formData.value) {
+	 console.log(key) 
+  }
 }
 
+const gePublishDetailHandle = async(publishOrderId) => {
+  uni.showLoading({ title: '' })
+  const res = await gePublishDetail(publishOrderId)
+  uni.hideLoading()
+  if(res.code !== 200) return
+  publishPackageItemDTOList.value = res.data.itemDTOList
+  for(const key in formData.value) {
+	 formData.value[key] = res.data[key]
+  }
 
+  _tradingMarginRatio.value = res.data.tradingMarginRatio * 100
+  // dataObj.value = res.data
+  // const { firstItemImageUrl, itemDTOList = []} = res.data
+  // const _firstItemImageUrl = firstItemImageUrl.split(',')
+  // bannerList.value = [..._firstItemImageUrl]
+}
 
 onLoad((e) => {
-	_query.productName = e.productName || ''
-	getPublishPackageDetailsHandle()
+	const _publishOrderId = e.publishOrderId
+	if(_publishOrderId) { //编辑
+	  publishOrderId.value = _publishOrderId
+	  gePublishDetailHandle(_publishOrderId)
+	} else { //展示
+	  getPublishPackageDetailsHandle()
+	}
 })
 
 </script>

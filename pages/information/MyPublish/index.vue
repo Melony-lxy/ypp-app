@@ -36,11 +36,11 @@
             <view class="more">更多</view>
             <view>
               <block v-if="current === 0">
-                <button class="btn" @click="confirmXJ">下架</button>
+                <button class="btn" @click="confirmXJ(item.id)">下架</button>
                 <button class="btn btn-confirm" @click="editPage(item)">编辑</button>
               </block>
               <block v-if="current === 1">
-                <navigator url=""><button class="btn btn-confirm">重新上架</button></navigator>
+                <navigator :url="`/pages/information/MyPublish/detail?publishOrderId=${item.id}`"><button class="btn btn-confirm">重新上架</button></navigator>
               </block>
             </view>
           </view>
@@ -90,7 +90,7 @@
 	  </uni-popup>
 
     <!-- 下架 确认-->
-    <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="confirmCallBackHandle">
+    <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle">
       <view style="text-align: center; padding-bottom: 60rpx;">是否确定下架该产品？</view>
     </custom-confirm>
   </view>
@@ -98,7 +98,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish } from '@/api/information/publish.js'
+import { myPublishList, republish, offShelf } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 
@@ -109,6 +109,7 @@ const editPricePop = ref(null)
 const inputWidth = ref(200)
 const confirmPopDom = ref(null)
 const dataList = ref([])
+const currentId = ref('')
 
 
 const editPrice = () => {
@@ -118,15 +119,9 @@ const handleInput = (event) => {
   const value = event.detail.value
   inputWidth.value = value.length * 20 + 100;
 }
-const confirmXJ = () => {
+const confirmXJ = (id) => {
+  currentId.value = id
   confirmPopDom.value.open()
-}
-const confirmCallBackHandle = () => {
-  confirmPopDom.value.close()
-  uni.showToast({
-    title: '下架成功',
-    duration: 2000
-  })
 }
 
 const tabClick = (i, item) => {
@@ -139,17 +134,19 @@ const tabClick = (i, item) => {
 const editPage = (item) => {
 	uni.$emit('update',{msg:'页面更新'})
 	uni.navigateTo({
-		url: '/pages/information/MyPublish/detail'
+		url: `/pages/information/MyPublish/detail?publishOrderId=${item.id}`
 	})
 }
-//上架
-const republishHandle = async(id) => {
-	const params = {
-		publishOrderId: id,
-		validityPeriodUnit: '',
-		validityPeriod: ''
-	}
-	const res = await republish(params)
+//下架
+const offShelfHandle = async() => {
+	const res = await offShelf(currentId.value)
+	confirmPopDom.value.close()
+	if(res.code !== 200) return
+	uni.showToast({
+	  title: '下架成功',
+	  duration: 2000
+	})
+	paging.value.reload()
 }
 
 const queryList = (pageNo, pageSize) => {

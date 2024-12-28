@@ -18,6 +18,16 @@ export function savePublishPackage(data) {
 		data: data
 	})
 }
+
+//修改
+export function updatePublishPackage(data) {
+	return request({
+		url: '/publish/publish-order/update',
+		method: 'post',
+		data: data
+	})
+}
+
 //我的发布订单页面列表
 export function myPublishList(params) {
 	return request({
@@ -35,7 +45,13 @@ export function republish(data) {
 		data: data
 	})
 }
-
+//下架
+export function offShelf(publishOrderId) {
+	return request({
+		url: `/publish/publish-order/offShelf/${publishOrderId}`,
+		method: 'post',
+	})
+}
 //获取发布订单详情
 export function gePublishDetail(publishOrderId) {
 	return request({
@@ -43,5 +59,3 @@ export function gePublishDetail(publishOrderId) {
 		method: 'get',
 	})
 }
-
-///noToken/{publishOrderId}

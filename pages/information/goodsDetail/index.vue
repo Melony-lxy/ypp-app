@@ -27,50 +27,51 @@
           </view>
         </view>
         <view class="guarantee-row">
-          <view class="cell">
+         <view class="cell" v-if="isHaveappraisalInstitution">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
             <text>评级币</text>
           </view>
-          <view class="cell">
+          <view class="cell" v-if="dataObj.needTradeMargin">
             <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
             <text>保证金</text>
           </view>
-          <view class="cell">
+          <view class="cell" v-if="dataObj.transactionMode">
             <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
             <text>担保交易</text>
           </view>
         </view>
       </view>
-
       <view class="section-box pro-detail">
         <view class="row">
           <view class="label">有效期</view>
-          <view class="value">2024-10-23 10:49—202</view>
+          <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
         </view>
         <view class="row">
           <view class="label">价格模式</view>
-          <view class="value">一口价</view>
+          <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
         </view>
         <view class="row">
           <view class="label">保证金</view>
           <view class="value">
-            <view>5%</view>
-            <view class="guarantee-desc">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
+            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio}%` : '无' }}</view>
+            <view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
           </view>
         </view>
         <view class="row">
           <view class="label">发货</view>
-          <view class="value">现货<text class="line">｜</text>包邮<text class="line">｜</text>发货地:上海</view>
+          <view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
         </view>
         <view class="row">
           <view class="label">参数</view>
-          <view class="value">数量:100 <text class="mark">全品</text><text class="mark">PMG评级</text></view>
+          <view class="value">数量:{{ dataObj.identifyQuantity }} 
+		    <!-- <text class="mark">全品</text><text class="mark">PMG评级</text> -->
+		  </view>
         </view>
-        <view class="row">
+<!--        <view class="row">
           <view class="label">售后</view>
           <view class="value">退货退款</view>
           <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
-        </view>
+        </view> -->
       </view>
 
       <view class="section-box user-info">
@@ -94,8 +95,8 @@
         <view class="title-h2">商品详情</view>
         <view class="sub-desc">打包出售包含冠号</view>
 		
-	    <view v-for="(item, i) in 2" :key="`list-${i}`">
-	    	<BankNotes :item="item" />
+	    <view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
+	    	<BankNotes :data="item" />
 	    </view>
        
       </view>
@@ -133,6 +134,25 @@ const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
 
+const map_priceMode = {
+	0: '一口价',
+	1: '议价'
+}
+//currentCargoStatus
+//当前货物状态
+const map_currentCargoStatus = {
+	0: '现货'
+}
+//发货方式
+const map_delivery = {
+	0: '包邮'
+}
+
+const isHaveappraisalInstitution = computed(() => {
+	const itemDTOList = dataObj.value.itemDTOList || []
+	return itemDTOList.some(item => item.appraisalInstitutionId)
+})
+
 const clickItem = (e) => {}
 
 const change = (e) => {
@@ -144,7 +164,9 @@ const navBack = () => {
 }
 
 const gePublishDetailHandle = async(publishOrderId) => {
+  uni.showLoading({ title: '' })
   const res = await gePublishDetail(publishOrderId)
+  uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
   const { firstItemImageUrl, itemDTOList = []} = res.data

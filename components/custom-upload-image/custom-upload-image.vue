@@ -19,6 +19,7 @@
 <script setup>
 import { ref, watchEffect } from 'vue'
 import { uploadPost } from '@/api/product/productTemp.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 const props = defineProps({
   uploadUrl: {
     type: String,
@@ -87,6 +88,10 @@ const previewImage = (e) => {
 }
 
 
+watchEffect(() => {
+  //imageList.value = props.uploadUrl ? props.uploadUrl.split(',') : []
+  uploadedImgUrlList.value = props.uploadUrl ? props.uploadUrl.split(',') : []
+})
 defineExpose({ uploadedImgUrlList })
 </script>
 <style scoped lang="scss">
