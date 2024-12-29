@@ -2,7 +2,6 @@
   <view class="container">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
-
     <view class="view-body">
       <view class="section-card">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName }}</text></view>
@@ -81,7 +80,7 @@
             <view class="zero">0</view>
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
           </view>
-		  <slider @change="intervalChange" :value="_tradingMarginRatio" min="0" max="20" />
+		  <slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="0" max="20" />
     <!--      <view class="progress-bar">
             <view class="bar-active" style="width: 25%;"><text class="bar-dot"></text></view>
           </view> -->
@@ -244,7 +243,8 @@ const clickAreaOpen = () => {
 }
 
 const intervalChange = (e) => {
-  _tradingMarginRatio.value = e.detail.value
+  const v = e.detail.value
+  _tradingMarginRatio.value = v
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
@@ -300,11 +300,19 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
+  if(!formData.value.agreeDeal) {
+	  uni.showToast({
+	  	title: '艺品双方买卖协议未勾选',
+	  	duration: 2000,
+		icon: 'none'
+	  })
+	  return
+  }
   const _id = id.value
   const params = {
 	  ...formData.value, 
 	  publishPackageItemDTOList: publishPackageItemDTOList.value,
-	  ...summary.value,
+	  //...summary.value,
 	  currentCargoStatus: 0,
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
 	  id: _id,
@@ -321,11 +329,8 @@ const submitHandle = async() => {
 	 params.bankNoteNumbers = ["J002746501",  "J002908459", "J002542413"]
   }
   
-  
-  
-  const res = id.value ? await updatePublishPackage(params)
-								   : await savePublishPackage(params)
-								   
+  const res = id.value ? await updatePublishPackage(params) : await savePublishPackage(params)
+														   
   uni.showToast({
     title: '操作成功',
     duration: 2000

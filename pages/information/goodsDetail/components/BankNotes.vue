@@ -2,18 +2,18 @@
   <view class="bank-notes-box">
     <view class="top-info">
       <view class="title-h3">
-        <text class="big">{{ data.bankNoteNumberTags }}</text>
+        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags }}</text>
         <image class="icon" src="/static/images/information/money-icon.png"></image>
         <text class="relate-price">参考单价:{{ data.referencePrice }}</text>
       </view>
-      <view class="count-info">数量:{{ data.productQuantity }}</view>
+      <view class="count-info">数量:{{ data.productQuantity || data.quantity }}</view>
       <view class="mark-row">
-        <view class="left"><text class="mark">{{ map_productCondition[data.productCondition] }}</text><text class="mark">{{ data.appraisalInstitutionName}}</text></view>
-        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice }}</text></view>
+        <view class="left"><text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text><text class="mark">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text></view>
+        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice }}</text></view>
       </view>
     </view>
     <view class="nums-box">
-      {{ joinBankNoteNumber(data.bankNoteNumberDetails) }}
+      {{ joinBankNoteNumber(data.bankNoteNumberDetails || data.crownNumberDetails) }}
     </view>
   </view>
 </template>

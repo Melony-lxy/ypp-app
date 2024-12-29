@@ -83,7 +83,7 @@ const previewImage = (e) => {
   const currentImg = e.target.dataset.src
   uni.previewImage({
   	current: currentImg,
-  	urls: imageList.value
+  	urls: uploadedImgUrlList.value
   })
 }
 

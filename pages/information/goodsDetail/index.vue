@@ -94,11 +94,9 @@
       <view class="section-box">
         <view class="title-h2">商品详情</view>
         <view class="sub-desc">打包出售包含冠号</view>
-		
 	    <view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
 	    	<BankNotes :data="item" />
 	    </view>
-       
       </view>
     </view>
 

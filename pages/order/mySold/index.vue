@@ -69,7 +69,8 @@
 			  </view>
 			</view>
           </view>
-
+      <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`"><button class="btn btn-confirm">去发货11</button>
+                </navigator>
           <!-- 待发货 -->
           <block v-if="item.orderStatus === 2">
             <view class="time-row">
@@ -229,8 +230,8 @@ const queryList = (pageNo, pageSize) => {
     pageNum: pageNo,
     pageSize: pageSize,
     orderStatus: '',
-    beginTime: "",
-    endTime: ""
+    // beginTime: "",
+    // endTime: ""
   }
 
   getOrderSellerList(params).then(res => {

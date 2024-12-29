@@ -22,7 +22,7 @@
       <!-- 待支付 待收货-->
       <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2">
         <view class="address">{{ dataInfo.address }}</view>
-        <view class="user-info"><text class="nickName">{{ dataInfo.buyerNickName }}</text><text>18329902292</text></view>
+        <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
       </view>
 
       <view class="card-section calendar-bind">
@@ -46,7 +46,9 @@
 				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
-			  <BankNotes />
+			  <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+			  	<BankNotes :data="item" />
+			  </view>
 		  </block>
 		  
           <!-- order-info-box start -->
@@ -80,7 +82,12 @@
             <view class="order-item">
               <label>上传照片:</label>
             </view>
-
+			<!-- itemImageUrl -->
+			<view class="imageListBox">
+				<view v-for="image in uploadImageList" class="image-item">
+					<image class="uni-uploader__img" :src="image" @tap="previewImage" :data-src="image"></image>
+				</view>
+			</view>
           </view>
         </view>
         <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -123,7 +130,7 @@
 			  <view class="right-info">
 			    <view class="btn-group">
 			      <button class="btn">申请售后</button>
-			      <button class="btn btn-confirm">确认收货</button>
+			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
 			  </view>
 			</block>
@@ -145,12 +152,11 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <button class="btn btn-confirm">提醒收货</button>
+			      <button class="btn btn-confirm" @click="remindHandle">提醒收货</button>
 			    </view>
 			  </view>
 			</block>		
 		</block>
-
       </view>
     </view>
 
@@ -184,7 +190,7 @@ const MAP_STATUS = ref({
 })
 
 **/
-import { getOrderDetail } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -202,6 +208,10 @@ const dataInfo = ref(null)
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
 }
+
+const uploadImageList = computed(() => {
+	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
+})
 const contactUs = (e) => {
   console.log(e)
 }
@@ -239,11 +249,51 @@ const copyClipboar = async(value) => {
 	})
 }
 
+//提醒收货
+const remindHandle = async() => {
+  const res = await urgReceiptOrderItems({ orderCode: orderCode.value })
+  if(res.code === 200 ) {
+	  uni.showToast({
+	  	title: '催促成功',
+	  	duration: 2000,
+		icon:"none"
+	  })
+  }
+}
+
+//预览
+const previewImage = (e) => {
+  const currentImg = e.target.dataset.src
+  uni.previewImage({
+  	current: currentImg,
+  	urls: uploadImageList.value
+  })
+}
+
+//确认收货
+const receiveOrderItemsHandle = async(orderCode) => {
+	const res = await receiveOrderItems({ orderCode })
+	if(res.code === 200) {
+		uni.showToast({
+			title: '操作成功',
+			duration: 2000,
+		    icon:"none"
+		})
+		uni.navigateTo({
+		  url: '/pages/order/myBought/index'
+		})
+	}
+}
+
 const getOrderDetailHandle = async(orderCode) => {
-  const res = await getOrderDetail({ orderCode })
+  uni.showLoading({ title: '' })
+  const res = (pageType.value== 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
+  uni.hideLoading()
   if(res.code !== 200) return
-  const { bargainDetailOrderInfoVO, orderSource, publishDetailOrderInfoVO } = res.data
-  const _dataInfo = orderSource === '001' ? bargainDetailOrderInfoVO : publishDetailOrderInfoVO
+  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  const _orderSource =  res.data.orderSource
+  orderSource.value = _orderSource
+  const _dataInfo = _orderSource === '001' ? bargainDetailOrderInfoVO : publishDetailOrderInfoVO
   dataInfo.value = _dataInfo
 }
 
@@ -292,6 +342,30 @@ onLoad((e) => {
     line-height: 24rpx;
     padding-top: 16rpx;
   }
+  
+  .imageListBox {
+	  overflow: hidden;
+	  padding-top: 20rpx;
+	  display: grid;
+	  grid-template-columns: repeat(4, 1fr);
+	  gap: 10rpx;
+	  padding: 10rpx 0;
+	  .image-item {
+	    width: 134rpx;
+	    height: 134rpx;
+	    position: relative;
+	    background: #fafafa;
+	    border-radius: 16rpx;
+	  
+	  
+	    image {
+	      width: 100%;
+	      height: 100%;
+	      border-radius: 16rpx;
+	    }
+	  }
+  }
+
 }
 
 .control-box {

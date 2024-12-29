@@ -3,18 +3,29 @@
   <view class="container deliver-goods-page">
     <custom-nav-bar>我要发货</custom-nav-bar>
 
-    <view class="view-body">
+    <view class="view-body" v-if="dataInfo">
       <!-- card-section start -->
       <view class="card-section">
-        <view class="pro-info">商品名称：2024年贺岁纪念钞</view>
-
-        <view class="selected-info">
-          <view class="selected-title">已选冠号(共8张)</view>
-          <view class="selected-main">
-            J012345608、J012345608、J012345608
-            J012345608、J012345608、J012345608
-          </view>
-        </view>
+	   <!-- 发布订单-->
+		 <block v-if="orderSource === '002'">
+			 <view class="publish-pro-info">
+				<view class="img-box">
+				  <image class="img" :src="dataInfo.itemImageUrl"></image>
+				</view>
+				<view class="right-info">
+				  <view class="title">{{ dataInfo.productName }}</view>
+				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+				</view>
+			  </view>
+			  <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+			  	<BankNotes :data="item" />
+			  </view>
+		  </block>
+		<block v-else>
+		<view class="pro-info">商品名称：{{ dataInfo.productName }}</view> 
+		 <SelectedCrownNumberList  :data="dataInfo.crownDetailVOs" />
+		</block>
+		
       </view>
       <!-- card-section END -->
       <!-- card-section start -->
@@ -24,19 +35,18 @@
           <view class="addressee-info">
             <view class="title-h2">收件人信息</view>
             <view class="user-row">
-				<text class="nick">用户昵称</text>
-				<text class="tel">18320098989</text>
+				<text class="nick">{{ dataInfo.addressUserName }}</text>
+				<text class="tel">{{ dataInfo.addressUserPhone }}</text>
 			</view>
-            <view class="address-row">上海 上海市 黄浦区 五里桥街道 龙华东</view>
+            <view class="address-row">{{ dataInfo.address }}</view>
           </view>
         </view>
-
         <view class="logistics-info">
           <view class="title-h2">物流信息</view>
-          <input class="input-field" v-model="logisticsValue" placeholder="请填写快递单号" />
-          <view class="title-h2">上传照片 <text class="tip-upload">*最多上传4张图片</text></view>
+          <input class="input-field" v-model="formData.trackingNumber" placeholder="请填写快递单号" />
+          <view class="title-h2">上传照片 <text class="tip-upload">*最多上传5张图片</text></view>
 		  <!-- 图片上传 -->
-		  <custom-upload-image ref="uploadImg" :MAX_COUNT="4" />
+		  <custom-upload-image ref="uploadImg" :uploadUrl="formData.sentPictUrls" @callBack="getUploadImg" :MAX_COUNT="4" />
         </view>
       </view>
       <!-- card-section END -->
@@ -45,7 +55,7 @@
 	<view class="fixed-bottom" @touchmove.prevent>
 	  <view class="inner-section">
 	    <button class="contact-btn" open-type="contact">
-	      <image src="../../../static/images/order/contact.png"></image>联系
+	      <image src="/static/images/order/contact.png"></image>联系
 	    </button>
 	    <view class="btn-group" @tap="submitHandle">
 	      <button class="btn btn-confirm">确定</button>
@@ -56,11 +66,56 @@
 </template>
 <script setup>
 import { ref, watchEffect } from 'vue'
-const logisticsValue = ref('')
+import { getSellerOrderDetail, shipOrderItems } from '@/api/order/order.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
+const dataInfo = ref(null)
+const orderCode = ref('')
+const orderSource = ref('001')
+const formData = ref({
+	trackingNumber: '',
+	sentPictUrls: ''
+})
 
-const submitHandle = () => {
-	
+const submitHandle = async() => {
+  const sentPictUrls = formData.value.sentPictUrls.split(',')
+  const params = {
+	sentPictUrls,
+	trackingNumber: formData.value.trackingNumber,
+	orderCode: orderCode.value,
+  }
+  if(!formData.value.trackingNumber) {
+	  uni.showToast({
+	  	title: '请输入物流单号',
+	  	duration: 2000,
+	  	icon:"none"
+	  })
+	  return
+  }
+  const res = await shipOrderItems(params)
+  if(res.code===200) {
+	 uni.navigateTo({
+	   url: '/pages/order/mySold/index'
+	 }) 
+  }
 }
+const getUploadImg = (imgList) => {
+  formData.value.sentPictUrls = imgList.join(',')
+}
+
+const getSellerOrderDetailHandle = async(orderCode) => {
+	const res = await getSellerOrderDetail({ orderCode})
+	if(res.code !== 200) return
+	const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+	orderSource.value = res.data.orderSource
+	dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
+} 
+onLoad((e) => {
+	const _orderCode = e.orderCode
+	orderCode.value = _orderCode
+	getSellerOrderDetailHandle(_orderCode)
+})
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
@@ -182,6 +237,52 @@ const submitHandle = () => {
         color: #ababab;
         font-weight: 400;
       }
+    }
+  }
+}
+
+.publish-pro-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+
+  .img-box {
+    width: 156rpx;
+    height: 156rpx;
+    background: #FFF7DE;
+    border-radius: 12rpx;
+    margin-right: 16rpx;
+    display: flex;
+    justify-content: center;
+
+    image {
+      max-width: 70rpx;
+      max-height: 100%;
+      margin: 0 auto;
+    }
+  }
+
+  .right-info {
+    flex: 1;
+
+    .title {
+      font-weight: 500;
+      font-size: 30rpx;
+      color: #2C2E3A;
+      margin-bottom: 12rpx;
+    }
+
+
+    .desc {
+      height: 28rpx;
+      line-height: 28rpx;
+      margin-bottom: 24rpx;
+      color: #656565;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
     }
   }
 }

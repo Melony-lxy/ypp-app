@@ -135,8 +135,8 @@
           <!-- 待收货、待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 || item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-              <button class="btn" @tap="applyAfterSales">申请售后</button>
-              <button class="btn btn-confirm">确认收货</button>
+              <!-- <button class="btn" @tap="applyAfterSales">申请售后</button> -->
+			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
           <!-- 待签收 -->
@@ -170,7 +170,7 @@
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
-import { getOrderBuyerList } from '@/api/order/order.js'
+import { getOrderBuyerList, receiveOrderItems } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
@@ -517,9 +517,9 @@ const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo,
     pageSize: pageSize,
-    orderStatus: currentTabStatus.value || '',
-    beginTime: "",
-    endTime: ""
+    orderStatus: currentTabStatus.value || ''
+    // beginTime: "",
+    // endTime: ""
   }
 
   getOrderBuyerList(params).then(res => {
@@ -589,6 +589,19 @@ const goAdduceEvidence = () => {
 
 const setIsShowPop = (v) => {
   isShowPop.value = v
+}
+
+//确认收货
+const receiveOrderItemsHandle = async(orderCode) => {
+	const res = await receiveOrderItems({ orderCode })
+	if(res.code === 200) {
+		uni.showToast({
+			title: '操作成功',
+			duration: 2000,
+		    icon:"none"
+		})
+		paging.value.reload()
+	}
 }
 
 const dateFun = (item) => {

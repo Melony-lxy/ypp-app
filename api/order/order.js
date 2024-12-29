@@ -11,9 +11,18 @@ export function getOrderBuyerList(data) {
 }
 
 //订单详情
-export function getOrderDetail(data) {
+export function getBuyerOrderDetail(data) {
 	return request({
 		url: '/order/orderBuyer/orderDetail',
+		method: 'post',
+		data: data
+	})
+}
+
+//获取卖方订单详情
+export function getSellerOrderDetail(data) {
+	return request({
+		url: '/order/orderSeller/orderDetail',
 		method: 'post',
 		data: data
 	})
@@ -27,4 +36,29 @@ export function getOrderSellerList(data) {
 		data: data
 	})
 }
+//催促买方收货
+export function urgReceiptOrderItems(data) {
+	return request({
+		url: '/order/orderSeller/urgReceiptOrderItems',
+		method: 'post',
+		data: data
+	})
+}
 
+//确认收货
+export function receiveOrderItems(data) {
+	return request({
+		url: '/order/orderBuyer/receiveOrderItems',
+		method: 'post',
+		data: data
+	})
+}
+
+//发货
+export function shipOrderItems(data) {
+	return request({
+		url: '/order/orderSeller/shipOrderItems',
+		method: 'post',
+		data: data
+	})
+}

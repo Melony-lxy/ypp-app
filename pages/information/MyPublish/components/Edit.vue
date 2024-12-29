@@ -26,15 +26,13 @@
 		  <view class="left">交易单价</view>
 		  <view class="right"><input class="input" type="number" v-model="data.transactionUnitPrice"><text class="unit">¥</text></view>
 		</view>
-		<view class="fh-item">
+		<view class="fh-item" style="display: block;">
 		  <view class="left">品相</view>
-		  <view class="right" style="text-align: left;">
-			  <view class="radio-box">
-			    <view class="radio-cell" v-for="item in productConditionList" :class="(item.value === data.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
-			  </view>
+		  <view>
+			<AppearanceSelect :appearanceName="data.productCondition" @updateAppearance="updateAppearanceId" />	
 		  </view>
 		</view>
-					
+				
 		<view class="fh-item" style="border-bottom: none;">
 		  <view class="left">鉴定机构</view>
 		  <view class="right" style="text-align: left;"> 
@@ -72,6 +70,7 @@
 <script setup>
 import { computed, ref, reactive } from "vue"
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
+import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue'
 const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
@@ -80,6 +79,7 @@ const gradeLevelList = ref([{name: '未评级', value: 1 }, {name: 'PMG评级', 
 const data = ref(null)
 const selectedLabelRateIndex = ref(null)
 const selectedLabelRateIndex2 = ref(null)
+const apearanceName = ref('')
 const map_productCondition = {
 	0: '全品',
 	1: '上品',
@@ -93,6 +93,10 @@ const imageTotal = computed(() => {
 const openPop = (v) => {
   popup.value.open()
   data.value = v
+}
+
+const updateAppearanceId = (v)=> {
+	data.value.productCondition = v
 }
 
 const minimumConfirmationQuantity = computed(() => {

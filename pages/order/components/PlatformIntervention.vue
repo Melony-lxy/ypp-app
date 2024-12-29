@@ -12,7 +12,7 @@
 	<view class="pop-body">
 		<view class="t1">请通过以下途径联系平台介入，我们将重新为</view>
 		<view class="t">联系邮箱:yipinpin2024@16</view>
-		<view class="t">联系方式:400-6080-660 <image class="phone-icon" src="../../../static/images/order/phone.png"></image><text class="phone">拨打电话</text></view>
+		<view class="t" @click="makePhoneCall">联系方式:400-6080-660 <image class="phone-icon" src="/static/images/order/phone.png"></image><text class="phone">拨打电话</text></view>
 	</view>
   </uni-popup>
 </template>
@@ -26,6 +26,12 @@ const openPop = () => {
 
 const closePop = () => {
   popup.value.close()
+}
+
+const makePhoneCall = ()=> {
+	uni.makePhoneCall({
+		phoneNumber: '400-6080-660' 
+	})
 }
 
 defineExpose({ openPop })
