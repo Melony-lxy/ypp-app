@@ -175,7 +175,7 @@ const areaSelectPop = ref(false)
 const areaAll = ref('')
 const quIndex = ref(null)
 const isShowEdit = ref(false)
-const publishOrderId = ref('')
+const id = ref('')
 const _tradingMarginRatio = ref(0)
 let editItemIndex = ''
 
@@ -300,21 +300,39 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
-  const _publishOrderId = publishOrderId.value
-  alert(_publishOrderId)
+  const _id = id.value
   const params = {
 	  ...formData.value, 
 	  publishPackageItemDTOList: publishPackageItemDTOList.value,
 	  ...summary.value,
 	  currentCargoStatus: 0,
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
-	  publishOrderId: _publishOrderId,
-	  productId: _publishOrderId
+	  id: _id,
+	  //productId: _id, //6568a298d5714fb1ad5fdc57456371f5
+	  // productId: "6568a298d5714fb1ad5fdc57456371f5",
+	  // productName: "2024年贺岁纪念钞test",
+	  // bankNoteNumbers: ["J002746501",  "J002908459", "J002542413"]
   }
   
-  const res = publishOrderId.value ? await updatePublishPackage(params)
-								   : await savePublishPackage(params)
+  if(!id.value) { //保存
+	 params.id = id.value
+	 params.productId = "6568a298d5714fb1ad5fdc57456371f5"
+	 params.productName = "2024年贺岁纪念钞test"
+	 params.bankNoteNumbers = ["J002746501",  "J002908459", "J002542413"]
+  }
   
+  
+  
+  const res = id.value ? await updatePublishPackage(params)
+								   : await savePublishPackage(params)
+								   
+  uni.showToast({
+    title: '操作成功',
+    duration: 2000
+  })
+  uni.navigateTo({
+  	url: `/pages/information/MyPublish/index`
+  })
 }
 
 const getPublishPackageDetailsHandle = async() => {
@@ -327,14 +345,11 @@ const getPublishPackageDetailsHandle = async() => {
   const res = await getPublishPackageDetails(params)
   if(res.code !== 200) return
   publishPackageItemDTOList.value = res.data.publishPackageItemDTOList
-  for(const key in  formData.value) {
-	 console.log(key) 
-  }
 }
-
-const gePublishDetailHandle = async(publishOrderId) => {
+//编辑获取详情
+const gePublishDetailHandle = async(id) => {
   uni.showLoading({ title: '' })
-  const res = await gePublishDetail(publishOrderId)
+  const res = await gePublishDetail(id)
   uni.hideLoading()
   if(res.code !== 200) return
   publishPackageItemDTOList.value = res.data.itemDTOList
@@ -343,17 +358,12 @@ const gePublishDetailHandle = async(publishOrderId) => {
   }
 
   _tradingMarginRatio.value = res.data.tradingMarginRatio * 100
-  // dataObj.value = res.data
-  // const { firstItemImageUrl, itemDTOList = []} = res.data
-  // const _firstItemImageUrl = firstItemImageUrl.split(',')
-  // bannerList.value = [..._firstItemImageUrl]
 }
 
 onLoad((e) => {
-	const _publishOrderId = e.publishOrderId
-	if(_publishOrderId) { //编辑
-	  publishOrderId.value = _publishOrderId
-	  gePublishDetailHandle(_publishOrderId)
+	if(e.id) { //编辑
+	  id.value = e.id
+	  gePublishDetailHandle(e.id)
 	} else { //展示
 	  getPublishPackageDetailsHandle()
 	}

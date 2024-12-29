@@ -40,7 +40,7 @@
                 <button class="btn btn-confirm" @click="editPage(item)">编辑</button>
               </block>
               <block v-if="current === 1">
-                <navigator :url="`/pages/information/MyPublish/detail?publishOrderId=${item.id}`"><button class="btn btn-confirm">重新上架</button></navigator>
+                <navigator :url="`/pages/information/MyPublish/detail?id=${item.id}`"><button class="btn btn-confirm">重新上架</button></navigator>
               </block>
             </view>
           </view>
@@ -134,7 +134,7 @@ const tabClick = (i, item) => {
 const editPage = (item) => {
 	uni.$emit('update',{msg:'页面更新'})
 	uni.navigateTo({
-		url: `/pages/information/MyPublish/detail?publishOrderId=${item.id}`
+		url: `/pages/information/MyPublish/detail?id=${item.id}`
 	})
 }
 //下架
