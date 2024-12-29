@@ -4,10 +4,8 @@
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 				<text class="title-xq">详情</text>
-				<image v-if="!ifEdit" @click="jumpJieshi" class="image-wenhao"
-					src="/static/images/warehouse/numberDetail/direct.png" />
-				<image v-if="!ifEdit" @click="clickShaiXUan" class="image-shaixuan"
-					src="/static/images/warehouse/numberDetail/shaixuan.png" />
+				<image v-if="!ifEdit" @click="jumpJieshi" class="image-wenhao" src="/static/images/warehouse/numberDetail/direct.png" />
+				<image v-if="!ifEdit" @click="clickShaiXUan" class="image-shaixuan" src="/static/images/warehouse/numberDetail/shaixuan.png" />
 				<text v-if="!ifEdit" @click="clickShaiXUan" class="title-shaixuan">筛选</text>
 			</view>
 			<view class="view-search" v-if="!ifEdit">
@@ -27,8 +25,7 @@
 		</view>
 
 		<view class="view-page-class">
-			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
-				:default-page-no="0" :default-page-size="10">
+			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -39,29 +36,22 @@
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp" class="image-ghpp"
-									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
 								<text class="text-bai-num">总计价格</text>
-								<image @click.stop="switchState(index,false)" class="image-close"
-									src="/static/images/warehouse/numberDetail/close.png"></image>
+								<image @click.stop="switchState(index,false)" class="image-close" src="/static/images/warehouse/numberDetail/close.png"></image>
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box1"
-										v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
-										<view class="view-shi-group view-shi-group1"
-											@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+									<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
-											<view class="view-ge"
-												@click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)"
-												v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+											<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 												<text v-if="ge.ifGhpp" class="view-xhd">•</text>
 											</view>
@@ -72,20 +62,15 @@
 						</view>
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup"
-								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp" class="image-ghpp"
-									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
-								<image @click.stop="switchState(index,true)" class="image-open"
-									src="/static/images/warehouse/numberDetail/open.png"></image>
+								<image @click.stop="switchState(index,true)" class="image-open" src="/static/images/warehouse/numberDetail/open.png"></image>
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList"
-										:key="indexShi"
-										@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
 										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
@@ -99,37 +84,29 @@
 				<view class="foot1" v-else>
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-								@click="clickQuanxuan('bai',index,0,0)">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="clickQuanxuan('bai',index,0,0)">
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<view class="view-select-box">
 									<view class="view-select-quan"></view>
 									<text class="text-select">{{bai.selectCount}}张</text>
 								</view>
-								<image v-if="bai.ifSelectBai&&bai.banknoteQuantities>0" class="image-xieyi  weizhi-top"
-									src="/static/images/login/xieyi_.png" />
+								<image v-if="bai.ifSelectBai&&bai.banknoteQuantities>0" class="image-xieyi  weizhi-top" src="/static/images/login/xieyi_.png" />
 								<view v-if="!bai.ifSelectBai&&bai.banknoteQuantities>0" class="view-quan weizhi-top">
 								</view>
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box1"
-										v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
-										<view class="view-shi-group view-shi-group1"
-											@click="clickQuanxuan('shi',index,indexShi,0)">
-											<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi"
-												src="/static/images/login/xieyi_.png" />
+									<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group view-shi-group1" @click="clickQuanxuan('shi',index,indexShi,0)">
+											<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi" src="/static/images/login/xieyi_.png" />
 											<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
 											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
-											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)"
-												v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-												<text v-if="!ge.ifExist" class="text-ge"
-													:class="ge.textGe">{{ge.twoLast}}</text>
-												<text v-else class="text-ge"
-													:class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<text v-if="!ge.ifExist" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+												<text v-else class="text-ge" :class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
 											</view>
 										</view>
 									</view>
@@ -156,19 +133,14 @@
 						<view v-if="selectTab==1" class="view-tag-1">
 							<text class="text-title">类型</text>
 							<view class="view-tag-box">
-								<text @click="checkTag(1)"
-									:class="selectCPTag ==1 ?'text-tag-select':'text-tag-unselect'">散钞</text>
-								<text @click="checkTag(2)"
-									:class="selectCPTag ==2 ?'text-tag-select':'text-tag-unselect'">标十</text>
-								<text @click="checkTag(3)"
-									:class="selectCPTag ==3 ?'text-tag-select':'text-tag-unselect'">标百</text>
+								<text @click="checkTag(1)" :class="selectCPTag ==1 ?'text-tag-select':'text-tag-unselect'">散钞</text>
+								<text @click="checkTag(2)" :class="selectCPTag ==2 ?'text-tag-select':'text-tag-unselect'">标十</text>
+								<text @click="checkTag(3)" :class="selectCPTag ==3 ?'text-tag-select':'text-tag-unselect'">标百</text>
 							</view>
 							<view v-for="(item,index) in hmTagList">
 								<text class="text-title">{{item.name}}</text>
 								<view class="view-tag-box">
-									<text v-for="(tag,indexTag) in item.list"
-										:class="tag.ifSelect?'text-tag-select':'text-tag-unselect'"
-										@click="clickHMXZ(tag.id,index,indexTag,tag.name)">{{tag.name}}</text>
+									<text v-for="(tag,indexTag) in item.list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'" @click="clickHMXZ(tag.id,index,indexTag,tag.name)">{{tag.name}}</text>
 								</view>
 							</view>
 						</view>
@@ -177,8 +149,7 @@
 							<label class="label-wc" @click="clickWC">完成</label>
 						</view>
 						<view v-if="selectTab==2" class="view-tag-2">
-							<text @click="clickMoreQD(tag.id,tag.name)" v-for="(tag,index) in tagObj.more[0].list"
-								class="text-tag-unselect">{{tag.name}}</text>
+							<text @click="clickMoreQD(tag.id,tag.name)" v-for="(tag,index) in tagObj.more[0].list" class="text-tag-unselect">{{tag.name}}</text>
 						</view>
 					</view>
 				</view>
@@ -190,15 +161,10 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
 			</view>
-
-			<view class="view-box2" v-if="userSelectCount==0">
-				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
-				<text class="text-shanchu text-shanchu-gery">删除</text>
-			</view>
-			<view class="view-box2" v-else @click="clickOpenPoupSc">
-				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu text-shanchu-yellow">删除</text>
-			</view>
+			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
+			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
+			<label class="class-fb class-opacity" v-if="userSelectCount==0">出售</label>
+			<label class="class-fb" v-else @click="clickJumpSc">出售</label>
 
 		</view>
 		<view>
@@ -210,11 +176,9 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
+		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst"
-			@close="closePopDiscussNumberDetail">
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail">
 		</NumberDiscussPrice>
 	</view>
 </template>
@@ -287,6 +251,16 @@
 		numbers: []
 	});
 
+	const clickJumpSc = () => {
+
+		deleteForm.value.productCategoryId = productCategoryId.value;
+		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.numbers = [...deleteNumberList];
+		console.log(JSON.stringify(deleteForm.value))
+		uni.navigateTo({
+			url: '/pages/information/MyPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
+		})
+	}
 	const clickOpenPoupSc = () => {
 		popupDelete.value.open()
 	}
@@ -1682,28 +1656,43 @@
 				margin-left: 10rpx;
 			}
 
-			.image-shanchu {
-				width: 26rpx;
-				height: 34rpx;
-			}
 
-			.text-shanchu {
+			.class-sc {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 180rpx;
+				height: 74rpx;
+				border-radius: 38rpx;
+				border: 2rpx solid #FFC400;
 				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
+				font-weight: 600;
 				font-size: 30rpx;
-				color: #ABABAB;
-				line-height: 30rpx;
-				text-align: left;
-				margin-left: 6rpx;
-			}
-
-			.text-shanchu-gery {
-				color: #ABABAB;
-			}
-
-			.text-shanchu-yellow {
 				color: #FFC400;
+				line-height: 30rpx;
+				margin-left: 200rpx;
 			}
+
+			.class-opacity {
+				opacity: 0.5;
+			}
+
+			.class-fb {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 180rpx;
+				height: 74rpx;
+				background: #FFC400;
+				border-radius: 38rpx;
+				ont-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				margin-left: 30rpx;
+			}
+
 		}
 
 		.view-popup-sc {
