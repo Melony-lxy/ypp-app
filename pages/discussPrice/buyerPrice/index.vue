@@ -130,7 +130,7 @@
 		onLoad
 	} from "@dcloudio/uni-app";
 	import {
-		negotiationList
+		negotiationList0
 	} from '/enum/Test.js'
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
@@ -145,7 +145,7 @@
 		});
 	};
 	const queryList = (pageNo, pageSize) => {
-		let newItems = negotiationList;
+		let newItems = negotiationList0;
 		paging.value.completeByNoMore(newItems, true);
 
 	};
