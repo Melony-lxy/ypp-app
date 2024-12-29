@@ -43,7 +43,11 @@
 			  </view> -->
 		  </view>
 		</view>
-		<RateSelect :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" />
+		<RateSelect 
+		  :rateId="data.appraisalInstitutionId" 
+		  :selectedLabelRateIndex="selectedLabelRateIndex" 
+		  :selectedLabelRateIndex2="selectedLabelRateIndex2" 
+		  @updateRate="updateRateId" />
       </view>
 	  
 	   <view class="section-box" style="padding-bottom: 24rpx;">
@@ -104,7 +108,7 @@ const joinBankNoteNumber = (str) => {
 //鉴定机构
 const updateRateId = (appraisalInstitutionId, index, index2) => {
 	console.log(appraisalInstitutionId, index, index2)
-	data.value.appraisalInstitution = appraisalInstitutionId
+	data.value.appraisalInstitutionId = appraisalInstitutionId
 	// selectedLabelRateIndex.value = index;
 	// selectedLabelRateIndex2.value = index2;
 	// addForm.value.rateId = id;
@@ -119,12 +123,12 @@ const checkChange = (props, value) => {
 }
 const submitHandle = (parent) => {
 	console.log(parent.isShowEdit)
-	const { transactionUnitPrice, productCondition, appraisalInstitution } = data.value
+	const { transactionUnitPrice, productCondition, appraisalInstitutionId } = data.value
 	const params = {
 		minimumConfirmationQuantity: minimumConfirmationQuantity.value,
 		transactionUnitPrice,
 		productCondition,
-		appraisalInstitution
+		appraisalInstitutionId
 	}
 
 	emits('callBack', params)
