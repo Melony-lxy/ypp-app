@@ -20,8 +20,7 @@
 			</view>
 		</view>
 		<view class="view-page-loose">
-			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
-				:default-page-no="0" :default-page-size="10">
+			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -31,10 +30,8 @@
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
 						<view class="view-shi-box" :class="shi.ifContainGhpp?'view-shi-box2':'view-shi-box1'">
-							<view class="view-shi"
-								@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false,true)">
-								<image v-if="shi.ifContainGhpp" class="image-ghpp"
-									src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+							<view class="view-shi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,false,true)">
+								<image v-if="shi.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-shi-name">{{shi.firstNumber}}</text>
 								<view class="view-select-box">
 									<view class="view-select-quan"></view>
@@ -44,8 +41,7 @@
 							<scroll-view class="view-ge-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="view-ge">
 									<view class="view-ge-box" v-for="(ge,indexGe) in shi.numberList">
-										<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)"
-											class="view-text-margin" :class="ge.viewTextMargin">
+										<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifExist)" class="view-text-margin" :class="ge.viewTextMargin">
 											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 											<text v-if="ge.ifGhpp" class="view-xhd">•</text>
 										</view>
@@ -65,22 +61,18 @@
 									<view class="view-select-quan"></view>
 									<text class="text-select">{{shi.selectCount}}张</text>
 								</view>
-								<image v-if="shi.ifSelectShi" class="image-xieyi"
-									src="/static/images/login/xieyi_.png" />
+								<image v-if="shi.ifSelectShi" class="image-xieyi" src="/static/images/login/xieyi_.png" />
 								<view v-if="!shi.ifSelectShi" class="view-quan">
 								</view>
 							</view>
 							<scroll-view class="view-ge-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="view-ge">
-									<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)"
-										v-for="(ge,indexGe) in shi.numberList">
+									<view class="view-ge-box" @click="clickQuanxuan('ge',indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList">
 										<view v-if="!ge.ifExist" class="view-text-margin" :class="ge.viewTextMargin">
 											<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 										</view>
-										<view v-else class="view-text-margin"
-											:class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
-											<text class="text-ge"
-												:class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
+										<view v-else class="view-text-margin" :class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
+											<text class="text-ge" :class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
 										</view>
 									</view>
 								</view>
@@ -96,14 +88,10 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">全选</text>
 			</view>
-			<view class="view-box2" v-if="userSelectCount==0">
-				<image class="image-shanchu" src="/static/images/head/grey_delete.png"></image>
-				<text class="text-shanchu text-shanchu-gery">删除</text>
-			</view>
-			<view class="view-box2" v-else @click="clickOpenPoupSc">
-				<image class="image-shanchu" src="/static/images/head/yellow_delete.png"></image>
-				<text class="text-shanchu text-shanchu-yellow">删除</text>
-			</view>
+			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
+			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
+			<label class="class-fb class-opacity" v-if="userSelectCount==0">出售</label>
+			<label class="class-fb" v-else @click="clickJumpSc">出售</label>
 		</view>
 		<view>
 			<uni-popup ref="popupDelete" type="center">
@@ -114,11 +102,9 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
 		</NumberDetailPop>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst"
-			@close="closePopDiscussNumberDetail">
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail">
 		</NumberDiscussPrice>
 	</view>
 </template>
@@ -207,6 +193,16 @@
 	// 		})
 	// 	});
 	// };
+	const clickJumpSc = () => {
+
+		deleteForm.value.productCategoryId = productCategoryId.value;
+		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.numbers = [...deleteNumberList];
+		console.log(JSON.stringify(deleteForm.value))
+		uni.navigateTo({
+			url: '/pages/information/MyPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
+		})
+	}
 	const clickOpenPoupSc = () => {
 		popupDelete.value.open()
 	}
@@ -877,27 +873,40 @@
 				margin-left: 10rpx;
 			}
 
-			.image-shanchu {
-				width: 26rpx;
-				height: 34rpx;
-			}
-
-			.text-shanchu {
+			.class-sc {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 180rpx;
+				height: 74rpx;
+				border-radius: 38rpx;
+				border: 2rpx solid #FFC400;
 				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
+				font-weight: 600;
 				font-size: 30rpx;
-				// color: #ABABAB;
-				line-height: 30rpx;
-				text-align: left;
-				margin-left: 6rpx;
-			}
-
-			.text-shanchu-gery {
-				color: #ABABAB;
-			}
-
-			.text-shanchu-yellow {
 				color: #FFC400;
+				line-height: 30rpx;
+				margin-left: 200rpx;
+			}
+
+			.class-opacity {
+				opacity: 0.5;
+			}
+
+			.class-fb {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 180rpx;
+				height: 74rpx;
+				background: #FFC400;
+				border-radius: 38rpx;
+				ont-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				margin-left: 30rpx;
 			}
 		}
 
