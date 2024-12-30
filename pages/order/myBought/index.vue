@@ -269,9 +269,10 @@ const copyClipboar = async(value) => {
 
 const toPay = (item) => {
   const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
-  const orderCode = item[idefOrderInfoVO(item.orderSource)].orderCode
-  const url = orderSource === '001' ? '/pages/order/confirmOrder/index' : '/pages/information/goodsDetail/orderConfirm'
-  uni.navigateTo({ url: `${url}?orderCode=${orderCode}` })
+  const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
+  alert(totalPrice)
+  // const url = orderSource === '001' ? '/pages/order/confirmOrder/index' : '/pages/information/goodsDetail/orderConfirm'
+  // uni.navigateTo({ url: `${url}?orderCode=${orderCode}` })
 }
 
 const dataList = ref([])
