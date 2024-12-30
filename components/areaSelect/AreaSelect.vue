@@ -3,7 +3,7 @@
 		<uni-popup ref="popupArea" type="bottom" @change="changePop">
 			<view class="view-popup-area">
 				<view class="view-popup-area-head">
-					<text class="text-xz-diqu">选择银行卡所在地区</text>
+					<text class="text-xz-diqu">选择所在地区</text>
 					<image class="image-cha" src="/static/images/head/close_grey.png" @click="clickAreaClose">
 					</image>
 				</view>
@@ -16,28 +16,22 @@
 				</view>
 				<text class="text-little-mz" v-show="areaTab==0">选择省份</text>
 				<view class="view-select-box" v-show="areaTab==0">
-					<view class="view-select-little-box" v-for="(item,index) in shengList" :key="index"
-						@click="clickXzdq(index,item.name)">
-						<text class="text-select-little"
-							:class="index==shengIndex?'text-select-little-selected':''">{{item.name}}</text>
+					<view class="view-select-little-box" v-for="(item,index) in shengList" :key="index" @click="clickXzdq(index,item.name,item.val)">
+						<text class="text-select-little" :class="shengCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
 						<image class="image-select-little" src="/static/images/user/enter.png" />
 					</view>
 				</view>
 				<text class="text-little-mz" v-show="areaTab==1">选择城市</text>
 				<view class="view-select-box" v-show="areaTab==1">
-					<view class="view-select-little-box" v-for="(item,index) in shiList" :key="index"
-						@click="clickXzdq(index,item.name)">
-						<text class="text-select-little"
-							:class="index==shiIndex?'text-select-little-selected':''">{{item.name}}</text>
+					<view class="view-select-little-box" v-for="(item,index) in shiList" :key="index" @click="clickXzdq(index,item.name,item.val)">
+						<text class="text-select-little" :class="shiCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
 						<image class="image-select-little" src="/static/images/user/enter.png" />
 					</view>
 				</view>
 				<text class="text-little-mz" v-show="areaTab==2">选择地区</text>
 				<view class="view-select-box" v-show="areaTab==2">
-					<view class="view-select-little-box" v-for="(item,index) in quList" :key="index"
-						@click="clickXzdq(index,item.name)">
-						<text class="text-select-little"
-							:class="index==quIndex?'text-select-little-selected':''">{{item.name}}</text>
+					<view class="view-select-little-box" v-for="(item,index) in quList" :key="index" @click="clickXzdq(index,item.name,item.val)">
+						<text class="text-select-little" :class="quCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
 						<image class="image-select-little" src="/static/images/user/enter.png" />
 					</view>
 				</view>
@@ -61,17 +55,17 @@
 	} from '/enum/regionsEnum.js'
 
 	const props = defineProps({
-		sheng: {
-			type: Number,
-			default: null,
+		shengCode: {
+			type: String,
+			default: '',
 		},
-		shi: {
-			type: Number,
-			default: null,
+		shiCode: {
+			type: String,
+			default: '',
 		},
-		qu: {
-			type: Number,
-			default: null,
+		quCode: {
+			type: String,
+			default: '',
 		}
 	});
 	const emit = defineEmits(['close', 'optionSelected']);
@@ -84,6 +78,9 @@
 	const shengName = ref('');
 	const shiName = ref('');
 	const quName = ref('');
+	const shengCode = ref('');
+	const shiCode = ref('');
+	const quCode = ref('');
 	const shengIndex = ref(null);
 	const shiIndex = ref(null);
 	const quIndex = ref(null);
@@ -96,9 +93,10 @@
 	const clickAreaClose = () => {
 		popupArea.value.close()
 	}
-	const clickXzdq = (index, name) => {
+	const clickXzdq = (index, name, val) => {
 		if (areaTab.value == 0) {
 			shengName.value = name;
+			shengCode.value = val;
 			shengIndex.value = index;
 			shiList.value = shengList.value[index].items;
 			shiName.value = '';
@@ -108,6 +106,7 @@
 			areaTab.value = 1;
 		} else if (areaTab.value == 1) {
 			shiName.value = name;
+			shiCode.value = val;
 			shiIndex.value = index;
 			quList.value = shiList.value[index].items;
 			quName.value = '';
@@ -115,12 +114,22 @@
 			areaTab.value = 2;
 		} else if (areaTab.value == 2) {
 			quName.value = name;
+			quCode.value = val;
 			quIndex.value = index;
 			areaAll.value = '';
 			areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
 			popupArea.value.close();
 			areaTab.value = 0;
-			emit('optionSelected', shengIndex.value, shiIndex.value, quIndex.value, areaAll.value);
+			let obj = {
+				shengCode: shengCode.value,
+				shengName: shengName.value,
+				shiCode: shiCode.value,
+				shiName: shiName.value,
+				quCode: quCode.value,
+				quName: quName.value,
+				areaAll: areaAll.value
+			}
+			emit('optionSelected', obj);
 		} else {}
 	};
 
@@ -130,31 +139,38 @@
 		}
 	}
 
-	// 选择选项后，触发事件返回给父组件
-	const selectOption = (option) => {
-		isPopupVisible.value = false;
-		emit('optionSelected', option); // 通过 $emit 返回选中的选项
-	};
 
 	onLoad(() => {
 		shengList.value = regions.value;
-		if (props.sheng || props.sheng == 0) {
-			shengIndex.value = props.sheng;
-			shiList.value = shengList.value[shengIndex.value].items;
-			shengName.value = shengList.value[shengIndex.value].name;
+		if (props.shengCode) {
+			shengList.value.forEach(p => {
+				if (props.shengCode == p.val) {
+					shengCode.value = p.val;
+					shiList.value = p.items;
+					shengName.value = p.name;
+				}
+			})
 		} else {
 			shiList.value = shengList.value[0].items;
 		}
-		if (props.shi || props.shi == 0) {
-			shiIndex.value = props.shi;
-			quList.value = shiList.value[shiIndex.value].items;
-			shiName.value = shiList.value[shiIndex.value].name;
+		if (props.shiCode) {
+			shiList.value.forEach(p => {
+				if (props.shiCode == p.val) {
+					shiCode.value = p.val;
+					quList.value = p.items;
+					shiName.value = p.name;
+				}
+			})
 		} else {
 			quList.value = shiList.value[0].items;
 		}
-		if (props.qu || props.qu == 0) {
-			quIndex.value = props.qu;
-			quName.value = quList.value[quIndex.value].name;
+		if (props.quCode) {
+			quList.value.forEach(p => {
+				if (props.quCode == p.val) {
+					quName.value = p.name;
+					quCode.value = p.val;
+				}
+			})
 		}
 
 

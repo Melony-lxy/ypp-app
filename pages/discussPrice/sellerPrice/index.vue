@@ -112,7 +112,7 @@
 						<text class="text-scx" v-if="[11,12,13,14,15,31,32,33,34,35,51,71,-11].includes(item.status)">参考总价:¥{{item.sumReferencePrice}}</text>
 					</view>
 					<view class="view-mjjj" v-if="item.sellQuotedType==2">
-						<image class="image-hong-cha" src="/static/images/head/close_grey.png"></image>
+						<image class="image-hong-cha" src="/static/images/head/red_cha.png.png"></image>
 						<text class="text-mjyjjyjg">卖家已拒绝该议价</text>
 					</view>
 					<view v-if="item.replyState==2" class="view-clock">
@@ -128,17 +128,17 @@
 						<view class="view-yuan-xian"></view>
 						<view class="view-hou-banyuan"></view>
 					</view>
-					<view class="view-mjty" v-if="[51, 71].includes(item.status)">
+					<view class="view-mjty" v-if="ifmyYijia&&[51, 71].includes(item.status)">
 						<text class="text-mjtyjg">¥{{item.acceptQuotedPrice}}</text>
 						<text class="text-mjtyyj">卖家已同意议价:</text>
 					</view>
-					<view class="view-mjty" v-if="[51, 71].includes(item.status)">
+					<view class="view-mjty" v-if="!ifmyYijia&&[51, 71].includes(item.status)">
 						<text class="text-mjtyjg">¥{{item.acceptQuotedPrice}}</text>
 						<text class="text-mjtyyj">买家议价:</text>
 					</view>
 					<view class="view-mjty" v-if="item.buyQuotedType==2">
 						<text class="text-mjyjjyjg">买家已拒绝该议价</text>
-						<image class="image-hong-cha" src="/static/images/head/close_grey.png"></image>
+						<image class="image-hong-cha" src="/static/images/head/red_cha.png"></image>
 					</view>
 					<view class="view-button">
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>

@@ -5,42 +5,36 @@
 			<text class="title-text">确认订单</text>
 		</view>
 		<view class="view-body">
-			<view class="view-dizhi-box">
+			<view class="view-dizhi-box" v-if="ifHaveAddress" @click="openAddressPop">
 				<view class="view-little-dizhi">
 					<view class="view-dizhi">
 						<image class="image-dizhi" src="/static/images/order/address.png"></image>
-						上海市黄浦区龙华东路818号海外滩金融A座1607室
+						{{addressName}}
 					</view>
 					<view class="view-ope">
-						<text class="text-nicheng">用户昵称张三sghrsgsnjgnj</text>
+						<text class="text-nicheng">{{receiverName}}</text>
+						<text class="text-nicheng">{{receiverPhone}}</text>
 					</view>
 				</view>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 
-			<view class="view-dizhi-box-wei">
+			<view class="view-dizhi-box-wei" v-if="!ifHaveAddress" @click="openAddressPop">
 				<image class="image-dizhi" src="/static/images/order/address.png"></image>
 				<view class="view-dizhi">
-					添加收货地址
+					选择收货地址
 				</view>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 			<view class="view-spxx">
-				<text class="text-mc">商品名称：2024年贺岁纪念钞</text>
+				<text class="text-mc">商品名称：{{productName}}</text>
 				<text class="text-gh">冠号</text>
 				<view class="view-num-list">
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
-					<text class="text-number">J0988776655</text>
+					<text class="text-number">{{crownNumbers}}</text>
 				</view>
 				<view class="view-mc">
 					<view class="view-hei">货品金额</view>
-					<view class="view-hong">¥288800.00</view>
+					<view class="view-hong">¥{{amount}}</view>
 				</view>
 				<view class="view-mc">
 					<view class="view-hei">邮费</view>
@@ -48,16 +42,15 @@
 				</view>
 				<view class="view-mc">
 					<view class="view-hei">合计</view>
-					<view class="view-hong">¥288800.00</view>
+					<view class="view-hong">¥{{total}}</view>
 				</view>
 			</view>
 		</view>
 		<view class="foot-button">
 			<label class="label-zhifu" @click="openPayPop">立即支付</label>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="total"/>
-
-
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="total" />
+		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
 	</view>
 </template>
 
@@ -69,26 +62,65 @@
 		onLoad
 	} from "@dcloudio/uni-app";
 	import {
-		buyer2Pay
+		buyer2Pay,sa
 	} from '/api/trade/trade.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
-	const payHave = ref(false); 
+	import AddressPop from '@/components/addressPop/AddressPop.vue';
+	const payHave = ref(false);
+	const addressHave = ref(false);
 	const bargainId = ref('');
-	
-	// const  = ref('');
-	const orderCode  = ref('');
+	const orderCode = ref('');
+
+	const ifHaveAddress = ref(false);
+	const addressName = ref('');
+	const receiverName = ref('');
+	const receiverPhone = ref('');
+	const addressId = ref('');
+
+
+	const productName = ref('');
+	const crownNumbers = ref('');
+	const amount = ref('');
 	const total = ref('');
+	// const userAddressList = ref([]);
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+
+	const updateAddress = (obj) => {
+		console.log(JSON.stringify(obj))
+		ifHaveAddress.value = true;
+		addressId.value = obj.id + '';
+		receiverName.value = obj.receiverName;
+		receiverPhone.value = obj.receiverPhone;
+		addressName.value = obj.province + obj.city + obj.district + obj.detailAddress;
+	};
 	const openPayPop = () => {
+		
 		payHave.value = true;
 	};
 	const closePayPop = () => {
 		payHave.value = false;
 	};
+	const openAddressPop = () => {
+		addressHave.value = true;
+	};
+	const closeAddressPop = () => {
+		addressHave.value = false;
+	};
 	onLoad((options) => {
 		if (options.bargainId) {
+			console.log(options.bargainId)
 			bargainId.value = options.bargainId;
 			buyer2Pay(bargainId.value).then(res => {
 				console.log(JSON.stringify(res))
+				let buyVo = res.data;
+				productName.value = buyVo.productName;
+				crownNumbers.value = buyVo.crownNumbers;
+				amount.value = buyVo.amount || 0.1;
+				total.value = buyVo.total || 0.1;
 			})
 		}
 	})
@@ -200,6 +232,7 @@
 							font-size: 28rpx;
 							color: #ABABAB;
 							line-height: 28rpx;
+							margin-right: 20rpx;
 						}
 					}
 				}
@@ -284,6 +317,8 @@
 						font-size: 28rpx;
 						color: #ABABAB;
 						line-height: 36rpx;
+						// margin-left: 10rpx;
+						margin-right: 15rpx;
 					}
 				}
 
