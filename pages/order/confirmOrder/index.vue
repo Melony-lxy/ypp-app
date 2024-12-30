@@ -101,10 +101,14 @@
 		addressName.value = obj.province + obj.city + obj.district + obj.detailAddress;
 	};
 	const openPayPop = () => {
-		saveBargainOrder().then(res=>{
+		saveBargainOrder({
+			"bargainId": bargainId.value,
+			"userAddressId": addressId.value
+		}).then(res => {
+			console.log(JSON.stringify(res))
 			payHave.value = true;
 		})
-		
+
 	};
 	const closePayPop = () => {
 		payHave.value = false;

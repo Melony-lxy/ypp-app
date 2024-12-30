@@ -1,26 +1,18 @@
 <template>
 	<view class="view-classification">
 		<view class="view-rate-big">
-			<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in biaoqian"
-				:key="index">
-				<label class="label-common-big"
-					:class="selectedLabelIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
-				<image v-if="selectedLabelIndex === index" class="image-select"
-					src="/static/images/warehouse/addWarehouse/select.png"></image>
+			<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in biaoqian" :key="index">
+				<label class="label-common-big" :class="selectedLabelIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
+				<image v-if="selectedLabelIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 			</view>
 		</view>
 		<view class="view-rate-little" style="padding-top: 36rpx; border-radius: 12rpx 12rpx 0 0;">
-			<label class="label-common"
-				:class="selectedLabelIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
-				@click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
+			<label class="label-common" :class="selectedLabelIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
-		<view class="view-rate-little"
-			style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
-			<label class="label-common"
-				:class="selectedLabelIndex3 === index ? 'label-rate-little-selected' : 'label-rate-little'"
-				@click="clickClass3(index,item.id)" v-for="(item, index) in biaoqian3" :key="index">
+		<view class="view-rate-little" style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
+			<label class="label-common" :class="selectedLabelIndex3 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass3(index,item.id)" v-for="(item, index) in biaoqian3" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
@@ -58,6 +50,10 @@
 		selectedLabelIndex3: {
 			type: Number,
 			default: 0,
+		},
+		classificationId: {
+			type: String,
+			default: '',
 		}
 	});
 	const emit = defineEmits(['updateClassification']);
@@ -105,13 +101,34 @@
 	onLoad(() => {
 		getMoneyItemList().then(res => {
 			biaoqian.value = res.data;
-			selectedLabelIndex.value = props.selectedLabelIndex;
-			selectedLabelIndex2.value = props.selectedLabelIndex2;
-			selectedLabelIndex3.value = props.selectedLabelIndex3;
-			biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
-			biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
-			emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, selectedLabelIndex
-				.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
+
+			if (props.classificationId) {
+				for (let i = 0; i < biaoqian.value.length; i++) {
+					const biaoqianLittleFor2 = biaoqian.value[i].childList;
+					for (let j = 0; j < biaoqianLittleFor2.length; j++) {
+						const biaoqianLittleFor3 = biaoqianLittleFor2[j].childList;
+						for (let k = 0; k < biaoqianLittleFor3.length; k++) {
+							let thirdVo = biaoqianLittleFor3[k];
+							if (thirdVo.id == props.classificationId) {
+								selectedLabelIndex.value = i;
+								selectedLabelIndex2.value = j;
+								selectedLabelIndex3.value = k;
+								biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
+								biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+							}
+						}
+					}
+				}
+			} else {
+				selectedLabelIndex.value = props.selectedLabelIndex;
+				selectedLabelIndex2.value = props.selectedLabelIndex2;
+				selectedLabelIndex3.value = props.selectedLabelIndex3;
+				biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
+				biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+				emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, selectedLabelIndex
+					.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
+			}
+
 		})
 	});
 </script>
