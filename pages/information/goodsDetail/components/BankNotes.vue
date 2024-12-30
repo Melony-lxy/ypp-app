@@ -8,7 +8,10 @@
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}</view>
       <view class="mark-row">
-        <view class="left"><text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text><text class="mark">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text></view>
+   <!--     <view class="left">
+			<text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text>
+			<text class="mark" v-if="data.appraisalInstitutionName || data.certificationLabelName ">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text>
+		</view> -->
         <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice }}</text></view>
       </view>
     </view>
@@ -48,7 +51,7 @@ const joinBankNoteNumber = (str) => {
   .nums-box {
     background: #fff;
     border-radius: 12rpx;
-    padding: 20rpx;
+    padding: 30rpx 20rpx;
     margin: 4rpx 4rpx 0;
   }
 

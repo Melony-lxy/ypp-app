@@ -4,15 +4,6 @@
 	<custom-nav-bar>参数</custom-nav-bar>
 	
     <view class="pop-body">
-	   <view class="section-box">
-		   <view class="fh-item">
-		     <view class="left">标签 <text class="info">{{ data.bankNoteNumberTags }}</text></view>
-		     <view class="right">
-		       <view class="select-btn"><uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right"
-		           size="18"></uni-icons></view>
-		     </view>
-		   </view>
-	   </view>
       <view class="section-box">
 		<view class="fh-item">
 		  <view class="left">藏品数量</view>
@@ -26,29 +17,10 @@
 		  <view class="left">交易单价</view>
 		  <view class="right"><input class="input" type="number" v-model="data.transactionUnitPrice"><text class="unit">¥</text></view>
 		</view>
-		<view class="fh-item" style="display: block;">
-		  <view class="left">品相</view>
-		  <view>
-			<AppearanceSelect :appearanceName="data.productCondition" @updateAppearance="updateAppearanceId" />	
-		  </view>
-		</view>
 				
-		<view class="fh-item" style="border-bottom: none;">
-		  <view class="left">鉴定机构</view>
-		  <view class="right" style="text-align: left;"> 
-<!-- 			  <view class="radio-box">
-			    <view class="radio-cell" v-for="item in gradeLevelList" :class="(item.value === data.appraisalInstitution) && 'active'" @click="checkChange('appraisalInstitution', item.value)">{{ item.name }}</view>
-			  </view> -->
-		  </view>
-		</view>
-		<RateSelect 
-		  :rateId="data.appraisalInstitutionId" 
-		  :selectedLabelRateIndex="selectedLabelRateIndex" 
-		  :selectedLabelRateIndex2="selectedLabelRateIndex2" 
-		  @updateRate="updateRateId" />
       </view>
 	  
-	   <view class="section-box" style="padding-bottom: 24rpx;">
+	   <view class="section-box" style="padding-bottom: 60rpx;">
 		   <view class="title-h2">添加号码详情</view>
 		   <view>{{ joinBankNoteNumber(data.bankNoteNumberDetails) }}</view>
 		   <!-- <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
@@ -74,29 +46,13 @@ import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue
 const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
-const productConditionList = ref([{name: '全品', value: 0 }, {name: '上品 ', value: 1 }, {name: '中品 ', value: 2 }, {name: '差品 ', value: 3 }])
-const gradeLevelList = ref([{name: '未评级', value: 1 }, {name: 'PMG评级', value: 2 }, {name: 'ACG评级', value: 3}])
 const data = ref(null)
-const selectedLabelRateIndex = ref(null)
-const selectedLabelRateIndex2 = ref(null)
-const apearanceName = ref('')
-const map_productCondition = {
-	0: '全品',
-	1: '上品',
-	2: '中品',
-	3: '差品'
-}
-
 const imageTotal = computed(() => {
 	return uploadImg.value?._tempFiles.length || 0
 })
 const openPop = (v) => {
   popup.value.open()
   data.value = v
-}
-
-const updateAppearanceId = (v)=> {
-	data.value.productCondition = v
 }
 
 const minimumConfirmationQuantity = computed(() => {
@@ -109,15 +65,6 @@ const joinBankNoteNumber = (str) => {
   return toArr.join('、') || ''
 }
 
-//鉴定机构
-const updateRateId = (appraisalInstitutionId, index, index2) => {
-	console.log(appraisalInstitutionId, index, index2)
-	data.value.appraisalInstitutionId = appraisalInstitutionId
-	// selectedLabelRateIndex.value = index;
-	// selectedLabelRateIndex2.value = index2;
-	// addForm.value.rateId = id;
-}
-
 const closePop = () => {
   popup.value.close()
 }
@@ -126,13 +73,10 @@ const checkChange = (props, value) => {
   data.value[props] = value
 }
 const submitHandle = (parent) => {
-	console.log(parent.isShowEdit)
-	const { transactionUnitPrice, productCondition, appraisalInstitutionId } = data.value
+	const { transactionUnitPrice} = data.value
 	const params = {
 		minimumConfirmationQuantity: minimumConfirmationQuantity.value,
 		transactionUnitPrice,
-		productCondition,
-		appraisalInstitutionId
 	}
 
 	emits('callBack', params)

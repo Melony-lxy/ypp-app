@@ -6,26 +6,31 @@
     <view class="view-body" v-if="dataInfo">
       <!-- card-section start -->
       <view class="card-section">
-	   <!-- 发布订单-->
-		 <block v-if="orderSource === '002'">
-			 <view class="publish-pro-info">
-				<view class="img-box">
-				  <image class="img" :src="dataInfo.itemImageUrl"></image>
-				</view>
-				<view class="right-info">
-				  <view class="title">{{ dataInfo.productName }}</view>
-				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
-				</view>
-			  </view>
-			  <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
-			  	<BankNotes :data="item" />
-			  </view>
-		  </block>
-		<block v-else>
-		<view class="pro-info">商品名称：{{ dataInfo.productName }}</view> 
-		 <SelectedCrownNumberList  :data="dataInfo.crownDetailVOs" />
-		</block>
-		
+        <!-- 发布订单-->
+        <block v-if="orderSource === '002'">
+          <view class="publish-pro-info">
+            <view class="img-box">
+              <image class="img" :src="dataInfo.itemImageUrl"></image>
+            </view>
+            <view class="right-info">
+              <view class="title">{{ dataInfo.productName }}</view>
+              <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+            </view>
+          </view>
+          <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+            <BankNotes :data="item" />
+          </view>
+        </block>
+        <block v-else>
+          <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
+          <view class="selected-info">
+            <view class="selected-title">选择冠号(共{{ dataInfo.crownNumbers.length }}张)</view>
+            <view class="selected-main">
+              {{ getCrownNumbers(dataInfo.crownNumbers) }}
+            </view>
+          </view>
+        </block>
+
       </view>
       <!-- card-section END -->
       <!-- card-section start -->
@@ -35,9 +40,9 @@
           <view class="addressee-info">
             <view class="title-h2">收件人信息</view>
             <view class="user-row">
-				<text class="nick">{{ dataInfo.addressUserName }}</text>
-				<text class="tel">{{ dataInfo.addressUserPhone }}</text>
-			</view>
+              <text class="nick">{{ dataInfo.addressUserName }}</text>
+              <text class="tel">{{ dataInfo.addressUserPhone }}</text>
+            </view>
             <view class="address-row">{{ dataInfo.address }}</view>
           </view>
         </view>
@@ -45,23 +50,24 @@
           <view class="title-h2">物流信息</view>
           <input class="input-field" v-model="formData.trackingNumber" placeholder="请填写快递单号" />
           <view class="title-h2">上传照片 <text class="tip-upload">*最多上传5张图片</text></view>
-		  <!-- 图片上传 -->
-		  <custom-upload-image ref="uploadImg" :uploadUrl="formData.sentPictUrls" @callBack="getUploadImg" :MAX_COUNT="4" />
+          <!-- 图片上传 -->
+          <custom-upload-image ref="uploadImg" :uploadUrl="formData.sentPictUrls" @callBack="getUploadImg"
+            :MAX_COUNT="4" />
         </view>
       </view>
       <!-- card-section END -->
     </view>
-	
-	<view class="fixed-bottom" @touchmove.prevent>
-	  <view class="inner-section">
-	    <button class="contact-btn" open-type="contact">
-	      <image src="/static/images/order/contact.png"></image>联系
-	    </button>
-	    <view class="btn-group" @tap="submitHandle">
-	      <button class="btn btn-confirm">确定</button>
-	    </view>
-	  </view>
-	</view>
+
+    <view class="fixed-bottom" @touchmove.prevent>
+      <view class="inner-section">
+        <button class="contact-btn" open-type="contact">
+          <image src="/static/images/order/contact.png"></image>联系
+        </button>
+        <view class="btn-group" @tap="submitHandle">
+          <button class="btn btn-confirm">确定</button>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 <script setup>
@@ -74,47 +80,54 @@ const dataInfo = ref(null)
 const orderCode = ref('')
 const orderSource = ref('001')
 const formData = ref({
-	trackingNumber: '',
-	sentPictUrls: ''
+  trackingNumber: '',
+  sentPictUrls: ''
 })
 
-const submitHandle = async() => {
+const submitHandle = async () => {
   const sentPictUrls = formData.value.sentPictUrls.split(',')
   const params = {
-	sentPictUrls,
-	trackingNumber: formData.value.trackingNumber,
-	orderCode: orderCode.value,
+    sentPictUrls,
+    trackingNumber: formData.value.trackingNumber,
+    orderCode: orderCode.value,
   }
-  if(!formData.value.trackingNumber) {
-	  uni.showToast({
-	  	title: '请输入物流单号',
-	  	duration: 2000,
-	  	icon:"none"
-	  })
-	  return
+  if (!formData.value.trackingNumber) {
+    uni.showToast({
+      title: '请输入物流单号',
+      duration: 2000,
+      icon: "none"
+    })
+    return
   }
   const res = await shipOrderItems(params)
-  if(res.code===200) {
-	 uni.navigateTo({
-	   url: '/pages/order/mySold/index'
-	 }) 
+  if (res.code === 200) {
+    uni.navigateTo({
+      url: '/pages/order/mySold/index'
+    })
   }
 }
+
+const getCrownNumbers = (arr) => {
+  return arr.join('、') || ''
+}
+
 const getUploadImg = (imgList) => {
   formData.value.sentPictUrls = imgList.join(',')
 }
 
-const getSellerOrderDetailHandle = async(orderCode) => {
-	const res = await getSellerOrderDetail({ orderCode})
-	if(res.code !== 200) return
-	const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
-	orderSource.value = res.data.orderSource
-	dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
-} 
+const getSellerOrderDetailHandle = async (orderCode) => {
+  uni.showLoading({ title: '' })
+  const res = await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
+  uni.hideLoading()
+  if (res.code !== 200) return
+  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  orderSource.value = res.data.orderSource
+  dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
+}
 onLoad((e) => {
-	const _orderCode = e.orderCode
-	orderCode.value = _orderCode
-	getSellerOrderDetailHandle(_orderCode)
+  const _orderCode = e.orderCode
+  orderCode.value = _orderCode
+  getSellerOrderDetailHandle(_orderCode)
 })
 </script>
 <style scoped lang="scss">
@@ -169,7 +182,7 @@ onLoad((e) => {
       .icon-left {
         width: 40rpx;
         height: 60rpx;
-        background: url(../../../static/images/order/step_bg.png) no-repeat;
+        background: url('/static/images/order/step_bg.png') no-repeat;
         background-size: 100% auto;
         text-align: center;
         color: #fff;
@@ -240,51 +253,4 @@ onLoad((e) => {
     }
   }
 }
-
-.publish-pro-info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 24rpx;
-
-  .img-box {
-    width: 156rpx;
-    height: 156rpx;
-    background: #FFF7DE;
-    border-radius: 12rpx;
-    margin-right: 16rpx;
-    display: flex;
-    justify-content: center;
-
-    image {
-      max-width: 70rpx;
-      max-height: 100%;
-      margin: 0 auto;
-    }
-  }
-
-  .right-info {
-    flex: 1;
-
-    .title {
-      font-weight: 500;
-      font-size: 30rpx;
-      color: #2C2E3A;
-      margin-bottom: 12rpx;
-    }
-
-
-    .desc {
-      height: 28rpx;
-      line-height: 28rpx;
-      margin-bottom: 24rpx;
-      color: #656565;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-    }
-  }
-}
 </style>
-

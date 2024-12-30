@@ -20,12 +20,6 @@
       <view class="pro-header">
         <view class="price-row"><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
         <view class="title">{{ dataObj.productName }}</view>
-        <view class="sub-info">
-          <view class="desc" :class="!showAll && 'limit'">{{ dataObj.descriptionDetails }}</view>
-          <view class="toggle-btn" @click="showAll = !showAll">展开 <image class="arrow"
-              src="/static/images/order/arr-up.png"></image>
-          </view>
-        </view>
         <view class="guarantee-row">
          <view class="cell" v-if="isHaveappraisalInstitution">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -93,6 +87,7 @@
 
       <view class="section-box">
         <view class="title-h2">商品详情</view>
+		<view class="desc">{{ dataObj.descriptionDetails }}</view>
         <view class="sub-desc">打包出售包含冠号</view>
 	    <view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
 	    	<BankNotes :data="item" />
@@ -267,8 +262,11 @@ onLoad((e) => {
     font-weight: 600;
     font-size: 28rpx;
     margin-bottom: 12rpx;
-
-
+  }
+  .desc {
+    color: #2C2E3A;
+    font-size: 28rpx;
+    margin-bottom: 28rpx;
   }
 }
 
@@ -395,7 +393,7 @@ onLoad((e) => {
     font-weight: 500;
     font-size: 32rpx;
     color: #2C2E3A;
-    margin-bottom: 12rpx;
+    margin-bottom: 18rpx;
   }
 
   .sub-info {

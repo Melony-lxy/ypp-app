@@ -415,6 +415,13 @@
 			}
 		},
 		{
+			"path" : "pages/information/MyPublish/publishSuccess",
+			"style" : 
+			{
+				"navigationBarTitleText" : "发布成功"
+			}
+		},
+		{
 			"path" : "pages/information/MyPublish/detail",
 			"style" : 
 			{

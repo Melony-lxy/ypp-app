@@ -1,53 +1,112 @@
 <template>
   <view class="container">
-	<!-- custom-nav-bar -->
-	<custom-nav-bar>异常订单</custom-nav-bar>
-	
-	<view class="view-body">
-		<view class="section-box bg">
-			<view class="title">异常订单</view>
-			<view class="desc">
-				此订单显示异常，如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
-			</view>
-			<view class="phone-row"><image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660</view>
-		</view>
-		
-		<view class="section-box">
-			<view class="info-row">商品名称：2024年贺岁纪念钞</view>
-			
-			<view class="selected-info">
-			  <view class="selected-title">选择冠号(共8张)</view>
-			  <view class="selected-main">
-			    J012345608、J012345608、J012345608
-			    J012345608、J012345608
-			  </view>
-			</view>
-			
-			<view class="order-info-box">
-			  <view class="order-item">
-			    <label>参考总价:</label>
-			    <view class="value price">¥1990.<text>00</text></view>
-			  </view>
-			  <view class="order-item">
-			    <label>成交总价:</label>
-			    <view class="value price">¥1990.<text>00</text></view>
-			  </view>
-			  <view class="order-item">
-			    <label>订单编号:</label>
-			    <view class="value">8123456783828474858 | <text class="color_deep">复制</text></view>
-			  </view>
-			  <view class="order-item">
-			    <label>创建时间:</label>
-			    <view class="value">2024-11-27 13:10:30</view>
-			  </view>
-			</view>
-			
-		</view>
-	</view>
+    <!-- custom-nav-bar -->
+    <custom-nav-bar>异常订单</custom-nav-bar>
+
+    <view class="view-body" v-if="dataInfo">
+      <view class="section-box bg">
+        <view class="title">异常订单</view>
+        <view class="desc">
+          此订单显示异常，如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
+        </view>
+        <view class="phone-row" @click="makePhoneCall">
+          <image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660
+        </view>
+      </view>
+
+      <view class="section-box">
+        <block v-if="orderSource === '002'">
+          <view class="publish-pro-info">
+            <view class="img-box">
+              <image class="img" :src="dataInfo.itemImageUrl"></image>
+            </view>
+            <view class="right-info">
+              <view class="title">{{ dataInfo.productName }}</view>
+              <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+            </view>
+          </view>
+          <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+            <BankNotes :data="item" />
+          </view>
+        </block>
+        <block v-else>
+          <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
+          <view class="selected-info">
+            <view class="selected-title">选择冠号(共{{ dataInfo.crownNumbers.length }}张)</view>
+            <view class="selected-main">
+              {{ getCrownNumbers(dataInfo.crownNumbers) }}
+            </view>
+          </view>
+        </block>
+
+        <view class="order-info-box">
+          <view class="order-item">
+            <label>参考总价:</label>
+            <view class="value price">¥{{ dataInfo.referencePrice }}</view>
+          </view>
+          <view class="order-item">
+            <label>成交总价:</label>
+            <view class="value price">¥{{ dataInfo.totalPrice }}</view>
+          </view>
+          <view class="order-item">
+            <label>订单编号:</label>
+            <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text>
+            </view>
+          </view>
+          <view class="order-item">
+            <label>创建时间:</label>
+            <view class="value">{{ dataInfo.createTime }}</view>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
-<script >
+<script setup>
+import { ref, watchEffect } from 'vue'
+import { getSellerOrderDetail, getBuyerOrderDetail } from '@/api/order/order.js'
+import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+const dataInfo = ref(null)
+const orderSource = ref('001')
+const orderCode = ref('')
+
+const makePhoneCall = () => {
+  uni.makePhoneCall({
+    phoneNumber: '400-6080-660'
+  })
+}
+const getOrderDetail = async (orderCode, pageType) => {
+  uni.showLoading({ title: '' })
+  const res = (pageType == 1) ? await getBuyerOrderDetail({ orderCode })
+    : await getSellerOrderDetail({ orderCode })
+  uni.hideLoading()
+  if (res.code !== 200) return
+  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  orderSource.value = res.data.orderSource
+  dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
+}
+
+const getCrownNumbers = (arr) => {
+  return arr.join('、') || ''
+}
+
+// 复制
+const copyClipboar = async (value) => {
+  uni.setClipboardData({
+    data: value,
+    success: function () {
+      console.log('success')
+    }
+  })
+}
+
+onLoad((e) => {
+  getOrderDetail(e.orderCode, e.pageType)
+  orderCode.value = e.orderCode
+})
 
 </script>
 <style scoped lang="scss">
@@ -67,65 +126,71 @@
   flex: 1;
   padding: 20rpx 28rpx;
   overflow-y: scroll;
-   -webkit-overflow-scrolling: touch;
-   
-   .section-box {
-	   padding: 24rpx;
-	   background: #fff;
-	   border-radius: 12rpx;
-	   margin-bottom: 20rpx;
-	   
-	   &.bg {
-		   position: relative;
-		  background: linear-gradient(#FFFDF5 0%, #fff 100%);
-		  
-		  &:after {
-			  content: '';
-			  width: 178rpx;
-			  height: 178rpx;
-			  display: block;
-			  background: url('/static/images/order/bulb.png') no-repeat right top;
-			  background-size: 178rpx 178rpx;
-			  position: absolute;
-			  right: 0;
-			  top: 0;
-		  }
-	   }
-	   .phone-row {
-		   font-weight: 500;
-		   font-size: 28rpx;
-		   color: #BF7D2B;
-		   image {
-			   width: 28rpx;
-			   height: 28rpx;
-			   vertical-align: middle;
-			   margin: -4rpx 10rpx 0 0 ;
-		   }
-	   }
-	   .info-row {
-		  font-weight: 400;
-		  font-size: 28rpx;
-		  color: #2C2E3A;
-		   margin-bottom: 16rpx;
-	   }
-	   .title {
-		  font-weight: 600;
-		  font-size: 34rpx;
-		  color: #2C2E3A;
-		  margin-bottom: 4rpx;
-		  margin-bottom: 14rpx;
-	   }
-	   .desc {
-		 font-weight: 400;
-		 font-size: 28rpx;
-		 color: #2C2E3A;
-		 margin-bottom: 20rpx;
-	   }
-	   .tel {
-		   font-weight: 500;
-		   font-size: 28rpx;
-		   color: #BF7D2B;
-	   }
-   }
+  -webkit-overflow-scrolling: touch;
+
+  .section-box {
+    padding: 24rpx;
+    background: #fff;
+    border-radius: 12rpx;
+    margin-bottom: 20rpx;
+
+    &.bg {
+      position: relative;
+      background: linear-gradient(#FFFDF5 0%, #fff 100%);
+
+      &:after {
+        content: '';
+        width: 178rpx;
+        height: 178rpx;
+        display: block;
+        background: url('/static/images/order/bulb.png') no-repeat right top;
+        background-size: 178rpx 178rpx;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+    }
+
+    .phone-row {
+      font-weight: 500;
+      font-size: 28rpx;
+      color: #BF7D2B;
+
+      image {
+        width: 28rpx;
+        height: 28rpx;
+        vertical-align: middle;
+        margin: -4rpx 10rpx 0 0;
+      }
+    }
+
+    .info-row {
+      font-weight: 400;
+      font-size: 28rpx;
+      color: #2C2E3A;
+      margin-bottom: 16rpx;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 34rpx;
+      color: #2C2E3A;
+      margin-bottom: 4rpx;
+      margin-bottom: 14rpx;
+    }
+
+    .desc {
+      font-weight: 400;
+      font-size: 28rpx;
+      color: #2C2E3A;
+      margin-bottom: 20rpx;
+    }
+
+    .tel {
+      font-weight: 500;
+      font-size: 28rpx;
+      color: #BF7D2B;
+    }
+  }
 }
 </style>

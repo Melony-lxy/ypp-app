@@ -69,14 +69,24 @@
 			  </view>
 			</view>
           </view>
-      <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`"><button class="btn btn-confirm">去发货11</button>
-                </navigator>
+      <!-- <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`"><button class="btn btn-confirm">去发货11</button>
+                </navigator> -->
           <!-- 待发货 -->
           <block v-if="item.orderStatus === 2">
             <view class="time-row">
-              <view class="time">发货剩余时间:1:59:59</view>
+			  <!-- sentExpireTimeStamp -->
+              <view class="time">
+				  发货剩余时间:
+				  <uni-countdown
+				    v-if="item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp"
+					:show-day="false" 
+					:hour="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
+					:minute="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
+					:second="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+			  </view>
               <view>
-                <navigator url="/pages/order/deliverGoods/index"><button class="btn btn-confirm">去发货</button>
+                 <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
+					 <button class="btn btn-confirm">去发货</button>
                 </navigator>
               </view>
             </view>
@@ -179,25 +189,6 @@ const MAP_AFTER_SALES = {
   8: "待收货",
 }
 
-/** 测试数据 */
-const mockData = ref([
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_476.jpg" },
-  { orderStatus: 2, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
-  { orderStatus: 3, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 0 },
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 7 },
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 2 },
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 8 },
-
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 3 },
-  { orderStatus: 1, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_1912.jpg", afterSalesStatus: 6 },
-
-  { orderStatus: 3, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_710.jpg" },
-  { orderStatus: 4, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
-  { orderStatus: 5, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
-  { orderStatus: 8, avatar: "https://images.dog.ceo//breeds//pembroke//n02113023_2054.jpg" },
-])
-
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -224,6 +215,19 @@ const getCrownNumbers = (arr) => {
   return arr.join('、') || ''
 }
 
+const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
+  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
+  if(!payExpireTimeStamp) return null
+  const diffStamp = nowTimeStamp - payExpireTimeStamp
+  if( diffStamp < 0) return null
+  const myDate = new Date(diffStamp)
+  //myDate.getTime() //获取时间戳
+  const h = myDate.getHours()
+  const m = myDate.getMinutes() 
+  const s = myDate.getSeconds()
+  
+  return { h,m,s}
+}
 
 const queryList = (pageNo, pageSize) => {
   const params = {
@@ -465,7 +469,6 @@ defineExpose({ isShowPop })
       background: #ffc400;
       padding: 0 26rpx 0 16rpx;
       border-radius: 12rpx 0rpx 12rpx 0rpx;
-      font-weight: 600;
       font-size: 28rpx;
       color: #fff;
       line-height: 48rpx;

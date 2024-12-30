@@ -143,9 +143,9 @@
           <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="label">快递单号:</view>
             <view class="number-info">
-              <text class="number">302081127131030</text>
+              <text class="number">{{ item[idefOrderInfoVO(item.orderSource)].trackingNumber }}</text>
               <text class="line">|</text>
-              <text class="copy">复制</text>
+              <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)].trackingNumber)">复制</text>
             </view>
           </view>
         </view>
@@ -257,260 +257,24 @@ const goDetailPage = (orderSource, infoVO) => {
   uni.navigateTo({ url })
 }
 
+// 复制
+const copyClipboar = async(value) => {
+	uni.setClipboardData({
+		data: value,
+		success: function () {
+			console.log('success')
+		}
+	})
+}
+
 const toPay = (item) => {
   const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
   const orderCode = item[idefOrderInfoVO(item.orderSource)].orderCode
   const url = orderSource === '001' ? '/pages/order/confirmOrder/index' : '/pages/information/goodsDetail/orderConfirm'
   uni.navigateTo({ url: `${url}?orderCode=${orderCode}` })
 }
-/** 测试数据 */
-const mockData = [
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷1😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "议价订单测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 1,
-      "orderStatusDesc": "待支付",
-	  
-	  "nowTimeStamp": 1735196817728,
-	  "payExpireTimeStamp": 1735121957000,
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 0,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
 
-    }
-  },
-  {
-    "orderSource": "002",
-    "bargainOrderInfoVO": {
-      "buyerUserId": "",
-      "buyerNickName": "",
-      "buyerAvatar": "",
-      "sellerUserId": null,
-      "sellerNickName": "",
-      "sellerAvatar": "",
-      "orderCode": "",
-      "productId": "",
-      "productName": "",
-      "payExpireTime": "",
-      "totalPrice": "",
-      "referencePrice": "",
-      "orderStatus": "",
-      "orderStatusDesc": "",
-      "crownNumbers": [],
-      "isOverdueCollection": "",
-      "sentExpireTime": "",
-      "receiveExpireTime": ""
-    },
-    "publishOrderInfoVO": {
-		"nowTimeStamp": 1735196817728,
-		"payExpireTimeStamp": 1735121957000,
-		"buyerUserId": 33333,
-		"buyerNickName": "wwe",
-		"buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-		"sellerUserId": null,
-		"sellerNickName": "sdfsdfs",
-		"sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-		"orderCode": "2412171544284982",
-		"productId": "66666",
-		"productName": "议价订单测试11111",
-		"payExpireTime": "2024-12-17T07:59:29.000+00:00",
-		"totalPrice": 490.33,
-		"referencePrice": 500.00,
-		"orderStatus": 1,
-		"orderStatusDesc": "待支付",
-		"crownNumbers": [
-		  "J012345609...J012345609",
-		  "J012345609",
-		  "J012345609",
-		  "J012345609"
-		],
-		"isOverdueCollection": 0,
-		"sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-		"receiveExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "productName": "2024年贺岁纪念钞zz",
-      "itemImageUrl": "https://www.logosc.cn/uploads/resources/2023/03/17/1679044581_thumb.jpg",
-      "descriptionDetails": "详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行",
-      "totalPrice": "23339.00",
-    }
-  },
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷2😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 2,
-      "orderStatusDesc": "待收货",
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 1,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
-
-    }
-  },
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷3😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 3,
-      "orderStatusDesc": "待签收",
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 0,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
-
-    }
-  },
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷4😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 4,
-      "orderStatusDesc": "交易成功",
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 0,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
-
-    }
-  },
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷9😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 9,
-      "orderStatusDesc": "异常",
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 0,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
-
-    }
-  },
-  {
-    "orderSource": "001",
-    "bargainOrderInfoVO": {
-      "buyerUserId": 33333,
-      "buyerNickName": "王大爷99😆",
-      "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "sellerUserId": null,
-      "sellerNickName": "王大爷😆",
-      "sellerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-      "orderCode": "2412171544284981",
-      "productId": "66666",
-      "productName": "测试11111",
-      "payExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "totalPrice": 490.33,
-      "referencePrice": 500.00,
-      "orderStatus": 99,
-      "orderStatusDesc": "售后",
-      "crownNumbers": [
-        "J012345609...J012345609",
-        "J012345609",
-        "J012345609",
-        "J012345609"
-      ],
-      "isOverdueCollection": 0,
-      "sentExpireTime": "2024-12-17T07:59:29.000+00:00",
-      "receiveExpireTime": "2024-12-17T07:59:29.000+00:00"
-    },
-    "publishOrderInfoVO": {
-
-    }
-  }
-]
 const dataList = ref([])
-
 onLoad((e) => { })
 
 const queryList = (pageNo, pageSize) => {
@@ -780,7 +544,6 @@ defineExpose({ isShowPop })
       background: #ffc400;
       padding: 0 26rpx 0 16rpx;
       border-radius: 12rpx 0rpx 12rpx 0rpx;
-      font-weight: 600;
       font-size: 28rpx;
       color: #fff;
       line-height: 48rpx;

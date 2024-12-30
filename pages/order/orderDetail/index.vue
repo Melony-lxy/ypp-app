@@ -70,16 +70,16 @@
               <view class="value">{{ dataInfo.createTime }}</view>
             </view>
 
-            <view class="order-item">
+            <view class="order-item" v-if="dataInfo.payTime">
               <label>付款时间:</label>
-              <view class="value">2024-11-27 13:10:30</view>
+              <view class="value">{{ dataInfo.payTime }}</view>
             </view>
 
             <view class="order-item" v-if="dataInfo.trackingNumber">
               <label>快递单号:</label>
               <view class="value">{{ dataInfo.trackingNumber }} | <text class="color_deep" @click="copyClipboar(dataInfo.trackingNumber)">复制</text></view>
             </view>
-            <view class="order-item">
+            <view class="order-item" v-if="uploadImageList.length">
               <label>上传照片:</label>
             </view>
 			<!-- itemImageUrl -->
@@ -129,7 +129,7 @@
 			<block v-if="orderStatus === 2||orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <button class="btn">申请售后</button>
+			      <!-- <button class="btn">申请售后</button> -->
 			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
 			  </view>

@@ -1,9 +1,5 @@
 <template>
   <view class="chooseImage">
-	  
-	<view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
-	   <image src="/static/images/order/upload-img-icon.png"></image>
-	</view>
     <!-- 图片 -->
     <block v-for="(image, index) in uploadedImgUrlList" :key="index">
       <view class="image-item">
@@ -13,6 +9,9 @@
       </view>
     </block>
 
+	<view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
+	   <image src="/static/images/order/upload-img-icon.png"></image>
+	</view>
   </view>
 </template>
 

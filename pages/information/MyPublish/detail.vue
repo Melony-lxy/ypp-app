@@ -3,10 +3,10 @@
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
-      <view class="section-card">
-        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName }}</text></view>
+      <view class="section-card" v-if="pageType == 0">
+        <view class="collection-name"><text>藏品名称</text> <text>{{ formData ? formData.productName : initParams.productName }}</text></view>
       </view>
-      <view class="section-card">
+      <view class="section-card" v-if="pageType == 0">
         <view class="title-h1">打包出售包含冠号</view>
         <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
           <view class="pro-info">
@@ -21,7 +21,8 @@
               <view class="action-row">
                 <view class="price">¥{{ item.transactionUnitPrice }}</view>
                 <view class="btn-group">
-                  <button class="btn" v-if="publishPackageItemDTOList.length > 1">删除</button>
+				  <!-- <button class="btn" v-if="publishPackageItemDTOList.length > 1">删除</button> -->
+                  <button class="btn" @click="deletePublishPackage(i)" v-if="!id && (publishPackageItemDTOList.length > 1)">删除</button>
                   <button class="btn btn-confirm" @click="openEditPop(item, i)">编辑</button>
                 </view>
               </view>
@@ -39,8 +40,69 @@
           </view>
         </view>
       </view>
+	  <!-- 普通发布 -->
+	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="pageType == 1">
+	    <view class="title-h1">添加图片详情 </view>
+		 <custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
+	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
+	      placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
+	  </view>
+	  
+	  <view class="section-card">
+		 <view class="title-h1">品相/机构/等</view> 
+		 <view class="title-h2">品相</view>
+		 <view class="radio-box scrollX-panel">
+		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
+		 </view>
+		 <view class="title-h2">鉴定机构</view>
+		 <RateSelect
+		   :rateId="formData.appraisalInstitutionId" 
+		   :selectedLabelRateIndex="selectedLabelRateIndex" 
+		   :selectedLabelRateIndex2="selectedLabelRateIndex2" 
+		   @updateRate="updateRateId" />
+	  </view>
+	  <view class="section-card" v-if="pageType==1">
+	  	 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
+	  </view>
       <view class="section-card">
         <view class="title-h1">价格/库存/等备份</view>
+		<block v-if="pageType == 1">
+			<view class="cell-row">
+			  <view class="label">单价</view>
+			  <view class="value ver-mid">
+				<input 
+				 style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
+				 class="input" 
+				 type="text" 
+				 v-model="formData.unitPrice" 
+				 placeholder="请输入">
+				<text> /件</text>
+			  </view>
+			</view>	
+			<view class="cell-row">
+			  <view class="label">数量</view>
+			  <view class="value ver-mid">
+				<input 
+				 style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
+				 class="input" 
+				 type="text" 
+				 v-model="formData.quantity" 
+				 placeholder="请输入">
+				<text> 件</text>
+			  </view>
+			</view>
+			<block v-if="formData.quantity &&  formData.unitPrice">
+				<view class="cell-row">
+				  <view class="label">总价值</view>
+				  <view class="value" style="text-align: right;">
+					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ formData.unitPrice*formData.quantity }}</text>
+				  </view>
+				</view>
+				<view class="total-summary">
+					¥{{ formData.unitPrice }}/件 x{{ formData.quantity }}件
+				</view>
+			</block>
+		</block>
         <view class="cell-row">
           <view class="label">价格模式</view>
           <view class="value">
@@ -89,6 +151,7 @@
         <view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
         </block>
 	  </view>
+	
 
       <view class="section-card" style="padding-bottom: 4rpx;">
         <view class="title-h1" style="margin-bottom: 0;">发货详情</view>
@@ -117,8 +180,8 @@
           <view class="right">包邮</view>
         </view>
       </view>
-      <view class="section-card" style="padding-bottom: 4rpx;">
-        <view class="title-h1" style="margin-bottom: 0;">添加描述详情<text class="no-need">(选填)</text></view>
+      <view class="section-card" style="padding-bottom: 4rpx;" v-if="pageType == 0">
+        <view class="title-h1" style="margin-bottom: 0;">添加描述详情 <text class="no-need">(选填)</text></view>
         <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
           placeholder="填写纪念钞的详细信息，更利于后期成交(100字以内)" />
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
@@ -151,7 +214,7 @@
 		<view class="errValid">最长{{ 3*30*24}}小时，{{ 3*30 }} 天</view>
       </view>
 
-      <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text>《艺品品双方买卖协议》</text></label></view>
+      <view class="agreement-row"><label class="check-box" :class="agreeDeal && 'active'" @click="agreeDeal = !agreeDeal "><text class="check-icon"></text>同意<text>《艺品品双方买卖协议》</text></label></view>
 	
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
@@ -170,19 +233,37 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage } from '@/api/information/publish.js'
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
+import RateSelect from '@/components/rateSelect/RateSelect.vue'
+import { format } from 'echarts'
 const areaSelectPop = ref(false)
 const areaAll = ref('')
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
+const pageType = ref(0) //1:普通订单 0:发布订单（默认）
 const _tradingMarginRatio = ref(0)
+const selectedLabelRateIndex = ref(null)
+const selectedLabelRateIndex2 = ref(null)
+const initParams = ref(null)
 let editItemIndex = ''
 
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 
-const priceModelList = ref([{name: '一口价', value: 0 }, {name: '议价 ', value: 1 }])
+const priceModelList = ref([
+	{name: '一口价', value: 0 }, 
+	// {name: '议价 ', value: 1 },
+])
 const dealBondList = ref([{name: '需要保证金', value: true }, {name: '不需要保证金 ', value: false }])
+const productConditionList = ref([
+	{name: '全品', value: 0 }, 
+	{name: '上品 ', value: 1 }, 
+	{name: '中品 ', value: 2 }, 
+	{name: '差品 ', value: 3 },
+	{name: '个别瑕疵 ', value: 4 },
+	{name: '部分瑕疵 ', value: 5 },
+])
 const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
+const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15, 20])
 const uploadImg = ref(null)
 const formData = ref({
@@ -193,7 +274,7 @@ const formData = ref({
 	needTradeMargin: true, //交易保证金
 	descriptionDetails: '', //描述
 	agreeMarginRules: false, //同意保证金
-	agreeDeal: true, //同意买卖协议
+	// agreeDeal: true, //同意买卖协议
 	currentCargoStatus: 0, //当前货物状态 0 现货
 	shippingProvince: null, //发货省份
 	shippingCity: null, //发货城市
@@ -220,19 +301,23 @@ const updatePublishPackageItem = (item) => {
 }
 
 const summary = computed(() => {
-		let o = {
-			identifyQuantity: 0,
-			referenceTotalPrice: 0,
-			totalSellingPrice: 0
-		}
-		publishPackageItemDTOList.value.forEach(item => {
-			const { productQuantity, referencePrice, transactionUnitPrice } = item
-			o.identifyQuantity += productQuantity*1
-			o.referenceTotalPrice += referencePrice*1
-			o.totalSellingPrice +=  transactionUnitPrice*1
-		})
-		return o
+	let o = {
+		identifyQuantity: 0,
+		referenceTotalPrice: 0,
+		totalSellingPrice: 0
+	}
+	publishPackageItemDTOList.value.forEach(item => {
+		const { productQuantity, referencePrice, transactionUnitPrice } = item
+		o.identifyQuantity += productQuantity*1
+		o.referenceTotalPrice += referencePrice*1
+		o.totalSellingPrice +=  transactionUnitPrice*1
+	})
+	return o
 })
+
+const deletePublishPackage = (i) => {
+	publishPackageItemDTOList.value.splice(i,1)
+}
 
 //选择地址
 const closeAreaSelectPop = () => {
@@ -246,6 +331,12 @@ const intervalChange = (e) => {
   const v = e.detail.value
   _tradingMarginRatio.value = v
 }
+
+//鉴定机构
+const updateRateId = (appraisalInstitutionId, index, index2) => {
+	formData.value.appraisalInstitutionId = appraisalInstitutionId
+}
+
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
 	const MAX_HOUR = 3*30*24
@@ -300,7 +391,7 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
-  if(!formData.value.agreeDeal) {
+  if(!agreeDeal.value) {
 	  uni.showToast({
 	  	title: '艺品双方买卖协议未勾选',
 	  	duration: 2000,
@@ -316,38 +407,25 @@ const submitHandle = async() => {
 	  currentCargoStatus: 0,
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
 	  id: _id,
-	  //productId: _id, //6568a298d5714fb1ad5fdc57456371f5
-	  // productId: "6568a298d5714fb1ad5fdc57456371f5",
-	  // productName: "2024年贺岁纪念钞test",
-	  // bankNoteNumbers: ["J002746501",  "J002908459", "J002542413"]
   }
   
-  if(!id.value) { //保存
-	 params.id = id.value
-	 params.productId = "6568a298d5714fb1ad5fdc57456371f5"
-	 params.productName = "2024年贺岁纪念钞test"
-	 params.bankNoteNumbers = ["J002746501",  "J002908459", "J002542413"]
-  }
+  // if(!id.value) { //新建
+  // }
   
-  const res = id.value ? await updatePublishPackage(params) : await savePublishPackage(params)
-														   
-  uni.showToast({
-    title: '操作成功',
-    duration: 2000
-  })
-  uni.navigateTo({
-  	url: `/pages/information/MyPublish/index`
-  })
+  const res = id.value ? await updatePublishPackage(params) : await savePublishPackage({ ...params, ...initParams.value })
+
+  if(id.value){
+	uni.showToast({
+	  title: '操作成功',
+	  duration: 2000
+	})  
+  }												   
+  const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
+  uni.navigateTo({ url: pageUrl })
 }
 
 const getPublishPackageDetailsHandle = async() => {
-  const params = {
-	productId: "6568a298d5714fb1ad5fdc57456371f5",
-	productName: "2024年贺岁纪念钞test",
-	bankNoteNumbers: ["J002746501",  "J002908459", "J002542413"]
-  }
-	
-  const res = await getPublishPackageDetails(params)
+  const res = await getPublishPackageDetails(initParams.value)
   if(res.code !== 200) return
   publishPackageItemDTOList.value = res.data.publishPackageItemDTOList
 }
@@ -361,15 +439,27 @@ const gePublishDetailHandle = async(id) => {
   for(const key in formData.value) {
 	 formData.value[key] = res.data[key]
   }
-
   _tradingMarginRatio.value = res.data.tradingMarginRatio * 100
 }
 
 onLoad((e) => {
+	pageType.value = e.pageType || 0
+	
+	if(e.pageType == 1) {
+	  return
+	}
+	//发布订单
 	if(e.id) { //编辑
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)
-	} else { //展示
+	} else { //展示 
+	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
+	  console.log(_params)
+	  initParams.value =  {
+		productId: _params.productTempId,
+		productName: "2024年贺岁纪念钞test",
+		bankNoteNumbers: _params.numbers
+	  }
 	  getPublishPackageDetailsHandle()
 	}
 })
@@ -393,8 +483,32 @@ onLoad((e) => {
 	  margin: -15rpx 0 15rpx;
 	  text-align: right;
   }
+  .total-summary {
+	 height: 56rpx;
+	 line-height: 56rpx;
+	 background: #F8F8F8;
+	 border-radius: 12rpx;
+	 text-align: right;
+  }
   .uni-tooltip {
   	display: inline-block
+  }
+  
+  .input {
+	  ::v-deep .input-placeholder {
+		 color: #ABABAB;
+		 font-size: 26rpx;
+		 font-weight:  normal !important;
+		 top: 2rpx !important;
+	  }
+  }
+  
+  .scrollX-panel {
+	    white-space: nowrap;
+	    overflow-x: scroll !important;
+	    overflow-y: hidden;
+	    scroll-behavior: smooth; 
+		height: 70rpx;
   }
   
   .check-box {
@@ -706,7 +820,8 @@ onLoad((e) => {
       font-weight: 400;
       font-size: 26rpx;
       color: #2C2E3B;
-      margin-right: 28rpx;
+      margin-right: 20rpx;
+	  margin-bottom: 12rpx;
 	  
 	  .tip {
 		font-weight: 400;
@@ -829,11 +944,15 @@ onLoad((e) => {
     color: #ABABAB;
   }
 
-  .title-h1 {
+  .title-h1, .title-h2 {
     font-weight: 600;
     font-size: 28rpx;
     color: #2C2E3A;
     margin-bottom: 24rpx;
+  }
+  .title-h2 {
+	 font-size: 26rpx;
+	 margin-bottom: 12rpx;
   }
 
   .action-row {
