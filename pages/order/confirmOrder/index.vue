@@ -62,8 +62,11 @@
 		onLoad
 	} from "@dcloudio/uni-app";
 	import {
-		buyer2Pay,sa
+		buyer2Pay
 	} from '/api/trade/trade.js';
+	import {
+		saveBargainOrder
+	} from '/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import AddressPop from '@/components/addressPop/AddressPop.vue';
 	const payHave = ref(false);
@@ -98,8 +101,10 @@
 		addressName.value = obj.province + obj.city + obj.district + obj.detailAddress;
 	};
 	const openPayPop = () => {
+		saveBargainOrder().then(res=>{
+			payHave.value = true;
+		})
 		
-		payHave.value = true;
 	};
 	const closePayPop = () => {
 		payHave.value = false;

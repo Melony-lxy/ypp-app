@@ -62,3 +62,19 @@ export function shipOrderItems(data) {
 		data: data
 	})
 }
+//保存议价订单
+export function saveBargainOrder(data) {
+	return request({
+		url: '/order/order/saveBargainOrder',
+		method: 'post',
+		data: data
+	})
+}
+//保存发布订单
+export function savePublishOrder(data) {
+	return request({
+		url: '/order/order/savePublishOrder',
+		method: 'post',
+		data: data
+	})
+}
