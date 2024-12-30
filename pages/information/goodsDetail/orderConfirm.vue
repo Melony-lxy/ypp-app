@@ -2,37 +2,39 @@
   <view class="container">
     <custom-nav-bar>确认购买</custom-nav-bar>
 
-    <view class="view-body">
+    <view class="view-body" v-if="dataObj">
       <view class="card-section address-panel">
         <view class="address">上海市上海市黄浦区龙华东路金融A座28</view>
         <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
       </view>
 
       <view class="card-section goods-panel">
-        <view class="header-title">
+     <!--   <view class="header-title">
           <image class="icon-type" src="/static/images/information/enterprise.png"></image>
           用户名称
-        </view>
+        </view> -->
         <view class="goods-box">
           <view class="img-panel">
-            <image class="img" src="/static/components/refresher_loading.gif"></image>
+            <image class="img" :src="dataObj.firstItemImageUrl" mode="heightFix"></image>
           </view>
           <view class="right-info">
-            <view class="title">2024年贺岁纪念钞</view>
-            <view class="sub-info">保证金:无</view>
+            <view class="title">{{ dataObj.productName }}</view>
+            <view class="sub-info">保证金:
+				<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+				<block v-else>无</block>
+			</view>
             <view class="price"><text class="unit">¥</text><text class="value">1680</text></view>
           </view>
         </view>
 
         <view class="sub-desc">
-          <view class="title">散钞带4</view>
-          <view class="content">
-            J041795612、J041795612、J041795612、J041795612、 J041795612、
-          </view>
-          <view class="title">标十无4</view>
-          <view class="content">
-            J041795612…J041795612
-          </view>
+		  <block v-for="(item, i) in dataObj.itemDTOList">
+			  <view class="title">{{ item.horizontalTagName }}</view>
+			  <view class="content">
+				{{ joinBankNoteNumber(item.bankNoteNumberDetails) }}
+			  </view>
+		  </block>
+
         </view>
         <view class="post-info">
           <view class="label">邮费</view>
@@ -43,11 +45,14 @@
       <view class="card-section price-detail">
         <view class="item-row">
           <view class="label">藏品总价</view>
-          <view class="value"><text class="unit">¥</text><text class="value">1680</text></view>
+          <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
         </view>
         <view class="item-row">
           <view class="label">保证金</view>
-          <view class="value orange"><text class="unit">¥</text><text class="value">84</text></view>
+          <view class="value orange">
+			  <block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+			  <block v-else>无</block>
+		</view>
         </view>
         <view class="item-row">
           <view class="label">邮费</view>
@@ -55,16 +60,16 @@
         </view>
         <view class="item-row">
           <view class="label">合计</view>
-          <view class="value"><text class="unit">¥</text><text class="value">1680</text></view>
+          <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
         </view>
         <view class="tip">
-          *当前商品交易为保证金交易，将以部分货款<text class="orange">（共84元）</text>做为商品交易的保证金。
+          *当前商品交易为保证金交易，将以部分货款<text class="orange">（共{{ dataObj.tradingMarginAmount }}元）</text>做为商品交易的保证金。
         </view>
       </view>
 
     </view>
 
-    <view class="fixed-bottom">
+    <view class="fixed-bottom" v-if="dataObj">
       <button class="btn-submit">立即支付</button>
     </view>
   </view>
@@ -72,7 +77,28 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
+import { gePublishDetail } from '@/api/information/publish.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+const dataObj = ref(null)
+const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
 
+const joinBankNoteNumber = (str) => {
+  const toArr = str.split(',')
+  return toArr.join('、') || ''
+}
+
+const gePublishDetailHandle = async(publishOrderId) => {
+  uni.showLoading({ title: '' })
+  const res = await gePublishDetail(publishOrderId)
+  uni.hideLoading()
+  if(res.code !== 200) return
+  dataObj.value = res.data
+}
+
+onLoad((e) => {
+  pageType.value = e.pageType
+  gePublishDetailHandle(e.id)
+})
 </script>
 
 <style scoped lang="scss">
@@ -156,6 +182,7 @@ import { computed, ref, reactive } from "vue"
 
   .goods-box {
     display: flex;
+	margin-bottom: 20rpx;
 
     .img-panel {
       width: 168rpx;
@@ -163,10 +190,13 @@ import { computed, ref, reactive } from "vue"
       border-radius: 12rpx;
       overflow: hidden;
       margin-right: 16rpx;
+	  text-align: center;
+	  background: #FFF7DE;
 
       image {
         width: 100%;
         height: 100%;
+		margin: 0 auto;
       }
     }
 

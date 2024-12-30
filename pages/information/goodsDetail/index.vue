@@ -105,7 +105,7 @@
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
-        <navigator url="/pages/information/goodsDetail/orderConfirm">
+        <navigator :url="`/pages/information/goodsDetail/orderConfirm?id=${publishOrderId}&pageType=1`">
 			<button class="btn-submit">立即购买</button>
 		</navigator>
       </view>

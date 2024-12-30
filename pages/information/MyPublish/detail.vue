@@ -49,7 +49,10 @@
 	  </view>
 	  
 	  <view class="section-card">
-		 <view class="title-h1">品相/机构/等</view> 
+		 <view class="title-h1">品相/机构/等</view>
+		 <view class="title-h2">分类</view>
+		 <ClassificationSelect classificationId="025631c2164849b2b6cea6b2b9200a97" @updateClassification="updateClassificationId" />
+			
 		 <view class="title-h2">品相</view>
 		 <view class="radio-box scrollX-panel">
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
@@ -234,6 +237,7 @@ import Edit from './components/Edit.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage } from '@/api/information/publish.js'
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
+import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
 import { format } from 'echarts'
 const areaSelectPop = ref(false)
 const areaAll = ref('')
@@ -291,7 +295,7 @@ const getUploadImg = (imgList) => {
 }
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
-	return (summary.value.totalSellingPrice * formData.value.tradingMarginRatio / 100) || 0
+	return (summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0
 })
 
 const updatePublishPackageItem = (item) => {
@@ -336,7 +340,10 @@ const intervalChange = (e) => {
 const updateRateId = (appraisalInstitutionId, index, index2) => {
 	formData.value.appraisalInstitutionId = appraisalInstitutionId
 }
-
+//分类
+const updateClassificationId = (id, index, index2, index3) => {
+  console.log(id)
+}
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
 	const MAX_HOUR = 3*30*24
