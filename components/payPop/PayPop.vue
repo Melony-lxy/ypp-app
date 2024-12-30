@@ -6,7 +6,7 @@
 					<text class="text-tjshdz">支付</text>
 					<image class="image-close" @click="clickClosePop" src="/static/images/head/close_grey.png"></image>
 				</view>
-				<text class="text-price2">¥288800.00</text>
+				<text class="text-price2">¥{{price}}</text>
 				<view class="view-pay-hang">
 					<text class="text-xzzffs">选择支付方式</text>
 				</view>
@@ -26,7 +26,7 @@
 					<image v-if="payType==1" class="image-select" src="/static/images/pay/dui_select.png"></image>
 					<image v-else class="image-select" src="/static/images/pay/yuan_unselect.png"></image>
 				</view>
-				<label class="label-zhifu">立即支付</label>
+				<label class="label-zhifu" @click="goPay">立即支付</label>
 			</view>
 		</uni-popup>
 	</view>
@@ -38,6 +38,12 @@
 		ref,
 		onMounted
 	} from 'vue';
+	import {
+		payScan
+	} from '@/api/pay/pay.js';
+	import {
+		getToken
+	} from '@/utils/auth'
 	const selectType = ref(0);
 	const popZhifu = ref(null);
 	const payType = ref(0);
@@ -67,6 +73,74 @@
 	};
 	const clickClosePop = () => {
 		popZhifu.value.close();
+	};
+	const goPay = () => {
+		console.log('进来支付了')
+		if (payType.value == 0) {
+			gotoWeixin();
+		} else if (payType.value == 1) {
+			gotoZhifubao();
+		} else {
+
+		}
+	};
+	const gotoZhifubao = () => {
+		console.log('进来支付了')
+		const objData = {
+			"orderCode": props.orderCode,
+			"payType": "ALIPAY"
+		};
+		payScan(objData).then(res => {
+			console.log(JSON.stringify(res))
+			console.log(res.data.qr_code_topic)
+			plus.runtime.openURL(res.data.qr_code_topic, function(error) {
+				console.error('打开第三方应用失败: ' + error.message);
+			})
+		})
+	};
+
+	const gotoWeixin = () => {
+		console.log('进来支付了')
+		const objData = {
+			"orderCode": props.orderCode,
+			"payType": "WECHAT",
+			"token": 'Bearer ' + getToken()
+		}
+
+		let payObj = encodeURIComponent(JSON.stringify(objData))
+		console.log(payObj)
+		console.log('Bearer ' + getToken())
+
+		plus.share.getServices(
+			(data) => {
+				console.log(JSON.stringify(data))
+				let sweixin = null;
+				data.forEach(item => {
+					if (item.id === "weixin") {
+						sweixin = item
+					}
+				})
+				if (sweixin) {
+					// 跳转到微信小程序
+					sweixin.launchMiniProgram({
+						id: "gh_83381fcddd3c", //微信小程序原生id
+						path: '/pages/pay/pay?payObj=' + payObj,
+						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
+						type: 2, // 微信小程序版本类型，
+					});
+				} else {
+					uni.showToast({
+						title: "请安装微信",
+						icon: "none",
+					});
+				}
+			},
+			(err) => {
+				console.log("跳转失败");
+			}
+		);
+
+
 	};
 
 	const changePop = (e) => {

@@ -85,6 +85,7 @@
 	const crownNumbers = ref('');
 	const amount = ref('');
 	const total = ref('');
+	// const payTotal = ref('');
 	// const userAddressList = ref([]);
 	const clickBack = () => {
 		uni.navigateBack({
@@ -102,10 +103,13 @@
 	};
 	const openPayPop = () => {
 		saveBargainOrder({
-			"bargainId": bargainId.value,
+			// "bargainId": bargainId.value,
+			"bargainId": 10,
 			"userAddressId": addressId.value
 		}).then(res => {
 			console.log(JSON.stringify(res))
+			orderCode.value=res.data.orderCode;
+			// payTotal.value=res.data.amount;
 			payHave.value = true;
 		})
 

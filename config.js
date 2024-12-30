@@ -6,6 +6,7 @@ const config = {
 	baseUrl: '/apibehind',
 	// baseUrl: 'http://1.15.232.172:8080',
 	// baseUrl: 'http://192.168.1.88:8080',
+	// baseUrl: 'http://192.168.1.97:8080',
 	// 应用信息
 	appInfo: {
 		// 应用名称

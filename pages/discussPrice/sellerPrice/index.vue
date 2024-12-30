@@ -319,7 +319,7 @@
 		popbeginYijia.value.close();
 	};
 	const clickUpdateOpen = (bargainDetailIdParam, apearanceNameParam, rateIdParam) => {
-		bargainDetailId.value = bargainIdParam;
+		bargainDetailId.value = bargainDetailIdParam;
 		apearanceName.value = apearanceNameParam;
 		rateName.value = '';
 		selectedLabelRateIndex.value = null;
