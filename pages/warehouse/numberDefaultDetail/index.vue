@@ -291,7 +291,7 @@
 			isAsc: "asc",
 			orderByColumn: "eightTop"
 		}).then(res => {
-			// console.log('res: ' + JSON.stringify(res))
+			console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
 				if (res.data.hasNext) {

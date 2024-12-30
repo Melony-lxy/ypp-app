@@ -100,26 +100,23 @@ export function saveAddress(data) {
 	})
 }
 //  addressList
-export function addressList(data) {
+export function addressList() {
 	return request({
 		url: '/trade/bargain/addressList',
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
 // deleteAddress
 export function deleteAddress(addressId) {
 	return request({
 		url: '/trade/bargain/deleteAddress/' + addressId,
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
 // buyerPay
 export function buyer2Pay(bargainId) {
 	return request({
 		url: '/trade/bargain/buyer2Pay/' + bargainId,
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
