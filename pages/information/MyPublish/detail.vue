@@ -50,8 +50,10 @@
 	  
 	  <view class="section-card">
 		 <view class="title-h1">品相/机构/等</view>
-		 <view class="title-h2">分类</view>
-		 <ClassificationSelect classificationId="025631c2164849b2b6cea6b2b9200a97" @updateClassification="updateClassificationId" />
+		 <block v-if="pageType == 1">
+		   <view class="title-h2">分类</view>
+		   <ClassificationSelect classificationId="025631c2164849b2b6cea6b2b9200a97" @updateClassification="updateClassificationId" />
+		 </block>
 			
 		 <view class="title-h2">品相</view>
 		 <view class="radio-box scrollX-panel">
@@ -77,7 +79,7 @@
 				 style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
 				 type="text" 
-				 v-model="formData.unitPrice" 
+				 v-model="normalOtherData.unitPrice" 
 				 placeholder="请输入">
 				<text> /件</text>
 			  </view>
@@ -89,20 +91,20 @@
 				 style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
 				 type="text" 
-				 v-model="formData.quantity" 
+				 v-model="normalOtherData.quantity" 
 				 placeholder="请输入">
 				<text> 件</text>
 			  </view>
 			</view>
-			<block v-if="formData.quantity &&  formData.unitPrice">
+			<block v-if="normalOtherData.quantity &&  normalOtherData.unitPrice">
 				<view class="cell-row">
 				  <view class="label">总价值</view>
 				  <view class="value" style="text-align: right;">
-					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ formData.unitPrice*formData.quantity }}</text>
+					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ normalOtherData.unitPrice*normalOtherData.quantity }}</text>
 				  </view>
 				</view>
 				<view class="total-summary">
-					¥{{ formData.unitPrice }}/件 x{{ formData.quantity }}件
+					¥{{ normalOtherData.unitPrice }}/件 x{{ normalOtherData.quantity }}件
 				</view>
 			</block>
 		</block>
@@ -234,13 +236,12 @@
 import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
-import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage } from '@/api/information/publish.js'
+import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
 import { format } from 'echarts'
 const areaSelectPop = ref(false)
-const areaAll = ref('')
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
@@ -273,6 +274,7 @@ const uploadImg = ref(null)
 const formData = ref({
 	productId: '',
 	productName: '',
+	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
 	needTradeMargin: true, //交易保证金
@@ -287,6 +289,13 @@ const formData = ref({
 	pictureDetails: '', 
 	validityPeriodUnit: 0, //有效期单位
 	validityPeriod: '', //有效期
+	appraisalInstitutionId: '', //鉴定机构id
+	appraisalInstitutionName: ''//鉴定机构名称
+})
+//普通订单额外数据
+const normalOtherData = ref({
+	unitPrice: '',
+	quantity: ''
 })
 
 
@@ -364,12 +373,10 @@ const validityPeriodInput = (v) => {
 	}
 }
 // 处理选项选择
-const handleOptionSelected = (province, city, area, allName) => {
-	console.log(province, city, area, allName)
-	const [_province, _city] = allName.split(',')
-	formData.value.shippingProvince = _province
-	formData.value.shippingCity = _city
-	areaAll.value = allName
+const handleOptionSelected = (arg) => {
+	const { shengName, shiName } =  arg
+	formData.value.shippingProvince = shengName
+	formData.value.shippingCity = shiName
 }
 
 
@@ -411,7 +418,6 @@ const submitHandle = async() => {
 	  ...formData.value, 
 	  publishPackageItemDTOList: publishPackageItemDTOList.value,
 	  //...summary.value,
-	  currentCargoStatus: 0,
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
 	  id: _id,
   }
@@ -419,7 +425,16 @@ const submitHandle = async() => {
   // if(!id.value) { //新建
   // }
   
-  const res = id.value ? await updatePublishPackage(params) : await savePublishPackage({ ...params, ...initParams.value })
+  
+  if(pageType == 1) { //普通订单
+    params.unitPrice = normalOtherData.unitPrice
+	params.quantity = normalOtherData.quantity
+	const res = (id.value ? await updateNormalPublishPackage(params) 
+	                      : await saveNormalPublishPackage({ ...params, productId: '' }))  
+  } else { //发布订单
+	const res = (id.value ? await updatePublishPackage(params) 
+	                      : await savePublishPackage({ ...params, ...initParams.value })) 
+  }
 
   if(id.value){
 	uni.showToast({
@@ -451,10 +466,8 @@ const gePublishDetailHandle = async(id) => {
 
 onLoad((e) => {
 	pageType.value = e.pageType || 0
-	
-	if(e.pageType == 1) {
-	  return
-	}
+	//普通订单
+	if(e.pageType == 1) return
 	//发布订单
 	if(e.id) { //编辑
 	  id.value = e.id

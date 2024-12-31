@@ -96,7 +96,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
 }
 
 onLoad((e) => {
-  pageType.value = e.pageType
+  // pageType.value = e.pageType
   gePublishDetailHandle(e.id)
 })
 </script>

@@ -72,7 +72,7 @@
       <!-- <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`"><button class="btn btn-confirm">去发货11</button>
                 </navigator> -->
           <!-- 待发货 -->
-          <block v-if="item.orderStatus === 2">
+          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
             <view class="time-row">
 			  <!-- sentExpireTimeStamp -->
               <view class="time">
@@ -91,8 +91,13 @@
               </view>
             </view>
           </block>
+		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
+			<view class="action-row">
+				<button class="btn btn-confirm" @click="remindHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒收货</button>
+			</view>
+		  </block>
           <!-- 售后中 暂时不做-->
-          <block v-if="item.orderStatus === 99">
+          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99">
             <view class="action-row">
               <!-- 待处理 -->
               <block v-if="item.afterSalesStatus === 0">
@@ -147,7 +152,7 @@
 <script setup>
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getOrderSellerList, getOrderBuyerList } from '@/api/order/order.js'
+import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
@@ -188,7 +193,153 @@ const MAP_AFTER_SALES = {
   7: "买家提供了新的举证",
   8: "待收货",
 }
-
+const mockData = [
+      {
+              "orderSource": "002",
+              "bargainOrderInfoVO": {
+                "trackingNumber": ""
+              },
+              "publishOrderInfoVO": {
+                "buyerUserId": 103,
+                "buyerNickName": "王大爷\uD83D\uDE06",
+                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+                "orderCode": "2412291637212202",
+                "productId": "6568a298d5714fb1ad5fdc57456371f5",
+                "productName": "2024年贺岁纪念钞test",
+                "totalPrice": 3190.0,
+                "referencePrice": 62.0,
+                "orderStatus": 1,
+                "orderStatusDesc": "已提交",
+                "isOverdueCollection": 0,
+                "trackingNumber": "",
+                "sentExpireTimeStamp": 0,
+                "receiveExpireTimeStamp": 0,
+                "nowTimeStamp": 1735541232241,
+                "payExpireTime": "2024-12-29 16:52:21",
+                "payExpireTimeStamp": 1735462341000,
+                "isCreateHuiFuOrder": 0,
+                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
+                "descriptionDetails": "水电费水电费",
+                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
+              }
+            },
+            {
+              "orderSource": "002",
+              "bargainOrderInfoVO": {
+                "trackingNumber": ""
+              },
+              "publishOrderInfoVO": {
+                "buyerUserId": 103,
+                "buyerNickName": "王大爷\uD83D\uDE06",
+                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+                "orderCode": "2412291637212202",
+                "productId": "6568a298d5714fb1ad5fdc57456371f5",
+                "productName": "2024年贺岁纪念钞test",
+                "totalPrice": 3190.0,
+                "referencePrice": 62.0,
+                "orderStatus": 2,
+                "orderStatusDesc": "待发货",
+                "isOverdueCollection": 0,
+                "trackingNumber": "",
+                "sentExpireTimeStamp": 0,
+                "receiveExpireTimeStamp": 0,
+                "nowTimeStamp": 1735541232241,
+                "payExpireTime": "2024-12-29 16:52:21",
+                "payExpireTimeStamp": 1735462341000,
+                "isCreateHuiFuOrder": 0,
+                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
+                "descriptionDetails": "水电费水电费",
+                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
+              }
+            },
+            {
+              "orderSource": "002",
+              "bargainOrderInfoVO": {
+                "trackingNumber": ""
+              },
+              "publishOrderInfoVO": {
+                "buyerUserId": 103,
+                "buyerNickName": "王大爷\uD83D\uDE06",
+                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+                "orderCode": "2412291637212202",
+                "productId": "6568a298d5714fb1ad5fdc57456371f5",
+                "productName": "2024年贺岁纪念钞test",
+                "totalPrice": 3190.0,
+                "referencePrice": 62.0,
+                "orderStatus": 3,
+                "orderStatusDesc": "已发货",
+                "isOverdueCollection": 0,
+                "trackingNumber": "",
+                "sentExpireTimeStamp": 0,
+                "receiveExpireTimeStamp": 0,
+                "nowTimeStamp": 1735541232241,
+                "payExpireTime": "2024-12-29 16:52:21",
+                "payExpireTimeStamp": 1735462341000,
+                "isCreateHuiFuOrder": 0,
+                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
+                "descriptionDetails": "水电费水电费",
+                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
+              }
+            },
+            {
+              "orderSource": "002",
+              "bargainOrderInfoVO": {
+                "trackingNumber": ""
+              },
+              "publishOrderInfoVO": {
+                "buyerUserId": 103,
+                "buyerNickName": "王大爷\uD83D\uDE06",
+                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+                "orderCode": "2412291637212202",
+                "productId": "6568a298d5714fb1ad5fdc57456371f5",
+                "productName": "2024年贺岁纪念钞test",
+                "totalPrice": 3190.0,
+                "referencePrice": 62.0,
+                "orderStatus": 4,
+                "orderStatusDesc": "交易成功",
+                "isOverdueCollection": 0,
+                "trackingNumber": "",
+                "sentExpireTimeStamp": 0,
+                "receiveExpireTimeStamp": 0,
+                "nowTimeStamp": 1735541232241,
+                "payExpireTime": "2024-12-29 16:52:21",
+                "payExpireTimeStamp": 1735462341000,
+                "isCreateHuiFuOrder": 0,
+                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
+                "descriptionDetails": "水电费水电费",
+                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
+              }
+            },
+            {
+              "orderSource": "002",
+              "bargainOrderInfoVO": {
+                "trackingNumber": ""
+              },
+              "publishOrderInfoVO": {
+                "buyerUserId": 103,
+                "buyerNickName": "王大爷\uD83D\uDE06",
+                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+                "orderCode": "2412291637212202",
+                "productId": "6568a298d5714fb1ad5fdc57456371f5",
+                "productName": "2024年贺岁纪念钞test",
+                "totalPrice": 3190.0,
+                "referencePrice": 62.0,
+                "orderStatus": 5,
+                "orderStatusDesc": "异常",
+                "isOverdueCollection": 0,
+                "trackingNumber": "",
+                "sentExpireTimeStamp": 0,
+                "receiveExpireTimeStamp": 0,
+                "nowTimeStamp": 1735541232241,
+                "payExpireTime": "2024-12-29 16:52:21",
+                "payExpireTimeStamp": 1735462341000,
+                "isCreateHuiFuOrder": 0,
+                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
+                "descriptionDetails": "水电费水电费",
+                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
+              }
+            }
+    ]
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -209,7 +360,12 @@ const goDetailPage = (orderSource, infoVO) => {
 }
 
 const idefOrderInfoVO = (orderSource) => {
-  return orderSource === '001' ? `bargainOrderInfoVO` : 'publishOrderInfoVO'
+  const map = {
+	  '001': 'bargainOrderInfoVO',
+	  '002': 'packageOrderInfoVO',
+	  '003': 'commonOrderInfoVO'
+  }
+  return map[orderSource]
 }
 const getCrownNumbers = (arr) => {
   return arr.join('、') || ''
@@ -295,6 +451,20 @@ const refuseDom = ref(null)
 const openRefusePop = () => {
   refuseDom.value.openPop()
 }
+
+//提醒收货
+const remindHandle = async(orderCode) => {
+	alert(orderCode)
+  const res = await urgReceiptOrderItems({ orderCode })
+  if(res.code === 200 ) {
+	  uni.showToast({
+	  	title: '催促成功',
+	  	duration: 2000,
+		icon:"none"
+	  })
+  }
+}
+
 
 //举证
 const goAdduceEvidence = () => {

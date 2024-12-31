@@ -59,3 +59,21 @@ export function gePublishDetail(publishOrderId) {
 		method: 'get',
 	})
 }
+
+//保存发布普通订单
+export function saveNormalPublishPackage(data) {
+	return request({
+		url: '/publish/publish-order/savepublish_souvenir_coin_order/save',
+		method: 'post',
+		data: data
+	})
+}
+
+//更新发布普通订单
+export function updateNormalPublishPackage(data) {
+	return request({
+		url: '/publish/publish_souvenir_coin_order/update',
+		method: 'post',
+		data: data
+	})
+}
