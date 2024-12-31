@@ -29,6 +29,17 @@
 				<label class="label-zhifu" @click="goPay">立即支付</label>
 			</view>
 		</uni-popup>
+
+		<uni-popup ref="popConfirmZhifu" type="center">
+			<view class="view-popup-confirm-zhifu">
+				<text class="text-qrjsyj">支付确认</text>
+				<view class="view-yijia-chang">请完成支付，如果您已支付成功，请点击“我已支付”。</view>
+				<view class="view-operation">
+					<text class="text-qx" @click="clickQx">重新支付</text>
+					<text class="text-qd" @click="clickWyzf">我已支付</text>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 
 </template>
@@ -46,6 +57,7 @@
 	} from '@/utils/auth'
 	const selectType = ref(0);
 	const popZhifu = ref(null);
+	const popConfirmZhifu = ref(null);
 	const payType = ref(0);
 
 	const props = defineProps({
@@ -74,8 +86,17 @@
 	const clickClosePop = () => {
 		popZhifu.value.close();
 	};
+	const clickQx = () => {
+		popConfirmZhifu.value.close();
+	};
+	const clickWyzf = () => {
+		uni.redirectTo({
+			url: '/pages/order/myBought/index'
+		})
+	};
 	const goPay = () => {
 		console.log('进来支付了')
+		popConfirmZhifu.value.open();
 		if (payType.value == 0) {
 			gotoWeixin();
 		} else if (payType.value == 1) {
@@ -83,6 +104,7 @@
 		} else {
 
 		}
+
 	};
 	const gotoZhifubao = () => {
 		console.log('进来支付了')
@@ -253,6 +275,68 @@
 			justify-content: center;
 			position: absolute;
 			bottom: 80rpx;
+		}
+
+	}
+
+	.view-popup-confirm-zhifu {
+		width: 654rpx;
+		height: 378rpx;
+		background: #FFFFFF;
+		border-radius: 12rpx;
+		backdrop-filter: blur(10px);
+		display: flex;
+		flex-direction: column;
+
+		.text-qrjsyj {
+			font-weight: 600;
+			font-size: 34rpx;
+			color: #2C2E3A;
+			line-height: 34rpx;
+			margin-left: 260rpx;
+			margin-top: 48rpx;
+		}
+
+		.view-yijia-chang {
+			font-weight: 400;
+			font-size: 30rpx;
+			color: #2C2E3A;
+			line-height: 46rpx;
+			padding: 36rpx 28rpx 0rpx 28rpx;
+
+			.text-qian-hong {
+				color: #FF5500;
+			}
+		}
+
+		.view-operation {
+			width: 654rpx;
+			height: 106rpx;
+			font-weight: 600;
+			font-size: 34rpx;
+			line-height: 48rpx;
+			display: flex;
+			flex-direction: row;
+			// border: 1rpx solid;
+			margin-top: 60rpx;
+			border-top: 2rpx solid #EAEAEA;
+
+			.text-qd {
+				color: #FFC400;
+				width: 326rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.text-qx {
+				color: #2C2E3A;
+				width: 326rpx;
+				border-right: 2rpx solid #EAEAEA;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
 		}
 
 	}

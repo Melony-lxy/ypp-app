@@ -29,12 +29,12 @@
 					<customNomore />
 				</template>
 				<view class="view-yijia-box" v-for="(item,index) in yiJiaList" :key="index">
-					<view v-if="item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-color-head view-grey-head">
+					<view v-if="item.status==-1||item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-color-head view-grey-head">
 						<text class="text-ybzj">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 						<text v-if="ifmyYijia&&item.replyState==3" class="text-qxyj">卖家取消了议价</text>
 					</view>
-					<view v-if="item.replyState==1||(!ifmyYijia&&item.replyState==3)" class="view-color-head view-yellow-head">
+					<view v-if="item.replyState==1||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-color-head view-yellow-head">
 						<text class="text-whf">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 					</view>
@@ -54,7 +54,7 @@
 						<view>已选冠号</view>
 						<view>参考价格</view>
 					</view>
-					<view v-if="item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-num-box view-num-box-grey">
+					<view v-if="item.status==-1||item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-num-box view-num-box-grey">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
 								<view class="view-num-num-gery">{{numVo.firstNumber}}</view>
@@ -69,7 +69,7 @@
 						</view>
 						<image v-if="ifmyYijia&&item.replyState==3" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3)" class="view-num-box view-num-box-yellow">
+					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-num-box view-num-box-yellow">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
 								<view class="view-num-num-black">{{numVo.firstNumber}}</view>
@@ -86,13 +86,13 @@
 							<view class="view-xiugai" v-if="!ifmyYijia">
 								<text class="text-xiugai" @click="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">修改</text>
 								<image class="image-brown-pen" @click="clickUpdateOpen" src="/static/images/first/little_brown_pen.png"></image>
-								<text class="text-ckck">查看仓库</text>
-								<image class="image-brown-eye" src="/static/images/first/little_brown_eye.png"></image>
+								<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber)">查看仓库</text>
+								<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber)" src="/static/images/first/little_brown_eye.png"></image>
 							</view>
 						</view>
 					</view>
 
-					<view v-if="ifmyYijia&&item.replyState==3" class="view-jiage-box view-jiage-box-grey">
+					<view v-if="item.status==-1" class="view-jiage-box view-jiage-box-grey">
 						<text class="text-ckzj-gery">¥{{item.sumReferencePrice}}</text>
 						<text class="text-ckzj-name-gery">参考总价:</text>
 					</view>
@@ -100,7 +100,7 @@
 						<text class="text-ckzj-black">¥{{item.acceptQuotedPrice}}</text>
 						<text class="text-ckzj-name-gery">成交价:</text>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3)" class="view-jiage-box view-jiage-box-yellow">
+					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-jiage-box view-jiage-box-yellow">
 						<text class="text-ckzj-red" v-if="[0, 10].includes(item.status)">¥{{item.sumReferencePrice}}</text>
 						<text class="text-ckzj-name-yellow" v-if="[0, 10].includes(item.status)">参考总价:</text>
 						<text class="text-ckzj-red" v-if="ifmyYijia&&[11,12,13,14,15,31,32,33,34,35,-11].includes(item.status)">¥{{item.sellQuotedPrice}}</text>
@@ -142,12 +142,12 @@
 					</view>
 					<view class="view-button">
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>
-						<label v-if="[11,12,13,14,31,32,33,34].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
+						<label v-if="[11,12,13,14,31,32,33,34].includes(item.status)||(ifmyYijia&&item.status==10)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveYJ(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="ifmyYijia&&item.status==71" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
 						<label v-if="item.replyState==2&&item.quotedEndTimestamp&&item.currentServerTimestamp&&item.quotedEndTimestamp-item.currentServerTimestamp<=0" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
 						<label v-if="item.status==4||[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId)">查看记录</label>
-						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ">取消议价</label>
+						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ(item.bargainId)">取消议价</label>
 					</view>
 				</view>
 			</z-paging>
@@ -205,6 +205,8 @@
 			</uni-popup>
 		</view>
 	</view>
+	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="crownType" :numberFirst="firstNumber">
+	</NumberDetailPop>
 </template>
 
 <script setup>
@@ -226,18 +228,24 @@
 		startBargaining,
 		alterCrownNumber,
 		acceptBargaining,
-		confirmProduct1
+		confirmProduct1,
+		cancelBargaining
 	} from '/api/trade/trade.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
+	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
 	const bargainId = ref('');
 	const bargainDetailId = ref('');
 	const sumReferencePrice = ref('');
 	const priceBJ = ref('');
+	const numberDetailPop = ref(false);
+	const crownType = ref('');
+	const firstNumber = ref('');
+
 	const tabList = ref([{
 			label: '全部',
 			value: 0,
@@ -270,12 +278,23 @@
 	const popUpdate = ref(null);
 	const popbeginYijia = ref(null);
 	const popConfirmYijia = ref(null);
+	const status = ref(0);
 
 	const apearanceName = ref('');
 	const rateName = ref('');
 	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const rateId = ref('');
+
+	const closePopNumberDetail = () => {
+		numberDetailPop.value = false;
+	};
+
+	const openPopNumberDetail = (crownTypeParam, firstNumberParam) => {
+		crownType.value = crownTypeParam + '';
+		firstNumber.value = firstNumberParam;
+		numberDetailPop.value = true;
+	};
 
 	const dateFun = (currentServerTimestamp, quotedEndTimestamp) => {
 		const diffStamp = quotedEndTimestamp - currentServerTimestamp
@@ -311,9 +330,11 @@
 			"quotedPrice": priceBJ.value
 		}
 		console.log(JSON.stringify(objBeginYjData))
-		// startBargaining(objBeginYjData).then(res => {
-		// 	console.log(JSON.stringify(res))
-		// })
+		startBargaining(objBeginYjData).then(res => {
+			console.log(JSON.stringify(res))
+			paging.value.reload();
+			popbeginYijia.value.close();
+		})
 	};
 	const clickBeginYJClose = () => {
 		popbeginYijia.value.close();
@@ -329,6 +350,7 @@
 		popUpdate.value.open();
 	};
 	const clickUpdateClose = () => {
+		console.log('进来修改了')
 		popUpdate.value.close();
 	};
 	const clickUpdateQd = () => {
@@ -340,9 +362,10 @@
 			"evaluate2": rateName.value
 		}
 		console.log(JSON.stringify(objUpdateData))
-		// alterCrownNumber(objUpdateData).then(res=>{
-		// 	console.log(JSON.stringify(res))
-		// })
+		alterCrownNumber(objUpdateData).then(res => {
+			console.log(JSON.stringify(res))
+			paging.value.reload();
+		})
 	};
 	const updateRateId = (id, index, index2, name) => {
 		selectedLabelRateIndex.value = index;
@@ -393,9 +416,9 @@
 			"acceptQuotedPrice": baojia
 		}
 		console.log(JSON.stringify(objReceiveData))
-		// acceptBargaining(objReceiveeData).then(res=>{
-		// 	console.log(JSON.stringify(res))
-		// })
+		acceptBargaining(objReceiveeData).then(res => {
+			console.log(JSON.stringify(res))
+		})
 	};
 	const clickGoPay = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
@@ -405,9 +428,9 @@
 	};
 	const clickAgainConfirm = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
-		// confirmProduct1(bargainId.value).then(res=>{
-		// 	console.log(JSON.stringify(res))
-		// })
+		confirmProduct1(bargainId.value).then(res => {
+			console.log(JSON.stringify(res))
+		})
 	};
 	const clickRecordYJ = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
@@ -415,215 +438,39 @@
 			url: '/pages/discussPrice/discussPriceRecord/index?bargainId=' + bargainId.value
 		})
 	};
-	const clickCancleYJ = () => {
-
+	const clickCancleYJ = (bargainIdParam) => {
+		bargainId.value = bargainIdParam;
+		cancelBargaining(bargainId.value).then(res => {
+			console.log(JSON.stringify(res))
+			paging.value.reload();
+		})
 	};
 	const queryList = (pageNo, pageSize) => {
-		// let newItems = negotiationList;
-		// 定义状态列表
-		const myBargainStatuses = [{
-				code: 3,
-				description: "已被终止"
-			},
-			{
-				code: 1,
-				description: "未回复"
-			},
-			{
-				code: 2,
-				description: "已回复"
-			},
-			{
-				code: 4,
-				description: "已完成"
-			}
-		];
-		const buyerBargainStatuses = [{
-				code: 0,
-				description: "初始状态"
-			},
-			{
-				code: 10,
-				description: "卖家未报价"
-			},
-			{
-				code: 31,
-				description: "买家第1次出价"
-			},
-			{
-				code: 32,
-				description: "买家第2次出价"
-			},
-			{
-				code: 33,
-				description: "买家第3次出价"
-			},
-			{
-				code: 34,
-				description: "买家第4次出价"
-			},
-			{
-				code: 35,
-				description: "买家第5次出价"
-			},
-			{
-				code: -1,
-				description: "议价被取消"
-			},
-			{
-				code: 71,
-				description: "买方接收报价（去付款）"
-			},
-			{
-				code: 100,
-				description: "订单已创建"
-			},
-			{
-				code: -11,
-				description: "议价失效"
-			}
-		];
-
-
-
-		const receivedBargainStatuses = [{
-				code: 1,
-				description: "未回复"
-			},
-			{
-				code: 3,
-				description: "有效"
-			},
-			{
-				code: 2,
-				description: "已回复"
-			},
-			{
-				code: 4,
-				description: "已完成"
-			}
-		];
-		const sellerBargainStatuses = [{
-				code: 0,
-				description: "初始状态"
-			},
-			{
-				code: 10,
-				description: "卖家未报价"
-			},
-			{
-				code: 11,
-				description: "卖家第1次出价"
-			},
-			{
-				code: 12,
-				description: "卖家第2次出价"
-			},
-			{
-				code: 13,
-				description: "卖家第3次出价"
-			},
-			{
-				code: 14,
-				description: "卖家第4次出价"
-			},
-			{
-				code: 15,
-				description: "卖家第5次出价"
-			},
-			{
-				code: -1,
-				description: "议价被取消"
-			},
-			{
-				code: 51,
-				description: "卖方接收报价"
-			},
-			{
-				code: 100,
-				description: "订单已创建"
-			},
-			{
-				code: -11,
-				description: "议价失效"
-			}
-		];
-
-
-
-
 		let newItems = [];
 		if (ifmyYijia.value) {
 			console.log('进入我的议价')
-			// console.log(JSON.stringify(negotiationList0))
-			let tempVo = negotiationList0.data[0];
-			// 使用两层for循环进行遍历
-			for (let i = 0; i < myBargainStatuses.length; i++) {
-				for (let j = 0; j < buyerBargainStatuses.length; j++) {
-					let littleVo = JSON.parse(JSON.stringify(tempVo));
-					littleVo.status = buyerBargainStatuses[j].code;
-					littleVo.replyState = myBargainStatuses[i].code;
-					littleVo.replyStateDesc = myBargainStatuses[i].description;
-					newItems.push(littleVo);
-				}
-			}
-
-			// for (let i = 0; i < tabList.value.length; i++) {
-			// 	const item = tabList.value[i];
-			// 	if (item.ifSelected) {
-			// 		if (item.value == 0) {
-			// 			newItems = negotiationList0;
-			// 		} else if (item.value == 1) {
-			// 			newItems = negotiationList1;
-			// 		} else if (item.value == 2) {
-			// 			newItems = negotiationList2;
-			// 		} else if (item.value == 4) {
-			// 			newItems = negotiationList4;
-			// 		} else if(item.value == 8) {
-			// 			newItems = negotiationList8;
-			// 		}else{}
-			// 	}
-			// }
+			myBargaining({ status: status.value }).then(res => {
+				console.log(JSON.stringify(res))
+				newItems.push(...res.data)
+				paging.value.completeByNoMore(newItems, true);
+				// console.log(JSON.stringify(yiJiaList.value))
+			})
 		} else {
 			console.log('进入我收到的议价')
-			// console.log(JSON.stringify(negotiationListRecevi0))
-			let tempVo = negotiationListRecevi0.data[0];
-			for (let i = 0; i < receivedBargainStatuses.length; i++) {
-				for (let j = 0; j < sellerBargainStatuses.length; j++) {
-					let littleVo = JSON.parse(JSON.stringify(tempVo));
-					littleVo.status = sellerBargainStatuses[j].code;
-					littleVo.replyState = receivedBargainStatuses[i].code;
-					littleVo.replyStateDesc = receivedBargainStatuses[i].description;
-					newItems.push(littleVo);
-				}
-			}
-			// for (let i = 0; i < tabList.value.length; i++) {
-			// 	const item = tabList.value[i];
-			// 	if (item.ifSelected) {
-			// 		if (item.value == 0) {
-			// 			newItems = negotiationListRecevi0;
-			// 		} else if (item.value == 1) {
-			// 			newItems = negotiationListRecevi1;
-			// 		} else if (item.value == 2) {
-			// 			newItems = negotiationListRecevi2;
-			// 		} else if (item.value == 4) {
-			// 			newItems = negotiationListRecevi4;
-			// 		} else if(item.value == 8) {
-			// 			newItems = negotiationListRecevi8;
-			// 		}else{}
-			// 	}
-			// }
+			myReceivedBargaining({ status: status.value }).then(res => {
+				console.log(JSON.stringify(res))
+				newItems.push(...res.data)
+				paging.value.completeByNoMore(newItems, true);
+				// console.log(JSON.stringify(yiJiaList.value))
+			})
 		}
-
-		// console.log(JSON.stringify(newItems))
-		paging.value.completeByNoMore(newItems, true);
-
 	};
 	const clickSelectTab = (index) => {
 		for (let i = 0; i < tabList.value.length; i++) {
 			const item = tabList.value[i];
 			if (i == index) {
 				item.ifSelected = true;
+				status.value = item.value;
 			} else {
 				item.ifSelected = false;
 			}
@@ -632,6 +479,7 @@
 	};
 	const clickSelectBigTab = (bool) => {
 		if (ifmyYijia.value == bool) return;
+		status.value = 0;
 		ifmyYijia.value = bool;
 		for (let i = 0; i < tabList.value.length; i++) {
 			const item = tabList.value[i];
@@ -644,21 +492,10 @@
 		paging.value.reload();
 	};
 	onMounted(() => {
-		// popUpdate.value.open();
 
-		// popConfirmYijia.value.open();
 	});
 	onLoad(() => {
-		// myBargaining({
-		// 	status: 0
-		// }).then(res => {
-		// 	console.log(JSON.stringify(res))
-		// });
-		// myReceivedBargaining({
-		// 	status: 0
-		// }).then(res => {
-		// 	console.log(JSON.stringify(res))
-		// });
+		
 	})
 </script>
 
@@ -775,7 +612,7 @@
 			// align-items: center;
 			background: #F8F8F8;
 			overflow-y: auto;
-			border: 1rpx solid;
+			// border: 1rpx solid;
 
 			.view-yijia-box {
 				width: 694rpx;
