@@ -39,8 +39,7 @@ export function myReceivedBargaining(data) {
 export function cancelBargaining(bargainId) {
 	return request({
 		url: '/trade//bargain/cancelBargaining/' + bargainId,
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
 // 卖家修改冠号:id,appearance2,evaluate2,   mark5
@@ -79,8 +78,7 @@ export function buyerProposedBargaining(data) {
 export function viewRecords(bargainId) {
 	return request({
 		url: '/trade/bargain/viewRecords/' + bargainId,
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
 // 接受议价
