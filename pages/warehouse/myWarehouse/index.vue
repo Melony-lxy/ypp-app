@@ -42,56 +42,56 @@
 				</view>
 			</view>
 		</view>
-		<view class="view-weiyue">
+		<!-- <view class="view-weiyue">
 			<image class="image-hong-tan" src="/static/images/warehouse/hong_tanhao.png" />
 			<text class="text-b-wyts">您有一次违约记录</text>
 			<image class="image-ckxq" src="/static/images/warehouse/ckxq.png" />
-		</view>
+		</view> -->
 		<view class="view-wdjy">
 			<view class="view-wdjy-first">
 				<text class="text-wdjy">我的交易</text>
-				<view class="text-tixian">提现
+				<!-- <view class="text-tixian">提现
 					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
-				</view>
+				</view> -->
 			</view>
 			<view class="view-wdjy-second">
 				<navigator url="/pages/order/myBought/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
 						<text class="text-tishi-weben">我买到的</text>
-						<text class="text-hong-shu">9</text>
+						<!-- <text class="text-hong-shu">9</text> -->
 					</view>
 				</navigator>
 				<navigator url="/pages/order/mySold/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
 						<text class="text-tishi-weben">我卖出的</text>
-						<text class="text-hong-shu">10</text>
+						<!-- <text class="text-hong-shu">10</text> -->
 					</view>
 				</navigator>
 				<navigator url="/pages/discussPrice/sellerPrice/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
-						<text class="text-tishi-weben">议价</text>
-						<text class="text-hong-shu">1</text>
+						<text class="text-tishi-weben">我的议价</text>
+						<!-- <text class="text-hong-shu">1</text> -->
 					</view>
 				</navigator>
 				<navigator url="/pages/information/MyPublish/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
 						<text class="text-tishi-weben">我的发布</text>
-						<text class="text-hong-shu">1</text>
+						<!-- <text class="text-hong-shu">1</text> -->
 					</view>
 				</navigator>
 		
 			</view>
 		</view>
-		<view class="view-dfk">
+		<!-- <view class="view-dfk">
 			<text class="text-dfk">待付款</text>
 			<text class="text-hml">J012345678 J01234567 J01234567</text>
 			<text class="text-syzf">剩余支付时间：23:34:08</text>
 			<label class="label-ljzf">立即支付</label>
-		</view>
+		</view> -->
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
