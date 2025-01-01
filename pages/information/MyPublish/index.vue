@@ -21,7 +21,7 @@
 		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" :src="item.firstItemImageUrl"></image>
+              <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title">{{ item.productName }}</view>
@@ -33,14 +33,14 @@
           </view>
 		  </navigator>
           <view class="action-row">
-            <view class="more">更多</view>
+            <!-- <view class="more">更多</view> -->
             <view>
               <block v-if="current === 0">
                 <button class="btn" @click="confirmXJ(item.id)">下架</button>
                 <button class="btn btn-confirm" @click="editPage(item)">编辑</button>
               </block>
               <block v-if="current === 1">
-                <navigator :url="`/pages/information/MyPublish/detail?id=${item.id}`"><button class="btn btn-confirm">重新上架</button></navigator>
+                <navigator :url="`/pages/information/MyPublish/detail?id=${item.id}&orderType=${item.orderType}`"><button class="btn btn-confirm">重新上架</button></navigator>
               </block>
             </view>
           </view>
@@ -134,7 +134,7 @@ const tabClick = (i, item) => {
 const editPage = (item) => {
 	uni.$emit('update',{msg:'页面更新'})
 	uni.navigateTo({
-		url: `/pages/information/MyPublish/detail?id=${item.id}`
+		url: `/pages/information/MyPublish/detail?id=${item.id}&orderType=${item.orderType}`
 	})
 }
 //下架
@@ -155,11 +155,13 @@ const queryList = (pageNo, pageSize) => {
     pageNum: pageNo-1,
     pageSize: 15
   }
-
+uni.showLoading({ title: '' })
   myPublishList(params).then((res) => {
     paging.value.complete(res.data.rows || [])
+	uni.hideLoading()
   }).catch(res => {
     paging.value.complete([])
+	uni.hideLoading()
   })
 }
 </script>
@@ -314,10 +316,11 @@ const queryList = (pageNo, pageSize) => {
   margin-bottom: 20rpx;
 
   .action-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    // display: flex;
+    // justify-content: space-between;
+    // align-items: center;
     padding-top: 24rpx;
+	text-align: right;
 
     .btn {
       height: 56rpx;
@@ -345,11 +348,12 @@ const queryList = (pageNo, pageSize) => {
       display: flex;
       justify-content: center;
 
-      image {
-        max-width: 70rpx;
-        max-height: 100%;
-        margin: 0 auto;
-      }
+	  ::v-deep {
+		  uni-image {
+			  max-width: 100%;
+			  max-height: 100%;
+		  }
+	  }
     }
 
     .right-info {
@@ -412,10 +416,6 @@ const queryList = (pageNo, pageSize) => {
       .img-box {
         width: 118rpx;
         height: 118rpx;
-
-        image {
-          width: 58rpx;
-        }
       }
 
       .title {

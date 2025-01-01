@@ -88,10 +88,12 @@
       <view class="section-box">
         <view class="title-h2">商品详情</view>
 		<view class="desc">{{ dataObj.descriptionDetails }}</view>
-        <view class="sub-desc">打包出售包含冠号</view>
-	    <view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
-	    	<BankNotes :data="item" />
-	    </view>
+		<block v-if="dataObj.orderType == 0">
+			<view class="sub-desc">打包出售包含冠号</view>
+			<view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
+				<BankNotes :data="item" />
+			</view>
+		</block>
       </view>
     </view>
 
@@ -162,9 +164,10 @@ const gePublishDetailHandle = async(publishOrderId) => {
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = []} = res.data
-  const _firstItemImageUrl = firstItemImageUrl.split(',')
-  bannerList.value = [..._firstItemImageUrl]
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails} = res.data
+  const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
+  const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
+  bannerList.value = [..._firstItemImageUrl, ..._pictureDetails]
 }
 onLoad((e) => {
   publishOrderId.value = e.id

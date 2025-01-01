@@ -56,15 +56,15 @@
 				</view>
 			</view>
 			<!-- 发布订单 -->
-			<view class="publish-pro-info" v-if="item.orderSource === '002'"
-			  @click="goDetailPage(item.orderSource, item.publishOrderInfoVO)">
+			<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource) "
+			  @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  <view class="img-box">
 			    <image class="img" src="/static/images/information/hsc.png"></image>
 			  </view>
 			  <view class="right-info">
-			    <view class="title">{{ item.publishOrderInfoVO.productName }}</view>
-			    <view class="desc" v-if="item.publishOrderInfoVO.descriptionDetails">{{ item.publishOrderInfoVO.descriptionDetails }}</view>
-			    <view class="price"><text class="unit">¥</text><text class="value">{{ item.publishOrderInfoVO.totalPrice}}</text>
+			    <view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+			    <view class="desc" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
+			    <view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
 			    </view>
 			  </view>
 			</view>
@@ -193,153 +193,7 @@ const MAP_AFTER_SALES = {
   7: "买家提供了新的举证",
   8: "待收货",
 }
-const mockData = [
-      {
-              "orderSource": "002",
-              "bargainOrderInfoVO": {
-                "trackingNumber": ""
-              },
-              "publishOrderInfoVO": {
-                "buyerUserId": 103,
-                "buyerNickName": "王大爷\uD83D\uDE06",
-                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-                "orderCode": "2412291637212202",
-                "productId": "6568a298d5714fb1ad5fdc57456371f5",
-                "productName": "2024年贺岁纪念钞test",
-                "totalPrice": 3190.0,
-                "referencePrice": 62.0,
-                "orderStatus": 1,
-                "orderStatusDesc": "已提交",
-                "isOverdueCollection": 0,
-                "trackingNumber": "",
-                "sentExpireTimeStamp": 0,
-                "receiveExpireTimeStamp": 0,
-                "nowTimeStamp": 1735541232241,
-                "payExpireTime": "2024-12-29 16:52:21",
-                "payExpireTimeStamp": 1735462341000,
-                "isCreateHuiFuOrder": 0,
-                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
-                "descriptionDetails": "水电费水电费",
-                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
-              }
-            },
-            {
-              "orderSource": "002",
-              "bargainOrderInfoVO": {
-                "trackingNumber": ""
-              },
-              "publishOrderInfoVO": {
-                "buyerUserId": 103,
-                "buyerNickName": "王大爷\uD83D\uDE06",
-                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-                "orderCode": "2412291637212202",
-                "productId": "6568a298d5714fb1ad5fdc57456371f5",
-                "productName": "2024年贺岁纪念钞test",
-                "totalPrice": 3190.0,
-                "referencePrice": 62.0,
-                "orderStatus": 2,
-                "orderStatusDesc": "待发货",
-                "isOverdueCollection": 0,
-                "trackingNumber": "",
-                "sentExpireTimeStamp": 0,
-                "receiveExpireTimeStamp": 0,
-                "nowTimeStamp": 1735541232241,
-                "payExpireTime": "2024-12-29 16:52:21",
-                "payExpireTimeStamp": 1735462341000,
-                "isCreateHuiFuOrder": 0,
-                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
-                "descriptionDetails": "水电费水电费",
-                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
-              }
-            },
-            {
-              "orderSource": "002",
-              "bargainOrderInfoVO": {
-                "trackingNumber": ""
-              },
-              "publishOrderInfoVO": {
-                "buyerUserId": 103,
-                "buyerNickName": "王大爷\uD83D\uDE06",
-                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-                "orderCode": "2412291637212202",
-                "productId": "6568a298d5714fb1ad5fdc57456371f5",
-                "productName": "2024年贺岁纪念钞test",
-                "totalPrice": 3190.0,
-                "referencePrice": 62.0,
-                "orderStatus": 3,
-                "orderStatusDesc": "已发货",
-                "isOverdueCollection": 0,
-                "trackingNumber": "",
-                "sentExpireTimeStamp": 0,
-                "receiveExpireTimeStamp": 0,
-                "nowTimeStamp": 1735541232241,
-                "payExpireTime": "2024-12-29 16:52:21",
-                "payExpireTimeStamp": 1735462341000,
-                "isCreateHuiFuOrder": 0,
-                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
-                "descriptionDetails": "水电费水电费",
-                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
-              }
-            },
-            {
-              "orderSource": "002",
-              "bargainOrderInfoVO": {
-                "trackingNumber": ""
-              },
-              "publishOrderInfoVO": {
-                "buyerUserId": 103,
-                "buyerNickName": "王大爷\uD83D\uDE06",
-                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-                "orderCode": "2412291637212202",
-                "productId": "6568a298d5714fb1ad5fdc57456371f5",
-                "productName": "2024年贺岁纪念钞test",
-                "totalPrice": 3190.0,
-                "referencePrice": 62.0,
-                "orderStatus": 4,
-                "orderStatusDesc": "交易成功",
-                "isOverdueCollection": 0,
-                "trackingNumber": "",
-                "sentExpireTimeStamp": 0,
-                "receiveExpireTimeStamp": 0,
-                "nowTimeStamp": 1735541232241,
-                "payExpireTime": "2024-12-29 16:52:21",
-                "payExpireTimeStamp": 1735462341000,
-                "isCreateHuiFuOrder": 0,
-                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
-                "descriptionDetails": "水电费水电费",
-                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
-              }
-            },
-            {
-              "orderSource": "002",
-              "bargainOrderInfoVO": {
-                "trackingNumber": ""
-              },
-              "publishOrderInfoVO": {
-                "buyerUserId": 103,
-                "buyerNickName": "王大爷\uD83D\uDE06",
-                "buyerAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
-                "orderCode": "2412291637212202",
-                "productId": "6568a298d5714fb1ad5fdc57456371f5",
-                "productName": "2024年贺岁纪念钞test",
-                "totalPrice": 3190.0,
-                "referencePrice": 62.0,
-                "orderStatus": 5,
-                "orderStatusDesc": "异常",
-                "isOverdueCollection": 0,
-                "trackingNumber": "",
-                "sentExpireTimeStamp": 0,
-                "receiveExpireTimeStamp": 0,
-                "nowTimeStamp": 1735541232241,
-                "payExpireTime": "2024-12-29 16:52:21",
-                "payExpireTimeStamp": 1735462341000,
-                "isCreateHuiFuOrder": 0,
-                "itemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/db39d7f7-b997-4c73-b40d-1624cc4c1f66.png",
-                "descriptionDetails": "水电费水电费",
-                "pictureDetails": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/2b77a08f-c1d7-4242-b323-e187d7f7f3ec.jpg"
-              }
-            }
-    ]
+
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -372,9 +226,9 @@ const getCrownNumbers = (arr) => {
 }
 
 const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
-  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
+  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item[idefOrderInfoVO(item.orderSource)]
   if(!payExpireTimeStamp) return null
-  const diffStamp = nowTimeStamp - payExpireTimeStamp
+  const diffStamp = payExpireTimeStamp - nowTimeStamp
   if( diffStamp < 0) return null
   const myDate = new Date(diffStamp)
   //myDate.getTime() //获取时间戳
@@ -776,62 +630,6 @@ defineExpose({ isShowPop })
   .t2,
   .t3 {
     color: #ababab !important;
-  }
-}
-.publish-pro-info {
-  display: flex;
-  justify-content: space-between;
-
-  .img-box {
-    width: 156rpx;
-    height: 156rpx;
-    background: #FFF7DE;
-    border-radius: 12rpx;
-    margin-right: 16rpx;
-    display: flex;
-    justify-content: center;
-
-    image {
-      max-width: 70rpx;
-      max-height: 100%;
-      margin: 0 auto;
-    }
-  }
-
-  .right-info {
-    flex: 1;
-
-    .title {
-      font-weight: 500;
-      font-size: 30rpx;
-      color: #2C2E3A;
-      margin-bottom: 12rpx;
-    }
-
-    .desc {
-      height: 28rpx;
-      line-height: 28rpx;
-      margin-bottom: 24rpx;
-      color: #656565;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-    }
-
-    .price {
-      color: #2C2E3A;
-      font-weight: 600;
-
-      .unit {
-        font-size: 24rpx;
-      }
-
-      .value {
-        font-size: 32rpx;
-      }
-    }
   }
 }
 </style>

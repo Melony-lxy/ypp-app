@@ -8,26 +8,18 @@
         <view class="discussprice-section top-detail calendar-bind">
           <view class="avatar-info">
             <image class="avatar" src="../../../static/images/profile.png"></image>
-            <view class="user-name">对方用户昵称</view>
+            <view class="user-name">{{ dataInfo.sellUserName }}</view>
           </view>
-          <view class="info-row">商品名称：2024年贺岁纪念钞</view>
+          <view class="info-row">商品名称：{{ dataInfo.productName }}</view>
           <view class="info-row gray-color">创建时间：2024-11-18 12:10</view>
 
           <view class="selected-info">
-            <view class="selected-title">已选冠号(共8张)</view>
+            <view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.length }}张)</view>
             <view class="selected-main">
-              J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-              J012345608、J012345608J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-              J012345608、J012345608J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-              J012345608、J012345608、J012345608
-              J012345608、J012345608J012345608、J012345608、J012345608
+			  {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
             <view class="total-price">
-              <text class="t1">参考总价:</text> <text class="t2">¥290000.</text><text class="t3">00</text>
+              <text class="t1">参考总价:</text> <text class="t2">¥{{ dataInfo.sumReferencePrice }}</text>
             </view>
           </view>
         </view>
@@ -35,7 +27,8 @@
 		
 		<view class="discussprice-section">
 			<!-- 相关议价记录 -->
-			<RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="卖家议价" />
+			<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="1" />
+			<!-- <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="卖家议价" /> -->
 		</view>
       </scroll-view>
 
@@ -46,32 +39,32 @@
 
 <script setup>
 import RelatedBargainingRecords  from '../../order/components/RelatedBargainingRecords.vue'
-import { ref } from 'vue';
+import { viewRecords } from '/api/trade/trade.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { ref } from 'vue'
+const dataInfo = ref(null)
 const selectType = ref(0)
 const clickBack = () => {
   uni.navigateBack({
     delta: 1
-  });
-};
-const clickSelect = (typeVo) => {
-  selectType.value = typeVo;
-};
-const clickJumpName = () => {
-  if (selectType.value == 1) {
-    uni.navigateTo({
-      url: '/pages/information/personalNmaeAuth/index'
-    });
-  } else if (selectType.value == 2) {
-    uni.navigateTo({
-      url: '/pages/information/enterpriseNmaeAuth/index'
-    });
-  } else {
-    uni.showToast({
-      title: '请先选择实名认证的类型',
-      icon: 'none'
-    });
-  }
-};
+  })
+}
+
+
+const getCrownNumbers = (arr) => {
+  return arr.join('、') || ''
+}
+
+const viewRecordsHandle = async(bargainId)=> {
+	const res = await viewRecords(bargainId)
+	if(res.code !== 200) return
+	dataInfo.value = res.data
+}
+
+onLoad((options) => {
+	viewRecordsHandle(options.bargainId)
+})
+	
 </script>
 
 <style scoped lang="scss">

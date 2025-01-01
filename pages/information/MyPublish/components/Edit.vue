@@ -22,7 +22,7 @@
 	  
 	   <view class="section-box" style="padding-bottom: 60rpx;">
 		   <view class="title-h2">添加号码详情</view>
-		   <view>{{ joinBankNoteNumber(data.bankNoteNumberDetails) }}</view>
+		   <view style="max-height: 400rpx; overflow-y:auto;">{{ joinBankNoteNumber(data.bankNoteNumberDetails) }}</view>
 		   <!-- <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
 		     placeholder="填写" /> -->
 		   <!-- <view style="color: #C2C2C2; font-size: 24rpx;">添加主图({{imageTotal}}/1)</view> -->
@@ -129,7 +129,7 @@ defineExpose({ openPop })
   .pop-body {
 	  overflow-y: auto;
 	  padding: 0 28rpx 30rpx 28rpx;
-	  max-height: 80vh;
+	  // max-height: 80vh;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
 	  background: #F8F8F8;
