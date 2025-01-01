@@ -2,19 +2,19 @@
   <view class="container">
 	<custom-nav-bar>议价记录</custom-nav-bar>
 	
-    <view class="view-body">
+    <view class="view-body" v-if="dataInfo">
       <scroll-view>
         <!-- top-detail  start-->
         <view class="discussprice-section top-detail calendar-bind">
           <view class="avatar-info">
-            <image class="avatar" src="../../../static/images/profile.png"></image>
-            <view class="user-name">{{ dataInfo.sellUserName }}</view>
+            <image class="avatar" :src="_params.userType === 'seller' ? dataInfo.buyUserAvatar : dataInfo.sellUserAvatar"></image>
+            <view class="user-name">{{ _params.userType === 'seller' ? dataInfo.buyUserName : dataInfo.sellUserName }}</view>
           </view>
           <view class="info-row">商品名称：{{ dataInfo.productName }}</view>
-          <view class="info-row gray-color">创建时间：2024-11-18 12:10</view>
+          <view class="info-row gray-color">创建时间：{{ _params.createTime }}</view>
 
           <view class="selected-info">
-            <view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.length }}张)</view>
+            <view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.split(',').length }}张)</view>
             <view class="selected-main">
 			  {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
@@ -27,7 +27,7 @@
 		
 		<view class="discussprice-section">
 			<!-- 相关议价记录 -->
-			<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="1" />
+			<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="_params.userType === 'seller' ? 2 : 1" />
 			<!-- <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="卖家议价" /> -->
 		</view>
       </scroll-view>
@@ -43,6 +43,7 @@ import { viewRecords } from '/api/trade/trade.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { ref } from 'vue'
 const dataInfo = ref(null)
+const _params = ref(null)
 const selectType = ref(0)
 const clickBack = () => {
   uni.navigateBack({
@@ -52,7 +53,7 @@ const clickBack = () => {
 
 
 const getCrownNumbers = (arr) => {
-  return arr.join('、') || ''
+  return arr.split(',').join('、') || ''
 }
 
 const viewRecordsHandle = async(bargainId)=> {
@@ -62,6 +63,7 @@ const viewRecordsHandle = async(bargainId)=> {
 }
 
 onLoad((options) => {
+	_params.value = options
 	viewRecordsHandle(options.bargainId)
 })
 	
