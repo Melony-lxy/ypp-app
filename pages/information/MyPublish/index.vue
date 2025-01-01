@@ -21,7 +21,7 @@
 		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
+              <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title">{{ item.productName }}</view>
