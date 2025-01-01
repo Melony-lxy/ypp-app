@@ -4,12 +4,16 @@
 
     <view class="view-body" v-if="dataObj">
       <view class="card-section address-panel">
-        <view class="address">上海市上海市黄浦区龙华东路金融A座28</view>
-        <view class="user-info"><text class="nickName">用户昵称</text><text>18329902292</text></view>
+		
+		<block v-if="addressInfo">
+		  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
+		  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
+		</block>
+		<view @click="openAddressPop">添加收货地址</view>
       </view>
 
       <view class="card-section goods-panel">
-     <!--   <view class="header-title">
+<!--       <view class="header-title">
           <image class="icon-type" src="/static/images/information/enterprise.png"></image>
           用户名称
         </view> -->
@@ -70,16 +74,27 @@
     </view>
 
     <view class="fixed-bottom" v-if="dataObj">
-      <button class="btn-submit">立即支付</button>
+      <button class="btn-submit" @click="openPayPop">立即支付</button>
     </view>
+	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price=" dataObj.totalSellingPrice" />
+	 <AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
   </view>
 </template>
 
 <script setup>
 import { computed, ref, reactive } from "vue"
 import { gePublishDetail } from '@/api/information/publish.js'
+import { savePublishOrder } from '/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
+import PayPop from '@/components/payPop/PayPop.vue'
+import AddressPop from '@/components/addressPop/AddressPop.vue'
+
 const dataObj = ref(null)
+const payHave = ref(false)
+const orderCode = ref('')
+const addressHave = ref(false)
+const id = ref('')
+const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
 
 const joinBankNoteNumber = (str) => {
@@ -95,8 +110,32 @@ const gePublishDetailHandle = async(publishOrderId) => {
   dataObj.value = res.data
 }
 
+const openAddressPop = () => {
+	addressHave.value = true
+}
+const closeAddressPop = () => {
+	addressHave.value = false
+}
+const updateAddress = (obj) => {
+	addressInfo.value = obj
+}
+
+const openPayPop = async() => {
+	const res = await savePublishOrder({
+		publishId: id.value,
+		userAddressId: addressInfo.value.id
+	})
+	orderCode.value = res.data.orderCode
+	// payTotal.value=res.data.amount;
+	payHave.value = true
+}
+
+const closePayPop = () => {
+	payHave.value = false;
+}
+
 onLoad((e) => {
-  // pageType.value = e.pageType
+  id.value = e.id
   gePublishDetailHandle(e.id)
 })
 </script>

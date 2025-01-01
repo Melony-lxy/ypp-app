@@ -8,7 +8,7 @@
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}</view>
       <view class="mark-row">
-   <!--     <view class="left">
+ <!--      <view class="left">
 			<text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text>
 			<text class="mark" v-if="data.appraisalInstitutionName || data.certificationLabelName ">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text>
 		</view> -->

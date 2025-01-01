@@ -13,6 +13,7 @@
             <view class="date">2024-12-12 10:25</view>
           </view>
         </view>
+		<view class="no-data" v-if="!(pageType == 1? quoted.buyerList.length : quoted.sellerList.length)">无</view>
       </view>
       <!-- 我的议价 END -->
       <!-- 买家议价 start -->
@@ -24,6 +25,7 @@
             <view class="date">2024-12-12 10:25</view>
           </view>
         </view>
+		<view class="no-data" v-if="!(pageType == 1? quoted.sellerList.length : quoted.buyerList.length)">无</view>
       </view>
       <!-- 买家议价 END -->
     </view>
@@ -53,10 +55,10 @@ const quoted = computed(() => {
 	const _data = props.data
 	
 	for(let i = 1; i< 6; i++) {
-	  const buyerQuotedPrice = _data[`buyerQuotedPrice${i}`]
-	  const buyerQuotedTime = _data[`buyerQuotedTime${i}`]
-	  const sellerQuotedPrice = _data[`sellerQuotedPrice${i}`]
-	  const sellerQuotedTime = _data[`sellerQuotedTime${i}`]
+	  const buyerQuotedPrice = _data[`buyerQuotedPrice${i}`] || _data[`buyQuotedPrice${i}`]
+	  const buyerQuotedTime = _data[`buyerQuotedTime${i}`] || _data[`buyQuotedTime${i}`]
+	  const sellerQuotedPrice = _data[`sellerQuotedPrice${i}`] || _data[`sellQuotedPrice${i}`]
+	  const sellerQuotedTime = _data[`sellerQuotedTime${i}`] || _data[`sellQuotedTime${i}`]
 	  
 	  const buyer = { price: buyerQuotedPrice, time: buyerQuotedTime }
 	  const seller = { price: sellerQuotedPrice, time: sellerQuotedTime }
@@ -73,6 +75,12 @@ const quoted = computed(() => {
 //相关议价记录
 .bargaining-records {
   padding-top: 40rpx;
+  .no-data {
+	border-top: 1rpx dashed #D8D8D8;
+	padding-top: 20rpx;
+	color: #BF7D2B;
+	font-weight: bold;
+  }
 
   .relate-title {
     margin-left: -20rpx;
@@ -82,7 +90,7 @@ const quoted = computed(() => {
     line-height: 30rpx;
     padding: 10rpx 0 10rpx 20rpx;
     margin-bottom: 10rpx;
-    background: url(../../../static/images/discussPrice/brush_icon.png) no-repeat 12rpx center;
+    background: url('/static/images/discussPrice/brush_icon.png') no-repeat 12rpx center;
     background-size: 94rpx auto;
   }
 
@@ -98,6 +106,10 @@ const quoted = computed(() => {
       // &:first-child .item-row {
       //   border: none !important;
       // }
+	  
+	  &.sellers {
+		.sub-title { color: #BF7D2B;}  
+	  }
 
       &.mine {
         background: #FFFDF7;

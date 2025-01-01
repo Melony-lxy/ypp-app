@@ -72,20 +72,20 @@
             </view>
           </view>
           <!-- 发布订单 -->
-          <view class="publish-pro-info" v-if="item.orderSource === '002'"
-            @click="goDetailPage(item.orderSource, item.publishOrderInfoVO)">
+          <view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource)"
+            @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
             <view class="img-box">
               <image class="img" src="/static/images/information/hsc.png"></image>
             </view>
             <view class="right-info">
-              <view class="title">{{ item.publishOrderInfoVO.productName }}</view>
-              <view class="desc" v-if="item.publishOrderInfoVO.descriptionDetails">{{ item.publishOrderInfoVO.descriptionDetails }}</view>
-              <view class="price"><text class="unit">¥</text><text class="value">{{ item.publishOrderInfoVO.totalPrice}}</text>
+              <view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+              <view class="desc" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
+              <view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
               </view>
             </view>
           </view>
           <!-- 待支付 -->
-          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1 || item.publishOrderInfoVO.orderStatus === 1">
+          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1 || item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
             <view class="time-row">
 			 <view>
 				  <view class="time" v-if="dateFun(item)">
@@ -166,6 +166,8 @@
     <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
     </custom-confirm>
+	
+	<PayPop v-if="payInfo.payHave" @close="closePayPop" :orderCode="payInfo.orderCode" :price="payInfo.price" />
   </view>
 </template>
 <script setup>
@@ -177,8 +179,14 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+import { saveBargainOrder } from '/api/order/order.js'
+import PayPop from '@/components/payPop/PayPop.vue'
+const payInfo = ref({
+	payHave: false,
+	orderCode: '',
+	price: ''
+})
 const paging = ref(null)
-
 // 买家  @Schema(description = "订单状态【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】")
 const tabMenuList = ref([
   { name: '全部订单', count: '', code: '' },
@@ -233,7 +241,12 @@ const MAP_AFTER_SALES = {
 }
 
 const idefOrderInfoVO = (orderSource) => {
-  return orderSource === '001' ? `bargainOrderInfoVO` : 'publishOrderInfoVO'
+  const map = {
+	  '001': 'bargainOrderInfoVO',
+	  '002': 'packageOrderInfoVO',
+	  '003': 'commonOrderInfoVO'
+  }
+  return map[orderSource]
 }
 const getCrownNumbers = (arr) => {
   return arr.join('、') || ''
@@ -257,6 +270,19 @@ const goDetailPage = (orderSource, infoVO) => {
   uni.navigateTo({ url })
 }
 
+/** 支付 */
+const toPay = (item) => {
+  const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
+  const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
+  payInfo.value.orderCode = orderCode
+  payInfo.value.price = totalPrice
+  payInfo.value.payHave = true
+}
+
+const closePayPop = () => {
+	payInfo.value.payHave = false
+}
+
 // 复制
 const copyClipboar = async(value) => {
 	uni.setClipboardData({
@@ -267,13 +293,7 @@ const copyClipboar = async(value) => {
 	})
 }
 
-const toPay = (item) => {
-  const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
-  const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
-  alert(totalPrice)
-  // const url = orderSource === '001' ? '/pages/order/confirmOrder/index' : '/pages/information/goodsDetail/orderConfirm'
-  // uni.navigateTo({ url: `${url}?orderCode=${orderCode}` })
-}
+
 
 const dataList = ref([])
 onLoad((e) => { })
@@ -370,10 +390,17 @@ const receiveOrderItemsHandle = async(orderCode) => {
 }
 
 const dateFun = (item) => {
-  const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
+  const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO } = item
+  const map = {
+  	  '001': bargainOrderInfoVO,
+  	  '002': packageOrderInfoVO,
+  	  '003': commonOrderInfoVO
+  }
+  const InfoVO = map[item.orderSource]
+
   const { nowTimeStamp = 0, payExpireTimeStamp = 0} = InfoVO
   if(!payExpireTimeStamp) return null
-  const diffStamp = nowTimeStamp - payExpireTimeStamp
+  const diffStamp = payExpireTimeStamp - nowTimeStamp
   if( diffStamp < 0) return null
   const myDate = new Date(diffStamp)
   //myDate.getTime() //获取时间戳
@@ -672,63 +699,6 @@ defineExpose({ isShowPop })
       .t2,
       .t3 {
         color: #2c2e3a;
-      }
-    }
-  }
-}
-
-.publish-pro-info {
-  display: flex;
-  justify-content: space-between;
-
-  .img-box {
-    width: 156rpx;
-    height: 156rpx;
-    background: #FFF7DE;
-    border-radius: 12rpx;
-    margin-right: 16rpx;
-    display: flex;
-    justify-content: center;
-
-    image {
-      max-width: 70rpx;
-      max-height: 100%;
-      margin: 0 auto;
-    }
-  }
-
-  .right-info {
-    flex: 1;
-
-    .title {
-      font-weight: 500;
-      font-size: 30rpx;
-      color: #2C2E3A;
-      margin-bottom: 12rpx;
-    }
-
-    .desc {
-      height: 28rpx;
-      line-height: 28rpx;
-      margin-bottom: 24rpx;
-      color: #656565;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-    }
-
-    .price {
-      color: #2C2E3A;
-      font-weight: 600;
-
-      .unit {
-        font-size: 24rpx;
-      }
-
-      .value {
-        font-size: 32rpx;
       }
     }
   }

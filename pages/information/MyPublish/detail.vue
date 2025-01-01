@@ -3,15 +3,16 @@
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
-      <view class="section-card" v-if="pageType == 0">
+		{{ summary }}
+      <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData ? formData.productName : initParams.productName }}</text></view>
       </view>
-      <view class="section-card" v-if="pageType == 0">
+      <view class="section-card" v-if="orderType == 0">
         <view class="title-h1">打包出售包含冠号</view>
         <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" :src="item.imageUrls"></image>
+              <image class="img" :src="item.imageUrls" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
@@ -41,7 +42,7 @@
         </view>
       </view>
 	  <!-- 普通发布 -->
-	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="pageType == 1">
+	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 1">
 	    <view class="title-h1">添加图片详情 </view>
 		 <custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
@@ -50,9 +51,9 @@
 	  
 	  <view class="section-card">
 		 <view class="title-h1">品相/机构/等</view>
-		 <block v-if="pageType == 1">
+		 <block v-if="orderType == 1">
 		   <view class="title-h2">分类</view>
-		   <ClassificationSelect classificationId="025631c2164849b2b6cea6b2b9200a97" @updateClassification="updateClassificationId" />
+		   <ClassificationSelect :classificationId="formData.productId" @updateClassification="updateClassificationId" />
 		 </block>
 			
 		 <view class="title-h2">品相</view>
@@ -60,18 +61,19 @@
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
 		 </view>
 		 <view class="title-h2">鉴定机构</view>
+		 <!-- appraisalInstitutionId: {{ formData.appraisalInstitutionId }} -->
 		 <RateSelect
 		   :rateId="formData.appraisalInstitutionId" 
 		   :selectedLabelRateIndex="selectedLabelRateIndex" 
 		   :selectedLabelRateIndex2="selectedLabelRateIndex2" 
 		   @updateRate="updateRateId" />
 	  </view>
-	  <view class="section-card" v-if="pageType==1">
+	  <view class="section-card" v-if="orderType==1">
 	  	 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 	  </view>
       <view class="section-card">
         <view class="title-h1">价格/库存/等备份</view>
-		<block v-if="pageType == 1">
+		<block v-if="orderType == 1">
 			<view class="cell-row">
 			  <view class="label">单价</view>
 			  <view class="value ver-mid">
@@ -79,7 +81,7 @@
 				 style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
 				 type="text" 
-				 v-model="normalOtherData.unitPrice" 
+				 v-model="normalOtherData.transactionUnitPrice" 
 				 placeholder="请输入">
 				<text> /件</text>
 			  </view>
@@ -91,20 +93,20 @@
 				 style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
 				 type="text" 
-				 v-model="normalOtherData.quantity" 
+				 v-model="normalOtherData.identifyQuantity" 
 				 placeholder="请输入">
 				<text> 件</text>
 			  </view>
 			</view>
-			<block v-if="normalOtherData.quantity &&  normalOtherData.unitPrice">
+			<block v-if="normalOtherData.identifyQuantity &&  normalOtherData.transactionUnitPrice">
 				<view class="cell-row">
 				  <view class="label">总价值</view>
 				  <view class="value" style="text-align: right;">
-					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ normalOtherData.unitPrice*normalOtherData.quantity }}</text>
+					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ normalOtherData.transactionUnitPrice*normalOtherData.identifyQuantity }}</text>
 				  </view>
 				</view>
 				<view class="total-summary">
-					¥{{ normalOtherData.unitPrice }}/件 x{{ normalOtherData.quantity }}件
+					¥{{ normalOtherData.transactionUnitPrice }}/件 x{{ normalOtherData.identifyQuantity }}件
 				</view>
 			</block>
 		</block>
@@ -185,7 +187,7 @@
           <view class="right">包邮</view>
         </view>
       </view>
-      <view class="section-card" style="padding-bottom: 4rpx;" v-if="pageType == 0">
+      <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 0">
         <view class="title-h1" style="margin-bottom: 0;">添加描述详情 <text class="no-need">(选填)</text></view>
         <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
           placeholder="填写纪念钞的详细信息，更利于后期成交(100字以内)" />
@@ -245,7 +247,7 @@ const areaSelectPop = ref(false)
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
-const pageType = ref(0) //1:普通订单 0:发布订单（默认）
+const orderType = ref(0) //1:普通订单 0:发布订单（默认）
 const _tradingMarginRatio = ref(0)
 const selectedLabelRateIndex = ref(null)
 const selectedLabelRateIndex2 = ref(null)
@@ -294,8 +296,8 @@ const formData = ref({
 })
 //普通订单额外数据
 const normalOtherData = ref({
-	unitPrice: '',
-	quantity: ''
+	transactionUnitPrice: '',
+	identifyQuantity: ''
 })
 
 
@@ -314,18 +316,27 @@ const updatePublishPackageItem = (item) => {
 }
 
 const summary = computed(() => {
-	let o = {
-		identifyQuantity: 0,
-		referenceTotalPrice: 0,
-		totalSellingPrice: 0
+	if(orderType.value==0) {
+		let o = {
+			identifyQuantity: 0,
+			referenceTotalPrice: 0,
+			totalSellingPrice: 0
+		}
+		publishPackageItemDTOList.value && publishPackageItemDTOList.value.forEach(item => {
+			const { productQuantity, referencePrice, transactionUnitPrice } = item
+			o.identifyQuantity += productQuantity*1
+			o.referenceTotalPrice += referencePrice*1
+			o.totalSellingPrice +=  transactionUnitPrice*1
+		})
+		return o
+	} else {
+		return {
+			identifyQuantity: 0,
+			referenceTotalPrice: 0,
+			totalSellingPrice: 0
+		}
 	}
-	publishPackageItemDTOList.value.forEach(item => {
-		const { productQuantity, referencePrice, transactionUnitPrice } = item
-		o.identifyQuantity += productQuantity*1
-		o.referenceTotalPrice += referencePrice*1
-		o.totalSellingPrice +=  transactionUnitPrice*1
-	})
-	return o
+
 })
 
 const deletePublishPackage = (i) => {
@@ -351,7 +362,7 @@ const updateRateId = (appraisalInstitutionId, index, index2) => {
 }
 //分类
 const updateClassificationId = (id, index, index2, index3) => {
-  console.log(id)
+  formData.value.productId = id
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
@@ -426,16 +437,21 @@ const submitHandle = async() => {
   // }
   
   
-  if(pageType == 1) { //普通订单
-    params.unitPrice = normalOtherData.unitPrice
-	params.quantity = normalOtherData.quantity
-	const res = (id.value ? await updateNormalPublishPackage(params) 
-	                      : await saveNormalPublishPackage({ ...params, productId: '' }))  
+  if(orderType.value == 1) { //普通订单
+    params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice
+	params.identifyQuantity = normalOtherData.value.identifyQuantity
+	const res = id.value ? await updateNormalPublishPackage(params) 
+	                     : await saveNormalPublishPackage(params)
+	
+	submitAfter()
   } else { //发布订单
-	const res = (id.value ? await updatePublishPackage(params) 
-	                      : await savePublishPackage({ ...params, ...initParams.value })) 
+	const res = id.value ? await updatePublishPackage(params) 
+	                      : await savePublishPackage({ ...params, ...initParams.value })
+	submitAfter()
   }
+}
 
+const submitAfter = ()=> {
   if(id.value){
 	uni.showToast({
 	  title: '操作成功',
@@ -443,13 +459,13 @@ const submitHandle = async() => {
 	})  
   }												   
   const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
-  uni.navigateTo({ url: pageUrl })
+  uni.navigateTo({ url: pageUrl })	
 }
 
 const getPublishPackageDetailsHandle = async() => {
   const res = await getPublishPackageDetails(initParams.value)
   if(res.code !== 200) return
-  publishPackageItemDTOList.value = res.data.publishPackageItemDTOList
+  publishPackageItemDTOList.value = res.data.publishPackageItemDTOList || []
 }
 //编辑获取详情
 const gePublishDetailHandle = async(id) => {
@@ -465,14 +481,15 @@ const gePublishDetailHandle = async(id) => {
 }
 
 onLoad((e) => {
-	pageType.value = e.pageType || 0
-	//普通订单
-	if(e.pageType == 1) return
+	orderType.value = e.orderType*1 || 0
+	//普通订单 
+	//pages/information/MyPublish/detail?orderType=1
 	//发布订单
 	if(e.id) { //编辑
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)
-	} else { //展示 
+	}
+	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)
 	  initParams.value =  {
@@ -1012,9 +1029,9 @@ onLoad((e) => {
       margin-top: 8rpx;
 
       image {
-        max-width: 70rpx;
-        max-height: 100%;
         margin: 0 auto;
+		max-height: 100%;
+		max-width: 100%;
       }
     }
 

@@ -25,28 +25,28 @@
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
       </view>
 
-      <view class="card-section calendar-bind">
+      <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="avatar-info">
           <image class="avatar" :src="getAvatar"></image>
           <view class="user-name" style="overflow: hidden; height: 38rpx;">{{ pageType === 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
         </view>
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName}}</view>
-        <view class="control-box" :class="IS_SHOW_ALL ? 'all-info' : 'part-info'">
+        <view class="control-box all-info">
           <!-- 已选冠号列表 -->
           <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownDetailVOs" />
 			
 		   <!-- 发布订单-->
-		 <block v-if="orderSource === '002'">
+		 <block v-if="orderSource === '002' || orderSource === '003'">
 			 <view class="publish-pro-info">
 				<view class="img-box">
-				  <image class="img" :src="dataInfo.itemImageUrl"></image>
+				  <image class="img" :src="dataInfo.itemImageUrl" mode="heightFix"></image>
 				</view>
 				<view class="right-info">
 				  <view class="title">{{ dataInfo.productName }}</view>
 				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
-			  <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+			  <view v-if="(orderSource === '002') && dataInfo.publishPackageDetailsVOs" v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
 			  	<BankNotes :data="item" />
 			  </view>
 		  </block>
@@ -85,19 +85,19 @@
 			<!-- itemImageUrl -->
 			<view class="imageListBox">
 				<view v-for="image in uploadImageList" class="image-item">
-					<image class="uni-uploader__img" :src="image" @tap="previewImage" :data-src="image"></image>
+					<image class="uni-uploader__img" :src="image"  @tap="previewImage" :data-src="image"></image>
 				</view>
 			</view>
           </view>
         </view>
-        <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
+  <!--      <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
           <text>{{ IS_SHOW_ALL ? '收起' : '展开' }}</text>
           <image src="/static/images/order/arr-up.png"></image>
-        </view>
+        </view> -->
         <!-- order-info-box END -->
       </view>
       <!-- 相关议价格记录  -->
-      <RelatedBargainingRecords :data="dataInfo.bargainOrderRecordVO" :pageType="pageType" />
+      <RelatedBargainingRecords v-if="orderSource === '001'" :data="dataInfo.bargainOrderRecordVO" :pageType="pageType" />
     </view>
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section" v-if="dataInfo">
@@ -113,9 +113,9 @@
 				  <text>合计:</text>
 				  <view class="price">¥{{ dataInfo.totalPrice }}.00</view>
 				</view>
-				<view class="pay-btn">
-				  <view class="pay">继续付款</view>
-				  <view class="remaining-time">剩余
+				<view class="pay-btn" v-if="dataInfo.isCreateHuiFuOrder === 0">
+				  <view class="pay" @click="payHave = true">继续付款</view>
+				  <view class="remaining-time" v-if="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
 				  <uni-countdown
 					:show-day="false" 
 					:hour="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
@@ -159,7 +159,7 @@
 		</block>
       </view>
     </view>
-
+  <PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataInfo.totalPrice" />
   </view>
 </template>
 
@@ -195,7 +195,7 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
-
+import PayPop from '@/components/payPop/PayPop.vue'
 import { computed, reactive, ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
 const orderStatus = ref('')
@@ -204,6 +204,7 @@ const orderSource = ref('001') // 001 议价订单 002 发布订单
 const orderCode = ref('')
 const _params = ref(null)
 const dataInfo = ref(null)
+const payHave = ref(false)
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -212,6 +213,12 @@ const toggleEvent = () => {
 const uploadImageList = computed(() => {
 	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
 })
+
+/** 支付 */
+const closePayPop = () => {
+	payHave.value = false
+}
+
 const contactUs = (e) => {
   console.log(e)
 }
@@ -290,18 +297,22 @@ const getOrderDetailHandle = async(orderCode) => {
   const res = (pageType.value== 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if(res.code !== 200) return
-  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
   const _orderSource =  res.data.orderSource
   orderSource.value = _orderSource
-  const _dataInfo = _orderSource === '001' ? bargainDetailOrderInfoVO : publishDetailOrderInfoVO
-  dataInfo.value = _dataInfo
+  const map = {
+  	  '001': bargainDetailOrderInfoVO,
+  	  '002': packageDetailOrderInfoVO,
+  	  '003': commonDetailOrderInfoVO
+  }
+  dataInfo.value = map[_orderSource]
 }
 
 //付款倒计时
 const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
   //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
   if(!payExpireTimeStamp) return null
-  const diffStamp = nowTimeStamp - payExpireTimeStamp
+  const diffStamp = payExpireTimeStamp - nowTimeStamp
   if( diffStamp < 0) return null
   const myDate = new Date(diffStamp)
   //myDate.getTime() //获取时间戳
@@ -436,52 +447,6 @@ onLoad((e) => {
           transform: rotate(-360deg);
         }
       }
-    }
-  }
-}
-
-.publish-pro-info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 24rpx;
-
-  .img-box {
-    width: 156rpx;
-    height: 156rpx;
-    background: #FFF7DE;
-    border-radius: 12rpx;
-    margin-right: 16rpx;
-    display: flex;
-    justify-content: center;
-
-    image {
-      max-width: 70rpx;
-      max-height: 100%;
-      margin: 0 auto;
-    }
-  }
-
-  .right-info {
-    flex: 1;
-
-    .title {
-      font-weight: 500;
-      font-size: 30rpx;
-      color: #2C2E3A;
-      margin-bottom: 12rpx;
-    }
-
-
-    .desc {
-      height: 28rpx;
-      line-height: 28rpx;
-      margin-bottom: 24rpx;
-      color: #656565;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
     }
   }
 }
