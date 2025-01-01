@@ -11,3 +11,12 @@ export function payScan(data) {
 		data: data
 	})
 }
+
+//  个人用户实名认证
+export function personalAccountOpening(data) {
+	return request({
+		url: 'pay/pays/user/personalAccountOpening',
+		method: 'post',
+		data: data
+	})
+}

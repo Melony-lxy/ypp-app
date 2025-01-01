@@ -14,33 +14,30 @@
 			</view>
 
 			<view class="view-little-two">
-				<view class="view-little" @click="clickBdyhk"
-					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<!-- <view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">违约记录</text>
 					<view class="text-wc">
 						1次
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
-				</view>
-				<view class="view-line"></view>
-				<view class="view-little" @click="clickSmrz"
-					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				</view> -->
+				<!-- <view class="view-line"></view> -->
+				<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">实名认证</text>
-					<view class="text-wc">
+					<view class="text-wc" v-if="ifFinished==1">
 						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-						已实名认证个人用户
+						已实名认证{{verificationType==1?'个人用户':'企业用户'}}
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-line2"></view>
-				<view class="view-little" @click="clickBdyhk"
-					style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<!-- <view class="view-line2"></view> -->
+				<!-- <view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">绑定银行卡</text>
 					<view class="text-wc">
 						已绑定
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
-				</view>
+				</view> -->
 			</view>
 
 
@@ -123,11 +120,18 @@
 
 <script setup>
 	import {
-		ref
+		ref,computed
 	} from 'vue';
-	// import Pagination from '@/components/page/Pagination.vue';
+	import {
+		onShow
+	} from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	import store from '@/store';
+	const ifLogin = computed(() => store.state.user.ifLogin);
+	const ifFinished = computed(() => store.state.user.ifFinished);
+	const verificationType = computed(() => store.state.user.verificationType);
+	const chatId = computed(() => store.state.user.chatId);
+	const userSign = computed(() => store.state.user.userSign);
 	const globalConfig = ref(config);
 	const popup = ref(true);
 	const popupOut = ref(true);
@@ -168,7 +172,8 @@
 
 	const clickSmrz = () => {
 		uni.navigateTo({
-			url: '/pages/information/nameAuth/index'
+			// url: '/pages/information/nameAuth/index'
+			url: '/pages/information/personalNmaeAuth/index'
 		});
 	};
 
@@ -234,6 +239,27 @@
 			icon: 'none'
 		})
 	};
+	const loginSuccess = () => {
+		// 设置用户信息
+		store.dispatch('GetIOSInfo').then(res => {
+			console.log('获取用户res1:' + JSON.stringify(res))
+			console.log('ifLogin.value:' + ifLogin.value)
+			console.log('ifFinished.value:' + ifFinished.value)
+			console.log('verificationType.value:' + verificationType.value)
+			console.log('chatId.value:' + chatId.value)
+			console.log('userSign.value:' + userSign.value)
+		}).finally(() => {
+				// uni.hideLoading();
+			}
+
+		);
+
+	}
+	onShow(() => {
+		if (ifLogin.value) {
+			loginSuccess();
+		}
+	})
 </script>
 
 <style scoped lang="scss">
@@ -323,7 +349,7 @@
 				left: 24rpx;
 				top: 102rpx;
 			}
-			
+
 			.view-line2 {
 				width: 646rpx;
 				border: 1rpx solid #F3F3F3;

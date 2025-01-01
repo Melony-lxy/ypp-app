@@ -4,8 +4,9 @@ import constant from './constant'
 let storageKey = 'storage_data'
 
 // 存储节点变量名
-let storageNodeKeys = [constant.userId,constant.userName, constant.nickName, constant.phonenumber, constant.avatar,
-	constant.whetherAdmin, constant.ifLogin, constant.ifMember, constant.inviterCode,constant.inviterCount,
+let storageNodeKeys = [constant.userId, constant.userName, constant.nickName, constant.phonenumber, constant.avatar,
+	constant.whetherAdmin, constant.ifLogin, constant.ifMember, constant.inviterCode, constant.inviterCount,
+	constant.ifFinished, constant.verificationType, constant.chatId, constant.userSign
 ]
 
 // 存储的数据
@@ -16,7 +17,7 @@ const storage = {
 		if (storageNodeKeys.indexOf(key) != -1) {
 			let tmp = uni.getStorageSync(storageKey)
 			tmp = tmp ? tmp : {},
-			tmp[key] = value
+				tmp[key] = value
 			uni.setStorageSync(storageKey, tmp)
 		}
 	},

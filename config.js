@@ -42,7 +42,15 @@ const config = {
 			},
 			{
 				title: "双方买卖协议",
-				url: "https://www.yipinhui.shop/user_agreement.html"
+				url: "https://www.yipinhui.shop/buyer_seller_greement.html"
+			},
+			{
+				title: "保证金说明",
+				url: "https://www.yipinhui.shop/margin_statement.html"
+			},
+			{
+				title: "发货说明",
+				url: "https://www.yipinhui.shop/shipping_instructions.html"
 			}
 		]
 	}

@@ -8,7 +8,11 @@ const constant = {
 	ifLogin: 'vuex_if_login',
 	ifMember: 'vuex_if_member',
 	inviterCode: 'vuex_inviter_code',
-	inviterCount: 'vuex_inviter_count'
+	inviterCount: 'vuex_inviter_count',
+	ifFinished: 'vuex_if_finished',
+	verificationType: 'vuex_verification_type',
+	chatId: 'vuex_chat_id',
+	userSign: 'vuex_user_sign'
 }
 
 export default constant

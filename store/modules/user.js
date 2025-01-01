@@ -40,7 +40,15 @@ const user = {
 		//邀请码
 		inviterCode: storage.get(constant.inviterCode),
 		//邀请人数
-		inviterCount: storage.get(constant.inviterCount)
+		inviterCount: storage.get(constant.inviterCount),
+		// 是否完成   0未完成  1已完成
+		ifFinished: storage.get(constant.iFFinished),
+		// 1 - 个人，2 - 企业
+		verificationType: storage.get(constant.verificationType),
+		// chatId
+		chatId: storage.get(constant.chatId),
+		// userSign
+		userSign: storage.get(constant.userSign)
 	},
 
 	mutations: {
@@ -86,6 +94,22 @@ const user = {
 		SET_INVITER_COUNT: (state, inviterCount) => {
 			state.inviterCount = inviterCount
 			storage.set(constant.inviterCount, inviterCount)
+		},
+		SET_IF_FINISHED: (state, ifFinished) => {
+			state.ifFinished = ifFinished
+			storage.set(constant.ifFinished, ifFinished)
+		},
+		SET_VERIFICATION_TYPE: (state, verificationType) => {
+			state.verificationType = verificationType
+			storage.set(constant.verificationType, verificationType)
+		},
+		SET_CHAT_ID: (state, chatId) => {
+			state.chatId = chatId
+			storage.set(constant.chatId, chatId)
+		},
+		SET_USER_SIGN: (state, userSign) => {
+			state.userSign = userSign
+			storage.set(constant.userSign, userSign)
 		}
 	},
 
@@ -121,7 +145,7 @@ const user = {
 					// console.log('user: '+JSON.stringify(user))
 					const userIfNull = (user == null)
 					// console.log('userIfNull: '+userIfNull)
-					
+
 					const userId = (userIfNull || user.userId == null) ? 0 : user.userId
 					const userName = (userIfNull || user.userName == "" || user.userName == null) ? "" : user.userName
 					const nickName = (userIfNull || user.nickName == "" || user.nickName == null) ? "" : user.nickName
@@ -131,8 +155,12 @@ const user = {
 					const ifMember = (userIfNull || user.ifMember == null) ? 0 : user.ifMember
 					const inviterCode = (userIfNull || user.inviterCode == "" || user.inviterCode == null) ? "" : user.inviterCode
 					const inviterCount = (userIfNull || user.inviterCount == null) ? 0 : user.inviterCount
-					
-					
+					const ifFinished = (userIfNull || user.ifFinished == null) ? 0 : user.ifFinished
+					const verificationType = (userIfNull || user.verificationType == null) ? 0 : user.verificationType
+					const chatId = (userIfNull || user.chatId == "") ? "" : user.chatId
+					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
+
+
 					commit('SET_USER_ID', userId)
 					commit('SET_USER_NAME', userName)
 					commit('SET_NICK_NAME', nickName)
@@ -142,10 +170,14 @@ const user = {
 					commit('SET_IF_MEMBER', ifMember)
 					commit('SET_INVITER_CODE', inviterCode)
 					commit('SET_INVITER_COUNT', inviterCount)
-					
+					commit('SET_IF_FINISHED', ifFinished)
+					commit('SET_VERIFICATION_TYPE', verificationType)
+					commit('SET_CHAT_ID', chatId)
+					commit('SET_USER_SIGN', userSign)
+
 					// let storageData = uni.getStorageSync('storage_data');
 					// console.log('storageData: '+ JSON.stringify(storageData))
-					
+
 					resolve(res)
 				}).catch(error => {
 					reject(error)
@@ -171,6 +203,10 @@ const user = {
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
 					commit('SET_INVITER_COUNT', 0)
+					commit('SET_IF_FINISHED', 0)
+					commit('SET_VERIFICATION_TYPE', 0)
+					commit('SET_CHAT_ID', "")
+					commit('SET_USER_SIGN', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -180,7 +216,7 @@ const user = {
 				})
 			})
 		},
-		
+
 		DeleteUser({
 			commit,
 			state
@@ -198,6 +234,10 @@ const user = {
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
 					commit('SET_INVITER_COUNT', 0)
+					commit('SET_IF_FINISHED', 0)
+					commit('SET_VERIFICATION_TYPE', 0)
+					commit('SET_CHAT_ID', "")
+					commit('SET_USER_SIGN', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -207,8 +247,8 @@ const user = {
 				})
 			})
 		},
-		
-		
+
+
 	}
 }
 

@@ -11,7 +11,7 @@
 					<text class="text-zdm">姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入真实姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -22,7 +22,7 @@
 					<text class="text-zdm">身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -33,10 +33,8 @@
 					<text class="text-zdm">身份证有效类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze" :class="idYxlx==1?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idYxlx=1">长期有效</text>
-					<text class="text-xuanze" :class="idYxlx==0?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idYxlx=0">非长期有效</text>
+					<text class="text-xuanze" :class="addForm.certValidityType=='1'?'text-xuanze-selected':'text-xuanze-unselected'" @click="addForm.certValidityType='1'">长期有效</text>
+					<text class="text-xuanze" :class="addForm.certValidityType=='0'?'text-xuanze-selected':'text-xuanze-unselected'" @click="addForm.certValidityType='0'">非长期有效</text>
 				</view>
 			</view>
 
@@ -46,22 +44,22 @@
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-						<view v-if="date">{{date}}</view>
+					<picker mode="date" :value="addForm.certBeginDate" :start="startDate" :end="endDate" @change="bindDateChange">
+						<view v-if="addForm.certBeginDate">{{addForm.certBeginDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="idYxlx==1">
+			<view class="view-input-box" v-if="addForm.certValidityType=='1'">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date2" :start="startDate" :end="endDate" @change="bindDateChange2">
-						<view v-if="date2">{{date2}}</view>
+					<picker mode="date" :value="addForm.certEndDate" :start="startDate" :end="endDate" @change="bindDateChange2">
+						<view v-if="addForm.certEndDate">{{addForm.certEndDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
@@ -70,7 +68,7 @@
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
 		</view>
-		
+
 		<view>
 			<uni-popup ref="popupCaogao" type="center">
 				<view class="view-popup">
@@ -98,48 +96,63 @@
 
 <script setup>
 	import {
-		ref,computed,
+		ref,
+		computed,
 		onMounted
 	} from 'vue';
-	
+	import {
+		personalAccountOpening
+	} from '@/api/pay/pay.js';
+	import store from '@/store';
+	const phonenumber = computed(() => store.state.user.phonenumber);
+
 	// 获取日期方法
 	const getDate = (type) => {
-	  const date = new Date();
-	  let year = date.getFullYear();
-	  let month = date.getMonth() + 1;
-	  let day = date.getDate();
-	
-	  if (type === 'start') {
-	    year = year - 60;
-	  } else if (type === 'end') {
-	    year = year + 2;
-	  }
-	  month = month > 9 ? month : '0' + month;
-	  day = day > 9 ? day : '0' + day;
-	  return `${year}-${month}-${day}`;
+		const date = new Date();
+		let year = date.getFullYear();
+		let month = date.getMonth() + 1;
+		let day = date.getDate();
+
+		if (type === 'start') {
+			year = year - 60;
+		} else if (type === 'end') {
+			year = year + 2;
+		}
+		month = month > 9 ? month : '0' + month;
+		day = day > 9 ? day : '0' + day;
+		return `${year}-${month}-${day}`;
 	};
-	const date = ref('');
-	const date2 = ref('');
+	// const date = ref('');
+	// const date2 = ref('');
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
 	const idYxlx = ref(null);
-	
+
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
-	
+
+	const addForm = ref({
+		name: '',
+		certNo: '',
+		certValidityType: '', // 1 长期。 0 短期
+		certBeginDate: '',
+		certEndDate: '',
+		mobileNo: ''
+	})
+
 	const closePopupCaogao = () => {
 		popupCaogao.value.close()
 	}
 	const closePopupBaocun = () => {
 		popupBaocun.value.close()
 	}
-	
+
 	const bindDateChange = (e) => {
-	  date.value = e.detail.value;
+		addForm.value.certBeginDate = e.detail.value;
 	};
 	const bindDateChange2 = (e) => {
-	  date2.value = e.detail.value;
+		addForm.value.certEndDate = e.detail.value;
 	};
 
 	const clickBack = () => {
@@ -148,13 +161,22 @@
 		});
 	};
 	const clickJumpName = () => {
-		uni.navigateTo({
-			url: '/pages/information/personalBankCard/index'
-		});
+		// uni.navigateTo({
+		// 	url: '/pages/information/personalBankCard/index'
+		// });
+		addForm.value.mobileNo = phonenumber.value;
+		console.log(JSON.stringify(addForm.value))
+		personalAccountOpening(addForm.value).then(res => {
+			console.log(JSON.stringify(res))
+			uni.redirectTo({
+				url: '/pages/user/accountSet/index'
+			})
+		})
+
 	};
 	onMounted(() => {
-		popupCaogao.value.open();
-		popupBaocun.value.open();
+		// popupCaogao.value.open();
+		// popupBaocun.value.open();
 	});
 </script>
 
@@ -280,7 +302,7 @@
 				align-items: center;
 			}
 		}
-		
+
 		.view-popup {
 			width: 654rpx;
 			height: 292rpx;
@@ -288,14 +310,14 @@
 			border-radius: 24rpx;
 			display: flex;
 			flex-direction: column;
-		
+
 			.text-tuichu {
 				width: 654rpx;
 				height: 184rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-		
+
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 34rpx;
@@ -304,15 +326,15 @@
 				text-align: left;
 				font-style: normal;
 			}
-		
-		
+
+
 			.view-button {
 				width: 620rpx;
 				height: 108rpx;
 				// border-style: dotted;
 				display: flex;
 				flex-direction: row;
-		
+
 				.label-quxiao {
 					width: 309rpx;
 					height: 108rpx;
@@ -327,7 +349,7 @@
 					align-items: center;
 					justify-content: center;
 				}
-		
+
 				.label-queding {
 					width: 309rpx;
 					height: 108rpx;
@@ -343,7 +365,7 @@
 					justify-content: center;
 				}
 			}
-		
+
 		}
 	}
 </style>

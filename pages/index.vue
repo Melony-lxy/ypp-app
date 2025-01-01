@@ -133,7 +133,7 @@
 	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			// console.log('获取用户res1:' + res)
+			console.log('获取用户res1:' + JSON.stringify(res))
 			// 登录成功或失败后的操作
 			// isClick.value = false; // 重置状态，允许再次点击
 			// uni.switchTab({

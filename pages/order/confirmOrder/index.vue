@@ -102,17 +102,17 @@
 		addressName.value = obj.province + obj.city + obj.district + obj.detailAddress;
 	};
 	const openPayPop = () => {
-		// saveBargainOrder({
-		// 	// "bargainId": bargainId.value,
-		// 	"bargainId": 10,
-		// 	"userAddressId": addressId.value
-		// }).then(res => {
-		// 	console.log(JSON.stringify(res))
-		// 	orderCode.value=res.data.orderCode;
-		// 	// payTotal.value=res.data.amount;
-		// 	payHave.value = true;
-		// })
-		payHave.value = true;
+		saveBargainOrder({
+			"bargainId": bargainId.value,
+			// "bargainId": 10,
+			"userAddressId": addressId.value
+		}).then(res => {
+			console.log(JSON.stringify(res))
+			orderCode.value=res.data.orderCode;
+			// payTotal.value=res.data.amount;
+			payHave.value = true;
+		})
+		// payHave.value = true;
 	};
 	const closePayPop = () => {
 		payHave.value = false;
