@@ -3,14 +3,17 @@
     <custom-nav-bar>确认购买</custom-nav-bar>
 
     <view class="view-body" v-if="dataObj">
-      <view class="card-section address-panel">
-		
-		<block v-if="addressInfo">
+      <view class="card-section address-panel" v-if="addressInfo">
 		  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
 		  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
-		</block>
-		<view @click="openAddressPop">添加收货地址</view>
       </view>
+	  
+	  <view class="card-section address-panel">
+		  <view @click="openAddressPop"class="new-address">
+		  	<uni-icons custom-prefix="custom-icon" type="plusempty" size="20"></uni-icons>
+		  	添加收货地址
+		  </view>
+	  </view>
 
       <view class="card-section goods-panel">
 <!--       <view class="header-title">
@@ -96,6 +99,7 @@ const addressHave = ref(false)
 const id = ref('')
 const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
+const showBtn = ref(true)
 
 const joinBankNoteNumber = (str) => {
   const toArr = str.split(',')
@@ -156,6 +160,14 @@ onLoad((e) => {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
   padding: 28rpx 28rpx 40rpx;
+  .new-address {
+	  text-align: center;
+	  .plusempty {
+		  vertical-align: middle;
+		  display: inline-block;
+		  margin-top: -10rpx;
+	  }
+  }
 }
 
 .card-section {

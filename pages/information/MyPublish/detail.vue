@@ -3,7 +3,6 @@
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
-		{{ summary }}
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData ? formData.productName : initParams.productName }}</text></view>
       </view>
@@ -330,10 +329,11 @@ const summary = computed(() => {
 		})
 		return o
 	} else {
+		const { transactionUnitPrice, identifyQuantity } = normalOtherData.value
 		return {
 			identifyQuantity: 0,
 			referenceTotalPrice: 0,
-			totalSellingPrice: 0
+			totalSellingPrice: transactionUnitPrice * identifyQuantity
 		}
 	}
 
@@ -473,11 +473,16 @@ const gePublishDetailHandle = async(id) => {
   const res = await gePublishDetail(id)
   uni.hideLoading()
   if(res.code !== 200) return
-  publishPackageItemDTOList.value = res.data.itemDTOList
+  const data = res.data
+  publishPackageItemDTOList.value = data.itemDTOList
   for(const key in formData.value) {
-	 formData.value[key] = res.data[key]
+	 formData.value[key] = data[key]
   }
-  _tradingMarginRatio.value = res.data.tradingMarginRatio * 100
+  _tradingMarginRatio.value = data.tradingMarginRatio * 100
+  if(orderType.value == 1){
+	  normalOtherData.value.identifyQuantity = data.identifyQuantity
+	  normalOtherData.value.transactionUnitPrice = data.transactionUnitPrice
+  }
 }
 
 onLoad((e) => {

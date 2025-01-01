@@ -34,7 +34,7 @@
             </text>
           </view>
           <view class="avatar-info">
-            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFill"></image>
+            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
             <view class="contact-seller">联系卖家</view>
           </view>
@@ -59,7 +59,7 @@
 			<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource) "
 			  @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  <view class="img-box">
-			    <image class="img" src="/static/images/information/hsc.png"></image>
+			    <image class="img" src="/static/images/information/hsc.png"  mode="aspectFit"></image>
 			  </view>
 			  <view class="right-info">
 			    <view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
