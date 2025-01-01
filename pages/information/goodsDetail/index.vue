@@ -1,21 +1,21 @@
 <template>
   <view class="container">
+	  <!-- banner-section start -->
+	  <view class="banner-section">
+	    <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
+	    </view>
+	    <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
+	      <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
+	        <swiper-item v-for="(item, index) in bannerList" :key="index">
+	          <view class="swiper-item" :class="'swiper-item' + index">
+	            <image class="banner-img" :src="item" mode="heightFix"></image>
+	          </view>
+	        </swiper-item>
+	      </swiper>
+	    </uni-swiper-dot>
+	    <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
+	  </view>
     <view class="view-body">
-      <!-- banner-section start -->
-      <view class="banner-section">
-        <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
-        </view>
-        <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
-          <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
-            <swiper-item v-for="(item, index) in bannerList" :key="index">
-              <view class="swiper-item" :class="'swiper-item' + index">
-                <image class="banner-img" :src="item" mode="heightFix"></image>
-              </view>
-            </swiper-item>
-          </swiper>
-        </uni-swiper-dot>
-        <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
-      </view>
       <!-- banner-section END -->
       <view class="pro-header">
         <view class="price-row"><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
