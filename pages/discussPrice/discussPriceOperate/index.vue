@@ -12,8 +12,9 @@
 				</view>
 			</view>
 			<view class="view-yijia-box">
-				<text class="text-zxmj-wenben">最新卖价</text>
-				<text class="text-zxmj">¥{{newestPrice}}</text>
+				<text v-if="!newestPrice" class="text-zxmj-wenben">卖家暂未报价</text>
+				<text v-if="newestPrice" class="text-zxmj-wenben">最新卖价</text>
+				<text v-if="newestPrice" class="text-zxmj">¥{{newestPrice}}</text>
 				<image class="image-jiantou" src="/static/images/discussPrice/yijia_xia_jiantou.png"></image>
 				<text class="text-yj-wenben">请输入您的议价</text>
 				<input class="text-yj" type="digit" v-model="fcYijia"></input>
@@ -64,7 +65,7 @@
 			buyerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
 				uni.redirectTo({
-					url:'/pages/discussPrice/sellerPrice/index'
+					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
 		} else {
@@ -72,7 +73,7 @@
 			sellerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
 				uni.redirectTo({
-					url:'/pages/discussPrice/sellerPrice/index'
+					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
 		}
