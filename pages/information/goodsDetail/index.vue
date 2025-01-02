@@ -44,10 +44,14 @@
           <view class="label">价格模式</view>
           <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
         </view>
+		<view class="row">
+			<view class="label">品相评级</view>
+			<view class="value"><text class="mark">{{ map_productCondition[dataObj.productCondition]}}</text><text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text></view>
+		</view>
         <view class="row">
           <view class="label">保证金</view>
           <view class="value">
-            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio}%` : '无' }}</view>
+            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio * 100}%` : '无' }}</view>
             <view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
           </view>
         </view>
@@ -58,7 +62,6 @@
         <view class="row">
           <view class="label">参数</view>
           <view class="value">数量:{{ dataObj.identifyQuantity }} 
-		    <!-- <text class="mark">全品</text><text class="mark">PMG评级</text> -->
 		  </view>
         </view>
 <!--        <view class="row">
@@ -68,20 +71,19 @@
         </view> -->
       </view>
 
-      <view class="section-box user-info">
+      <view class="section-box user-info" v-if="statisticsInfo">
         <view class="avatar-info">
-          <image class="avatar" src="/static/images/profile.png"></image>
+          <image class="avatar" :src="statisticsInfo.userAvatar"></image>
           <view>
-            <view class="user-name">用户名称</view>
+            <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
-              <image class="icon-type" src="/static/images/information/personal.png"></image>
-              <image class="icon-type" src="/static/images/information/enterprise.png"></image>
+              <image class="icon-type" :src="(statisticsInfo.verificationType == 1) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
             </view>
           </view>
         </view>
         <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">15.6万</text>
-          <text class="label">交易次数</text><text class="value">168次</text>
+          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount }}</text>
+          <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
 
@@ -120,6 +122,7 @@
 import { computed, ref, reactive } from "vue"
 import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail } from '@/api/information/publish.js'
+import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 
 const current = ref(0)
@@ -128,6 +131,7 @@ const showAll = ref(false)
 const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
+const statisticsInfo = ref(null)
 
 const map_priceMode = {
 	0: '一口价',
@@ -141,6 +145,15 @@ const map_currentCargoStatus = {
 //发货方式
 const map_delivery = {
 	0: '包邮'
+}
+//品相
+const map_productCondition = {
+	0: '全品',
+	1: '上品',
+	2: '中品',
+	3: '差品',
+	4: '个别瑕疵',
+	5: '部分瑕疵',
 }
 
 const isHaveappraisalInstitution = computed(() => {
@@ -158,16 +171,24 @@ const navBack = () => {
   uni.navigateBack({ delta: 1 })
 }
 
+const statisticsOrderCountAndAmountHandle = async(userId) => {
+	const res = await statisticsOrderCountAndAmount({ userId })
+	if(res.code !== 200) return
+	statisticsInfo.value = res.data
+}
+
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
   const res = await gePublishDetail(publishOrderId)
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails} = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
   const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   bannerList.value = [..._firstItemImageUrl, ..._pictureDetails]
+  
+  statisticsOrderCountAndAmountHandle(userId)
 }
 onLoad((e) => {
   publishOrderId.value = e.id
@@ -272,7 +293,17 @@ onLoad((e) => {
     margin-bottom: 28rpx;
   }
 }
-
+    .mark {
+      height: 32rpx;
+      line-height: 32rpx;
+      background: #FDF1DE;
+      border-radius: 12rpx;
+      padding: 0 14rpx;
+      display: inline-block;
+      font-size: 24rpx;
+      color: #BF7D2B;
+      margin-left: 8rpx;
+    }
 .user-info {
   .avatar-info {
     display: flex;
@@ -341,17 +372,7 @@ onLoad((e) => {
       margin: 0 6rpx;
     }
 
-    .mark {
-      height: 32rpx;
-      line-height: 32rpx;
-      background: #FDF1DE;
-      border-radius: 12rpx;
-      padding: 0 14rpx;
-      display: inline-block;
-      font-size: 24rpx;
-      color: #BF7D2B;
-      margin-left: 8rpx;
-    }
+
 
     .right-icon {
       margin-top: 12rpx;

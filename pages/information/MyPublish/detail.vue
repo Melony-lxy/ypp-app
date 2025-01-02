@@ -4,14 +4,14 @@
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
-        <view class="collection-name"><text>藏品名称</text> <text>{{ formData ? formData.productName : initParams.productName }}</text></view>
+        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName ||  initParams.productName }}</text></view>
       </view>
       <view class="section-card" v-if="orderType == 0">
         <view class="title-h1">打包出售包含冠号</view>
         <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" :src="item.imageUrls" mode="aspectFit"></image>
+              <image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
             </view>
             <view class="right-info">
               <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
@@ -360,9 +360,22 @@ const intervalChange = (e) => {
   _tradingMarginRatio.value = v
 }
 
+//预览
+const previewImage = (e) => {
+  const currentImg = e.target.dataset.src
+  uni.previewImage({
+  	current: currentImg,
+  	urls: [currentImg]
+  })
+}
+
 //鉴定机构
-const updateRateId = (appraisalInstitutionId, index, index2) => {
-	formData.value.appraisalInstitutionId = appraisalInstitutionId
+const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutionName) => {
+    console.log(appraisalInstitutionId, index, index2, appraisalInstitutionName)
+	if(appraisalInstitutionName) {
+	  formData.value.appraisalInstitutionId = appraisalInstitutionId
+	  formData.value.appraisalInstitutionName = appraisalInstitutionName	
+	}
 }
 //分类
 const updateClassificationId = (id, index, index2, index3) => {
@@ -498,6 +511,8 @@ onLoad((e) => {
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)
 	}
+	if(e.orderType == 1) return
+	alert()
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)

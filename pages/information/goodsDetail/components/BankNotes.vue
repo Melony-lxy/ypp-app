@@ -28,12 +28,13 @@ defineProps({
     default: () => ({})
   }
 })
-
 const map_productCondition = {
 	0: '全品',
 	1: '上品',
 	2: '中品',
-	3: '差品'
+	3: '差品',
+	4: '个别瑕疵',
+	5: '部分瑕疵'
 }
 
 const joinBankNoteNumber = (str) => {

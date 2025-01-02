@@ -78,3 +78,11 @@ export function savePublishOrder(data) {
 		data: data
 	})
 }
+
+export function statisticsOrderCountAndAmount(data) {
+	return request({
+		url: '/order/order/noToken/statisticsOrderCountAndAmount',
+		method: 'post',
+		data: data
+	})
+}

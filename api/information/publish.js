@@ -31,7 +31,7 @@ export function updatePublishPackage(data) {
 //我的发布订单页面列表
 export function myPublishList(params) {
 	return request({
-		url: '/publish/publish-order/page',
+		url: '/publish/publish-order/noToken/page',
 		method: 'get',
 		params
 	})
