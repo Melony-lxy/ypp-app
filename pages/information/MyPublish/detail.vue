@@ -323,9 +323,13 @@ const summary = computed(() => {
 		}
 		publishPackageItemDTOList.value && publishPackageItemDTOList.value.forEach(item => {
 			const { productQuantity, referencePrice, transactionUnitPrice } = item
-			o.identifyQuantity += productQuantity*1
-			o.referenceTotalPrice += referencePrice*1
-			o.totalSellingPrice +=  transactionUnitPrice*1
+			const _productQuantity = productQuantity*1
+			const _referencePrice = referencePrice*1
+			const _transactionUnitPrice = transactionUnitPrice*1
+			const _totalSellingPrice = _transactionUnitPrice * _productQuantity
+			o.identifyQuantity += _productQuantity
+			o.referenceTotalPrice += _referencePrice
+			o.totalSellingPrice +=  _totalSellingPrice
 		})
 		return o
 	} else {
@@ -497,10 +501,11 @@ onLoad((e) => {
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)
+	  const { productTempId,productName, numbers } = _params
 	  initParams.value =  {
-		productId: _params.productTempId,
-		productName: "2024年贺岁纪念钞test",
-		bankNoteNumbers: _params.numbers
+		productId: productTempId,
+		productName,
+		bankNoteNumbers:numbers
 	  }
 	  getPublishPackageDetailsHandle()
 	}

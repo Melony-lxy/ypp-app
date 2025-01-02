@@ -11,7 +11,7 @@
 		</view>
 		<view class="fh-item">
 		  <view class="left">最小确认数量</view>
-		  <view class="right">{{ minimumConfirmationQuantity }}</view>
+		  <view class="right">{{ data.minimumConfirmationQuantity }}</view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">交易单价</view>
@@ -55,10 +55,10 @@ const openPop = (v) => {
   data.value = v
 }
 
-const minimumConfirmationQuantity = computed(() => {
-	const bankNoteNumberDetails = data.value.bankNoteNumberDetails || []
-	return bankNoteNumberDetails.split(',').length
-})
+// const minimumConfirmationQuantity = computed(() => {
+// 	const bankNoteNumberDetails = data.value.bankNoteNumberDetails || []
+// 	return bankNoteNumberDetails.split(',').length
+// })
 
 const joinBankNoteNumber = (str) => {
   const toArr = str.split(',')
@@ -75,7 +75,6 @@ const checkChange = (props, value) => {
 const submitHandle = (parent) => {
 	const { transactionUnitPrice} = data.value
 	const params = {
-		minimumConfirmationQuantity: minimumConfirmationQuantity.value,
 		transactionUnitPrice,
 	}
 
