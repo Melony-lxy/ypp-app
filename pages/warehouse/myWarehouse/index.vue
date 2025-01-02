@@ -125,14 +125,14 @@
 							<text class="loong-type-num">类型/数量</text>
 							<view class="loong-bank-big">
 								<view class="view-san">
-									<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'')">{{item.jsonObject.san.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.san.name}}</label>
 									<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
 										<text class="text-san-num" :style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
 										<image class="image-san-driect" :src="pic1"></image>
 									</view>
 								</view>
 								<view class="view-san">
-									<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'')">{{item.jsonObject.shi.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.shi.name}}</label>
 									<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
 										<text class="text-san-num" :style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
 										<image class="image-san-driect" :src="pic2">
@@ -140,7 +140,7 @@
 									</view>
 								</view>
 								<view class="view-san">
-									<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'')">{{item.jsonObject.bai.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.bai.name}}</label>
 									<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
 										<text class="text-san-num" :style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
 										<image class="image-san-driect" :src="pic3">
@@ -150,7 +150,7 @@
 							</view>
 							<image class="image-driect" :style="{marginLeft:driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
 							<view class="loong-bank-little">
-								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
+								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name,item.productName)">
 									<text class="text-tag-name">{{litleItem.name}}</text>
 									<text class="text-tag-num">x{{litleItem.count}}</text>
 								</label>
@@ -268,6 +268,7 @@
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
 	const recordDetailId = ref('');
+	const productName = ref('');
 
 	const crownType = ref('1');
 	const san = ref('#B6802B');
