@@ -1,20 +1,21 @@
 <template>
 	<view class="container">
 		<view class="header">
-
+			<view class="tabs-big">
+				<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,1)">龙钞</label>
+				<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,2)">蛇钞</label>
+				<image class="image-selected-heng" :style="{marginLeft: bigLeft}" src="/static/images/price/selected_heng.png"></image>
+			</view>
 			<view class="tabs">
 				<label class="text-tab" @click="clickTab(1)">散钞</label>
 				<label class="text-tab" @click="clickTab(2)">标十</label>
 				<label class="text-tab" @click="clickTab(3)">标百</label>
-				<image class="image-selected-heng" :style="{marginLeft: hengLeft}"
-					src="/static/images/price/selected_heng.png"></image>
+				<image class="image-selected-heng" :style="{marginLeft: hengLeft}" src="/static/images/price/selected_heng.png"></image>
 			</view>
 		</view>
-		<image class="image-selected-sanjiao" :style="{marginLeft: sanjiaoLeft}"
-			src="/static/images/price/selected_sanjiao.png"></image>
+		<image class="image-selected-sanjiao" :style="{marginLeft: sanjiaoLeft}" src="/static/images/price/selected_sanjiao.png"></image>
 		<view class="middle-view">
-			<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'"
-				@click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
+			<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'" @click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
@@ -32,8 +33,7 @@
 				<view class="tr-content" :style="{width: bigWidth+'rpx'}" :class="index%2==0?'row-white':'row-yellow'">
 					<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{item.columnName}}
 					</view>
-					<view class="td-content" v-for="(vo, indexVo) in item.prices" :key="indexVo"
-						@click="jumpTrend(vo.id)">
+					<view class="td-content" v-for="(vo, indexVo) in item.prices" :key="indexVo" @click="jumpTrend(vo.id)">
 						{{ vo.price==0?'--':vo.price }}
 					</view>
 				</view>
@@ -50,6 +50,9 @@
 		getLoongBanknoteEvaluateMenus,
 		getLoongBanknoteTagGroups
 	} from '@/api/product/select.js';
+	import {
+		BanknoteCaregoryEnum
+	} from '@/enum/BanknoteCaregoryEnum.js';
 	import store from '@/store';
 	const whetherAdmin = computed(() => store.state.user.whetherAdmin);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -57,11 +60,13 @@
 
 	const hengLeft = ref('100rpx');
 	const sanjiaoLeft = ref('110rpx');
+	const bigLeft = ref('195rpx');
 	const containerHeight = ref(null);
 	const allMenus = ref();
 	const menus = ref([]);
 	const selectedLabelIndex = ref(0);
 	const selectedTabIndex = ref(1);
+	const selectedBigTabIndex = ref(1);
 
 	const rowHeaderList = ref([]);
 	// const columnHeaderList = ref([]);
@@ -92,6 +97,34 @@
 		selectedTabIndex.value = type;
 		selectedLabelIndex.value = 0;
 		dealPrice(menus.value[0].id);
+	};
+
+	const clickBigTab = (type, index) => {
+		console.log('进来了')
+		if (selectedBigTabIndex.value == index) {
+			return;
+		}
+		console.log('进来了')
+		if (index == 1) {
+			bigLeft.value = '195rpx';
+		} else if (index == 2) {
+			bigLeft.value = '445rpx';
+		} else {
+		}
+		uni.setStorageSync('productType', type);
+		selectedBigTabIndex.value = index;
+		
+		hengLeft.value = '100rpx';
+		sanjiaoLeft.value = '110rpx';
+		selectedTabIndex.value = 0;
+		selectedLabelIndex.value = 0;
+		
+		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
+			// console.log('res:' + JSON.stringify(res));
+			allMenus.value = res.data;
+			menus.value = allMenus.value.sanchao;
+			dealPrice(menus.value[0].id);
+		})
 	};
 
 	//切换价格表
@@ -166,6 +199,7 @@
 	}
 
 	const onLoad = () => {
+		uni.setStorageSync('productType', BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code);
 		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
 			// console.log('res:' + JSON.stringify(res));
 			allMenus.value = res.data;
@@ -208,13 +242,39 @@
 
 		.header {
 			width: 750rpx;
-			height: 180rpx;
+			height: 280rpx;
 			background: #F5C142;
+
+			.tabs-big {
+				width: 750rpx;
+				height: 60rpx;
+				margin-top: 116rpx;
+				// border: 1rpx solid;
+
+				.text-tab {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 30rpx;
+					color: #656565;
+					line-height: 30rpx;
+					text-align: center;
+					font-style: normal;
+					margin-left: 190rpx;
+					// margin-right: 60rpx;
+				}
+
+				.image-selected-heng {
+					width: 52rpx;
+					height: 8rpx;
+					display: block;
+					margin-top: 8rpx;
+				}
+			}
 
 			.tabs {
 				width: 750rpx;
 				height: 60rpx;
-				margin-top: 115rpx;
+				margin-top: 40rpx;
 				// border: 1rpx solid;
 
 				.text-tab {

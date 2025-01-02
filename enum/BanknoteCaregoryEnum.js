@@ -26,5 +26,9 @@ export const BanknoteCaregoryEnum = {
 	WINTER_OLYMPIC_24_BANKNOTE: {
 		code: '0293924f9cac41d78f696571f83d92f1',
 		info: '第24届冬季奥林匹克运动会纪念钞'
+	},
+	SNAKE_2025_BANKNOTE: {
+		code: 'dc2456b4c0c246eeadfa8161e394f94a',
+		info: '2025年贺岁纪念钞'
 	}
 }

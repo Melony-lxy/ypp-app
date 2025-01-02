@@ -78,7 +78,8 @@
                         "appkey_android" : "",
                         "channelid_android" : ""
                     }
-                }
+                },
+                "push" : {}
             },
             "splashscreen" : {
                 "androidStyle" : "default",

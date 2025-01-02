@@ -546,12 +546,12 @@
 				"text": "我的仓库"
 			}
 		]
-		// ,
-		// "midButton": {
-		// 	"text": "价格",
-		// 	"iconPath": "static/images/tabbar/price.png",
-		// 	"height": "45px"
-		// }
+		,
+		"midButton": {
+			"text": "中间测试",
+			"iconPath": "static/images/tabbar/price.png",
+			"height": "45px"
+		}
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
