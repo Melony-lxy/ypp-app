@@ -122,7 +122,6 @@
 							议价剩余时间：
 							<uni-countdown :show-day="false" :hour="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).h" :minute="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).m" :second="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).s" />
 						</view>
-
 					</view>
 					<view v-if="[51, 71].includes(item.status)" class="view-que-xian">
 						<view class="view-qian-banyuan"></view>
@@ -146,7 +145,7 @@
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[10,11,12,13,14,31,32,33,34].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
-						<label v-if="item.replyState==2&&item.quotedEndTimestamp&&item.currentServerTimestamp&&item.quotedEndTimestamp-item.currentServerTimestamp<=0" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
+						<label v-if="ifmyYijia&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
 						<label v-if="[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId,item.createTime)">查看记录</label>
 						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ(item.bargainId)">取消议价</label>
 					</view>
@@ -299,7 +298,11 @@
 	};
 
 	const dateFun = (currentServerTimestamp, quotedEndTimestamp) => {
+		console.log('currentServerTimestamp:' + currentServerTimestamp)
+		console.log('quotedEndTimestamp:' + quotedEndTimestamp)
+
 		const diffStamp = quotedEndTimestamp - currentServerTimestamp
+		console.log('diffStamp:' + diffStamp)
 		if (diffStamp <= 0) return null
 		const myDate = new Date(diffStamp)
 		//myDate.getTime() //获取时间戳
@@ -413,7 +416,7 @@
 	const clickReceiveYJ = () => {
 		const objReceiveData = {
 			"bargainId": bargainId.value,
-			"acceptQuotingParty": ifmyYijia ? 1 : 2,
+			"acceptQuotingParty": ifmyYijia ? 2 : 1,
 			"acceptQuotedPrice": baojia.value
 		}
 		console.log(JSON.stringify(objReceiveData))
@@ -492,6 +495,7 @@
 		paging.value.reload();
 	};
 	const clickSelectBigTab = (bool) => {
+		console.log(ifmyYijia.value)
 		if (ifmyYijia.value == bool) return;
 		status.value = 0;
 		ifmyYijia.value = bool;

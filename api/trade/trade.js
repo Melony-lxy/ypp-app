@@ -15,8 +15,7 @@ export function confirmProduct(data) {
 export function confirmProduct1(bargainId) {
 	return request({
 		url: '/trade/bargain/confirmProduct1/' + bargainId,
-		method: 'post',
-		data: data
+		method: 'post'
 	})
 }
 // 我发出的议价：暂时不分页，根据buyUserId查  mark7
