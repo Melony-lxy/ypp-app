@@ -91,4 +91,10 @@
 
 <style lang="scss">
 @import '@/static/scss/index.scss';
+
+::v-deep {
+	.uni-tabbar-border {
+		background: rgba(0,0,0,0.1) !important;
+	}
+}
 </style>

@@ -41,10 +41,89 @@
 					<label class="label-photo">一键拍照</label>
 				</view>
 			</view>
-			<view class="warehouse">
-				<label @click="clickManage" class="manage-btn">立即管理</label>
-				<image class="image-ai" src="/static/images/first/AISmart.png"></image>
+			<view class="warehouse-title"><image src="/static/images/home/warehouse-title.png"></image></view>
+			<view class="section-box">
+				<view class="warehouse" @click="clickManage">
+					<image class="image-ai" src="/static/images/first/AISmart.png"></image>
+				</view>
+				<view @click="clickManage" class="warehouse-info">
+					<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
+					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+				</view>
 			</view>
+			
+			<!-- <view class="sticky-box">
+				<view class="sub-tab-menu">
+				    <view class="menu" v-for="(item, i) in subTabMenu" @click="setTab(i)" :class="{ active: (currentTabIndex === i) }">
+				      {{ item }}
+				    </view>
+				  </view>
+				  <view class="deal-info-header" v-if="currentTabIndex === 0">
+				    <view class="name-col">名称</view>
+				    <view class="count-col">数量</view>
+				    <view class="price-col">价格</view>
+				  </view>
+			</view>
+
+			  <view v-show="currentTabIndex === 0">
+			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
+			      <view class="deal-list">
+			        <view class="item-row" v-for="item in 25">
+			          <view class="top-info">
+			            <view class="title">2024年贺岁龙纪念钞</view>
+			            <view class="count">1200张</view>
+			            <view class="price">¥9800</view>
+			          </view>
+			          <view class="role-panel">
+			            <view class="role-cell">
+			              <view class="avatar">
+			                <text class="mark">卖</text>
+			                <image class="img" src="/static/images/profile.png"></image>
+			              </view>
+			              <view class="nick-name">用户昵称巴拉巴拉吧</view>
+			            </view>
+						<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+			            <view class="role-cell">
+			              <view class="avatar">
+			                <text class="mark buyer">买</text>
+			                <image class="img" src="/static/images/profile.png"></image>
+			              </view>
+			              <view class="nick-name">用户昵称巴拉巴拉吧</view>
+			            </view>
+			          </view>
+			        </view>
+			      </view>
+			    </view>
+			  </view>
+			  <view class="notes-wrap" v-show="currentTabIndex === 1">
+				  <view class="bank-notes" v-for="item in 6">
+				  	<view class="chao-mark">散钞</view>
+					<view class="img-box"><img class="pic" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/90657842-0765-44b1-8848-0bcf0261bd42.png" mode="aspectFit" /></view>
+				          <view class="info-section">
+				            <view class="title">2024年贺岁纪念钞</view>
+				            <view class="desc">详细描述信息显示一详细描述信息显示一详细描述信息显示一详细描述信息显示一</view>
+				            <view class="guarantee-row">
+				              <view class="cell">
+				                <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+				                <text>保证金</text>
+				              </view>
+				              <view class="cell">
+				                <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+				                <text>担保交易</text>
+				              </view>
+				            </view>
+				  
+				            <view><text class="mark">全品</text><text class="mark">PMG评级</text></view>
+				            <view class="price-row">
+				  				<view>
+				  					<text class="unit">¥</text>
+				  					<text class="value">20000.00</text>
+				  				</view>
+				  				<view class="spe-mark">一口价</view>
+				            </view>
+				          </view>
+				  </view>
+			  </view> -->
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
@@ -72,10 +151,16 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
+	const subTabMenu = ref(['配号成交','出售信息'])
+	const currentTabIndex = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
 	// 资讯数据
 	const newsList = ref([]);
+	
+	const setTab = (i)=> {
+	 currentTabIndex.value = i	
+	}
 
 	const clickSetting = () => {
 		uni.navigateTo({
@@ -226,15 +311,66 @@
 		line-height: 28rpx;
 		text-align: center;
 	}
+	.deal-info-header {
+		display: flex;
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #ABABAB;
+		padding: 20rpx 66rpx 20rpx 48rpx;
+		background: #F8F8F8;
+		
+		.name-col { width: calc(50% + 40rpx); }
+		.count-col {  flex: 1; }
+		.price-col { }
+	}
+	.sticky-box {
+		position: -webkit-sticky; 
+	    position: sticky;
+	    top: 0; 
+	    z-index: 10; 
+	}
+	.sub-tab-menu{
+		height: 76rpx;
+		background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
+		border-radius: 24rpx 24rpx 0rpx 0rpx;
 
+		.menu {
+			font-weight: 600;
+			font-size: 30rpx;
+			line-height: 76rpx;
+			height: 100%;
+			display: inline-block;
+			color: #ABABAB;
+			padding: 0 40rpx;
+			position: relative;
+			
+			&.active {
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				
+				&:after {
+					content: '';
+					width: 68rpx;
+					height: 8rpx;
+					background: linear-gradient( 270deg, #FFFFFF 0%, #FFC400 100%);
+					border-radius: 4rpx;
+					position: absolute;
+					bottom: 0;
+					left: 50%;
+					margin-left: -34rpx;
+				}
+			}
+		}
+	}
 	.container {
 		display: flex;
 		flex-direction: column;
 		width: 750rpx;
 		height: 100vh;
-		background-image: url('/static/images/home/background.png');
-		background-size: cover;
-		background-position: center;
+		background:#F8F8F8 url('/static/images/home/home-bg.png') no-repeat left top;
+		background-size: 100% auto;
+
 
 
 		.header {
@@ -467,46 +603,43 @@
 				}
 			}
 		}
-
-		.warehouse {
-			// border: 1rpx solid;
-			width: 694rpx;
-			flex: 0 0 832rpx;
-			margin-left: 28rpx;
-			margin-top: 20rpx;
-			background-image: url('/static/images/home/warehouse_manage.png');
-			background-size: cover;
-			background-position: center;
-			position: relative;
-
-			.manage-btn {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				margin-top: 720rpx;
-				margin-left: 200rpx;
-
-				width: 296rpx;
-				height: 76rpx;
-				background: #FFC400;
-				border-radius: 42rpx;
-
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #FFFFFF;
-				line-height: 40rpx;
-				text-align: center;
+		.warehouse-title {
+			margin: 20rpx 0 18rpx 22rpx;
+			uni-image {
+				width: 176rpx;
+				height: 56rpx;
 			}
+		}
+		.section-box {
+			background: #fff;
+			border-radius: 12rpx;
+			margin: 0 28rpx 20rpx;
+			padding: 20rpx;
+		}
+		.warehouse {
+			background: url('/static/images/home/warehouse_manage01.png') no-repeat;
+			background-size: 100% auto;
+			position: relative;
+			height: 230rpx;
 
 			.image-ai {
 				position: absolute;
-				top: 20rpx;
-				left: 6rpx;
-				width: 160rpx;
-				height: 51rpx;
+				top: 24rpx;
+				left: 12rpx;
+				width: 151rpx;
+				height: 48rpx;
 			}
 
+		}
+		
+		.warehouse-info {
+			font-weight: 400;
+			font-size: 26rpx;
+			color: #2C2E3A;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 24rpx 0 6rpx;
 		}
 
 		.view-beian {
@@ -520,7 +653,227 @@
 			align-items: center;
 			justify-content: center;
 		}
+	}
 
-
+	.deal-list {
+		.item-row {
+			padding: 28rpx 0;
+			border-bottom: 1px solid #F3F3F3;
+			
+			&:last-child {
+				border-bottom: none;
+			}
+			.top-info {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 24rpx;
+				.title {
+					width: calc(50% + 25rpx);
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+				}
+				.count {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					flex: 1;
+				}
+				.price {
+					font-weight: 400;
+					font-size: 30rpx;
+					color: #FF5500;
+				}
+			}
+			.role-panel {
+				display: flex;
+				align-items: center;
+				.handshakeIcon {
+					width: 36rpx;
+					height: 26rpx;
+					margin: 0 20rpx;
+				}
+				.role-cell {
+					flex: 1;
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					max-width: 50%;
+					.avatar {
+						position: relative;
+						width: 36rpx;
+						height: 36rpx;
+						margin-right: 10rpx;
+						
+						.img {
+							width: 36rpx;
+							height: 36rpx;
+							border-radius: 50%;
+						}
+						.mark {
+							width: 28rpx;
+							height: 28rpx;
+							background: #FF5500;
+							border-radius: 16rpx;
+							text-align: center;
+							border-radius: 50%;
+							color: #fff;
+							font-size: 18rpx;
+							line-height: 28rpx;
+							position: absolute;
+							z-index: 1;
+							right: -14rpx;
+							top: -14rpx;
+							&.buyer {
+								background: #00B0F9;
+							}
+						}
+					}
+					.nick-name {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						flex: 1;
+					}
+					
+				}
+			}
+		}
+	}
+	
+	.notes-wrap {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 18rpx;
+		padding: 26rpx 28rpx;
+		margin-bottom: 20rpx;
+	}
+	.bank-notes {
+		position: relative;
+		
+		.chao-mark {
+			width: 72rpx;
+			height: 34rpx;
+			line-height: 34rpx;
+			background: #5C97E0;
+			border-radius: 0rpx 200rpx 200rpx 0rpx;
+			position: absolute;
+			top: 20rpx;
+			left: -4rpx;
+			text-align: center;
+			font-weight: 600;
+			font-size: 22rpx;
+			color: #FFFFFF;
+			z-index: 5;
+			
+			&:after {
+				content: '';
+				width: 0;
+				height: 0;
+				position: absolute;
+				left: 0;
+				bottom: -5rpx;
+				z-index: 1;
+			    border-top: 4rpx solid #3366A5;
+				border-right: 4rpx solid transparent;
+				border-bottom: 4rpx solid transparent;
+				border-left:4rpx solid #3366A5;
+				transform: rotate(90deg);
+			}
+		}
+	  
+	  .img-box {
+		  height: 346rpx;
+		  width: 100%;
+		  
+		  .pic {
+			  width: 100%;
+			  height: 100%;
+			  border-radius: 12rpx 12rpx 0rpx 0rpx;
+		  }
+	  }
+	  
+	  &.isShow {
+	    opacity: 1;
+	  }
+		
+		.info-section {
+		  padding: 20rpx;
+		  background: #fff;
+		  border-radius: 0 0 12rpx 12rpx;
+			
+			.title {
+			  font-weight: 500;
+			  font-size: 30rpx;
+			  color: #2C2E3A;
+			  margin-bottom: 5rpx;
+			}
+			
+			.desc {
+			  height: 40rpx;
+			  line-height: 40rpx;
+			  overflow: hidden;
+			  text-overflow: ellipsis;
+			  display: -webkit-box;
+			  -webkit-line-clamp: 1;
+			  font-size: 28rpx;
+			  color: #656565;
+			  -webkit-box-orient: vertical;
+			}
+			
+			.mark {
+			  height: 32rpx;
+			  line-height: 32rpx;
+			  background: #FDF1DE;
+			  border-radius: 12rpx;
+			  padding: 0 14rpx;
+			  font-size: 24rpx;
+			  color: #BF7D2B;
+			  display: inline-block;
+			  margin-right: 12rpx;
+			}
+			
+			.price-row {
+			  color: #FF5500;
+			  font-weight: 600;
+			  padding: 8rpx 0 0;
+			  display: flex;
+			  justify-content: space-between;
+			  align-items: center;
+			  
+			  .spe-mark {
+				 font-size: 24rpx;
+				 color: #656565;
+			  }
+			
+			  .unit {
+			    font-size: 24rpx;
+			  }
+			
+			  .value {
+			    font-size: 34rpx;
+			  }
+			}
+		}
+		
+		.guarantee-row {
+		  margin-bottom: 8rpx;
+		
+		  .cell {
+		    display: inline-block;
+		    margin-right: 24rpx;
+		    font-size: 24rpx;
+		    color: #ABABAB;
+		
+		    .icon {
+		      width: 32rpx;
+		      height: 32rpx;
+		      display: inline-block;
+		      vertical-align: middle;
+		      margin: -4rpx 6rpx 0 0;
+		    }
+		  }
+		}
 	}
 </style>
