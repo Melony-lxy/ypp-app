@@ -137,6 +137,7 @@
 	const ifQUanxuan = ref(false);
 	const productTempId = ref('');
 	const productCategoryId = ref('');
+	const productName = ref('');
 	const crownType = ref('2');
 	const fuzzyStr = ref('');
 	const tagIds = ref([]);
@@ -197,6 +198,7 @@
 
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...deleteNumberList];
 		console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
@@ -402,6 +404,7 @@
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
+			productName.value = options.productName || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];

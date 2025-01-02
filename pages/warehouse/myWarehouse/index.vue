@@ -11,8 +11,7 @@
 			<view class="view-member-head">
 				<text class="text-gchy">共创会员</text>
 				<text class="text-gchy-why">什么是共创会员</text>
-				<image @click="clickMember" class="image-wenhao"
-					src="../../../static/images/warehouse/question_mark.png"></image>
+				<image @click="clickMember" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
 			</view>
 			<view v-if="ifMember==0" class="view-white">
 				<view class="view-white-line">
@@ -83,7 +82,7 @@
 						<!-- <text class="text-hong-shu">1</text> -->
 					</view>
 				</navigator>
-		
+
 			</view>
 		</view>
 		<!-- <view class="view-dfk">
@@ -95,11 +94,9 @@
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text
-				class="text-add-baby">添加宝贝</text></label>
+		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text class="text-add-baby">添加宝贝</text></label>
 		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
-			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0"
-				:default-page-size="10" :auto-clean-list-when-reload="false">
+			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -107,8 +104,7 @@
 					<customNomore />
 				</template>
 				<view v-for="item in items" :key="item.id">
-					<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code"
-						class="loong-view">
+					<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code" class="loong-view">
 						<view class="loong-big">
 							<image class="image-loong" :src="item.imageUrls[0]"></image>
 							<view class="loong-right">
@@ -120,51 +116,41 @@
 									<text class="loong-taxt-stock">总计价格：</text>
 									<text class="loong-taxt-asset">¥{{item.asset}}</text>
 								</view>
-								<label class="loong-label"
-									@click="clickDelete(item.id,item.productCategoryId)">删除</label>
+								<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
 								<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-								<label class="loong-label"
-									@click="cilckDetail(item.id,item.productCategoryId)">详情</label>
+								<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
 							</view>
 						</view>
 						<view class="loong-little">
 							<text class="loong-type-num">类型/数量</text>
 							<view class="loong-bank-big">
 								<view class="view-san">
-									<label class="label-san-name"
-										@click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'')">{{item.jsonObject.san.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'')">{{item.jsonObject.san.name}}</label>
 									<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
-										<text class="text-san-num"
-											:style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
+										<text class="text-san-num" :style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
 										<image class="image-san-driect" :src="pic1"></image>
 									</view>
 								</view>
 								<view class="view-san">
-									<label class="label-san-name"
-										@click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'')">{{item.jsonObject.shi.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'')">{{item.jsonObject.shi.name}}</label>
 									<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
-										<text class="text-san-num"
-											:style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
+										<text class="text-san-num" :style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
 										<image class="image-san-driect" :src="pic2">
 										</image>
 									</view>
 								</view>
 								<view class="view-san">
-									<label class="label-san-name"
-										@click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'')">{{item.jsonObject.bai.name}}</label>
+									<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'')">{{item.jsonObject.bai.name}}</label>
 									<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
-										<text class="text-san-num"
-											:style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
+										<text class="text-san-num" :style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
 										<image class="image-san-driect" :src="pic3">
 										</image>
 									</view>
 								</view>
 							</view>
-							<image class="image-driect" :style="{marginLeft:driectMarginLeft}"
-								src="../../../static/images/warehouse/direct.png"></image>
+							<image class="image-driect" :style="{marginLeft:driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
 							<view class="loong-bank-little">
-								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag"
-									@click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
+								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name)">
 									<text class="text-tag-name">{{litleItem.name}}</text>
 									<text class="text-tag-num">x{{litleItem.count}}</text>
 								</label>
@@ -307,7 +293,7 @@
 		// console.log('pageSize:' + pageSize);
 
 		getWarehouseProductList(pageNo, pageSize).then(res => {
-			// console.log('res: ' + JSON.stringify(res))
+			console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				if (res.data.hasContent) {
 					isRuku.value = 2;
@@ -405,13 +391,13 @@
 			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckDetail = (id, productCategoryId) => {
+	const cilckDetail = (id, productCategoryId, productName) => {
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id +
-				'&productCategoryId=' + productCategoryId
+				'&productCategoryId=' + productCategoryId + '&productName=' + productName
 		});
 	};
-	const cilckNumberDetail = (crownType, id, tagId, productCategoryId, tagNames) => {
+	const cilckNumberDetail = (crownType, id, tagId, productCategoryId, tagNames, productName) => {
 		const tagIds = [];
 		if (tagId) {
 			tagIds.push(tagId);
@@ -421,13 +407,13 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId + '&tagNames=' + tagNames
+					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId + '&tagNames=' + tagNames
+					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName 
 			});
 		}
 
@@ -516,20 +502,17 @@
 					popupPeihao100.value.open();
 				}, 500);
 
-			}
-			 else if (matchSuccessList.value.length > 0) {
+			} else if (matchSuccessList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao.value.open();
 				}, 500);
 
-			} 
-			else if (options.msg) {
+			} else if (options.msg) {
 				uni.showToast({
 					title: options.msg,
 					icon: 'none'
 				})
-			} 
-			else {}
+			} else {}
 		}
 	});
 </script>

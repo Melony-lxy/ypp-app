@@ -214,6 +214,7 @@
 	const productTempId = ref('');
 	const match = ref(0);
 	const productCategoryId = ref('');
+	const productName = ref('');
 	const crownType = ref('1');
 	const fuzzyStr = ref('');
 	const tagIds = ref([]);
@@ -255,6 +256,7 @@
 
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
+		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...deleteNumberList];
 		console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
@@ -685,14 +687,14 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
-					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr
+					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr+ '&productName=' + productName.value
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
 					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
-					'&more=' + more.value
+					'&more=' + more.value+ '&productName=' + productName.value
 			});
 		}
 
@@ -710,6 +712,7 @@
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
+			productName.value = options.productName || "";
 		}
 
 
