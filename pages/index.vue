@@ -52,7 +52,7 @@
 				</view>
 			</view>
 			
-			<view class="sticky-box">
+			<!-- <view class="sticky-box">
 				<view class="sub-tab-menu">
 				    <view class="menu" v-for="(item, i) in subTabMenu" @click="setTab(i)" :class="{ active: (currentTabIndex === i) }">
 				      {{ item }}
@@ -123,7 +123,7 @@
 				            </view>
 				          </view>
 				  </view>
-			  </view>
+			  </view> -->
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
