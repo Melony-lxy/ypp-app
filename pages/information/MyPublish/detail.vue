@@ -4,7 +4,7 @@
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
-        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName ||  initParams.productName }}</text></view>
+        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
       </view>
       <view class="section-card" v-if="orderType == 0">
         <view class="title-h1">打包出售包含冠号</view>
@@ -512,7 +512,6 @@ onLoad((e) => {
 	  gePublishDetailHandle(e.id)
 	}
 	if(e.orderType == 1) return
-	alert()
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)
