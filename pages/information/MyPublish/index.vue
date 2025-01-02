@@ -25,7 +25,8 @@
             </view>
             <view class="right-info">
               <view class="title">{{ item.productName }}</view>
-              <view class="desc">{{ item.descriptionDetails }}</view>
+              <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+			  <view class="price-q"><view>均价:¥{{ item.totalSellingPrice/item.identifyQuantity}}</view> <view>数量:{{ item.identifyQuantity }}张</view></view>
               <view class="price-row">
                 <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
               </view>
@@ -363,13 +364,19 @@ uni.showLoading({ title: '' })
         font-weight: 500;
         font-size: 30rpx;
         color: #2C2E3A;
-        margin-bottom: 12rpx;
+        margin-bottom: 6rpx;
       }
+	  .price-q {
+		font-size: 24rpx;
+		color: #ABABAB;
+		display: flex;
+		justify-content: space-between;
+	  }
 
       .desc {
         height: 28rpx;
         line-height: 28rpx;
-        margin-bottom: 24rpx;
+        margin-bottom: 10rpx;
         color: #656565;
         overflow: hidden;
         text-overflow: ellipsis;

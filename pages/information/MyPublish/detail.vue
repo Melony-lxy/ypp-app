@@ -370,8 +370,12 @@ const previewImage = (e) => {
 }
 
 //鉴定机构
-const updateRateId = (appraisalInstitutionId, index, index2) => {
-	formData.value.appraisalInstitutionId = appraisalInstitutionId
+const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutionName) => {
+    console.log(appraisalInstitutionId, index, index2, appraisalInstitutionName)
+	if(appraisalInstitutionName) {
+	  formData.value.appraisalInstitutionId = appraisalInstitutionId
+	  formData.value.appraisalInstitutionName = appraisalInstitutionName	
+	}
 }
 //分类
 const updateClassificationId = (id, index, index2, index3) => {

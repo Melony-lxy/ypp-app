@@ -44,6 +44,10 @@
           <view class="label">价格模式</view>
           <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
         </view>
+		<view class="row">
+			<view class="label">品相评级</view>
+			<view class="value"><text class="mark">{{ map_productCondition[dataObj.productCondition]}}</text><text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text></view>
+		</view>
         <view class="row">
           <view class="label">保证金</view>
           <view class="value">
@@ -58,7 +62,6 @@
         <view class="row">
           <view class="label">参数</view>
           <view class="value">数量:{{ dataObj.identifyQuantity }} 
-		    <!-- <text class="mark">全品</text><text class="mark">PMG评级</text> -->
 		  </view>
         </view>
 <!--        <view class="row">
@@ -141,6 +144,15 @@ const map_currentCargoStatus = {
 //发货方式
 const map_delivery = {
 	0: '包邮'
+}
+//品相
+const map_productCondition = {
+	0: '全品',
+	1: '上品',
+	2: '中品',
+	3: '差品',
+	4: '个别瑕疵',
+	5: '部分瑕疵',
 }
 
 const isHaveappraisalInstitution = computed(() => {
@@ -272,7 +284,17 @@ onLoad((e) => {
     margin-bottom: 28rpx;
   }
 }
-
+    .mark {
+      height: 32rpx;
+      line-height: 32rpx;
+      background: #FDF1DE;
+      border-radius: 12rpx;
+      padding: 0 14rpx;
+      display: inline-block;
+      font-size: 24rpx;
+      color: #BF7D2B;
+      margin-left: 8rpx;
+    }
 .user-info {
   .avatar-info {
     display: flex;
@@ -341,17 +363,7 @@ onLoad((e) => {
       margin: 0 6rpx;
     }
 
-    .mark {
-      height: 32rpx;
-      line-height: 32rpx;
-      background: #FDF1DE;
-      border-radius: 12rpx;
-      padding: 0 14rpx;
-      display: inline-block;
-      font-size: 24rpx;
-      color: #BF7D2B;
-      margin-left: 8rpx;
-    }
+
 
     .right-icon {
       margin-top: 12rpx;
