@@ -51,7 +51,7 @@
         <view class="row">
           <view class="label">保证金</view>
           <view class="value">
-            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio}%` : '无' }}</view>
+            <view> {{ dataObj.needTradeMargin ? `${dataObj.tradingMarginRatio * 100}%` : '无' }}</view>
             <view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
           </view>
         </view>

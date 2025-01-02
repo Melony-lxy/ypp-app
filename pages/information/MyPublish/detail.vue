@@ -511,6 +511,8 @@ onLoad((e) => {
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)
 	}
+	if(e.orderType == 1) return
+	alert()
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)

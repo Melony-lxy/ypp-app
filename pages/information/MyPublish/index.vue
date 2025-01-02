@@ -320,7 +320,7 @@ uni.showLoading({ title: '' })
     // display: flex;
     // justify-content: space-between;
     // align-items: center;
-    padding-top: 24rpx;
+    padding-top: 6rpx;
 	text-align: right;
 
     .btn {
