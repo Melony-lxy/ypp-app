@@ -4,14 +4,14 @@
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
-        <view class="collection-name"><text>藏品名称</text> <text>{{ formData ? formData.productName : initParams.productName }}</text></view>
+        <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName ||  initParams.productName }}</text></view>
       </view>
       <view class="section-card" v-if="orderType == 0">
         <view class="title-h1">打包出售包含冠号</view>
         <view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
           <view class="pro-info">
             <view class="img-box">
-              <image class="img" :src="item.imageUrls" mode="aspectFit"></image>
+              <image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
             </view>
             <view class="right-info">
               <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
@@ -358,6 +358,15 @@ const clickAreaOpen = () => {
 const intervalChange = (e) => {
   const v = e.detail.value
   _tradingMarginRatio.value = v
+}
+
+//预览
+const previewImage = (e) => {
+  const currentImg = e.target.dataset.src
+  uni.previewImage({
+  	current: currentImg,
+  	urls: [currentImg]
+  })
 }
 
 //鉴定机构
