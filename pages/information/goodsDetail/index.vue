@@ -71,20 +71,19 @@
         </view> -->
       </view>
 
-      <view class="section-box user-info">
+      <view class="section-box user-info" v-if="statisticsInfo">
         <view class="avatar-info">
-          <image class="avatar" src="/static/images/profile.png"></image>
+          <image class="avatar" :src="statisticsInfo.userAvatar"></image>
           <view>
-            <view class="user-name">用户名称</view>
+            <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
-              <image class="icon-type" src="/static/images/information/personal.png"></image>
-              <image class="icon-type" src="/static/images/information/enterprise.png"></image>
+              <image class="icon-type" :src="(statisticsInfo.verificationType == 1) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
             </view>
           </view>
         </view>
         <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">15.6万</text>
-          <text class="label">交易次数</text><text class="value">168次</text>
+          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount }}</text>
+          <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
 
@@ -123,6 +122,7 @@
 import { computed, ref, reactive } from "vue"
 import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail } from '@/api/information/publish.js'
+import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 
 const current = ref(0)
@@ -131,6 +131,7 @@ const showAll = ref(false)
 const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
+const statisticsInfo = ref(null)
 
 const map_priceMode = {
 	0: '一口价',
@@ -170,16 +171,24 @@ const navBack = () => {
   uni.navigateBack({ delta: 1 })
 }
 
+const statisticsOrderCountAndAmountHandle = async(userId) => {
+	const res = await statisticsOrderCountAndAmount({ userId })
+	if(res.code !== 200) return
+	statisticsInfo.value = res.data
+}
+
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
   const res = await gePublishDetail(publishOrderId)
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails} = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
   const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   bannerList.value = [..._firstItemImageUrl, ..._pictureDetails]
+  
+  statisticsOrderCountAndAmountHandle(userId)
 }
 onLoad((e) => {
   publishOrderId.value = e.id
