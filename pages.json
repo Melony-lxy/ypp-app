@@ -448,6 +448,13 @@
 			{
 				"navigationBarTitleText" : "他的店铺"
 			}
+		},
+		{
+			"path" : "pages/message/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : "消息"
+			}
 		}
 	],
 
