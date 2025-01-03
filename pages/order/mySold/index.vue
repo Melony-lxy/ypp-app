@@ -241,7 +241,7 @@ const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
 
 const queryList = (pageNo, pageSize) => {
   const params = {
-    pageNum: pageNo,
+    pageNum: pageNo-1,
     pageSize: pageSize,
     orderStatus: '',
     // beginTime: "",

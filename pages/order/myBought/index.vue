@@ -300,7 +300,7 @@ onLoad((e) => { })
 
 const queryList = (pageNo, pageSize) => {
   const params = {
-    pageNum: pageNo,
+    pageNum: pageNo-1,
     pageSize: pageSize,
     orderStatus: currentTabStatus.value || ''
     // beginTime: "",
