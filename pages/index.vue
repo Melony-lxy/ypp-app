@@ -95,35 +95,8 @@
 			      </view>
 			    </view>
 			  </view>
-			  <view class="notes-wrap" v-show="currentTabIndex === 1">
-				  <view class="bank-notes" v-for="item in 6">
-				  	<view class="chao-mark">散钞</view>
-					<view class="img-box"><img class="pic" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/29/90657842-0765-44b1-8848-0bcf0261bd42.png" mode="aspectFit" /></view>
-				          <view class="info-section">
-				            <view class="title">2024年贺岁纪念钞</view>
-				            <view class="desc">详细描述信息显示一详细描述信息显示一详细描述信息显示一详细描述信息显示一</view>
-				            <view class="guarantee-row">
-				              <view class="cell">
-				                <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-				                <text>保证金</text>
-				              </view>
-				              <view class="cell">
-				                <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-				                <text>担保交易</text>
-				              </view>
-				            </view>
-				  
-				            <view><text class="mark">全品</text><text class="mark">PMG评级</text></view>
-				            <view class="price-row">
-				  				<view>
-				  					<text class="unit">¥</text>
-				  					<text class="value">20000.00</text>
-				  				</view>
-				  				<view class="spe-mark">一口价</view>
-				            </view>
-				          </view>
-				  </view>
-			  </view>
+	
+	        <imageList ref="imageListDom" @getData="getData"  v-if="currentTabIndex === 1"></imageList>
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
@@ -132,8 +105,10 @@
 <script setup>
 	import {
 		ref,
+		reactive,
 		onMounted,
-		computed
+		computed,
+		nextTick
 	} from "vue";
 	import {
 		onLoad,
@@ -147,6 +122,30 @@
 		getQiangGeng
 	} from '@/api/system/user.js';
 	import store from '@/store';
+  import imageList from '@/pages/information/store/components/imageList.vue'
+  import { data } from '@/pages/information/store/components/data.js'
+  import { myPublishList } from '@/api/information/publish.js'
+  const imageListDom = ref()
+  
+  const getData = () => {
+	  nextTick(() => {
+		const _IMAGE_DOM = imageListDom.value
+		const params = {
+		  orderStatus: 0,
+		  pageNum: _IMAGE_DOM.state.pages.page -1,
+		  pageSize: 15
+		}
+		myPublishList(params).then((res) => {
+			const data = res.data
+			const { rows, totalPages } = data
+			const list = rows || []	
+			_IMAGE_DOM.state.totalList.push(...list)
+			_IMAGE_DOM.loadNextItem()
+			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
+		})
+	  })
+  }
+	 
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -155,6 +154,16 @@
 	const currentTabIndex = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
+  const state = reactive({
+    columnNum: 2,
+    minHeightColNum: 1,
+    columnData: {},
+    totalList: data,
+    pages: {
+      page: 1,
+      pageSize: 10
+    }
+  })
 	// 资讯数据
 	const newsList = ref([]);
 	
@@ -755,7 +764,23 @@
 		padding: 26rpx 28rpx;
 		margin-bottom: 20rpx;
 	}
+	.image-container {
+	  display: flex;
+	  padding: 20rpx;
+	  .columnItem {
+	    width: calc(100% / v-bind('state.columnNum'));
+	    height: fit-content;
+	    & + .columnItem {
+	      margin-left: 20rpx;
+	    }
+	  }
+	}
 	.bank-notes {
+	  font-size: 0;
+	  border-radius: 10rpx;
+	  margin-bottom: 20rpx;
+	  // overflow: hidden;
+	  transition: all ease 0.35s;
 		position: relative;
 		
 		.chao-mark {
@@ -771,7 +796,7 @@
 			font-weight: 600;
 			font-size: 22rpx;
 			color: #FFFFFF;
-			z-index: 5;
+			z-index: 10;
 			
 			&:after {
 				content: '';
@@ -788,16 +813,9 @@
 				transform: rotate(90deg);
 			}
 		}
-	  
-	  .img-box {
-		  height: 346rpx;
-		  width: 100%;
-		  
-		  .pic {
-			  width: 100%;
-			  height: 100%;
-			  border-radius: 12rpx 12rpx 0rpx 0rpx;
-		  }
+		
+	  .pic {
+	    width: 100%;
 	  }
 	  
 	  &.isShow {
@@ -807,7 +825,6 @@
 		.info-section {
 		  padding: 20rpx;
 		  background: #fff;
-		  border-radius: 0 0 12rpx 12rpx;
 			
 			.title {
 			  font-weight: 500;

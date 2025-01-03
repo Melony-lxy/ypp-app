@@ -1,28 +1,28 @@
 <template>
-  <view class="child-item" :class="{ isShow }">
-	<view class="chao-mark">散钞</view>
-    <img class="pic" :src="item.imgUrl" mode="widthFix" @load="load" @error="load" />
+  <view class="child-item" :class="{ isShow }" @click="goToDetail(item)">
+	<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+    <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="widthFix" @load="load" @error="load" />
           <view class="info-section">
-            <view class="title">2024年贺岁纪念钞</view>
-            <view class="desc">详细描述信息显示一详细描述信息显示一详细描述信息显示一详细描述信息显示一</view>
+            <view class="title">{{ item.productName }}</view>
+            <view class="desc">{{ item.descriptionDetails }}</view>
             <view class="guarantee-row">
-              <view class="cell">
+              <view class="cell" v-if="item.needTradeMargin">
                 <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
                 <text>保证金</text>
               </view>
-              <view class="cell">
+              <view class="cell" v-if="item.transactionMode">
                 <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
                 <text>担保交易</text>
               </view>
             </view>
 
-            <view><text class="mark">全品</text><text class="mark">PMG评级</text></view>
+            <view><text class="mark">{{ map_productCondition[item.productCondition] }}</text><text v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text></view>
             <view class="price-row">
 				<view>
 					<text class="unit">¥</text>
-					<text class="value">20000.00</text>
+					<text class="value">{{ item.totalSellingPrice }}</text>
 				</view>
-				<view class="spe-mark">一口价</view>
+				<view class="spe-mark">{{map_priceMode[item.priceModel] }}</view>
             </view>
           </view>
   </view>
@@ -30,6 +30,27 @@
 
 <script setup>
   import { ref } from 'vue'
+  const map_priceMode = ref({
+  	0: '一口价',
+  	1: '议价'
+  })
+  //品相
+  const map_productCondition = ref({
+  	0: '全品',
+  	1: '上品',
+  	2: '中品',
+  	3: '差品',
+  	4: '个别瑕疵',
+  	5: '部分瑕疵',
+  })
+
+  const map_identifyType = ref({
+	 1: '散钞',
+	 2: '标十',
+	 3: '标百',
+	 4: '多规格'
+  })
+  
   defineProps({
     item: {
       type: Object,
@@ -44,6 +65,12 @@
   function load(e) {
     isShow.value = true
     emit('load', e)
+  }
+  
+  const goToDetail = (item)=> {
+	  uni.navigateTo({
+	  	url: `/pages/information/goodsDetail/index?id=${item.id}&orderType=${item.orderType}`
+	  })
   }
 </script>
 
@@ -70,7 +97,7 @@
 		font-weight: 600;
 		font-size: 22rpx;
 		color: #FFFFFF;
-		z-index: 10;
+		z-index: 2;
 		
 		&:after {
 			content: '';
@@ -90,6 +117,7 @@
 	
     .pic {
       width: 100%;
+	  border-radius: 12rpx 12rpx 0rpx 0rpx;
     }
     
     &.isShow {
@@ -99,6 +127,7 @@
 	.info-section {
 	  padding: 20rpx;
 	  background: #fff;
+	  border-radius: 0rpx 0rpx 12rpx 12rpx;
 		
 		.title {
 		  font-weight: 500;
@@ -117,6 +146,7 @@
 		  font-size: 28rpx;
 		  color: #656565;
 		  -webkit-box-orient: vertical;
+		  margin-bottom: 6rpx;
 		}
 		
 		.mark {
@@ -128,7 +158,8 @@
 		  font-size: 24rpx;
 		  color: #BF7D2B;
 		  display: inline-block;
-		  margin-right: 12rpx;
+		  margin-right: 8rpx;
+		  margin-bottom: 8rpx;
 		}
 		
 		.price-row {
