@@ -4,7 +4,7 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 10000 * 6
+let timeout = 10000
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
@@ -20,10 +20,10 @@ const request = config => {
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
-	const productType = uni.getStorageSync('productType')
-	if (productType) {
-		config.header['productType'] = productType
-	}
+	// const productType = uni.getStorageSync('productType')
+	// if (productType) {
+	// 	config.header['productType'] = productType
+	// }
 
 	// get请求映射params参数
 	if (config.params) {
@@ -40,16 +40,16 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				console.log('URL:' + (config.baseUrl || baseUrl + config.url))
 				// console.log('auth:'+JSON.stringify(config.header))
-				// console.log('header是：'+JSON.stringify(config.header))
+				console.log('header是：'+JSON.stringify(config.header))
 				/* let [error, res] = response
 				 if (error) {
 				   toast('后端接口连接异常')
 				   reject('后端接口连接异常')
 				   return
 				 } */
-				// console.log('response:'+JSON.stringify(response))
+				console.log('response:'+JSON.stringify(response))
 				const res = response
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
