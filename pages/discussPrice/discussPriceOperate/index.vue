@@ -12,16 +12,20 @@
 				</view>
 			</view>
 			<view class="view-yijia-box">
+				<view class="view-mjjj" v-if="!ifHaveReject">
+					<image class="image-hong-cha" src="/static/images/head/red_cha.png"></image>
+					<text class="text-mjyjjyjg">{{ifmyYijia?'卖家已拒绝该议价':'买家已拒绝该议价'}}</text>
+				</view>
 				<text v-if="!newestPrice" class="text-zxmj-wenben">卖家暂未报价</text>
-				<text v-if="newestPrice" class="text-zxmj-wenben">最新卖价</text>
-				<text v-if="newestPrice" class="text-zxmj">¥{{newestPrice}}</text>
+				<text v-if="newestPrice&&ifHaveReject" class="text-zxmj-wenben">最新卖价</text>
+				<text v-if="newestPrice&&ifHaveReject" class="text-zxmj">¥{{newestPrice}}</text>
 				<image class="image-jiantou" src="/static/images/discussPrice/yijia_xia_jiantou.png"></image>
 				<text class="text-yj-wenben">请输入您的议价</text>
-				<input placeholder="¥0" class="text-yj" type="digit" v-model="fcYijia"></input>
+				<input placeholder="¥0" placeholder-style="color: #FF5500; font-size: 34rpx;" class="text-yj" type="digit" v-model="fcYijia"></input>
 				<view class="view-line"></view>
 				<text class="text-yj-tishi">*还可提出{{remainingTimes}}次议价</text>
 				<label class="label-fs" @click="clickFsyj(1)">发送议价</label>
-				<label class="label-jj" @click="clickFsyj(2)">拒绝议价</label>
+				<label v-if="ifHaveReject" class="label-jj" @click="clickFsyj(2)">拒绝议价</label>
 			</view>
 		</view>
 	</view>
@@ -46,6 +50,7 @@
 	const newestPrice = ref('');
 	const remainingTimes = ref('');
 	const ifmyYijia = ref(true);
+	const ifHaveReject = ref(true);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -62,25 +67,25 @@
 		console.log(JSON.stringify(objYj))
 		if (ifmyYijia.value) {
 			console.log('买方开始议价')
-			
+
 			buyerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
-				uni.redirectTo({
+				uni.reLaunch({
 					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
-			
+
 		} else {
 			console.log('卖方开始议价')
-			
-			
+
+
 			sellerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
-				uni.redirectTo({
+				uni.reLaunch({
 					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
-			
+
 		}
 	};
 
@@ -94,6 +99,7 @@
 		bargainId.value = obj.bargainId;
 		remainingTimes.value = obj.remainingTimes;
 		ifmyYijia.value = obj.ifmyYijia;
+		ifHaveReject.value = obj.ifHaveReject;
 		numberList.value = [...obj.numberList];
 	})
 </script>
@@ -183,6 +189,29 @@
 				flex-direction: column;
 				align-items: center;
 				position: relative;
+
+				.view-mjjj {
+					// width: 654rpx;
+					// height: 30rpx;
+					// border: 1rpx solid;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+
+					.text-mjyjjyjg {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #FF5500;
+						line-height: 28rpx;
+					}
+
+					.image-hong-cha {
+						width: 26rpx;
+						height: 26rpx;
+					}
+				}
 
 				.text-zxmj-wenben {
 					font-family: PingFangSC, PingFang SC;

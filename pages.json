@@ -527,7 +527,7 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "",
+				"pagePath": "pages/message/index",
 				"iconPath": "static/images/tabbar/news.png",
 				"selectedIconPath": "static/images/tabbar/news_.png",
 				"text": "消息"

@@ -142,11 +142,11 @@
 					</view>
 					<view class="view-button">
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>
+						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&item.sellQuotedType!=2)||(!ifmyYijia&&item.lastQuotingParty==2&&item.buyQuotedType!=2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&(!item.buyQuotedCount||item.buyQuotedCount<5))||(!ifmyYijia&&item.lastQuotingParty==2&&(!item.sellQuotedCount||item.sellQuotedCount<5)))&&[10,11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
-						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
 						<label v-if="ifmyYijia&&!item.reConfirm&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
-						<label v-if="[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId,item.createTime)">查看记录</label>
+						<label v-if="[11,12,13,14,15,31,32,33,34,35,51,71,100].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId,item.createTime)">查看记录</label>
 						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ(item.bargainId)">取消议价</label>
 					</view>
 				</view>
@@ -301,7 +301,7 @@
 		console.log('currentServerTimestamp:' + currentServerTimestamp)
 		console.log('quotedEndTimestamp:' + quotedEndTimestamp)
 
-		const diffStamp = quotedEndTimestamp - currentServerTimestamp
+		const diffStamp = (quotedEndTimestamp - currentServerTimestamp) * 1000
 		console.log('diffStamp:' + diffStamp)
 		if (diffStamp <= 0) return null
 		const myDate = new Date(diffStamp)
@@ -389,12 +389,14 @@
 		item.bargainDetailVOList.forEach(p => {
 			numberList.push(p.firstNumber)
 		})
+
 		let objYjVo = {
 			numberList: numberList,
 			bargainId: item.bargainId,
 			newestPrice: ifmyYijia.value ? item.sellMostRecentQuotedPrice : item.buyMostRecentQuotedPrice,
 			remainingTimes: remainingTimes,
-			ifmyYijia: ifmyYijia.value
+			ifmyYijia: ifmyYijia.value,
+			ifHaveReject: ifmyYijia.value ? (item.sellQuotedType != 2) : (item.buyQuotedType != 2)
 		}
 		uni.navigateTo({
 			url: '/pages/discussPrice/discussPriceOperate/index?bargainVo=' + encodeURIComponent(JSON.stringify(objYjVo))
