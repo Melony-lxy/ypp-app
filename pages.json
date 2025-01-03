@@ -549,24 +549,24 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "/",
-				"iconPath": "static/images/tabbar/publish-icon.png",
-				"selectedIconPath": "static/images/tabbar/publish-icon-active.png",
-				"text": "发布"
+				"pagePath": "",
+				"iconPath": "static/images/tabbar/news.png",
+				"selectedIconPath": "static/images/tabbar/news_.png",
+				"text": "消息"
 			},
 			{
 				"pagePath": "pages/warehouse/myWarehouse/index",
 				"iconPath": "static/images/tabbar/mine.png",
 				"selectedIconPath": "static/images/tabbar/mine_.png",
-				"text": "我的仓库"
+				"text": "我的"
 			}
 		]
-		// ,
-		// "midButton": {
-		// 	"text": "中间测试",
-		// 	"iconPath": "static/images/tabbar/price.png",
-		// 	"height": "45px"
-		// }
+		,
+		"midButton": {
+			"text": "发布",
+			"iconPath": "static/images/tabbar/publish-icon.png",
+			"height": "45px"
+		}
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
