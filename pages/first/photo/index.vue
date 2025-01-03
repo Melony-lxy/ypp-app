@@ -83,12 +83,13 @@
 	const selectedLabelIndex = ref(0);
 	const selectedLabelIndex2 = ref(0);
 	const selectedLabelIndex3 = ref(0);
+	const productCategoryId = ref(0);
 	const updateClassificationId = (id, index, index2, index3) => {
 		selectedLabelIndex.value = index;
 		selectedLabelIndex2.value = index2;
 		selectedLabelIndex3.value = index3;
-		// addForm.value.productCategoryId = id;
-		// imageForm.value.banknoteType = id;
+		productCategoryId.value = id;
+		uni.setStorageSync('productType', productCategoryId.value);
 	};
 	const shibieClick = () => {
 		if (!isPaused.value) return;

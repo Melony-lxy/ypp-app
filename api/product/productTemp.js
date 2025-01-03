@@ -9,6 +9,14 @@ export function getWarehouseProductList(pageNum, pageSize) {
 	})
 }
 
+// 查询商品列表
+export function warehouseStatistic() {
+	return request({
+		url: '/agg/warehouseStatistic',
+		method: 'get'
+	})
+}
+
 // 查询入库记录列表
 export function productWarehousingRecordPageList(pageNum, pageSize, match, newlyAddedTag100) {
 	return request({

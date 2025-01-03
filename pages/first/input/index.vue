@@ -83,7 +83,7 @@
 	});
 	const number = ref('');
 	const productName = ref('');
-	const productCateGoryId = ref('');
+	const productCategoryId = ref('');
 	const ifShowClass3 = ref(false);
 	const historyList = ref([])
 	const historyPPList = ref([])
@@ -143,10 +143,11 @@
 	const clickShowCalss = () => {
 		ifShowClass3.value = true;
 	};
-	const clickSelctClass = (id,name) => {
+	const clickSelctClass = (id, name) => {
 		ifShowClass3.value = false;
-		productName.value=name;
-		productCateGoryId.value=id;
+		productName.value = name;
+		productCategoryId.value = id;
+		uni.setStorageSync('productType', productCategoryId.value);
 	};
 	const jumpMatchNumber = () => {
 		if (number.value.length != 8) {
@@ -224,10 +225,10 @@
 
 		getMoneyItemList().then(res => {
 			classfication3List.value = res.data[0].childList[0].childList;
-			productName.value=classfication3List.value[0].name;
-			productCateGoryId.value=classfication3List.value[0].id;
-			console.log(JSON.stringify(classfication3List.value))
-
+			productName.value = classfication3List.value[0].name;
+			productCategoryId.value = classfication3List.value[0].id;
+			// console.log(JSON.stringify(classfication3List.value))
+			uni.setStorageSync('productType', productCategoryId.value);
 		})
 	})
 </script>
@@ -492,8 +493,8 @@
 				margin-left: 18rpx;
 			}
 		}
-		
-		.view-show-class3{
+
+		.view-show-class3 {
 			position: absolute;
 			width: 308rpx;
 			// height: auto;
@@ -504,21 +505,21 @@
 			background: #F8F8F8;
 			box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0, 0, 0, 0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0, 0, 0, 0.02);
 			border-radius: 12rpx;
-			
+
 			.view-hao-box {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
-			
+
 				line-height: 28rpx;
-			
+
 				width: 305rpx;
 				height: 80rpx;
 				display: flex;
 				align-items: center;
 				padding-left: 18rpx;
 			}
-			
+
 			.view-fgx {
 				width: 270rpx;
 				height: 2rpx;

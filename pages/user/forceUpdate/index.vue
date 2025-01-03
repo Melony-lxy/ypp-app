@@ -36,7 +36,7 @@
 				console.log(res)
 				let brand = res.brand;
 				let appurl = '';
-				if (brand == 'oppo' || brand == 'vivo' || brand == 'xiaomi' || brand == 'honor') {
+				if (brand == 'oppo' || brand == 'vivo' || brand == 'xiaomi' || brand == 'honor' || brand == 'huawei') {
 					appurl = "market://details?id=" + config.appInfo.packageName;
 				} else {
 					appurl = 'https://android.myapp.com/myapp/detail.htm?apkName=' + config.appInfo

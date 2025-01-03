@@ -19,14 +19,10 @@
 
 			<view v-show="isSHibie" class="view-select-div-box">
 				<text class="text-add-image">分类</text>
-				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
-					:selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2"
-					:selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
+				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2" :selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
 
 				<text class="text-add-image">评级</text>
-				<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
-					:selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2"
-					@updateRate="updateRateId" />
+				<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" />
 			</view>
 		</view>
 
@@ -35,19 +31,16 @@
 			<view v-if="isFirstClick" class="view-shibie-grey">
 				<view class="view-border-border">
 					<image class="image-shibie-iamge" :src="shibie_image"></image>
-					<image class="image-scan" :class="{ 'paused': isPaused }"
-						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }" src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
 				<label @click="shibieClick" class="lable-shibie-text">识别号码</label>
 			</view>
 			<view v-if="!isFirstClick" class="view-shibie-grey" style="display: flex; flex-direction: row;">
 				<view class="view-border-border" style="left: 24rpx;">
 					<image class="image-shibie-iamge" :src="shibie_image"></image>
-					<image class="image-scan" :class="{ 'paused': isPaused }"
-						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }" src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
-				<image @click="shibieClick" class="re-identify-image"
-					src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
+				<image @click="shibieClick" class="re-identify-image" src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
 				<text @click="shibieClick" class="re-identify-text">重新识别</text>
 			</view>
 			<text v-if="!isFirstClick" class="text-shibie-num">备注</text>
@@ -56,9 +49,7 @@
 					<text class="text-cfwz">存放位置</text>
 					<scroll-view class="view-guzi" scroll-x="true" :scroll-left="scrollLeft">
 						<view class="view-guzi-little" v-for="(gz,index) in guiziList">
-							<label class="label-guizi"
-								:class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'"
-								@click="guiziIndex=index">{{gz}}</label>
+							<label class="label-guizi" :class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'" @click="guiziIndex=index">{{gz}}</label>
 						</view>
 					</scroll-view>
 					<image class="image-shu" src="/static/images/first/shu_yinying.png"></image>
@@ -90,16 +81,14 @@
 						<view class="view-select-box" v-for="(item,index) in banknoteTypeList">
 							<view @click="clickSelect(index)" v-if="index != selectIndex" class="view-select-quan">
 							</view>
-							<image @click="clickSelect(index)" v-if="index == selectIndex" class="image-selected"
-								src="/static/images/first/selected.png"></image>
+							<image @click="clickSelect(index)" v-if="index == selectIndex" class="image-selected" src="/static/images/first/selected.png"></image>
 							<text class="text-type">{{item}}</text>
 						</view>
 					</view>
 					<view class="view-tag2">
 						<view class="view-select-box">
 							<view @click="clickSelect(8)" v-if="8 != selectIndex" class="view-select-quan"></view>
-							<image @click="clickSelect(8)" v-if="8 == selectIndex" class="image-selected"
-								src="/static/images/first/selected.png"></image>
+							<image @click="clickSelect(8)" v-if="8 == selectIndex" class="image-selected" src="/static/images/first/selected.png"></image>
 							<text class="text-type">连号</text>
 						</view>
 						<input v-model="joinNum" placeholder="输入数量" type="number" class="input-text" />
@@ -231,6 +220,7 @@
 		if (isRukuLoading.value) {
 			return;
 		}
+		uni.setStorageSync('productType', addForm.value.productCategoryId);
 		uni.showLoading({
 			title: '加载中'
 		})
@@ -356,6 +346,7 @@
 	};
 	//号码识别接口
 	const imageTextClick = () => {
+		uni.setStorageSync('productType', addForm.value.productCategoryId);
 		popup.value.close();
 		isPaused.value = false;
 

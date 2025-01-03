@@ -21,7 +21,6 @@ const request = config => {
 	config.header['apiVersion'] = appInfo.apiVersion
 
 	const productType = uni.getStorageSync('productType')
-	// console.log('类型是：'+productType)
 	if (productType) {
 		config.header['productType'] = productType
 	}

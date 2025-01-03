@@ -100,11 +100,9 @@
 	};
 
 	const clickBigTab = (type, index) => {
-		console.log('进来了')
 		if (selectedBigTabIndex.value == index) {
 			return;
 		}
-		console.log('进来了')
 		if (index == 1) {
 			bigLeft.value = '195rpx';
 		} else if (index == 2) {
