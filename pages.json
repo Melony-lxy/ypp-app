@@ -542,6 +542,12 @@
 				"text": "价格"
 			},
 			{
+				"pagePath": "/",
+				"iconPath": "static/images/tabbar/publish-icon.png",
+				"selectedIconPath": "static/images/tabbar/publish-icon-active.png",
+				"text": "发布"
+			},
+			{
 				"pagePath": "pages/warehouse/myWarehouse/index",
 				"iconPath": "static/images/tabbar/mine.png",
 				"selectedIconPath": "static/images/tabbar/mine_.png",

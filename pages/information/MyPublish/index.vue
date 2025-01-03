@@ -18,7 +18,7 @@
         </template>
 
         <view class="section-card" v-for="(item, i) in dataList" :key="`list-${i}`">
-		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}&orderType=${item.orderType}`">
           <view class="pro-info">
             <view class="img-box">
               <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
@@ -133,7 +133,6 @@ const tabClick = (i, item) => {
 }
 
 const editPage = (item) => {
-	uni.$emit('update',{msg:'页面更新'})
 	uni.navigateTo({
 		url: `/pages/information/MyPublish/detail?id=${item.id}&orderType=${item.orderType}`
 	})
@@ -156,7 +155,7 @@ const queryList = (pageNo, pageSize) => {
     pageNum: pageNo-1,
     pageSize: 15
   }
-uni.showLoading({ title: '' })
+  uni.showLoading({ title: '' })
   myPublishList(params).then((res) => {
     paging.value.complete(res.data.rows || [])
 	uni.hideLoading()
@@ -165,6 +164,8 @@ uni.showLoading({ title: '' })
 	uni.hideLoading()
   })
 }
+
+
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";

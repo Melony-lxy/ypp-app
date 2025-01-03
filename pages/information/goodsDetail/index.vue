@@ -193,6 +193,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
 onLoad((e) => {
   publishOrderId.value = e.id
   gePublishDetailHandle(e.id)
+  
 })
 
 </script>

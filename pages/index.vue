@@ -52,7 +52,7 @@
 				</view>
 			</view>
 			
-			<!-- <view class="sticky-box">
+			<view class="sticky-box">
 				<view class="sub-tab-menu">
 				    <view class="menu" v-for="(item, i) in subTabMenu" @click="setTab(i)" :class="{ active: (currentTabIndex === i) }">
 				      {{ item }}
@@ -80,7 +80,7 @@
 			                <text class="mark">卖</text>
 			                <image class="img" src="/static/images/profile.png"></image>
 			              </view>
-			              <view class="nick-name">用户昵称巴拉巴拉吧</view>
+			              <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
 			            </view>
 						<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
 			            <view class="role-cell">
@@ -88,7 +88,7 @@
 			                <text class="mark buyer">买</text>
 			                <image class="img" src="/static/images/profile.png"></image>
 			              </view>
-			              <view class="nick-name">用户昵称巴拉巴拉吧</view>
+			              <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
 			            </view>
 			          </view>
 			        </view>
@@ -123,7 +123,7 @@
 				            </view>
 				          </view>
 				  </view>
-			  </view> -->
+			  </view>
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
@@ -667,7 +667,7 @@
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				margin-bottom: 24rpx;
+				margin-bottom: 18rpx;
 				.title {
 					width: calc(50% + 25rpx);
 					font-weight: 400;
@@ -731,10 +731,16 @@
 						}
 					}
 					.nick-name {
+						height: 30rpx;
+						line-height: 30rpx;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						display: -webkit-box;
+						-webkit-line-clamp: 1;
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #ABABAB;
-						flex: 1;
+						-webkit-box-orient: vertical;
 					}
 					
 				}

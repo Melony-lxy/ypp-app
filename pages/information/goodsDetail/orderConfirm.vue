@@ -125,6 +125,14 @@ const updateAddress = (obj) => {
 }
 
 const openPayPop = async() => {
+	if(!addressInfo.value) {
+		uni.showToast({
+			title: '请选择收货地址',
+			icon: 'none',
+			duration: 2000
+		});
+	  return
+	}
 	const res = await savePublishOrder({
 		publishId: id.value,
 		userAddressId: addressInfo.value.id
