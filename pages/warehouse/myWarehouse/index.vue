@@ -46,45 +46,44 @@
 			<text class="text-b-wyts">您有一次违约记录</text>
 			<image class="image-ckxq" src="/static/images/warehouse/ckxq.png" />
 		</view> -->
-		<view class="view-wdjy">
+		<!-- <view class="view-wdjy">
 			<view class="view-wdjy-first">
 				<text class="text-wdjy">我的交易</text>
-				<!-- <view class="text-tixian">提现
+				<view class="text-tixian">提现
 					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
-				</view> -->
+				</view>
 			</view>
 			<view class="view-wdjy-second">
 				<navigator url="/pages/order/myBought/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
 						<text class="text-tishi-weben">我买到的</text>
-						<!-- <text class="text-hong-shu">9</text> -->
+						<text class="text-hong-shu">9</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/order/mySold/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
 						<text class="text-tishi-weben">我卖出的</text>
-						<!-- <text class="text-hong-shu">10</text> -->
+						<text class="text-hong-shu">10</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/discussPrice/sellerPrice/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
 						<text class="text-tishi-weben">我的议价</text>
-						<!-- <text class="text-hong-shu">1</text> -->
+						<text class="text-hong-shu">1</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/information/MyPublish/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
 						<text class="text-tishi-weben">我的发布</text>
-						<!-- <text class="text-hong-shu">1</text> -->
+						<text class="text-hong-shu">1</text>
 					</view>
 				</navigator>
-
 			</view>
-		</view>
+		</view> -->
 		<!-- <view class="view-dfk">
 			<text class="text-dfk">待付款</text>
 			<text class="text-hml">J012345678 J01234567 J01234567</text>
@@ -104,7 +103,7 @@
 					<customNomore />
 				</template>
 				<view v-for="item in items" :key="item.id">
-					<view v-if="item.productCategoryId === BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code" class="loong-view">
+					<view v-if="item.productCategoryId == BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code||item.productCategoryId == BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code" class="loong-view">
 						<view class="loong-big">
 							<image class="image-loong" :src="item.imageUrls[0]"></image>
 							<view class="loong-right">
@@ -126,31 +125,31 @@
 							<view class="loong-bank-big">
 								<view class="view-san">
 									<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.san.name}}</label>
-									<view class="view-little-num-image" @click="check(1,item.jsonObject.san.countList)">
-										<text class="text-san-num" :style="{ color: san }">x{{item.jsonObject.san.allCount}}</text>
-										<image class="image-san-driect" :src="pic1"></image>
+									<view class="view-little-num-image" @click="check(1,item)">
+										<text class="text-san-num" :style="{ color: item.san }">x{{item.jsonObject.san.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic1"></image>
 									</view>
 								</view>
 								<view class="view-san">
 									<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.shi.name}}</label>
-									<view class="view-little-num-image" @click="check(2,item.jsonObject.shi.countList)">
-										<text class="text-san-num" :style="{ color: shi }">x{{item.jsonObject.shi.allCount}}</text>
-										<image class="image-san-driect" :src="pic2">
+									<view class="view-little-num-image" @click="check(2,item)">
+										<text class="text-san-num" :style="{ color: item.shi }">x{{item.jsonObject.shi.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic2">
 										</image>
 									</view>
 								</view>
 								<view class="view-san">
 									<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.bai.name}}</label>
-									<view class="view-little-num-image" @click="check(3,item.jsonObject.bai.countList)">
-										<text class="text-san-num" :style="{ color: bai }">x{{item.jsonObject.bai.allCount}}</text>
-										<image class="image-san-driect" :src="pic3">
+									<view class="view-little-num-image" @click="check(3,item)">
+										<text class="text-san-num" :style="{ color: item.bai }">x{{item.jsonObject.bai.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic3">
 										</image>
 									</view>
 								</view>
 							</view>
-							<image class="image-driect" :style="{marginLeft:driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
+							<image class="image-driect" :style="{marginLeft:item.driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
 							<view class="loong-bank-little">
-								<label v-for="litleItem in (tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name,item.productName)">
+								<label v-for="litleItem in (item.tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(item.crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name,item.productName)">
 									<text class="text-tag-name">{{litleItem.name}}</text>
 									<text class="text-tag-num">x{{litleItem.count}}</text>
 								</label>
@@ -235,7 +234,8 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import {
-		getWarehouseProductList
+		getWarehouseProductList,
+		warehouseStatistic
 	} from '@/api/product/productTemp.js';
 	import {
 		ref,
@@ -270,15 +270,15 @@
 	const recordDetailId = ref('');
 	const productName = ref('');
 
-	const crownType = ref('1');
-	const san = ref('#B6802B');
-	const shi = ref('#ABABAB');
-	const bai = ref('#ABABAB');
-	const pic1 = ref('../../../static/images/warehouse/type_number_open.png');
-	const pic2 = ref('../../../static/images/warehouse/type_number_close.png');
-	const pic3 = ref('../../../static/images/warehouse/type_number_close.png');
-	const tagLittleList = ref([]);
-	const driectMarginLeft = ref('70rpx');
+	// const crownType = ref('1');
+	// const san = ref('#B6802B');
+	// const shi = ref('#ABABAB');
+	// const bai = ref('#ABABAB');
+	// const pic1 = ref('../../../static/images/warehouse/type_number_open.png');
+	// const pic2 = ref('../../../static/images/warehouse/type_number_close.png');
+	// const pic3 = ref('../../../static/images/warehouse/type_number_close.png');
+	// const tagLittleList = ref([]);
+	// const driectMarginLeft = ref('70rpx');
 
 	//分页相关参数
 	const items = ref([]);
@@ -290,21 +290,24 @@
 
 	const queryList = (pageNo, pageSize) => {
 
-		// console.log('pageNo:' + (pageNo));
-		// console.log('pageSize:' + pageSize);
-
-		getWarehouseProductList(pageNo, pageSize).then(res => {
+		warehouseStatistic().then(res => {
 			console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
-				if (res.data.hasContent) {
+				if (!res.data.every(item => item === null)) {
 					isRuku.value = 2;
-					const newItems = res.data.rows;
-					if (res.data.hasNext) {
-						pagingWarehouse.value.completeByNoMore(newItems, false);
-					} else {
-						pagingWarehouse.value.completeByNoMore(newItems, true);
-					}
-
+					const newItems = res.data.filter(item => item !== null);
+					newItems.forEach(item => {
+						item.crownType = '1';
+						item.driectMarginLeft = '70rpx';
+						item.san = '#B6802B'
+						item.shi = '#ABABAB'
+						item.bai = '#ABABAB'
+						item.pic1 = '../../../static/images/warehouse/type_number_open.png';
+						item.pic2 = '../../../static/images/warehouse/type_number_close.png';
+						item.pic3 = '../../../static/images/warehouse/type_number_close.png';
+						item.tagLittleList = item.jsonObject.san.countList;
+					})
+					pagingWarehouse.value.completeByNoMore(newItems, true);
 					tagLittleList.value = newItems[0].jsonObject.san.countList;
 				} else {
 					isRuku.value = 1;
@@ -317,39 +320,41 @@
 	};
 
 
-	const check = (type, tagList) => {
+	const check = (type, item) => {
 		// console.log(type)
 		// console.log('tagList:'+JSON.stringify(tagList))
-		tagLittleList.value = tagList;
+		// tagLittleList.value = tagList;
 
 		if (type == 1) {
-			crownType.value = '1';
-			driectMarginLeft.value = '70rpx';
-			san.value = '#B6802B'
-			shi.value = '#ABABAB'
-			bai.value = '#ABABAB'
-			pic1.value = '../../../static/images/warehouse/type_number_open.png';
-			pic2.value = '../../../static/images/warehouse/type_number_close.png';
-			pic3.value = '../../../static/images/warehouse/type_number_close.png';
-
+			item.crownType = '1';
+			item.driectMarginLeft = '70rpx';
+			item.san = '#B6802B'
+			item.shi = '#ABABAB'
+			item.bai = '#ABABAB'
+			item.pic1 = '../../../static/images/warehouse/type_number_open.png';
+			item.pic2 = '../../../static/images/warehouse/type_number_close.png';
+			item.pic3 = '../../../static/images/warehouse/type_number_close.png';
+			item.tagLittleList = item.jsonObject.san.countList;
 		} else if (type == 2) {
-			crownType.value = '2';
-			driectMarginLeft.value = '290rpx';
-			san.value = '#ABABAB'
-			shi.value = '#B6802B'
-			bai.value = '#ABABAB'
-			pic1.value = '../../../static/images/warehouse/type_number_close.png';
-			pic2.value = '../../../static/images/warehouse/type_number_open.png';
-			pic3.value = '../../../static/images/warehouse/type_number_close.png';
+			item.crownType = '2';
+			item.driectMarginLeft = '290rpx';
+			item.san = '#ABABAB'
+			item.shi = '#B6802B'
+			item.bai = '#ABABAB'
+			item.pic1 = '../../../static/images/warehouse/type_number_close.png';
+			item.pic2 = '../../../static/images/warehouse/type_number_open.png';
+			item.pic3 = '../../../static/images/warehouse/type_number_close.png';
+			item.tagLittleList = item.jsonObject.shi.countList;
 		} else if (type == 3) {
-			crownType.value = '3';
-			driectMarginLeft.value = '510rpx';
-			san.value = '#ABABAB'
-			shi.value = '#ABABAB'
-			bai.value = '#B6802B'
-			pic1.value = '../../../static/images/warehouse/type_number_close.png';
-			pic2.value = '../../../static/images/warehouse/type_number_close.png';
-			pic3.value = '../../../static/images/warehouse/type_number_open.png';
+			item.crownType = '3';
+			item.driectMarginLeft = '510rpx';
+			item.san = '#ABABAB'
+			item.shi = '#ABABAB'
+			item.bai = '#B6802B'
+			item.pic1 = '../../../static/images/warehouse/type_number_close.png';
+			item.pic2 = '../../../static/images/warehouse/type_number_close.png';
+			item.pic3 = '../../../static/images/warehouse/type_number_open.png';
+			item.tagLittleList = item.jsonObject.bai.countList;
 		} else {
 
 		}
@@ -386,19 +391,25 @@
 				'&productTempId=' + productTempId.value
 		});
 	};
-	const cilckRecord = (productCategoryId) => {
+	const cilckRecord = (productCategoryIdCan) => {
 		// console.log('Navigating with productCategoryId:', productCategoryId);
+		productCategoryId.value = productCategoryIdCan;
+		uni.setStorageSync('productType', productCategoryId.value);
 		uni.navigateTo({
 			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
 		});
 	};
-	const cilckDetail = (id, productCategoryId, productName) => {
+	const cilckDetail = (id, productCategoryIdCan, productName) => {
+		productCategoryId.value = productCategoryIdCan;
+		uni.setStorageSync('productType', productCategoryId.value);
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id +
 				'&productCategoryId=' + productCategoryId + '&productName=' + productName
 		});
 	};
-	const cilckNumberDetail = (crownType, id, tagId, productCategoryId, tagNames, productName) => {
+	const cilckNumberDetail = (crownType, id, tagId, productCategoryIdCan, tagNames, productName) => {
+		productCategoryId.value = productCategoryIdCan;
+		uni.setStorageSync('productType', productCategoryId.value);
 		const tagIds = [];
 		if (tagId) {
 			tagIds.push(tagId);
@@ -414,7 +425,7 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName 
+					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName
 			});
 		}
 
@@ -441,6 +452,7 @@
 	const clickDelete = (productTempIdCan, productCategoryIdCan) => {
 		productCategoryId.value = productCategoryIdCan;
 		productTempId.value = productTempIdCan;
+		uni.setStorageSync('productType', productCategoryId.value);
 		popup.value.open();
 	};
 	const closePopup = () => {
@@ -1046,6 +1058,7 @@
 		.loong-view {
 			width: 694rpx;
 			margin-left: 28rpx;
+			margin-bottom: 30rpx;
 			// border: 1rpx solid;
 			// height: 594rpx;
 

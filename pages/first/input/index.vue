@@ -11,8 +11,8 @@
 				<text class="text-jinian">纪念钞</text>
 				<image class="image-select-list" src="/static/images/first/select_list.png"></image>
 			</label>
-			<label class="label-aaa">
-				<text class="text-jinian">2024年贺岁纪念钞</text>
+			<label class="label-aaa" @click="clickShowCalss">
+				<text class="text-jinian">{{productName}}</text>
 				<image class="image-select-list" src="/static/images/first/select_list.png"></image>
 			</label>
 			<label class="label-aaa">
@@ -20,8 +20,7 @@
 			</label>
 			<view>
 				<input class="input-aaa" type="number" maxlength="8" v-model="number" placeholder="请输入8位数字"></input>
-				<input v-if="6 == selectIndex" class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum"
-					placeholder="请输入连号数量"></input>
+				<input v-if="6 == selectIndex" class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum" placeholder="请输入连号数量"></input>
 			</view>
 		</view>
 		<view class="view-tag">
@@ -44,8 +43,15 @@
 		<view class="view-history">
 			<view v-for="item in historyPPList">
 				<view class="view-hao-box" @click="clickBd(item.haoma)">
-					<text :class="wenben.isMatch?'text-haoma-yellow':'text-haoma-black'"
-						v-for="wenben in item.wenbList">{{wenben.haomapd}}</text>
+					<text :class="wenben.isMatch?'text-haoma-yellow':'text-haoma-black'" v-for="wenben in item.wenbList">{{wenben.haomapd}}</text>
+				</view>
+				<view class="view-fgx"></view>
+			</view>
+		</view>
+		<view class="view-show-class3" v-if="ifShowClass3">
+			<view v-for="item in classfication3List" @click="clickSelctClass(item.id,item.name)">
+				<view class="view-hao-box">
+					{{item.name}}
 				</view>
 				<view class="view-fgx"></view>
 			</view>
@@ -64,6 +70,9 @@
 	import {
 		ConsecutiveNumTypeEnum
 	} from "../../../enum/ConsecutiveNumTypeEnum";
+	import {
+		getMoneyItemList
+	} from '@/api/product/select.js';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const imageForm = ref({
@@ -73,8 +82,12 @@
 		numberList: []
 	});
 	const number = ref('');
+	const productName = ref('');
+	const productCategoryId = ref('');
+	const ifShowClass3 = ref(false);
 	const historyList = ref([])
 	const historyPPList = ref([])
+	const classfication3List = ref([])
 	watch(number, (newValue, oldValue) => {
 		// console.log(`Name changed from ${oldValue} to ${newValue}`);
 		imageForm.value.numberList = ['J0' + newValue];
@@ -126,6 +139,15 @@
 	};
 	const clickBd = (haoma) => {
 		number.value = haoma;
+	};
+	const clickShowCalss = () => {
+		ifShowClass3.value = true;
+	};
+	const clickSelctClass = (id, name) => {
+		ifShowClass3.value = false;
+		productName.value = name;
+		productCategoryId.value = id;
+		uni.setStorageSync('productType', productCategoryId.value);
 	};
 	const jumpMatchNumber = () => {
 		if (number.value.length != 8) {
@@ -200,6 +222,14 @@
 
 	onLoad(() => {
 		historyList.value = uni.getStorageSync('history_list_key') || [];
+
+		getMoneyItemList().then(res => {
+			classfication3List.value = res.data[0].childList[0].childList;
+			productName.value = classfication3List.value[0].name;
+			productCategoryId.value = classfication3List.value[0].id;
+			// console.log(JSON.stringify(classfication3List.value))
+			uni.setStorageSync('productType', productCategoryId.value);
+		})
 	})
 </script>
 <style lang="scss" scoped>
@@ -461,6 +491,41 @@
 				height: 2rpx;
 				border: 2rpx solid #F3F3F3;
 				margin-left: 18rpx;
+			}
+		}
+
+		.view-show-class3 {
+			position: absolute;
+			width: 308rpx;
+			// height: auto;
+			max-height: 600rpx;
+			top: 460rpx;
+			right: 60rpx;
+			overflow-y: scroll;
+			background: #F8F8F8;
+			box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0, 0, 0, 0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0, 0, 0, 0.02);
+			border-radius: 12rpx;
+
+			.view-hao-box {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+
+				line-height: 28rpx;
+
+				width: 305rpx;
+				height: 80rpx;
+				display: flex;
+				align-items: center;
+				padding-left: 18rpx;
+			}
+
+			.view-fgx {
+				width: 270rpx;
+				height: 2rpx;
+				border: 2rpx solid #F3F3F3;
+				margin-left: 18rpx;
+				color: #2C2E3A;
 			}
 		}
 

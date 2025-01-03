@@ -13,10 +13,13 @@
 			<view class="view-shibie-grey">
 				<view class="view-border-border">
 					<image class="image-shibie-iamge" @click="clickAddImage" :src="shibie_image"></image>
-					<image class="image-scan" :class="{ 'paused': isPaused }"
-						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }" src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
 			</view>
+		</view>
+		<view class="view-select-div-box">
+			<text class="text-add-image">分类</text>
+			<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2" :selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
 		</view>
 		<view class="view-tag">
 			<view class="view-select-box" @click="clickSelect(index,item)" v-for="(item,index) in banknoteTypeList">
@@ -58,6 +61,7 @@
 	import {
 		imageRecognitionTextSearch
 	} from '@/api/product/productTemp.js';
+	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const shibie_image = ref('');
@@ -76,10 +80,20 @@
 	// 	crownType: '',
 	// 	numberList: []
 	// });
-
+	const selectedLabelIndex = ref(0);
+	const selectedLabelIndex2 = ref(0);
+	const selectedLabelIndex3 = ref(0);
+	const productCategoryId = ref(0);
+	const updateClassificationId = (id, index, index2, index3) => {
+		selectedLabelIndex.value = index;
+		selectedLabelIndex2.value = index2;
+		selectedLabelIndex3.value = index3;
+		productCategoryId.value = id;
+		uni.setStorageSync('productType', productCategoryId.value);
+	};
 	const shibieClick = () => {
-		if(!isPaused.value) return;
-		
+		if (!isPaused.value) return;
+
 		if (selectIndex.value == 6) {
 			if (!imageForm.value.joinNum || imageForm.value.joinNum > 100 || imageForm.value.joinNum == 0) {
 				uni.showToast({
@@ -88,9 +102,9 @@
 				})
 				return;
 			}
-		
+
 		}
-		
+
 		isPaused.value = false;
 		let imageData = {
 			name: 'file',
@@ -103,12 +117,12 @@
 			imageForm.value.numberList = res.data;
 			let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 			uni.navigateTo({
-				url: '/pages/first/matchNumber/index?objStr='+objStr
+				url: '/pages/first/matchNumber/index?objStr=' + objStr
 			});
 		}).finally(() => {
 			isPaused.value = true;
 		})
-		
+
 	};
 	const clickBack = () => {
 		uni.navigateBack({
@@ -116,10 +130,10 @@
 		});
 	};
 	const clickAddImage = () => {
-		
-		
 
-		
+
+
+
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
@@ -128,11 +142,11 @@
 				// console.log(JSON.stringify(res));
 				// console.log(JSON.stringify(res.tempFilePaths[0]));
 				shibie_image.value = res.tempFilePaths[0];
-				
+
 			}
 		});
 	};
-	
+
 	const clickSelect = (index, typeName) => {
 		selectIndex.value = index;
 		imageForm.value.typeName = typeName;
@@ -165,17 +179,16 @@
 		}
 	};
 	onLoad((options) => {
-	
+
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
 			// console.log('obj:' + JSON.stringify(obj));
 			// console.log(JSON.stringify(obj.tempFilePaths[0]));
 			shibie_image.value = obj.tempFilePaths[0];
 		}
-		
-	
+
+
 	});
-	
 </script>
 
 
@@ -344,7 +357,28 @@
 
 		}
 
+		.view-select-div-box {
+			// border-style: solid;
+			display: flex;
+			flex-direction: column;
+			width: 694rpx;
+			margin-left: 28rpx;
+			background: #FFFFFF;
 
+			.text-add-image {
+				width: 112rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: left;
+				font-style: normal;
+				margin-top: 32rpx;
+				margin-left: 24rpx;
+			}
+		}
 
 		.view-tag {
 			width: 694rpx;

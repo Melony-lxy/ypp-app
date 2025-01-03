@@ -145,7 +145,7 @@
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[10,11,12,13,14,31,32,33,34].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
-						<label v-if="ifmyYijia&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
+						<label v-if="ifmyYijia&&!item.reConfirm&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
 						<label v-if="[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId,item.createTime)">查看记录</label>
 						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ(item.bargainId)">取消议价</label>
 					</view>

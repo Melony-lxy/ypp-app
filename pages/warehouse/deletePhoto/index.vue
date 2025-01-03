@@ -251,6 +251,7 @@
 		selectedLabelIndex3.value = index3;
 		addForm.value.productCategoryId = id;
 		imageForm.value.banknoteType = id;
+		uni.setStorageSync('productType', id);
 	};
 	//号码识别接口
 	const imageTextClick = () => {

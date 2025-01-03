@@ -90,8 +90,8 @@
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectCount==0">出售</label>
-			<label class="class-fb" v-else @click="clickJumpSc">出售</label>
+			<!-- <label class="class-fb class-opacity" v-if="userSelectCount==0">出售</label>
+			<label class="class-fb" v-else @click="clickJumpSc">出售</label> -->
 		</view>
 		<view>
 			<uni-popup ref="popupDelete" type="center">
@@ -250,7 +250,8 @@
 		if (!yj) {
 			numberDetailPop.value = true;
 		} else {
-			numberDiscussDetailPop.value = true;
+			// numberDiscussDetailPop.value = true;
+			numberDetailPop.value = true;
 		}
 	};
 	const closePopNumberDetail = () => {
@@ -889,7 +890,7 @@
 				font-size: 30rpx;
 				color: #FFC400;
 				line-height: 30rpx;
-				margin-left: 200rpx;
+				margin-left: 400rpx;
 			}
 
 			.class-opacity {
@@ -904,7 +905,7 @@
 				height: 74rpx;
 				background: #FFC400;
 				border-radius: 38rpx;
-				ont-family: PingFangSC, PingFang SC;
+				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
