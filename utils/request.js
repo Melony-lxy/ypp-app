@@ -40,16 +40,16 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
 				// console.log('auth:'+JSON.stringify(config.header))
-				console.log('header是：'+JSON.stringify(config.header))
+				// console.log('header是：'+JSON.stringify(config.header))
 				/* let [error, res] = response
 				 if (error) {
 				   toast('后端接口连接异常')
 				   reject('后端接口连接异常')
 				   return
 				 } */
-				console.log('response:'+JSON.stringify(response))
+				// console.log('response:'+JSON.stringify(response))
 				const res = response
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']

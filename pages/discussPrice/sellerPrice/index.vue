@@ -32,7 +32,7 @@
 					<view v-if="item.status==-1||item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-color-head view-grey-head">
 						<text class="text-ybzj">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
-						<text v-if="ifmyYijia&&item.replyState==3" class="text-qxyj">卖家取消了议价</text>
+						<text v-if="ifmyYijia&&item.status==-1" class="text-qxyj">卖家取消了议价</text>
 					</view>
 					<view v-if="item.replyState==1||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-color-head view-yellow-head">
 						<text class="text-whf">{{item.replyStateDesc}}</text>
@@ -67,7 +67,7 @@
 								</view>
 							</view>
 						</view>
-						<image v-if="ifmyYijia&&item.replyState==3" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
+						<image v-if="ifmyYijia&&item.status==-1" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
 					</view>
 					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-num-box view-num-box-yellow">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
@@ -112,7 +112,7 @@
 						<text class="text-scx" v-if="[11,12,13,14,15,31,32,33,34,35,51,71,-11].includes(item.status)&&((ifmyYijia&&item.sellQuotedPrice)||(!ifmyYijia&&item.buyQuotedPrice))">参考总价:¥{{item.sumReferencePrice}}</text>
 					</view>
 					<view class="view-mjjj" v-if="ifmyYijia&&item.sellQuotedType==2">
-						<image class="image-hong-cha" src="/static/images/head/red_cha.png.png"></image>
+						<image class="image-hong-cha" src="/static/images/head/red_cha.png"></image>
 						<text class="text-mjyjjyjg">卖家已拒绝该议价</text>
 					</view>
 					<view v-if="[10,11,12,13,14,15,31,32,33,34,35,51,71,-11].includes(item.status)" class="view-clock">
@@ -142,7 +142,7 @@
 					</view>
 					<view class="view-button">
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>
-						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[10,11,12,13,14,31,32,33,34].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
+						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&(!item.buyQuotedCount||item.buyQuotedCount<5))||(!ifmyYijia&&item.lastQuotingParty==2&&(!item.sellQuotedCount||item.sellQuotedCount<5)))&&[10,11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1)||(!ifmyYijia&&item.lastQuotingParty==2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
 						<label v-if="ifmyYijia&&!item.reConfirm&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
@@ -385,20 +385,7 @@
 
 	const clickTellYJ = (item) => {
 		let numberList = ([]);
-		let remainingTimes = 0;
-		if (item.status == 0 || item.status == 10) {
-			remainingTimes = 5
-		} else if (item.status == 11 || item.status == 31) {
-			remainingTimes = 4
-		} else if (item.status == 12 || item.status == 32) {
-			remainingTimes = 3
-		} else if (item.status == 13 || item.status == 33) {
-			remainingTimes = 2
-		} else if (item.status == 14 || item.status == 34) {
-			remainingTimes = 1
-		} else {
-			remainingTimes = 0
-		}
+		let remainingTimes = 5 - (ifmyYijia ? item.buyQuotedCount : item.sellQuotedCount);
 		item.bargainDetailVOList.forEach(p => {
 			numberList.push(p.firstNumber)
 		})

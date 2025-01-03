@@ -17,7 +17,7 @@
 				<text v-if="newestPrice" class="text-zxmj">¥{{newestPrice}}</text>
 				<image class="image-jiantou" src="/static/images/discussPrice/yijia_xia_jiantou.png"></image>
 				<text class="text-yj-wenben">请输入您的议价</text>
-				<input class="text-yj" type="digit" v-model="fcYijia"></input>
+				<input placeholder="¥0" class="text-yj" type="digit" v-model="fcYijia"></input>
 				<view class="view-line"></view>
 				<text class="text-yj-tishi">*还可提出{{remainingTimes}}次议价</text>
 				<label class="label-fs" @click="clickFsyj(1)">发送议价</label>
@@ -60,22 +60,27 @@
 			"quotedPrice": fcYijia.value
 		}
 		console.log(JSON.stringify(objYj))
-		if (ifmyYijia) {
+		if (ifmyYijia.value) {
 			console.log('买方开始议价')
+			
 			buyerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
 				uni.redirectTo({
 					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
+			
 		} else {
 			console.log('卖方开始议价')
+			
+			
 			sellerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
 				uni.redirectTo({
 					url: '/pages/discussPrice/sellerPrice/index'
 				})
 			})
+			
 		}
 	};
 
