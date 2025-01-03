@@ -133,28 +133,30 @@ const bannerList = ref([])
 const dataObj = ref([])
 const statisticsInfo = ref(null)
 
-const map_priceMode = {
+const map_priceMode = ref({
 	0: '一口价',
 	1: '议价'
-}
-//currentCargoStatus
-//当前货物状态
-const map_currentCargoStatus = {
-	0: '现货'
-}
-//发货方式
-const map_delivery = {
-	0: '包邮'
-}
+})
 //品相
-const map_productCondition = {
+const map_productCondition = ref({
 	0: '全品',
 	1: '上品',
 	2: '中品',
 	3: '差品',
 	4: '个别瑕疵',
 	5: '部分瑕疵',
-}
+})
+
+//currentCargoStatus
+//当前货物状态
+const map_currentCargoStatus = ref({
+	0: '现货'
+})
+//发货方式
+const map_delivery = ref( {
+	0: '包邮'
+})
+
 
 const isHaveappraisalInstitution = computed(() => {
 	const itemDTOList = dataObj.value.itemDTOList || []
