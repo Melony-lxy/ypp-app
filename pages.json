@@ -432,6 +432,16 @@
 			"style": {
 				"navigationBarTitleText": "消息"
 			}
+		},
+		{
+			"path": "pages/test/popTest/popTest",
+			"style": {
+				"navigationBarTitleText": "弹框",
+				"background": "transparent",
+				"app-plus": {
+					"background": "transparent"
+				}
+			}
 		}
 	],
 
