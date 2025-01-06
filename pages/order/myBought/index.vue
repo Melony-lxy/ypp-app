@@ -37,7 +37,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar" mode="aspectFill"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
-            <view class="contact-seller">联系卖家</view>
+            <view class="contact-seller" @click="clickLxmj(item[idefOrderInfoVO(item.orderSource)].sellerUserId)">联系卖家</view>
           </view>
 
           <!-- 议价订单 -->
@@ -180,6 +180,7 @@ import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder } from '/api/order/order.js'
+import { createChatChannel } from '/api/chat/chat.js'
 import PayPop from '@/components/payPop/PayPop.vue'
 const payInfo = ref({
 	payHave: false,
@@ -250,6 +251,15 @@ const idefOrderInfoVO = (orderSource) => {
 }
 const getCrownNumbers = (arr) => {
   return arr.join('、') || ''
+}
+
+const clickLxmj = (oppositeUserId) => {
+		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
+			const conversationID = 'C2C' + '463680222';
+			uni.navigateTo({
+				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+			});
+		})
 }
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {

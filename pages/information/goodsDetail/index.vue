@@ -95,8 +95,10 @@
 			</view>
 		</block>
       </view>
+	  <view>vuex_user_Id: {{ vuex_user_Id }} dataObj.userId:{{ dataObj.userId }}</view>
     </view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
+	
     <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId">
       <view class="submit-info">
         <view class="left">
