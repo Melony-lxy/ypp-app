@@ -515,6 +515,7 @@ onLoad((e) => {
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)
+	  console.log(_params.productCategoryId)
 	  const { productTempId,productName, numbers } = _params
 	  initParams.value =  {
 		productId: productTempId,

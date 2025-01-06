@@ -110,7 +110,7 @@ function publishPopupView() {
 			maskPublish.hide()
 			popupView.hide()
 			uni.navigateTo({
-				url: '/pages/information/MyPublish/detail'
+				url: '/pages/information/MyPublish/detail?orderType=1'
 			})
 		}
 		if (clientX >= 360 * rate && clientX <= 390 * rate && clientY >= 302 * rate && clientY <= 332 * rate) {
