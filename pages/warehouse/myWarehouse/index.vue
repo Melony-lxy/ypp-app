@@ -419,13 +419,13 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName
+					productCategoryId.value + '&tagNames=' + tagNames + '&productName=' + productName
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + id + '&crownType=' +
 					crownType + '&fuzzyStr=' + '' + '&tagIds=' + tagIdsStr + '&productCategoryId=' +
-					productCategoryId + '&tagNames=' + tagNames + '&productName=' + productName
+					productCategoryId.value + '&tagNames=' + tagNames + '&productName=' + productName
 			});
 		}
 
