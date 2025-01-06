@@ -77,3 +77,12 @@ export function updateNormalPublishPackage(data) {
 		data: data
 	})
 }
+
+
+export function publishOrderMe(params) {
+	return request({
+		url: '/publish/publish-order/me/page',
+		method: 'get',
+		params
+	})
+}

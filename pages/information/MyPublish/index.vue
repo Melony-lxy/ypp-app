@@ -26,7 +26,7 @@
             <view class="right-info">
               <view class="title">{{ item.productName }}</view>
               <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
-			  <view class="price-q"><view>均价:¥{{ item.totalSellingPrice/item.identifyQuantity}}</view> <view>数量:{{ item.identifyQuantity }}张</view></view>
+			  <view class="price-q"><view>均价:¥{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2)}}</view> <view>数量:{{ item.souvenirCoinNumber }}张</view></view>
               <view class="price-row">
                 <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
               </view>
@@ -99,7 +99,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish, offShelf } from '@/api/information/publish.js'
+import { myPublishList, republish, offShelf, publishOrderMe } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 
@@ -156,7 +156,7 @@ const queryList = (pageNo, pageSize) => {
     pageSize: 15
   }
   uni.showLoading({ title: '' })
-  myPublishList(params).then((res) => {
+  publishOrderMe(params).then((res) => {
     paging.value.complete(res.data.rows || [])
 	uni.hideLoading()
   }).catch(res => {

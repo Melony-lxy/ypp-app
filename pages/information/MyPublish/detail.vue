@@ -128,12 +128,9 @@
         <view class="cell-row-spe">
           <view class="label">
 			  交易保证金 
-			  <uni-tooltip content="示例文字" placement="top">
-			   <view @click="handlePrivacy(5, '保证金说明')">
-				   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0"
-				    type="help" size="22"></uni-icons>保证金说明</text>
-			   </view> 
-			  </uni-tooltip>
+			 <view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block;">
+				<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons>保证金说明</text>
+	        </view> 
 			  
 			 </view>
           <view class="value">
@@ -165,12 +162,10 @@
         <view class="fh-item">
           <view class="left">当前货物状态<text class="goods-state">现货</text></view>
           <view class="right">
-			<uni-tooltip content="示例文字" placement="top">
-			   <view @click="handlePrivacy(6, '发货说明')">
-				   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
-				     size="22"></uni-icons>发货说明</text>
-			   </view>
-			</uni-tooltip>
+			<view @click="handlePrivacy(6, '发货说明')">
+			<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
+			size="22"></uni-icons>发货说明</text>
+			</view>
 		 </view>
         </view>
         <view class="fh-item">
@@ -879,6 +874,7 @@ onLoad((e) => {
 
   .help-info {
     color: #5C97E0;
+	display: inline-block;
 
     .help {
       vertical-align: middle;

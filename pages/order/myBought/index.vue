@@ -46,7 +46,6 @@
             <view class="selected-info">
               <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }}张)</view>
               <view class="selected-main">
-				  {{ crownNumbers }}
                 {{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
               </view>
               <!-- 待支付 -->

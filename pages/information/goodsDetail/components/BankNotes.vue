@@ -12,7 +12,7 @@
 			<text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text>
 			<text class="mark" v-if="data.appraisalInstitutionName || data.certificationLabelName ">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text>
 		</view> -->
-        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice }}</text></view>
+        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
       </view>
     </view>
     <view class="nums-box">
@@ -39,8 +39,15 @@ const map_productCondition = {
 
 //consecutiveNumType: 1: 散钞 2: 十 3:百
 const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
-	const { firstNumber, lastNumber } = headTailBookNoteNumDetailsList[0]
-	return (consecutiveNumType === 1) ? firstNumber : `${firstNumber}…${lastNumber}`
+	let str = ''
+	for(let i = 0; i < headTailBookNoteNumDetailsList.length; i++) {
+		const item = headTailBookNoteNumDetailsList[i]
+		const { firstNumber, lastNumber } = item
+		if(consecutiveNumType === 1) { str+=`、${firstNumber}`} else {
+			str+=`、${firstNumber}…${lastNumber}`
+		}
+	}
+	return str.substring(1)
 }
 
 </script>

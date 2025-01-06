@@ -20,7 +20,7 @@
       <view class="pro-header">
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-			<view class="right-info"><text>均价:¥{{ (dataObj.totalSellingPrice/dataObj.identifyQuantity) || 0 }}</text><text>数量:{{ dataObj.identifyQuantity }}张</text></view>
+			<view class="right-info"><text>均价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}张</text></view>
 		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">
@@ -80,7 +80,7 @@
           </view>
         </view>
         <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount }}</text>
+          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount/10000 }}万</text>
           <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
@@ -97,7 +97,7 @@
       </view>
     </view>
 
-    <view class="fixed-bottom">
+    <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId">
       <view class="submit-info">
         <view class="left">
           <view class="link">
@@ -130,6 +130,7 @@ const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
 const statisticsInfo = ref(null)
+const vuex_user_Id = ref('')
 
 const map_priceMode = ref({
 	0: '一口价',
@@ -192,9 +193,11 @@ const gePublishDetailHandle = async(publishOrderId) => {
   if(res.code !== 200) return
   dataObj.value = res.data
   const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
-  const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
+  // const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
-  bannerList.value = [..._firstItemImageUrl, ..._pictureDetails]
+  const itemDTOListIMG = itemDTOList.map(item => item.imageUrls)
+  bannerList.value = [...itemDTOListIMG, ..._pictureDetails]
+  
   
   statisticsOrderCountAndAmountHandle(userId)
 }
@@ -202,6 +205,7 @@ onLoad((e) => {
   publishOrderId.value = e.id
   gePublishDetailHandle(e.id)
   
+  vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
 })
 
 </script>
@@ -216,7 +220,13 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
 }
-
+.sticky-box {
+	position: -webkit-sticky; 
+	position: sticky;
+	top: 0; 
+	z-index: 10; 
+}
+	
 .fixed-bottom {
   padding-top: 20rpx;
   height: 172rpx;
