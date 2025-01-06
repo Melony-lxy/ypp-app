@@ -6,7 +6,7 @@
 	    </view>
 	    <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
 	      <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
-	        <swiper-item v-for="(item, index) in bannerList" :key="index">
+	        <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 	          <view class="swiper-item" :class="'swiper-item' + index">
 	            <image class="banner-img" :src="item" mode="heightFix"></image>
 	          </view>
@@ -156,6 +156,15 @@ const map_currentCargoStatus = ref({
 const map_delivery = ref( {
 	0: '包邮'
 })
+
+//预览
+const previewImage = (index) => {
+  const currentImg = bannerList.value[index]
+  uni.previewImage({
+  	current: currentImg,
+  	urls: bannerList.value
+  })
+}
 
 
 const isHaveappraisalInstitution = computed(() => {
