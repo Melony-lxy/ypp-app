@@ -17,23 +17,7 @@
 		console.error('registerPush failed', errCode, errMsg);
 	});
 
-	// 监听通知栏点击事件，获取推送扩展信息
-	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
-		// res 为推送扩展信息
-		console.log('notification clicked', res);
-	});
 
-	// 监听在线推送
-	Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
-		// res 为消息内容
-		console.log('message received', res);
-	});
-
-	// 监听在线推送被撤回
-	Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
-		// res 为被撤回的消息 ID
-		console.log('message revoked', res);
-	});
 
 	import {
 		onLoad,
@@ -59,6 +43,23 @@
 
 		openinstall.init();
 
+		// 监听通知栏点击事件，获取推送扩展信息
+		Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
+			// res 为推送扩展信息
+			console.log('notification clicked', res);
+		});
+
+		// 监听在线推送
+		Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
+			// res 为消息内容
+			console.log('message received', res);
+		});
+
+		// 监听在线推送被撤回
+		Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
+			// res 为被撤回的消息 ID
+			console.log('message revoked', res);
+		});
 
 
 		// tabbar中间按钮点击事件
