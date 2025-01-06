@@ -36,7 +36,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
-            <view class="contact-seller">联系卖家</view>
+            <view class="contact-seller" @click="clickLxmj(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
           </view>
           <view @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  
@@ -158,6 +158,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+import { createChatChannel } from '/api/chat/chat.js'
 
 const tabMenuList = ref([])
 const paging = ref(null)
@@ -256,6 +257,14 @@ const queryList = (pageNo, pageSize) => {
   }).catch(res => {
     paging.value.complete([])
   })
+}
+const clickLxmj = (oppositeUserId) => {
+		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
+			const conversationID = 'C2C' + '463680222';
+			uni.navigateTo({
+				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+			});
+		})
 }
 
 const tabClick = (i, item) => {
