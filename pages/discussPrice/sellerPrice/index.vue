@@ -46,7 +46,7 @@
 					<view class="view-touxiang">
 						<image class="image-avatar" :src="ifmyYijia?item.sellUserAvatar:item.buyUserAvatar"></image>
 						<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
-						<text class="text-lxmj">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
+						<text class="text-lxmj" @click="clickLxmj(ifmyYijia?item.sellUserId:item.buyUserId)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
 						<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 					</view>
 					<text class="text-spmc">商品名称：{{item.productName}}</text>
@@ -231,6 +231,9 @@
 		confirmProduct1,
 		cancelBargaining
 	} from '/api/trade/trade.js';
+	import {
+		createChatChannel
+	} from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
@@ -287,6 +290,15 @@
 	const selectedLabelRateIndex2 = ref(null);
 	const rateId = ref('');
 
+	const clickLxmj = (oppositeUserId) => {
+		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
+			const conversationID = 'C2C' + res.data.oppositeChatId;
+			uni.navigateTo({
+				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+			});
+		})
+
+	};
 	const closePopNumberDetail = () => {
 		numberDetailPop.value = false;
 	};

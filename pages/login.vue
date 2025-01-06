@@ -11,15 +11,13 @@
 				<input v-model="loginForm.phone" class="input" type="tel" placeholder="请输入你的手机号" maxlength="11" />
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码"
-					maxlength="6" />
+				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码" maxlength="6" />
 				<view class="text-code" @click="getCode" :disabled="counting">
 					{{ counting ? `${count}秒后重新获取` : '获取验证码' }}
 				</view>
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.inviteCode" type="input" class="input input-style" placeholder="请输入邀请码（选填）"
-					maxlength="6" />
+				<input v-model="loginForm.inviteCode" type="input" class="input input-style" placeholder="请输入邀请码（选填）" maxlength="6" />
 			</view>
 			<view class="action-btn">
 				<label @click="handleLogin" class="login-btn">
@@ -46,16 +44,19 @@
 		getCodePhone
 	} from '@/api/login'
 	import {
-		ref
+		ref,
+		computed
 	} from "vue";
 	import {
 		onLoad
 	} from "@dcloudio/uni-app";
+	import { TUILogin } from '@tencentcloud/tui-core';
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
 	import store from '@/store'
-	// import { JSONStringify } from 'lib/tool';
-	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	const chatId = computed(() => store.state.user.chatId);
+	const userSign = computed(() => store.state.user.userSign);
 	const codeUrl = ref("");
 	const tabNum = ref(0);
 	const isClick = ref(false); // 防止重复点击的状态
@@ -185,7 +186,7 @@
 		isClick.value = true; // 开始执行登录操作，设置状态为真
 		store.dispatch('LoginPhone', loginForm.value).then(res => {
 			// console.log('res1:' + res)
-			loginSuccess()
+			loginSuccess();
 		}).catch(res => {
 			// console.log('res2:' + res)
 			// 登录成功或失败后的操作
@@ -193,12 +194,23 @@
 		})
 	};
 
-	function loginSuccess(result) {
+	async function loginSuccess(result) {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
 			// console.log('获取用户res1:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
+
+			uni.$userID = chatId.value;
+			uni.$userSig = userSign.value;
+			TUILogin.login({
+				SDKAppID: uni.$SDKAppID,
+				userID: uni.$userID,
+				userSig: uni.$userSig,
+				useUploadPlugin: true, // If you need to send rich media messages, please set to true.
+				framework: `vue3` // framework used vue2 / vue3
+			}).catch(() => {});
+
 			if (tabNum.value == 0) {
 				uni.switchTab({
 					url: '/pages/index'
@@ -233,15 +245,15 @@
 			tabNum.value = options.tabNum;
 		}
 
-		// openinstall.getInstall(
-		// 	8,
-		// 	function(result) {
-		// 		let bindData = JSON.parse(result.bindData);
-		// 		loginForm.value.inviteCode = bindData.inviteCode;
-		// 		console.log('loginForm:' + JSON.stringify(loginForm.value))
+		openinstall.getInstall(
+			8,
+			function(result) {
+				let bindData = JSON.parse(result.bindData);
+				loginForm.value.inviteCode = bindData.inviteCode;
+				console.log('loginForm:' + JSON.stringify(loginForm.value))
 
-		// 	}
-		// );
+			}
+		);
 
 
 	});

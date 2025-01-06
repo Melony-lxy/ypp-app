@@ -175,8 +175,6 @@ const user = {
 					commit('SET_CHAT_ID', chatId)
 					commit('SET_USER_SIGN', userSign)
 
-					// let storageData = uni.getStorageSync('storage_data');
-					// console.log('storageData: '+ JSON.stringify(storageData))
 
 					resolve(res)
 				}).catch(error => {
