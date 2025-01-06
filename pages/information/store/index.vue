@@ -30,20 +30,7 @@
     </view>
 
     <view class="view-body">
-     
-	 <view class="image-container">
-	   <view v-for="colNum in state.columnNum" :key="colNum" class="columnItem">
-	     <child-item
-	       v-for="(item, i) in state.columnData[colNum]"
-	       :key="i"
-	       :item="item"
-	       @load="imageLoad"
-	     />
-	   </view>
-	 </view>
-	 
 	 <imageList ref="imageListDom" @getData="getData"></imageList>
-	 
     </view>
   </view>
 </template>
@@ -53,6 +40,7 @@
   import { ref, reactive, getCurrentInstance, nextTick } from 'vue'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
+  import { myPublishList } from '@/api/information/publish.js'
   const imageListDom = ref()
   const navigateBackHandle = () => {
   	  uni.navigateBack({
@@ -62,17 +50,36 @@
   	  });
   }
   
-  function getData() {
-	  nextTick(() => {
-		 return new Promise((resolve) => {
-		   setTimeout(() => {
-		     imageListDom.value.state.totalList.push(...data)
-		     imageListDom.value.loadNextItem()
-		     resolve()
-		   }, 500)
-		 })
-	  })
+  const getData = () => {
+  	  nextTick(() => {
+  		const _IMAGE_DOM = imageListDom.value
+  		const params = {
+  		  orderStatus: 0,
+  		  pageNum: _IMAGE_DOM.state.pages.page -1,
+  		  pageSize: 15
+  		}
+  		myPublishList(params).then((res) => {
+  			const data = res.data
+  			const { rows, totalPages } = data
+  			const list = rows || []	
+  			_IMAGE_DOM.state.totalList.push(...list)
+  			_IMAGE_DOM.loadNextItem()
+  			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
+  		})
+  	  })
   }
+  
+  // function getData() {
+	 //  nextTick(() => {
+		//  return new Promise((resolve) => {
+		//    setTimeout(() => {
+		//      imageListDom.value.state.totalList.push(...data)
+		//      imageListDom.value.loadNextItem()
+		//      resolve()
+		//    }, 500)
+		//  })
+	 //  })
+  // }
   
   
   // const getData = () => {
