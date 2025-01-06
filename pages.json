@@ -452,13 +452,15 @@
 		"pages": [{
 				"path": "components/TUIConversation/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "消息",
+					"navigationStyle": "default"
 				}
 			},
 			{
 				"path": "components/TUIChat/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM",
+					"navigationBarTitleText": "聊天",
+					"navigationStyle": "default",
 					"app-plus": {
 						"softinputMode": "adjustResize",
 						"titleNView": {
@@ -537,7 +539,7 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "pages/message/index",
+				"pagePath": "TUIKit/components/TUIConversation/index",
 				"iconPath": "static/images/tabbar/news.png",
 				"selectedIconPath": "static/images/tabbar/news_.png",
 				"text": "消息"
