@@ -15,8 +15,7 @@
             </view>
             <view class="right-info">
               <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
-			  <view class="desc">{{ joinBankNoteNumber(item.bankNoteNumberDetails) }}</view>
-			 <!-- <view class="desc">J012345671、J012345671、J012345671、J012345671J012345671</view> -->
+			  <view class="desc">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
               <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">
                 <view class="price">¥{{ item.transactionUnitPrice }}</view>
@@ -52,7 +51,7 @@
 		 <view class="title-h1">品相/机构/等</view>
 		 <block v-if="orderType == 1">
 		   <view class="title-h2">分类</view>
-		   <ClassificationSelect :classificationId="formData.productId" @updateClassification="updateClassificationId" />
+		   <ClassificationSelect :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
 		 </block>
 			
 		 <view class="title-h2">品相</view>
@@ -60,7 +59,6 @@
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
 		 </view>
 		 <view class="title-h2">鉴定机构</view>
-		 <!-- appraisalInstitutionId: {{ formData.appraisalInstitutionId }} -->
 		 <RateSelect
 		   :rateId="formData.appraisalInstitutionId" 
 		   :selectedLabelRateIndex="selectedLabelRateIndex" 
@@ -273,7 +271,8 @@ const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15, 20])
 const uploadImg = ref(null)
 const formData = ref({
-	productId: '',
+	productCategoryId: '',
+	productCategoryType: '',
 	productName: '',
 	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
@@ -303,6 +302,13 @@ const normalOtherData = ref({
 const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
 }
+
+//consecutiveNumType: 1: 散钞 2: 十 3:百
+const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
+	const { firstNumber, lastNumber } = headTailBookNoteNumDetailsList[0]
+	return (consecutiveNumType === 1) ? firstNumber : `${firstNumber}…${lastNumber}`
+}
+
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
 	return (summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0
@@ -379,7 +385,7 @@ const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutio
 }
 //分类
 const updateClassificationId = (id, index, index2, index3) => {
-  formData.value.productId = id
+  formData.value.productCategoryId = id
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
@@ -408,11 +414,6 @@ const handleOptionSelected = (arg) => {
 }
 
 
-const joinBankNoteNumber = (str) => {
-  const toArr = str.split(',')
-  return toArr.join('、') || ''
-}
-
 const checkChange = (props, value) => {
 	formData.value[props] = value
 	if(props === 'validityPeriodUnit') {
@@ -433,6 +434,11 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
+  const _msg = {
+	'agreeMarginRules': '请同意保证金规则',
+	'agreeDeal': '艺品双方买卖协议未勾选',
+  }
+  
   if(!agreeDeal.value) {
 	  uni.showToast({
 	  	title: '艺品双方买卖协议未勾选',
@@ -482,7 +488,9 @@ const submitAfter = ()=> {
 const getPublishPackageDetailsHandle = async() => {
   const res = await getPublishPackageDetails(initParams.value)
   if(res.code !== 200) return
+  const { productCategoryType } = res.data
   publishPackageItemDTOList.value = res.data.publishPackageItemDTOList || []
+  formData.value.productCategoryType = productCategoryType
 }
 //编辑获取详情
 const gePublishDetailHandle = async(id) => {
@@ -515,10 +523,9 @@ onLoad((e) => {
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  console.log(_params)
-	  console.log(_params.productCategoryId)
-	  const { productTempId,productName, numbers } = _params
+	  const { productTempId,productName, numbers, productCategoryId } = _params
 	  initParams.value =  {
-		productId: productTempId,
+		productCategoryId,
 		productName,
 		bankNoteNumbers:numbers
 	  }

@@ -16,7 +16,7 @@
       </view>
     </view>
     <view class="nums-box">
-      {{ joinBankNoteNumber(data.bankNoteNumberDetails || data.crownNumberDetails) }}
+	  {{ getPublishPackageItemDTOList(data.consecutiveNumType, data.headTailBookNoteNumDetailsList) }}
     </view>
   </view>
 </template>
@@ -37,10 +37,12 @@ const map_productCondition = {
 	5: '部分瑕疵'
 }
 
-const joinBankNoteNumber = (str) => {
-  const toArr = str.split(',')
-  return toArr.join('、') || ''
+//consecutiveNumType: 1: 散钞 2: 十 3:百
+const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
+	const { firstNumber, lastNumber } = headTailBookNoteNumDetailsList[0]
+	return (consecutiveNumType === 1) ? firstNumber : `${firstNumber}…${lastNumber}`
 }
+
 </script>
 <style lang="scss" scoped>
 .bank-notes-box {
