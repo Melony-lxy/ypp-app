@@ -35,7 +35,7 @@
 
 		// tabbar中间按钮点击事件
 		uni.onTabBarMidButtonTap((e) => {
-			// publishView()
+			publishView()
 
 		});
 
@@ -57,7 +57,7 @@
 		getQiangGeng().then(res => {
 			console.log(JSON.stringify(res))
 			flag.value = res.data;
-			// flag.value = 1;
+			flag.value = 1;
 			forceUpdateView(flag.value)
 			// if (flag.value == 1) {
 			// 	uni.navigateTo({
