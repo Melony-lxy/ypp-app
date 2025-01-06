@@ -432,6 +432,16 @@
 			"style": {
 				"navigationBarTitleText": "消息"
 			}
+		},
+		{
+			"path": "pages/test/popTest/popTest",
+			"style": {
+				"navigationBarTitleText": "弹框",
+				"background": "transparent",
+				"app-plus": {
+					"background": "transparent"
+				}
+			}
 		}
 	],
 
@@ -527,7 +537,7 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "",
+				"pagePath": "pages/message/index",
 				"iconPath": "static/images/tabbar/news.png",
 				"selectedIconPath": "static/images/tabbar/news_.png",
 				"text": "消息"

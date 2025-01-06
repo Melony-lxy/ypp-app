@@ -57,7 +57,9 @@
 		align-items: center;
 		justify-content: center;
 		// background: #FFFFFF;
-		background: rgba(44, 46, 58, 0.5);
+		// background: rgba(44, 46, 58, 0.5);
+		background-color: rgba(0, 0, 0, 0);
+		position: fixed;
 	}
 
 	.view-pop-force-update {
