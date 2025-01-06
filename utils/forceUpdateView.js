@@ -1,14 +1,18 @@
 export default forceUpdateView
 
+import config from '@/config'
+
 function forceUpdateView(updateFlag) {
+	if (updateFlag == 1 || updateFlag == 2) {} else {
+		return
+	}
 	let screenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
 	const rate = screenWidth / 750
 	const popupViewWidth = 516 * rate
-	const popupViewHeight = 690 * rate
-
+	const popupViewHeight = 670 * rate
 	const popupLeft = 116 * rate
-	const popupTop = screenHeight / 2 - popupTop
+	const popupTop = (screenHeight - popupViewHeight) / 2
 
 	let maskForce = new plus.nativeObj.View('maskForce', {
 		top: '0px',
@@ -37,19 +41,8 @@ function forceUpdateView(updateFlag) {
 			top: '0px',
 			left: '0px',
 			width: 516 * rate + 'px',
-			height: 336 * rate + 'px'
+			height: 550 * rate + 'px'
 		});
-
-
-	popupView.drawRect({
-		color: "#FDF7E3",
-		radius: 36 * rate + 'px'
-	}, {
-		top: 236 * rate + 'px',
-		left: '0px',
-		height: 516 * rate + 'px',
-		width: 516 * rate + 'px'
-	})
 
 
 	popupView.drawBitmap(
@@ -72,14 +65,14 @@ function forceUpdateView(updateFlag) {
 		color: "#FFC400",
 		radius: 48 * rate + 'px'
 	}, {
-		bottom: 158 * rate + 'px',
+		top: 426 * rate + 'px',
 		left: 36 * rate + 'px',
-		height: 440 * rate + 'px',
-		width: 84 * rate + 'px'
+		height: 84 * rate + 'px',
+		width: 440 * rate + 'px'
 	})
 
 	popupView.drawText('版本更新', {
-		top: 286 * rate + 'px',
+		top: 264 * rate + 'px',
 		left: 186 * rate + 'px',
 		width: 144 * rate + 'px',
 		height: 36 * rate + 'px'
@@ -90,7 +83,7 @@ function forceUpdateView(updateFlag) {
 		weight: '600'
 	});
 	popupView.drawText('发现新版本了，马上更新体验吧！', {
-		top: 354 * rate + 'px',
+		top: 332 * rate + 'px',
 		left: 48 * rate + 'px',
 		width: 420 * rate + 'px',
 		height: 28 * rate + 'px'
@@ -101,7 +94,7 @@ function forceUpdateView(updateFlag) {
 		weight: '400'
 	});
 	popupView.drawText('立即更新', {
-		top: 476 * rate + 'px',
+		top: 454 * rate + 'px',
 		left: 198 * rate + 'px',
 		width: 120 * rate + 'px',
 		height: 30 * rate + 'px'
@@ -117,7 +110,7 @@ function forceUpdateView(updateFlag) {
 		var clientX = e.clientX; // 在View控件中的X坐标
 		var clientY = e.clientY; // 在View控件中的Y坐标
 
-		if (clientX >= 36 * rate && clientX <= 476 * rate && clientY >= 444 * rate && clientY <= 484 * rate) {
+		if (clientX >= 36 * rate && clientX <= 476 * rate && clientY >= 426 * rate && clientY <= 466 * rate) {
 			console.log('版本更新')
 			maskForce.hide()
 			popupView.hide()
@@ -137,7 +130,7 @@ function forceUpdateView(updateFlag) {
 			});
 		}
 
-		if (clientX >= 230 * rate && clientX <= 286 * rate && clientY >= 630 * rate && clientY <= 686 * rate) {
+		if (clientX >= 230 * rate && clientX <= 286 * rate && clientY >= 612 * rate && clientY <= 668 * rate) {
 			if (updateFlag == 1) {
 				console.log('关闭。。。。。。')
 				maskForce.hide()
@@ -148,11 +141,9 @@ function forceUpdateView(updateFlag) {
 					delta: 1
 				});
 			}
-
-			maskForce.hide()
-			popupView.hide()
 		}
 	})
+
 	maskForce.show()
 	popupView.show()
 
