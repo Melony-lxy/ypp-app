@@ -129,8 +129,10 @@
           <view class="label">
 			  交易保证金 
 			  <uni-tooltip content="示例文字" placement="top">
-			   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0"
-			    type="help" size="22"></uni-icons>保证金说明</text>
+			   <view @click="handlePrivacy(5, '保证金说明')">
+				   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0"
+				    type="help" size="22"></uni-icons>保证金说明</text>
+			   </view> 
 			  </uni-tooltip>
 			  
 			 </view>
@@ -143,10 +145,10 @@
 		<block v-if="formData.needTradeMargin == 1">
         <view class="progress-box">
           <view class="progress-value">
-            <view class="zero">0</view>
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
+			<view class="last-value">20%</view>
           </view>
-		  <slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="0" max="20" />
+		  <slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
     <!--      <view class="progress-bar">
             <view class="bar-active" style="width: 25%;"><text class="bar-dot"></text></view>
           </view> -->
@@ -164,8 +166,10 @@
           <view class="left">当前货物状态<text class="goods-state">现货</text></view>
           <view class="right">
 			<uni-tooltip content="示例文字" placement="top">
-			   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
-			     size="22"></uni-icons>发货说明</text>
+			   <view @click="handlePrivacy(6, '发货说明')">
+				   <text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
+				     size="22"></uni-icons>发货说明</text>
+			   </view>
 			</uni-tooltip>
 		 </view>
         </view>
@@ -218,7 +222,7 @@
 		<view class="errValid">最长{{ 3*30*24}}小时，{{ 3*30 }} 天</view>
       </view>
 
-      <view class="agreement-row"><label class="check-box" :class="agreeDeal && 'active'" @click="agreeDeal = !agreeDeal "><text class="check-icon"></text>同意<text>《艺品品双方买卖协议》</text></label></view>
+      <view class="agreement-row"><label class="check-box" :class="agreeDeal && 'active'" @click="agreeDeal = !agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
 	
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
@@ -239,13 +243,16 @@ import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePu
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
+import config from '@/config.js'
 import { format } from 'echarts'
+
+const globalConfig = ref(config)
 const areaSelectPop = ref(false)
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
 const orderType = ref(0) //1:普通订单 0:发布订单（默认）
-const _tradingMarginRatio = ref(0)
+const _tradingMarginRatio = ref(5)
 const selectedLabelRateIndex = ref(null)
 const selectedLabelRateIndex2 = ref(null)
 const initParams = ref(null)
@@ -268,7 +275,7 @@ const productConditionList = ref([
 ])
 const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
 const agreeDeal = ref(true)
-const progressList = ref([5, 10, 15, 20])
+const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
 const formData = ref({
 	productCategoryId: '',
@@ -313,6 +320,14 @@ const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDet
 const marginTotal = computed(() => {
 	return (summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0
 })
+
+//说明
+const handlePrivacy=(index, title)=> {
+	let site = globalConfig.value.appInfo.agreements[index]
+	uni.navigateTo({
+		url: `/pages/common/webview/index?title=${title}&url=${site.url}`
+	})
+}
 
 const updatePublishPackageItem = (item) => {
 	const currentItem = publishPackageItemDTOList.value[editItemIndex]
@@ -434,18 +449,15 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
-  const _msg = {
-	'agreeMarginRules': '请同意保证金规则',
-	'agreeDeal': '艺品双方买卖协议未勾选',
+ //  const _msg = {
+	// 'agreeMarginRules': '请同意保证金规则',
+	// 'agreeDeal': '艺品双方买卖协议未勾选',
+ //  }
+  if(!formData.value.agreeMarginRules) {
+  	  return uni.showToast({ title: '请同意保证金规则', icon: 'none' })
   }
-  
   if(!agreeDeal.value) {
-	  uni.showToast({
-	  	title: '艺品双方买卖协议未勾选',
-	  	duration: 2000,
-		icon: 'none'
-	  })
-	  return
+	  return uni.showToast({ title: '艺品双方买卖协议未勾选', icon: 'none' })
   }
   const _id = id.value
   const params = {
@@ -782,8 +794,7 @@ onLoad((e) => {
 			}
 			.uni-slider-handle, .uni-slider-thumb {
 				margin-top: -12rpx !important;
-				margin-left: -20rpx !important;
-				
+				margin-left: -10rpx !important;
 			}
 		}
 	}
@@ -791,24 +802,31 @@ onLoad((e) => {
     .progress-value {
       margin-bottom: 4rpx;
       display: flex;
+	  position: relative;
+	  padding-left: 20rpx;
+	  padding-right: 20rpx;
 
-      .zero {
+      .last-value {
         font-weight: 400;
         font-size: 24rpx;
         color: #ABABAB;
-        padding-left: 10rpx;
+		position: absolute;
+		right: 0;
       }
 
       .cell {
         flex: 1;
         box-sizing: border-box;
-        text-align: right;
+		position: relative;
+		height: 35rpx;
 
         .txt {
           display: inline-block;
           font-weight: 400;
           font-size: 24rpx;
           color: #ABABAB;
+		  position: absolute;
+		  left: -22rpx;
         }
       }
     }

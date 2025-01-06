@@ -18,7 +18,10 @@
     <view class="view-body">
       <!-- banner-section END -->
       <view class="pro-header">
-        <view class="price-row"><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
+        <view class="price-row">
+			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
+			<view class="right-info"><text>均价:¥{{ (dataObj.totalSellingPrice/dataObj.identifyQuantity) || 0 }}</text><text>数量:{{ dataObj.identifyQuantity }}张</text></view>
+		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">
          <view class="cell" v-if="isHaveappraisalInstitution">
@@ -58,11 +61,6 @@
         <view class="row">
           <view class="label">发货</view>
           <view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
-        </view>
-        <view class="row">
-          <view class="label">参数</view>
-          <view class="value">数量:{{ dataObj.identifyQuantity }} 
-		  </view>
         </view>
 <!--        <view class="row">
           <view class="label">售后</view>
@@ -165,8 +163,7 @@ const previewImage = (index) => {
   	urls: bannerList.value
   })
 }
-
-
+	
 const isHaveappraisalInstitution = computed(() => {
 	const itemDTOList = dataObj.value.itemDTOList || []
 	return itemDTOList.some(item => item.appraisalInstitutionId)
@@ -411,16 +408,29 @@ onLoad((e) => {
   }
 
   .price-row {
-    color: #FF5500;
-    font-weight: bold;
     margin-bottom: 10rpx;
-
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	
+	.right-info {
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #ABABAB;
+		uni-text {
+			margin-left: 20rpx;
+		}
+	}
     .unit {
+	  color: #FF5500;
+	  font-weight: bold;
       font-size: 32rpx;
       margin-right: 6rpx;
     }
 
     .price {
+	  color: #FF5500;
+	  font-weight: bold;
       font-size: 52rpx;
     }
   }

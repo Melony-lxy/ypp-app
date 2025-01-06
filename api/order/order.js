@@ -86,3 +86,11 @@ export function statisticsOrderCountAndAmount(data) {
 		data: data
 	})
 }
+//配号成交列表
+export function finishedOrderDetail(data) {
+	return request({
+		url: '/order/order/noToken/finishedOrderDetail',
+		method: 'post',
+		data: data
+	})
+}

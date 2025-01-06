@@ -2,7 +2,7 @@
 <template>
   <view class="select-gh-box">
     <view class="select-header"><text>已选冠号</text><text>参考价格</text></view>
-    <view class="select-wrap">
+   <view class="select-wrap">
      <view class="item-row" v-for="(item, i) in data" :key="`m-${i}`">
         <view class="info-row">
           <text class="number">{{ item.crownNumber }}</text>

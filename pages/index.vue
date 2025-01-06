@@ -96,7 +96,7 @@
 			    </view>
 			  </view>
 	
-	        <imageList ref="imageListDom" @getData="getData"  v-if="currentTabIndex === 1"></imageList>
+	        <imageList ref="imageListDom" @getData="getMyPublishList"  v-if="currentTabIndex === 1"></imageList>
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
@@ -125,9 +125,11 @@
   import imageList from '@/pages/information/store/components/imageList.vue'
   import { data } from '@/pages/information/store/components/data.js'
   import { myPublishList } from '@/api/information/publish.js'
+  import { finishedOrderDetail } from '@/api/order/order.js'
   const imageListDom = ref()
   
-  const getData = () => {
+  //获取出售列表
+  const getMyPublishList = () => {
 	  nextTick(() => {
 		const _IMAGE_DOM = imageListDom.value
 		const params = {
@@ -144,6 +146,16 @@
 			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
 		})
 	  })
+  }
+  
+  //配号成交
+  const finishedOrderDetailHandle = async () => {
+	  const params = {
+	    pageNum: 0,
+	    pageSize: 30
+	  }
+	const res = await finishedOrderDetail(params)  
+	console.log(res)
   }
 	 
 	const nickName = computed(() => store.state.user.nickName);
@@ -244,8 +256,7 @@
 
 	}
 	onLoad(() => {
-		
-		
+		finishedOrderDetailHandle()
 		
 		uni.getSystemInfo({
 			success: (res) => {

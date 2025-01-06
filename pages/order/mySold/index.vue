@@ -43,7 +43,7 @@
 			<view v-if="item.orderSource === '001'">
 				<view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 				<view class="selected-info">
-				  <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].crownNumbers.length }}张)</view>
+				  <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }}张)</view>
 				  <view class="selected-main">
 					{{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
 				  </view>

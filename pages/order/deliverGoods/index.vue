@@ -7,10 +7,11 @@
       <!-- card-section start -->
       <view class="card-section">
         <!-- 发布订单-->
-        <block v-if="orderSource === '002'">
+        <block v-if="orderSource === '002' || orderSource === '003'">
+
           <view class="publish-pro-info">
             <view class="img-box">
-              <image class="img" :src="dataInfo.itemImageUrl"></image>
+              <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title">{{ dataInfo.productName }}</view>
@@ -120,9 +121,14 @@ const getSellerOrderDetailHandle = async (orderCode) => {
   const res = await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
   orderSource.value = res.data.orderSource
-  dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
+  const map = {
+  	  '001': bargainDetailOrderInfoVO,
+  	  '002': packageDetailOrderInfoVO,
+  	  '003': commonDetailOrderInfoVO
+  }
+  dataInfo.value = map[res.data.orderSource]
 }
 onLoad((e) => {
   const _orderCode = e.orderCode
