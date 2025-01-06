@@ -96,14 +96,14 @@
 		</block>
       </view>
     </view>
-
+	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
     <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId">
       <view class="submit-info">
         <view class="left">
           <view class="link">
             <navigator url="/pages/information/store/index"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
-          <view class="link">
+          <view class="link" @click="clickLxmj(dataObj.userId)">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
@@ -122,6 +122,7 @@ import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { createChatChannel } from '/api/chat/chat.js'
 
 const current = ref(0)
 const swiperDotIndex = ref(0)
@@ -164,6 +165,18 @@ const previewImage = (index) => {
   	urls: bannerList.value
   })
 }
+
+const clickLxmj = (oppositeUserId) => {
+		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
+			console.log(JSON.stringify(res))
+			// const conversationID = 'C2C' + res.data.oppositeChatId;
+			const conversationID = 'C2C' + '463680222';
+			uni.navigateTo({
+				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+			});
+		})
+
+	}
 	
 const isHaveappraisalInstitution = computed(() => {
 	const itemDTOList = dataObj.value.itemDTOList || []
