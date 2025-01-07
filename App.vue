@@ -3,19 +3,32 @@
 	import { TUIChatKit } from './TUIKit';
 	TUIChatKit.init();
 	uni.$SDKAppID = 1600042933;
+	uni.$appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU';
 
 	// 集成 TencentCloud-Push
 	import * as Push from '@/uni_modules/TencentCloud-Push';
-	const SDKAppID = 1600042933; // 您的 SDKAppID
-	const appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU'; // 客户端密钥
-	Push.registerPush(SDKAppID, appKey, (data) => {
-		console.log('registerPush ok', data);
-		Push.getRegistrationID((registrationID) => {
-			console.log('getRegistrationID ok', registrationID);
-		});
-	}, (errCode, errMsg) => {
-		console.error('registerPush failed', errCode, errMsg);
+	// const SDKAppID = 1600042933; // 您的 SDKAppID
+	// const appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU'; // 客户端密钥
+	
+
+	// 监听通知栏点击事件，获取推送扩展信息
+	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
+		// res 为推送扩展信息
+		console.log('notification clicked', res);
 	});
+
+	// 监听在线推送
+	Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
+		// res 为消息内容
+		console.log('message received', res);
+	});
+
+	// 监听在线推送被撤回
+	Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
+		// res 为被撤回的消息 ID
+		console.log('message revoked', res);
+	});
+
 
 
 
@@ -43,23 +56,6 @@
 
 		openinstall.init();
 
-		// 监听通知栏点击事件，获取推送扩展信息
-		Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
-			// res 为推送扩展信息
-			console.log('notification clicked', res);
-		});
-
-		// 监听在线推送
-		Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
-			// res 为消息内容
-			console.log('message received', res);
-		});
-
-		// 监听在线推送被撤回
-		Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
-			// res 为被撤回的消息 ID
-			console.log('message revoked', res);
-		});
 
 
 		// tabbar中间按钮点击事件
