@@ -424,7 +424,9 @@
 		{
 			"path": "pages/information/store/index",
 			"style": {
-				"navigationBarTitleText": "他的店铺"
+				"navigationBarTitleText": "他的店铺",
+				"enablePullDownRefresh": true
+				
 			}
 		},
 		{

@@ -101,7 +101,7 @@
       <view class="submit-info">
         <view class="left">
           <view class="link">
-            <navigator url="/pages/information/store/index"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
+            <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
           <view class="link" @click="createChatEvent(dataObj.userId)">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系

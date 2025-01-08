@@ -15,7 +15,7 @@
   </view>
 </template>
 <script setup>
-  import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+  import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
   import { data } from './data.js'
   import { ref, reactive, getCurrentInstance } from 'vue'
   import childItem from './child-item.vue'
@@ -69,6 +69,16 @@
 	loading.value = true
     emit('getData')
   })
+  
+  onPullDownRefresh(() => {
+	// state.pages.page = 
+	setDefaultData()
+	loading.value = true
+	emit('getData')
+	setTimeout(() => {
+	    uni.stopPullDownRefresh()
+	}, 600)
+  })
 
   /** @图片加载成功 **/
   function imageLoad() {
@@ -109,7 +119,6 @@
       })
   }
 
-  /** @封装[jvideo](https://v.ixigua.com/iNQLjWJS/)查询DOM **/
   function $(selecter, proxy) {
     return new Promise((resolve) => {
       uni

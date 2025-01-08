@@ -31,7 +31,8 @@
           <view class="user-name" style="overflow: hidden; height: 38rpx;">{{ pageType === 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
         </view>
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName}}</view>
-        <view class="control-box all-info">
+		<!-- <view class="control-box" :class="!IS_SHOW_ALL && 'part-info'"> -->
+        <view class="control-box">
           <!-- 已选冠号列表 -->
           <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownDetailVOs" />
 			
@@ -46,8 +47,8 @@
 				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
-			  <view v-if="dataInfo.publishPackageDetailsVOs && dataInfo.publishPackageDetailsVOs.length" v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
-			  	<BankNotes :data="item" />
+			  <view v-if="dataInfo.crownNumbers && dataInfo.crownNumbers.length" v-for="(item, i) in dataInfo.crownNumbers" :key="`list-${i}`">
+				<BankNotes :data="item" />
 			  </view>
 		  </block>
 		  
@@ -90,7 +91,7 @@
 			</view>
           </view>
         </view>
-  <!--      <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
+<!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
           <text>{{ IS_SHOW_ALL ? '收起' : '展开' }}</text>
           <image src="/static/images/order/arr-up.png"></image>
         </view> -->
