@@ -129,7 +129,10 @@ const showAll = ref(false)
 const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
-const statisticsInfo = ref(null)
+const statisticsInfo = ref({
+	verificationType: '',
+	nickName: ''
+})
 const vuex_user_Id = ref('')
 
 const map_priceMode = ref({
@@ -305,7 +308,7 @@ onLoad((e) => {
   .desc {
     color: #2C2E3A;
     font-size: 28rpx;
-    margin-bottom: 28rpx;
+    margin-bottom: 34rpx;
   }
 }
     .mark {
