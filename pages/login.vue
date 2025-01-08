@@ -11,13 +11,15 @@
 				<input v-model="loginForm.phone" class="input" type="tel" placeholder="请输入你的手机号" maxlength="11" />
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码" maxlength="6" />
+				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码"
+					maxlength="6" />
 				<view class="text-code" @click="getCode" :disabled="counting">
 					{{ counting ? `${count}秒后重新获取` : '获取验证码' }}
 				</view>
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.inviteCode" type="input" class="input input-style" placeholder="请输入邀请码（选填）" maxlength="6" />
+				<input v-model="loginForm.inviteCode" type="input" class="input input-style" placeholder="请输入邀请码（选填）"
+					maxlength="6" />
 			</view>
 			<view class="action-btn">
 				<label @click="handleLogin" class="login-btn">
@@ -50,7 +52,9 @@
 	import {
 		onLoad
 	} from "@dcloudio/uni-app";
-	import { TUILogin } from '@tencentcloud/tui-core';
+	import {
+		TUILogin
+	} from '@tencentcloud/tui-core';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
@@ -202,32 +206,33 @@
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
 
-			uni.$userID = chatId.value;
-			uni.$userSig = userSign.value;
-			console.log('uni.$SDKAppID ', uni.$SDKAppID);
-			console.log('uni.$appKey ', uni.$appKey);
-			console.log('uni.$userID ', uni.$userID);
-			console.log('uni.$userSig) ', uni.$userSig);
-			
+			// uni.$userID = chatId.value;
+			// uni.$userSig = userSign.value;
+			// console.log('uni.$SDKAppID ', uni.$SDKAppID);
+			// console.log('uni.$appKey ', uni.$appKey);
+			// console.log('uni.$userID ', uni.$userID);
+			// console.log('uni.$userSig) ', uni.$userSig);
+
 			TUILogin.login({
-					SDKAppID: uni.$SDKAppID,
-					userID: uni.$userID,
-					userSig: uni.$userSig,
+					SDKAppID: globalConfig.value.appInfo.SDKAppID,
+					userID: chatId.value,
+					userSig: userSign.value,
 					useUploadPlugin: true, // If you need to send rich media messages, please set to true.
 					framework: `vue3` // framework used vue2 / vue3
 				})
 				.catch(() => {});
 
-			Push.setRegistrationID(uni.$userID, () => {
-				console.log('setRegistrationID ok', uni.$userID);
-				Push.registerPush(uni.$SDKAppID, uni.$appKey, (data) => {
-					console.log('registerPush ok', data);
-					Push.getRegistrationID((registrationID) => {
-						console.log('getRegistrationID ok', registrationID);
+			Push.setRegistrationID(chatId.value, () => {
+				console.log('setRegistrationID ok', chatId.value);
+				Push.registerPush(globalConfig.value.appInfo.SDKAppID, globalConfig.value.appInfo
+					.appKey, (data) => {
+						console.log('registerPush ok', data);
+						Push.getRegistrationID((registrationID) => {
+							console.log('getRegistrationID ok', registrationID);
+						});
+					}, (errCode, errMsg) => {
+						console.error('registerPush failed', errCode, errMsg);
 					});
-				}, (errCode, errMsg) => {
-					console.error('registerPush failed', errCode, errMsg);
-				});
 			});
 
 
