@@ -299,11 +299,10 @@ const openRefusePop = () => {
 
 //提醒收货
 const remindHandle = async(orderCode) => {
-	alert(orderCode)
   const res = await urgReceiptOrderItems({ orderCode })
   if(res.code === 200 ) {
 	  uni.showToast({
-	  	title: '催促成功',
+	  	title: '提醒成功',
 	  	duration: 2000,
 		icon:"none"
 	  })
