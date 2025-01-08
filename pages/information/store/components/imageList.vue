@@ -2,7 +2,7 @@
   <view>
 	  <view class="image-container">
 	    <view v-for="colNum in state.columnNum" :key="colNum" class="columnItem">
-	      <child-item
+	     <child-item
 	        v-for="(item, i) in state.columnData[colNum]"
 	        :key="i"
 	        :item="item"
@@ -11,6 +11,7 @@
 	    </view>
 	  </view>
 	  <view class="loading" v-if="!noMoreData">加载中…</view>
+	  <view v-if="!state.totalList.length" class="loading">暂无数据</view>
   </view>
 </template>
 <script setup>

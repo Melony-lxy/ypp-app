@@ -1,33 +1,35 @@
+
 <template>
   <view class="child-item" :class="{ isShow }" @click="goToDetail(item)">
-	<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-    <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="widthFix" @load="load" @error="load" />
-          <view class="info-section">
-            <view class="title">{{ item.productName }}</view>
-            <view class="desc">{{ item.descriptionDetails }}</view>
-            <view class="guarantee-row">
-              <view class="cell" v-if="item.needTradeMargin">
-                <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-                <text>保证金</text>
-              </view>
-              <view class="cell" v-if="item.transactionMode">
-                <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-                <text>担保交易</text>
-              </view>
-            </view>
+    <view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+    <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/logo/mipmap-mdpi/1024-1024.png'"
+      mode="widthFix" @load="load" @error="load" />
+    <view class="info-section">
+      <view class="title">{{ item.productName }}</view>
+      <view class="desc">{{ item.descriptionDetails }}</view>
+      <view class="guarantee-row">
+        <view class="cell" v-if="item.needTradeMargin">
+          <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+          <text>保证金</text>
+        </view>
+        <view class="cell" v-if="item.transactionMode">
+          <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+          <text>担保交易</text>
+        </view>
+      </view>
 
-            <view><text class="mark">{{ map_productCondition[item.productCondition] }}</text><text v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text></view>
-            <view class="price-row">
-				<view>
-					<text class="unit">¥</text>
-					<text class="value">{{ item.totalSellingPrice }}</text>
-				</view>
-				<view class="spe-mark">{{map_priceMode[item.priceModel] }}</view>
-            </view>
-          </view>
+      <view><text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
+          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text></view>
+      <view class="price-row">
+        <view>
+          <text class="unit">¥</text>
+          <text class="value">{{ item.totalSellingPrice }}</text>
+        </view>
+        <view class="spe-mark">{{ map_priceMode[item.priceModel] }}</view>
+      </view>
+    </view>
   </view>
 </template>
-
 <script setup>
   import { ref } from 'vue'
   const map_priceMode = ref({

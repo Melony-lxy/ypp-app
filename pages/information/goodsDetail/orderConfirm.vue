@@ -3,12 +3,12 @@
     <custom-nav-bar>确认购买</custom-nav-bar>
 
     <view class="view-body" v-if="dataObj">
-      <view class="card-section address-panel" v-if="addressInfo">
+      <view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
 		  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
 		  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
       </view>
 	  
-	  <view class="card-section address-panel">
+	  <view class="card-section address-panel" v-else>
 		  <view @click="openAddressPop"class="new-address">
 		  	<uni-icons custom-prefix="custom-icon" type="plusempty" size="20"></uni-icons>
 		  	添加收货地址
@@ -22,7 +22,7 @@
         </view> -->
         <view class="goods-box">
           <view class="img-panel">
-            <image class="img" :src="dataObj.firstItemImageUrl" mode="heightFix"></image>
+            <image class="img" :src="bannerList[0]" mode="heightFix"></image>
           </view>
           <view class="right-info">
             <view class="title">{{ dataObj.productName }}</view>
@@ -30,7 +30,7 @@
 				<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
 				<block v-else>无</block>
 			</view>
-            <view class="price"><text class="unit">¥</text><text class="value">1680</text></view>
+            <view class="price"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
           </view>
         </view>
 
@@ -101,6 +101,7 @@ const id = ref('')
 const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
 const showBtn = ref(true)
+const bannerList = ref([])
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
@@ -108,6 +109,13 @@ const gePublishDetailHandle = async(publishOrderId) => {
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
+  const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
+  let imageUrls = []
+  itemDTOList.forEach(item => {
+  	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
+  })
+  bannerList.value = [...imageUrls, ..._pictureDetails]
 }
 
 const openAddressPop = () => {

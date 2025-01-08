@@ -7,14 +7,14 @@
       <view class="relate-colum mine">
         <view class="sub-title">我的议价</view>
         <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.buyerList : quoted.sellerList)" :key="`m-${i}`">
-          <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
-          <view class="right-info">
+         <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
+          <view class="right-info" v-if="item.type==1">
             <view class="price">¥{{ item.price }}</view>
-            <view class="date">2024-12-12 10:25</view>
+            <view class="date">{{ item.time }}</view>
           </view>
-<!-- 		  <view class="right-info" v-if="item.type==2">
+		  <view class="right-info" v-if="item.type==2">
 		    <view class="view-jjyj">拒绝议价</view>
-		  </view> -->
+		  </view>
         </view>
 		<view class="no-data" v-if="!(pageType == 1? quoted.buyerList.length : quoted.sellerList.length)">无</view>
       </view>
@@ -23,13 +23,13 @@
       <view class="relate-colum sellers">
         <view class="sub-title">{{ pageType === 1 ? '卖家议价' : '买家议价' }}</view>
         <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.sellerList : quoted.buyerList)" :key="`s-${i}`">
-          <view class="right-info">
+          <view class="right-info" v-if="item.type==1">
             <view class="price yellow">¥{{ item.price }}</view>
-            <view class="date">2024-12-12 10:25</view>
+            <view class="date">{{ item.time }}</view>
           </view>
-<!-- 		  <view class="right-info" v-if="item.type==2">
+		  <view class="right-info" v-if="item.type==2">
 		    <view class="view-jjyj">拒绝议价</view>
-		  </view> -->
+		  </view>
         </view>
 		<view class="no-data" v-if="!(pageType == 1? quoted.sellerList.length : quoted.buyerList.length)">无</view>
       </view>
@@ -63,15 +63,13 @@ const quoted = computed(() => {
 	for(let i = 1; i< 6; i++) {
 	  const buyerQuotedPrice = _data[`buyerQuotedPrice${i}`] || _data[`buyQuotedPrice${i}`]
 	  const buyerQuotedTime = _data[`buyerQuotedTime${i}`] || _data[`buyQuotedTime${i}`]
-	  const buyQuotedType = _data[`buyQuotedType${i}`] || _data[`buyQuotedType${i}`]
+	  const buyQuotedType = _data[`buyQuotedType${i}`] || _data[`buyerQuotedType${i}`]
 	  const sellerQuotedPrice = _data[`sellerQuotedPrice${i}`] || _data[`sellQuotedPrice${i}`]
 	  const sellerQuotedTime = _data[`sellerQuotedTime${i}`] || _data[`sellQuotedTime${i}`]
-	  const sellQuotedType = _data[`sellQuotedType${i}`] || _data[`sellQuotedType${i}`]
+	  const sellQuotedType = _data[`sellQuotedType${i}`] || _data[`sellerQuotedType${i}`]
 	  
 	  const buyer = { price: buyerQuotedPrice, time: buyerQuotedTime, type: buyQuotedType }
 	  const seller = { price: sellerQuotedPrice, time: sellerQuotedTime, type: sellQuotedType }
-	  // buyerList.push(buyer)
-	  // sellerList.push(seller)
 	  if(buyerQuotedPrice) buyerList.push(buyer)
 	  if(sellerQuotedPrice) sellerList.push(seller)
 	}
@@ -111,7 +109,7 @@ const quoted = computed(() => {
 
     .relate-colum {
       flex: 1;
-      padding: 0 28rpx;
+      padding: 0 20rpx;
 
       // &:first-child .item-row {
       //   border: none !important;
@@ -126,6 +124,7 @@ const quoted = computed(() => {
         box-shadow: 4rpx 0rpx 10rpx 0rpx #FFF1C8;
         border-radius: 12rpx;
         border: 2rpx solid #FFEAAA;
+		min-width: 53%;
       }
 
       .sub-title {
@@ -171,6 +170,7 @@ const quoted = computed(() => {
 
           .date {
             color: #ABABAB;
+			font-size: 24rpx;
           }
 		  .view-jjyj{
 			  color: #FF5500;
