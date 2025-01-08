@@ -1,10 +1,21 @@
 <script setup>
 	//腾讯聊天IM
-	import { TUIChatKit } from './TUIKit';
-	import { TUILogin } from '@tencentcloud/tui-core';
+	import {
+		TUIChatKit
+	} from './TUIKit';
+	import {
+		TUILogin
+	} from '@tencentcloud/tui-core';
+	import TencentCloudChat from '@tencentcloud/chat';
+
+
+
 	TUIChatKit.init();
 	uni.$SDKAppID = 1600042933;
 	uni.$appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU';
+	const chat = TencentCloudChat.create({
+		SDKAppID: uni.$SDKAppID,
+	});
 
 	// 集成 TencentCloud-Push
 	import * as Push from '@/uni_modules/TencentCloud-Push';
@@ -28,6 +39,17 @@
 		console.log('message revoked', res);
 	});
 
+	const onTotalUnreadMessageCountUpdated = (event) => {
+		console.log(event.data); // 当前单聊和群聊会话的未读总数
+		let count = event.data > 99 ? '99+' : event.data + ''
+		uni.setTabBarBadge({
+			index: 2,
+			text: count + ''
+		})
+	};
+	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
+
+
 
 
 
@@ -35,7 +57,8 @@
 		onLoad,
 		onLaunch,
 		onShow,
-		onHide
+		onHide,
+		onTabItemTap
 	} from "@dcloudio/uni-app";
 	import {
 		getQiangGeng
@@ -82,6 +105,8 @@
 
 
 
+
+
 	})
 
 
@@ -93,9 +118,10 @@
 			flag.value = res.data;
 			// flag.value = 1;
 			forceUpdateView(flag.value)
-
-
 		});
+
+
+
 	})
 
 	// 页面隐藏时的操作
@@ -106,7 +132,6 @@
 	// 页面加载时操作
 	onLoad(() => {
 		console.log('App Loaded')
-
 
 	})
 </script>
