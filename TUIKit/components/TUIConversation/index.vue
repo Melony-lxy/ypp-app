@@ -5,12 +5,12 @@
     @touchstart="handleTouchStart"
     @touchend="handleTouchEnd"
   >
-    <TUISearch searchType="global" />
+   <!-- <TUISearch searchType="global" />
     <ConversationHeader
       v-if="isShowConversationHeader"
       ref="headerRef"
     />
-    <ConversationNetwork />
+    <ConversationNetwork /> -->
     <ConversationList
       ref="conversationListDomRef"
       class="tui-conversation-list"
