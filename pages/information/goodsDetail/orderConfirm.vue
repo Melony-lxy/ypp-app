@@ -38,7 +38,7 @@
 		  <block v-for="(item, i) in dataObj.itemDTOList">
 			  <view class="title">{{ item.horizontalTagName }}</view>
 			  <view class="content">
-				{{ joinBankNoteNumber(item.bankNoteNumberDetails) }}
+				{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}
 			  </view>
 		  </block>
 
@@ -91,6 +91,7 @@ import { savePublishOrder } from '/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import PayPop from '@/components/payPop/PayPop.vue'
 import AddressPop from '@/components/addressPop/AddressPop.vue'
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 
 const dataObj = ref(null)
 const payHave = ref(false)
@@ -100,11 +101,6 @@ const id = ref('')
 const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
 const showBtn = ref(true)
-
-const joinBankNoteNumber = (str) => {
-  const toArr = str.split(',')
-  return toArr.join('、') || ''
-}
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
@@ -301,7 +297,7 @@ onLoad((e) => {
   }
 
   .content {
-    margin-bottom: 10rpx;
+    margin-bottom: 20rpx;
     font-size: 24rpx;
   }
 }

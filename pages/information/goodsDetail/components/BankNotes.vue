@@ -2,7 +2,7 @@
   <view class="bank-notes-box">
     <view class="top-info">
       <view class="title-h3">
-        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags }}</text>
+        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
         <image class="icon" src="/static/images/information/money-icon.png"></image>
         <text class="relate-price">参考单价:{{ data.referencePrice }}</text>
       </view>
@@ -16,12 +16,14 @@
       </view>
     </view>
     <view class="nums-box">
-	  {{ getPublishPackageItemDTOList(data.consecutiveNumType, data.headTailBookNoteNumDetailsList) }}
+	  {{ getPublishPackageItemDTOList(data.consecutiveNumType || data.crownType, data.headTailBookNoteNumDetailsList || data.numDetails) }}
     </view>
   </view>
 </template>
 <script setup>
 import { ref } from 'vue'
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
+
 defineProps({
   data: {
     type: Object,
@@ -35,19 +37,6 @@ const map_productCondition = {
 	3: '差品',
 	4: '个别瑕疵',
 	5: '部分瑕疵'
-}
-
-//consecutiveNumType: 1: 散钞 2: 十 3:百
-const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
-	let str = ''
-	for(let i = 0; i < headTailBookNoteNumDetailsList.length; i++) {
-		const item = headTailBookNoteNumDetailsList[i]
-		const { firstNumber, lastNumber } = item
-		if(consecutiveNumType === 1) { str+=`、${firstNumber}`} else {
-			str+=`、${firstNumber}…${lastNumber}`
-		}
-	}
-	return str.substring(1)
 }
 
 </script>

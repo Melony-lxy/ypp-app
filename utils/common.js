@@ -2,6 +2,8 @@
 * 显示消息提示框
 * @param content 提示的标题
 */
+import { createChatChannel } from '@/api/chat/chat.js'
+	
 export function toast(content) {
   uni.showToast({
     icon: 'none',
@@ -51,4 +53,53 @@ export function tansParams(params) {
     }
   }
   return result
+}
+
+export const diffTime = (nowTimeStamp, expireTimeStamp) => {
+  if (!expireTimeStamp) return null
+  const diffStamp = expireTimeStamp - nowTimeStamp
+  if (diffStamp < 0) return null
+  const timeDiff = expireTimeStamp - nowTimeStamp
+  const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
+  const leave1 = timeDiff % (1000 * 60 * 60 * 24)
+  const hours = Math.floor(leave1 / (1000 * 60 * 60))
+  const leave2 = leave1 % (1000 * 60 * 60)
+  const minutes = Math.floor(leave2 / (1000 * 60))
+  const leave3 = leave2 % (1000 * 60)
+  const seconds = Math.floor(leave3 / 1000)
+  const milliseconds = leave3 % 1000
+
+  return {
+    h: hours,
+    m: minutes,
+    s: seconds
+  }
+  // return `相差 ${days} 天 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒 ${milliseconds} 毫秒`;
+}
+//聊天
+export const createChatEvent = (oppositeUserId) => {
+  createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
+    console.log(res.data.oppositeChatId)
+    const conversationID = 'C2C' + res.data.oppositeChatId
+    uni.navigateTo({
+      url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+    })
+  })
+}
+
+/**
+    * 散钞返回头或尾（头尾一样），其它返回`firstNumber…lastNumber`
+    * @param consecutiveNumType 1: 散钞 2: 标十 3:标百
+    * @return String 
+*/
+export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
+  let str = ''
+  for (let i = 0; i < headTailBookNoteNumDetailsList.length; i++) {
+    const item = headTailBookNoteNumDetailsList[i]
+    const { firstNumber, lastNumber } = item
+    if (consecutiveNumType === 1) { str += `、${firstNumber}` } else {
+      str += `、${firstNumber}…${lastNumber}`
+    }
+  }
+  return str.substring(1)
 }

@@ -36,7 +36,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
-            <view class="contact-seller" @click="clickLxmj(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
+            <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
           </view>
           <view @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  
@@ -80,9 +80,9 @@
 				  <uni-countdown
 				    v-if="item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp"
 					:show-day="false" 
-					:hour="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
-					:minute="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
-					:second="dateFun(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
+					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
+					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
 			  </view>
               <view>
                  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
@@ -158,7 +158,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-import { createChatChannel } from '/api/chat/chat.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 
 const tabMenuList = ref([])
 const paging = ref(null)
@@ -222,29 +222,20 @@ const idefOrderInfoVO = (orderSource) => {
   }
   return map[orderSource]
 }
-const getCrownNumbers = (arr) => {
-  return arr.join('、') || ''
-}
-
-const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
-  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item[idefOrderInfoVO(item.orderSource)]
-  if(!payExpireTimeStamp) return null
-  const diffStamp = payExpireTimeStamp - nowTimeStamp
-  if( diffStamp < 0) return null
-  const myDate = new Date(diffStamp)
-  //myDate.getTime() //获取时间戳
-  const h = myDate.getHours()
-  const m = myDate.getMinutes() 
-  const s = myDate.getSeconds()
-  
-  return { h,m,s}
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
 const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo-1,
     pageSize: pageSize,
-    orderStatus: '',
+    orderStatus: currentTabStatus.value,
     // beginTime: "",
     // endTime: ""
   }
@@ -258,15 +249,6 @@ const queryList = (pageNo, pageSize) => {
     paging.value.complete([])
   })
 }
-const clickLxmj = (oppositeUserId) => {
-		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
-			const conversationID = 'C2C' + '463680222';
-			uni.navigateTo({
-				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
-			});
-		})
-}
-
 const tabClick = (i, item) => {
   if (current.value != i) {
     current.value = i

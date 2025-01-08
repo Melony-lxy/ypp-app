@@ -2,7 +2,6 @@
   <view class="container">
     <!-- custom-nav-bar -->
     <custom-nav-bar>异常订单</custom-nav-bar>
-
     <view class="view-body" v-if="dataInfo">
       <view class="section-box bg">
         <view class="title">异常订单</view>
@@ -69,6 +68,7 @@ import { getSellerOrderDetail, getBuyerOrderDetail } from '@/api/order/order.js'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
@@ -81,16 +81,27 @@ const makePhoneCall = () => {
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
   const res = (pageType == 1) ? await getBuyerOrderDetail({ orderCode })
-    : await getSellerOrderDetail({ orderCode })
+							  : await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
+ 
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, publishDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
   orderSource.value = res.data.orderSource
-  dataInfo.value = (res.data.orderSource === '002') ? publishDetailOrderInfoVO : bargainDetailOrderInfoVO
+  const map = {
+  	  '001': bargainDetailOrderInfoVO,
+  	  '002': packageDetailOrderInfoVO,
+  	  '003': commonDetailOrderInfoVO
+  }
+  dataInfo.value = map[res.data.orderSource]
 }
 
-const getCrownNumbers = (arr) => {
-  return arr.join('、') || ''
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
 // 复制

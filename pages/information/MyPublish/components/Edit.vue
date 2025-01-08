@@ -47,6 +47,8 @@ const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
 const data = ref(null)
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
+
 const imageTotal = computed(() => {
 	return uploadImg.value?._tempFiles.length || 0
 })
@@ -59,11 +61,6 @@ const openPop = (v) => {
 // 	const bankNoteNumberDetails = data.value.bankNoteNumberDetails || []
 // 	return bankNoteNumberDetails.split(',').length
 // })
-
-const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
-	const { firstNumber, lastNumber } = headTailBookNoteNumDetailsList[0]
-	return (consecutiveNumType === 1) ? firstNumber : `${firstNumber}…${lastNumber}`
-}
 
 const closePop = () => {
   popup.value.close()

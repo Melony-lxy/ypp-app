@@ -24,7 +24,7 @@
 		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">
-         <view class="cell" v-if="isHaveappraisalInstitution">
+         <view class="cell" v-if="dataObj.appraisalInstitutionId">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
             <text>评级币</text>
           </view>
@@ -75,7 +75,7 @@
           <view>
             <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
-              <image class="icon-type" :src="(statisticsInfo.verificationType == 1) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+              <image class="icon-type" :src="(statisticsInfo.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
             </view>
           </view>
         </view>
@@ -95,17 +95,15 @@
 			</view>
 		</block>
       </view>
-	  <view>vuex_user_Id: {{ vuex_user_Id }} dataObj.userId:{{ dataObj.userId }}</view>
     </view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-	
     <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId">
       <view class="submit-info">
         <view class="left">
           <view class="link">
             <navigator url="/pages/information/store/index"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
-          <view class="link" @click="clickLxmj(dataObj.userId)">
+          <view class="link" @click="createChatEvent(dataObj.userId)">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
@@ -114,7 +112,6 @@
 		</navigator>
       </view>
     </view>
-
   </view>
 </template>
 
@@ -124,7 +121,7 @@ import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { createChatChannel } from '/api/chat/chat.js'
+import { createChatEvent } from '@/utils/common.js'
 
 const current = ref(0)
 const swiperDotIndex = ref(0)
@@ -168,23 +165,6 @@ const previewImage = (index) => {
   })
 }
 
-const clickLxmj = (oppositeUserId) => {
-		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
-			console.log(JSON.stringify(res))
-			// const conversationID = 'C2C' + res.data.oppositeChatId;
-			const conversationID = 'C2C' + '463680222';
-			uni.navigateTo({
-				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
-			});
-		})
-
-	}
-	
-const isHaveappraisalInstitution = computed(() => {
-	const itemDTOList = dataObj.value.itemDTOList || []
-	return itemDTOList.some(item => item.appraisalInstitutionId)
-})
-
 const clickItem = (e) => {}
 
 const change = (e) => {
@@ -208,11 +188,12 @@ const gePublishDetailHandle = async(publishOrderId) => {
   if(res.code !== 200) return
   dataObj.value = res.data
   const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
-  // const _firstItemImageUrl = firstItemImageUrl ? firstItemImageUrl.split(',') : []
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
-  const itemDTOListIMG = itemDTOList.map(item => item.imageUrls)
-  bannerList.value = [...itemDTOListIMG, ..._pictureDetails]
-  
+  let imageUrls = []
+  itemDTOList.forEach(item => {
+	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
+  })
+  bannerList.value = [...imageUrls, ..._pictureDetails]
   
   statisticsOrderCountAndAmountHandle(userId)
 }
@@ -504,17 +485,17 @@ onLoad((e) => {
   position: relative;
 
   .nav-back {
-    position: absolute;
+    position: fixed;
     left: 28rpx;
     top: 108rpx;
     background: rgba(0, 0, 0, 0.5);
-    width: 56rpx;
-    height: 56rpx;
+    width: 60rpx;
+    height: 60rpx;
     border-radius: 50%;
     display: inline-block;
     z-index: 100;
     text-align: center;
-    line-height: 56rpx;
+    line-height: 60rpx;
   }
 
   .swiper-detail {

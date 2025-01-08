@@ -9,9 +9,9 @@
 		  <text style="color: #ff5500;">
 			  <uni-countdown
 			  	:show-day="false" 
-			  	:hour="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
-			  	:minute="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
-			  	:second="dateFun(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
+			  	:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
+			  	:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
+			  	:second="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
 		  </text>自动收货
 	  </view>
       <block v-else>{{ getTitle }}</block>
@@ -38,7 +38,7 @@
 		   <!-- 发布订单-->
 		 <block v-if="orderSource === '002' || orderSource === '003'">
 			 <view class="publish-pro-info">
-				<view class="img-box">
+				<view class="img-box" v-if="dataInfo.itemImageUrl">
 				  <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
 				</view>
 				<view class="right-info">
@@ -46,7 +46,7 @@
 				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
-			  <view v-if="(orderSource === '002') && dataInfo.publishPackageDetailsVOs" v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
+			  <view v-if="dataInfo.publishPackageDetailsVOs && dataInfo.publishPackageDetailsVOs.length" v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
 			  	<BankNotes :data="item" />
 			  </view>
 		  </block>
@@ -101,7 +101,7 @@
     </view>
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section" v-if="dataInfo">
-        <button class="contact-btn" open-type="contact" @click="contactUs">
+        <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
 		<!-- 买家 -->
@@ -111,22 +111,32 @@
 			  <view class="right-info">
 				<view class="price-info">
 				  <text>合计:</text>
-				  <view class="price">¥{{ dataInfo.totalPrice }}.00</view>
+				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
-				<view class="pay-btn" v-if="dataInfo.isCreateHuiFuOrder === 0">
+				<!-- v-if="dataInfo.isCreateHuiFuOrder === 0" -->
+				<view class="pay-btn"  v-if="dataInfo.isCreateHuiFuOrder === 0">
 				  <view class="pay" @click="payHave = true">继续付款</view>
-				  <view class="remaining-time" v-if="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
+				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
 				  <uni-countdown
 					:show-day="false" 
-					:hour="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
-					:minute="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
-					:second="dateFun(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
+					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
+					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
 				 </view>
 				</view>
 			  </view>
+			</block>
+			<!-- 待收货 -->
+			<block v-if="orderStatus === 2">
+			  <view class="right-info">
+			    <view class="btn-group">
+			      <!-- <button class="btn">申请售后</button> -->
+			      <button class="btn disabled">待发货</button>
+			    </view>
+			  </view>
 			</block>	
 			<!-- 待签收 -->
-			<block v-if="orderStatus === 2||orderStatus === 3">
+			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
 			      <!-- <button class="btn">申请售后</button> -->
@@ -143,7 +153,13 @@
 				<navigator url="/pages/order/deliverGoods/index">
 				  <view class="pay-btn">
 					<view class="pay">去发货</view>
-					<view class="remaining-time">剩余05:39:07</view>
+					<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
+						<uni-countdown
+							:show-day="false" 
+							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
+							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
+							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+					</view>
 				  </view>
 				</navigator>
 			  </view>
@@ -196,6 +212,7 @@ import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 import { computed, reactive, ref } from 'vue'
 const IS_SHOW_ALL = ref(false)
 const orderStatus = ref('')
@@ -219,9 +236,6 @@ const closePayPop = () => {
 	payHave.value = false
 }
 
-const contactUs = (e) => {
-  console.log(e)
-}
 const BUYER_TITLE = {
   1: '继续支付', //买家
   2: '待收货订单详情', //买家
@@ -235,7 +249,7 @@ const SELLER_TITLE = {
 }
 
 const getTitle = computed(() => {
-  if(pageType === 1) {
+  if(pageType.value === 1) {
 	return BUYER_TITLE[orderStatus.value] || '订单详情'  
   } else {
 	return SELLER_TITLE[orderStatus.value] || '订单详情' 
@@ -292,6 +306,7 @@ const receiveOrderItemsHandle = async(orderCode) => {
 	}
 }
 
+
 const getOrderDetailHandle = async(orderCode) => {
   uni.showLoading({ title: '' })
   const res = (pageType.value== 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
@@ -308,20 +323,6 @@ const getOrderDetailHandle = async(orderCode) => {
   dataInfo.value = map[_orderSource]
 }
 
-//付款倒计时
-const dateFun = (nowTimeStamp = 0, payExpireTimeStamp = 0) => {
-  //const InfoVO = item.orderSource === '001' ? item.bargainOrderInfoVO : item.publishOrderInfoVO
-  if(!payExpireTimeStamp) return null
-  const diffStamp = payExpireTimeStamp - nowTimeStamp
-  if( diffStamp < 0) return null
-  const myDate = new Date(diffStamp)
-  //myDate.getTime() //获取时间戳
-  const h = myDate.getHours()
-  const m = myDate.getMinutes() 
-  const s = myDate.getSeconds()
-  
-  return { h,m,s}
-}
 
 onLoad((e) => {
   orderStatus.value = e.orderStatus * 1
@@ -335,7 +336,11 @@ onLoad((e) => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-
+  .disabled {
+	background: #C2C2C2;
+	color: #fff;
+	border: none;  
+  }
 .container {
   width: 750rpx;
   height: 100vh;
@@ -392,6 +397,7 @@ onLoad((e) => {
   padding: 20rpx 28rpx;
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
+
 
   .card-section {
     background: #fff;

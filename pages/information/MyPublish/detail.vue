@@ -121,7 +121,7 @@
           <view class="value">
             <view class="radio-box">
               <view class="radio-cell" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-              <view class="radio-cell" :class="formData.transactionMode === 2 && 'active'" @click="formData.transactionMode=2">非担保交易 <text class="tip">!慎选</text></view>
+              <view class="radio-cell" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0">非担保交易 <text class="tip">!慎选</text></view>
             </view>
           </view>
         </view>
@@ -240,6 +240,7 @@ import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 
 const globalConfig = ref(config)
 const areaSelectPop = ref(false)
@@ -305,15 +306,9 @@ const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
 }
 
-//consecutiveNumType: 1: 散钞 2: 十 3:百
-const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
-	const { firstNumber, lastNumber } = headTailBookNoteNumDetailsList[0]
-	return (consecutiveNumType === 1) ? firstNumber : `${firstNumber}…${lastNumber}`
-}
-
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
-	return (summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0
+	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
 })
 
 //说明

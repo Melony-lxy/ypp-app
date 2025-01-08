@@ -37,7 +37,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar" mode="aspectFill"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
-            <view class="contact-seller" @click="clickLxmj(item[idefOrderInfoVO(item.orderSource)].sellerUserId)">联系卖家</view>
+            <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].sellerUserId)">联系卖家</view>
           </view>
 
           <!-- 议价订单 -->
@@ -96,6 +96,7 @@
 					:minute="dateFun(item).m" 
 					:second="dateFun(item).s" />
 				  </view>
+				  <text v-else class="time">支付已超时</text>
 			  </view>
               <view><button v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === 0" @click="toPay(item)" class="btn btn-confirm">继续支付</button></view>
             </view>
@@ -132,8 +133,14 @@
               <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">关闭申请</button>
             </view>
           </block> -->
-          <!-- 待收货、待签收 -->
-          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 || item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
+		   <!-- 待收货 -->
+		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
+		    <view class="action-row">
+		  		<button class="btn disabled" disabled>待发货</button>
+		    </view>
+		  </block>
+          <!-- 待签收 -->
+          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
               <!-- <button class="btn" @tap="applyAfterSales">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
@@ -180,8 +187,9 @@ import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder } from '/api/order/order.js'
-import { createChatChannel } from '/api/chat/chat.js'
 import PayPop from '@/components/payPop/PayPop.vue'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
@@ -249,18 +257,15 @@ const idefOrderInfoVO = (orderSource) => {
   }
   return map[orderSource]
 }
-const getCrownNumbers = (arr) => {
-  return arr.join('、') || ''
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
-const clickLxmj = (oppositeUserId) => {
-		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
-			const conversationID = 'C2C' + '463680222';
-			uni.navigateTo({
-				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
-			});
-		})
-}
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -407,18 +412,9 @@ const dateFun = (item) => {
   	  '003': commonOrderInfoVO
   }
   const InfoVO = map[item.orderSource]
-
   const { nowTimeStamp = 0, payExpireTimeStamp = 0} = InfoVO
-  if(!payExpireTimeStamp) return null
   const diffStamp = payExpireTimeStamp - nowTimeStamp
-  if( diffStamp < 0) return null
-  const myDate = new Date(diffStamp)
-  //myDate.getTime() //获取时间戳
-  const h = myDate.getHours()
-  const m = myDate.getMinutes() 
-  const s = myDate.getSeconds()
-  
-  return { h,m,s}
+  return diffTime(nowTimeStamp, payExpireTimeStamp)
 }
 
 
@@ -648,16 +644,20 @@ defineExpose({ isShowPop })
 
   .action-row {
     text-align: right;
-    padding-top: 28rpx;
   }
 
   .btn {
     height: 56rpx;
     line-height: 56rpx;
+	
+	&.disabled {
+		background: #C2C2C2;
+		color: #fff;
+		border: none;
+	}
   }
 
   .time-row {
-    padding-top: 28rpx;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -684,6 +684,7 @@ defineExpose({ isShowPop })
   }
 }
 
+.selected-info { margin-bottom: 20rpx;}
 .orderBox-9,
 .orderBox-5,
 .orderBox-6 .orderBox-7 {

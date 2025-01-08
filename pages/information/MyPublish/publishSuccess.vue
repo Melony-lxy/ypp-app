@@ -5,7 +5,7 @@
     <view class="success-box">
       <view class="title">发布成功</view>
 	  <navigator url="/pages/information/MyPublish/index"><button class="subimt-btn">查看发布列表</button></navigator>
-	  <navigator url="/" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
+	  <navigator url="/pages/index" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
     </view>
   </view>
 </template>

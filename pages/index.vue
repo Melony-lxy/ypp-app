@@ -68,7 +68,7 @@
 			  <view v-show="currentTabIndex === 0">
 			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 			      <view class="deal-list">
-			        <view class="item-row" v-for="item in 25">
+			        <!-- <view class="item-row">
 			          <view class="top-info">
 			            <view class="title">2024年贺岁龙纪念钞</view>
 			            <view class="count">1200张</view>
@@ -91,7 +91,32 @@
 			              <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
 			            </view>
 			          </view>
-			        </view>
+			        </view> -->
+					<view class="item-row" v-for="item in finishedOrderList">
+					  <view class="top-info">
+					    <view class="title">{{ item.productName }}</view>
+					    <view class="count">{{ item.totalCount }}张</view>
+					    <view class="price">¥{{ item.totalPrice }}</view>
+					  </view>
+					  <view class="role-panel">
+					    <view class="role-cell">
+					      <view class="avatar">
+					        <text class="mark">卖</text>
+					        <image class="img" :src="item.sellerAvatar"></image>
+					      </view>
+					      <view class="nick-name">{{ item.sellerNickName }}</view>
+					    </view>
+						<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+					    <view class="role-cell">
+					      <view class="avatar">
+					        <text class="mark buyer">买</text>
+					        <image class="img" :src="item.buyerAvatar"></image>
+					      </view>
+					      <view class="nick-name">{{ item.buyerNickName  }}</view>
+					    </view>
+					  </view>
+					</view>
+					<view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
 			      </view>
 			    </view>
 			  </view>
@@ -127,6 +152,7 @@
   import { myPublishList } from '@/api/information/publish.js'
   import { finishedOrderDetail } from '@/api/order/order.js'
   const imageListDom = ref()
+  const finishedOrderList = ref([])
   
   //获取出售列表
   const getMyPublishList = () => {
@@ -155,7 +181,7 @@
 	    pageSize: 30
 	  }
 	const res = await finishedOrderDetail(params)  
-	console.log(res)
+	finishedOrderList.value = res.data.row || []
   }
 	 
 	const nickName = computed(() => store.state.user.nickName);
@@ -330,6 +356,11 @@
 		color: #FFFFFF;
 		line-height: 28rpx;
 		text-align: center;
+	}
+	.noData {
+		text-align: center;
+		padding: 50rpx 0;
+		color: #ccc;
 	}
 	.deal-info-header {
 		display: flex;
@@ -761,6 +792,7 @@
 						font-size: 24rpx;
 						color: #ABABAB;
 						-webkit-box-orient: vertical;
+						flex: 1;
 					}
 					
 				}
