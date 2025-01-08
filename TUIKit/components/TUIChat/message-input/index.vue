@@ -30,14 +30,14 @@
         @insertAt="insertAt"
         @onAtListOpen="onAtListOpen"
       />
-      <Icon
+      <!-- <Icon
         v-if="isRenderEmojiPicker"
         class="icon icon-face"
         :file="faceIcon"
         :size="'23px'"
         :hotAreaSize="'3px'"
         @onClick="changeToolbarDisplayType('emojiPicker')"
-      />
+      /> -->
       <Icon
         v-if="isRenderMore"
         class="icon icon-more"

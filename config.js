@@ -14,7 +14,7 @@ const config = {
 		// 应用版本
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.0.7",
+		appVersion: "1.1.0",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",

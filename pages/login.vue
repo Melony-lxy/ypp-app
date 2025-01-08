@@ -51,6 +51,7 @@
 		onLoad
 	} from "@dcloudio/uni-app";
 	import { TUILogin } from '@tencentcloud/tui-core';
+	import * as Push from '@/uni_modules/TencentCloud-Push';
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
 	import store from '@/store'
@@ -203,13 +204,34 @@
 
 			uni.$userID = chatId.value;
 			uni.$userSig = userSign.value;
+			console.log('uni.$SDKAppID ', uni.$SDKAppID);
+			console.log('uni.$appKey ', uni.$appKey);
+			console.log('uni.$userID ', uni.$userID);
+			console.log('uni.$userSig) ', uni.$userSig);
+			
 			TUILogin.login({
-				SDKAppID: uni.$SDKAppID,
-				userID: uni.$userID,
-				userSig: uni.$userSig,
-				useUploadPlugin: true, // If you need to send rich media messages, please set to true.
-				framework: `vue3` // framework used vue2 / vue3
-			}).catch(() => {});
+					SDKAppID: uni.$SDKAppID,
+					userID: uni.$userID,
+					userSig: uni.$userSig,
+					useUploadPlugin: true, // If you need to send rich media messages, please set to true.
+					framework: `vue3` // framework used vue2 / vue3
+				})
+				.catch(() => {});
+
+			Push.setRegistrationID(uni.$userID, () => {
+				console.log('setRegistrationID ok', uni.$userID);
+				Push.registerPush(uni.$SDKAppID, uni.$appKey, (data) => {
+					console.log('registerPush ok', data);
+					Push.getRegistrationID((registrationID) => {
+						console.log('getRegistrationID ok', registrationID);
+					});
+				}, (errCode, errMsg) => {
+					console.error('registerPush failed', errCode, errMsg);
+				});
+			});
+
+
+
 
 			if (tabNum.value == 0) {
 				uni.switchTab({
