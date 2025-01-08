@@ -40,13 +40,46 @@
 	});
 
 	const onTotalUnreadMessageCountUpdated = (event) => {
-		console.log(event.data); // 当前单聊和群聊会话的未读总数
-		let count = event.data > 99 ? '99+' : event.data + ''
-		uni.setTabBarBadge({
-			index: 2,
-			text: count + ''
-		})
+		console.log('未读消息个数：' + event.data);
+		let count = event.data ? event.data : 0;
+		let textMsg = count > 99 ? '99+' : count + '';
+
+		if (count > 0) {
+			console.log('添加角标...');
+			uni.setTabBarBadge({
+				index: 2,
+				text: textMsg,
+				success: () => {
+					console.log('角标添加成功');
+				},
+				fail: (err) => {
+					console.error('角标添加失败', err);
+				}
+			});
+		} else {
+			console.log('移除角标...');
+			// uni.removeTabBarBadge({
+			// 	index: 2,
+			// 	success: () => {
+			// 		console.log('角标移除成功');
+			// 	},
+			// 	fail: (err) => {
+			// 		console.error('角标移除失败', err);
+			// 	}
+			// });
+			uni.setTabBarBadge({
+				index: 2,
+				text: textMsg,
+				success: () => {
+					console.log('角标添加成功');
+				},
+				fail: (err) => {
+					console.error('角标添加失败', err);
+				}
+			});
+		}
 	};
+
 	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
 
 
