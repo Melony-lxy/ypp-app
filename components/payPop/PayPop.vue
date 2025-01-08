@@ -96,7 +96,7 @@
 	};
 	const goPay = () => {
 		console.log('进来支付了')
-		popConfirmZhifu.value.open();
+		
 		if (payType.value == 0) {
 			gotoWeixin();
 		} else if (payType.value == 1) {
@@ -104,6 +104,7 @@
 		} else {
 
 		}
+		
 
 	};
 	const gotoZhifubao = () => {
@@ -118,6 +119,7 @@
 			plus.runtime.openURL(res.data.qr_code_topic, function(error) {
 				console.error('打开第三方应用失败: ' + error.message);
 			})
+			popConfirmZhifu.value.open();
 		})
 	};
 
@@ -150,6 +152,7 @@
 						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
 						type: 2, // 微信小程序版本类型，
 					});
+					popConfirmZhifu.value.open();
 				} else {
 					uni.showToast({
 						title: "请安装微信",
