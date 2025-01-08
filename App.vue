@@ -1,15 +1,14 @@
 <script setup>
 	//腾讯聊天IM
 	import { TUIChatKit } from './TUIKit';
+	import { TUILogin } from '@tencentcloud/tui-core';
 	TUIChatKit.init();
 	uni.$SDKAppID = 1600042933;
 	uni.$appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU';
 
 	// 集成 TencentCloud-Push
 	import * as Push from '@/uni_modules/TencentCloud-Push';
-	// const SDKAppID = 1600042933; // 您的 SDKAppID
-	// const appKey = 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU'; // 客户端密钥
-	
+
 
 	// 监听通知栏点击事件，获取推送扩展信息
 	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
@@ -42,8 +41,13 @@
 		getQiangGeng
 	} from '@/api/system/user.js';
 	import {
-		ref
-	} from 'vue'
+		ref,
+		computed
+	} from 'vue';
+	import store from '@/store';
+	const ifLogin = computed(() => store.state.user.ifLogin);
+	const chatId = computed(() => store.state.user.chatId);
+	const userSign = computed(() => store.state.user.userSign);
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	import publishView from '@/utils/publishView.js'
 	import forceUpdateView from '@/utils/forceUpdateView.js'
@@ -56,6 +60,18 @@
 
 		openinstall.init();
 
+		if (ifLogin.value) {
+			uni.$userID = chatId.value;
+			uni.$userSig = userSign.value;
+			TUILogin.login({
+					SDKAppID: uni.$SDKAppID,
+					userID: uni.$userID,
+					userSig: uni.$userSig,
+					useUploadPlugin: true, // If you need to send rich media messages, please set to true.
+					framework: `vue3` // framework used vue2 / vue3
+				})
+				.catch(() => {});
+		}
 
 
 		// tabbar中间按钮点击事件
@@ -97,10 +113,4 @@
 
 <style lang="scss">
 	@import '@/static/scss/index.scss';
-
-	::v-deep {
-		.uni-tabbar-border {
-			background: rgba(0, 0, 0, 0.1) !important;
-		}
-	}
 </style>
