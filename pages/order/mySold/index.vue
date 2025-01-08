@@ -59,7 +59,7 @@
 			<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource) "
 			  @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  <view class="img-box">
-			    <image class="img" src="/static/images/information/hsc.png"  mode="aspectFit"></image>
+			    <image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]"  mode="aspectFit"></image>
 			  </view>
 			  <view class="right-info">
 			    <view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
