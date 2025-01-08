@@ -5,25 +5,24 @@
       <view class="header-info">
         <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
         <view class="title">他的店铺</view>
-        <view class="contact">
+        <view class="contact" @click="createChatEvent(otherUserId)">
           <image class="img" src="/static/images/information/contact-2.png"></image>
           私聊
         </view>
       </view>
       <view class="user-info">
         <view class="avatar-info">
-          <image class="avatar" src="/static/images/profile.png"></image>
+		  <image class="avatar" :src="statisticsInfo.userAvatar"></image>
           <view>
-            <view class="user-name">用户名称</view>
+            <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
-              <image class="icon-type" src="/static/images/information/personal.png"></image>
-              <image class="icon-type" src="/static/images/information/enterprise.png"></image>
+			  <image class="icon-type" :src="(statisticsInfo.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
             </view>
           </view>
         </view>
         <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">15.6万</text>
-          <text class="label">交易次数</text><text class="value">168次</text>
+          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount/10000 }}万</text>
+          <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
       <view class="titleH3">售卖中</view>
@@ -36,12 +35,20 @@
 </template>
 <script setup>
   import { onLoad, onReachBottom } from '@dcloudio/uni-app'
-
   import { ref, reactive, getCurrentInstance, nextTick } from 'vue'
+  import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
   import { myPublishList } from '@/api/information/publish.js'
+  import { createChatEvent } from '@/utils/common.js'
+  
   const imageListDom = ref()
+  const otherUserId = ref('')
+  const statisticsInfo = ref({
+  	verificationType: '',
+  	nickName: ''
+  })
+  
   const navigateBackHandle = () => {
   	  uni.navigateBack({
   	  	delta: 1,
@@ -54,6 +61,7 @@
   	  nextTick(() => {
   		const _IMAGE_DOM = imageListDom.value
   		const params = {
+		  userId: otherUserId.value,
   		  orderStatus: 0,
   		  pageNum: _IMAGE_DOM.state.pages.page -1,
   		  pageSize: 15
@@ -68,6 +76,18 @@
   		})
   	  })
   }
+  
+  const statisticsOrderCountAndAmountHandle = async(userId) => {
+  	const res = await statisticsOrderCountAndAmount({ userId })
+  	if(res.code !== 200) return
+  	statisticsInfo.value = res.data
+  }
+  
+  onLoad((e) => {
+	 const userId = e.userId
+	 otherUserId.value = userId
+	 statisticsOrderCountAndAmountHandle(userId)
+  })
   
   // function getData() {
 	 //  nextTick(() => {

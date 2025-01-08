@@ -101,13 +101,13 @@
       <view class="submit-info">
         <view class="left">
           <view class="link">
-            <navigator url="/pages/information/store/index"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
+            <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
           <view class="link" @click="createChatEvent(dataObj.userId)">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
-        <navigator :url="`/pages/information/goodsDetail/orderConfirm?id=${publishOrderId}&pageType=1`">
+        <navigator :url="`/pages/information/goodsDetail/orderConfirm?id=${publishOrderId}&pageType=1&nickName=${statisticsInfo.nickName}&verificationType=${statisticsInfo.verificationType}`">
 			<button class="btn-submit">立即购买</button>
 		</navigator>
       </view>
@@ -129,7 +129,10 @@ const showAll = ref(false)
 const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
-const statisticsInfo = ref(null)
+const statisticsInfo = ref({
+	verificationType: '',
+	nickName: ''
+})
 const vuex_user_Id = ref('')
 
 const map_priceMode = ref({
@@ -305,7 +308,7 @@ onLoad((e) => {
   .desc {
     color: #2C2E3A;
     font-size: 28rpx;
-    margin-bottom: 28rpx;
+    margin-bottom: 34rpx;
   }
 }
     .mark {

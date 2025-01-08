@@ -11,17 +11,18 @@
 	    </view>
 	  </view>
 	  <view class="loading" v-if="!noMoreData">加载中…</view>
-	  <view v-if="!state.totalList.length" class="loading">暂无数据</view>
+	  <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view>
   </view>
 </template>
 <script setup>
-  import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+  import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
   import { data } from './data.js'
   import { ref, reactive, getCurrentInstance } from 'vue'
   import childItem from './child-item.vue'
   const { proxy } = getCurrentInstance()
   const emit = defineEmits(['getData'])
   const noMoreData = ref(false)
+  const loading = ref(true)
   
   const state = reactive({
     columnNum: 2,
@@ -35,6 +36,7 @@
   })
   onLoad(() => {
     setDefaultData()
+	loading.value = true
     emit('getData')
   })
   
@@ -49,6 +51,7 @@
   // 模拟获取数据
   function getData() {
     if (state.pages.page == 1) setDefaultData()
+	loading.value = true
 	emit('getData')
     // return new Promise((resolve) => {
     //   setTimeout(() => {
@@ -63,7 +66,18 @@
   onReachBottom(() => {
 	if(noMoreData.value) return
     state.pages.page++
+	loading.value = true
     emit('getData')
+  })
+  
+  onPullDownRefresh(() => {
+	// state.pages.page = 
+	setDefaultData()
+	loading.value = true
+	emit('getData')
+	setTimeout(() => {
+	    uni.stopPullDownRefresh()
+	}, 600)
   })
 
   /** @图片加载成功 **/
@@ -73,6 +87,7 @@
 
   /** @加载下一个元素 **/
   function loadNextItem() {
+	loading.value = false
     const totalLength = Object.values(state.columnData).flat().length
     if (totalLength == state.totalList.length) return
     state.columnData[state.minHeightColNum].push(state.totalList[totalLength])
@@ -104,7 +119,6 @@
       })
   }
 
-  /** @封装[jvideo](https://v.ixigua.com/iNQLjWJS/)查询DOM **/
   function $(selecter, proxy) {
     return new Promise((resolve) => {
       uni
