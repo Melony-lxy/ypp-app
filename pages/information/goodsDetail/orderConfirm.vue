@@ -16,10 +16,10 @@
 	  </view>
 
       <view class="card-section goods-panel">
-<!--       <view class="header-title">
-          <image class="icon-type" src="/static/images/information/enterprise.png"></image>
-          用户名称
-        </view> -->
+        <view class="header-title" v-if="_params">
+		   <image class="icon-type" :src="(_params.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+           {{ _params.nickName }}
+        </view>
         <view class="goods-box">
           <view class="img-panel">
             <image class="img" :src="bannerList[0]" mode="heightFix"></image>
@@ -102,6 +102,7 @@ const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的
 const showBtn = ref(true)
 const bannerList = ref([])
+const _params = ref(null)
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
@@ -151,6 +152,7 @@ const closePayPop = () => {
 }
 
 onLoad((e) => {
+  _params.value = e
   id.value = e.id
   gePublishDetailHandle(e.id)
 })
@@ -188,6 +190,7 @@ onLoad((e) => {
   border-radius: 12rpx;
   padding: 24rpx 20rpx;
   margin-bottom: 20rpx;
+  
 
   .address {
     font-weight: 400;
