@@ -2,7 +2,7 @@
 <template>
   <view class="child-item" :class="{ isShow }" @click="goToDetail(item)">
     <view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-    <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/logo/mipmap-mdpi/1024-1024.png'"
+    <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png'"
       mode="widthFix" @load="load" @error="load" />
     <view class="info-section">
       <view class="title">{{ item.productName }}</view>
