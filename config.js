@@ -9,9 +9,7 @@ const config = {
 	// baseUrl: 'http://192.168.1.97:8080',
 	// 应用信息
 	appInfo: {
-		// 应用名称
-		name: "ypp-app-vue3",
-		// 应用版本
+		name: "艺品品",
 		// version: "1.0.0",
 		deviceType: "Android",
 		appVersion: "1.1.0",
@@ -19,11 +17,10 @@ const config = {
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",
 		yybAppId: "1112334947",
-		// 应用logo
 		logo: "/static/logo.png",
-		// 官方网站
 		site_url: "https://yipinhui.shop",
-		// 政策协议
+		SDKAppID: 1600042933,
+		appKey: 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU',
 		agreements: [{
 				title: "用户协议",
 				url: "https://www.yipinhui.shop/user_agreement.html"
