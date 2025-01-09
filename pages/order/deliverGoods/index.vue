@@ -16,6 +16,7 @@
             <view class="right-info">
               <view class="title">{{ dataInfo.productName }}</view>
               <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+			  <view class="price"> ¥ <text style="font-size: 32rpx;">{{ dataInfo.totalPrice }}</text></view>
             </view>
           </view>
           <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
@@ -25,7 +26,7 @@
         <block v-else>
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
           <view class="selected-info">
-            <view class="selected-title">选择冠号(共{{ dataInfo.crownNumbers.length }}张)</view>
+            <view class="selected-title">选择冠号(共{{ dataInfo.totalCount }}张)</view>
             <view class="selected-main">
               {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
@@ -61,7 +62,7 @@
 
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section">
-        <button class="contact-btn" open-type="contact">
+        <button class="contact-btn" @click="createChatEvent(dataInfo.buyerUserId)">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
         <view class="btn-group" @tap="submitHandle">
@@ -77,6 +78,7 @@ import { getSellerOrderDetail, shipOrderItems } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
+import { createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderCode = ref('')
 const orderSource = ref('001')
@@ -108,8 +110,13 @@ const submitHandle = async () => {
   }
 }
 
-const getCrownNumbers = (arr) => {
-  return arr.join('、') || ''
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
 const getUploadImg = (imgList) => {

@@ -94,3 +94,11 @@ export function finishedOrderDetail(data) {
 		data: data
 	})
 }
+
+export function testPay(data) {
+	return request({
+		url: '/order/order/testPay ',
+		method: 'post',
+		data: data
+	})
+}

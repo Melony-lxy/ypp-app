@@ -14,7 +14,7 @@
               <image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
             </view>
             <view class="right-info">
-              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
+              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.souvenirCoinNumber }}</text></view>
 			  <view class="desc">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
               <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">
@@ -125,7 +125,8 @@
             </view>
           </view>
         </view>
-        <view class="cell-row-spe">
+		
+       <!-- <view class="cell-row-spe">
           <view class="label">
 			  交易保证金 
 			 <view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block;">
@@ -146,13 +147,10 @@
 			<view class="last-value">20%</view>
           </view>
 		  <slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
-    <!--      <view class="progress-bar">
-            <view class="bar-active" style="width: 25%;"><text class="bar-dot"></text></view>
-          </view> -->
         </view>
         <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
-        <view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
         </block>
+		<view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view> -->
 	  </view>
 	
 
@@ -280,9 +278,9 @@ const formData = ref({
 	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
-	needTradeMargin: true, //交易保证金
+	needTradeMargin: false, //交易保证金
 	descriptionDetails: '', //描述
-	agreeMarginRules: false, //同意保证金
+	agreeMarginRules: true, //同意保证金
 	// agreeDeal: true, //同意买卖协议
 	currentCargoStatus: 0, //当前货物状态 0 现货
 	shippingProvince: null, //发货省份

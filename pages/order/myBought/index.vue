@@ -23,6 +23,7 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
+			 <button @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button>
             <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
@@ -147,6 +148,13 @@
             </view>
           </block>
           <!-- 待签收 -->
+		  <!-- 待收货 -->
+		 <view class="receipt-tip"
+		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].isOverdueCollection">
+		   卖家催收了该订单，记得确认收货哦～
+		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+		   <!-- <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons> -->
+		 </view>
           <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="label">快递单号:</view>
             <view class="number-info">
@@ -186,7 +194,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-import { saveBargainOrder } from '/api/order/order.js'
+import { saveBargainOrder, testPay } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 
@@ -265,7 +273,9 @@ const getCrownNumbers = (arr = []) => {
 	})
 	return str.substr(1)
 }
-
+const testPayHandle = async(orderCode)=> {
+	const res = await testPay({ orderCode })
+}
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -508,11 +518,12 @@ defineExpose({ isShowPop })
   border-radius: 0rpx 40rpx 0rpx 0rpx;
   padding: 0 32rpx 0 70rpx;
   display: inline-block;
-  position: absolute;
-  top: -54rpx;
-  left: 35rpx;
+  // position: absolute;
+  // top: -54rpx;
+  // left: 35rpx;
   color: #fff;
   line-height: 54rpx;
+  position: relative;
 
   .monster-icon {
     width: 108rpx;

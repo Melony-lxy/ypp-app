@@ -404,7 +404,7 @@
 		uni.setStorageSync('productType', productCategoryId.value);
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id +
-				'&productCategoryId=' + productCategoryId + '&productName=' + productName
+				'&productCategoryId=' + productCategoryId.value + '&productName=' + productName
 		});
 	};
 	const cilckNumberDetail = (crownType, id, tagId, productCategoryIdCan, tagNames, productName) => {

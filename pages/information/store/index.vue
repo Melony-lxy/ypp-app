@@ -130,6 +130,7 @@
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  min-height: 100vh;
 }
 
 .view-body {
