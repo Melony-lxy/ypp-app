@@ -13,7 +13,7 @@
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 
-			<!-- <view class="view-little-two"> -->
+			<view class="view-little-two">
 				<!-- <view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">违约记录</text>
 					<view class="text-wc">
@@ -22,14 +22,14 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view> -->
 				<!-- <view class="view-line"></view> -->
-				<!-- <view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx;">
 					<text class="text-name">实名认证</text>
-					<view class="text-wc" v-if="ifFinished==1">
+					<view class="text-wc" v-if="finishLevel==2">
 						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
 						已实名认证{{verificationType==1?'个人用户':'企业用户'}}
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
-				</view> -->
+				</view>
 				<!-- <view class="view-line2"></view> -->
 				<!-- <view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">绑定银行卡</text>
@@ -38,7 +38,7 @@
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view> -->
-			<!-- </view> -->
+			</view>
 
 
 			<view @click="outUser" class="view-little">
@@ -128,7 +128,7 @@
 	import config from '@/config.js';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
-	const ifFinished = computed(() => store.state.user.ifFinished);
+	const finishLevel = computed(() => store.state.user.finishLevel);
 	const verificationType = computed(() => store.state.user.verificationType);
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
@@ -244,7 +244,7 @@
 		store.dispatch('GetIOSInfo').then(res => {
 			console.log('获取用户res1:' + JSON.stringify(res))
 			console.log('ifLogin.value:' + ifLogin.value)
-			console.log('ifFinished.value:' + ifFinished.value)
+			console.log('finishLevel.value:' + finishLevel.value)
 			console.log('verificationType.value:' + verificationType.value)
 			console.log('chatId.value:' + chatId.value)
 			console.log('userSign.value:' + userSign.value)

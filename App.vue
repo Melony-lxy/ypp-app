@@ -27,7 +27,9 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
+	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	// #endif
 	const flag = ref(0)
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
@@ -90,8 +92,9 @@
 	onLaunch(() => {
 		console.log('App Launch')
 
+		// #ifdef APP-PLUS
 		openinstall.init();
-
+		// #endif
 		if (ifLogin.value) {
 			TUILogin.login({
 					SDKAppID: config.appInfo.SDKAppID,

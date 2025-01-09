@@ -56,10 +56,12 @@
 		TUILogin
 	} from '@tencentcloud/tui-core';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
-	import user from '@/store/modules/user'
-	import config from '@/config.js'
-	import store from '@/store'
+	import user from '@/store/modules/user';
+	import config from '@/config.js';
+	import store from '@/store';
+	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	// #endif
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
 	const codeUrl = ref("");
@@ -206,13 +208,6 @@
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
 
-			// uni.$userID = chatId.value;
-			// uni.$userSig = userSign.value;
-			// console.log('uni.$SDKAppID ', uni.$SDKAppID);
-			// console.log('uni.$appKey ', uni.$appKey);
-			// console.log('uni.$userID ', uni.$userID);
-			// console.log('uni.$userSig) ', uni.$userSig);
-
 			TUILogin.login({
 					SDKAppID: globalConfig.value.appInfo.SDKAppID,
 					userID: chatId.value,
@@ -272,16 +267,16 @@
 			tabNum.value = options.tabNum;
 		}
 
+		// #ifdef APP-PLUS
 		openinstall.getInstall(
 			8,
 			function(result) {
 				let bindData = JSON.parse(result.bindData);
 				loginForm.value.inviteCode = bindData.inviteCode;
 				console.log('loginForm:' + JSON.stringify(loginForm.value))
-
 			}
 		);
-
+		// #endif
 
 	});
 </script>

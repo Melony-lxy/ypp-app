@@ -6,7 +6,7 @@ let storageKey = 'storage_data'
 // 存储节点变量名
 let storageNodeKeys = [constant.userId, constant.userName, constant.nickName, constant.phonenumber, constant.avatar,
 	constant.whetherAdmin, constant.ifLogin, constant.ifMember, constant.inviterCode, constant.inviterCount,
-	constant.ifFinished, constant.verificationType, constant.chatId, constant.userSign
+	constant.finishLevel, constant.verificationType, constant.chatId, constant.userSign
 ]
 
 // 存储的数据

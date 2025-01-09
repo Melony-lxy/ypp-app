@@ -41,8 +41,8 @@ const user = {
 		inviterCode: storage.get(constant.inviterCode),
 		//邀请人数
 		inviterCount: storage.get(constant.inviterCount),
-		// 是否完成   0未完成  1已完成
-		ifFinished: storage.get(constant.iFFinished),
+		// 是否完成   0未完成  1实名认证成功 2银行卡绑定成功
+		finishLevel: storage.get(constant.finishLevel),
 		// 1 - 个人，2 - 企业
 		verificationType: storage.get(constant.verificationType),
 		// chatId
@@ -95,9 +95,9 @@ const user = {
 			state.inviterCount = inviterCount
 			storage.set(constant.inviterCount, inviterCount)
 		},
-		SET_IF_FINISHED: (state, ifFinished) => {
-			state.ifFinished = ifFinished
-			storage.set(constant.ifFinished, ifFinished)
+		SET_FINISHE_LEVEL: (state, finishLevel) => {
+			state.finishLevel = finishLevel
+			storage.set(constant.finishLevel, finishLevel)
 		},
 		SET_VERIFICATION_TYPE: (state, verificationType) => {
 			state.verificationType = verificationType
@@ -147,16 +147,25 @@ const user = {
 					// console.log('userIfNull: '+userIfNull)
 
 					const userId = (userIfNull || user.userId == null) ? 0 : user.userId
-					const userName = (userIfNull || user.userName == "" || user.userName == null) ? "" : user.userName
-					const nickName = (userIfNull || user.nickName == "" || user.nickName == null) ? "" : user.nickName
-					const phonenumber = (userIfNull || user.phonenumber == "" || user.phonenumber == null) ? "" : user.phonenumber
-					const avatar = (userIfNull || user.avatar == "" || user.avatar == null) ? "/static/images/profile.png" : user.avatar
-					const whetherAdmin = (userIfNull || user.whetherAdmin == "" || user.whetherAdmin == null) ? "" : user.whetherAdmin
+					const userName = (userIfNull || user.userName == "" || user.userName == null) ?
+						"" : user.userName
+					const nickName = (userIfNull || user.nickName == "" || user.nickName == null) ?
+						"" : user.nickName
+					const phonenumber = (userIfNull || user.phonenumber == "" || user.phonenumber ==
+						null) ? "" : user.phonenumber
+					const avatar = (userIfNull || user.avatar == "" || user.avatar == null) ?
+						"/static/images/profile.png" : user.avatar
+					const whetherAdmin = (userIfNull || user.whetherAdmin == "" || user
+						.whetherAdmin == null) ? "" : user.whetherAdmin
 					const ifMember = (userIfNull || user.ifMember == null) ? 0 : user.ifMember
-					const inviterCode = (userIfNull || user.inviterCode == "" || user.inviterCode == null) ? "" : user.inviterCode
-					const inviterCount = (userIfNull || user.inviterCount == null) ? 0 : user.inviterCount
-					const ifFinished = (userIfNull || user.ifFinished == null) ? 0 : user.ifFinished
-					const verificationType = (userIfNull || user.verificationType == null) ? 0 : user.verificationType
+					const inviterCode = (userIfNull || user.inviterCode == "" || user.inviterCode ==
+						null) ? "" : user.inviterCode
+					const inviterCount = (userIfNull || user.inviterCount == null) ? 0 : user
+						.inviterCount
+					const finishLevel = (userIfNull || user.finishLevel == null) ? 0 : user
+						.finishLevel
+					const verificationType = (userIfNull || user.verificationType == null) ? 0 :
+						user.verificationType
 					const chatId = (userIfNull || user.chatId == "") ? "" : user.chatId
 					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
 
@@ -170,7 +179,7 @@ const user = {
 					commit('SET_IF_MEMBER', ifMember)
 					commit('SET_INVITER_CODE', inviterCode)
 					commit('SET_INVITER_COUNT', inviterCount)
-					commit('SET_IF_FINISHED', ifFinished)
+					commit('SET_FINISHE_LEVEL', finishLevel)
 					commit('SET_VERIFICATION_TYPE', verificationType)
 					commit('SET_CHAT_ID', chatId)
 					commit('SET_USER_SIGN', userSign)
@@ -201,7 +210,7 @@ const user = {
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
 					commit('SET_INVITER_COUNT', 0)
-					commit('SET_IF_FINISHED', 0)
+					commit('SET_FINISHE_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
@@ -232,7 +241,7 @@ const user = {
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
 					commit('SET_INVITER_COUNT', 0)
-					commit('SET_IF_FINISHED', 0)
+					commit('SET_FINISHE_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")

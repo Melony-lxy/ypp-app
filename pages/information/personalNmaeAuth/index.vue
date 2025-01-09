@@ -11,7 +11,8 @@
 					<text class="text-zdm">姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8"
+						placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -22,7 +23,8 @@
 					<text class="text-zdm">身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18"
+						placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -33,8 +35,12 @@
 					<text class="text-zdm">身份证有效类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze" :class="addForm.certValidityType=='1'?'text-xuanze-selected':'text-xuanze-unselected'" @click="addForm.certValidityType='1'">长期有效</text>
-					<text class="text-xuanze" :class="addForm.certValidityType=='0'?'text-xuanze-selected':'text-xuanze-unselected'" @click="addForm.certValidityType='0'">非长期有效</text>
+					<text class="text-xuanze"
+						:class="addForm.certValidityType=='1'?'text-xuanze-selected':'text-xuanze-unselected'"
+						@click="addForm.certValidityType='1'">长期有效</text>
+					<text class="text-xuanze"
+						:class="addForm.certValidityType=='0'?'text-xuanze-selected':'text-xuanze-unselected'"
+						@click="addForm.certValidityType='0'">非长期有效</text>
 				</view>
 			</view>
 
@@ -44,7 +50,8 @@
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="addForm.certBeginDate" :start="startDate" :end="endDate" @change="bindDateChange">
+					<picker mode="date" :value="addForm.certBeginDate" :start="startDate" :end="endDate"
+						@change="bindDateChange">
 						<view v-if="addForm.certBeginDate">{{addForm.certBeginDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
@@ -58,7 +65,8 @@
 					<text class="text-zdm">证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="addForm.certEndDate" :start="startDate" :end="endDate" @change="bindDateChange2">
+					<picker mode="date" :value="addForm.certEndDate" :start="startDate" :end="endDate"
+						@change="bindDateChange2">
 						<view v-if="addForm.certEndDate">{{addForm.certEndDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
@@ -66,7 +74,43 @@
 				</view>
 			</view>
 
+			<view class="view-input-box">
+				<view class="view-little-input-box">
+					<text class="text-xing">*</text>
+					<text class="text-zdm">卡号</text>
+				</view>
+				<view class="view-little-input-box">
+					<input placeholder="输入卡号" v-model="addForm.cardNo" type="idcard" maxlength="18"
+						placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<image class="image-shuru" src="/static/images/user/enter.png" />
+				</view>
+			</view>
+
+			<view class="view-input-box" @click="clickAreaOpen">
+				<view class="view-little-input-box">
+					<text class="text-xing">*</text>
+					<text class="text-zdm">银行所在地区</text>
+				</view>
+				<view class="view-little-input-box">
+					<text v-if="areaAll" class="text-zdy">{{areaAll}}</text>
+					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
+					<image class="image-shuru" src="/static/images/user/enter.png" />
+				</view>
+			</view>
+
+			<!-- 	<view class="view-input-box" style="border: none;">
+				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
+					<view v-if="!ifJiesuan" class="jiesuan-unselected"></view>
+					<image v-if="ifJiesuan" class="jiesuan-selected" src="/static/images/login/xieyi_.png"></image>
+					<text class="text-zdm">默认为结算卡</text>
+				</view>
+			</view> -->
+
 			<label class="label-qd" @click="clickJumpName">确定</label>
+
+			<AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
+				:shengCode="shengCode" :shiCode="shiCode">
+			</AreaSelect2>
 		</view>
 
 		<view>
@@ -101,9 +145,10 @@
 		onMounted
 	} from 'vue';
 	import {
-		personalAccountOpening
+		personalAccountOpeningAndAccountSet
 	} from '@/api/pay/pay.js';
 	import store from '@/store';
+	import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue';
 	const phonenumber = computed(() => store.state.user.phonenumber);
 
 	// 获取日期方法
@@ -128,6 +173,16 @@
 	const endDate = computed(() => getDate('end'));
 
 	const idYxlx = ref(null);
+	const ifJiesuan = ref(false);
+
+	const areaAll = ref('');
+	const areaSelectPop = ref(false);
+	const shengCode = ref(null);
+	const shiCode = ref(null);
+	// const quCode = ref(null);
+	const shengName = ref(null);
+	const shiName = ref(null);
+	// const quName = ref(null);
 
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
@@ -135,11 +190,16 @@
 	const addForm = ref({
 		name: '',
 		certNo: '',
-		certValidityType: '', // 1 长期。 0 短期
+		certValidityType: '0', // 1 长期。 0 短期
 		certBeginDate: '',
 		certEndDate: '',
-		mobileNo: ''
+		mobileNo: '',
+		provId: '',
+		areaId: '',
+		cardNo: '',
 	})
+
+
 
 	const closePopupCaogao = () => {
 		popupCaogao.value.close()
@@ -160,17 +220,45 @@
 			delta: 1
 		});
 	};
+
+	const closeAreaSelectPop = () => {
+		areaSelectPop.value = false;
+	};
+	const clickAreaOpen = () => {
+		areaSelectPop.value = true;
+	};
+	// 处理选项选择
+	const handleOptionSelected = (obj) => {
+		areaAll.value = obj.areaAll;
+		shengCode.value = obj.shengCode;
+		shiCode.value = obj.shiCode;
+		shengName.value = obj.shengName;
+		shiName.value = obj.shiName;
+		// console.log(obj.provinceCode)
+
+		addForm.value.provId = shengCode.value;
+		addForm.value.areaId = shiCode.value;
+
+
+		console.log('obj:' + JSON.stringify(obj))
+		// console.log('赋值后:' + JSON.stringify(addressVo.value))
+	};
+
+
 	const clickJumpName = () => {
 		// uni.navigateTo({
 		// 	url: '/pages/information/personalBankCard/index'
 		// });
 		addForm.value.mobileNo = phonenumber.value;
 		console.log(JSON.stringify(addForm.value))
-		personalAccountOpening(addForm.value).then(res => {
+		personalAccountOpeningAndAccountSet(addForm.value).then(res => {
 			console.log(JSON.stringify(res))
-			uni.redirectTo({
-				url: '/pages/user/accountSet/index'
-			})
+			if (res.code == 200) {
+				uni.redirectTo({
+					url: '/pages/user/accountSet/index'
+				})
+			}
+
 		})
 
 	};
@@ -281,6 +369,18 @@
 					.text-xuanze-unselected {
 						background: #F8F8F8;
 						color: #2C2E3B;
+					}
+
+					.jiesuan-unselected {
+						width: 30rpx;
+						height: 30rpx;
+						background: #EFEFEF;
+						border-radius: 50%;
+					}
+
+					.jiesuan-selected {
+						width: 30rpx;
+						height: 30rpx;
 					}
 				}
 			}
