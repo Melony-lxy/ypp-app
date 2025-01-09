@@ -52,14 +52,16 @@
 	import {
 		onLoad
 	} from "@dcloudio/uni-app";
-	import {
-		TUILogin
-	} from '@tencentcloud/tui-core';
-	import * as Push from '@/uni_modules/TencentCloud-Push';
+
+	
 	import user from '@/store/modules/user';
 	import config from '@/config.js';
 	import store from '@/store';
 	// #ifdef APP-PLUS
+	import {
+		TUILogin
+	} from '@tencentcloud/tui-core';
+	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
 	const chatId = computed(() => store.state.user.chatId);
@@ -207,7 +209,7 @@
 			// console.log('获取用户res1:' + res)
 			// 登录成功或失败后的操作
 			isClick.value = false; // 重置状态，允许再次点击
-
+			// #ifdef APP-PLUS
 			TUILogin.login({
 					SDKAppID: globalConfig.value.appInfo.SDKAppID,
 					userID: chatId.value,
@@ -230,7 +232,7 @@
 					});
 			});
 
-
+			// #endif
 
 
 			if (tabNum.value == 0) {
