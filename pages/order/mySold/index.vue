@@ -78,6 +78,7 @@
               <view class="time">
 				  发货剩余时间:
 				  <uni-countdown
+				    style="display: inline-block;"
 				    v-if="item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp"
 					:show-day="false" 
 					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
@@ -302,12 +303,13 @@ const remindHandle = async(orderCode) => {
   const res = await urgReceiptOrderItems({ orderCode })
   if(res.code === 200 ) {
 	  uni.showToast({
-	  	title: '提醒成功',
+	  	title: '操作成功',
 	  	duration: 2000,
 		icon:"none"
 	  })
   }
 }
+
 
 //举证
 const goAdduceEvidence = () => {
@@ -337,6 +339,9 @@ defineExpose({ isShowPop })
   background: #f8f8f8;
 }
 
+::v-deep {
+	.uni-countdown__number { color: #bf7d2b !important;}
+}
 .view-body {
   flex: 1;
   padding: 20rpx 28rpx;

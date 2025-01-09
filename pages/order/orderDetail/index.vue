@@ -8,6 +8,7 @@
 		  还剩
 		  <text style="color: #ff5500;">
 			  <uni-countdown
+			    v-if="dataInfo"
 			  	:show-day="false" 
 			  	:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
 			  	:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
@@ -39,8 +40,8 @@
 		   <!-- 发布订单-->
 		 <block v-if="orderSource === '002' || orderSource === '003'">
 			 <view class="publish-pro-info">
-				<view class="img-box" v-if="dataInfo.itemImageUrl">
-				  <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
+				<view class="img-box">
+				  <image class="img" :src="dataInfo.itemImageUrl || (dataInfo.pictureDetails && dataInfo.pictureDetails.split(',')[0])" mode="aspectFit"></image>
 				</view>
 				<view class="right-info">
 				  <view class="title">{{ dataInfo.productName }}</view>
@@ -80,15 +81,15 @@
               <label>快递单号:</label>
               <view class="value">{{ dataInfo.trackingNumber }} | <text class="color_deep" @click="copyClipboar(dataInfo.trackingNumber)">复制</text></view>
             </view>
-            <view class="order-item" v-if="uploadImageList.length">
+   <!--         <view class="order-item" v-if="uploadImageList.length">
               <label>上传照片:</label>
-            </view>
+            </view> -->
 			<!-- itemImageUrl -->
-			<view class="imageListBox">
+	<!-- 		<view class="imageListBox">
 				<view v-for="image in uploadImageList" class="image-item">
 					<image class="uni-uploader__img" :src="image"  @tap="previewImage" :data-src="image"></image>
 				</view>
-			</view>
+			</view> -->
           </view>
         </view>
 <!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -115,7 +116,7 @@
 				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
 				<!-- v-if="dataInfo.isCreateHuiFuOrder === 0" -->
-				<view class="pay-btn"  v-if="dataInfo.isCreateHuiFuOrder === 0">
+				<view class="pay-btn" v-if="dataInfo.isCreateHuiFuOrder === 0">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
 				  <uni-countdown
@@ -125,6 +126,7 @@
 					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
 				 </view>
 				</view>
+				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)"><button class="btn disabled">支付已超时</button></view>
 			  </view>
 			</block>
 			<!-- 待收货 -->
@@ -151,7 +153,7 @@
 			<!-- 卖家去发货（待发货） -->
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
-				<navigator url="/pages/order/deliverGoods/index">
+				<navigator :url="`/pages/order/deliverGoods/index?orderCode=${orderCode}`">
 				  <view class="pay-btn">
 					<view class="pay">去发货</view>
 					<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
@@ -459,14 +461,27 @@ onLoad((e) => {
 }
 	.uni-countdown {
 	  display: inline-block;
+	  font-size: 30rpx;
 	
 	  ::v-deep {
-	
 	    .uni-countdown__number,
 	    .uni-countdown__splitor {
 	      color: #bf7d2b !important;
-	      font-size: 24rpx !important;
+	      font-size: 30rpx !important;
 	    }
 	  }
+	}
+	
+	.pay-btn {
+		line-height: 1;
+		.pay {padding-top: 12rpx;}
+		.uni-countdown {
+		  ::v-deep {
+			.uni-countdown__number,
+			.uni-countdown__splitor {
+			  font-size: 24rpx !important;
+			}
+		  }
+		}	
 	}
 </style>
