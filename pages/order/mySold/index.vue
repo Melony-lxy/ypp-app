@@ -309,7 +309,6 @@ const remindHandle = async(orderCode) => {
   }
 }
 
-
 //举证
 const goAdduceEvidence = () => {
   uni.navigateTo({

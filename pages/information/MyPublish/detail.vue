@@ -465,6 +465,7 @@ const submitHandle = async() => {
   if(orderType.value == 1) { //普通订单
     params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice
 	params.identifyQuantity = normalOtherData.value.identifyQuantity
+	if(!formData.value.pictureDetails) return uni.showToast({ title: '请上传图片', icon: 'none' })
 	const res = id.value ? await updateNormalPublishPackage(params) 
 	                     : await saveNormalPublishPackage(params)
 	
