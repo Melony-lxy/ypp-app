@@ -59,7 +59,7 @@
 	import user from '@/store/modules/user'
 	import config from '@/config.js'
 	import store from '@/store'
-	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
 	const codeUrl = ref("");
@@ -272,15 +272,15 @@
 			tabNum.value = options.tabNum;
 		}
 
-		// openinstall.getInstall(
-		// 	8,
-		// 	function(result) {
-		// 		let bindData = JSON.parse(result.bindData);
-		// 		loginForm.value.inviteCode = bindData.inviteCode;
-		// 		console.log('loginForm:' + JSON.stringify(loginForm.value))
+		openinstall.getInstall(
+			8,
+			function(result) {
+				let bindData = JSON.parse(result.bindData);
+				loginForm.value.inviteCode = bindData.inviteCode;
+				console.log('loginForm:' + JSON.stringify(loginForm.value))
 
-		// 	}
-		// );
+			}
+		);
 
 
 	});
