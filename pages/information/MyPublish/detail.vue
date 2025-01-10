@@ -77,7 +77,7 @@
 				<input 
 				 style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
-				 type="text" 
+				 type="number" 
 				 v-model="normalOtherData.transactionUnitPrice" 
 				 placeholder="请输入">
 				<text> /件</text>
@@ -89,7 +89,7 @@
 				<input 
 				 style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 				 class="input" 
-				 type="text" 
+				 type="number" 
 				 v-model="normalOtherData.identifyQuantity" 
 				 placeholder="请输入">
 				<text> 件</text>

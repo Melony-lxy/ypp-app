@@ -8,8 +8,9 @@
 		  还剩
 		  <text style="color: #ff5500;">
 			  <uni-countdown
-			    v-if="dataInfo"
-			  	:show-day="false" 
+			    v-if="dataInfo && (dataInfo.receiveExpireTimeStamp > dataInfo.nowTimeStamp)"
+			  	:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).d" 
+				:day="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).d" 
 			  	:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
 			  	:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
 			  	:second="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
@@ -35,7 +36,7 @@
 		<!-- <view class="control-box" :class="!IS_SHOW_ALL && 'part-info'"> -->
         <view class="control-box">
           <!-- 已选冠号列表 -->
-          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownDetailVOs" />
+          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownNumbers" />
 			
 		   <!-- 发布订单-->
 		 <block v-if="orderSource === '002' || orderSource === '003'">
@@ -55,7 +56,7 @@
 		  
           <!-- order-info-box start -->
           <view class="order-info-box">
-            <view class="order-item">
+            <view class="order-item" v-if="dataInfo.referencePrice">
               <label>参考总价:</label>
               <view class="value price">¥{{ dataInfo.referencePrice }}</view>
             </view>
@@ -81,15 +82,15 @@
               <label>快递单号:</label>
               <view class="value">{{ dataInfo.trackingNumber }} | <text class="color_deep" @click="copyClipboar(dataInfo.trackingNumber)">复制</text></view>
             </view>
-   <!--         <view class="order-item" v-if="uploadImageList.length">
+           <view class="order-item" v-if="dataInfo.sentPictUrls.length">
               <label>上传照片:</label>
-            </view> -->
+            </view>
 			<!-- itemImageUrl -->
-	<!-- 		<view class="imageListBox">
-				<view v-for="image in uploadImageList" class="image-item">
-					<image class="uni-uploader__img" :src="image"  @tap="previewImage" :data-src="image"></image>
+			<view class="imageListBox">
+				<view v-for="image in dataInfo.sentPictUrls" class="image-item">
+					<image class="uni-uploader__img" :src="image"  @tap="previewImage" mode="aspectFit" :data-src="image"></image>
 				</view>
-			</view> -->
+			</view>
           </view>
         </view>
 <!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -158,7 +159,8 @@
 					<view class="pay">去发货</view>
 					<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
 						<uni-countdown
-							:show-day="false" 
+							:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
+							:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
 							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
 							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
 							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
@@ -290,7 +292,7 @@ const previewImage = (e) => {
   const currentImg = e.target.dataset.src
   uni.previewImage({
   	current: currentImg,
-  	urls: uploadImageList.value
+  	urls: dataInfo.value.sentPictUrls
   })
 }
 
@@ -373,13 +375,13 @@ onLoad((e) => {
 	    width: 134rpx;
 	    height: 134rpx;
 	    position: relative;
-	    background: #fafafa;
+	    background: #FFF7DE;
 	    border-radius: 16rpx;
 	  
 	  
 	    image {
-	      width: 100%;
-	      height: 100%;
+	      max-width: 100%;
+	      max-height: 100%;
 	      border-radius: 16rpx;
 	    }
 	  }

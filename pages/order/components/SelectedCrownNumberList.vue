@@ -5,11 +5,11 @@
    <view class="select-wrap">
      <view class="item-row" v-for="(item, i) in data" :key="`m-${i}`">
         <view class="info-row">
-          <text class="number">{{ item.crownNumber }}</text>
+          <text class="number">{{ getPublishPackageItemDTOList(item.crownType, item.numDetails) }}</text>
           <text class="price">¥{{ item.referencePrice }}</text>
         </view>
         <view class="mark-row">
-          <text class="mark">{{ item.appearanceName }}</text><text class="mark">{{ item.certificationLabelName }}</text>
+          <text class="mark">{{ item.productConditionName }}</text><text class="mark">{{ item.productRateName }}</text>
         </view>
       </view>
     </view>
@@ -18,6 +18,7 @@
 
 <script setup>
 import { ref, reactive } from "vue"
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 const props = defineProps({
 	data: {
 		type: Array,
