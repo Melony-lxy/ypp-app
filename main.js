@@ -16,7 +16,6 @@ try {
 		);
 	}
 
-	// 统一 vue2 API Promise 化返回格式与 vue3 保持一致
 	uni.addInterceptor({
 		returnValue(res) {
 			if (!isPromise(res)) {
@@ -41,10 +40,14 @@ const app = new Vue({
 app.$mount()
 // #endif
 
+
+
 // #ifdef VUE3
 import {
 	createSSRApp
 } from 'vue'
+
+
 
 import {
 	addPermisionInterceptor,
