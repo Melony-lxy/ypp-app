@@ -35,7 +35,7 @@
 		<!-- <view class="control-box" :class="!IS_SHOW_ALL && 'part-info'"> -->
         <view class="control-box">
           <!-- 已选冠号列表 -->
-          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownDetailVOs" />
+          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownNumbers" />
 			
 		   <!-- 发布订单-->
 		 <block v-if="orderSource === '002' || orderSource === '003'">
@@ -81,15 +81,15 @@
               <label>快递单号:</label>
               <view class="value">{{ dataInfo.trackingNumber }} | <text class="color_deep" @click="copyClipboar(dataInfo.trackingNumber)">复制</text></view>
             </view>
-   <!--         <view class="order-item" v-if="uploadImageList.length">
+           <view class="order-item" v-if="dataInfo.sentPictUrls.length">
               <label>上传照片:</label>
-            </view> -->
+            </view>
 			<!-- itemImageUrl -->
-	<!-- 		<view class="imageListBox">
-				<view v-for="image in uploadImageList" class="image-item">
+			<view class="imageListBox">
+				<view v-for="image in dataInfo.sentPictUrls" class="image-item">
 					<image class="uni-uploader__img" :src="image"  @tap="previewImage" :data-src="image"></image>
 				</view>
-			</view> -->
+			</view>
           </view>
         </view>
 <!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -290,7 +290,7 @@ const previewImage = (e) => {
   const currentImg = e.target.dataset.src
   uni.previewImage({
   	current: currentImg,
-  	urls: uploadImageList.value
+  	urls: dataInfo.value.sentPictUrls
   })
 }
 

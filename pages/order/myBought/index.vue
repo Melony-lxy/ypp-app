@@ -454,7 +454,6 @@ defineExpose({ isShowPop })
 
 .courier-number {
   font-size: 28rpx;
-  margin-top: 22rpx;
   border-top: 2rpx dashed #F3F3F3;
   border-top: 2rpx dashed #f8f8f8;
   padding: 25rpx 0 5rpx;
@@ -524,6 +523,7 @@ defineExpose({ isShowPop })
   color: #fff;
   line-height: 54rpx;
   position: relative;
+
 
   .monster-icon {
     width: 108rpx;
