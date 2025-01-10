@@ -29,3 +29,11 @@ export function personalAccountOpeningAndAccountSet(data) {
 		data: data
 	})
 }
+
+//  获取微信/支付宝是否支持
+export function getPayChannelConfig() {
+	return request({
+		url: '/pay/pays/noToken/getPayChannelConfig',
+		method: 'post'
+	})
+}

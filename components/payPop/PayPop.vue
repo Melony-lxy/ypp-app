@@ -10,7 +10,7 @@
 				<view class="view-pay-hang">
 					<text class="text-xzzffs">选择支付方式</text>
 				</view>
-				<view class="view-pay-hang" @click="clickSelectPayType(0)">
+				<view class="view-pay-hang" @click="clickSelectPayType(0)" v-if="supportWechat=='Y'">
 					<view class="view-pat-left">
 						<image class="image-zhifu-biao" src="/static/images/pay/weixin_pay.png"></image>
 						<text class="text-zhifu-zi">微信支付</text>
@@ -18,7 +18,7 @@
 					<image v-if="payType==0" class="image-select" src="/static/images/pay/dui_select.png"></image>
 					<image v-else class="image-select" src="/static/images/pay/yuan_unselect.png"></image>
 				</view>
-				<view class="view-pay-hang" @click="clickSelectPayType(1)">
+				<view class="view-pay-hang" @click="clickSelectPayType(1)" v-if="supportAliPay=='Y'">
 					<view class="view-pat-left">
 						<image class="image-zhifu-biao" src="/static/images/pay/ali_pay.png"></image>
 						<text class="text-zhifu-zi">支付宝支付</text>
@@ -50,7 +50,11 @@
 		onMounted
 	} from 'vue';
 	import {
-		payScan
+		onLoad
+	} from "@dcloudio/uni-app";
+	import {
+		payScan,
+		getPayChannelConfig
 	} from '@/api/pay/pay.js';
 	import {
 		getToken
@@ -58,7 +62,9 @@
 	const selectType = ref(0);
 	const popZhifu = ref(null);
 	const popConfirmZhifu = ref(null);
-	const payType = ref(0);
+	const payType = ref(null);
+	const supportWechat = ref('N');
+	const supportAliPay = ref('N');
 
 	const props = defineProps({
 		orderCode: {
@@ -96,15 +102,18 @@
 	};
 	const goPay = () => {
 		console.log('进来支付了')
-		
+
 		if (payType.value == 0) {
 			gotoWeixin();
 		} else if (payType.value == 1) {
 			gotoZhifubao();
 		} else {
-
+			uni.showToast({
+				title: '请先选择支付类型',
+				icon: "none",
+			})
 		}
-		
+
 
 	};
 	const gotoZhifubao = () => {
@@ -173,7 +182,13 @@
 			emit('close');
 		}
 	}
-
+	onLoad(() => {
+		getPayChannelConfig().then(res => {
+			console.log(JSON.stringify(res))
+			supportWechat.value = res.data.supportWechat;
+			supportAliPay.value = res.data.supportAliPay;
+		})
+	})
 	onMounted(() => {
 		popZhifu.value.open();
 	})
