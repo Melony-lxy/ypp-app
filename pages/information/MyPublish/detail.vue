@@ -222,9 +222,15 @@
     </view>
 <!-- 	<div style="background: #fff; height:300rpx;">{{ formData }}</div> -->
 	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
-	<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-		:sheng="formData.shippingProvince" :shi="formData.shippingCity" :qu="quIndex">
-	</AreaSelect>
+<!-- 	<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
+		:sheng="formData.shippingProvince" :shi="formData.shippingCity">
+	</AreaSelect> -->
+	<AreaSelect2 
+	  v-if="areaSelectPop" 
+	  @close="closeAreaSelectPop" 
+	  @optionSelected="handleOptionSelected"
+	  :shengCode="formData.shippingProvince" 
+	  :shiCode="formData.shippingCity" />
   </view>
 </template>
 
@@ -233,7 +239,7 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
-import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
+import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
 import config from '@/config.js'
@@ -437,28 +443,16 @@ const openEditPop = (data, i) => {
 
 //新建
 const submitHandle = async() => {
- //  const _msg = {
-	// 'agreeMarginRules': '请同意保证金规则',
-	// 'agreeDeal': '艺品双方买卖协议未勾选',
- //  }
-  if(!formData.value.agreeMarginRules) {
-  	  return uni.showToast({ title: '请同意保证金规则', icon: 'none' })
-  }
-  if(!agreeDeal.value) {
-	  return uni.showToast({ title: '艺品双方买卖协议未勾选', icon: 'none' })
-  }
+  if(!formData.value.agreeMarginRules) return uni.showToast({ title: '请同意保证金规则', icon: 'none' })
+  if(!agreeDeal.value) return uni.showToast({ title: '艺品双方买卖协议未勾选', icon: 'none' })
+  if(!formData.value.shippingProvince) return uni.showToast({ title: '请选择发货地区', icon: 'none' })
   const _id = id.value
   const params = {
 	  ...formData.value, 
 	  publishPackageItemDTOList: publishPackageItemDTOList.value,
-	  //...summary.value,
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
 	  id: _id,
   }
-  
-  // if(!id.value) { //新建
-  // }
-  
   
   if(orderType.value == 1) { //普通订单
     params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice

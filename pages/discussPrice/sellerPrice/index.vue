@@ -120,7 +120,7 @@
 						<view class="text-clock" v-if="item.status==-11">议价时间已失效</view>
 						<view class="text-clock" v-else>
 							议价剩余时间：
-							<uni-countdown :show-day="false" :hour="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).h" :minute="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).m" :second="dateFun(item.currentServerTimestamp,item.quotedEndTimestamp).s" />
+							<uni-countdown :show-day="false" :hour="diffTime(item.currentServerTimestamp,item.quotedEndTimestamp).h" :minute="diffTime(item.currentServerTimestamp,item.quotedEndTimestamp).m" :second="diffTime(item.currentServerTimestamp,item.quotedEndTimestamp).s" />
 						</view>
 					</view>
 					<view v-if="[51, 71].includes(item.status)" class="view-que-xian">
@@ -239,6 +239,7 @@
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import { diffTime } from '@/utils/common.js'
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
 	const bargainId = ref('');
@@ -311,24 +312,6 @@
 		numberDetailPop.value = true;
 	};
 
-	const dateFun = (currentServerTimestamp, quotedEndTimestamp) => {
-		console.log('currentServerTimestamp:' + currentServerTimestamp)
-		console.log('quotedEndTimestamp:' + quotedEndTimestamp)
-
-		const diffStamp = (quotedEndTimestamp - currentServerTimestamp) * 1000
-		console.log('diffStamp:' + diffStamp)
-		if (diffStamp <= 0) return null
-		const myDate = new Date(diffStamp)
-		//myDate.getTime() //获取时间戳
-		const h = myDate.getHours()
-		const m = myDate.getMinutes()
-		const s = myDate.getSeconds()
-		return {
-			h,
-			m,
-			s
-		}
-	}
 
 	const clickBack = () => {
 		uni.navigateBack({

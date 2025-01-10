@@ -9,6 +9,13 @@
     </view>
   </view>
 </template>
+<script setup>
+  const toHome = () => {
+	 uni.navigateTo({
+	 	url: '/pages/index'
+	 }) 
+  }
+</script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
 .container {

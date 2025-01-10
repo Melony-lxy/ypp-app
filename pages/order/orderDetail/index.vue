@@ -126,8 +126,9 @@
 					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
 					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
 				 </view>
+				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 				</view>
-				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)"><button class="btn disabled">支付已超时</button></view>
+				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp) && dataInfo.isCreateHuiFuOrder === 1"><button class="btn disabled">支付已超时</button></view>
 			  </view>
 			</block>
 			<!-- 待收货 -->
@@ -476,7 +477,6 @@ onLoad((e) => {
 	
 	.pay-btn {
 		line-height: 1;
-		.pay {padding-top: 12rpx;}
 		.uni-countdown {
 		  ::v-deep {
 			.uni-countdown__number,
