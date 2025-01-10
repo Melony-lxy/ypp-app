@@ -70,8 +70,8 @@ const quoted = computed(() => {
 	  
 	  const buyer = { price: buyerQuotedPrice, time: buyerQuotedTime, type: buyQuotedType }
 	  const seller = { price: sellerQuotedPrice, time: sellerQuotedTime, type: sellQuotedType }
-	  if(buyerQuotedPrice) buyerList.push(buyer)
-	  if(sellerQuotedPrice) sellerList.push(seller)
+	  if(buyQuotedType) buyerList.push(buyer)
+	  if(sellQuotedType) sellerList.push(seller)
 	}
 	
 	return { buyerList, sellerList }

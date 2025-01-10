@@ -8,8 +8,9 @@
 		  还剩
 		  <text style="color: #ff5500;">
 			  <uni-countdown
-			    v-if="dataInfo"
-			  	:show-day="false" 
+			    v-if="dataInfo && (dataInfo.receiveExpireTimeStamp > dataInfo.nowTimeStamp)"
+			  	:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).d" 
+				:day="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).d" 
 			  	:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).h" 
 			  	:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).m" 
 			  	:second="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
@@ -55,7 +56,7 @@
 		  
           <!-- order-info-box start -->
           <view class="order-info-box">
-            <view class="order-item">
+            <view class="order-item" v-if="dataInfo.referencePrice">
               <label>参考总价:</label>
               <view class="value price">¥{{ dataInfo.referencePrice }}</view>
             </view>
@@ -87,7 +88,7 @@
 			<!-- itemImageUrl -->
 			<view class="imageListBox">
 				<view v-for="image in dataInfo.sentPictUrls" class="image-item">
-					<image class="uni-uploader__img" :src="image"  @tap="previewImage" :data-src="image"></image>
+					<image class="uni-uploader__img" :src="image"  @tap="previewImage" mode="aspectFit" :data-src="image"></image>
 				</view>
 			</view>
           </view>
@@ -158,7 +159,8 @@
 					<view class="pay">去发货</view>
 					<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
 						<uni-countdown
-							:show-day="false" 
+							:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
+							:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
 							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
 							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
 							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
@@ -373,13 +375,13 @@ onLoad((e) => {
 	    width: 134rpx;
 	    height: 134rpx;
 	    position: relative;
-	    background: #fafafa;
+	    background: #FFF7DE;
 	    border-radius: 16rpx;
 	  
 	  
 	    image {
-	      width: 100%;
-	      height: 100%;
+	      max-width: 100%;
+	      max-height: 100%;
 	      border-radius: 16rpx;
 	    }
 	  }

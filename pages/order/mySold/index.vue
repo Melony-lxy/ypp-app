@@ -80,7 +80,8 @@
 				  <uni-countdown
 				    style="display: inline-block;"
 				    v-if="item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp"
-					:show-day="false" 
+					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
 					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
 					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
 					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
@@ -340,6 +341,7 @@ defineExpose({ isShowPop })
 }
 
 ::v-deep {
+	.uni-countdown__splitor,
 	.uni-countdown__number { color: #bf7d2b !important;}
 }
 .view-body {

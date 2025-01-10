@@ -68,8 +68,8 @@ export const diffTime = (nowTimeStamp, expireTimeStamp) => {
   const leave3 = leave2 % (1000 * 60)
   const seconds = Math.floor(leave3 / 1000)
   const milliseconds = leave3 % 1000
-
   return {
+	d: days,
     h: hours,
     m: minutes,
     s: seconds
@@ -79,7 +79,6 @@ export const diffTime = (nowTimeStamp, expireTimeStamp) => {
 //聊天
 export const createChatEvent = (oppositeUserId) => {
   createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
-    console.log(res.data.oppositeChatId)
     const conversationID = 'C2C' + res.data.oppositeChatId
     uni.navigateTo({
       url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
