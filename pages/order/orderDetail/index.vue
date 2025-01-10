@@ -117,7 +117,7 @@
 				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
 				<!-- v-if="dataInfo.isCreateHuiFuOrder === 0" -->
-				<view class="pay-btn" v-if="dataInfo.isCreateHuiFuOrder === 0">
+				<view class="pay-btn">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
 				  <uni-countdown
@@ -128,7 +128,7 @@
 				 </view>
 				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 				</view>
-				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp) && dataInfo.isCreateHuiFuOrder === 1"><button class="btn disabled">支付已超时</button></view>
+				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)"><button class="btn disabled">支付已超时</button></view>
 			  </view>
 			</block>
 			<!-- 待收货 -->

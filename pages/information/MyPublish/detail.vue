@@ -14,7 +14,7 @@
               <image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
             </view>
             <view class="right-info">
-              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.souvenirCoinNumber }}</text></view>
+              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
 			  <view class="desc">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
               <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">

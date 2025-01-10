@@ -99,7 +99,7 @@
 				  </view>
 				  <text v-else class="time">支付已超时</text>
 			  </view>
-              <view><button v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === 0" @click="toPay(item)" class="btn btn-confirm">继续支付</button></view>
+              <view><button @click="toPay(item)" class="btn btn-confirm">继续支付</button></view>
             </view>
           </block>
           <!-- 售后中 -->
