@@ -23,7 +23,7 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
-			 <button style="position: absolute; right: 0; top: 0;" @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button>
+			 <!-- <button style="position: absolute; right: 0; top: 0;" @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button> -->
             <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
