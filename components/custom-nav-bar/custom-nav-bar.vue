@@ -1,4 +1,5 @@
 <template>
+	<view class="navi-space"></view>
 	<view class="custom-nav-bar" @touchmove.prevent>
 		<view class="header-info">
 			<view class="back-navi"><image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image></view>
@@ -15,9 +16,14 @@ const navBack = () => {
 </script>
 
 <style scoped lang="scss">
+.navi-space {
+	height: 206rpx;
+}
 .custom-nav-bar {
-  position: relative;
-  width: 750rpx;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
   height: 206rpx;
   padding-top: 80rpx;
   background: #fff;

@@ -1,5 +1,6 @@
 <template>
   <view class="container">
+	  <view class="banner-space"></view>
 	  <!-- banner-section start -->
 	  <view class="banner-section">
 	    <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
@@ -96,8 +97,9 @@
 		</block>
       </view>
     </view>
+	<view class="fixed-bottom-space" v-if="vuex_user_Id !== dataObj.userId"></view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-    <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId">
+    <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId" @touchmove.prevent>
       <view class="submit-info">
         <view class="left">
           <view class="link">
@@ -225,12 +227,17 @@ onLoad((e) => {
 	top: 0; 
 	z-index: 10; 
 }
-	
+.fixed-bottom-space { height: 172rpx; }	
 .fixed-bottom {
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+  left: 0;
   padding-top: 20rpx;
-  height: 172rpx;
-  background: #FFFFFF;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #fff;
   box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+  z-index: 10;
 
   .submit-info {
     display: flex;
@@ -482,10 +489,13 @@ onLoad((e) => {
     .toggle-btn {}
   }
 }
-
+.banner-space { height: 562rpx;}
 .banner-section {
   height: 562rpx;
-  position: relative;
+  position: fixed;
+  width: 100%;
+  left: 0;
+  top: 0;
 
   .nav-back {
     position: fixed;

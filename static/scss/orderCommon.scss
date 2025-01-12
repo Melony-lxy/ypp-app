@@ -153,21 +153,31 @@
 	align-items: center;
 	justify-content: space-between;
 }
+
 // fixed-bottom
+.empty-space { height: 172rpx; }
 .fixed-bottom {
-  height: 172rpx;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10;
   background: #fff;
   border-top: 1rpx solid #EBEBEB;
+  background: pink;
+  padding-bottom: constant(safe-area-inset-bottom/2); /*兼容 IOS<11.2*/  
+  padding-bottom: env(safe-area-inset-bottom/2); /*兼容 IOS>11.2*/
 
   .inner-section {
-    height: 110rpx;
-    padding: 34rpx 28rpx 0;
+    padding: 26rpx 24rpx;
     display: flex;
     justify-content: space-between;
+	align-items: center;
+	background: #fff;
 
     .contact-btn {
       width: 90rpx;
-      height: 100rpx;
+      height: 80rpx;
       padding: 4rpx 0 0;
       font-size: 22rpx;
       color: #656565;
@@ -209,8 +219,10 @@
   .right-info {
   	 flex: 1;
   	 display: flex;
-  	 justify-content: right;
+  	 justify-content: flex-end;
   	 align-items: center;
+	 overflow: hidden;
+	 text-align: right;
   	 
   	 .price-info {
   		margin-right: 30rpx;
