@@ -47,7 +47,7 @@
                 "minSdkVersion" : 21,
                 "abiFilters" : [ "armeabi-v7a", "arm64-v8a" ],
                 "schemes" : "bxkyti",
-				"debuggable": true
+                "debuggable" : true
             },
             /* ios打包配置 */
             "ios" : {
@@ -59,7 +59,7 @@
                 "share" : {
                     "weixin" : {
                         "appid" : "wxbc46d360f6ce8412",
-                        "UniversalLinks" : ""
+                        "UniversalLinks" : "https://yipinhui.shop/"
                     }
                 },
                 "payment" : {
@@ -69,7 +69,7 @@
                     "weixin" : {
                         "__platform__" : [ "android" ],
                         "appid" : "wxbc46d360f6ce8412",
-                        "UniversalLinks" : ""
+                        "UniversalLinks" : "https://yipinhui.shop/"
                     }
                 },
                 "statics" : {
