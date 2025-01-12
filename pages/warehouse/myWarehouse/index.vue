@@ -93,7 +93,7 @@
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby"><text class="text-add-baby">添加宝贝</text></label>
+		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
 		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false">
 				<template #refresher="{refresherStatus}">
@@ -555,7 +555,7 @@
 				display: inline-block;
 				padding: 0;
 				margin-top: 128rpx;
-				width: 136rpx;
+				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
@@ -1032,18 +1032,23 @@
 			display: flex;
 			justify-content: center;
 			align-items: center;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 30rpx;
+			color: #FFFFFF;
+			line-height: 30rpx;
+			text-align: center;
+			font-style: normal;
 
-			.text-add-baby {
-				width: 120rpx;
-				height: 30rpx;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 30rpx;
-				color: #FFFFFF;
-				line-height: 30rpx;
-				text-align: center;
-				font-style: normal;
-			}
+			// .text-add-baby {
+			// 	font-family: PingFangSC, PingFang SC;
+			// 	font-weight: 600;
+			// 	font-size: 30rpx;
+			// 	color: #FFFFFF;
+			// 	line-height: 30rpx;
+			// 	text-align: center;
+			// 	font-style: normal;
+			// }
 		}
 
 		.view-page-warehouse {

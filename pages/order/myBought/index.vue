@@ -225,7 +225,7 @@ const paging = ref(null)
 	5.收货超时时间 7天
 **/
 const tabMenuList = ref([
-  { name: '全部订单', count: '', code: '' },
+  { name: '全部订单', count: '', code: 0 },
   { name: '待支付', count: '', code: 1 },
   { name: '待卖家支付保证金', count: '', code: 11 },
   { name: '待收货', count: '', code: 2 },
@@ -459,7 +459,6 @@ defineExpose({ isShowPop })
 
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-
 .container {
   width: 750rpx;
   height: 100vh;

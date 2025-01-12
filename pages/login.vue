@@ -404,7 +404,7 @@
 					/* 垂直居中 */
 
 					.login-text {
-						width: 72rpx;
+						// width: 72rpx;
 						height: 36rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;

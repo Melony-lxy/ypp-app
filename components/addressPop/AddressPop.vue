@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<uni-popup ref="popAddress" type="bottom" @change="changePop">
+		<uni-popup ref="popAddress" type="bottom" @change="changePop" :safe-area="false">
 			<view class="pop-zhifu-class">
 				<view class="view-pop-head">
 					<text class="text-tjshdz">选择地址</text>
