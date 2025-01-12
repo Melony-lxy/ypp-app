@@ -69,22 +69,21 @@
 			  </view>
 			</view>
           </view>
-      <!-- <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`"><button class="btn btn-confirm">去发货11</button>
-                </navigator> -->
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
             <view class="time-row">
-			  <!-- sentExpireTimeStamp -->
               <view class="time">
 				  发货剩余时间:
 				  <uni-countdown
 				    style="display: inline-block;"
-				    v-if="item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp"
+				    v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)"
 					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
 					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
 					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
 					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
 					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+				
+				<text v-else>已超时</text>
 			  </view>
               <view>
                  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
@@ -96,6 +95,44 @@
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 			<view class="action-row">
 				<button class="btn btn-confirm" @click="remindHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒收货</button>
+			</view>
+		  </block>
+		  <!-- 支付保证金11， 订单冷静期15分钟，15分钟后才可以支付保证金(120分钟)  -->
+		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
+			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥144</text></view>
+			<view class="time-row" style="padding-top: 0;">
+			  <view class="time">
+				  支付剩余时间:
+				  <uni-countdown
+				    style="display: inline-block;"
+				    v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)"
+					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
+					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
+					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+				
+				<text v-else>已超时</text>
+			  </view>
+			  <view>
+				 <button class="btn btn-confirm">支付保证金</button>
+			  </view>
+			</view>
+			<view class="time-row" style="padding-top: 0;">
+			  <view class="time spe">
+				  待支付保证金开始时间: 
+				  <uni-countdown style="display: inline-block;" :show-day="false" :hour="0" :minute="0" :second="10" @timeup="timeup"></uni-countdown>
+			  </view>
+			  <view>
+				 <button class="btn disabled">支付保证金</button>
+			  </view>
+			</view>
+			<view class="remind-wrap">
+				<view class="receipt-tip">
+				  买家提醒您尽快支付保证金哦～
+				  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+				</view>
 			</view>
 		  </block>
           <!-- 售后中 暂时不做-->
@@ -224,6 +261,12 @@ const idefOrderInfoVO = (orderSource) => {
   }
   return map[orderSource]
 }
+
+const timeup = () => {
+	uni.showToast({
+	   title: '时间到'
+	})
+}
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -318,13 +361,19 @@ const goAdduceEvidence = () => {
     url: '/pages/order/adduceEvidence/index'
   })
 }
-///pages/order/myBought/index
 
 const setIsShowPop = (v) => {
   isShowPop.value = v
 }
 
 defineExpose({ isShowPop })
+/** 保证金加入后，有5个超时  
+	1.支付超时时间   30分钟
+	2.订单冷静期   15分钟
+	3.保证金支付时间 120分钟 
+	4.发货超时时间   2天
+	5.收货超时时间 7天
+**/
 </script>
 
 <style scoped lang="scss">
@@ -352,7 +401,12 @@ defineExpose({ isShowPop })
   background: #f8f8f8;
 
 }
-
+.tradingMargin-info, .tradingMargin-amount {
+	font-size: 24rpx;
+	margin-bottom: 10rpx;
+}
+.tradingMargin-info { color: #BF7D2B; }
+.tradingMargin-amount { color: #656565; }
 .courier-number {
   font-size: 28rpx;
   margin-top: 22rpx;
@@ -413,17 +467,26 @@ defineExpose({ isShowPop })
   margin-left: 10rpx;
 }
 
+.remind-wrap {
+	height: 110rpx;
+	position: relative;
+	margin-bottom: -24rpx;
+	
+	.receipt-tip {
+	  position: absolute;
+	  bottom: 0;
+	}
+}
 .receipt-tip {
   height: 54rpx;
   background: linear-gradient(270deg, #77C16C 0%, #429234 100%);
   border-radius: 0rpx 40rpx 0rpx 0rpx;
   padding: 0 32rpx 0 70rpx;
   display: inline-block;
-  position: absolute;
-  top: -54rpx;
-  left: 35rpx;
   color: #fff;
   line-height: 54rpx;
+  position: relative;
+  font-size: 24rpx;
 
   .monster-icon {
     width: 108rpx;
@@ -588,6 +651,12 @@ defineExpose({ isShowPop })
       padding-left: 30rpx;
       background: url('/static/images/order/clock.png') no-repeat left center;
       background-size: 26rpx 26rpx;
+	  
+	  &.spe {
+		  padding-left: 0; 
+		  font-size: 26rpx; 
+		  background: none;
+	  }
     }
   }
 }

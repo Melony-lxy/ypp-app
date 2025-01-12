@@ -126,7 +126,7 @@
           </view>
         </view>
 		
-       <!-- <view class="cell-row-spe">
+       <view class="cell-row-spe">
           <view class="label">
 			  交易保证金 
 			 <view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block;">
@@ -150,7 +150,7 @@
         </view>
         <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
         </block>
-		<view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view> -->
+		<view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
 	  </view>
 	
 

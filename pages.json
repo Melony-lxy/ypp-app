@@ -280,7 +280,8 @@
 		{
 			"path": "pages/order/orderDetail/index",
 			"style": {
-				"navigationBarTitleText": "订单详情"
+				"navigationBarTitleText": "订单详情",
+				"navigationStyle": "custom"
 			}
 		},
 		{
@@ -310,7 +311,8 @@
 		{
 			"path": "pages/order/myBought/index",
 			"style": {
-				"navigationBarTitleText": "我买到的"
+				"navigationBarTitleText": "我买到的",
+				"navigationStyle": "custom"
 			}
 		},
 		{

@@ -66,7 +66,6 @@
                     v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 && item[idefOrderInfoVO(item.orderSource)].isOverdueCollection">
                     卖家催收了该订单，记得确认收货哦～
                     <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
-                    <!-- <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons> -->
                   </view>
                 </view>
               </block>
@@ -134,7 +133,16 @@
               <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">关闭申请</button>
             </view>
           </block> -->
-		   <!-- 待收货 -->
+		  <!-- 待卖家支付保证金 11-->
+		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
+			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥144</text></view>
+		    <view class="action-row">
+		  		<button class="btn" @tap="openPop(cancelOrderPopDom)">取消</button>
+				<button class="btn btn-confirm" @tap="remindSellerPay">提醒付款</button>
+		    </view>
+		  </block>
+		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
 		    <view class="action-row">
 		  		<button class="btn disabled" disabled>待发货</button>
@@ -182,6 +190,11 @@
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
     </custom-confirm>
 	
+	<!-- 取消订单pop -->
+	<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
+	  卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
+	</custom-confirm>
+	
 	<PayPop v-if="payInfo.payHave" @close="closePayPop" :orderCode="payInfo.orderCode" :price="payInfo.price" />
   </view>
 </template>
@@ -197,17 +210,24 @@ import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, testPay } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
-
-const payInfo = ref({
-	payHave: false,
-	orderCode: '',
-	price: ''
-})
+const dataList = ref([])
 const paging = ref(null)
-// 买家  @Schema(description = "订单状态【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】")
+/**
+ * 买家 订单状态
+ * 【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】
+**/
+
+/** 保证金加入后，有5个超时  
+	1.支付超时时间   30分钟
+	2.订单冷静期   15分钟
+	3.保证金支付时间 120分钟 
+	4.发货超时时间   2天
+	5.收货超时时间 7天
+**/
 const tabMenuList = ref([
   { name: '全部订单', count: '', code: '' },
   { name: '待支付', count: '', code: 1 },
+  { name: '待卖家支付保证金', count: '', code: 11 },
   { name: '待收货', count: '', code: 2 },
   { name: '待签收', count: '', code: 3 },
   { name: '交易成功', count: '', code: 4 },
@@ -219,12 +239,11 @@ const cancelApplyPopDom = ref(null)
 const toast = ref(null)
 const isShowPop = ref(false)
 const currentTabStatus = ref('')
-/** 我买到的订单状态 */
-
-/**
- * 【1-待支付】、【2-已支付】 、【3-待收货】、【4-已完成】、【9-异常】、【99-售后】
-*/
-
+const payInfo = ref({
+	payHave: false,
+	orderCode: '',
+	price: ''
+})
 const MAP_STATUS = ref({
   1: "待支付",
   4: "交易成功",
@@ -233,19 +252,10 @@ const MAP_STATUS = ref({
   6: "异常",
   7: "异常",
   2: "待收货",
-  3: "待签收"
+  3: "待签收",
+  11: "待卖家支付保证金",
 })
 
-// const MAP_STATUS = ref({
-//   1: "待支付", 
-//   4: "交易成功",
-//   9: "交易关闭", 
-//   5: "异常",
-//   6: "异常",
-//   7: "异常",
-//   2: "待收货" ,
-//   3: "待签收", 
-// })
 //售后中 对应的状态
 const MAP_AFTER_SALES = {
   0: "等待卖家处理",
@@ -257,14 +267,20 @@ const MAP_AFTER_SALES = {
   6: "拦截中"
 }
 
-const idefOrderInfoVO = (orderSource) => {
-  const map = {
-	  '001': 'bargainOrderInfoVO',
-	  '002': 'packageOrderInfoVO',
-	  '003': 'commonOrderInfoVO'
-  }
-  return map[orderSource]
+//刷新
+const reLoadPage = () => {
+	current.value = 0
+	currentTabStatus.value = ''
+	paging.value.reload()
 }
+
+const orderInfo_map = {
+	'001': 'bargainOrderInfoVO',
+	'002': 'packageOrderInfoVO',
+	'003': 'commonOrderInfoVO'
+}
+const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
+
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -274,7 +290,7 @@ const getCrownNumbers = (arr = []) => {
 	return str.substr(1)
 }
 const testPayHandle = async(orderCode)=> {
-	const res = await testPay({ orderCode })
+  const res = await testPay({ orderCode })
 }
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
@@ -312,24 +328,15 @@ const closePayPop = () => {
 const copyClipboar = async(value) => {
 	uni.setClipboardData({
 		data: value,
-		success: function () {
-			console.log('success')
-		}
+		success: function () {}
 	})
 }
-
-
-
-const dataList = ref([])
-onLoad((e) => { })
 
 const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo-1,
     pageSize: pageSize,
     orderStatus: currentTabStatus.value || ''
-    // beginTime: "",
-    // endTime: ""
   }
 
   getOrderBuyerList(params).then(res => {
@@ -395,7 +402,6 @@ const goAdduceEvidence = () => {
     url: '/pages/order/adduceEvidence/index'
   })
 }
-///pages/order/myBought/index
 
 const setIsShowPop = (v) => {
   isShowPop.value = v
@@ -404,16 +410,16 @@ const setIsShowPop = (v) => {
 //确认收货
 const receiveOrderItemsHandle = async(orderCode) => {
 	const res = await receiveOrderItems({ orderCode })
-	if(res.code === 200) {
-		uni.showToast({
-			title: '操作成功',
-			duration: 2000,
-		    icon:"none"
-		})
-		paging.value.reload()
-	}
+	if(res.code !== 200) return
+	uni.showToast({
+		title: '操作成功',
+		duration: 2000,
+		icon:"none"
+	})
+	// paging.value.reload()
+	reLoadPage()
 }
-
+//倒计时
 const dateFun = (item) => {
   const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO } = item
   const map = {
@@ -426,8 +432,28 @@ const dateFun = (item) => {
   const diffStamp = payExpireTimeStamp - nowTimeStamp
   return diffTime(nowTimeStamp, payExpireTimeStamp)
 }
+//取消订单
+const cancelOrderPopDom = ref(null)
+const canclOrderCallBack = async () => {
+  cancelOrderPopDom.value.close()
+  uni.showToast({
+  	title: '订单已取消',
+  	duration: 2000,
+  	icon:"none"
+  })
+  reLoadPage()	
+}
 
+//提醒卖家付款
+const remindSellerPay = () => {
+  uni.showToast({
+  	title: '提醒成功',
+  	duration: 2000,
+  	icon:"none"
+  })	
+}
 
+onLoad((e) => { })
 defineExpose({ isShowPop })
 </script>
 
@@ -452,6 +478,12 @@ defineExpose({ isShowPop })
   background: #f8f8f8;
 }
 
+.tradingMargin-info, .tradingMargin-amount {
+	font-size: 24rpx;
+	margin-bottom: 10rpx;
+}
+.tradingMargin-info { color: #BF7D2B; }
+.tradingMargin-amount { color: #656565; }
 .courier-number {
   font-size: 28rpx;
   border-top: 2rpx dashed #F3F3F3;
@@ -517,13 +549,10 @@ defineExpose({ isShowPop })
   border-radius: 0rpx 40rpx 0rpx 0rpx;
   padding: 0 32rpx 0 70rpx;
   display: inline-block;
-  // position: absolute;
-  // top: -54rpx;
-  // left: 35rpx;
   color: #fff;
   line-height: 54rpx;
   position: relative;
-
+  font-size: 24rpx;
 
   .monster-icon {
     width: 108rpx;
@@ -605,8 +634,8 @@ defineExpose({ isShowPop })
         margin-right: 4rpx;
       }
 
-      //待支付
-      &.status-1 .icon {
+      //待支付、待支付保证金
+      &.status-1 .icon, &.status-11 .icon {
         background: url('/static/images/order/waitPaying.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }

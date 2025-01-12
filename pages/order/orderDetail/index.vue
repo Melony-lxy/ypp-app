@@ -102,6 +102,7 @@
       <!-- 相关议价格记录  -->
       <RelatedBargainingRecords v-if="orderSource === '001'" :data="dataInfo.bargainOrderRecordVO" :pageType="pageType" />
     </view>
+	<view clas="empty-space"></view>
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section" v-if="dataInfo">
         <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
@@ -128,7 +129,6 @@
 				 </view>
 				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 				</view>
-				<view v-if="!diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)"><button class="btn disabled">支付已超时</button></view>
 			  </view>
 			</block>
 			<!-- 待收货 -->
