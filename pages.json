@@ -530,6 +530,7 @@
 		// "backgroundImage": "static/images/tabbar/bar_background.png",
 		"borderStyle": "white",
 		"height": "60px",
+		"fontSize": "10px",
 		"list": [{
 				"pagePath": "pages/index",
 				"iconPath": "static/images/tabbar/home.png",
