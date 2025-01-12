@@ -8,7 +8,7 @@
   .avatar {
     width: 56rpx;
     height: 56rpx;
-    border-radius: 56rpx;
+    border-radius: 200rpx;
     display: block;
     margin-right: 10rpx;
   }
@@ -128,6 +128,12 @@
   font-size: 28rpx;
   display: inline-block;
   margin-left: 18rpx;
+  
+  &.disabled {
+  	background: #C2C2C2;
+  	color: #fff;
+  	border: none;
+  }
 
   &:after {
     display: none;

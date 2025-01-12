@@ -65,7 +65,8 @@ defineExpose({ open, close })
     color: #2c2e3a;
     font-weight: 400;
     font-size: 30rpx;
-    padding: 10rpx 28rpx 40rpx;
+    padding: 14rpx 28rpx 72rpx;
+	line-height: 48rpx;  
   }
 
   .confirm-group {
@@ -78,6 +79,7 @@ defineExpose({ open, close })
       border-radius: 0;
       font-size: 34rpx;
       background: #fff;
+	  font-weight: 600;
 
       &:active {
         background: #eee;
