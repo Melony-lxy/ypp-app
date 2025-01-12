@@ -1,152 +1,152 @@
 {
-	"name": "艺品品",
-	"appid": "__UNI__F957C85",
-	"description": "",
-	"versionName": "1.1.0",
-	"versionCode": 110,
-	"transformPx": false,
-	/* 5+App特有相关 */
-	"app-plus": {
-		"usingComponents": true,
-		"nvueStyleCompiler": "uni-app",
-		"compilerVersion": 3,
-		"splashscreen": {
-			"alwaysShowBeforeRender": true,
-			"waiting": true,
-			"autoclose": true,
-			"delay": 0
-		},
-		/* 模块配置 */
-		"modules": {
-			"Camera": {},
-			"Share": {},
-			"Payment": {}
-		},
-		/* 应用发布信息 */
-		"distribute": {
-			/* android打包配置 */
-			"android": {
-				"permissions": [
-					"<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
-					"<uses-permission android:name=\"android.permission.VIBRATE\"/>",
-					"<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
-					"<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CAMERA\"/>",
-					"<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
-					"<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
-					"<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
-					"<uses-feature android:name=\"android.hardware.camera\"/>",
-					"<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
-				],
-				"targetSdkVersion": 30,
-				"minSdkVersion": 21,
-				"abiFilters": ["armeabi-v7a", "arm64-v8a"],
-				"schemes": "bxkyti",
-				"debuggable": true
-			},
-			/* ios打包配置 */
-			"ios": {
-				"dSYMs": false,
-				"urltypes": "bxkyti"
-			},
-			/* SDK配置 */
-			"sdkConfigs": {
-				"share": {
-					"weixin": {
-						"appid": "wxbc46d360f6ce8412",
-						"UniversalLinks": "https://yipinhui.shop/"
-					}
-				},
-				"payment": {
-					"alipay": {
-						"__platform__": ["android"]
-					},
-					"weixin": {
-						"__platform__": ["android"],
-						"appid": "wxbc46d360f6ce8412",
-						"UniversalLinks": "https://yipinhui.shop/"
-					}
-				},
-				"statics": {
-					"umeng": {
-						"appkey_ios": "",
-						"channelid_ios": "",
-						"appkey_android": "",
-						"channelid_android": ""
-					}
-				},
-				"push": {}
-			},
-			"splashscreen": {
-				"androidStyle": "default",
-				"android": {
-					"hdpi": "/static/logo/480-762@1x.png",
-					"xhdpi": "/static/logo/720-1242@1x.png",
-					"xxhdpi": "/static/logo/1080-1882@1x.png"
-				},
-				"useOriginalMsgbox": true
-			},
-			"icons": {
-				"android": {
-					"xxxhdpi": "/static/logo/mipmap-xxxhdpi/1024-1024.png",
-					"hdpi": "/static/logo/mipmap-hdpi/1024-1024.png",
-					"xhdpi": "/static/logo/mipmap-xhdpi/1024-1024.png",
-					"xxhdpi": "/static/logo/mipmap-xxhdpi/1024-1024.png"
-				}
-			}
-		},
-		"nativePlugins": {
-			"openinstall-plugin": {
-				"APP_KEY": "bxkyti",
-				"__plugin_info__": {
-					"name": "openinstall-App全渠道统计",
-					"description": "方便集成使用 openinstall 功能，实现了携带参数安装，渠道统计，一键拉起全部功能。",
-					"platforms": "Android,iOS",
-					"url": "https://ext.dcloud.net.cn/plugin?id=692",
-					"android_package_name": "io.dcloud.UNIF957C85",
-					"ios_bundle_id": "",
-					"isCloud": true,
-					"bought": 1,
-					"pid": "692",
-					"parameters": {
-						"APP_KEY": {
-							"des": "openinstall平台为应用分配的AppKey",
-							"key": "com.openinstall.APP_KEY",
-							"value": ""
-						}
-					}
-				}
-			}
-		}
-	},
-	/* 快应用特有相关 */
-	"quickapp": {},
-	/* 小程序特有相关 */
-	"mp-weixin": {
-		"appid": "wx6b2b0b5fec9aae3e",
-		"path": "pages/pay/pay",
-		"setting": {
-			"urlCheck": false
-		},
-		"usingComponents": true
-	},
-	"mp-alipay": {
-		"usingComponents": true
-	},
-	"mp-baidu": {
-		"usingComponents": true
-	},
-	"mp-toutiao": {
-		"usingComponents": true
-	},
-	"uniStatistics": {
-		"enable": false
-	},
-	"vueVersion": "3",
-	"locale": "zh-Hans"
+    "name" : "艺品品",
+    "appid" : "__UNI__F957C85",
+    "description" : "",
+    "versionName" : "1.1.0",
+    "versionCode" : 110,
+    "transformPx" : false,
+    /* 5+App特有相关 */
+    "app-plus" : {
+        "usingComponents" : true,
+        "nvueStyleCompiler" : "uni-app",
+        "compilerVersion" : 3,
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        /* 模块配置 */
+        "modules" : {
+            "Camera" : {},
+            "Share" : {},
+            "Payment" : {}
+        },
+        /* 应用发布信息 */
+        "distribute" : {
+            /* android打包配置 */
+            "android" : {
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
+                    "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
+                ],
+                "targetSdkVersion" : 30,
+                "minSdkVersion" : 21,
+                "abiFilters" : [ "armeabi-v7a", "arm64-v8a" ],
+                "schemes" : "bxkyti",
+                "debuggable" : true
+            },
+            /* ios打包配置 */
+            "ios" : {
+                "dSYMs" : false,
+                "urltypes" : "bxkyti"
+            },
+            /* SDK配置 */
+            "sdkConfigs" : {
+                "share" : {
+                    "weixin" : {
+                        "appid" : "wxbc46d360f6ce8412",
+                        "UniversalLinks" : "https://yipinhui.shop/"
+                    }
+                },
+                "payment" : {
+                    "alipay" : {
+                        "__platform__" : [ "android" ]
+                    },
+                    "weixin" : {
+                        "__platform__" : [ "android" ],
+                        "appid" : "wxbc46d360f6ce8412",
+                        "UniversalLinks" : "https://yipinhui.shop/"
+                    }
+                },
+                "statics" : {
+                    "umeng" : {
+                        "appkey_ios" : "",
+                        "channelid_ios" : "",
+                        "appkey_android" : "",
+                        "channelid_android" : ""
+                    }
+                },
+                "push" : {}
+            },
+            "splashscreen" : {
+                "androidStyle" : "default",
+                "android" : {
+                    "hdpi" : "/static/logo/480-762@1x.png",
+                    "xhdpi" : "/static/logo/720-1242@1x.png",
+                    "xxhdpi" : "/static/logo/1080-1882@1x.png"
+                },
+                "useOriginalMsgbox" : true
+            },
+            "icons" : {
+                "android" : {
+                    "xxxhdpi" : "/static/logo/mipmap-xxxhdpi/1024-1024.png",
+                    "hdpi" : "/static/logo/mipmap-hdpi/1024-1024.png",
+                    "xhdpi" : "/static/logo/mipmap-xhdpi/1024-1024.png",
+                    "xxhdpi" : "/static/logo/mipmap-xxhdpi/1024-1024.png"
+                }
+            }
+        },
+        "nativePlugins" : {
+            "openinstall-plugin" : {
+                "APP_KEY" : "bxkyti",
+                "__plugin_info__" : {
+                    "name" : "openinstall-App全渠道统计",
+                    "description" : "方便集成使用 openinstall 功能，实现了携带参数安装，渠道统计，一键拉起全部功能。",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=692",
+                    "android_package_name" : "io.dcloud.UNIF957C85",
+                    "ios_bundle_id" : "",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "692",
+                    "parameters" : {
+                        "APP_KEY" : {
+                            "des" : "openinstall平台为应用分配的AppKey",
+                            "key" : "com.openinstall.APP_KEY",
+                            "value" : ""
+                        }
+                    }
+                }
+            }
+        }
+    },
+    /* 快应用特有相关 */
+    "quickapp" : {},
+    /* 小程序特有相关 */
+    "mp-weixin" : {
+        "appid" : "wx6b2b0b5fec9aae3e",
+        "path" : "pages/pay/pay",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+    },
+    "mp-alipay" : {
+        "usingComponents" : true
+    },
+    "mp-baidu" : {
+        "usingComponents" : true
+    },
+    "mp-toutiao" : {
+        "usingComponents" : true
+    },
+    "uniStatistics" : {
+        "enable" : false
+    },
+    "vueVersion" : "3",
+    "locale" : "zh-Hans"
 }
