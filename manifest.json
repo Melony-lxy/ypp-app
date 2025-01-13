@@ -71,10 +71,10 @@
                 },
                 "payment" : {
                     "alipay" : {
-                        "__platform__" : [ "android" ]
+                        "__platform__" : [ "ios", "android" ]
                     },
                     "weixin" : {
-                        "__platform__" : [ "android" ],
+                        "__platform__" : [ "ios", "android" ],
                         "appid" : "wxbc46d360f6ce8412",
                         "UniversalLinks" : "https://yipinhui.shop/"
                     }
@@ -96,7 +96,8 @@
                     "xhdpi" : "/static/logo/720-1242@1x.png",
                     "xxhdpi" : "/static/logo/1080-1882@1x.png"
                 },
-                "useOriginalMsgbox" : true
+                "useOriginalMsgbox" : true,
+                "iosStyle" : "common"
             },
             "icons" : {
                 "android" : {
@@ -104,6 +105,30 @@
                     "hdpi" : "/static/logo/mipmap-hdpi/1024-1024.png",
                     "xhdpi" : "/static/logo/mipmap-xhdpi/1024-1024.png",
                     "xxhdpi" : "/static/logo/mipmap-xxhdpi/1024-1024.png"
+                },
+                "ios" : {
+                    "iphone" : {
+                        "app@2x" : "/static/logo/apple/120@1x.png",
+                        "app@3x" : "/static/logo/apple/180@1x.png",
+                        "spotlight@2x" : "/static/logo/apple/80@1x.png",
+                        "spotlight@3x" : "/static/logo/apple/120@1x.png",
+                        "settings@2x" : "/static/logo/apple/58@1x.png",
+                        "settings@3x" : "/static/logo/apple/87@1x.png",
+                        "notification@2x" : "/static/logo/apple/40@1x.png",
+                        "notification@3x" : "/static/logo/apple/60@1x.png"
+                    },
+                    "ipad" : {
+                        "app" : "/static/logo/apple/76@1x.png",
+                        "app@2x" : "/static/logo/apple/152@1x.png",
+                        "proapp@2x" : "/static/logo/apple/167@1x.png",
+                        "spotlight" : "/static/logo/apple/40@1x.png",
+                        "spotlight@2x" : "/static/logo/apple/80@1x.png",
+                        "settings" : "/static/logo/apple/29@1x.png",
+                        "settings@2x" : "/static/logo/apple/58@1x.png",
+                        "notification" : "/static/logo/apple/20@1x.png",
+                        "notification@2x" : "/static/logo/apple/40@1x.png"
+                    },
+                    "appstore" : "/static/logo/apple/1024@1x.png"
                 }
             }
         },
