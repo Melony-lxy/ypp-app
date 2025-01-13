@@ -100,35 +100,40 @@
 		  <!-- 支付保证金11， 订单冷静期15分钟，15分钟后才可以支付保证金(120分钟)  -->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
-			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥144</text></view>
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].tradingMarginAmount }}</text></view>
 			<view class="time-row" style="padding-top: 0;">
 			  <view class="time">
 				  支付剩余时间:
 				  <uni-countdown
 				    style="display: inline-block;"
-				    v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)"
-					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
-					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
-					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
-					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
-					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+				    v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)"
+					:show-day="false" 
+					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" 
+					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" 
+					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
 				
 				<text v-else>已超时</text>
 			  </view>
 			  <view>
-				 <button class="btn btn-confirm">支付保证金</button>
+				 <button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">支付保证金</button>
 			  </view>
 			</view>
-			<view class="time-row" style="padding-top: 0;">
+			<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp" style="padding-top: 0;">
 			  <view class="time spe">
 				  待支付保证金开始时间: 
-				  <uni-countdown style="display: inline-block;" :show-day="false" :hour="0" :minute="0" :second="10" @timeup="timeup"></uni-countdown>
+				  <uni-countdown 
+				   style="display: inline-block;" 
+				   :show-day="false" 
+				   :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" 
+				   :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" 
+				   :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" 
+				   @timeup="timeup" />
 			  </view>
 			  <view>
-				 <button class="btn disabled">支付保证金</button>
+				 <button class="btn disabled" @click="invalidMarginPay">支付保证金</button>
 			  </view>
 			</view>
-			<view class="remind-wrap">
+			<view class="remind-wrap" v-if="item[idefOrderInfoVO(item.orderSource)].urgMarginPay">
 				<view class="receipt-tip">
 				  买家提醒您尽快支付保证金哦～
 				  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
@@ -261,11 +266,18 @@ const idefOrderInfoVO = (orderSource) => {
   }
   return map[orderSource]
 }
-
+const invalidMarginPay = () => {
+	uni.showToast({
+		title: '还未到支付时间',
+		duration: 2000,
+		icon:"none"
+	})
+}
 const timeup = () => {
 	uni.showToast({
 	   title: '时间到'
 	})
+	paging.value.reload()
 }
 const getCrownNumbers = (arr = []) => {
 	let str = ''
@@ -313,6 +325,10 @@ const confirmCallBackHandle = () => {
     message: "确认成功",
     duration: 1500,
   })
+}
+//支付保证金
+const payMarginHandle = async(orderCode)=> {
+  alert(orderCode)
 }
 
 //售后对应状态
