@@ -125,7 +125,11 @@
 		payScan(objData).then(res => {
 			console.log(JSON.stringify(res))
 			console.log(res.data.qr_code_topic)
-			plus.runtime.openURL(res.data.qr_code_topic, function(error) {
+			let qr_code_topic = res.data.qr_code_topic
+			if (uni.getSystemInfoSync().platform == "ios") {
+				qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
+			}
+			plus.runtime.openURL(qr_code_topic, function(error) {
 				console.error('打开第三方应用失败: ' + error.message);
 			})
 			popConfirmZhifu.value.open();
