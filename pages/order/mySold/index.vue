@@ -101,7 +101,24 @@
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].tradingMarginAmount }}</text></view>
-			<view class="time-row" style="padding-top: 0;">
+
+			<!-- 冷静期 15min -->
+			<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
+			  <view class="time spe">
+				  待支付保证金开始时间: 
+				  <uni-countdown 
+				   style="display: inline-block;" 
+				   :show-day="false" 
+				   :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" 
+				   :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" 
+				   :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" 
+				   @timeup="timeup" />
+			  </view>
+			  <view>
+				 <button class="btn disabled" @click="invalidMarginPay">支付保证金</button>
+			  </view>
+			</view>
+			<view class="time-row" style="padding-top: 0;" v-else>
 			  <view class="time">
 				  支付剩余时间:
 				  <uni-countdown
@@ -118,21 +135,7 @@
 				 <button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">支付保证金</button>
 			  </view>
 			</view>
-			<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp" style="padding-top: 0;">
-			  <view class="time spe">
-				  待支付保证金开始时间: 
-				  <uni-countdown 
-				   style="display: inline-block;" 
-				   :show-day="false" 
-				   :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" 
-				   :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" 
-				   :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" 
-				   @timeup="timeup" />
-			  </view>
-			  <view>
-				 <button class="btn disabled" @click="invalidMarginPay">支付保证金</button>
-			  </view>
-			</view>
+			
 			<view class="remind-wrap" v-if="item[idefOrderInfoVO(item.orderSource)].urgMarginPay">
 				<view class="receipt-tip">
 				  买家提醒您尽快支付保证金哦～

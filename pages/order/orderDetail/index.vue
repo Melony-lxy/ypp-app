@@ -120,7 +120,7 @@
 			  <view class="right-info">
 			    <view class="btn-group">
 			      <button class="btn">取消</button>
-			      <button class="btn btn-confirm">提醒付款</button>
+			      <button class="btn btn-confirm" @tap="remidMarginPay(dataInfo.orderCode)">提醒付款</button>
 			    </view>
 			  </view>
 			</block>
@@ -174,7 +174,7 @@
 				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
 				<!-- v-if="dataInfo.marginCoolingOffTimeStamp" -->
-				<view class="pay-btn disabled" v-if="dataInfo.marginCoolingOffTimeStamp">
+				<view class="pay-btn disabled" v-if="dataInfo.marginCoolingOffTimeStamp > dataInfo.nowTimeStamp" >
 				  <view class="pay">支付保证金</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp)">剩余
 				  <uni-countdown
@@ -257,7 +257,7 @@ const MAP_STATUS = ref({
 })
 
 **/
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -321,6 +321,16 @@ const copyClipboar = async(value) => {
 			console.log('success')
 		}
 	})
+}
+//提醒卖家付款
+const remidMarginPay = async(orderCode) => {
+  const res = await urgMarginPay({ orderCode })
+  if(res.code !== 200) return
+  uni.showToast({
+  	title: '提醒成功',
+  	duration: 2000,
+  	icon:"none"
+  })	
 }
 
 //提醒收货
