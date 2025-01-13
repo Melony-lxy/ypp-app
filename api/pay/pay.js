@@ -12,6 +12,15 @@ export function payScan(data) {
 	})
 }
 
+// 保证金支付
+export function accessMarginPaymentPage(data) {
+	return request({
+		url: '/order/order/accessMarginPaymentPage',
+		method: 'post',
+		data: data
+	})
+}
+
 //  个人用户实名认证
 export function personalAccountOpening(data) {
 	return request({

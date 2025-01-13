@@ -215,7 +215,7 @@
 		<view class="errValid">最长{{ 3*30*24}}小时，{{ 3*30 }} 天</view>
       </view>
 
-      <view class="agreement-row"><label class="check-box" :class="agreeDeal && 'active'" @click="agreeDeal = !agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
+      <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
 	
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
@@ -274,7 +274,7 @@ const productConditionList = ref([
 	{name: '部分瑕疵 ', value: 5 },
 ])
 const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
-const agreeDeal = ref(true)
+// const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
 const formData = ref({
@@ -284,10 +284,10 @@ const formData = ref({
 	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
-	needTradeMargin: false, //交易保证金
+	needTradeMargin: true, //交易保证金
 	descriptionDetails: '', //描述
 	agreeMarginRules: true, //同意保证金
-	// agreeDeal: true, //同意买卖协议
+	agreeDeal: true, //同意买卖协议
 	currentCargoStatus: 0, //当前货物状态 0 现货
 	shippingProvince: null, //发货省份
 	shippingCity: null, //发货城市
@@ -443,11 +443,32 @@ const openEditPop = (data, i) => {
 	})
 }
 
+const formDataVerification = () => {
+	let flag = true
+	const verification_map = {
+		 'agreeMarginRules': '请同意保证金规则',
+		 'shippingProvince': '请选择发货地区',
+		 'agreeDeal': '艺品双方买卖协议未勾选'
+	}
+	if(orderType.value == 1) {
+		verification_map['productName'] = '请输入商品名称'
+		verification_map['pictureDetails'] = '请上传图片'
+	}
+	for(const key in verification_map) {
+		if(!formData.value[key]) {
+			const msg = verification_map[key]
+			uni.showToast({ title: msg, icon: 'none' })
+			flag = false
+			break
+		}
+	 }
+	return flag
+}
+
 //新建
 const submitHandle = async() => {
-  if(!formData.value.agreeMarginRules) return uni.showToast({ title: '请同意保证金规则', icon: 'none' })
-  if(!agreeDeal.value) return uni.showToast({ title: '艺品双方买卖协议未勾选', icon: 'none' })
-  if(!formData.value.shippingProvince) return uni.showToast({ title: '请选择发货地区', icon: 'none' })
+  const verResult =formDataVerification()
+  if(!verResult) return
   const _id = id.value
   const params = {
 	  ...formData.value, 
@@ -459,7 +480,6 @@ const submitHandle = async() => {
   if(orderType.value == 1) { //普通订单
     params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice
 	params.identifyQuantity = normalOtherData.value.identifyQuantity
-	if(!formData.value.pictureDetails) return uni.showToast({ title: '请上传图片', icon: 'none' })
 	const res = id.value ? await updateNormalPublishPackage(params) 
 	                     : await saveNormalPublishPackage(params)
 	

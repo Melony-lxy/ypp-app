@@ -12,6 +12,7 @@
     </view>
 
     <view class="view-body">
+
       <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
@@ -71,6 +72,7 @@
           </view>
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
+			  
             <view class="time-row">
               <view class="time">
 				  发货剩余时间:
@@ -100,8 +102,7 @@
 		  <!-- 支付保证金11， 订单冷静期15分钟，15分钟后才可以支付保证金(120分钟)  -->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
-			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].tradingMarginAmount }}</text></view>
-
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
 			<!-- 冷静期 15min -->
 			<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
 			  <view class="time spe">
@@ -132,7 +133,7 @@
 				<text v-else>已超时</text>
 			  </view>
 			  <view>
-				 <button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">支付保证金</button>
+				 <button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
 			  </view>
 			</view>
 			
@@ -192,7 +193,8 @@
     <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
     </custom-confirm>
-
+	<!-- 支付保证金 -->
+	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 
   </view>
 </template>
@@ -205,6 +207,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 
 const tabMenuList = ref([])
@@ -216,6 +219,11 @@ const toast = ref(null)
 const isShowPop = ref(false)
 const currentTabStatus = ref('')
 const dataList = ref([])
+const payInfo = ref({
+	payHave: false,
+	orderCode: '',
+	price: ''
+})
 //卖家  @Schema(description = "订单状态【1-已提交】、【2-待发货】 、【3-已发货】、【4-交易成功】、【9-异常】、【99-售后】")
 const MAP_STATUS = ref({
   //99: "售后中", //99 暂时不做
@@ -277,10 +285,11 @@ const invalidMarginPay = () => {
 	})
 }
 const timeup = () => {
-	uni.showToast({
-	   title: '时间到'
-	})
-	paging.value.reload()
+  let time = setTimeout(()=> {
+	  paging.value.reload()
+	  clearTimeout(time)
+  },1000)
+  
 }
 const getCrownNumbers = (arr = []) => {
 	let str = ''
@@ -330,8 +339,11 @@ const confirmCallBackHandle = () => {
   })
 }
 //支付保证金
-const payMarginHandle = async(orderCode)=> {
-  alert(orderCode)
+const payMarginHandle = async(item)=> {
+  const { marginAmount, orderCode } = item
+  payInfo.value.orderCode = orderCode
+  payInfo.value.price = marginAmount
+  payInfo.value.payHave = true
 }
 
 //售后对应状态
@@ -597,7 +609,7 @@ defineExpose({ isShowPop })
       // 7: "待签收", 
       // 8: "平台介入中", 
       //待支付
-      &.status-0 .icon {
+      &.status-0 .icon, &.status-11 .icon {
         background: url('/static/images/order/waitPaying.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
