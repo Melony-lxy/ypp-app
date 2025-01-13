@@ -51,7 +51,7 @@
 		 <view class="title-h1">品相/机构/等</view>
 		 <block v-if="orderType == 1">
 		   <view class="title-h2">分类</view>
-		   <ClassificationSelect :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
+		   <ClassificationSelect2 :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
 		 </block>
 			
 		 <view class="title-h2">品相</view>
@@ -241,7 +241,7 @@ import Edit from './components/Edit.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
-import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue'
+import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
 import { getPublishPackageItemDTOList } from '@/utils/common.js'
