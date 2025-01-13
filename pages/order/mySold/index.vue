@@ -12,6 +12,7 @@
     </view>
 
     <view class="view-body">
+
       <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
@@ -71,6 +72,7 @@
           </view>
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
+			  
             <view class="time-row">
               <view class="time">
 				  发货剩余时间:
@@ -101,7 +103,6 @@
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
-
 			<!-- 冷静期 15min -->
 			<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
 			  <view class="time spe">
@@ -284,7 +285,11 @@ const invalidMarginPay = () => {
 	})
 }
 const timeup = () => {
-  paging.value.reload()
+  let time = setTimeout(()=> {
+	  paging.value.reload()
+	  clearTimeout(time)
+  },1000)
+  
 }
 const getCrownNumbers = (arr = []) => {
 	let str = ''

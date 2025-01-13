@@ -138,7 +138,7 @@
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
 		    <view class="action-row">
-		  		<button class="btn" @tap="openPop(cancelOrderPopDom)">取消</button>
+		  		<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消</button>
 				<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
 		    </view>
 		  </block>
@@ -430,10 +430,9 @@ const dateFun = (item) => {
 }
 //取消订单
 const cancelOrderPopDom = ref(null)
+const currentOrderCode = ref('')
 const canclOrderCallBack = async () => {
-  alert(payInfo.value.orderCode)
-  return
-  const res = await cancelOrder({ orderCode: payInfo.value.orderCode })
+  const res = await cancelOrder({ orderCode: currentOrderCode.value })
   cancelOrderPopDom.value.close()
   uni.showToast({
   	title: '订单已取消',
