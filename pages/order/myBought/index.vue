@@ -23,7 +23,7 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
-			 <!-- <button style="position: absolute; right: 0; top: 0;" @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button> -->
+			<!-- <button @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button> -->
             <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
@@ -136,10 +136,10 @@
 		  <!-- 待卖家支付保证金 11-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
-			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥144</text></view>
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].tradingMarginAmount }}</text></view>
 		    <view class="action-row">
 		  		<button class="btn" @tap="openPop(cancelOrderPopDom)">取消</button>
-				<button class="btn btn-confirm" @tap="remindSellerPay">提醒付款</button>
+				<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
 		    </view>
 		  </block>
 		   <!-- 待收货 2-->
@@ -200,7 +200,7 @@
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
-import { getOrderBuyerList, receiveOrderItems } from '@/api/order/order.js'
+import { getOrderBuyerList, receiveOrderItems, urgMarginPay } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
@@ -445,7 +445,9 @@ const canclOrderCallBack = async () => {
 }
 
 //提醒卖家付款
-const remindSellerPay = () => {
+const remidMarginPay = async(orderCode) => {
+  const res = await urgMarginPay({ orderCode })
+  if(res.code !== 200) return
   uni.showToast({
   	title: '提醒成功',
   	duration: 2000,

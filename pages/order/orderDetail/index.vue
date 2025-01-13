@@ -64,6 +64,11 @@
               <label>成交总价:</label>
               <view class="value price">¥{{ dataInfo.totalPrice }}</view>
             </view>
+			<view class="order-item">
+			  <label>保证金:</label>
+			  <view class="value price">¥{{ dataInfo.tradingMarginAmount }}</view>
+			</view>
+			<view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.tradingMarginAmount }}元）</text>做为商品交易的保证金。</view>
             <view class="order-item">
               <label>订单编号:</label>
               <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text></view>
@@ -102,7 +107,7 @@
       <!-- 相关议价格记录  -->
       <RelatedBargainingRecords v-if="orderSource === '001'" :data="dataInfo.bargainOrderRecordVO" :pageType="pageType" />
     </view>
-	<view clas="empty-space"></view>
+	<!-- <view class="empty-space"></view> -->
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section" v-if="dataInfo">
         <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
@@ -110,6 +115,15 @@
         </button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
+			<!--支付保证金 -->
+			<block v-if="orderStatus === 11">
+			  <view class="right-info">
+			    <view class="btn-group">
+			      <button class="btn">取消</button>
+			      <button class="btn btn-confirm">提醒付款</button>
+			    </view>
+			  </view>
+			</block>
 			<!-- 待支付 -->
 			<block v-if="orderStatus === 1">
 			  <view class="right-info">
@@ -152,6 +166,37 @@
 		</block>
 		<!-- 卖家 -->
 		<block v-if="pageType == 2">
+			<!-- 支付保证金 -->
+			<block v-if="orderStatus === 11">
+			  <view class="right-info">
+				<view class="price-info">
+				  <text>保证金金额:</text>
+				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
+				</view>
+				<!-- v-if="dataInfo.marginCoolingOffTimeStamp" -->
+				<view class="pay-btn disabled" v-if="dataInfo.marginCoolingOffTimeStamp">
+				  <view class="pay">支付保证金</view>
+				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp)">剩余
+				  <uni-countdown
+					:show-day="false" 
+					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).h" 
+					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).m" 
+					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).s" />
+				 </view>
+				</view>
+				<view class="pay-btn" v-else>
+				  <view class="pay" @click="payHave = true">支付保证金</view>
+				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp)">剩余
+				  <uni-countdown
+					:show-day="false" 
+					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).h" 
+					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).m" 
+					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).s" />
+				 </view>
+				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
+				</view>
+			  </view>
+			</block>
 			<!-- 卖家去发货（待发货） -->
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
@@ -245,12 +290,14 @@ const closePayPop = () => {
 const BUYER_TITLE = {
   1: '继续支付', //买家
   2: '待收货订单详情', //买家
-  3: '已发货订单详情' //卖家
+  3: '已发货订单详情' ,//卖家
+  11: '等待卖家支付保证金' //卖家
   // 1: '继续支付',
 }
 
 const SELLER_TITLE = {
-  3: '已发货订单详情' //卖家
+  3: '已发货订单详情', //卖家
+  11: '支付保证金'
   // 1: '继续支付',
 }
 
@@ -342,11 +389,11 @@ onLoad((e) => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-  .disabled {
-	background: #C2C2C2;
-	color: #fff;
-	border: none;  
-  }
+.disabled {
+  background: #C2C2C2;
+  color: #fff;
+  border: none;  
+}
 .container {
   width: 750rpx;
   height: 100vh;
@@ -356,7 +403,12 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
 
-
+  .tradingMargin-tip {
+	 color: #ABABAB;
+	 font-size: 26rpx;
+	 line-height: 38rpx;
+	 margin-bottom: 10rpx;
+  }
   .sub-title {
     font-weight: 400;
     font-size: 24rpx;
@@ -397,10 +449,9 @@ onLoad((e) => {
     height: 600rpx;
   }
 }
-
 .view-body {
   flex: 1;
-  padding: 20rpx 28rpx;
+  padding: 20rpx 28rpx 190rpx;
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
 
@@ -484,6 +535,10 @@ onLoad((e) => {
 			  font-size: 24rpx !important;
 			}
 		  }
-		}	
+		}
+			
+	  &.disabled {
+		 background: #ABABAB; 
+	  }
 	}
 </style>

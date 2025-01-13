@@ -53,7 +53,14 @@ export function receiveOrderItems(data) {
 		data: data
 	})
 }
-
+//催促支付保证金
+export function urgMarginPay(data) {
+	return request({
+		url: '/order/orderBuyer/urgMarginPay',
+		method: 'post',
+		data: data
+	})
+}
 //发货
 export function shipOrderItems(data) {
 	return request({
