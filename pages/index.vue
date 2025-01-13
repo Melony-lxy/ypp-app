@@ -72,58 +72,62 @@
 			<!-- 出售 -->
 	        <imageList ref="imageListDom" @getData="getMyPublishList"  v-if="currentTabIndex === 0"></imageList>
 			<!-- 成交 -->
-			 <view v-show="currentTabIndex === 1">
+			 <view v-if="currentTabIndex === 1">
 			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 			      <view class="deal-list">
-			        <!-- <view class="item-row">
-			        <view class="top-info">
-			          <view class="title">2024年贺岁龙纪念钞</view>
-			          <view class="count">1200张</view>
-			          <view class="price">¥9800</view>
-			        </view>
-			        <view class="role-panel">
-			          <view class="role-cell">
-			            <view class="avatar">
-			              <text class="mark">卖</text>
-			              <image class="img" src="/static/images/profile.png"></image>
-			            </view>
-			            <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
-			          </view>
-			            <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-			          <view class="role-cell">
-			            <view class="avatar">
-			              <text class="mark buyer">买</text>
-			              <image class="img" src="/static/images/profile.png"></image>
-			            </view>
-			            <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
-			          </view>
-			        </view>
-			      </view> -->
-			        <view class="item-row" v-for="item in finishedOrderList">
-			          <view class="top-info">
-			            <view class="title">{{ item.productName }}</view>
-			            <view class="count">{{ item.totalCount }}张</view>
-			            <view class="price">¥{{ item.totalPrice }}</view>
-			          </view>
-			          <view class="role-panel">
-			            <view class="role-cell">
-			              <view class="avatar">
-			                <text class="mark">卖</text>
-			                <image class="img" :src="item.sellerAvatar"></image>
-			              </view>
-			              <view class="nick-name">{{ item.sellerNickName }}</view>
-			            </view>
-			            <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-			            <view class="role-cell">
-			              <view class="avatar">
-			                <text class="mark buyer">买</text>
-			                <image class="img" :src="item.buyerAvatar"></image>
-			              </view>
-			              <view class="nick-name">{{ item.buyerNickName }}</view>
-			            </view>
-			          </view>
-			        </view>
-			        <view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
+					<block v-if="currentSecondTab==0">
+						<view class="item-row">
+						  <view class="top-info">
+						    <view class="title">2024年贺岁龙纪念钞</view>
+						    <view class="count">1200张</view>
+						    <view class="price">¥9800</view>
+						  </view>
+						  <view class="role-panel">
+						    <view class="role-cell">
+						      <view class="avatar">
+						        <text class="mark">卖</text>
+						        <image class="img" src="/static/images/profile.png"></image>
+						      </view>
+						      <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
+						    </view>
+						      <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+						    <view class="role-cell">
+						      <view class="avatar">
+						        <text class="mark buyer">买</text>
+						        <image class="img" src="/static/images/profile.png"></image>
+						      </view>
+						      <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
+						    </view>
+						  </view>
+						</view>
+					</block>
+					<block v-if="currentSecondTab==1">
+						<view class="item-row" v-for="item in finishedOrderList">
+						  <view class="top-info">
+							<view class="title">{{ item.productName }}</view>
+							<view class="count">{{ item.totalCount }}张</view>
+							<view class="price">¥{{ item.totalPrice }}</view>
+						  </view>
+						  <view class="role-panel">
+							<view class="role-cell">
+							  <view class="avatar">
+								<text class="mark">卖</text>
+								<image class="img" :src="item.sellerAvatar"></image>
+							  </view>
+							  <view class="nick-name">{{ item.sellerNickName }}</view>
+							</view>
+							<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+							<view class="role-cell">
+							  <view class="avatar">
+								<text class="mark buyer">买</text>
+								<image class="img" :src="item.buyerAvatar"></image>
+							  </view>
+							  <view class="nick-name">{{ item.buyerNickName }}</view>
+							</view>
+						  </view>
+						</view>
+						<view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
+					</block>
 			      </view>
 			    </view>
 			  </view>
