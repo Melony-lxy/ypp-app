@@ -145,7 +145,7 @@
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
 		    <view class="action-row">
-		  		<button class="btn disabled" disabled>待发货</button>
+		  		<button class="btn disabled" disabled>提醒发货</button>
 		    </view>
 		  </block>
           <!-- 待签收 -->
