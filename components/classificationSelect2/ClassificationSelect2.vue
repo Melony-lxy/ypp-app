@@ -6,13 +6,13 @@
 				<image v-if="selectedLabelIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 			</view>
 		</view>
-		<view class="view-rate-little" style="padding-top: 36rpx; border-radius: 12rpx 12rpx 0 0;">
+		<view v-if="selectedLabelIndex2||selectedLabelIndex2==0" class="view-rate-little" style="padding-top: 36rpx; border-radius: 12rpx 12rpx 0 0;">
 			<label class="label-common" :class="selectedLabelIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
-		<view class="view-rate-little" style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
-			<label class="label-common" :class="selectedLabelIndex3 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass3(index,item.id)" v-for="(item, index) in biaoqian3" :key="index">
+		<view v-if="selectedLabelIndex3||selectedLabelIndex3==0" class="view-rate-little" style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
+			<label class="label-common" :class="selectedLabelIndex3 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass3(index,item.id,item.name)" v-for="(item, index) in biaoqian3" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
@@ -72,8 +72,8 @@
 			biaoqian2.value = biaoqian.value[newVal1].childList;
 			biaoqian3.value = biaoqian2.value[newVal2].childList;
 
-			emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, selectedLabelIndex
-				.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
+			emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, biaoqian3.value[selectedLabelIndex3.value].name,
+				selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
 		}
 	);
 
@@ -83,23 +83,24 @@
 		selectedLabelIndex3.value = 0;
 		biaoqian2.value = biaoqian.value[index].childList;
 		biaoqian3.value = biaoqian2.value[0].childList;
-		emit('updateClassification', biaoqian3.value[0].id, selectedLabelIndex.value, selectedLabelIndex2.value,
+		emit('updateClassification', biaoqian3.value[0].id, biaoqian3.value[0].name, selectedLabelIndex.value, selectedLabelIndex2.value,
 			selectedLabelIndex3.value);
 	};
 	const clickClass2 = (index) => {
 		selectedLabelIndex2.value = index;
 		selectedLabelIndex3.value = 0;
 		biaoqian3.value = biaoqian2.value[index].childList;
-		emit('updateClassification', biaoqian3.value[0].id, selectedLabelIndex.value, selectedLabelIndex2.value,
+		emit('updateClassification', biaoqian3.value[0].id, biaoqian3.value[0].name, selectedLabelIndex.value, selectedLabelIndex2.value,
 			selectedLabelIndex3.value);
 	};
-	const clickClass3 = (index, id) => {
+	const clickClass3 = (index, id, name) => {
 		selectedLabelIndex3.value = index;
-		emit('updateClassification', id, selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3
+		emit('updateClassification', id, name, selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3
 			.value);
 	};
 	onLoad(() => {
 		getMoneyItemList().then(res => {
+			console.log(JSON.stringify(res))
 			biaoqian.value = res.data;
 
 			if (props.classificationId) {
@@ -120,13 +121,13 @@
 					}
 				}
 			} else {
-				selectedLabelIndex.value = props.selectedLabelIndex;
-				selectedLabelIndex2.value = props.selectedLabelIndex2;
-				selectedLabelIndex3.value = props.selectedLabelIndex3;
-				biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
-				biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
-				emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, selectedLabelIndex
-					.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
+				// selectedLabelIndex.value = props.selectedLabelIndex;
+				// selectedLabelIndex2.value = props.selectedLabelIndex2;
+				// selectedLabelIndex3.value = props.selectedLabelIndex3;
+				// biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
+				// biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+				// emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, biaoqian3.value[selectedLabelIndex3.value].name,
+				// 	selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
 			}
 
 		})
