@@ -58,21 +58,21 @@
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
 						<text class="text-tishi-weben">我买到的</text>
-						<!-- <text class="text-hong-shu">9</text> -->
+						<text class="text-hong-shu">9</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/order/mySold/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
 						<text class="text-tishi-weben">我卖出的</text>
-						<!-- <text class="text-hong-shu">10</text> -->
+						<text class="text-hong-shu">10</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/discussPrice/sellerPrice/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
 						<text class="text-tishi-weben">我的议价</text>
-						<!-- <text class="text-hong-shu">1</text> -->
+						<text class="text-hong-shu">1</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/information/MyPublish/index">
@@ -920,17 +920,22 @@
 					}
 
 					.text-hong-shu {
-						font-family: PingFangSC, PingFang SC;
-						font-weight: 600;
-						font-size: 22rpx;
-						color: #FFFFFF;
-						line-height: 22rpx;
-						padding: 2rpx 10rpx;
-						background: #FF5500;
-						border-radius: 100%;
+						top: -10rpx;
+						right: 10rpx;
 						position: absolute;
-						top: 0rpx;
-						right: 0rpx;
+						background: #FF5500;
+						color: #fff;
+						height: 28rpx;
+						min-width: 28rpx;
+						line-height: 28rpx;
+						border-radius: 28rpx;
+						font-size: 22rpx;
+						display: inline-block;
+						text-align: center;
+						padding: 0 2rpx;
+						box-sizing: border-box;
+						// right: -14rpx;
+						// top: 8rpx;
 					}
 				}
 			}

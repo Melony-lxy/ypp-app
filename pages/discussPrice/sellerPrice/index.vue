@@ -12,11 +12,12 @@
 			</view>
 		</view>
 		<view class="view-tab">
-			<view class="view-tab-little" v-for="(item,index) in tabList" @click="clickSelectTab(index)">
+			<view class="view-tab-little" v-for="(item,index) in tabList" @click="clickSelectTab(index)" :key="index">
 				<view :class="item.ifSelected?'text-tab-title-selected':'text-tab-title-unselected'">
 					{{item.label}}
 				</view>
 				<image class="image-xuanze" v-if="item.ifSelected" src="/static/images/discussPrice/xuanzhong_yellow.png" />
+				<view v-if="index==0" class="view-jiaobiao">{{noReplayCount}}</view>
 			</view>
 		</view>
 		<view class="view-body">
@@ -242,6 +243,7 @@
 	import { diffTime } from '@/utils/common.js'
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
+	const noReplayCount = ref(0);
 	const bargainId = ref('');
 	const baojia = ref('');
 	const bargainDetailId = ref('');
@@ -451,20 +453,22 @@
 	const queryList = (pageNo, pageSize) => {
 		let newItems = [];
 		if (ifmyYijia.value) {
-			console.log('进入我的议价')
+			console.log('进入我发起的议价')
 			myBargaining({ status: status.value }).then(res => {
 				console.log(JSON.stringify(res))
 				newItems.push(...res.data)
+				noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
-				// console.log(JSON.stringify(yiJiaList.value))
+				console.log(JSON.stringify(yiJiaList.value))
 			})
 		} else {
 			console.log('进入我收到的议价')
 			myReceivedBargaining({ status: status.value }).then(res => {
 				console.log(JSON.stringify(res))
 				newItems.push(...res.data)
+				noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
-				// console.log(JSON.stringify(yiJiaList.value))
+				console.log(JSON.stringify(yiJiaList.value))
 			})
 		}
 	};
@@ -583,6 +587,24 @@
 				align-items: center;
 				justify-content: center;
 				margin-right: 44rpx;
+				position: relative;
+
+				.view-jiaobiao {
+					position: absolute;
+					background: #FF5500;
+					color: #fff;
+					height: 28rpx;
+					min-width: 28rpx;
+					line-height: 28rpx;
+					border-radius: 28rpx;
+					font-size: 22rpx;
+					display: inline-block;
+					text-align: center;
+					padding: 0 2rpx;
+					box-sizing: border-box;
+					right: -14rpx;
+					top: 8rpx;
+				}
 
 				.text-tab-title-selected {
 					font-weight: 600;
