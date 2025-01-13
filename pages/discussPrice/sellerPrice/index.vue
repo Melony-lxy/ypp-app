@@ -3,7 +3,7 @@
 		<view class="view-header">
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<view class="title-text" :class="ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(true)">
-				我的议价
+				我发起的议价
 				<image class="image-xuanze-tou" v-if="ifmyYijia" src="/static/images/discussPrice/xuanzhong_yellow.png" />
 			</view>
 			<view class="title-text" :class="!ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(false)">
