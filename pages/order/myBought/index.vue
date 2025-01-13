@@ -136,7 +136,7 @@
 		  <!-- 待卖家支付保证金 11-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
-			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].tradingMarginAmount }}</text></view>
+			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
 		    <view class="action-row">
 		  		<button class="btn" @tap="openPop(cancelOrderPopDom)">取消</button>
 				<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
@@ -195,12 +195,12 @@
 	  卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
 	</custom-confirm>
 	
-	<PayPop v-if="payInfo.payHave" @close="closePayPop" :orderCode="payInfo.orderCode" :price="payInfo.price" />
+	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
   </view>
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
-import { getOrderBuyerList, receiveOrderItems, urgMarginPay } from '@/api/order/order.js'
+import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
@@ -320,10 +320,6 @@ const toPay = (item) => {
   payInfo.value.payHave = true
 }
 
-const closePayPop = () => {
-	payInfo.value.payHave = false
-}
-
 // 复制
 const copyClipboar = async(value) => {
 	uni.setClipboardData({
@@ -435,6 +431,9 @@ const dateFun = (item) => {
 //取消订单
 const cancelOrderPopDom = ref(null)
 const canclOrderCallBack = async () => {
+  alert(payInfo.value.orderCode)
+  return
+  const res = await cancelOrder({ orderCode: payInfo.value.orderCode })
   cancelOrderPopDom.value.close()
   uni.showToast({
   	title: '订单已取消',

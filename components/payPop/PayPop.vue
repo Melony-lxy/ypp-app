@@ -54,7 +54,8 @@
 	} from "@dcloudio/uni-app";
 	import {
 		payScan,
-		getPayChannelConfig
+		getPayChannelConfig,
+		accessMarginPaymentPage
 	} from '@/api/pay/pay.js';
 	import {
 		getToken
@@ -67,6 +68,10 @@
 	const supportAliPay = ref('N');
 
 	const props = defineProps({
+		type: {
+		  type: Number,
+		  default: 0
+		},
 		orderCode: {
 			type: String,
 			default: '',
@@ -116,24 +121,44 @@
 
 
 	};
-	const gotoZhifubao = () => {
+	// const gotoZhifubao = () => {
+	// 	console.log('进来支付了')
+	// 	const objData = {
+	// 		"orderCode": props.orderCode,
+	// 		"payType": "ALIPAY"
+	// 	};
+	// 	payScan(objData).then(res => {
+	// 		console.log(JSON.stringify(res))
+	// 		console.log(res.data.qr_code_topic)
+	// 		let qr_code_topic = res.data.qr_code_topic
+	// 		if (uni.getSystemInfoSync().platform == "ios") {
+	// 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
+	// 		}
+	// 		plus.runtime.openURL(qr_code_topic, function(error) {
+	// 			console.error('打开第三方应用失败: ' + error.message);
+	// 		})
+	// 		popConfirmZhifu.value.open();
+	// 	})
+	// };
+	const gotoZhifubao = async () => {
 		console.log('进来支付了')
 		const objData = {
 			"orderCode": props.orderCode,
 			"payType": "ALIPAY"
 		};
-		payScan(objData).then(res => {
-			console.log(JSON.stringify(res))
-			console.log(res.data.qr_code_topic)
-			let qr_code_topic = res.data.qr_code_topic
-			if (uni.getSystemInfoSync().platform == "ios") {
-				qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
-			}
-			plus.runtime.openURL(qr_code_topic, function(error) {
-				console.error('打开第三方应用失败: ' + error.message);
-			})
-			popConfirmZhifu.value.open();
+		const res = (props.type === 1) ? await accessMarginPaymentPage(objData)
+									   : await payScan(objData)
+		
+		console.log(JSON.stringify(res))
+		console.log(res.data.qr_code_topic)
+		let qr_code_topic = res.data.qr_code_topic
+		if (uni.getSystemInfoSync().platform == "ios") {
+			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
+		}
+		plus.runtime.openURL(qr_code_topic, function(error) {
+			console.error('打开第三方应用失败: ' + error.message);
 		})
+		popConfirmZhifu.value.open();
 	};
 
 	const gotoWeixin = () => {

@@ -102,6 +102,16 @@ export function finishedOrderDetail(data) {
 	})
 }
 
+//取消订单
+export function cancelOrder(data) {
+	return request({
+		url: '/order/orderBuyer/cancelOrder',
+		method: 'post',
+		data: data
+	})
+}
+//{"orderCode":"2501131108255430","payType":"ALIPAY"}
+
 export function testPay(data) {
 	return request({
 		url: '/order/order/testPay ',

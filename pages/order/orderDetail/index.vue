@@ -64,11 +64,13 @@
               <label>成交总价:</label>
               <view class="value price">¥{{ dataInfo.totalPrice }}</view>
             </view>
+			<block v-if="orderStatus === 11">
 			<view class="order-item">
 			  <label>保证金:</label>
-			  <view class="value price">¥{{ dataInfo.tradingMarginAmount }}</view>
+			  <view class="value price">¥{{ dataInfo.marginAmount }}</view>
 			</view>
-			<view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.tradingMarginAmount }}元）</text>做为商品交易的保证金。</view>
+			<view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
+			</block>
             <view class="order-item">
               <label>订单编号:</label>
               <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text></view>
@@ -171,21 +173,22 @@
 			  <view class="right-info">
 				<view class="price-info">
 				  <text>保证金金额:</text>
-				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
+				  <view class="price">¥{{ dataInfo.marginAmount }}</view>
 				</view>
 				<!-- v-if="dataInfo.marginCoolingOffTimeStamp" -->
-				<view class="pay-btn disabled" v-if="dataInfo.marginCoolingOffTimeStamp > dataInfo.nowTimeStamp" >
+				<view class="pay-btn disabled" @click="invalidMarginPay" v-if="dataInfo.marginCoolingOffTimeStamp > dataInfo.nowTimeStamp">
 				  <view class="pay">支付保证金</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp)">剩余
 				  <uni-countdown
 					:show-day="false" 
+					@timeup="timeup"
 					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).h" 
 					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).m" 
 					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).s" />
 				 </view>
 				</view>
 				<view class="pay-btn" v-else>
-				  <view class="pay" @click="payHave = true">支付保证金</view>
+				  <view class="pay" @click="payMarginHandle">支付保证金</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp)">剩余
 				  <uni-countdown
 					:show-day="false" 
@@ -227,6 +230,8 @@
       </view>
     </view>
   <PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataInfo.totalPrice" />
+  <!-- 支付保证金 -->
+  <PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
   </view>
 </template>
 
@@ -273,6 +278,11 @@ const orderCode = ref('')
 const _params = ref(null)
 const dataInfo = ref(null)
 const payHave = ref(false)
+const payInfo = ref({
+	payHave: false,
+	orderCode: '',
+	price: ''
+})
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -332,6 +342,28 @@ const remidMarginPay = async(orderCode) => {
   	icon:"none"
   })	
 }
+//支付保证金
+const payMarginHandle = async()=> {
+  const { marginAmount, orderCode } = dataInfo.value
+  payInfo.value.orderCode = orderCode
+  payInfo.value.price = marginAmount
+  payInfo.value.payHave = true
+}
+
+const invalidMarginPay = () => {
+	uni.showToast({
+		title: '还未到支付时间',
+		duration: 2000,
+		icon:"none"
+	})
+}
+
+const timeup = () => {
+	uni.showToast({
+	   title: '时间到'
+	})
+	getOrderDetailHandle(orderCode.value)
+}
 
 //提醒收货
 const remindHandle = async() => {
@@ -385,7 +417,6 @@ const getOrderDetailHandle = async(orderCode) => {
   }
   dataInfo.value = map[_orderSource]
 }
-
 
 onLoad((e) => {
   orderStatus.value = e.orderStatus * 1
@@ -548,7 +579,19 @@ onLoad((e) => {
 		}
 			
 	  &.disabled {
-		 background: #ABABAB; 
+		 background: #ABABAB;
+		 .remaining-time { color: #fff;}
+		 .uni-countdown {
+		   display: inline-block;
+		   font-size: 30rpx;
+		 
+		   ::v-deep {
+		     .uni-countdown__number,
+		     .uni-countdown__splitor {
+		       color: #fff !important;
+		     }
+		   }
+		 }
 	  }
 	}
 </style>
