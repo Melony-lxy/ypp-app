@@ -394,6 +394,7 @@ const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutio
 }
 //分类
 const updateClassificationId = (id, index, index2, index3) => {
+  console.log(id, index, index2, index3)
   formData.value.productCategoryId = id
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->

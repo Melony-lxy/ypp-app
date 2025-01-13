@@ -53,75 +53,81 @@
 			</view>
 			
 			<view class="sticky-box">
-				<view class="sub-tab-menu">
-				    <view class="menu" v-for="(item, i) in subTabMenu" @click="setTab(i)" :class="{ active: (currentTabIndex === i) }">
-				      {{ item }}
-				    </view>
+				<view class="menu-panel">
+					<view class="sub-tab-menu">
+						<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="currentTabIndex=i" :class="{ active: (currentTabIndex === i) }">
+						  {{ item }}
+						</view>
+					  </view>
+					  <view class="sub-tab-menu small" v-if="currentTabIndex === 1">
+						 <view class="menu" v-for="(item, i) in SECOND_MENU" @click="currentSecondTab = i" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
+					  </view>
 				  </view>
-				  <view class="deal-info-header" v-if="currentTabIndex === 0">
+				  <view class="deal-info-header" v-if="currentTabIndex === 1">
 				    <view class="name-col">名称</view>
 				    <view class="count-col">数量</view>
 				    <view class="price-col">价格</view>
 				  </view>
 			</view>
-
-			  <view v-show="currentTabIndex === 0">
+			<!-- 出售 -->
+	        <imageList ref="imageListDom" @getData="getMyPublishList"  v-if="currentTabIndex === 0"></imageList>
+			<!-- 成交 -->
+			 <view v-show="currentTabIndex === 1">
 			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 			      <view class="deal-list">
 			        <!-- <view class="item-row">
+			        <view class="top-info">
+			          <view class="title">2024年贺岁龙纪念钞</view>
+			          <view class="count">1200张</view>
+			          <view class="price">¥9800</view>
+			        </view>
+			        <view class="role-panel">
+			          <view class="role-cell">
+			            <view class="avatar">
+			              <text class="mark">卖</text>
+			              <image class="img" src="/static/images/profile.png"></image>
+			            </view>
+			            <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
+			          </view>
+			            <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+			          <view class="role-cell">
+			            <view class="avatar">
+			              <text class="mark buyer">买</text>
+			              <image class="img" src="/static/images/profile.png"></image>
+			            </view>
+			            <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
+			          </view>
+			        </view>
+			      </view> -->
+			        <view class="item-row" v-for="item in finishedOrderList">
 			          <view class="top-info">
-			            <view class="title">2024年贺岁龙纪念钞</view>
-			            <view class="count">1200张</view>
-			            <view class="price">¥9800</view>
+			            <view class="title">{{ item.productName }}</view>
+			            <view class="count">{{ item.totalCount }}张</view>
+			            <view class="price">¥{{ item.totalPrice }}</view>
 			          </view>
 			          <view class="role-panel">
 			            <view class="role-cell">
 			              <view class="avatar">
 			                <text class="mark">卖</text>
-			                <image class="img" src="/static/images/profile.png"></image>
+			                <image class="img" :src="item.sellerAvatar"></image>
 			              </view>
-			              <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
+			              <view class="nick-name">{{ item.sellerNickName }}</view>
 			            </view>
-						<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
+			            <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
 			            <view class="role-cell">
 			              <view class="avatar">
 			                <text class="mark buyer">买</text>
-			                <image class="img" src="/static/images/profile.png"></image>
+			                <image class="img" :src="item.buyerAvatar"></image>
 			              </view>
-			              <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
+			              <view class="nick-name">{{ item.buyerNickName }}</view>
 			            </view>
 			          </view>
-			        </view> -->
-					<view class="item-row" v-for="item in finishedOrderList">
-					  <view class="top-info">
-					    <view class="title">{{ item.productName }}</view>
-					    <view class="count">{{ item.totalCount }}张</view>
-					    <view class="price">¥{{ item.totalPrice }}</view>
-					  </view>
-					  <view class="role-panel">
-					    <view class="role-cell">
-					      <view class="avatar">
-					        <text class="mark">卖</text>
-					        <image class="img" :src="item.sellerAvatar"></image>
-					      </view>
-					      <view class="nick-name">{{ item.sellerNickName }}</view>
-					    </view>
-						<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-					    <view class="role-cell">
-					      <view class="avatar">
-					        <text class="mark buyer">买</text>
-					        <image class="img" :src="item.buyerAvatar"></image>
-					      </view>
-					      <view class="nick-name">{{ item.buyerNickName  }}</view>
-					    </view>
-					  </view>
-					</view>
-					<view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
+			        </view>
+			        <view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
 			      </view>
 			    </view>
 			  </view>
-	
-	        <imageList ref="imageListDom" @getData="getMyPublishList"  v-if="currentTabIndex === 1"></imageList>
+			
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 		</view>
 	</view>
@@ -133,7 +139,9 @@
 		reactive,
 		onMounted,
 		computed,
-		nextTick
+		nextTick,
+		watch,
+		watchEffect
 	} from "vue";
 	import {
 		onLoad,
@@ -188,10 +196,24 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
-	const subTabMenu = ref(['配号成交','出售信息'])
+	const subTabMenu = ref(['出售', '成交'])
+	const SECOND_MENU = ref(['发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
+	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
-
+	
+	// watch(currentSecondTab, (newValue, oldValue) => {
+	//   console.log('sum变化了', newValue, oldValue)
+	// })
+ //成交
+  watchEffect(() => {
+	if(currentTabIndex.value !== 1) return
+	//发布成交
+	if(currentSecondTab.value === 0) {}
+	//配号成交
+	if(currentSecondTab.value === 1) finishedOrderDetailHandle()
+  })
+	
   const state = reactive({
     columnNum: 2,
     minHeightColNum: 1,
@@ -204,10 +226,6 @@
   })
 	// 资讯数据
 	const newsList = ref([]);
-	
-	const setTab = (i)=> {
-	 currentTabIndex.value = i	
-	}
 
 	const clickSetting = () => {
 		uni.navigateTo({
@@ -282,7 +300,6 @@
 
 	}
 	onLoad(() => {
-		finishedOrderDetailHandle()
 		
 		uni.getSystemInfo({
 			success: (res) => {
@@ -380,11 +397,11 @@
 	    top: 0; 
 	    z-index: 10; 
 	}
-	.sub-tab-menu{
-		height: 76rpx;
+	.menu-panel {
 		background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
-		border-radius: 24rpx 24rpx 0rpx 0rpx;
-
+		border-radius: 24rpx 24rpx 0rpx 0rpx;	
+	}
+	.sub-tab-menu{
 		.menu {
 			font-weight: 600;
 			font-size: 30rpx;
@@ -394,6 +411,7 @@
 			color: #ABABAB;
 			padding: 0 40rpx;
 			position: relative;
+			text-align: center;
 			
 			&.active {
 				font-weight: 600;
@@ -411,6 +429,12 @@
 					left: 50%;
 					margin-left: -34rpx;
 				}
+			}
+		}
+		&.small {
+			.menu {
+				font-weight: 400;
+				font-size: 28rpx;
 			}
 		}
 	}
