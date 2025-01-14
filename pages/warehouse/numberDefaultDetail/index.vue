@@ -3,8 +3,9 @@
 		<view class="header">
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-				<text class="title-xq">详情</text>
-				<image v-if="!ifEdit" @click="jumpJieshi" class="image-wenhao" src="/static/images/warehouse/numberDetail/direct.png" />
+				<view class="title-xq">{{productName}}
+					<image v-if="!ifEdit" @click="jumpJieshi" class="image-wenhao" src="/static/images/warehouse/numberDetail/direct.png" />
+				</view>
 				<image v-if="!ifEdit" @click="clickShaiXUan" class="image-shaixuan" src="/static/images/warehouse/numberDetail/shaixuan.png" />
 				<text v-if="!ifEdit" @click="clickShaiXUan" class="title-shaixuan">筛选</text>
 			</view>
@@ -15,9 +16,9 @@
 			</view>
 			<view class="view-neck">
 				<view class="view-pp" @click="clickPipei">
-					<image v-if="match==1" class="image-kpp" src="/static/images/login/lan_dui.png"></image>
-					<image v-if="match==0" class="image-kpp" src="/static/images/login/lan_yuan.png"></image>
-					<text class="text-kpp">可匹配</text>
+					<view class="text-kpp">{{matchSelectList[selectIndex]}}
+						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
+					</view>
 				</view>
 
 				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
@@ -37,7 +38,7 @@
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
 							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<image v-if="bai.ifContainGhpp&&selectIndex!=2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
@@ -46,14 +47,18 @@
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
-										<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
-											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-										</view>
-										<view class="ge-box" :class="shi.geBox">
-											<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-												<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-												<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+									<view v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="shi-box shi-box1" v-if="(selectIndex==2&&shi.banknoteQuantities>0)||selectIndex!=2">
+											<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+												<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+											</view>
+											<view class="ge-box" :class="shi.geBox">
+												<view @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+													<view class="view-ge" v-if="(selectIndex==2&&ge.ifExist)||selectIndex!=2">
+														<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+														<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+													</view>
+												</view>
 											</view>
 										</view>
 									</view>
@@ -63,7 +68,7 @@
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
 							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<image v-if="bai.ifContainGhpp&&selectIndex!=2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 								<image @click.stop="switchState(index,true)" class="image-open" src="/static/images/warehouse/numberDetail/open.png"></image>
@@ -176,10 +181,19 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu">
-		</NumberDetailPop>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail">
-		</NumberDiscussPrice>
+		<view>
+			<uni-popup ref="popChaxun" type="left" mask-background-color="rgba(248, 248, 248, 0)">
+				<view class="pop-chaxun">
+					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
+					<view class="view-box">
+						<text class="text-xuanze-zi" :class="selectIndex==index?'text-xuanze-zi-select':''" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item}}</text>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 	</view>
 </template>
 
@@ -193,6 +207,8 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
+	import NumberMixedMatch from '@/components/numberDetailPop/NumberMixedMatch.vue';
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 	import {
 		findDefaultNumberList,
 		deleteStock
@@ -208,6 +224,7 @@
 	const popup = ref(null);
 	const popupDelete = ref(null);
 	const popupBottom = ref(null);
+	const popChaxun = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
 
@@ -223,6 +240,8 @@
 	const guigeTagId = ref('');
 	const touhaoTagId = ref('');
 	const weihaoTagId = ref('');
+	const matchSelectList = ref([]);
+	const selectIndex = ref(0);
 
 
 	const tagObj = ref([]);
@@ -239,6 +258,7 @@
 
 	const numberDetailPop = ref(false);
 	const numberDiscussDetailPop = ref(false);
+	const numberMixedMatchPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
@@ -271,12 +291,25 @@
 	}
 
 	const clickPipei = () => {
-		if (match.value == 0) {
+		// if (match.value == 0) {
+		// 	match.value = 1;
+		// } else if (match.value == 1) {
+		// 	match.value = 0;
+		// } else {}
+		// paging.value.reload();
+		popChaxun.value.open();
+	}
+	const clickXuanze = (index) => {
+		if (index == 0) {
 			match.value = 1;
-		} else if (match.value == 1) {
+		} else if (index == 1) {
+			match.value = 0;
+		} else if (index == 2) {
 			match.value = 0;
 		} else {}
+		selectIndex.value = index;
 		paging.value.reload();
+		popChaxun.value.close();
 	}
 
 
@@ -314,11 +347,12 @@
 		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转:'+ifbz)
-		if (!yj) {
-			numberDetailPop.value = true;
-		} else {
+		if (yj) {
 			numberDiscussDetailPop.value = true;
-			// numberDetailPop.value = true;
+		} else if (ifbz) {
+			numberMixedMatchPop.value = true;
+		} else {
+			numberDetailPop.value = true;
 		}
 
 	};
@@ -329,6 +363,10 @@
 	const closePopDiscussNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDiscussDetailPop.value = false;
+	};
+	const closePopNumberMixedMatch = () => {
+		// console.log('进来了跳转222')
+		numberMixedMatchPop.value = false;
 	};
 
 
@@ -688,14 +726,14 @@
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
-					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr+ '&productName=' + productName.value
+					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&productName=' + productName.value
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
 					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
-					'&more=' + more.value+ '&productName=' + productName.value
+					'&more=' + more.value + '&productName=' + productName.value
 			});
 		}
 
@@ -703,17 +741,20 @@
 
 
 	onLoad((options) => {
-		// console.log('options:' + JSON.stringify(options))
-		// uni.getSystemInfo({
-		// 	success: (res) => {
-		// 		const windowHeight = res.windowHeight;
-		// 		allHeight.value = res.windowHeight;
-		// 	},
-		// });
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";
 			productName.value = options.productName || "";
+
+			if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
+				console.log('龙年纪念钞进来了')
+				matchSelectList.value = ['全部', '龙钞匹配', '龙钞蛇钞匹配']
+			} else if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
+				console.log('蛇年纪念钞进来了')
+				matchSelectList.value = ['全部', '蛇钞匹配', '蛇钞龙钞匹配']
+			} else {
+				console.log('其他钞进来了')
+			}
 		}
 
 
@@ -730,10 +771,6 @@
 			tagNames.value = [];
 		}
 	});
-
-	// onMounted(() => {
-	// 	paging.value.reload(true);
-	// })
 
 
 	const dealObj = (obj) => {
@@ -948,6 +985,7 @@
 				margin-top: 118rpx;
 				display: flex;
 				align-items: center;
+				position: relative;
 
 				.back-button {
 					width: 48rpx;
@@ -956,7 +994,7 @@
 				}
 
 				.title-xq {
-					// width: 136rpx;
+					width: 550rpx;
 					height: 34rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
@@ -964,7 +1002,13 @@
 					color: #2C2E3A;
 					line-height: 34rpx;
 					// text-align: left;
-					margin-left: 278rpx;
+					// margin-left: 60rpx;
+					position: absolute;
+					left: 60rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					// border: 1rpx solid;
 				}
 
 				.image-wenhao {
@@ -976,7 +1020,7 @@
 				.image-shaixuan {
 					width: 30rpx;
 					height: 30rpx;
-					margin-left: 162rpx;
+					margin-left: 550rpx;
 				}
 
 				.title-shaixuan {
@@ -1066,8 +1110,9 @@
 				}
 
 				.image-kpp {
-					width: 30rpx;
-					height: 30rpx;
+					width: 20rpx;
+					height: 24rpx;
+					margin-left: 4rpx;
 				}
 
 				.text-kpp {
@@ -1077,6 +1122,9 @@
 					font-size: 30rpx;
 					color: #1FADF3;
 					line-height: 30rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
 
 				.label-glhm {
@@ -1168,7 +1216,7 @@
 					flex: 0 0 202rpx;
 
 					// height: 145rpx;
-					// border-right: 1rpx solid #D8D8D8;
+					border-right: 1rpx solid #D8D8D8;
 					display: flex;
 					flex-direction: column;
 					justify-content: center;
@@ -1267,7 +1315,7 @@
 					}
 
 					.shi-box {
-
+						border-right: 1rpx solid #D8D8D8;
 						flex: 0 0 182rpx;
 
 						.view-shi-group1 {
@@ -1283,7 +1331,7 @@
 							width: 182rpx;
 
 
-							border-left: 1rpx solid #D8D8D8;
+							// border-right: 1rpx solid #D8D8D8;
 							display: flex;
 							align-items: center;
 							justify-content: space-around;
@@ -1304,7 +1352,7 @@
 							display: flex;
 							flex-wrap: wrap;
 							flex-direction: column;
-							border-left: 1rpx solid #D8D8D8;
+							// border-left: 1rpx solid #D8D8D8;
 
 							.view-ge {
 								width: 90rpx;
@@ -1752,6 +1800,53 @@
 				font-size: 34rpx;
 				color: #F4BC62;
 				line-height: 48rpx;
+			}
+		}
+
+		.pop-chaxun {
+			width: 220rpx;
+			display: flex;
+			flex-direction: column;
+
+			margin-left: 28rpx;
+			margin-top: 380rpx;
+
+			.view-box {
+				background: #F8F8F8;
+				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: column;
+				padding-top: 20rpx;
+				padding-bottom: 30rpx;
+				margin-top: -2rpx;
+
+			}
+
+			.image-heijian {
+				width: 20rpx;
+				height: 14rpx;
+				margin-left: 50rpx;
+				// margin-right: 28rpx;
+				// margin-top: 176rpx;
+			}
+
+			.text-xuanze-zi-select {
+				background: #EFEEEE;
+			}
+
+			.text-xuanze-zi {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				// width: 180rpx;
+				height: 50rpx;
+				padding-left: 20rpx;
+				margin-top: 5rpx;
+				display: flex;
+				align-items: center;
 			}
 		}
 	}

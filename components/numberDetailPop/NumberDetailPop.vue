@@ -3,14 +3,13 @@
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
-					<text class="text-title">{{title}}</text>
+					<text class="text-title">{{props.productName}}/{{title}}</text>
 					<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
 				</view>
 				<view class="view-yellow">
 					<view class="view-yellow1">
 						<text class="text-guanhao">{{guanhao}}</text>
-						<text
-							:class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
+						<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
 						<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
 					</view>
 					<view class="view-white">
@@ -27,9 +26,7 @@
 							</view>
 							<view class="view-yellow-a2" v-if="rateEdit">
 								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
-									:selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2"
-									@updateRate="updateRateId" :rateId="userRate.id" />
+								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" :rateId="userRate.id" />
 								<label class="label-rate-qd" @click="clickRateQD">确定</label>
 							</view>
 						</view>
@@ -50,8 +47,7 @@
 				</view>
 				<view class="view-number-list" v-if="numberDetailList.length>1">
 					<view v-for="(item,index) in numberDetailList">
-						<view class="view-number-list-ds"
-							:class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
+						<view class="view-number-list-ds" :class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
 							<text class="text-list-base text-title1">{{index+1}}</text>
 							<text class="text-list-base text-title2">{{item.number}}</text>
 							<view class="view-text-list-base">
@@ -81,9 +77,7 @@
 					<text class="text-cfwz">存放位置</text>
 					<scroll-view class="view-guzi" scroll-x="true" :scroll-left="scrollLeft">
 						<view class="view-guzi-little" v-for="(gz,index) in guiziList">
-							<label class="label-guizi"
-								:class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'"
-								@click="guiziIndex=index">{{gz}}</label>
+							<label class="label-guizi" :class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'" @click="guiziIndex=index">{{gz}}</label>
 						</view>
 					</scroll-view>
 					<image class="image-shu" src="/static/images/first/shu_yinying.png"></image>
@@ -168,6 +162,10 @@
 			type: String,
 			default: '1',
 		},
+		productName: {
+			type: String,
+			default: '',
+		},
 		numberFirst: {
 			type: String,
 			default: '',
@@ -203,7 +201,7 @@
 		updateRemarkForm.value.remark = str;
 		// console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
 	});
-	
+
 	// 格式化数字，保留两位小数
 	const formatLittleNumber = (num) => {
 		return num.toFixed(2);
@@ -281,7 +279,7 @@
 			number: props.numberFirst
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			// console.log('objData:'+JSON.stringify(objData))
+			console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -290,39 +288,6 @@
 		})
 	}
 
-	// const getElementAttributes = (index, className) => {
-	// 	const systemInfo = uni.getSystemInfoSync();
-	// 	const windowWidth = systemInfo.windowWidth;
-	// 	const aa = 750 / windowWidth;
-	// 	uni.createSelectorQuery()
-	// 		.selectAll(className)
-	// 		.boundingClientRect((data) => {
-	// 			if (data && data[index]) {
-	// 				let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
-	// 				if (marginLeft <= 30) {
-	// 					marginLeft = 30.0;
-	// 				} else if (marginLeft >= 625) {
-	// 					marginLeft = 625;
-	// 				} else {}
-	// 				if (className == '.label-rate') {
-	// 					rateLeft.value = marginLeft + 'rpx';
-	// 				} else {}
-	// 			}
-	// 		})
-	// 		.exec();
-
-
-	// 	if (className == '.label-rate') {
-	// 		selectedLabelRateIndex.value = index;
-	// 		selectedLabelRateIndex2.value = null;
-	// 		rateLittle.value = rate.value[0].list;
-	// 	}
-	// };
-	// const clickRate2 = (index, id) => {
-	// 	selectedLabelRateIndex2.value = index;
-	// 	updateRateForm.value.rateId = id;
-	// };
-	
 	const updateRateId = (id, index, index2) => {
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = index2;
@@ -409,6 +374,7 @@
 			height: 96rpx;
 			display: flex;
 			align-items: center;
+			position: relative;
 
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
@@ -416,15 +382,17 @@
 				font-size: 32rpx;
 				color: #656565;
 				line-height: 32rpx;
-				margin-left: 320rpx;
+				width: 690rpx;
+				display: flex;
+				justify-content: center;
+				position: absolute;
 			}
 
 			.image-cha {
 				width: 30rpx;
 				height: 30rpx;
-				margin-left: 300rpx;
-				// background: #ABABAB;
-				// border: 1rpx solid #ABABAB;
+				position: absolute;
+				right: 26rpx;
 			}
 		}
 
