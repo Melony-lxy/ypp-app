@@ -29,7 +29,7 @@
     </view>
 
     <view class="view-body">
-	 <imageList ref="imageListDom" @getData="getData"></imageList>
+	 <imageList ref="imageListDom" :_params="{ orderStatus: 0, userId: otherUserId }"></imageList>
     </view>
   </view>
 </template>
@@ -57,26 +57,6 @@
   	  });
   }
   
-  const getData = () => {
-  	  nextTick(() => {
-  		const _IMAGE_DOM = imageListDom.value
-  		const params = {
-		  userId: otherUserId.value,
-  		  orderStatus: 0,
-  		  pageNum: _IMAGE_DOM.state.pages.page -1,
-  		  pageSize: 15
-  		}
-  		myPublishList(params).then((res) => {
-  			const data = res.data
-  			const { rows, totalPages } = data
-  			const list = rows || []	
-  			_IMAGE_DOM.state.totalList.push(...list)
-  			_IMAGE_DOM.loadNextItem()
-  			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
-  		})
-  	  })
-  }
-  
   const statisticsOrderCountAndAmountHandle = async(userId) => {
   	const res = await statisticsOrderCountAndAmount({ userId })
   	if(res.code !== 200) return
@@ -88,45 +68,9 @@
 	 otherUserId.value = userId
 	 statisticsOrderCountAndAmountHandle(userId)
   })
-  
-  // function getData() {
-	 //  nextTick(() => {
-		//  return new Promise((resolve) => {
-		//    setTimeout(() => {
-		//      imageListDom.value.state.totalList.push(...data)
-		//      imageListDom.value.loadNextItem()
-		//      resolve()
-		//    }, 500)
-		//  })
-	 //  })
-  // }
-  
-  
-  // const getData = () => {
-  // 	  nextTick(() => {
-  // 		const _IMAGE_DOM = imageListDom.value
-  // 		const params = {
-  // 		  orderStatus: 0,
-  // 		  pageNum: _IMAGE_DOM.state.pages.page -1,
-  // 		  pageSize: 15
-  // 		}
-  // 		myPublishList(params).then((res) => {
-  // 			const data = res.data
-  // 			const { rows, totalPages } = data
-  // 			const list = rows || []	
-  // 			_IMAGE_DOM.state.totalList.push(...list)
-  // 			_IMAGE_DOM.loadNextItem()
-  // 			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
-  // 		})
-  // 	  })
-  // }
 </script>
 <style scoped lang="scss">
 .container {
-  // width: 750rpx;
-  // height: 100vh;
-  // display: flex;
-  // flex-direction: column;
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;

@@ -499,7 +499,7 @@ const submitAfter = ()=> {
 	})  
   }												   
   const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
-  uni.navigateTo({ url: pageUrl })	
+  uni.reLaunch({ url: pageUrl })	
 }
 
 const getPublishPackageDetailsHandle = async() => {

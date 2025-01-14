@@ -70,37 +70,11 @@
 				  </view>
 			</view>
 			<!-- 出售 -->
-	        <imageList ref="imageListDom" @getData="getMyPublishList"  v-if="currentTabIndex === 0"></imageList>
+	        <imageList :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
 			<!-- 成交 -->
 			 <view v-if="currentTabIndex === 1">
 			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
-			      <view class="deal-list">
-						<view class="item-row" v-for="item in finishedOrderList">
-						  <view class="top-info">
-							<view class="title">{{ item.productName }}</view>
-							<view class="count">{{ item.totalCount }}张</view>
-							<view class="price">¥{{ item.totalPrice }}</view>
-						  </view>
-						  <view class="role-panel">
-							<view class="role-cell">
-							  <view class="avatar">
-								<text class="mark">卖</text>
-								<image class="img" :src="item.sellerAvatar"></image>
-							  </view>
-							  <view class="nick-name">{{ item.sellerNickName }}</view>
-							</view>
-							<image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-							<view class="role-cell">
-							  <view class="avatar">
-								<text class="mark buyer">买</text>
-								<image class="img" :src="item.buyerAvatar"></image>
-							  </view>
-							  <view class="nick-name">{{ item.buyerNickName }}</view>
-							</view>
-						  </view>
-						</view>
-						<view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
-			      </view>
+			       <DealList :tab-value="currentSecondTab" />
 			    </view>
 			  </view>
 			
@@ -116,8 +90,7 @@
 		onMounted,
 		computed,
 		nextTick,
-		watch,
-		watchEffect
+		watch
 	} from "vue";
 	import {
 		onLoad,
@@ -135,40 +108,7 @@
   import imageList from '@/pages/information/store/components/imageList.vue'
   import { data } from '@/pages/information/store/components/data.js'
   import { myPublishList } from '@/api/information/publish.js'
-  import { finishedOrderDetail } from '@/api/order/order.js'
-  const imageListDom = ref()
-  const finishedOrderList = ref([])
-  
-  //获取出售列表
-  const getMyPublishList = () => {
-	  nextTick(() => {
-		const _IMAGE_DOM = imageListDom.value
-		const params = {
-		  orderStatus: 0,
-		  pageNum: _IMAGE_DOM.state.pages.page -1,
-		  pageSize: 15
-		}
-		myPublishList(params).then((res) => {
-			const data = res.data
-			const { rows, totalPages } = data
-			const list = rows || []	
-			_IMAGE_DOM.state.totalList.push(...list)
-			_IMAGE_DOM.loadNextItem()
-			if(params.pageNum + 2 > totalPages) _IMAGE_DOM.noMoreData = true
-		})
-	  })
-  }
-  
-  //配号成交
-  const finishedOrderDetailHandle = async(orderSourceIds = []) => {
-	  const params = {
-	    pageNum: 0,
-	    pageSize: 30,
-		orderSourceIds
-	  }
-	const res = await finishedOrderDetail(params)  
-	finishedOrderList.value = res.data.rows || []
-  }
+  import DealList from '@/pages/order/components/DealList.vue'
 	 
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
@@ -180,12 +120,6 @@
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	
- //成交
-  watchEffect(() => {
-	if(currentTabIndex.value !== 1) return
-	const orderSourceIds = (currentSecondTab.value === 0) ? ['002','003'] : ['001']
-	finishedOrderDetailHandle(orderSourceIds)
-  })
 	
   const state = reactive({
     columnNum: 2,
@@ -705,99 +639,7 @@
 		}
 	}
 
-	.deal-list {
-		.item-row {
-			padding: 28rpx 0;
-			border-bottom: 1px solid #F3F3F3;
-			
-			&:last-child {
-				border-bottom: none;
-			}
-			.top-info {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				margin-bottom: 18rpx;
-				.title {
-					width: calc(50% + 25rpx);
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-				}
-				.count {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					flex: 1;
-				}
-				.price {
-					font-weight: 400;
-					font-size: 30rpx;
-					color: #FF5500;
-				}
-			}
-			.role-panel {
-				display: flex;
-				align-items: center;
-				.handshakeIcon {
-					width: 36rpx;
-					height: 26rpx;
-					margin: 0 20rpx;
-				}
-				.role-cell {
-					flex: 1;
-					display: flex;
-					justify-content: space-between;
-					align-items: center;
-					max-width: 50%;
-					.avatar {
-						position: relative;
-						width: 36rpx;
-						height: 36rpx;
-						margin-right: 10rpx;
-						
-						.img {
-							width: 36rpx;
-							height: 36rpx;
-							border-radius: 50%;
-						}
-						.mark {
-							width: 28rpx;
-							height: 28rpx;
-							background: #FF5500;
-							border-radius: 16rpx;
-							text-align: center;
-							border-radius: 50%;
-							color: #fff;
-							font-size: 18rpx;
-							line-height: 28rpx;
-							position: absolute;
-							z-index: 1;
-							right: -14rpx;
-							top: -14rpx;
-							&.buyer {
-								background: #00B0F9;
-							}
-						}
-					}
-					.nick-name {
-						height: 30rpx;
-						line-height: 30rpx;
-						overflow: hidden;
-						text-overflow: ellipsis;
-						display: -webkit-box;
-						-webkit-line-clamp: 1;
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						-webkit-box-orient: vertical;
-						flex: 1;
-					}
-					
-				}
-			}
-		}
-	}
+	
 	
 	.notes-wrap {
 		display: grid;
