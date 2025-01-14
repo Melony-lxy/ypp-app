@@ -28,7 +28,6 @@
 		<view class="discussprice-section">
 			<!-- 相关议价记录 -->
 			<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="_params.userType === 'seller' ? 2 : 1" />
-			<!-- <RelatedBargainingRecords leftBargainingTile="我的议价" rightBargainingTile="卖家议价" /> -->
 		</view>
       </scroll-view>
 
@@ -50,7 +49,6 @@ const clickBack = () => {
     delta: 1
   })
 }
-
 
 const getCrownNumbers = (arr) => {
   return arr.split(',').join('、') || ''

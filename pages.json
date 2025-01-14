@@ -309,6 +309,12 @@
 			}
 		},
 		{
+			"path": "pages/discussPrice/discussPriceRecord/detail",
+			"style": {
+				"navigationBarTitleText": "配号详情"
+			}
+		},
+		{
 			"path": "pages/order/myBought/index",
 			"style": {
 				"navigationBarTitleText": "我买到的",

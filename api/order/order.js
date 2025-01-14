@@ -102,6 +102,14 @@ export function finishedOrderDetail(data) {
 	})
 }
 
+export function queryOrderDetailNoToken(data) {
+	return request({
+		url: '/order/order/noToken/queryOrderDetailNoToken',
+		method: 'post',
+		data: data
+	})
+}
+
 //取消订单
 export function cancelOrder(data) {
 	return request({

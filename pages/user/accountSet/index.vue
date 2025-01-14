@@ -291,7 +291,7 @@
 				}
 
 				.title-text {
-					width: 136rpx;
+					// width: 136rpx;
 					height: 34rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;

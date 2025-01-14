@@ -18,12 +18,18 @@
   import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
   import { data } from './data.js'
   import { ref, reactive, getCurrentInstance } from 'vue'
+  import { myPublishList } from '@/api/information/publish.js'
   import childItem from './child-item.vue'
   const { proxy } = getCurrentInstance()
   const emit = defineEmits(['getData'])
   const noMoreData = ref(false)
   const loading = ref(true)
-  
+  const props = defineProps({
+	  _params: {
+		type: Object,
+		default: () => {}
+	  }
+  })
   const state = reactive({
     columnNum: 2,
     minHeightColNum: 1,
@@ -37,7 +43,7 @@
   onLoad(() => {
     setDefaultData()
 	loading.value = true
-    emit('getData')
+    getData()
   })
   
   const navigateBackHandle = () => {
@@ -52,14 +58,19 @@
   function getData() {
     if (state.pages.page == 1) setDefaultData()
 	loading.value = true
-	emit('getData')
-    // return new Promise((resolve) => {
-    //   setTimeout(() => {
-    //     state.totalList.push(...data)
-    //     loadNextItem()
-    //     resolve()
-    //   }, 500)
-    // })
+	const params = {
+	  pageNum: state.pages.page -1,
+	  pageSize: 15,
+	  ...props._params
+	}
+	myPublishList(params).then((res) => {
+		const data = res.data
+		const { rows, totalPages } = data
+		const list = rows || []	
+		state.totalList.push(...list)
+		loadNextItem()
+		if(params.pageNum + 2 > totalPages) noMoreData.value = true
+	})
   }
 
   /** @加载更多 **/
@@ -67,14 +78,14 @@
 	if(noMoreData.value) return
     state.pages.page++
 	loading.value = true
-    emit('getData')
+    getData()
   })
   
   onPullDownRefresh(() => {
 	// state.pages.page = 
 	setDefaultData()
 	loading.value = true
-	emit('getData')
+	getData()
 	setTimeout(() => {
 	    uni.stopPullDownRefresh()
 	}, 600)

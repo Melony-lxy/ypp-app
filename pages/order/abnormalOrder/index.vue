@@ -14,19 +14,19 @@
       </view>
 
       <view class="section-box">
-        <block v-if="orderSource === '002'">
+        <block v-if="orderSource === '002' || orderSource === '003'">
           <view class="publish-pro-info">
             <view class="img-box">
-              <image class="img" :src="dataInfo.itemImageUrl"></image>
+              <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title">{{ dataInfo.productName }}</view>
               <view class="desc">{{ dataInfo.descriptionDetails }}</view>
             </view>
           </view>
-          <view v-for="(item, i) in dataInfo.publishPackageDetailsVOs" :key="`list-${i}`">
-            <BankNotes :data="item" />
-          </view>
+		 <view v-if="dataInfo.crownNumbers && dataInfo.crownNumbers.length" v-for="(item, i) in dataInfo.crownNumbers" :key="`list-${i}`">
+			<BankNotes :data="item" />
+		 </view>
         </block>
         <block v-else>
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
@@ -56,6 +56,10 @@
             <label>创建时间:</label>
             <view class="value">{{ dataInfo.createTime }}</view>
           </view>
+		  <view class="order-item" v-if="dataInfo.payTime">
+		    <label>付款时间:</label>
+		    <view class="value">{{ dataInfo.payTime }}</view>
+		  </view>
         </view>
       </view>
     </view>

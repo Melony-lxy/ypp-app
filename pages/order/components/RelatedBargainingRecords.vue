@@ -5,8 +5,12 @@
     <view class="relate-main">
       <!-- 我的议价 start -->
       <view class="relate-colum mine">
-        <view class="sub-title">我的议价</view>
-        <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.buyerList : quoted.sellerList)" :key="`m-${i}`">
+        <view class="sub-title">{{ title[0] }}</view>
+		<view v-if-"showAvatar" class="avatar-info">
+			<image src="/static/logo.png" class="avatar"></image>
+			<text>张三</text>
+		</view>
+        <view class="item-row" v-for="(item, i) in _data[0]" :key="`m-${i}`">
          <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
           <view class="right-info" v-if="item.type==1">
             <view class="price">¥{{ item.price }}</view>
@@ -16,13 +20,17 @@
 		    <view class="view-jjyj">拒绝议价</view>
 		  </view>
         </view>
-		<view class="no-data" v-if="!(pageType == 1? quoted.buyerList.length : quoted.sellerList.length)">无</view>
+		<view class="no-data" v-if="!(_data[0].length)">无</view>
       </view>
       <!-- 我的议价 END -->
-      <!-- 买家议价 start -->
+      <!-- 卖家议价 start -->
       <view class="relate-colum sellers">
-        <view class="sub-title">{{ pageType === 1 ? '卖家议价' : '买家议价' }}</view>
-        <view class="item-row" v-for="(item, i) in (pageType == 1? quoted.sellerList : quoted.buyerList)" :key="`s-${i}`">
+        <view class="sub-title">{{ title[1] }}</view>
+		<view v-if-"showAvatar" class="avatar-info">
+			<image class="avatar" :src="otherData.sellerAvatar"></image>
+			<text>{{ otherData.sellerNickName }}</text>
+		</view>
+        <view class="item-row" v-for="(item, i) in _data[1]" :key="`s-${i}`">
           <view class="right-info" v-if="item.type==1">
             <view class="price yellow">¥{{ item.price }}</view>
             <view class="date">{{ item.time }}</view>
@@ -31,9 +39,9 @@
 		    <view class="view-jjyj">拒绝议价</view>
 		  </view>
         </view>
-		<view class="no-data" v-if="!(pageType == 1? quoted.sellerList.length : quoted.buyerList.length)">无</view>
+		<view class="no-data" v-if="!(_data[1].length)">无</view>
       </view>
-      <!-- 买家议价 END -->
+      <!-- 卖家议价 END -->
     </view>
   </view>
 </template>
@@ -49,13 +57,33 @@ const props = defineProps({
 		return {}
 	}
   },
+  // 0 : 买家 卖家 1:我的 卖家议价 2: 我的 买家
   pageType: {
     type: Number,
-    default: 1,
+    default: 0,
+  },
+  showAvatar: {
+	type: Boolean,
+	default: false,  
+  },
+  otherData: {
+    type: Object,
+    default: function() {
+		return null
+	}
   }
 })
 
-const quoted = computed(() => {
+const title = computed(() => {
+	const _map = {
+		0: ['买家议价', '卖家议价'],
+		1: ['我的议价', '卖家议价'],
+		2: ['我的议价', '买家议价']
+	}
+	return _map[props.pageType] 
+})
+
+const _data = computed(() => {
 	let buyerList = []
 	let sellerList = []
 	const _data = props.data
@@ -74,7 +102,12 @@ const quoted = computed(() => {
 	  if(sellQuotedType) sellerList.push(seller)
 	}
 	
-	return { buyerList, sellerList }
+	const _map = {
+		0: [buyerList, sellerList],
+		1: [buyerList, sellerList],
+		2: [sellerList, buyerList]
+	}
+	return _map[props.pageType]
 })
 
 </script>
@@ -118,6 +151,20 @@ const quoted = computed(() => {
 	  &.sellers {
 		.sub-title { color: #BF7D2B;}  
 	  }
+	  
+	  .avatar-info {
+		  padding: 0 0 20rpx;
+		  font-weight: 400;
+		  font-size: 24rpx;
+		  color: #656565;
+		  .avatar {
+			  width: 40rpx;
+			  height: 40rpx;
+			  border-radius: 50%;
+			  vertical-align: middle;
+			  margin:  -6rpx 12rpx 0 0;
+		  }
+	  }
 
       &.mine {
         background: #FFFDF7;
@@ -133,7 +180,6 @@ const quoted = computed(() => {
         font-size: 28rpx;
         color: #2C2E3A;
         line-height: 28rpx;
-        text-align: center;
         padding: 26rpx 0;
       }
 
