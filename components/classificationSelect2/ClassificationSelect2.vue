@@ -6,12 +6,12 @@
 				<image v-if="selectedLabelIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 			</view>
 		</view>
-		<view v-if="selectedLabelIndex2||selectedLabelIndex2==0" class="view-rate-little" style="padding-top: 36rpx; border-radius: 12rpx 12rpx 0 0;">
+		<view v-if="biaoqian2&&biaoqian2.length>0" class="view-rate-little" style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 12rpx 12rpx 0 0;">
 			<label class="label-common" :class="selectedLabelIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass2(index)" v-for="(item, index) in biaoqian2" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
-		<view v-if="selectedLabelIndex3||selectedLabelIndex3==0" class="view-rate-little" style="padding-top: 36rpx; padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
+		<view v-if="biaoqian3&&biaoqian3.length>0" class="view-rate-little" style=" padding-bottom: 36rpx; border-radius: 0 0 12rpx 12rpx ;">
 			<label class="label-common" :class="selectedLabelIndex3 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickClass3(index,item.id,item.name)" v-for="(item, index) in biaoqian3" :key="index">
 				{{ item.name }}
 			</label>
@@ -79,19 +79,19 @@
 
 	const getElementAttributes = (index) => {
 		selectedLabelIndex.value = index;
-		selectedLabelIndex2.value = 0;
-		selectedLabelIndex3.value = 0;
+		selectedLabelIndex2.value = null;
+		selectedLabelIndex3.value = null;
 		biaoqian2.value = biaoqian.value[index].childList;
-		biaoqian3.value = biaoqian2.value[0].childList;
-		emit('updateClassification', biaoqian3.value[0].id, biaoqian3.value[0].name, selectedLabelIndex.value, selectedLabelIndex2.value,
-			selectedLabelIndex3.value);
+		biaoqian3.value = null;
+		emit('updateClassification', '', '', selectedLabelIndex.value, null,
+			null);
 	};
 	const clickClass2 = (index) => {
 		selectedLabelIndex2.value = index;
-		selectedLabelIndex3.value = 0;
+		selectedLabelIndex3.value = null;
 		biaoqian3.value = biaoqian2.value[index].childList;
-		emit('updateClassification', biaoqian3.value[0].id, biaoqian3.value[0].name, selectedLabelIndex.value, selectedLabelIndex2.value,
-			selectedLabelIndex3.value);
+		emit('updateClassification', '', '', selectedLabelIndex.value, null,
+			null);
 	};
 	const clickClass3 = (index, id, name) => {
 		selectedLabelIndex3.value = index;
