@@ -7,16 +7,16 @@
         <!-- top-detail  start-->
         <view class="discussprice-section top-detail calendar-bind">
           <view class="info-row" style="padding-top: 10rpx;">商品名称：{{ dataInfo.productName }}</view>
-          <view class="info-row gray-color">成交时间：2024-11-18 12:1</view>
+          <view class="info-row gray-color">成交时间：{{ dataInfo.payTime }}</view>
 
           <view class="selected-info">
-            <view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.split(',').length }}张)</view>
+            <view class="selected-title">已选冠号(共{{ dataInfo.totalCount }}张)</view>
             <view class="selected-main">
 			  {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
             <view class="total-price">
-			  <text class="t0" style="text-decoration: none;">单价:¥199.00</text>
-              <text class="t1">成交总价:</text> <text class="t2">¥1</text>
+			  <!-- <text class="t0" style="text-decoration: none;">单价:¥199.00</text> -->
+              <text class="t1">成交总价:</text> <text class="t2">¥{{ dataInfo.totalPrice }}</text>
             </view>
           </view>
         </view>
@@ -24,7 +24,7 @@
 		
 		<view class="discussprice-section">
 			<!-- 相关议价记录 -->
-			<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO"  />
+			<RelatedBargainingRecords :data="dataInfo.bargainOrderRecordVO" :showAvatar="true" :otherData="otherData" />
 		</view>
       </scroll-view>
 
@@ -38,30 +38,36 @@ import RelatedBargainingRecords  from '../../order/components/RelatedBargainingR
 import { viewRecords } from '/api/trade/trade.js'
 import { queryOrderDetailNoToken } from '/api/order/order.js'
 import { onLoad } from "@dcloudio/uni-app"
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 import { ref } from 'vue'
 const dataInfo = ref(null)
 const _params = ref(null)
 const selectType = ref(0)
+const otherData = ref(null)
 
-const getCrownNumbers = (arr) => {
-  return arr.split(',').join('、') || ''
-}
-
-const viewRecordsHandle = async(bargainId)=> {
-	const res = await viewRecords(bargainId)
-	if(res.code !== 200) return
-	dataInfo.value = res.data
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
 const queryOrderDetailNoTokenHandle = async(orderCode)=> {
-	const res = await queryOrderDetailNoToken(orderCode)
+	const res = await queryOrderDetailNoToken({ orderCode })
 	if(res.code !== 200) return
-	//dataInfo.value = res.data
+	const bargainDetailOrderInfoVO =  res.data.bargainDetailOrderInfoVO
+	const { sellerAvatar, sellerNickName } = bargainDetailOrderInfoVO
+	otherData.value = {
+		sellerAvatar,
+		sellerNickName,
+	}
+	dataInfo.value = bargainDetailOrderInfoVO
 }
 
 onLoad((options) => {
 	_params.value = options
-	viewRecordsHandle(options.bargainId)
 	queryOrderDetailNoTokenHandle(options.orderCode)
 })
 	

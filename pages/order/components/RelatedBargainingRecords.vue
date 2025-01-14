@@ -6,6 +6,10 @@
       <!-- 我的议价 start -->
       <view class="relate-colum mine">
         <view class="sub-title">{{ title[0] }}</view>
+		<view v-if-"showAvatar" class="avatar-info">
+			<image src="/static/logo.png" class="avatar"></image>
+			<text>张三</text>
+		</view>
         <view class="item-row" v-for="(item, i) in _data[0]" :key="`m-${i}`">
          <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
           <view class="right-info" v-if="item.type==1">
@@ -19,9 +23,13 @@
 		<view class="no-data" v-if="!(_data[0].length)">无</view>
       </view>
       <!-- 我的议价 END -->
-      <!-- 买家议价 start -->
+      <!-- 卖家议价 start -->
       <view class="relate-colum sellers">
         <view class="sub-title">{{ title[1] }}</view>
+		<view v-if-"showAvatar" class="avatar-info">
+			<image class="avatar" :src="otherData.sellerAvatar"></image>
+			<text>{{ otherData.sellerNickName }}</text>
+		</view>
         <view class="item-row" v-for="(item, i) in _data[1]" :key="`s-${i}`">
           <view class="right-info" v-if="item.type==1">
             <view class="price yellow">¥{{ item.price }}</view>
@@ -33,7 +41,7 @@
         </view>
 		<view class="no-data" v-if="!(_data[1].length)">无</view>
       </view>
-      <!-- 买家议价 END -->
+      <!-- 卖家议价 END -->
     </view>
   </view>
 </template>
@@ -53,6 +61,16 @@ const props = defineProps({
   pageType: {
     type: Number,
     default: 0,
+  },
+  showAvatar: {
+	type: Boolean,
+	default: false,  
+  },
+  otherData: {
+    type: Object,
+    default: function() {
+		return null
+	}
   }
 })
 
@@ -133,6 +151,20 @@ const _data = computed(() => {
 	  &.sellers {
 		.sub-title { color: #BF7D2B;}  
 	  }
+	  
+	  .avatar-info {
+		  padding: 0 0 20rpx;
+		  font-weight: 400;
+		  font-size: 24rpx;
+		  color: #656565;
+		  .avatar {
+			  width: 40rpx;
+			  height: 40rpx;
+			  border-radius: 50%;
+			  vertical-align: middle;
+			  margin:  -6rpx 12rpx 0 0;
+		  }
+	  }
 
       &.mine {
         background: #FFFDF7;
@@ -148,7 +180,6 @@ const _data = computed(() => {
         font-size: 28rpx;
         color: #2C2E3A;
         line-height: 28rpx;
-        text-align: center;
         padding: 26rpx 0;
       }
 

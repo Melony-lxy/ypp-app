@@ -11,7 +11,7 @@
             <view class="user-name">{{ _params.userType === 'seller' ? dataInfo.buyUserName : dataInfo.sellUserName }}</view>
           </view>
           <view class="info-row">商品名称：{{ dataInfo.productName }}</view>
-          <view class="info-row gray-color" v-if="_params.createTime">创建时间：{{ _params.createTime }}</view>
+          <view class="info-row gray-color">创建时间：{{ _params.createTime }}</view>
 
           <view class="selected-info">
             <view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.split(',').length }}张)</view>
@@ -23,7 +23,7 @@
             </view>
           </view>
         </view>
-        <!-- top-detail start-->
+        <!-- top-detail  start-->
 		
 		<view class="discussprice-section">
 			<!-- 相关议价记录 -->
