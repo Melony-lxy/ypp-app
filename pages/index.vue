@@ -231,11 +231,11 @@
 			newsList.value = res.data;
 		});
 	});
-	onHide(() => {
-		currentTabIndex.value = ''
-	})
+	// onHide(() => {
+	// 	currentTabIndex.value = ''
+	// })
 	onShow(() => {
-		currentTabIndex.value = 0
+		// currentTabIndex.value = 0
 		getNoticeTop().then(res => {
 			// console.log(JSON.stringify(res))
 			newsList.value = res.data;

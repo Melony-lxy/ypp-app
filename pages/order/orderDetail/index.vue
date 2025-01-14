@@ -64,7 +64,7 @@
               <label>成交总价:</label>
               <view class="value price">¥{{ dataInfo.totalPrice }}</view>
             </view>
-			<block v-if="orderStatus === 11">
+			<block v-if="dataInfo.needMargin">
 			<view class="order-item">
 			  <label>保证金:</label>
 			  <view class="value price">¥{{ dataInfo.marginAmount }}</view>
@@ -359,10 +359,10 @@ const invalidMarginPay = () => {
 }
 
 const timeup = () => {
-	uni.showToast({
-	   title: '时间到'
-	})
-	getOrderDetailHandle(orderCode.value)
+  let time = setTimeout(()=> {
+	  getOrderDetailHandle(orderCode.value)
+	  clearTimeout(time)
+  },1500)
 }
 
 //提醒收货

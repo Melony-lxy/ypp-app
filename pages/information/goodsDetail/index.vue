@@ -17,7 +17,6 @@
 	    <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
 	  </view>
     <view class="view-body">
-      <!-- banner-section END -->
       <view class="pro-header">
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
@@ -40,6 +39,7 @@
         </view>
       </view>
       <view class="section-box pro-detail">
+		<view class="finished-mark" v-if="isFinishedOrder"></view>
         <view class="row">
           <view class="label">有效期</view>
           <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
@@ -70,7 +70,7 @@
         </view> -->
       </view>
 
-      <view class="section-box user-info" v-if="statisticsInfo">
+      <view class="section-box user-info" v-if="!isFinishedOrder && statisticsInfo">
         <view class="avatar-info">
           <image class="avatar" :src="statisticsInfo.userAvatar"></image>
           <view>
@@ -85,6 +85,38 @@
           <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
+	  
+	  <view class="section-box user-info" v-if="isFinishedOrder">
+		 <view class="h3-title">交易双方 <image class="icon" src="/static/images/information/handShake.png" /></view>
+		 <view class="avatar-info" style="margin-bottom: 45rpx;" v-if="sellerData">
+		   <image class="avatar" :src="sellerData.userAvatar"></image>
+		   <view class="info-right">
+		     <view class="user-name">
+			    <view>{{ sellerData.nickName }}<text class="role seller">卖家</text></view>
+				<view class="link" @click="createChatEvent(sellerData.userId)">
+				  <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
+				</view>
+			  </view>
+		     <view>
+		       <image class="icon-type" :src="(sellerData.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		     </view>
+		   </view>
+		 </view>
+		 <view class="avatar-info" v-if="buyerData">
+		   <image class="avatar" :src="buyerData.userAvatar"></image>
+		   <view class="info-right">
+		     <view class="user-name">
+			   <view>{{ buyerData.nickName }}<text class="role buyer">买家</text></view>
+			   <view class="link" @click="createChatEvent(buyerData.userId)">
+			     <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
+			   </view>
+			 </view>
+		     <view>
+		       <image class="icon-type" :src="(buyerData.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		     </view>
+		   </view>
+		 </view>
+	  </view>
 
       <view class="section-box">
         <view class="title-h2">商品详情</view>
@@ -97,9 +129,8 @@
 		</block>
       </view>
     </view>
-	<view class="fixed-bottom-space" v-if="vuex_user_Id !== dataObj.userId"></view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-    <view class="fixed-bottom" v-if="vuex_user_Id !== dataObj.userId" @touchmove.prevent>
+    <view class="fixed-bottom" v-if="(dataObj.orderType === 0) && (vuex_user_Id !== dataObj.userId)" @touchmove.prevent>
       <view class="submit-info">
         <view class="left">
           <view class="link">
@@ -114,6 +145,10 @@
 		</navigator>
       </view>
     </view>
+	
+	<view class="fixed-bottom" v-if="isFinishedOrder">
+		<button class="btn-disabled">已售完</button>
+	</view>
   </view>
 </template>
 
@@ -131,10 +166,13 @@ const showAll = ref(false)
 const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
+const isFinishedOrder = ref(false)
 const statisticsInfo = ref({
 	verificationType: '',
 	nickName: ''
 })
+const buyerData = ref(null)
+const sellerData = ref(null)
 const vuex_user_Id = ref('')
 
 const map_priceMode = ref({
@@ -200,11 +238,21 @@ const gePublishDetailHandle = async(publishOrderId) => {
   })
   bannerList.value = [...imageUrls, ..._pictureDetails]
   
-  statisticsOrderCountAndAmountHandle(userId)
+  if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
+  
 }
-onLoad((e) => {
+onLoad(async(e) => {
   publishOrderId.value = e.id
   gePublishDetailHandle(e.id)
+  isFinishedOrder.value = !!e.finished
+  
+  if(e.finished) {
+	 const { buyerUserId = '', sellerUserId = '' } = e
+	 const buyerResult = await statisticsOrderCountAndAmount({ userId: buyerUserId })
+	 const sellerResult = await statisticsOrderCountAndAmount({ userId: sellerUserId })
+	 buyerData.value = buyerResult.data
+	 sellerData.value = sellerResult.data
+  }
   
   vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
 })
@@ -226,6 +274,19 @@ onLoad((e) => {
 	position: sticky;
 	top: 0; 
 	z-index: 10; 
+}
+.btn-disabled {
+	width: 400rpx;
+	height: 84rpx;
+	line-height: 84rpx;
+	padding: 0;
+	background: #ABABAB;
+	border-radius: 200rpx;
+	font-weight: 600;
+	font-size: 30rpx;
+	color: #fff;
+	
+	&:after { display: none;}
 }
 .fixed-bottom-space { height: 172rpx; }	
 .fixed-bottom {
@@ -290,7 +351,7 @@ onLoad((e) => {
   flex: 1;
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 60rpx;
+  padding-bottom: 170rpx;
 }
 
 .section-box {
@@ -298,6 +359,32 @@ onLoad((e) => {
   border-radius: 12rpx;
   margin: 0 28rpx 20rpx;
   padding: 20rpx;
+  position: relative;
+  
+  .h3-title {
+	 font-weight: 500;
+	 font-size: 30rpx;
+	 color: #2C2E3A; 
+	 margin-bottom: 30rpx;
+	 
+	 .icon {
+		 width: 36rpx;
+		 height: 28rpx;
+		 vertical-align: middle;
+		 margin-top: -2rpx;
+		 display: inline-block;
+	 }
+  }
+  .finished-mark {
+	position: absolute;
+	width: 136rpx;
+	height: 118rpx;
+	right: -15rpx;
+	top: -80rpx;
+	z-index: 3;
+	background: url('/static/images/information/finished-icon.png') no-repeat;
+	background-size: 100% auto;
+  }
 
   .title-h2 {
     font-weight: 500;
@@ -333,7 +420,25 @@ onLoad((e) => {
   .avatar-info {
     display: flex;
     margin-bottom: 16rpx;
-
+	
+	.info-right {
+		flex: 1;
+	}
+	.role {
+		padding: 6rpx 10rpx;
+		background: #FF5500;
+		line-height: 1;
+		border-radius: 8rpx;
+		display: inline-block;
+		font-weight: 500;
+		font-size: 22rpx;
+		color: #fff;
+		vertical-align: middle;
+		margin: -6rpx 0 0 16rpx;
+		
+		&.seller { background: #FF5500; }
+		&.buyer { background: #00B0F9; }
+	}
     .avatar {
       width: 88rpx;
       height: 88rpx;
@@ -346,6 +451,20 @@ onLoad((e) => {
       font-size: 28rpx;
       color: #2C2E3A;
       margin-bottom: 12rpx;
+	  display: flex;
+	  justify-content: space-between;
+	  
+	  .link {
+		 color: #ABABAB;
+		 font-weight: normal;
+		 .icon {
+			 width: 32rpx;
+			 height: 32rpx;
+			 vertical-align: middle;
+			 margin: -5rpx 4rpx 0 0;
+			 opacity: 0.5;
+		 } 
+	  }
     }
 
     .icon-type {

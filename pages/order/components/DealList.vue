@@ -1,7 +1,7 @@
 <!-- 成交列表 -->
 <template>
   <view class="deal-list">
-    <view class="item-row" v-for="item in finishedOrderList">
+    <view class="item-row" v-for="item in finishedOrderList" @tap="goToDetail(item)">
       <view class="top-info">
         <view class="title">{{ item.productName }}</view>
         <view class="count">{{ item.totalCount }}张</view>
@@ -39,7 +39,7 @@ const orderSourceIds = ref([])
 const props = defineProps({
   tabValue: {
     type: Number,
-    default: 0
+    default: 0 //0:发布 1；议价
   }
 })
 //配号成交
@@ -65,6 +65,15 @@ onReachBottom(() => {
   pageNum.value++
   finishedOrderDetailHandle()
 })
+
+const goToDetail = (item) => {
+	const { publishId, buyerUserId, sellerUserId, orderCode } = item
+	const url = props.tabValue == 0 ? `/pages/information/goodsDetail/index?id=${publishId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+									: `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
+	uni.navigateTo({
+		url
+	})
+}
 </script>
 
 <style scoped lang="scss">

@@ -288,9 +288,9 @@ const timeup = () => {
   let time = setTimeout(()=> {
 	  paging.value.reload()
 	  clearTimeout(time)
-  },1000)
-  
+  },1500)
 }
+
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
