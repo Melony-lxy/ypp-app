@@ -75,33 +75,6 @@
 			 <view v-if="currentTabIndex === 1">
 			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 			      <view class="deal-list">
-					<block v-if="currentSecondTab==0">
-						<view class="item-row">
-						  <view class="top-info">
-						    <view class="title">2024年贺岁龙纪念钞</view>
-						    <view class="count">1200张</view>
-						    <view class="price">¥9800</view>
-						  </view>
-						  <view class="role-panel">
-						    <view class="role-cell">
-						      <view class="avatar">
-						        <text class="mark">卖</text>
-						        <image class="img" src="/static/images/profile.png"></image>
-						      </view>
-						      <view class="nick-name">用户昵称巴拉巴拉吧用户昵用户昵称巴拉巴拉吧称巴拉巴拉吧</view>
-						    </view>
-						      <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-						    <view class="role-cell">
-						      <view class="avatar">
-						        <text class="mark buyer">买</text>
-						        <image class="img" src="/static/images/profile.png"></image>
-						      </view>
-						      <view class="nick-name">用户昵称巴拉巴拉吧用户昵称巴拉巴拉吧</view>
-						    </view>
-						  </view>
-						</view>
-					</block>
-					<block v-if="currentSecondTab==1">
 						<view class="item-row" v-for="item in finishedOrderList">
 						  <view class="top-info">
 							<view class="title">{{ item.productName }}</view>
@@ -127,7 +100,6 @@
 						  </view>
 						</view>
 						<view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
-					</block>
 			      </view>
 			    </view>
 			  </view>
@@ -149,7 +121,8 @@
 	} from "vue";
 	import {
 		onLoad,
-		onShow
+		onShow,
+		onHide
 	} from "@dcloudio/uni-app";
 	import {
 		getSearchTimes
@@ -187,13 +160,14 @@
   }
   
   //配号成交
-  const finishedOrderDetailHandle = async () => {
+  const finishedOrderDetailHandle = async(orderSourceIds = []) => {
 	  const params = {
 	    pageNum: 0,
-	    pageSize: 30
+	    pageSize: 30,
+		orderSourceIds
 	  }
 	const res = await finishedOrderDetail(params)  
-	finishedOrderList.value = res.data.row || []
+	finishedOrderList.value = res.data.rows || []
   }
 	 
 	const nickName = computed(() => store.state.user.nickName);
@@ -206,16 +180,11 @@
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	
-	// watch(currentSecondTab, (newValue, oldValue) => {
-	//   console.log('sum变化了', newValue, oldValue)
-	// })
  //成交
   watchEffect(() => {
 	if(currentTabIndex.value !== 1) return
-	//发布成交
-	if(currentSecondTab.value === 0) {}
-	//配号成交
-	if(currentSecondTab.value === 1) finishedOrderDetailHandle()
+	const orderSourceIds = (currentSecondTab.value === 0) ? ['002','003'] : ['001']
+	finishedOrderDetailHandle(orderSourceIds)
   })
 	
   const state = reactive({
@@ -328,9 +297,11 @@
 			newsList.value = res.data;
 		});
 	});
-
+	onHide(() => {
+		currentTabIndex.value = ''
+	})
 	onShow(() => {
-
+		currentTabIndex.value = 0
 		getNoticeTop().then(res => {
 			// console.log(JSON.stringify(res))
 			newsList.value = res.data;

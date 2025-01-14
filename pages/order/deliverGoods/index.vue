@@ -62,7 +62,7 @@
 
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section">
-        <button class="contact-btn" @click="createChatEvent(dataInfo.buyerUserId)">
+        <button class="contact-btn" @click="createChatEvent(dataInfo.buyerUserId)" style="margin: 0;">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
         <view class="btn-group" @tap="submitHandle">
