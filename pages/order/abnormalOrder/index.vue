@@ -77,10 +77,39 @@ const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
 
-const makePhoneCall = () => {
-  uni.makePhoneCall({
-    phoneNumber: '400-6080-660'
-  })
+const makePhoneCall = async() => {
+	 const phoneNumber = "400-6080-660"
+	 try {
+	      const status = await uni.getSetting();
+	      if (status.authSetting['scope.phone']) {
+	        // 用户已授权电话权限，直接拨打电话
+	        uni.makePhoneCall({
+	          phoneNumber, // 电话号码
+	          success: function() {
+	            console.log('拨打电话成功！');
+	          },
+	          fail: function() {
+	            console.log('拨打电话失败！');
+	          }
+	        });
+	      } else {
+	        // 用户未授权电话权限，请求授权
+	        uni.authorize({
+	          scope: 'scope.phone', // 授权范围，这里是电话权限
+	          success() {
+	            // 用户同意授权，此时可以再次调用拨打电话功能
+	            uni.makePhoneCall({
+					phoneNumber
+				});
+	          },
+	          fail() {
+	            console.log('授权失败');
+	          }
+	        });
+	      }
+	    } catch (error) {
+	      console.error(error);
+	    }
 }
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
