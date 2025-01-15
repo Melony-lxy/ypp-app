@@ -35,7 +35,6 @@
 
 <script setup>
 import RelatedBargainingRecords  from '../../order/components/RelatedBargainingRecords.vue'
-import { viewRecords } from '/api/trade/trade.js'
 import { queryOrderDetailNoToken } from '/api/order/order.js'
 import { onLoad } from "@dcloudio/uni-app"
 import { getPublishPackageItemDTOList } from '@/utils/common.js'
@@ -58,10 +57,12 @@ const queryOrderDetailNoTokenHandle = async(orderCode)=> {
 	const res = await queryOrderDetailNoToken({ orderCode })
 	if(res.code !== 200) return
 	const bargainDetailOrderInfoVO =  res.data.bargainDetailOrderInfoVO
-	const { sellerAvatar, sellerNickName } = bargainDetailOrderInfoVO
+	const { sellerAvatar, sellerNickName, buyerAvatar, buyerNickName } = bargainDetailOrderInfoVO
 	otherData.value = {
 		sellerAvatar,
 		sellerNickName,
+		buyerAvatar,
+		buyerNickName
 	}
 	dataInfo.value = bargainDetailOrderInfoVO
 }
