@@ -58,21 +58,21 @@
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
 						<text class="text-tishi-weben">我买到的</text>
-						<text class="text-hong-shu">9</text>
+						<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/order/mySold/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
 						<text class="text-tishi-weben">我卖出的</text>
-						<text class="text-hong-shu">10</text>
+						<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/discussPrice/sellerPrice/index">
 					<view class="view-wdjy-little-box">
 						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
 						<text class="text-tishi-weben">我的议价</text>
-						<text class="text-hong-shu">1</text>
+						<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
 					</view>
 				</navigator>
 				<navigator url="/pages/information/MyPublish/index">
@@ -230,26 +230,14 @@
 <script setup>
 	import storage from '@/utils/storage';
 	import store from '@/store';
-	// import Pagination from '@/components/page/Pagination.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import {
-		getWarehouseProductList,
-		warehouseStatistic
-	} from '@/api/product/productTemp.js';
-	import {
-		ref,
-		computed,
-		onMounted,
-		nextTick
-	} from "vue";
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-	import {
-		BanknoteCaregoryEnum
-	} from '@/enum/BanknoteCaregoryEnum.js';
+	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
+	import { bargainingCount } from '@/api/trade/trade.js';
+	import { queryOrderCount } from '@/api/order/order.js';
+	import { ref, computed, onMounted, nextTick } from "vue";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 
 	//常规参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -269,6 +257,10 @@
 	const tag100AddedList = ref([]);
 	const recordDetailId = ref('');
 	const productName = ref('');
+
+	const buyCount = ref(0);
+	const sellCount = ref(0);
+	const discussCount = ref(0);
 
 	// const crownType = ref('1');
 	// const san = ref('#B6802B');
@@ -291,7 +283,7 @@
 	const queryList = (pageNo, pageSize) => {
 
 		warehouseStatistic().then(res => {
-			console.log('res: ' + JSON.stringify(res))
+			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				if (!res.data.every(item => item === null)) {
 					isRuku.value = 2;
@@ -498,6 +490,16 @@
 			}, 500);
 
 		}
+
+		bargainingCount().then(res => {
+			// console.log(JSON.stringify(res))
+			discussCount.value = res.data;
+		});
+		queryOrderCount().then(res => {
+			// console.log(JSON.stringify(res))
+			buyCount.value = res.data.buyerTotalCount;
+			sellCount.value = res.data.sellerTotalCount;
+		})
 	});
 
 	onLoad((options) => {

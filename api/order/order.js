@@ -122,7 +122,14 @@ export function cancelOrder(data) {
 
 export function testPay(data) {
 	return request({
-		url: '/order/order/testPay ',
+		url: '/order/order/testPay',
+		method: 'post',
+		data: data
+	})
+}
+export function queryOrderCount(data) {
+	return request({
+		url: '/order/order/queryOrderCount ',
 		method: 'post',
 		data: data
 	})
