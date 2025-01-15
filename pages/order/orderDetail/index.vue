@@ -121,7 +121,7 @@
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <button class="btn">取消</button>
+			      <button class="btn" @click="cancelOrderPopDom.open()">取消</button>
 			      <button class="btn btn-confirm" @tap="remidMarginPay(dataInfo.orderCode)">提醒付款</button>
 			    </view>
 			  </view>
@@ -232,6 +232,10 @@
   <PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataInfo.totalPrice" />
   <!-- 支付保证金 -->
   <PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
+  <!-- 取消订单pop -->
+  <custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
+    卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
+  </custom-confirm>
   </view>
 </template>
 
@@ -262,7 +266,7 @@ const MAP_STATUS = ref({
 })
 
 **/
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -291,6 +295,21 @@ const toggleEvent = () => {
 const uploadImageList = computed(() => {
 	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
 })
+//取消订单
+const cancelOrderPopDom = ref(null)
+const currentOrderCode = ref('')
+const canclOrderCallBack = async () => {
+  const res = await cancelOrder({ orderCode: currentOrderCode.value })
+  cancelOrderPopDom.value.close()
+  uni.showToast({
+  	title: '订单已取消',
+  	duration: 2000,
+  	icon:"none"
+  })
+  uni.navigateTo({
+    url: '/pages/order/myBought/index'
+  })
+}
 
 /** 支付 */
 const closePayPop = () => {

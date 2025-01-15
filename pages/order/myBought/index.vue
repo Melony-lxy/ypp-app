@@ -63,7 +63,7 @@
                   <text class="t2">¥{{ item[idefOrderInfoVO(item.orderSource)].totalPrice }}</text>
                   <!-- 待收货 -->
                   <view class="receipt-tip"
-                    v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 && item[idefOrderInfoVO(item.orderSource)].isOverdueCollection">
+                    v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
                     卖家催收了该订单，记得确认收货哦～
                     <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
                   </view>
@@ -159,7 +159,7 @@
           <!-- 待签收 -->
 		  <!-- 待收货 -->
 		 <view class="receipt-tip"
-		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].isOverdueCollection">
+		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 		   <!-- <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons> -->
@@ -639,6 +639,11 @@ defineExpose({ isShowPop })
         background: url('/static/images/order/waitPaying.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
+	  //异常
+	  &.status-6 .icon {
+	    background: url('/static/images/order/abnormal.png') no-repeat center -4rpx;
+	    background-size: 32rpx 30rpx;
+	  }
 
       //平台介入中、售后中
       // &.status-1 .icon,

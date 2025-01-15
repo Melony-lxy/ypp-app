@@ -57,8 +57,7 @@
 				</view>
 			</view>
 			<!-- 发布订单 -->
-			<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource) "
-			  @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+			<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource)">
 			  <view class="img-box">
 			    <image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]"  mode="aspectFit"></image>
 			  </view>
@@ -626,6 +625,12 @@ defineExpose({ isShowPop })
         background: url('/static/images/order/refund.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
+	  
+	  //异常
+	  &.status-6 .icon {
+	    background: url('/static/images/order/abnormal.png') no-repeat center -4rpx;
+	    background-size: 32rpx 30rpx;
+	  }
 
       // 交易成功、交易关闭
       &.status-4 .icon {
