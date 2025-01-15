@@ -55,29 +55,54 @@
 				<image v-if="ifDan" class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
 				<view v-if="ifDan" class="view-list-dan">
 					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
-						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-						<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-						<view class="view-dan-box">
-							<view class="view-hm view-hm-black">
-								{{item.firstNumber}}
+						<view class="view-dan-box-box">
+							<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+							<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+							<view class="view-dan-box">
+								<view class="view-hm view-hm-black">
+									{{item.firstNumber}}
+								</view>
+								<view class="view-hm view-hm-black">...</view>
+								<view class="view-hm view-hm-black">{{item.lastNumber}}
+								</view>
+								<view>
+									<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
+								</view>
+								<view class="view-ckjg view-ckjg-red">
+									¥{{item.referencePrice}}
+								</view>
+								<view class="view-ckjg-zi">参考价格</view>
+								<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&!item.ifExpand" @click="item.ifExpand=true">标十匹配
+									<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_expand.png"></image>
+								</view>
+								<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand" @click="item.ifExpand=false">收起匹配
+									<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_collapse.png"></image>
+								</view>
 							</view>
-							<view class="view-hm view-hm-black">...</view>
-							<view class="view-hm view-hm-black">{{item.lastNumber}}
+							<view class="view-line"></view>
+							<view class="view-tag-box-content">
+								<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
 							</view>
-							<view>
-								<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
-							</view>
-							<view class="view-ckjg view-ckjg-red">
-								¥{{item.referencePrice}}
-							</view>
-							<view class="view-ckjg-zi">参考价格</view>
 						</view>
-						<view class="view-line"></view>
-						<view class="view-tag-box-content">
-							<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
+
+						<view class="view-location-box" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand">
+							<view class="view-ten-box">
+								<view class="view-hm view-hm-black">
+									{{item.locationTag10FirstNumber}}
+								</view>
+								<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
+									<view class="view-unselect" style="margin-left: 0rpx;"></view>
+									<view class="view-ckjg-zi">共{{item.locationTag10List.length}}张</view>
+								</view>
+							</view>
+							<view class="view-ge-box">
+								<view class="view-ge-little-box" v-for="locationVo in item.locationTag10List">
+									<view class="view-ge">{{locationVo.twoLast}}</view>
+									<view class="view-unselect" style="margin-left: 0rpx;"></view>
+								</view>
+							</view>
 						</view>
 					</view>
-					<view class="view-shiother-box"></view>
 				</view>
 				<view v-if="!ifDan" class="view-list">
 					<view class="view-first-column">
@@ -114,6 +139,29 @@
 									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
 									<view class="view-tag-box-content" style="margin-top: 16rpx;">
 										<text class="text-tag-bq text-tag-bq-black" v-for="tag in column.tagNames">{{tag}}</text>
+									</view>
+									<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&!column.ifExpand" @click="column.ifExpand=true">标十匹配
+										<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_expand.png"></image>
+									</view>
+									<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand" @click="column.ifExpand=false">收起匹配
+										<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_collapse.png"></image>
+									</view>
+									<view class="view-location-box" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand">
+										<view class="view-ten-box">
+											<view class="view-hm view-hm-black">
+												{{column.locationTag10FirstNumber}}
+											</view>
+											<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
+												<view class="view-unselect" style="margin-left: 0rpx;"></view>
+												<view class="view-ckjg-zi">共{{column.locationTag10List.length}}张</view>
+											</view>
+										</view>
+										<view class="view-ge-box">
+											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="locationVo in column.locationTag10List">
+												<view class="view-ge">{{locationVo.twoLast}}</view>
+												<view class="view-unselect" style="margin-left: 0rpx;"></view>
+											</view>
+										</view>
 									</view>
 								</view>
 							</view>
@@ -222,6 +270,14 @@
 	const ifDan = ref(false);
 	const userCrownNumberVoList = ref([]);
 	const boxWidth = ref(280);
+	const yijiaBodyList = ref([]);
+	const ifAllSelect = ref(false);
+	const productType = ref(null);
+	const crownNumberInfo = ref({
+		crownNumber: '',
+		referencePrice: '',
+		tagNames: [],
+	});
 
 	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
@@ -407,6 +463,81 @@
 		updateRateForm.value.rateId = id;
 	};
 
+	const goYJList = () => {
+
+		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
+			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
+			let userVo = {};
+			userVo.sellUserId = userCrownNumberVo.userId;
+			userVo.productType = productType.value;
+			userVo.productTempId = crownNumberInfo.value.productTempId;
+			userVo.productName = crownNumberInfo.value.productName;
+			userVo.crownNumber = crownNumberInfo.value.crownNumber;
+			userVo.confirmProductDetailDTOList = [];
+			let ifPush = false;
+			for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList.length; columnIndex++) {
+				let confirmProductDetailDTO = {};
+				let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
+				if (!userCrownNumberDetail.ifSelect) {
+					break;
+				}
+				confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
+				confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
+				confirmProductDetailDTO.lastNumber = userCrownNumberDetail.lastNumber;
+				confirmProductDetailDTO.referencePrice = userCrownNumberDetail.referencePrice;
+				confirmProductDetailDTO.appearance = userCrownNumberDetail.appearance;
+				confirmProductDetailDTO.evaluate = userCrownNumberDetail.evaluate;
+				confirmProductDetailDTO.appearanceCode = userCrownNumberDetail.appearanceCode;
+				confirmProductDetailDTO.evaluateCode = userCrownNumberDetail.evaluateCode
+				userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
+				ifPush = true;
+			}
+			if (ifPush) {
+				yijiaBodyList.value.push(userVo);
+			}
+		}
+
+		console.log(JSON.stringify({
+			confirmProductDTOList: yijiaBodyList.value
+		}))
+		// confirmProduct({
+		// 	confirmProductDTOList: yijiaBodyList.value
+		// }).then(res => {
+		// 	console.log(JSON.stringify(res))
+		// 	uni.redirectTo({
+		// 		url: '/pages/discussPrice/discussPriceSuccess/index'
+		// 	});
+		// })
+
+
+	}
+
+	const clickSelect = (rowIndex, columnIndex, select) => {
+		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifSelect = select;
+
+		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
+			let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
+			for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
+				if (!userCrownNumberDetailList[columnIndex].ifSelect) {
+					ifAllSelect.value = false;
+					return;
+				}
+			}
+		}
+		ifAllSelect.value = true;
+	}
+
+	const clickAllSelect = (select) => {
+		ifAllSelect.value = select;
+
+		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
+			let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
+			for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
+				userCrownNumberDetailList[columnIndex].ifSelect = select;
+			}
+		}
+	}
+
 	onLoad(() => {
 		// console.log('props:' + JSON.stringify(props));
 		if (props.crownType == '1') {
@@ -423,7 +554,8 @@
 		}
 		getNumDetailMethod();
 
-		// negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
+		negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
+		crownNumberInfo.value = negotiationList.data.crownNumberInfo;
 		if (!negotiationList.data.userCrownNumberList || negotiationList.data.userCrownNumberList.length <= 1) {
 			ifDan.value = true;
 			userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
@@ -440,6 +572,54 @@
 </script>
 
 <style scoped lang="scss">
+	.view-ge-little-box {
+		width: 78rpx;
+		height: 104rpx;
+		margin-left: 20rpx;
+		margin-right: 20rpx;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+
+		.view-ge {
+			width: 74rpx;
+			height: 55rpx;
+			margin-bottom: 16rpx;
+			background: #FFFCF0;
+			border-radius: 8rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			line-height: 28rpx;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+	}
+
+	.view-expand {
+		height: 26rpx;
+		font-family: PingFangSC, PingFang SC;
+		font-weight: 600;
+		font-size: 26rpx;
+		color: #FFC400;
+		line-height: 26rpx;
+		display: flex;
+		// justify-content: center;
+		align-items: center;
+		// border: 1rpx solid;
+		margin-top: 16rpx;
+		margin-bottom: 10rpx;
+	}
+
+	.image-expand {
+		width: 24rpx;
+		height: 16rpx;
+		margin-left: 6rpx;
+	}
+
 	.view-unselect {
 		width: 32rpx;
 		height: 32rpx;
@@ -753,13 +933,8 @@
 						height: 20rpx;
 						margin-left: 10rpx;
 					}
-
-
 				}
-
 			}
-
-
 		}
 
 		.view-remark {
@@ -889,27 +1064,32 @@
 			flex-direction: column;
 			overflow-y: auto;
 			// position: relative;
-			
-			
-			
+
+
+
 			.view-hezi-dan {
 				width: 654rpx;
-				flex: 0 0 242rpx;
+				// flex: 0 0 242rpx;
+				flex: 0 0 auto;
+				min-height: 242rpx;
+
 				margin-left: 20rpx;
-				// border-top: 1rpx solid #D8D8D8;
 				border-bottom: 2rpx dashed #D8D8D8;
-				display: flex;
-				flex-direction: row;
-				align-items: center;
+
+
+				.view-dan-box-box {
+					min-height: 242rpx;
+					width: 654rpx;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+				}
 
 				.view-dan-box {
 					width: 188rpx;
-					height: 186rpx;
+					min-height: 186rpx;
 					// border: 1rpx solid;
 					margin-left: 14rpx;
-
-
-
 				}
 
 				.view-line {
@@ -952,6 +1132,37 @@
 
 					.text-tag-bq-black {
 						color: #2C2E3A;
+					}
+				}
+
+				.view-location-box {
+					width: 614rpx;
+					height: 152rpx;
+					margin-bottom: 26rpx;
+					margin-left: 40rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					display: flex;
+					flex-direction: row;
+
+					.view-ten-box {
+						width: 186rpx;
+						height: 152rpx;
+						border-right: 2rpx solid #D8D8D8;
+						padding-top: 40rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+					}
+
+					.view-ge-box {
+						width: 426rpx;
+						height: 152rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						overflow-x: scroll;
+
 					}
 				}
 			}
@@ -1072,6 +1283,7 @@
 
 						.view-content-content {
 							width: 280rpx;
+							flex: 0 0 auto;
 							min-height: 392rpx;
 							padding-left: 16rpx;
 							padding-top: 16rpx;
@@ -1079,6 +1291,39 @@
 							border-right: 1rpx solid #D8D8D8;
 							border-left: 1rpx solid #D8D8D8;
 							// border: 1rpx solid;
+
+							.view-location-box {
+								width: 248rpx;
+								// height: 152rpx;
+								margin-bottom: 26rpx;
+								// margin-left: 40rpx;
+								background: #F8F8F8;
+								border-radius: 12rpx;
+								display: flex;
+								flex-direction: column;
+
+								.view-ten-box {
+									width: 248rpx;
+									height: 152rpx;
+									// border-right: 2rpx solid #D8D8D8;
+									padding-top: 40rpx;
+									display: flex;
+									flex-direction: column;
+									align-items: center;
+								}
+
+								.view-ge-box {
+									width: 248rpx;
+									// height: 152rpx;
+									display: flex;
+									flex-direction: row;
+									flex-wrap: wrap;
+
+									// align-items: center;
+									// overflow-x: scroll;
+
+								}
+							}
 						}
 
 						.view-content-content-yellow {

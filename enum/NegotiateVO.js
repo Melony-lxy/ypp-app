@@ -19,6 +19,7 @@ export const negotiationList = {
 						],
 						"appearance": "全品",
 						"evaluate": "PMG68",
+						"locationTag10FirstNumber":"J002345671",
 						"locationTag10List": [{
 								"crownType": 1,
 								"firstNumber": "J002345671",
@@ -177,6 +178,7 @@ export const negotiationList = {
 						],
 						"appearance": "全品",
 						"evaluate": "PMG68",
+						"locationTag10FirstNumber":"J002345671",
 						"locationTag10List": [{
 								"crownType": 1,
 								"firstNumber": "J002345671",
@@ -292,6 +294,7 @@ export const negotiationList = {
 						],
 						"appearance": "全品",
 						"evaluate": "PMG68",
+						"locationTag10FirstNumber":"J002345671",
 						"locationTag10List": [{
 								"crownType": 1,
 								"firstNumber": "J002345671",
@@ -407,6 +410,7 @@ export const negotiationList = {
 						],
 						"appearance": "全品",
 						"evaluate": "PMG68",
+						"locationTag10FirstNumber":"J002345671",
 						"locationTag10List": [{
 								"crownType": 1,
 								"firstNumber": "J002345671",
@@ -522,6 +526,7 @@ export const negotiationList = {
 						],
 						"appearance": "全品",
 						"evaluate": "PMG68",
+						"locationTag10FirstNumber":"J002345671",
 						"locationTag10List": [{
 								"crownType": 1,
 								"firstNumber": "J002345671",
