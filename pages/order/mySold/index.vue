@@ -626,6 +626,12 @@ defineExpose({ isShowPop })
         background: url('/static/images/order/refund.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
+	  
+	  //异常
+	  &.status-6 .icon {
+	    background: url('/static/images/order/abnormal.png') no-repeat center top;
+	    background-size: 32rpx 32rpx;
+	  }
 
       // 交易成功、交易关闭
       &.status-4 .icon {

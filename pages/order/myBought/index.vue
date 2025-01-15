@@ -639,6 +639,11 @@ defineExpose({ isShowPop })
         background: url('/static/images/order/waitPaying.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
+	  //异常
+	  &.status-6 .icon {
+	    background: url('/static/images/order/abnormal.png') no-repeat center top;
+	    background-size: 32rpx 32rpx;
+	  }
 
       //平台介入中、售后中
       // &.status-1 .icon,
