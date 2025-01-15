@@ -126,9 +126,6 @@
 		toNegotiate
 	} from '@/api/product/productTemp.js';
 	import {
-		negotiationList
-	} from '/enum/NegotiateVO.js';
-	import {
 		confirmProduct
 	} from '/api/trade/trade.js';
 
@@ -696,6 +693,7 @@
 						.image-touxiang {
 							width: 56rpx;
 							height: 56rpx;
+							border-radius: 56rpx;
 						}
 
 						.text--nc {
@@ -753,7 +751,7 @@
 			width: 750rpx;
 			height: 176rpx;
 			background: #FFFFFF;
-			border: 1rpx solid;
+			// border: 1rpx solid;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
 			display: flex;
 			align-items: center;

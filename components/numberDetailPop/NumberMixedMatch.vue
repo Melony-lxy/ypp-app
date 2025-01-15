@@ -47,7 +47,86 @@
 					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
 					选择匹配同号蛇钞
 				</view>
-				
+				<view class="view-wei-box">
+					<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+						{{item.name}}
+					</view>
+				</view>
+
+				<view v-if="ifDan" class="view-list-dan">
+					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
+						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+						<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+						<view class="view-dan-box">
+							<view class="view-hm view-hm-black">
+								{{item.firstNumber}}
+							</view>
+							<view class="view-hm view-hm-black">...</view>
+							<view class="view-hm view-hm-black">{{item.lastNumber}}
+							</view>
+							<view>
+								<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
+							</view>
+							<view class="view-ckjg view-ckjg-red">
+								¥{{item.referencePrice}}
+							</view>
+							<view class="view-ckjg-zi">参考价格</view>
+						</view>
+						<view class="view-line"></view>
+						<view class="view-tag-box-content">
+							<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
+						</view>
+					</view>
+				</view>
+				<view v-if="!ifDan" class="view-list">
+					<view class="view-first-column">
+						<view class="view-first-column-head">用户</view>
+						<view class="view-first-column-contentd">冠号详情</view>
+					</view>
+
+					<view class="view-content-column">
+						<view class="view-first-row">
+							<view class="view-row-content" v-for="column in userCrownNumberVoList">
+								<image class="image-touxiang" :src="column.avatar"></image>
+								<text class="text--nc">{{column.userName}}</text>
+							</view>
+						</view>
+						<view class="view-content-row-box" :style="{width: boxWidth+'rpx'}">
+							<view class="view-content-row" v-for="(row,rowIndex) in userCrownNumberVoList">
+								<view class="view-content-content" :class="rowIndex%2==0?'view-content-content-yellow':''" v-for="(column,columnIndex) in row.userCrownNumberDetailList">
+									<view v-if="!column.ifSelect" @click="clickSelect(rowIndex,columnIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="column.ifSelect" @click="clickSelect(rowIndex,columnIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+									<view class="view-hm view-hm-black" style="margin-top: 10rpx;">
+										{{column.firstNumber}}
+									</view>
+									<view class="view-hm view-hm-black">...
+									</view>
+									<view class="view-hm view-hm-black" style="margin-bottom: 10rpx;">
+										{{column.lastNumber}}
+									</view>
+									<view style="margin-top: 10rpx;">
+										<text class="text-tag-cai" v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
+									</view>
+									<view class="view-ckjg view-ckjg-red" style="margin-top: 10rpx;">
+										¥{{column.referencePrice}}
+									</view>
+									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
+									<view class="view-tag-box-content" style="margin-top: 16rpx;">
+										<text class="text-tag-bq text-tag-bq-black" v-for="tag in column.tagNames">{{tag}}</text>
+									</view>
+								</view>
+							</view>
+						</view>
+					</view>
+					<view class="view-yh-line"></view>
+				</view>
+				<view class="view-button">
+					<view v-if="!ifAllSelect" @click="clickAllSelect(true)" class="view-unselect"></view>
+					<image v-if="ifAllSelect" @click="clickAllSelect(false)" src="/static/images/first/selected.png" class="image-dui-select" style="margin-left: 48rpx;" />
+					<text class="text-quanxuan">全选用户</text>
+					<label class="label-qqrspxx" @click="goYJList">去确认商品信息</label>
+				</view>
+
 			</view>
 		</uni-popup>
 
@@ -110,26 +189,12 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted,
-		onBeforeMount,
-		nextTick,
-		watch
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		getNumDetail,
-		updateRate,
-		addRemark
-	} from '@/api/product/productTemp.js';
-	import {
-		getBanknoteRateList
-	} from '@/api/product/select.js';
+	import { ref, computed, onMounted, onBeforeMount, nextTick, watch } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { getNumDetail, updateRate, addRemark, mixLoongSnake, mixLoongSnake10, mixLoongSnake100 } from '@/api/product/productTemp.js';
+	import { getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
+	import { negotiationList } from '/enum/NegotiateVO.js';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const title = ref('');
@@ -151,9 +216,12 @@
 	const scrollLeft = ref(0);
 	const bzPrice = ref('');
 	const bzOther = ref('');
+	const weiList = ref([{ name: '尾3位', code: 3, ifSelect: false }, { name: '尾4位', code: 4, ifSelect: false }, { name: '尾5位', code: 5, ifSelect: false }, { name: '尾6位', code: 6, ifSelect: false }, { name: '尾7位', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
 
-	// const rate = ref([]);
-	// const rateLittle = ref([]);
+	const ifDan = ref(false);
+	const userCrownNumberVoList = ref([]);
+	const boxWidth = ref(280);
+
 	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const rateLeft = ref('70rpx');
@@ -231,6 +299,31 @@
 	};
 	const closePopNumberDetailList = () => {
 		popNumberDetailList.value.close()
+	}
+	const clickWeiList = (index) => {
+		for (let i = 0; i < weiList.value.length; i++) {
+			if (index == i) {
+				weiList.value[i].ifSelect = true;
+			} else {
+				weiList.value[i].ifSelect = false;
+			}
+		}
+		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: 3 }
+		if (props.crownType == '1') {
+			mixLoongSnake(obj).then(res => {
+				console.log(JSON.stringify(res))
+			})
+		} else if (props.crownType == '2') {
+			mixLoongSnake10(obj).then(res => {
+				console.log(JSON.stringify(res))
+			})
+		} else if (props.crownType == '3') {
+			mixLoongSnake100(obj).then(res => {
+				console.log(JSON.stringify(res))
+			})
+		} else {
+
+		}
 	}
 	const changePop = (e) => {
 		if (!e.show) {
@@ -327,22 +420,87 @@
 		} else {
 			// console.log('类型不存在！！！')
 		}
-		// getBanknoteRateList().then(res => {
-		// 	rate.value = res.data;
-		// 	rateLittle.value = res.data[0].list;
-		// 	getElementAttributes(0, '.label-rate');
-		// })
-
 		getNumDetailMethod();
+
+		negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
+		if (!negotiationList.data.userCrownNumberList || negotiationList.data.userCrownNumberList.length <= 1) {
+			ifDan.value = true;
+			userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
+		} else {
+			boxWidth.value = negotiationList.data.userCrownNumberList.length * 280;
+			ifDan.value = false;
+			userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
+		}
 
 	});
 	onMounted(() => {
 		openPopNumberDetail();
-		// openRemark();
 	});
 </script>
 
 <style scoped lang="scss">
+	.view-unselect {
+		width: 32rpx;
+		height: 32rpx;
+		border: 2rpx solid #C2C2C2;
+		border-radius: 100%;
+		margin-left: 48rpx;
+	}
+
+	.image-dui-select {
+		width: 32rpx;
+		height: 32rpx;
+		display: block;
+	}
+
+	.view-hm {
+		font-weight: 600;
+		font-size: 28rpx;
+
+		line-height: 28rpx;
+	}
+
+	.view-hm-grey {
+		color: #ABABAB;
+	}
+
+	.view-hm-black {
+		color: #2C2E3A;
+	}
+
+	.text-tag-cai {
+		font-weight: 400;
+		font-size: 22rpx;
+		color: #BF7D2B;
+		line-height: 22rpx;
+		background: #FDF1DE;
+		border-radius: 16rpx;
+		padding: 4rpx 14rpx;
+		display: inline-block;
+		margin-left: 3rpx;
+	}
+
+	.view-ckjg-black {
+		color: #2C2E3A;
+	}
+
+	.view-ckjg {
+		font-weight: 600;
+		font-size: 28rpx;
+		line-height: 28rpx;
+	}
+
+	.view-ckjg-red {
+		color: #FF5500;
+	}
+
+	.view-ckjg-zi {
+		font-weight: 400;
+		font-size: 24rpx;
+		color: #ABABAB;
+		line-height: 24rpx;
+	}
+
 	.label-common {
 		display: inline-flex;
 		justify-content: center;
@@ -382,7 +540,7 @@
 	.pop-number-detail {
 		width: 750rpx;
 		// height: 1246rpx;
-		height: 90vh;
+		height: 100vh;
 		background: #FFFFFF;
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
 		display: flex;
@@ -655,7 +813,7 @@
 			}
 
 		}
-		
+
 		.view-tishi {
 			// width: 694rpx;
 			// height: 80rpx;
@@ -665,12 +823,305 @@
 			line-height: 40rpx;
 			margin-left: 28rpx;
 			margin-top: 16rpx;
-		
+
 			.image-jian {
 				width: 27rpx;
 				height: 27rpx;
 			}
 		}
+
+		.view-wei-box {
+			width: 750rpx;
+			height: 56rpx;
+			margin-top: 18rpx;
+			display: flex;
+			flex-direction: row;
+			overflow-x: scroll;
+			margin-bottom: 18rpx;
+
+			.wei-tag {
+				flex: 0 0 108rpx;
+				height: 54rpx;
+				margin-left: 28rpx;
+
+				border-radius: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 26rpx;
+
+				line-height: 26rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.wei-tag-select {
+				background: #FFF0DC;
+				color: #BF7D2B;
+			}
+
+			.wei-tag-unselect {
+				background: #F8F8F8;
+				color: #2C2E3A;
+			}
+		}
+
+
+
+		.view-list-dan {
+			flex: 1;
+			// margin-top: -25rpx;
+			padding-top: 10rpx;
+			width: 694rpx;
+			background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+			border-radius: 12rpx 12rpx 12rpx 0rpx;
+			border: 2rpx solid #F8F8F8;
+			margin-left: 28rpx;
+			// padding-left: 28rpx;
+
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
+			// position: relative;
+
+			
+			.view-hezi-dan {
+				width: 654rpx;
+				flex: 0 0 242rpx;
+				margin-left: 20rpx;
+				// border-top: 1rpx solid #D8D8D8;
+				border-bottom: 2rpx dashed #D8D8D8;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+
+				.view-dan-box {
+					width: 188rpx;
+					height: 186rpx;
+					// border: 1rpx solid;
+					margin-left: 14rpx;
+
+
+
+				}
+
+				.view-line {
+					width: 2rpx;
+					height: 188rpx;
+					border: 1rpx solid;
+					border-image: linear-gradient(270deg, rgba(218, 218, 218, 0), rgba(216, 216, 216, 1), rgba(216, 216, 216, 0)) 1 1;
+					margin-left: 18rpx;
+					margin-right: 18rpx;
+				}
+
+				.view-tag-box-content {
+					width: 380rpx;
+					height: 186rpx;
+					// border: 1rpx solid;
+
+
+					display: flex;
+					flex-direction: row;
+					flex-wrap: wrap;
+					align-content: center;
+
+					.text-tag-bq {
+						margin-left: 10rpx;
+						margin-top: 10rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						height: 26rpx;
+						white-space: nowrap;
+
+						font-weight: 400;
+						font-size: 26rpx;
+						line-height: 26rpx;
+					}
+
+					.text-tag-bq-gery {
+						color: #ABABAB;
+					}
+
+					.text-tag-bq-black {
+						color: #2C2E3A;
+					}
+				}
+			}
+		}
+
+		.view-list {
+			flex: 1;
+			display: flex;
+			flex-direction: row;
+			overflow: auto;
+			position: relative;
+
+			.view-first-column {
+				width: 100rpx;
+				height: 100%;
+				border-right: 2rpx solid #D8D8D8;
+				display: flex;
+				flex-direction: column;
+
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+
+				.view-first-column-head {
+					height: 104rpx;
+					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.view-first-column-contentd {
+					width: 100rpx;
+					flex: 1;
+					padding-left: 20rpx;
+					padding-right: 20rpx;
+					padding-top: 32rpx;
+					display: flex;
+				}
+			}
+
+			.view-yh-line {
+				width: 750rpx;
+				height: 4rpx;
+				background: linear-gradient(301deg, #C2E9B7 0%, #FFC400 100%);
+				position: absolute;
+				left: 0rpx;
+				top: 102rpx;
+			}
+
+			.view-content-column {
+				width: 648rpx;
+				height: 100%;
+				overflow-y: hidden;
+				overflow-x: visible;
+				display: flex;
+				flex-direction: column;
+				// z-index: 1;
+
+				.view-first-row {
+					width: 648rpx;
+					// height: 104rpx;
+					flex: 0 0 104rpx;
+
+					border-radius: 12rpx 12rpx 0rpx 0rpx;
+					// border-right: 2rpx solid #F8F8F8;
+					display: flex;
+					flex-direction: row;
+
+					position: sticky;
+					top: 0rpx;
+
+					.view-row-content {
+						flex: 0 0 280rpx;
+						height: 100%;
+						// background: #FFFDF7;
+						border-right: 1rpx solid #D8D8D8;
+						border-left: 1rpx solid #D8D8D8;
+						background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+						display: flex;
+						align-items: center;
+
+						.image-touxiang {
+							width: 56rpx;
+							height: 56rpx;
+							border-radius: 56rpx;
+						}
+
+						.text--nc {
+							font-weight: 400;
+							font-size: 28rpx;
+							color: #2C2E3A;
+							line-height: 28rpx;
+						}
+
+					}
+				}
+
+				.view-content-row-box {
+					// width: 280*7rpx;
+					// min-height: 392rpx;
+					flex: 1;
+					display: flex;
+					flex-direction: row;
+					overflow-y: scroll;
+					overflow-x: visible;
+
+					.view-content-row {
+						flex: 0 0 280rpx;
+						// min-height: 392rpx;
+						flex: 1;
+						// border-bottom: 2rpx solid #D8D8D8;
+
+						display: flex;
+						flex-direction: column;
+
+
+						.view-content-content {
+							width: 280rpx;
+							min-height: 392rpx;
+							padding-left: 16rpx;
+							padding-top: 16rpx;
+							border-bottom: 2rpx solid #D8D8D8;
+							border-right: 1rpx solid #D8D8D8;
+							border-left: 1rpx solid #D8D8D8;
+							// border: 1rpx solid;
+						}
+
+						.view-content-content-yellow {
+							background: #FFFDF7;
+						}
+					}
+				}
+
+
+
+			}
+		}
+
+		.view-button {
+			width: 750rpx;
+			height: 176rpx;
+			background: #FFFFFF;
+			// border: 1rpx solid;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			display: flex;
+			align-items: center;
+
+
+
+			.text-quanxuan {
+				font-weight: 500;
+				font-size: 28rpx;
+				color: #161C1F;
+				line-height: 28rpx;
+				margin-left: 10rpx;
+			}
+
+			.label-qqrspxx {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				width: 370rpx;
+				height: 90rpx;
+				background: #FFC400;
+				border-radius: 52rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-left: 8rpx;
+			}
+		}
+
+
+
 
 	}
 
