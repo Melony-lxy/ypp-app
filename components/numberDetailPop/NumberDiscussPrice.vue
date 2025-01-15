@@ -36,12 +36,9 @@
 						<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
 						匹配到该用户标百数组内的所有标十
 					</view>
-					<view class="view-hezi-dan"
-						v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
-						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect"
-							style="margin-left: 0rpx;"></view>
-						<image v-if="item.ifSelect" @click="clickSelect(0,index,false)"
-							src="/static/images/first/selected.png" class="image-dui-select" />
+					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
+						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+						<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 						<view class="view-dan-box">
 							<view class="view-hm view-hm-black">
 								{{item.firstNumber}}
@@ -78,13 +75,9 @@
 						</view>
 						<view class="view-content-row-box" :style="{width: boxWidth+'rpx'}">
 							<view class="view-content-row" v-for="(row,rowIndex) in userCrownNumberVoList">
-								<view class="view-content-content"
-									:class="rowIndex%2==0?'view-content-content-yellow':''"
-									v-for="(column,columnIndex) in row.userCrownNumberDetailList">
-									<view v-if="!column.ifSelect" @click="clickSelect(rowIndex,columnIndex,true)"
-										class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="column.ifSelect" @click="clickSelect(rowIndex,columnIndex,false)"
-										src="/static/images/first/selected.png" class="image-dui-select" />
+								<view class="view-content-content" :class="rowIndex%2==0?'view-content-content-yellow':''" v-for="(column,columnIndex) in row.userCrownNumberDetailList">
+									<view v-if="!column.ifSelect" @click="clickSelect(rowIndex,columnIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="column.ifSelect" @click="clickSelect(rowIndex,columnIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 									<view class="view-hm view-hm-black" style="margin-top: 10rpx;">
 										{{column.firstNumber}}
 									</view>
@@ -94,16 +87,14 @@
 										{{column.lastNumber}}
 									</view>
 									<view style="margin-top: 10rpx;">
-										<text class="text-tag-cai"
-											v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
+										<text class="text-tag-cai" v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
 									</view>
 									<view class="view-ckjg view-ckjg-red" style="margin-top: 10rpx;">
 										¥{{column.referencePrice}}
 									</view>
 									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
 									<view class="view-tag-box-content" style="margin-top: 16rpx;">
-										<text class="text-tag-bq text-tag-bq-black"
-											v-for="tag in column.tagNames">{{tag}}</text>
+										<text class="text-tag-bq text-tag-bq-black" v-for="tag in column.tagNames">{{tag}}</text>
 									</view>
 								</view>
 							</view>
@@ -113,8 +104,7 @@
 				</view>
 				<view class="view-button">
 					<view v-if="!ifAllSelect" @click="clickAllSelect(true)" class="view-unselect"></view>
-					<image v-if="ifAllSelect" @click="clickAllSelect(false)" src="/static/images/first/selected.png"
-						class="image-dui-select" style="margin-left: 48rpx;" />
+					<image v-if="ifAllSelect" @click="clickAllSelect(false)" src="/static/images/first/selected.png" class="image-dui-select" style="margin-left: 48rpx;" />
 					<text class="text-quanxuan">全选用户</text>
 					<label class="label-qqrspxx" @click="goYJList">去确认商品信息</label>
 				</view>
@@ -151,6 +141,7 @@
 		referencePrice: '',
 		tagNames: [],
 	});
+	const productType = ref(null);
 	const userCrownNumberVoList = ref([]);
 	// const userCrownNumberVo = ref(null);
 	const boxWidth = ref(280);
@@ -189,7 +180,7 @@
 			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
 			let userVo = {};
 			userVo.sellUserId = userCrownNumberVo.userId;
-			userVo.productType = 1;
+			userVo.productType = productType.value;
 			userVo.productTempId = crownNumberInfo.value.productTempId;
 			userVo.productName = crownNumberInfo.value.productName;
 			userVo.crownNumber = crownNumberInfo.value.crownNumber;
@@ -270,6 +261,7 @@
 			console.log(JSON.stringify(res))
 			yijiaDetail.value = res.data;
 			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+			productType.value = yijiaDetail.value.productType;
 			// yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[1]];
 			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
 				1) {
