@@ -6,7 +6,7 @@
       <!-- 我的议价 start -->
       <view class="relate-colum mine">
         <view class="sub-title">{{ title[0] }}</view>
-		<view v-if-"showAvatar" class="avatar-info">
+		<view v-if="otherData && showAvatar" class="avatar-info">
 			<image :src="otherData.buyerAvatar" class="avatar"></image>
 			<text>{{ otherData.buyerNickName }}</text>
 		</view>
@@ -26,7 +26,7 @@
       <!-- 卖家议价 start -->
       <view class="relate-colum sellers">
         <view class="sub-title">{{ title[1] }}</view>
-		<view v-if-"showAvatar" class="avatar-info">
+		<view v-if="otherData && showAvatar" class="avatar-info">
 			<image class="avatar" :src="otherData.sellerAvatar"></image>
 			<text>{{ otherData.sellerNickName }}</text>
 		</view>
