@@ -130,7 +130,7 @@
       </view>
     </view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-    <view class="fixed-bottom" v-if="(dataObj.orderType === 0) && (vuex_user_Id !== dataObj.userId)" @touchmove.prevent>
+    <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) && (vuex_user_Id !== dataObj.userId)" @touchmove.prevent>
       <view class="submit-info">
         <view class="left">
           <view class="link">
@@ -159,7 +159,7 @@ import { gePublishDetail } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { createChatEvent } from '@/utils/common.js'
-
+//orderStatus 0：在售  1:已下架
 const current = ref(0)
 const swiperDotIndex = ref(0)
 const showAll = ref(false)
