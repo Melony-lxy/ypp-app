@@ -8,7 +8,6 @@
         <view class="desc">
           此订单显示异常，如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
         </view>
-		<view @click="makePhoneCall2" style="margin-bottom: 30rpx; padding: 20rpx; background: pink;">makePhoneCall2</view>
         <view class="phone-row" @click="makePhoneCall">
           <image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660
         </view>
@@ -77,21 +76,20 @@ import { getPublishPackageItemDTOList } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
-const makePhoneCall2 = () => {
- plus.device.dial('400-6080-660', false)
+
+const makePhoneCall = async () => {
+  const phoneNumber = "400-6080-660"
+  uni.makePhoneCall({
+    phoneNumber, // 电话号码
+    success: function () {
+      console.log("拨打电话成功！")
+    },
+    fail: function () {
+      console.log("拨打电话失败！")
+    }
+  })
 }
-const makePhoneCall = async() => {
-	 const phoneNumber = "400-6080-660"
-        uni.makePhoneCall({
-	          phoneNumber, // 电话号码
-	          success: function() {
-	            console.log('拨打电话成功11！');
-	          },
-	          fail: function() {
-	            console.log('拨打电话失败22！');
-	          }
-	        });
-}
+
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
   const res = (pageType == 1) ? await getBuyerOrderDetail({ orderCode })
