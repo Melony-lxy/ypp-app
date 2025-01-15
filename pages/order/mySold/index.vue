@@ -629,8 +629,8 @@ defineExpose({ isShowPop })
 	  
 	  //异常
 	  &.status-6 .icon {
-	    background: url('/static/images/order/abnormal.png') no-repeat center top;
-	    background-size: 32rpx 32rpx;
+	    background: url('/static/images/order/abnormal.png') no-repeat center -4rpx;
+	    background-size: 32rpx 30rpx;
 	  }
 
       // 交易成功、交易关闭
