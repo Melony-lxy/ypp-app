@@ -138,6 +138,7 @@
 		referencePrice: '',
 		tagNames: [],
 	});
+	const productType = ref(null);
 	const userCrownNumberVoList = ref([]);
 	// const userCrownNumberVo = ref(null);
 	const boxWidth = ref(280);
@@ -180,7 +181,7 @@
 			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
 			let userVo = {};
 			userVo.sellUserId = userCrownNumberVo.userId;
-			userVo.productType = 1;
+			userVo.productType = productType.value;
 			userVo.productTempId = crownNumberInfo.value.productTempId;
 			userVo.productName = crownNumberInfo.value.productName;
 			userVo.crownNumber = crownNumberInfo.value.crownNumber;
@@ -261,6 +262,7 @@
 			console.log(JSON.stringify(res))
 			yijiaDetail.value = res.data;
 			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
+			productType.value = yijiaDetail.value.productType;
 			// yijiaDetail.value.userCrownNumberList = [yijiaDetail.value.userCrownNumberList[1]];
 			if (!yijiaDetail.value.userCrownNumberList || yijiaDetail.value.userCrownNumberList.length <=
 				1) {
