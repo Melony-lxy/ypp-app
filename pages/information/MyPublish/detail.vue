@@ -51,7 +51,7 @@
 		 <view class="title-h1">品相/机构/等</view>
 		 <block v-if="orderType == 1">
 		   <view class="title-h2">分类</view>
-		   <ClassificationSelect2 :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
+		   <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
 		 </block>
 			
 		 <view class="title-h2">品相</view>
@@ -220,11 +220,7 @@
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
     </view>
-<!-- 	<div style="background: #fff; height:300rpx;">{{ formData }}</div> -->
 	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
-<!-- 	<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-		:sheng="formData.shippingProvince" :shi="formData.shippingCity">
-	</AreaSelect> -->
 	<AreaSelect2 
 	  v-if="areaSelectPop" 
 	  @close="closeAreaSelectPop" 
@@ -525,6 +521,7 @@ const gePublishDetailHandle = async(id) => {
 	  normalOtherData.value.identifyQuantity = data.identifyQuantity
 	  normalOtherData.value.transactionUnitPrice = data.transactionUnitPrice
   }
+  formData.value.agreeDeal = true
 }
 
 onLoad((e) => {
@@ -587,8 +584,9 @@ onLoad((e) => {
 		 font-weight:  normal !important;
 		 top: 2rpx !important;
 	  }
+	  
   }
-  
+  ::v-deep .uni-input-input { font-size: 28rpx;}
   .scrollX-panel {
 	    white-space: nowrap;
 	    overflow-x: scroll !important;

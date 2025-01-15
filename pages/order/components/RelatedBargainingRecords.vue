@@ -7,8 +7,8 @@
       <view class="relate-colum mine">
         <view class="sub-title">{{ title[0] }}</view>
 		<view v-if-"showAvatar" class="avatar-info">
-			<image src="/static/logo.png" class="avatar"></image>
-			<text>张三</text>
+			<image :src="otherData.buyerAvatar" class="avatar"></image>
+			<text>{{ otherData.buyerNickName }}</text>
 		</view>
         <view class="item-row" v-for="(item, i) in _data[0]" :key="`m-${i}`">
          <image class="number-icon" :src="`/static/images/discussPrice/number0${i + 1}.png`"></image>
