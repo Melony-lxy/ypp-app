@@ -52,7 +52,7 @@
 						{{item.name}}
 					</view>
 				</view>
-
+				<image v-if="ifDan" class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
 				<view v-if="ifDan" class="view-list-dan">
 					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
 						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
@@ -77,6 +77,7 @@
 							<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
 						</view>
 					</view>
+					<view class="view-shiother-box"></view>
 				</view>
 				<view v-if="!ifDan" class="view-list">
 					<view class="view-first-column">
@@ -422,7 +423,7 @@
 		}
 		getNumDetailMethod();
 
-		negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
+		// negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
 		if (!negotiationList.data.userCrownNumberList || negotiationList.data.userCrownNumberList.length <= 1) {
 			ifDan.value = true;
 			userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
@@ -866,7 +867,12 @@
 			}
 		}
 
-
+		.image-line {
+			display: block;
+			width: 686rpx;
+			height: 6rpx;
+			margin-left: 28rpx;
+		}
 
 		.view-list-dan {
 			flex: 1;
@@ -883,7 +889,8 @@
 			flex-direction: column;
 			overflow-y: auto;
 			// position: relative;
-
+			
+			
 			
 			.view-hezi-dan {
 				width: 654rpx;
