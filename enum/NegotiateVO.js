@@ -7,6 +7,7 @@ export const negotiationList = {
 				"userId": "652YZBg3",
 				"userName": "user_mjPyR",
 				"avatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/15/4c1f2dea-9645-4685-9259-e05664487997.png",
+				"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
 				"userCrownNumberDetailList": [{
 						"crownType": 1,
 						"firstNumber": "J002345671",
@@ -17,6 +18,7 @@ export const negotiationList = {
 						"tagNames": [
 							"龙四", "金马王", "圆圆倒置号"
 						],
+						"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
 						"appearance": "全品",
 						"evaluate": "PMG68",
 						"locationTag10FirstNumber": "J002345671",
@@ -29,6 +31,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "01"
 							},
 							{
@@ -40,6 +44,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "02"
 							}, {
 								"crownType": 1,
@@ -50,6 +56,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "03"
 							}, {
 								"crownType": 1,
@@ -60,6 +68,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "04"
 							}, {
 								"crownType": 1,
@@ -70,6 +80,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "05"
 							}, {
 								"crownType": 1,
@@ -80,6 +92,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "06"
 							}, {
 								"crownType": 1,
@@ -90,6 +104,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "07"
 							}, {
 								"crownType": 1,
@@ -100,6 +116,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "08"
 							}, {
 								"crownType": 1,
@@ -110,6 +128,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "09"
 							}, {
 								"crownType": 1,
@@ -120,6 +140,8 @@ export const negotiationList = {
 								"tagNames": [
 									"龙四", "金马王", "圆圆倒置号"
 								],
+								"tagVOList": [{ "id": "v00024", "name": "常规", "introduction": "常规尾" }, { "id": "h00000", "name": "带4", "introduction": "号码中含数字“4”。" }],
+								
 								"twoLast": "10"
 							}
 						]

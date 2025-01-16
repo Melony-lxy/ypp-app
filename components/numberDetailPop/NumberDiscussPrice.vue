@@ -15,7 +15,7 @@
 							<text class="text-ckjg">参考价格</text>
 							<text class="text-ghbq">冠号标签</text>
 							<view class="view-tag-box">
-								<text class="text-tag" v-for="item in crownNumberInfo.tagNames">{{item}}</text>
+								<text class="text-tag" @click="clickTag(item.name,item.introduction)" v-for="item in crownNumberInfo.tagVOList">{{item.name}}</text>
 							</view>
 						</view>
 					</view>
@@ -43,8 +43,8 @@
 							<view class="view-hm view-hm-black">
 								{{item.firstNumber}}
 							</view>
-							<view class="view-hm view-hm-black">...</view>
-							<view class="view-hm view-hm-black">{{item.lastNumber}}
+							<view class="view-hm view-hm-black" v-if="item.lastNumber">...</view>
+							<view class="view-hm view-hm-black" v-if="item.lastNumber">{{item.lastNumber}}
 							</view>
 							<view>
 								<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
@@ -81,9 +81,9 @@
 									<view class="view-hm view-hm-black" style="margin-top: 10rpx;">
 										{{column.firstNumber}}
 									</view>
-									<view class="view-hm view-hm-black">...
+									<view class="view-hm view-hm-black" v-if="column.lastNumber">...
 									</view>
-									<view class="view-hm view-hm-black" style="margin-bottom: 10rpx;">
+									<view class="view-hm view-hm-black" style="margin-bottom: 10rpx;" v-if="column.lastNumber">
 										{{column.lastNumber}}
 									</view>
 									<view style="margin-top: 10rpx;">
@@ -109,6 +109,18 @@
 					<label class="label-qqrspxx" @click="goYJList">去确认商品信息</label>
 				</view>
 			</view>
+		</uni-popup>
+		<uni-popup ref="popupTag" type="center">
+			<view class="view-popup-tag">
+				<text class="text-tag-name">
+					{{tagName}}
+				</text>
+				<text class="text-hanyi">号码含义</text>
+				<view class="view-tag-js">{{tagIntroduction}}</view>
+				<label class="label-hd" @click="closePopupTag">好的</label>
+			</view>
+			<image @click="closePopupTag" class="image-guanbi-white" src="/static/images/first/guanbi_white.png">
+			</image>
 		</uni-popup>
 	</view>
 </template>
@@ -145,6 +157,10 @@
 
 	const yijiaBodyList = ref([]);
 
+	const popupTag = ref(null);
+	const tagName = ref('');
+	const tagIntroduction = ref('');
+
 
 	const props = defineProps({
 		numberFirst: {
@@ -163,6 +179,15 @@
 	const formatLittleNumber = (num) => {
 		return num.toFixed(2);
 	};
+
+	const clickTag = (name, introduction) => {
+		popupTag.value.open();
+		tagName.value = name;
+		tagIntroduction.value = introduction;
+	};
+	const closePopupTag = () => {
+		popupTag.value.close()
+	}
 
 	const openPopNumberDetail = () => {
 		popNumberDetail.value.open();
@@ -784,6 +809,91 @@
 			}
 		}
 
+	}
+
+	.image-guanbi-white {
+		height: 56rpx;
+		width: 56rpx;
+		margin-left: 300rpx;
+		margin-top: 56rpx;
+	}
+
+	.view-popup-tag {
+		width: 674rpx;
+		height: 848rpx;
+		// border-style: solid;
+		background-image: url('/static/images/first/bottom_iamge.png');
+		background-size: cover;
+		background-position: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+
+
+		.text-tag-name {
+			height: 40rpx;
+			width: auto;
+			margin-top: 56rpx;
+			padding-left: 66rpx;
+			padding-right: 66rpx;
+			// border: 1rpx solid red;
+			background-image: url('/static/images/first/zhuangshi.png');
+			background-size: 100% 18rpx;
+			background-position: center;
+			background-repeat: no-repeat;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 40rpx;
+			color: #B6802B;
+			line-height: 40rpx;
+
+			display: flex;
+			// align-items: center;
+			// justify-content: center;
+		}
+
+		.text-hanyi {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 24rpx;
+			color: #B6802B;
+			line-height: 24rpx;
+			margin-top: 36rpx;
+			margin-bottom: 10rpx;
+			margin-left: -440rpx;
+		}
+
+		.view-tag-js {
+			width: 538rpx;
+			height: 352rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			line-height: 44rpx;
+			text-align: justify;
+			font-style: normal;
+			// border: 1rpx solid red;
+
+		}
+
+		.label-hd {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-top: 112rpx;
+			padding-bottom: 10rpx;
+			background-image: url('/static/images/first/good_image.png');
+			background-size: cover;
+			background-position: center;
+			width: 446rpx;
+			height: 208rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 34rpx;
+			color: #B6802B;
+			line-height: 34rpx;
+		}
 
 	}
 </style>
