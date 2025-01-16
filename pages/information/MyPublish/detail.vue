@@ -1,5 +1,5 @@
 <template>
-  <view class="container">
+  <view class="container" v-if="!isAuthenticationBank">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
@@ -14,7 +14,7 @@
               <image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
             </view>
             <view class="right-info">
-              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}</text></view>
+              <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}{{ getUnitByNumType(item.consecutiveNumType) }}</text></view>
 			  <view class="desc">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
               <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">
@@ -228,6 +228,10 @@
 	  :shengCode="formData.shippingProvince" 
 	  :shiCode="formData.shippingCity" />
   </view>
+  <!-- 实名认证pop -->
+  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
+    需要实名认证之后方可操作
+  </custom-confirm>
 </template>
 
 <script setup>
@@ -240,7 +244,10 @@ import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType } from '@/utils/common.js'
+import store from '@/store'
+const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
+
 
 const globalConfig = ref(config)
 const areaSelectPop = ref(false)
@@ -252,6 +259,7 @@ const _tradingMarginRatio = ref(5)
 const selectedLabelRateIndex = ref(null)
 const selectedLabelRateIndex2 = ref(null)
 const initParams = ref(null)
+const authPopDom = ref(null)
 let editItemIndex = ''
 
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
@@ -311,6 +319,11 @@ const marginTotal = computed(() => {
 	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
 })
 
+const authCancelEvent = () => {
+	uni.reLaunch({
+		url: '/pages/index'
+	})
+}
 //说明
 const handlePrivacy=(index, title)=> {
 	let site = globalConfig.value.appInfo.agreements[index]
@@ -524,7 +537,16 @@ const gePublishDetailHandle = async(id) => {
   formData.value.agreeDeal = true
 }
 
+
 onLoad((e) => {
+	nextTick(() => {
+	  //是否绑定银行卡判断
+	  console.log('实名认证判断==',isAuthenticationBank.value)
+	  if(isAuthenticationBank.value) {
+		  authPopDom.value.open()
+		  return
+	  }
+	
 	orderType.value = e.orderType*1 || 0
 	//普通订单 
 	//pages/information/MyPublish/detail?orderType=1
@@ -545,6 +567,7 @@ onLoad((e) => {
 	  }
 	  getPublishPackageDetailsHandle()
 	}
+	})
 })
 
 </script>

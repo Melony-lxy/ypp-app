@@ -6,7 +6,7 @@
         <image class="icon" src="/static/images/information/money-icon.png"></image>
         <text class="relate-price">参考单价:{{ data.referencePrice }}</text>
       </view>
-      <view class="count-info">数量:{{ data.productQuantity || data.quantity }}</view>
+      <view class="count-info">数量:{{ data.productQuantity || data.quantity }}{{ getUnitByNumType(data.consecutiveNumType || data.crownType) }}</view>
       <view class="mark-row">
  <!--      <view class="left">
 			<text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text>
@@ -22,7 +22,7 @@
 </template>
 <script setup>
 import { ref } from 'vue'
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
 defineProps({
   data: {
