@@ -91,14 +91,18 @@
 									{{item.locationTag10FirstNumber}}
 								</view>
 								<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
-									<view class="view-unselect" style="margin-left: 0rpx;"></view>
+									<view v-if="!item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+									<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 									<view class="view-ckjg-zi">共{{item.locationTag10List.length}}张</view>
 								</view>
 							</view>
 							<view class="view-ge-box">
-								<view class="view-ge-little-box" v-for="locationVo in item.locationTag10List">
-									<view class="view-ge">{{locationVo.twoLast}}</view>
-									<view class="view-unselect" style="margin-left: 0rpx;"></view>
+								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
+									<view class="view-ge" @click="openDetailHead(locationVo)">{{locationVo.twoLast}}</view>
+									<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
+									<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 								</view>
 							</view>
 						</view>
@@ -152,14 +156,18 @@
 												{{column.locationTag10FirstNumber}}
 											</view>
 											<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
-												<view class="view-unselect" style="margin-left: 0rpx;"></view>
+												<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
+												<view v-if="!column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+												<image v-if="column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 												<view class="view-ckjg-zi">共{{column.locationTag10List.length}}张</view>
 											</view>
 										</view>
 										<view class="view-ge-box">
-											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="locationVo in column.locationTag10List">
-												<view class="view-ge">{{locationVo.twoLast}}</view>
-												<view class="view-unselect" style="margin-left: 0rpx;"></view>
+											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex">
+												<view class="view-ge" @click="openDetailHead(locationVo)">{{locationVo.twoLast}}</view>
+												<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+												<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+												<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 											</view>
 										</view>
 									</view>
@@ -204,6 +212,31 @@
 						</view>
 					</view>
 				</view>
+			</view>
+		</uni-popup>
+
+		<uni-popup ref="popNumberDetailHead" type="bottom">
+			<view class="pop-number-detail" style="height: 60vh;">
+				<view class="view-pop-head">
+					<text class="text-title">{{props.productName}}/散钞</text>
+					<image class="image-cha" @click="closeDetailHead" src="/static/images/head/close_grey.png" />
+				</view>
+				<view class="view-second-box">
+					<text class="text-gh">冠号:{{crownNumberLcation}}</text>
+					<image class="image-money" src="/static/components/numberDiscuss/green_money.png"></image>
+					<view class="view-second-little-wai">
+						<view class="view-second-little">
+							<text class="text-ckjg-zhi">¥{{referencePriceLcation}}</text>
+							<text class="text-ckjg">参考价格</text>
+							<text class="text-ghbq">冠号标签</text>
+							<view class="view-tag-box">
+								<text class="text-tag" v-for="item in locationTags">{{item}}</text>
+							</view>
+						</view>
+					</view>
+				</view>
+				<label @click="closeDetailHead" class="label-qx">取消</label>
+				<label class="label-xz">选中</label>
 			</view>
 		</uni-popup>
 
@@ -282,6 +315,12 @@
 	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const rateLeft = ref('70rpx');
+
+
+	const crownNumberLcation = ref('');
+	const popNumberDetailHead = ref(null);
+	const referencePriceLcation = ref('');
+	const locationTags = ref([]);
 
 	const updateRemarkForm = ref({
 		crownType: '',
@@ -397,6 +436,16 @@
 	const clickRateEdit = () => {
 		rateEdit.value = !rateEdit.value;
 	}
+	const openDetailHead = (locationVo) => {
+		console.log(JSON.stringify(locationVo))
+		crownNumberLcation.value = locationVo.firstNumber;
+		referencePriceLcation.value = locationVo.referencePrice;
+		locationTags.value = locationVo.tagNames;
+		popNumberDetailHead.value.open();
+	}
+	const closeDetailHead = () => {
+		popNumberDetailHead.value.close();
+	}
 	const opeGuiziList = (ope) => {
 		let length = guiziList.value.length;
 		if (ope == 'add') {
@@ -470,27 +519,45 @@
 			let userVo = {};
 			userVo.sellUserId = userCrownNumberVo.userId;
 			userVo.productType = productType.value;
-			userVo.productTempId = crownNumberInfo.value.productTempId;
-			userVo.productName = crownNumberInfo.value.productName;
-			userVo.crownNumber = crownNumberInfo.value.crownNumber;
+			// userVo.productTempId = crownNumberInfo.value.productTempId;
+			// userVo.productName = crownNumberInfo.value.productName;
+			userVo.crownNumber = props.numberFirst;
 			userVo.confirmProductDetailDTOList = [];
 			let ifPush = false;
 			for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList.length; columnIndex++) {
 				let confirmProductDetailDTO = {};
 				let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
-				if (!userCrownNumberDetail.ifSelect) {
-					break;
+				if (userCrownNumberDetail.ifSelect) {
+					confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
+					confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
+					confirmProductDetailDTO.lastNumber = userCrownNumberDetail.lastNumber;
+					confirmProductDetailDTO.referencePrice = userCrownNumberDetail.referencePrice;
+					confirmProductDetailDTO.appearance = userCrownNumberDetail.appearance;
+					confirmProductDetailDTO.evaluate = userCrownNumberDetail.evaluate;
+					confirmProductDetailDTO.appearanceCode = userCrownNumberDetail.appearanceCode;
+					confirmProductDetailDTO.evaluateCode = userCrownNumberDetail.evaluateCode
+					userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
+					ifPush = true;
 				}
-				confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
-				confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
-				confirmProductDetailDTO.lastNumber = userCrownNumberDetail.lastNumber;
-				confirmProductDetailDTO.referencePrice = userCrownNumberDetail.referencePrice;
-				confirmProductDetailDTO.appearance = userCrownNumberDetail.appearance;
-				confirmProductDetailDTO.evaluate = userCrownNumberDetail.evaluate;
-				confirmProductDetailDTO.appearanceCode = userCrownNumberDetail.appearanceCode;
-				confirmProductDetailDTO.evaluateCode = userCrownNumberDetail.evaluateCode
-				userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
-				ifPush = true;
+
+				if (userCrownNumberDetail.locationTag10List && userCrownNumberDetail.locationTag10List.length > 1) {
+					for (let locationIndex = 0; locationIndex < userCrownNumberDetail.locationTag10List.length; locationIndex++) {
+						let locationTagNum = userCrownNumberDetail.locationTag10List[locationIndex];
+						if (locationTagNum.ifSelect && !(userCrownNumberDetail.ifSelect && locationTagNum.firstNumber == userCrownNumberDetail.firstNumber)) {
+							confirmProductDetailDTO = {};
+							confirmProductDetailDTO.crownType = locationTagNum.crownType;
+							confirmProductDetailDTO.firstNumber = locationTagNum.firstNumber;
+							confirmProductDetailDTO.lastNumber = locationTagNum.lastNumber;
+							confirmProductDetailDTO.referencePrice = locationTagNum.referencePrice;
+							confirmProductDetailDTO.appearance = locationTagNum.appearance;
+							confirmProductDetailDTO.evaluate = locationTagNum.evaluate;
+							confirmProductDetailDTO.appearanceCode = locationTagNum.appearanceCode;
+							confirmProductDetailDTO.evaluateCode = locationTagNum.evaluateCode
+							userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
+							ifPush = true;
+						}
+					}
+				}
 			}
 			if (ifPush) {
 				yijiaBodyList.value.push(userVo);
@@ -522,6 +589,62 @@
 					ifAllSelect.value = false;
 					return;
 				}
+				let userCrownNumberDetail = userCrownNumberDetailList[columnIndex];
+				if (userCrownNumberDetail.locationTag10List && userCrownNumberDetail.locationTag10List.length > 1) {
+					for (let locationIndex = 0; locationIndex < userCrownNumberDetail.locationTag10List.length; locationIndex++) {
+						let locationTagNum = userCrownNumberDetail.locationTag10List[locationIndex];
+						if (!locationTagNum.ifSelect) {
+							ifAllSelect.value = false;
+							return;
+						}
+					}
+
+				}
+
+			}
+		}
+		ifAllSelect.value = true;
+	}
+
+	const clickLocationSelect = (rowIndex, columnIndex, locationTagIndex, select) => {
+		let locationTag10List = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].locationTag10List;
+		if (locationTagIndex == -1) {
+			userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = select
+			for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
+				locationTag10List[locationIndex].ifSelect = select;
+			}
+		} else {
+			locationTag10List[locationTagIndex].ifSelect = select;
+			for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
+				if (locationTag10List[locationIndex].ifSelect != select) {
+					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = false
+					break;
+				}
+				if (locationIndex == locationTag10List.length - 1) {
+					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = true
+				}
+			}
+		}
+
+
+		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
+			let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
+			for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
+				if (!userCrownNumberDetailList[columnIndex].ifSelect) {
+					ifAllSelect.value = false;
+					return;
+				}
+				let userCrownNumberDetail = userCrownNumberDetailList[columnIndex];
+				if (userCrownNumberDetail.locationTag10List && userCrownNumberDetail.locationTag10List.length > 1) {
+					for (let locationIndex = 0; locationIndex < userCrownNumberDetail.locationTag10List.length; locationIndex++) {
+						let locationTagNum = userCrownNumberDetail.locationTag10List[locationIndex];
+						if (!locationTagNum.ifSelect) {
+							ifAllSelect.value = false;
+							return;
+						}
+					}
+				}
+
 			}
 		}
 		ifAllSelect.value = true;
@@ -534,6 +657,14 @@
 			let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
 			for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
 				userCrownNumberDetailList[columnIndex].ifSelect = select;
+				userCrownNumberDetailList[columnIndex].ifLocationSelect = select;
+				let userCrownNumberDetail = userCrownNumberDetailList[columnIndex];
+				if (userCrownNumberDetail.locationTag10List && userCrownNumberDetail.locationTag10List.length > 1) {
+					for (let locationIndex = 0; locationIndex < userCrownNumberDetail.locationTag10List.length; locationIndex++) {
+						let locationTagNum = userCrownNumberDetail.locationTag10List[locationIndex];
+						locationTagNum.ifSelect = select;
+					}
+				}
 			}
 		}
 	}
@@ -554,7 +685,7 @@
 		}
 		getNumDetailMethod();
 
-		negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
+		// negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
 		crownNumberInfo.value = negotiationList.data.crownNumberInfo;
 		if (!negotiationList.data.userCrownNumberList || negotiationList.data.userCrownNumberList.length <= 1) {
 			ifDan.value = true;
@@ -754,6 +885,104 @@
 				right: 26rpx;
 			}
 		}
+
+		.view-second-box {
+			position: relative;
+			width: 694rpx;
+			margin-left: 28rpx;
+			// background: rgba(255, 255, 255, 0);
+			background-image: url('/static/components/numberDiscuss/yellow_head.png');
+			background-size: 100% 100%;
+			background-repeat: no-repeat;
+			/* 不平铺背景 */
+			background-position: top center;
+			border-radius: 12rpx;
+
+			// border: 1rpx solid;
+			.text-gh {
+				display: block;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #FFFFFF;
+				line-height: 32rpx;
+				margin-left: 20rpx;
+				margin-top: 20rpx;
+			}
+
+			.image-money {
+				width: 85rpx;
+				height: 76rpx;
+				position: absolute;
+				right: 40rpx;
+				top: 8rpx;
+			}
+
+			.view-second-little-wai {
+				width: 686rpx;
+				background: rgba(255, 255, 255, 1);
+				border-radius: 12rpx;
+				margin-left: 4rpx;
+				margin-top: 20rpx;
+				margin-bottom: 4rpx;
+
+				.view-second-little {
+					width: 686rpx;
+					background: linear-gradient(180deg, rgba(249, 225, 136, 0.3) 0%, #FFFFFF 100%);
+					padding-top: 32rpx;
+					padding-bottom: 32rpx;
+
+					.text-ckjg-zhi {
+						font-weight: 600;
+						font-size: 34rpx;
+						color: #FF5500;
+						line-height: 24rpx;
+						margin-left: 20rpx;
+					}
+
+					.text-ckjg {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						margin-left: 10rpx;
+					}
+
+					.text-ghbq {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						display: block;
+						margin-left: 20rpx;
+						margin-top: 32rpx;
+					}
+
+					.view-tag-box {
+						width: 646rpx;
+						display: flex;
+						flex-wrap: wrap;
+						flex-direction: row;
+
+						.text-tag {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #2C2E3A;
+							line-height: 26rpx;
+							margin-left: 20rpx;
+							margin-top: 20rpx;
+
+							background: #F8F8F8;
+							border-radius: 12rpx;
+							padding: 12rpx 14rpx;
+						}
+					}
+
+				}
+			}
+
+
+		}
+
 
 		.view-yellow {
 			background-image: url('/static/images/first/yellow_background.png');
@@ -1372,10 +1601,41 @@
 			}
 		}
 
-
-
+		
+		.label-qx{
+			width: 324rpx;
+			height: 90rpx;
+			border-radius: 46rpx;
+			border: 2rpx solid #D8D8D8;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 30rpx;
+			color: #2C2E3A;
+			line-height: 30rpx;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		.label-xz{
+			width: 324rpx;
+			height: 90rpx;
+			background: #FFC400;
+			border-radius: 52rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 30rpx;
+			color: #FFFFFF;
+			line-height: 30rpx;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		
 
 	}
+
+
+
 
 	.pop-number-detail-list {
 		width: 750rpx;
