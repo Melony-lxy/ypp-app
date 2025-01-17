@@ -186,7 +186,7 @@
 					</view>
 					<view class="view-yh-line"></view>
 				</view>
-				<view class="view-button" v-if="!ifDan&&hasPeiBool">
+				<view class="view-button" v-if="hasPeiBool">
 					<view v-if="!ifAllSelect" @click="clickAllSelect(true)" class="view-unselect"></view>
 					<image v-if="ifAllSelect" @click="clickAllSelect(false)" src="/static/images/first/selected.png" class="image-dui-select" style="margin-left: 48rpx;" />
 					<text class="text-quanxuan">全选用户</text>
