@@ -236,6 +236,11 @@
   <custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
     卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
   </custom-confirm>
+  
+  <!-- 发货超时pop -->
+<!--  <custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
+    卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
+  </custom-confirm> -->
   </view>
 </template>
 
