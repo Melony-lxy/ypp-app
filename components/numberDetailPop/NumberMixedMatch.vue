@@ -45,7 +45,7 @@
 				</view>
 				<view class="view-tishi">
 					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
-					选择匹配同号蛇钞
+					选择匹配同号{{yearType}}钞
 				</view>
 				<view class="view-wei-box">
 					<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
@@ -298,7 +298,7 @@
 	import { getNumDetail, updateRate, addRemark, mixLoongSnake, mixLoongSnake10, mixLoongSnake100 } from '@/api/product/productTemp.js';
 	import { getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
-	import {confirmProduct} from '/api/trade/trade.js';
+	import { confirmProduct } from '/api/trade/trade.js';
 	import { negotiationList } from '/enum/NegotiateVO.js';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -306,6 +306,7 @@
 	const guanhao = ref('');
 	const rateEdit = ref(false);
 	const hasPeiBool = ref(false);
+	const yearType = ref('');
 
 	const popupTag = ref(null);
 	const tagName = ref('');
@@ -754,6 +755,16 @@
 			guanhao.value = '冠号:' + props.numberFirst + '...' + props.numberLast;
 		} else {
 			// console.log('类型不存在！！！')
+		}
+		if (props.productName) {
+			let tempYear = props.productName.slice(0, 4)
+			if (props.productName.includes('2024') || props.productName.includes('龙')) {
+				yearType.value = '蛇'
+			} else if (props.productName.includes('2025') || props.productName.includes('蛇')) {
+				yearType.value = '龙'
+			} else {
+
+			}
 		}
 		getNumDetailMethod();
 
