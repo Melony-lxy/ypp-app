@@ -54,8 +54,7 @@
                 "targetSdkVersion" : 30,
                 "minSdkVersion" : 21,
                 "abiFilters" : [ "armeabi-v7a", "arm64-v8a" ],
-                "schemes" : "bxkyti",
-                "debuggable" : true
+                "schemes" : "bxkyti"
             },
             /* ios打包配置 */
             "ios" : {
