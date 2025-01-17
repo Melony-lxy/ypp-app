@@ -34,7 +34,7 @@
             </text>
           </view>
           <view class="avatar-info">
-            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFit"></image>
+            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar || '/static/images/profile.png'" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
             <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
           </view>

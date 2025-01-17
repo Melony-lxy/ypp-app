@@ -12,7 +12,7 @@
       </view>
       <view class="user-info">
         <view class="avatar-info">
-		  <image class="avatar" :src="statisticsInfo.userAvatar"></image>
+		  <image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
           <view>
             <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>

@@ -29,7 +29,7 @@
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="avatar-info">
-          <image class="avatar" :src="getAvatar"></image>
+          <image class="avatar" :src="getAvatar || '/static/images/profile.png'"></image>
           <view class="user-name" style="overflow: hidden; height: 38rpx;">{{ pageType === 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
         </view>
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName}}</view>

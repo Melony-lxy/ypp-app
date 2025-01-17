@@ -346,12 +346,12 @@ const summary = computed(() => {
 			totalSellingPrice: 0
 		}
 		publishPackageItemDTOList.value && publishPackageItemDTOList.value.forEach(item => {
-			const { productQuantity, referencePrice, transactionUnitPrice } = item
-			const _productQuantity = productQuantity*1
+			const { productQuantity, referencePrice, transactionUnitPrice, souvenirCoinNumber } = item
+			// const _productQuantity = souvenirCoinNumber*1
 			const _referencePrice = referencePrice*1
 			const _transactionUnitPrice = transactionUnitPrice*1
-			const _totalSellingPrice = _transactionUnitPrice * _productQuantity
-			o.identifyQuantity += _productQuantity
+			const _totalSellingPrice = _transactionUnitPrice * (productQuantity*1)
+			o.identifyQuantity += souvenirCoinNumber*1
 			o.referenceTotalPrice += _referencePrice
 			o.totalSellingPrice +=  _totalSellingPrice
 		})

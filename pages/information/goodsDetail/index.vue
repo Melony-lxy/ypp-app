@@ -20,7 +20,7 @@
       <view class="pro-header">
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-			<view class="right-info"><text>均价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}张</text></view>
+			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}张</text></view>
 		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">
@@ -69,10 +69,10 @@
           <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
         </view> -->
       </view>
-
-      <view class="section-box user-info" v-if="!isFinishedOrder && statisticsInfo">
+	
+      <view class="section-box user-info" v-if="!isFinishedOrder && statisticsInfo" @click="goToStore(statisticsInfo.userId)">
         <view class="avatar-info">
-          <image class="avatar" :src="statisticsInfo.userAvatar"></image>
+          <image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
           <view>
             <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
@@ -88,8 +88,8 @@
 	  
 	  <view class="section-box user-info" v-if="isFinishedOrder">
 		 <view class="h3-title">交易双方 <image class="icon" src="/static/images/information/handShake.png" /></view>
-		 <view class="avatar-info" style="margin-bottom: 45rpx;" v-if="sellerData">
-		   <image class="avatar" :src="sellerData.userAvatar"></image>
+		 <view class="avatar-info" style="margin-bottom: 45rpx;" v-if="sellerData" @click="goToStore(sellerData.userId)">
+		   <image class="avatar" :src="sellerData.userAvatar || '/static/images/profile.png'"></image>
 		   <view class="info-right">
 		     <view class="user-name">
 			    <view>{{ sellerData.nickName }}<text class="role seller">卖家</text></view>
@@ -102,8 +102,8 @@
 		     </view>
 		   </view>
 		 </view>
-		 <view class="avatar-info" v-if="buyerData">
-		   <image class="avatar" :src="buyerData.userAvatar"></image>
+		 <view class="avatar-info" v-if="buyerData" @click="goToStore(buyerData.userId)">
+		   <image class="avatar" :src="buyerData.userAvatar || '/static/images/profile.png'"></image>
 		   <view class="info-right">
 		     <view class="user-name">
 			   <view>{{ buyerData.nickName }}<text class="role buyer">买家</text></view>
@@ -209,6 +209,12 @@ const previewImage = (index) => {
 }
 
 const clickItem = (e) => {}
+
+const goToStore = (userId) => {
+  uni.navigateTo({
+  	url: `/pages/information/store/index?userId=${userId}`
+  })
+}
 
 const change = (e) => {
   current.value = e.detail.current
