@@ -70,7 +70,7 @@
 							<text class="text-zdm">注册地址</text>
 						</view>
 						<view class="view-little-input-box">
-							<input placeholder="请输入详细地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.detailAddress" />
+							<input placeholder="请输入详细地址" type="nickname" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.detailAddress" />
 						</view>
 					</view>
 					<view class="view-input-box">

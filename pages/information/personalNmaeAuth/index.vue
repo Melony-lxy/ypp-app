@@ -11,8 +11,7 @@
 					<text class="text-zdm">姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8"
-						placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -23,8 +22,7 @@
 					<text class="text-zdm">身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18"
-						placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -35,12 +33,8 @@
 					<text class="text-zdm">身份证有效类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze"
-						:class="addForm.certValidityType=='1'?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="addForm.certValidityType='1'">长期有效</text>
-					<text class="text-xuanze"
-						:class="addForm.certValidityType=='0'?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="addForm.certValidityType='0'">非长期有效</text>
+					<text class="text-xuanze" :class="addForm.certValidityType=='1'?'text-xuanze-selected':'text-xuanze-unselected'" @click="clickCertValidity('1')">长期有效</text>
+					<text class="text-xuanze" :class="addForm.certValidityType=='0'?'text-xuanze-selected':'text-xuanze-unselected'" @click="clickCertValidity('0')">非长期有效</text>
 				</view>
 			</view>
 
@@ -50,8 +44,7 @@
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="addForm.certBeginDate" :start="startDate" :end="endDate"
-						@change="bindDateChange">
+					<picker mode="date" :value="addForm.certBeginDate" :start="startDate" :end="endDate" @change="bindDateChange">
 						<view v-if="addForm.certBeginDate">{{addForm.certBeginDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
@@ -59,14 +52,13 @@
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="addForm.certValidityType=='1'">
+			<view class="view-input-box" v-if="addForm.certValidityType=='0'">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="addForm.certEndDate" :start="startDate" :end="endDate"
-						@change="bindDateChange2">
+					<picker mode="date" :value="addForm.certEndDate" :start="startDate" :end="endDate" @change="bindDateChange2">
 						<view v-if="addForm.certEndDate">{{addForm.certEndDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
@@ -80,8 +72,7 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入卡号" v-model="addForm.cardNo" type="idcard" maxlength="18"
-						placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input placeholder="输入卡号" v-model="addForm.cardNo" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -108,8 +99,7 @@
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
 
-			<AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-				:shengCode="shengCode" :shiCode="shiCode">
+			<AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode">
 			</AreaSelect2>
 		</view>
 
@@ -220,6 +210,12 @@
 			delta: 1
 		});
 	};
+	const clickCertValidity = (typeVo) => {
+		addForm.value.certValidityType = typeVo;
+		if (typeVo == '1') {
+			addForm.value.certEndDate = '';
+		}
+	};
 
 	const closeAreaSelectPop = () => {
 		areaSelectPop.value = false;
@@ -251,15 +247,15 @@
 		// });
 		addForm.value.mobileNo = phonenumber.value;
 		console.log(JSON.stringify(addForm.value))
-		personalAccountOpeningAndAccountSet(addForm.value).then(res => {
-			console.log(JSON.stringify(res))
-			if (res.code == 200) {
-				uni.redirectTo({
-					url: '/pages/user/accountSet/index'
-				})
-			}
+		// personalAccountOpeningAndAccountSet(addForm.value).then(res => {
+		// 	console.log(JSON.stringify(res))
+		// 	if (res.code == 200) {
+		// 		uni.redirectTo({
+		// 			url: '/pages/user/accountSet/index'
+		// 		})
+		// 	}
 
-		})
+		// })
 
 	};
 	onMounted(() => {
