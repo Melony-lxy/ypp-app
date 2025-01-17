@@ -26,7 +26,7 @@
             <view class="right-info">
               <view class="title">{{ item.productName }}</view>
               <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
-			  <view class="price-q"><view>均价:¥{{ (item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view> <view>数量:{{ item.identifyQuantity }}张</view></view>
+			  <view class="price-q"><view>均价:¥{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2)}}</view> <view>数量:{{ item.souvenirCoinNumber }}张</view></view>
               <view class="price-row">
                 <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
               </view>

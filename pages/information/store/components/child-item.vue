@@ -8,7 +8,7 @@
       <view class="title">{{ item.productName }}11</view>
 	 
       <view class="desc">{{ item.descriptionDetails }}</view>
-	  <view class="desc detail-row"><text style="margin-right: 12rpx;">均价:{{ (item.totalSellingPrice/item.identifyQuantity).toFixed(2) || 0 }}</text> 数量: {{ item.identifyQuantity }}张</view>
+	  <view class="desc detail-row"><text style="margin-right: 12rpx;">均价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text> 数量: {{ item.souvenirCoinNumber }}张</view>
       <view class="guarantee-row">
         <view class="cell" v-if="item.needTradeMargin">
           <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
