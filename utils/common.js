@@ -76,6 +76,29 @@ export const diffTime = (nowTimeStamp, expireTimeStamp) => {
   }
   // return `相差 ${days} 天 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒 ${milliseconds} 毫秒`;
 }
+
+export const countdown = (nowTimeStamp, expireTimeStamp) => {
+  return `<uni-countdown :day="1" :hour="1" :minute="12" :second="40"></uni-countdown>`
+ //  if (!expireTimeStamp) return null
+ //  const diffStamp = expireTimeStamp - nowTimeStamp
+ //  if (diffStamp < 0) return null
+ //  const timeDiff = expireTimeStamp - nowTimeStamp
+ //  const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
+ //  const leave1 = timeDiff % (1000 * 60 * 60 * 24)
+ //  const hours = Math.floor(leave1 / (1000 * 60 * 60))
+ //  const leave2 = leave1 % (1000 * 60 * 60)
+ //  const minutes = Math.floor(leave2 / (1000 * 60))
+ //  const leave3 = leave2 % (1000 * 60)
+ //  const seconds = Math.floor(leave3 / 1000)
+ //  const milliseconds = leave3 % 1000
+ //  return {
+	// d: days,
+ //    h: hours,
+ //    m: minutes,
+ //    s: seconds
+ //  }
+  // return `相差 ${days} 天 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒 ${milliseconds} 毫秒`;
+}
 //聊天
 export const createChatEvent = (oppositeUserId) => {
   createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
@@ -101,4 +124,40 @@ export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNot
     }
   }
   return str.substring(1)
+}
+
+export const getUnitByNumType = (consecutiveNumType) => {
+	const map = {
+		1: '张',
+		2: '组',
+		3: '刀'
+	}
+	
+	return map[consecutiveNumType]
+}
+
+//实名认证
+export const personalNmaeAuthEvent = () => {
+	uni.showModal({
+		title: '实名认证',
+		content: '请完成完成实名认证',
+		confirmText:'去实名认证',
+		className: 'define-model',
+		style: '{ background: "pink"}',
+		success: function() {
+		  uni.redirectTo({
+		  	url: '/pages/information/personalNmaeAuth/index'
+		  })	
+		},
+		complete: function() {
+			// const modal = document.querySelector('.uni-modal')
+			// modal.style.background = 'pink'
+		}
+	})	
+}
+
+export const goToNameAuth = () => {
+	uni.redirectTo({
+		url: '/pages/information/personalNmaeAuth/index'
+	})	
 }

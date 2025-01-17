@@ -29,7 +29,7 @@
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="avatar-info">
-          <image class="avatar" :src="getAvatar"></image>
+          <image class="avatar" :src="getAvatar || '/static/images/profile.png'"></image>
           <view class="user-name" style="overflow: hidden; height: 38rpx;">{{ pageType === 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
         </view>
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName}}</view>
@@ -236,6 +236,11 @@
   <custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
     卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
   </custom-confirm>
+  
+  <!-- 发货超时pop -->
+ <custom-confirm ref="orderTimeoutPopDom" title="订单超时" @sumitEvent="orderTimeout">
+    该订单已超时，请您尽快发货
+  </custom-confirm>
   </view>
 </template>
 
@@ -299,7 +304,7 @@ const uploadImageList = computed(() => {
 const cancelOrderPopDom = ref(null)
 const currentOrderCode = ref('')
 const canclOrderCallBack = async () => {
-  const res = await cancelOrder({ orderCode: currentOrderCode.value })
+  const res = await cancelOrder({ orderCode: orderCode.value })
   cancelOrderPopDom.value.close()
   uni.showToast({
   	title: '订单已取消',
@@ -314,6 +319,12 @@ const canclOrderCallBack = async () => {
 /** 支付 */
 const closePayPop = () => {
 	payHave.value = false
+}
+
+const orderTimeout = () => {
+	uni.navigateTo({
+	  url: `/pages/order/deliverGoods/index?orderCode=${orderCode.value}`
+	})
 }
 
 const BUYER_TITLE = {
@@ -420,10 +431,10 @@ const receiveOrderItemsHandle = async(orderCode) => {
 	}
 }
 
-
+const orderTimeoutPopDom = ref(null)
 const getOrderDetailHandle = async(orderCode) => {
   uni.showLoading({ title: '' })
-  const res = (pageType.value== 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
+  const res = (pageType.value == 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if(res.code !== 200) return
   const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
@@ -435,6 +446,15 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '003': commonDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
+  
+  orderStatus.value = dataInfo.value.orderStatus
+  //我卖出的待发货发货超时
+  if(pageType.value == 2 && dataInfo.value.orderStatus == 2) {
+	  const { nowTimeStamp, sentExpireTimeStamp } = dataInfo.value
+	  if((nowTimeStamp - sentExpireTimeStamp) > 0) { //发货超时
+		  orderTimeoutPopDom.value.open()
+	  }
+  }
 }
 
 onLoad((e) => {

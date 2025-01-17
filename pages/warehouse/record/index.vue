@@ -5,16 +5,13 @@
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 				<text class="title-text">记录</text>
 				<view class="view-pp-box" @click="clickPipei">
-					<!-- <image v-if="match==1" class="image-ppcg" src="/static/images/login/xieyi_.png"></image>
-					<view v-if="match==0" class="quan-ppcg"></view> -->
 					<text class="text-ppcg">查询</text>
 					<image class="xiala_sanjiao" src="/static/images/warehouse/record/sanjiao_xia.png"></image>
 				</view>
 			</view>
 		</view>
 		<view class="view-page-record">
-			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10"
-				:use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange">
+			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -22,8 +19,7 @@
 					<customNomore />
 				</template>
 				<view class="foot1">
-					<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" :key="item.zp_index"
-						:id="`zp-id-${item.zp_index}`" v-for="(item,index) in virtualList">
+					<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" :key="item.zp_index" :id="`zp-id-${item.zp_index}`" v-for="(item,index) in virtualList">
 						<image class="record-image" :src="item.imageUrls && item.imageUrls[0] ? item.imageUrls[0] : ''">
 						</image>
 						<!-- <view>第：{{item.zp_index}}</view> -->
@@ -33,14 +29,11 @@
 							<text class="text2">实际入库数量{{item.count}}</text>
 							<text class="text2">{{item.opDateTime}}</text>
 						</view>
-						<image v-if="item.opType==1" class="delete-image"
-							src="/static/images/warehouse/record/delete.png">
+						<image v-if="item.opType==1" class="delete-image" src="/static/images/warehouse/record/delete.png">
 						</image>
-						<image v-if="item.matchSuccessList&&item.matchSuccessList.length>0" class="delete-image"
-							src="/static/images/warehouse/record/ppcg.png">
+						<image v-if="item.matchSuccessList&&item.matchSuccessList.length>0" class="delete-image" src="/static/images/warehouse/record/ppcg.png">
 						</image>
-						<image v-if="item.newlyAddedTag100List&&item.newlyAddedTag100List.length>0" class="delete-image"
-							style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/bbzxz.png">
+						<image v-if="item.newlyAddedTag100List&&item.newlyAddedTag100List.length>0" class="delete-image" style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/bbzxz.png">
 						</image>
 					</view>
 				</view>
@@ -48,16 +41,12 @@
 		</view>
 		<view>
 			<uni-popup ref="popShaixuan" type="right" mask-background-color="rgba(248, 248, 248, 0)">
-
 				<view class="pop-chaxun">
 					<image class="image-heijian" src="/static/images/warehouse/record/hei_jian22.png"></image>
 					<view class="view-box">
-						<text class="text-xuanze-zi" :class="selectIndex==0?'text-xuanze-zi-select':''"
-							@click="clickShaixuan(0)">全部</text>
-						<text class="text-xuanze-zi" :class="selectIndex==1?'text-xuanze-zi-select':''"
-							@click="clickShaixuan(1)">匹配成功</text>
-						<text class="text-xuanze-zi" :class="selectIndex==2?'text-xuanze-zi-select':''"
-							@click="clickShaixuan(2)">标百组新增</text>
+						<text class="text-xuanze-zi" :class="selectIndex==0?'text-xuanze-zi-select':''" @click="clickShaixuan(0)">全部</text>
+						<text class="text-xuanze-zi" :class="selectIndex==1?'text-xuanze-zi-select':''" @click="clickShaixuan(1)">匹配成功</text>
+						<text class="text-xuanze-zi" :class="selectIndex==2?'text-xuanze-zi-select':''" @click="clickShaixuan(2)">标百组新增</text>
 					</view>
 				</view>
 			</uni-popup>

@@ -102,6 +102,7 @@ import { ref } from 'vue'
 import { myPublishList, republish, offShelf, publishOrderMe } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+import { getUnitByNumType } from '@/utils/common.js'
 
 const paging = ref(null)
 const tabMenuList = ref(['在售', '已下架'])

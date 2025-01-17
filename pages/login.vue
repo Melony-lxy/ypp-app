@@ -62,6 +62,7 @@
 		TUILogin
 	} from '@tencentcloud/tui-core';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
+	import publishView from '@/utils/publishView.js'
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
 	const chatId = computed(() => store.state.user.chatId);
@@ -233,20 +234,17 @@
 			});
 
 			// #endif
-
-
-			if (tabNum.value == 0) {
-				uni.switchTab({
-					url: '/pages/index'
-				});
-			} else if (tabNum.value == 1) {
-				uni.switchTab({
-					url: '/pages/warehouse/myWarehouse/index'
-				});
-			} else {
-
+			
+			if(tabNum.value == 2) publishView()
+			const url_map = {
+				0: '/pages/index',
+				1: '/pages/warehouse/myWarehouse/index',
+				2: '/pages/index'
 			}
-
+			
+			const redirectUrl = url_map[tabNum.value]
+			uni.switchTab({ url: redirectUrl })
+			
 			// uni.navigateBack({
 			// 	delta: 1
 			// });

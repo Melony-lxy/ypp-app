@@ -5,7 +5,7 @@
       <view class="top-info">
         <view class="title">{{ item.productName }}</view>
         <view class="count">{{ item.totalCount }}张</view>
-        <view class="price">¥{{ item.totalPrice }}</view>
+        <view class="price">¥{{ (item.totalPrice/item.totalCount).toFixed(2) || 0 }}</view>
       </view>
       <view class="role-panel">
         <view class="role-cell">

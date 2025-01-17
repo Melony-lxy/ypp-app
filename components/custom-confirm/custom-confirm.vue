@@ -1,6 +1,6 @@
 <!-- 定义确认弹出窗组件 -->
 <template>
-  <uni-popup ref="customConfirm" type="center" :animation="false">
+  <uni-popup ref="customConfirm" type="center" :animation="false" :mask-click="maskClick">
     <view class="confirm-confirm">
       <view class="confirm-title">{{ props.title }}</view>
       <view class="confirm-content">
@@ -25,19 +25,28 @@ const props = defineProps({
     type: String,
     default: "确认",
   },
+  confirmText: {
+    type: String,
+    default: "确认",
+  },
   check: {
     type: Function,
     default: () => {}
+  },
+  maskClick: {
+    type: Boolean,
+    default: true
   }
 })
 
-const emits = defineEmits(['sumitEvent'])
+const emits = defineEmits(['sumitEvent', 'cancelEvent'])
 
 const open = () => {
   customConfirm.value.open()
 }
 
 const close = ()=> {
+  if(emits('cancelEvent')) emits('cancelEvent')
   customConfirm.value.close()
 }
 

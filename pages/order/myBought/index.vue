@@ -4,6 +4,7 @@
     <custom-nav-bar>我买到的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
+		<!-- <view @click="showModalHandle">showModalHandle</view> -->
       <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
@@ -36,7 +37,7 @@
             </text>
           </view>
           <view class="avatar-info">
-            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar" mode="aspectFill"></image>
+            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
             <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].sellerUserId)">联系卖家</view>
           </view>
@@ -45,7 +46,7 @@
           <view v-if="item.orderSource === '001'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
             <view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
             <view class="selected-info">
-              <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }}张)</view>
+              <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }} {{ getUnitByNumType(1) }})</view>
               <view class="selected-main">
                 {{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
               </view>
@@ -210,7 +211,10 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, testPay } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
+import { getCurrentInstance } from 'vue'
+const { proxy } = getCurrentInstance()
+
 const dataList = ref([])
 const paging = ref(null)
 /**
@@ -460,6 +464,7 @@ defineExpose({ isShowPop })
 
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
+
 .container {
   width: 750rpx;
   height: 100vh;

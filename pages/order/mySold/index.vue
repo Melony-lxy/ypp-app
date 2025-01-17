@@ -12,7 +12,6 @@
     </view>
 
     <view class="view-body">
-
       <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
@@ -35,7 +34,7 @@
             </text>
           </view>
           <view class="avatar-info">
-            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar" mode="aspectFit"></image>
+            <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar || '/static/images/profile.png'" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
             <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
           </view>
@@ -74,17 +73,17 @@
 			  
             <view class="time-row">
               <view class="time">
+				<block v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
 				  发货剩余时间:
 				  <uni-countdown
 				    style="display: inline-block;"
-				    v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)"
 					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
 					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
 					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
 					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
 					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
-				
-				<text v-else>已超时</text>
+				</block>
+				<text v-else>该订单已超时请您尽快发货</text>
 			  </view>
               <view>
                  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
@@ -207,7 +206,7 @@ import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, countdown } from '@/utils/common.js'
 
 const tabMenuList = ref([])
 const paging = ref(null)

@@ -1,6 +1,22 @@
 export default publishPopupView
+import store from '@/store'
+import { ref, computed } from "vue"
+const ifLogin = computed(() => store.state.user.ifLogin)
+// 是否绑定银行卡
+const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
 
 function publishPopupView() {
+	// 是否登录判断
+	if (!ifLogin.value) {
+		uni.reLaunch({
+			url: '/pages/login?tabNum=2'
+		})
+		return
+	}
+	
+	//是否绑定银行卡判断
+	console.log('实名认证判断==',isAuthenticationBank.value)
+	
 	let screenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
 	const popupViewWidth = screenWidth

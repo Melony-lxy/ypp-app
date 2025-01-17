@@ -25,6 +25,17 @@
 
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
+	<!-- 		<view class="one-touch-panel">
+			  <view class="common-box search-panel">
+				 <view class="left-times">今日剩余{{ searchTimes }}次</view>
+				 <image class="image-pic" src="/static/images/home/input.png"></image>
+				 <button class="subimt-btn">靓号识别</button>
+			  </view>
+			  <view class="common-box match-panel">
+			  	<image class="image-pic" src="/static/images/home/match-icon.png"></image>
+				<button class="subimt-btn">立即匹配</button>
+			  </view>
+			</view> -->
 			<view class="button-area">
 				<view class="btn-item1" @click="handleInput">
 					<view class="view-shengyu1">
@@ -35,8 +46,9 @@
 				</view>
 				<view class="btn-item2" @click="handlePhoto">
 					<view class="view-shengyu2">
-						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
-					</view>
+											<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+										</view>
+
 					<image class="image-photo" src="/static/images/home/photograph.png"></image>
 					<label class="label-photo">一键拍照</label>
 				</view>
@@ -51,7 +63,6 @@
 					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 				</view>
 			</view>
-			
 			<view class="sticky-box">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
@@ -66,7 +77,7 @@
 				  <view class="deal-info-header" v-if="currentTabIndex === 1">
 				    <view class="name-col">名称</view>
 				    <view class="count-col">数量</view>
-				    <view class="price-col">价格</view>
+				    <view class="price-col">单价</view>
 				  </view>
 			</view>
 			<!-- 出售 -->
@@ -79,6 +90,8 @@
 			  </view>
 			
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
+			<!-- 一键查询pop -->
+			<uni-popup ref="oneTouchSearchPop" type="bottom" background-color="#fff">底部弹出 Popup</uni-popup>
 		</view>
 	</view>
 </template>
@@ -120,7 +133,11 @@
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	
-	
+  const hideTabBar = () => {
+	  // 隐藏tabBar
+	  uni.hideTabBar({ animation: false })
+	  // uni.showTabBar({ animation: false })
+  }
   const state = reactive({
     columnNum: 2,
     minHeightColNum: 1,
@@ -485,7 +502,75 @@
 				right: 18rpx;
 			}
 		}
-
+		// <view class="one-touch-panel">
+		//   <view class="search-panel">
+		// 	 <view class="left-times">今日剩余500次</view>
+		// 	 <image class="image-input" src="/static/images/home/input.png"></image>
+		// 	 <button class="subimt-btn">靓号识别</button>
+		//   </view>
+		//   <view class="match-panel">
+		//   	<image class="image-match" src="/static/images/home/match-icon.png"></image>
+		// 	<button class="subimt-btn">立即匹配</button>
+		//   </view>
+		// </view>
+		.one-touch-panel {
+		  display: flex;
+		  justify-content: space-between;
+		  margin: 20rpx 0;
+		  padding: 0 28rpx;
+		  
+		  .image-pic {
+		  	width: 296rpx;
+		  	height: 220rpx;
+			margin: 28rpx 0 12rpx 20rpx;
+		  }
+		  .subimt-btn {
+			  margin: 0 auto;
+			  width: 224rpx;
+			  height: 60rpx;
+			  line-height: 60rpx;
+			  background: #FFC400;
+			  border-radius: 30rpx;
+			  text-align: center;
+			  padding: 0;
+			  border: none;
+			  color: #fff;
+			  font-weight: 600;
+			  font-size: 28rpx;
+			  
+			  &:active { opacity: 0.85;}
+			  &:after { display: none;}
+		  }
+		  .common-box {
+			width: 336rpx;
+			height: 340rpx;
+			position: relative;  
+		  }
+		  .search-panel {
+			  background: url('/static/images/home/one-serch-bg.png') no-repeat;
+			  background-size: 100% 100%;
+			  
+			  .left-times {
+				  position: absolute;
+				  top: 0;
+				  right: 0;
+				  height: 40rpx;
+				  line-height: 40rpx;
+				  font-weight: 400;
+				  font-size: 20rpx;
+				  color: #FF3200;
+				  background: url('/static/images/home/left-times-bg.png') no-repeat;
+				  background-size: 100% 100%;
+				  padding: 0 6rpx 0 22rpx;
+			  }
+		  }
+		  
+		  .match-panel {
+			background: url('/static/images/home/math-bg.png') no-repeat;
+			background-size: 100% 100%;
+			 
+		  }
+		}
 		.button-area {
 			display: flex;
 			margin-top: 20rpx;
@@ -498,9 +583,8 @@
 			.btn-item1 {
 				width: 336rpx;
 				height: 384rpx;
-				background-image: url('/static/images/home/input_recognition.png');
-				background-size: cover;
-				background-position: center;
+				background: url('/static/images/home/one-serch-bg.png') no-repeat;
+		        background-size: 100% 100%;
 
 				.view-shengyu1 {
 					width: 336rpx;

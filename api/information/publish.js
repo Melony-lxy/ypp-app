@@ -6,6 +6,7 @@ export function getPublishPackageDetails(data) {
 	return request({
 		url: '/publish/publish-order/getPublishPackageDetails',
 		method: 'post',
+		timeout: 1000*60,
 		data: data
 	})
 }
@@ -33,6 +34,7 @@ export function myPublishList(params) {
 	return request({
 		url: '/publish/publish-order/noToken/page',
 		method: 'get',
+		timeout: 1000*60,
 		params
 	})
 }

@@ -6,26 +6,29 @@
       mode="widthFix" @load="load" @error="load" />
     <view class="info-section">
       <view class="title">{{ item.productName }}</view>
-      <view class="desc">{{ item.descriptionDetails }}</view>
+	 
+     <!-- <view class="desc">{{ item.descriptionDetails }}</view> -->
+	  
       <view class="guarantee-row">
-        <view class="cell" v-if="item.needTradeMargin">
-          <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-          <text>保证金</text>
-        </view>
-        <view class="cell" v-if="item.transactionMode">
-          <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-          <text>担保交易</text>
-        </view>
+        <image v-if="item.needTradeMargin" class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+        <image v-if="item.transactionMode" class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+		<view class="desc limit-one">{{ item.descriptionDetails }}</view>
       </view>
-
-      <view><text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
-          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text></view>
+	  <view class="desc detail-row">
+		  <text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
+		  <text>{{ item.souvenirCoinNumber }}张</text>
+	  </view>
+<!--      <view>
+		  <text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
+          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text>
+	  </view> -->
+	  
       <view class="price-row">
         <view>
           <text class="unit">¥</text>
           <text class="value">{{ item.totalSellingPrice }}</text>
         </view>
-        <view class="spe-mark">{{ map_priceMode[item.priceModel] }}</view>
+       <!-- <view class="spe-mark">{{ map_priceMode[item.priceModel] }}</view> -->
       </view>
     </view>
   </view>
@@ -135,7 +138,7 @@
 		  font-weight: 500;
 		  font-size: 30rpx;
 		  color: #2C2E3A;
-		  margin-bottom: 5rpx;
+		  margin-bottom: 16rpx;
 		}
 		
 		.desc {
@@ -148,7 +151,22 @@
 		  font-size: 28rpx;
 		  color: #656565;
 		  -webkit-box-orient: vertical;
-		  margin-bottom: 6rpx;
+		  
+		  &.detail-row { 
+			  display: flex;
+			  font-size: 24rpx; 
+			  margin-bottom: 0;
+			  justify-content: space-between;
+			  padding-top: 4rpx;
+			  color: #ABABAB;
+		  }
+		  
+		  &.limit-one {
+			  flex: 1;
+			  font-weight: 400;
+			  font-size: 28rpx;
+			  color: #656565;
+		  }
 		}
 		
 		.mark {
@@ -189,21 +207,16 @@
 	
 	.guarantee-row {
 	  margin-bottom: 8rpx;
-	
-	  .cell {
-	    display: inline-block;
-	    margin-right: 24rpx;
-	    font-size: 24rpx;
-	    color: #ABABAB;
-	
-	    .icon {
-	      width: 32rpx;
-	      height: 32rpx;
-	      display: inline-block;
-	      vertical-align: middle;
-	      margin: -4rpx 6rpx 0 0;
-	    }
-	  }
+	  display: flex;
+	  align-items: center;
+
+	 .icon {
+	   width: 32rpx;
+	   height: 32rpx;
+	   display: inline-block;
+	   vertical-align: middle;
+	   margin: -4rpx 6rpx 0 0;
+	 }
 	}
   }
 </style>
