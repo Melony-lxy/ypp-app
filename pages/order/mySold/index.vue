@@ -12,7 +12,6 @@
     </view>
 
     <view class="view-body">
-
       <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
@@ -207,7 +206,7 @@ import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, countdown } from '@/utils/common.js'
 
 const tabMenuList = ref([])
 const paging = ref(null)
