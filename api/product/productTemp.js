@@ -153,6 +153,32 @@ export function toNegotiate(params) {
 	})
 }
 
+// 龙蛇配散钞
+export function mixLoongSnake(params) {
+	return request({
+		url: '/product/match/mixLoongSnake',
+		method: 'get',
+		params: params
+	})
+}
+// 龙蛇配标十
+export function mixLoongSnake10(params) {
+	return request({
+		url: '/product/match/mixLoongSnake10',
+		method: 'get',
+		params: params
+	})
+}
+// 龙蛇配标百
+export function mixLoongSnake100(params) {
+	return request({
+		url: '/product/match/mixLoongSnake100',
+		method: 'get',
+		params: params
+	})
+}
+
+
 // 图像上传
 export function uploadPost(data) {
 	return upload({

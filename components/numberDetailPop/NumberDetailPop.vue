@@ -3,14 +3,13 @@
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
-					<text class="text-title">{{title}}</text>
+					<text class="text-title">{{props.productName}}/{{title}}</text>
 					<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
 				</view>
 				<view class="view-yellow">
 					<view class="view-yellow1">
 						<text class="text-guanhao">{{guanhao}}</text>
-						<text
-							:class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
+						<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
 						<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
 					</view>
 					<view class="view-white">
@@ -22,14 +21,12 @@
 							<view class="view-yellow-a2" v-if="!rateEdit">
 								<text class="text-ghbq">冠号标签</text>
 								<view class="view-tag-zs">
-									<text class="text-tag-zs" v-for="(tag,index) in userTagList">{{tag.name}}</text>
+									<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
 								</view>
 							</view>
 							<view class="view-yellow-a2" v-if="rateEdit">
 								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
-									:selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2"
-									@updateRate="updateRateId" :rateId="userRate.id" />
+								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" :rateId="userRate.id" />
 								<label class="label-rate-qd" @click="clickRateQD">确定</label>
 							</view>
 						</view>
@@ -50,8 +47,7 @@
 				</view>
 				<view class="view-number-list" v-if="numberDetailList.length>1">
 					<view v-for="(item,index) in numberDetailList">
-						<view class="view-number-list-ds"
-							:class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
+						<view class="view-number-list-ds" :class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
 							<text class="text-list-base text-title1">{{index+1}}</text>
 							<text class="text-list-base text-title2">{{item.number}}</text>
 							<view class="view-text-list-base">
@@ -81,9 +77,7 @@
 					<text class="text-cfwz">存放位置</text>
 					<scroll-view class="view-guzi" scroll-x="true" :scroll-left="scrollLeft">
 						<view class="view-guzi-little" v-for="(gz,index) in guiziList">
-							<label class="label-guizi"
-								:class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'"
-								@click="guiziIndex=index">{{gz}}</label>
+							<label class="label-guizi" :class="guiziIndex==index?'label-guizi-select':'label-guizi-no-select'" @click="guiziIndex=index">{{gz}}</label>
 						</view>
 					</scroll-view>
 					<image class="image-shu" src="/static/images/first/shu_yinying.png"></image>
@@ -99,7 +93,18 @@
 				<label class="label-remark-qd" @click="clickRemarkQD">确定</label>
 			</view>
 		</uni-popup>
-
+		<uni-popup ref="popupTag" type="center">
+			<view class="view-popup-tag">
+				<text class="text-tag-name">
+					{{tagName}}
+				</text>
+				<text class="text-hanyi">号码含义</text>
+				<view class="view-tag-js">{{tagIntroduction}}</view>
+				<label class="label-hd" @click="closePopupTag">好的</label>
+			</view>
+			<image @click="closePopupTag" class="image-guanbi-white" src="/static/images/first/guanbi_white.png">
+			</image>
+		</uni-popup>
 	</view>
 </template>
 
@@ -129,6 +134,10 @@
 	const title = ref('');
 	const guanhao = ref('');
 	const rateEdit = ref(false);
+	
+	const popupTag = ref(null);
+	const tagName = ref('');
+	const tagIntroduction = ref('');
 
 	const popNumberDetail = ref(null);
 	const popRemark = ref(null);
@@ -168,6 +177,10 @@
 			type: String,
 			default: '1',
 		},
+		productName: {
+			type: String,
+			default: '',
+		},
 		numberFirst: {
 			type: String,
 			default: '',
@@ -203,7 +216,7 @@
 		updateRemarkForm.value.remark = str;
 		// console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
 	});
-	
+
 	// 格式化数字，保留两位小数
 	const formatLittleNumber = (num) => {
 		return num.toFixed(2);
@@ -219,6 +232,15 @@
 		if (!e.show) {
 			emit('close');
 		}
+	}
+	
+	const clickTag = (name, introduction) => {
+		popupTag.value.open();
+		tagName.value = name;
+		tagIntroduction.value = introduction;
+	};
+	const closePopupTag = () => {
+		popupTag.value.close()
 	}
 
 	const openRemark = () => {
@@ -281,7 +303,7 @@
 			number: props.numberFirst
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			// console.log('objData:'+JSON.stringify(objData))
+			console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -290,39 +312,6 @@
 		})
 	}
 
-	// const getElementAttributes = (index, className) => {
-	// 	const systemInfo = uni.getSystemInfoSync();
-	// 	const windowWidth = systemInfo.windowWidth;
-	// 	const aa = 750 / windowWidth;
-	// 	uni.createSelectorQuery()
-	// 		.selectAll(className)
-	// 		.boundingClientRect((data) => {
-	// 			if (data && data[index]) {
-	// 				let marginLeft = (data[index].left + data[index].width / 2) * aa - 45;
-	// 				if (marginLeft <= 30) {
-	// 					marginLeft = 30.0;
-	// 				} else if (marginLeft >= 625) {
-	// 					marginLeft = 625;
-	// 				} else {}
-	// 				if (className == '.label-rate') {
-	// 					rateLeft.value = marginLeft + 'rpx';
-	// 				} else {}
-	// 			}
-	// 		})
-	// 		.exec();
-
-
-	// 	if (className == '.label-rate') {
-	// 		selectedLabelRateIndex.value = index;
-	// 		selectedLabelRateIndex2.value = null;
-	// 		rateLittle.value = rate.value[0].list;
-	// 	}
-	// };
-	// const clickRate2 = (index, id) => {
-	// 	selectedLabelRateIndex2.value = index;
-	// 	updateRateForm.value.rateId = id;
-	// };
-	
 	const updateRateId = (id, index, index2) => {
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = index2;
@@ -409,6 +398,7 @@
 			height: 96rpx;
 			display: flex;
 			align-items: center;
+			position: relative;
 
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
@@ -416,15 +406,17 @@
 				font-size: 32rpx;
 				color: #656565;
 				line-height: 32rpx;
-				margin-left: 320rpx;
+				width: 690rpx;
+				display: flex;
+				justify-content: center;
+				position: absolute;
 			}
 
 			.image-cha {
 				width: 30rpx;
 				height: 30rpx;
-				margin-left: 300rpx;
-				// background: #ABABAB;
-				// border: 1rpx solid #ABABAB;
+				position: absolute;
+				right: 26rpx;
 			}
 		}
 
@@ -1013,7 +1005,91 @@
 			margin-top: 60rpx;
 		}
 
-
-
 	}
+	
+	.image-guanbi-white {
+		height: 56rpx;
+		width: 56rpx;
+		margin-left: 300rpx;
+		margin-top: 56rpx;
+	}
+	.view-popup-tag {
+		width: 674rpx;
+		height: 848rpx;
+		// border-style: solid;
+		background-image: url('/static/images/first/bottom_iamge.png');
+		background-size: cover;
+		background-position: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	
+		
+		.text-tag-name {
+			height: 40rpx;
+			width: auto;
+			margin-top: 56rpx;
+			padding-left: 66rpx;
+			padding-right: 66rpx;
+			// border: 1rpx solid red;
+			background-image: url('/static/images/first/zhuangshi.png');
+			background-size: 100% 18rpx;
+			background-position: center;
+			background-repeat: no-repeat;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 40rpx;
+			color: #B6802B;
+			line-height: 40rpx;
+	
+			display: flex;
+			// align-items: center;
+			// justify-content: center;
+		}
+	
+		.text-hanyi {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 24rpx;
+			color: #B6802B;
+			line-height: 24rpx;
+			margin-top: 36rpx;
+			margin-bottom: 10rpx;
+			margin-left: -440rpx;
+		}
+	
+		.view-tag-js {
+			width: 538rpx;
+			height: 352rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			line-height: 44rpx;
+			text-align: justify;
+			font-style: normal;
+			// border: 1rpx solid red;
+	
+		}
+	
+		.label-hd {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-top: 112rpx;
+			padding-bottom: 10rpx;
+			background-image: url('/static/images/first/good_image.png');
+			background-size: cover;
+			background-position: center;
+			width: 446rpx;
+			height: 208rpx;
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 34rpx;
+			color: #B6802B;
+			line-height: 34rpx;
+		}
+	
+	}
+		
 </style>
