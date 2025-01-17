@@ -227,7 +227,7 @@
 		<uni-popup ref="popNumberDetailHead" type="bottom">
 			<view class="pop-number-detail" style="height: 60vh;">
 				<view class="view-pop-head">
-					<text class="text-title">{{props.productName}}/散钞</text>
+					<text class="text-title">{{productName2}}/散钞</text>
 					<image class="image-cha" @click="closeDetailHead" src="/static/images/head/close_grey.png" />
 				</view>
 				<view class="view-second-box">
@@ -298,6 +298,7 @@
 	import { getNumDetail, updateRate, addRemark, mixLoongSnake, mixLoongSnake10, mixLoongSnake100 } from '@/api/product/productTemp.js';
 	import { getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
+	import {confirmProduct} from '/api/trade/trade.js';
 	import { negotiationList } from '/enum/NegotiateVO.js';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -333,6 +334,7 @@
 	const yijiaBodyList = ref([]);
 	const ifAllSelect = ref(false);
 	const productType = ref(null);
+	const productName2 = ref('');
 	const crownNumberInfo = ref({
 		crownNumber: '',
 		referencePrice: '',
@@ -471,6 +473,8 @@
 			hasPeiBool.value = false;
 			return;
 		}
+		productType.value = negotiationListData.productType;
+		productName2.value = negotiationListData.productName;
 		if (negotiationListData.userCrownNumberList.length == 1) {
 			ifDan.value = true;
 			userCrownNumberVoList.value = negotiationListData.userCrownNumberList;

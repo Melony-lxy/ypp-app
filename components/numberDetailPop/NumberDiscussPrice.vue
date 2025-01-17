@@ -126,20 +126,10 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted,
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		toNegotiate
-	} from '@/api/product/productTemp.js';
-	import {
-		confirmProduct
-	} from '/api/trade/trade.js';
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { toNegotiate } from '@/api/product/productTemp.js';
+	import { confirmProduct } from '/api/trade/trade.js';
 
 	const popNumberDetail = ref(null);
 	const ifDan = ref(false);
