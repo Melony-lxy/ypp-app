@@ -208,6 +208,11 @@
 	</view>
 	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="crownType" :numberFirst="firstNumber">
 	</NumberDetailPop>
+	
+	<!-- 实名认证pop -->
+	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去认证">
+	  需要实名认证之后方可操作
+	</custom-confirm>
 </template>
 
 <script setup>
@@ -240,7 +245,13 @@
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
-	import { diffTime } from '@/utils/common.js'
+	import { diffTime, goToNameAuth } from '@/utils/common.js'
+	import store from '@/store'
+	
+	const authPopDom = ref(null)
+	
+	const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
+	
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
 	const noReplayCount = ref(0);
@@ -252,6 +263,7 @@
 	const numberDetailPop = ref(false);
 	const crownType = ref('');
 	const firstNumber = ref('');
+	
 
 	const tabList = ref([{
 			label: '全部',
@@ -320,8 +332,19 @@
 			delta: 1
 		});
 	};
+	
+	const authCancelEvent = () => {
+		uni.reLaunch({
+			url: '/pages/index'
+		})
+	}
 
 	const clickBeginYJ = (bargainIdParam, sumReferencePriceParam) => {
+		//是否绑定银行卡判断
+		if(!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		bargainId.value = bargainIdParam;
 		sumReferencePrice.value = sumReferencePriceParam
 		priceBJ.value = '';

@@ -1,5 +1,5 @@
 <template>
-  <view class="container" v-if="!isAuthenticationBank">
+  <view class="container" v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
@@ -512,7 +512,9 @@ const submitAfter = ()=> {
 }
 
 const getPublishPackageDetailsHandle = async() => {
-  const res = await getPublishPackageDetails(initParams.value)
+  uni.showLoading({ title: '' })
+  const res = await getPublishPackageDetails(initParams.value).catch(() => {  uni.hideLoading() })
+  uni.hideLoading()
   if(res.code !== 200) return
   const { productCategoryType } = res.data
   publishPackageItemDTOList.value = res.data.publishPackageItemDTOList || []
@@ -539,13 +541,6 @@ const gePublishDetailHandle = async(id) => {
 
 
 onLoad((e) => {
-	nextTick(() => {
-	  //是否绑定银行卡判断
-	  console.log('实名认证判断==',isAuthenticationBank.value)
-	  if(isAuthenticationBank.value) {
-		  authPopDom.value.open()
-		  return
-	  }
 	
 	orderType.value = e.orderType*1 || 0
 	//普通订单 
@@ -554,6 +549,16 @@ onLoad((e) => {
 	if(e.id) { //编辑
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)
+	}
+	if(!e.id && orderType.value === 1) { //新建普通订单
+	  nextTick(() => {
+		//是否绑定银行卡判断
+		console.log('实名认证判断==',isAuthenticationBank.value)
+		if(!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
+	  })
 	}
 	if(e.orderType == 1) return
 	if(!e.id && orderType.value === 0) { //发布订单新建
@@ -567,7 +572,6 @@ onLoad((e) => {
 	  }
 	  getPublishPackageDetailsHandle()
 	}
-	})
 })
 
 </script>

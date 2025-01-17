@@ -5,8 +5,10 @@
     <img class="pic" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png'"
       mode="widthFix" @load="load" @error="load" />
     <view class="info-section">
-      <view class="title">{{ item.productName }}</view>
+      <view class="title">{{ item.productName }}11</view>
+	 
       <view class="desc">{{ item.descriptionDetails }}</view>
+	  <view class="desc detail-row"><text style="margin-right: 12rpx;">均价:{{ (item.totalSellingPrice/item.identifyQuantity).toFixed(2) || 0 }}</text> 数量: {{ item.identifyQuantity }}张</view>
       <view class="guarantee-row">
         <view class="cell" v-if="item.needTradeMargin">
           <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
@@ -18,8 +20,11 @@
         </view>
       </view>
 
-      <view><text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
-          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text></view>
+      <view>
+		  <text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
+          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text>
+	  </view>
+	  
       <view class="price-row">
         <view>
           <text class="unit">¥</text>
@@ -149,6 +154,8 @@
 		  color: #656565;
 		  -webkit-box-orient: vertical;
 		  margin-bottom: 6rpx;
+		  
+		  &.detail-row { font-size: 26rpx; margin-bottom: 20rpx; }
 		}
 		
 		.mark {

@@ -180,6 +180,10 @@
 		</NumberDetailPop>
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail">
 		</NumberDiscussPrice>
+		<!-- 实名认证pop -->
+		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去认证">
+		  需要实名认证之后方可操作
+		</custom-confirm>
 	</view>
 </template>
 
@@ -187,6 +191,7 @@
 	import {
 		ref,
 		reactive,
+		computed,
 		onMounted
 	} from 'vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
@@ -204,6 +209,11 @@
 		onLoad,
 		onShow
 	} from "@dcloudio/uni-app";
+	import store from '@/store';
+	import { goToNameAuth } from '@/utils/common.js'
+	
+	const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
+	
 	const paging = ref(null);
 	const popup = ref(null);
 	const popupDelete = ref(null);
@@ -251,9 +261,16 @@
 		imageUrls: [],
 		numbers: []
 	});
-
+	
+	const authPopDom = ref(null)
 	const clickJumpSc = () => {
-
+		//是否绑定银行卡判断
+		console.log('实名认证判断==',isAuthenticationBank.value)
+		if(!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
+		
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;

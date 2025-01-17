@@ -66,7 +66,7 @@
 				  <view class="deal-info-header" v-if="currentTabIndex === 1">
 				    <view class="name-col">名称</view>
 				    <view class="count-col">数量</view>
-				    <view class="price-col">价格</view>
+				    <view class="price-col">单价</view>
 				  </view>
 			</view>
 			<!-- 出售 -->
