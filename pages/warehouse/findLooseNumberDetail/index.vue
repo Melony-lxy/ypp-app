@@ -103,6 +103,7 @@
 			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去认证">
@@ -121,6 +122,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import NumberMixedMatch from '@/components/numberDetailPop/NumberMixedMatch.vue';
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import {
 		findNumberList,
@@ -164,6 +166,7 @@
 
 	const numberDetailPop = ref(false);
 	const numberDiscussDetailPop = ref(false);
+	const numberMixedMatchPop = ref(false);
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
@@ -263,11 +266,12 @@
 		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
-		if (!yj) {
-			numberDetailPop.value = true;
-		} else {
+		if (yj) {
 			numberDiscussDetailPop.value = true;
-			// numberDetailPop.value = true;
+		} else if (ifbz) {
+			numberMixedMatchPop.value = true;
+		} else {
+			numberDetailPop.value = true;
 		}
 	};
 	const closePopNumberDetail = () => {
@@ -277,6 +281,11 @@
 	const closePopDiscussNumberDetail = () => {
 		// console.log('进来了跳转222')
 		numberDiscussDetailPop.value = false;
+	};
+	
+	const closePopNumberMixedMatch = () => {
+		// console.log('进来了跳转222')
+		numberMixedMatchPop.value = false;
 	};
 
 	const clickQuanxuan = (opeType, shiIndex, geindex) => {
