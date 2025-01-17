@@ -31,14 +31,14 @@
 						<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
 					</view>
 					<image class="image-input" src="/static/images/home/input.png"></image>
-					<label class="label-input">一键输入</label>
+					<label class="label-input">靓号识别</label>
 				</view>
 				<view class="btn-item2" @click="handlePhoto">
-					<view class="view-shengyu2">
+					<!-- <view class="view-shengyu2">
 						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
-					</view>
+					</view> -->
 					<image class="image-photo" src="/static/images/home/photograph.png"></image>
-					<label class="label-photo">一键拍照</label>
+					<label class="label-photo">一键配号</label>
 				</view>
 			</view>
 			<view class="warehouse-title"><image src="/static/images/home/warehouse-title.png"></image></view>
