@@ -63,7 +63,6 @@
 					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 				</view>
 			</view>
-			<view @click="hideTabBar">点击隐藏</view>
 			<view class="sticky-box">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
