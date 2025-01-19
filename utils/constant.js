@@ -8,6 +8,8 @@ const constant = {
 	ifLogin: 'vuex_if_login',
 	ifMember: 'vuex_if_member',
 	inviterCode: 'vuex_inviter_code',
+	inviterCode2: 'vuex_inviter_code2',
+	memberNumber: 'vuex_member_number',
 	inviterCount: 'vuex_inviter_count',
 	finishLevel: 'vuex_finishe_level',
 	verificationType: 'vuex_verification_type',

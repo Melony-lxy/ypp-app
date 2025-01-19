@@ -3,8 +3,8 @@ const config = {
 	//正式环境url地址
 	// baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
-	// baseUrl: '/apibehind',
-	baseUrl: 'http://1.15.232.172:8080',
+	baseUrl: '/apibehind',
+	// baseUrl: 'http://1.15.232.172:8080',
 	// baseUrl: 'http://192.168.1.88:8080',
 	// baseUrl: 'http://192.168.1.97:8080',
 	// 应用信息
@@ -19,6 +19,7 @@ const config = {
 		yybAppId: "1112334947",
 		logo: "/static/logo.png",
 		site_url: "https://yipinhui.shop",
+		invite_url: "https://www.yipinhui.shop/jump_download.html",
 		SDKAppID: 1600042933,
 		appKey: 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU',
 		agreements: [{
