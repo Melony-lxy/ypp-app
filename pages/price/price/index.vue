@@ -39,6 +39,7 @@
 				</view>
 			</view>
 		</view>
+		<sliderQRcode />
 	</view>
 </template>
 <script setup>
