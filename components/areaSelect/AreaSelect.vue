@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<uni-popup ref="popupArea" type="bottom" @change="changePop">
+		<uni-popup ref="popupArea" type="bottom" @change="changePop" :safeArea="false">
 			<view class="view-popup-area">
 				<view class="view-popup-area-head">
 					<text class="text-xz-diqu">选择所在地区</text>

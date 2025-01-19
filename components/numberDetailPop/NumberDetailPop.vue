@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
+		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
 					<text class="text-title">{{props.productName}}/{{title}}</text>
@@ -67,7 +67,7 @@
 			</view>
 		</uni-popup>
 
-		<uni-popup ref="popRemark" type="bottom">
+		<uni-popup ref="popRemark" type="bottom" :safeArea="false">
 			<view class="pop-remark">
 				<view class="view-pop-remark-head">
 					<text class="text-title">编辑备注</text>

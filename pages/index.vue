@@ -54,7 +54,7 @@
 				</view>
 			</view> -->
 			<view class="warehouse-title">
-				<image src="/static/images/home/warehouse-title.png"></image>
+				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 			</view>
 			<view class="section-box">
 				<view class="warehouse" @click="clickManage">
@@ -94,7 +94,7 @@
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 
 			<!-- 一键查询pop -->
-			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange">
+			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange" :safeArea="false">
 				<view class="header-title">
 					一键查价
 					<uni-icons @tap="oneTouchSearchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
@@ -112,7 +112,7 @@
 				</view>
 			</uni-popup>
 			<!-- 一键配号pop -->
-			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange">
+			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange" :safeArea="false">
 				<view class="header-title">
 					请选择您已有的品种
 					<uni-icons @tap="oneTouchMatchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
@@ -634,6 +634,8 @@
 			justify-content: space-between;
 			margin: 20rpx 0;
 			padding: 0 28rpx;
+			flex-grow: 0;
+			flex-shrink: 0;
 
 			.image-pic {
 				width: 296rpx;
@@ -801,8 +803,13 @@
 		// }
 		.warehouse-title {
 			margin: 20rpx 0 18rpx 22rpx;
+			flex-shrink: 0;
+			flex-grow: 0;
+			height: 56rpx;
+			// width: 750rpx;
+			// border: 1rpx solid red;
 
-			uni-image {
+			.warehouse-title-image {
 				width: 176rpx;
 				height: 56rpx;
 			}

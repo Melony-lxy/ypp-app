@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
+		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
 					<text class="text-title">{{props.productName}}/散钞</text>

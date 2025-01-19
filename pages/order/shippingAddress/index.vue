@@ -25,7 +25,7 @@
 
 		</view>
 		<view>
-			<uni-popup ref="popAddDizhi" type="bottom">
+			<uni-popup ref="popAddDizhi" type="bottom" :safeArea="false">
 				<view class="view-pop-address">
 					<view class="view-pop-head">
 						<text class="text-tjshdz">添加收货地址</text>

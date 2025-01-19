@@ -47,7 +47,7 @@
       </z-paging>
     </view>
     <!-- 编辑价格 -->
-    <uni-popup ref="editPricePop" class="custom-popup" type="bottom">
+    <uni-popup ref="editPricePop" class="custom-popup" type="bottom" :safeArea="false">
 	    <view class="pop-header">
 	      <view></view>
 	      <view class="title">编辑价格</view>
