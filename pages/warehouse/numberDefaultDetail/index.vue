@@ -14,7 +14,7 @@
 				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" placeholder="输入搜索号码" />
 				<text class="text-search" @click="clickSearch">搜索</text>
 			</view>
-			<view class="view-neck">
+			<view class="view-neck" v-if="!ifFirst">
 				<view class="view-pp" @click="clickPipei">
 					<view class="text-kpp">{{matchSelectList[selectIndex]}}
 						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
@@ -24,8 +24,13 @@
 				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 			</view>
 		</view>
-
-		<view class="view-page-class">
+		<view class="view-no-baby" v-if="ifFirst">
+			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
+			</image>
+			<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
+			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
+		</view>
+		<view class="view-page-class" v-show="!ifFirst">
 			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
@@ -196,7 +201,7 @@
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去认证">
-		  需要实名认证之后方可操作
+			需要实名认证之后方可操作
 		</custom-confirm>
 	</view>
 </template>
@@ -227,9 +232,9 @@
 	} from "@dcloudio/uni-app";
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
-	
-	const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
-	
+
+	const isAuthenticationBank = computed(() => store.state.user.finishLevel === 2)
+
 	const paging = ref(null);
 	const popup = ref(null);
 	const popupDelete = ref(null);
@@ -237,6 +242,8 @@
 	const popChaxun = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
+
+	const ifFirst = ref(false);
 
 	const productTempId = ref('');
 	const match = ref(0);
@@ -281,16 +288,16 @@
 		imageUrls: [],
 		numbers: []
 	});
-	
+
 	const authPopDom = ref(null)
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
-		console.log('实名认证判断==',isAuthenticationBank.value)
-		if(!isAuthenticationBank.value) {
+		console.log('实名认证判断==', isAuthenticationBank.value)
+		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
 		}
-		
+
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
@@ -306,6 +313,16 @@
 	const clickClosePoupSc = () => {
 		popupDelete.value.close()
 	}
+
+	const jumpAdd = () => {
+		// matchSuccessList.value = [{type:'1',firstNumber:'J012345671',lastNumber:'J012345680'}];
+		// tag100AddedList.value = [{firstNumber:'J012345671',lastNumber:'J012345680'}];
+		// popupPeihao.value.open();
+		// popupPeihao100.value.open();
+		uni.navigateTo({
+			url: '/pages/warehouse/addWarehouse/index'
+		});
+	};
 
 	const clickPipei = () => {
 		// if (match.value == 0) {
@@ -346,6 +363,11 @@
 			console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
+				if (res.data.hasContent) {
+					ifFirst.value = false;
+				} else {
+					ifFirst.value = true;
+				}
 				if (res.data.hasNext) {
 					paging.value.completeByNoMore(dealObj(newItems), false);
 				} else {
@@ -782,11 +804,15 @@
 		})
 
 	});
-	onShow((options) => {
+	onShow(() => {
 		if (selectTab.value == 2) {
 			tagIds.value = [];
 			tagNames.value = [];
 		}
+		if (ifFirst.value) {
+			paging.value.reload();
+		}
+
 	});
 
 
@@ -1164,7 +1190,52 @@
 			}
 		}
 
+		.view-no-baby {
+			flex: 1;
+			display: flex;
+			// border: 1rpx solid;
+			width: 750rpx;
+			flex-direction: column;
+			align-items: center;
 
+			.image-placeholder {
+				width: 268rpx;
+				height: 218rpx;
+				margin-top: 54rpx;
+			}
+
+			.text-shp {
+				width: 448rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: center;
+				font-style: normal;
+				margin-top: 6rpx;
+			}
+
+			.label-add-baby {
+				width: 296rpx;
+				height: 76rpx;
+				background: #FFC400;
+				border-radius: 40rpx;
+				margin-top: 80rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				text-align: center;
+				font-style: normal;
+
+			}
+		}
 
 
 		.view-page-class {
@@ -1175,6 +1246,8 @@
 			overflow-y: hidden;
 			margin-top: 20rpx;
 			// background: #FFFFFF;
+
+
 		}
 
 		.foot1 {
