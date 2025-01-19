@@ -1,6 +1,16 @@
 <template>
 	<view>
+		<view v-for="item in 100">{{ item }}</view>
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
+		
+		<view class="qrCode-box">
+		  <image class="logo" src="/static/images/common/logo_small.png"></image>
+		  <view class="sub-desc">
+			 <view class="title">艺品品</view>
+			 <view class="desc">每一次收藏都是传承的开始</view>
+		  </view>
+		  <view class="qr-code-cell"></view>
+		</view>
 	</view>
 </template>
 
@@ -82,7 +92,7 @@
 	};
 </script>
 
-<style>
+<style scoped lang="scss">
 	.label-text {
 		width: 100rpx;
 		height: 100rpx;
@@ -93,4 +103,52 @@
 		align-items: center;
 		justify-content: center;
 	}
+.qrCode-box {
+	position: fixed;
+	right: 0;
+	bottom: 286rpx;
+	width: 486rpx;
+	height: 136rpx;
+	background: #fff;
+	border-radius: 166rpx 0rpx 0rpx 166rpx;
+	border: 2rpx solid #F3F3F3;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	
+	// <view class="qrCode-box">
+	//   <image class="logo" src="/static/images/common/logo_small.png"></image>
+	//   <view class="sub-desc">
+	// 	 <view class="title">艺品品</view>
+	// 	 <view class="desc">每一次收藏都是传承的开始</view>
+	//   </view>
+	//   <view class="qr-code-cell"></view>
+	// </view>
+	.logo {
+		width: 64rpx;
+		height: 64rpx;
+		border-radius: 20rpx;
+		margin: 0 8rpx 0 30rpx;
+	}
+	.sub-desc {
+		flex: 1;
+		.title {
+			font-weight: 600;
+			font-size: 28rpx;
+			color: #2C2E3A;
+		}
+		
+		.desc {
+			font-weight: 400;
+			font-size: 20rpx;
+			color: #ABABAB;
+		}
+	}
+	.qr-code-cell {
+		background: #ccc;
+		width: 112rpx;
+		height: 112rpx;
+		margin: 0 20rpx 0 12rpx;
+	}
+}
 </style>
