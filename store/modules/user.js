@@ -37,8 +37,12 @@ const user = {
 		ifLogin: storage.get(constant.ifLogin),
 		//是否为会员
 		ifMember: storage.get(constant.ifMember),
-		//邀请码
+		//邀请码，会员码，老版本写错
 		inviterCode: storage.get(constant.inviterCode),
+		//真正的邀请码
+		inviterCode2: storage.get(constant.inviterCode2),
+		//会员号
+		memberNumber: storage.get(constant.memberNumber),
 		//邀请人数
 		inviterCount: storage.get(constant.inviterCount),
 		// 是否完成   0未完成  1实名认证成功 2银行卡绑定成功
@@ -90,6 +94,14 @@ const user = {
 		SET_INVITER_CODE: (state, inviterCode) => {
 			state.inviterCode = inviterCode
 			storage.set(constant.inviterCode, inviterCode)
+		},
+		SET_INVITER_CODE2: (state, inviterCode2) => {
+			state.inviterCode2 = inviterCode2
+			storage.set(constant.inviterCode2, inviterCode2)
+		},
+		SET_MEMBER_NUMBER: (state, memberNumber) => {
+			state.memberNumber = memberNumber
+			storage.set(constant.memberNumber, memberNumber)
 		},
 		SET_INVITER_COUNT: (state, inviterCount) => {
 			state.inviterCount = inviterCount
@@ -147,25 +159,18 @@ const user = {
 					// console.log('userIfNull: '+userIfNull)
 
 					const userId = (userIfNull || user.userId == null) ? 0 : user.userId
-					const userName = (userIfNull || user.userName == "" || user.userName == null) ?
-						"" : user.userName
-					const nickName = (userIfNull || user.nickName == "" || user.nickName == null) ?
-						"" : user.nickName
-					const phonenumber = (userIfNull || user.phonenumber == "" || user.phonenumber ==
-						null) ? "" : user.phonenumber
-					const avatar = (userIfNull || user.avatar == "" || user.avatar == null) ?
-						"/static/images/profile.png" : user.avatar
-					const whetherAdmin = (userIfNull || user.whetherAdmin == "" || user
-						.whetherAdmin == null) ? "" : user.whetherAdmin
+					const userName = (userIfNull || user.userName == "" || user.userName == null) ? "" : user.userName
+					const nickName = (userIfNull || user.nickName == "" || user.nickName == null) ? "" : user.nickName
+					const phonenumber = (userIfNull || user.phonenumber == "" || user.phonenumber == null) ? "" : user.phonenumber
+					const avatar = (userIfNull || user.avatar == "" || user.avatar == null) ? "/static/images/profile.png" : user.avatar
+					const whetherAdmin = (userIfNull || user.whetherAdmin == "" || user.whetherAdmin == null) ? "" : user.whetherAdmin
 					const ifMember = (userIfNull || user.ifMember == null) ? 0 : user.ifMember
-					const inviterCode = (userIfNull || user.inviterCode == "" || user.inviterCode ==
-						null) ? "" : user.inviterCode
-					const inviterCount = (userIfNull || user.inviterCount == null) ? 0 : user
-						.inviterCount
-					const finishLevel = (userIfNull || user.finishLevel == null) ? 0 : user
-						.finishLevel
-					const verificationType = (userIfNull || user.verificationType == null) ? 0 :
-						user.verificationType
+					const inviterCode = (userIfNull || user.inviterCode == "" || user.inviterCode == null) ? "" : user.inviterCode
+					const inviterCode2 = (userIfNull || user.inviterCode2 == "" || user.inviterCode2 == null) ? "" : user.inviterCode2
+					const memberNumber = (userIfNull || user.memberNumber == null) ? 0 : user.memberNumber
+					const inviterCount = (userIfNull || user.inviterCount == null) ? 0 : user.inviterCount
+					const finishLevel = (userIfNull || user.finishLevel == null) ? 0 : user.finishLevel
+					const verificationType = (userIfNull || user.verificationType == null) ? 0 : user.verificationType
 					const chatId = (userIfNull || user.chatId == "") ? "" : user.chatId
 					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
 
@@ -178,6 +183,8 @@ const user = {
 					commit('SET_WETHER_ADMIN', whetherAdmin)
 					commit('SET_IF_MEMBER', ifMember)
 					commit('SET_INVITER_CODE', inviterCode)
+					commit('SET_INVITER_CODE2', inviterCode2)
+					commit('SET_MEMBER_NUMBER', memberNumber)
 					commit('SET_INVITER_COUNT', inviterCount)
 					commit('SET_FINISHE_LEVEL', finishLevel)
 					commit('SET_VERIFICATION_TYPE', verificationType)
@@ -209,6 +216,8 @@ const user = {
 					commit('SET_WETHER_ADMIN', "")
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
+					commit('SET_INVITER_CODE2', "")
+					commit('SET_MEMBER_NUMBER', "")
 					commit('SET_INVITER_COUNT', 0)
 					commit('SET_FINISHE_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)
@@ -240,6 +249,8 @@ const user = {
 					commit('SET_WETHER_ADMIN', "")
 					commit('SET_IF_MEMBER', 0)
 					commit('SET_INVITER_CODE', "")
+					commit('SET_INVITER_CODE2', "")
+					commit('SET_MEMBER_NUMBER', "")
 					commit('SET_INVITER_COUNT', 0)
 					commit('SET_FINISHE_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)

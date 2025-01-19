@@ -19,6 +19,7 @@ const config = {
 		yybAppId: "1112334947",
 		logo: "/static/logo.png",
 		site_url: "https://yipinhui.shop",
+		invite_url: "https://www.yipinhui.shop/jump_download.html",
 		SDKAppID: 1600042933,
 		appKey: 'quDiHq7bfrewaKul5ZGbJLQ9QgnafK6B2zErBC1au0pWaEp10wfV9WujZtZeodwU',
 		agreements: [{
