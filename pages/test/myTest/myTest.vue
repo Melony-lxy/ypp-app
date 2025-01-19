@@ -1,5 +1,6 @@
 <template>
 	<view>
+		<view>qrCodeUrl {{ qrCodeUrl }}</view>
 		<view v-for="item in 100">{{ item }}</view>
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
 		
@@ -15,10 +16,11 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
+	import config from '@/config.js'
+	import { ref, reactive, computed, nextTick } from 'vue'
+	import QRCode from 'qrcode-generator';
+	import { onLoad, onUnload } from "@dcloudio/uni-app"
+	
 	import {
 		getToken
 	} from '@/utils/auth'
@@ -90,6 +92,20 @@
 
 
 	};
+	
+	const qrCodeUrl = ref(null)
+	// 生成二维码函数
+	const generateQRCode = (url) => {
+	  const qr = QRCode(0, 'L') // 0: QR_CODE_VERSION, 'L': Error Correction Level
+	  qr.addData(url)
+	  qr.make()
+	  const qrCodeImageUrl = qr.createDataURL(4) // 4: Image size
+	  qrCodeUrl.value = qrCodeImageUrl
+	}
+	
+onLoad(() => {
+  generateQRCode(config.appInfo.invite_url)
+})
 </script>
 
 <style scoped lang="scss">
