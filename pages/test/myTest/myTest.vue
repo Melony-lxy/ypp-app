@@ -1,29 +1,21 @@
 <template>
 	<view>
-		<view>qrCodeUrl {{ qrCodeUrl }}</view>
 		<view v-for="item in 100">{{ item }}</view>
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
 		
-		<view class="qrCode-box">
-		  <image class="logo" src="/static/images/common/logo_small.png"></image>
-		  <view class="sub-desc">
-			 <view class="title">艺品品</view>
-			 <view class="desc">每一次收藏都是传承的开始</view>
-		  </view>
-		  <view class="qr-code-cell"></view>
-		</view>
+		<sliderQRcode />
 	</view>
 </template>
 
 <script setup>
 	import config from '@/config.js'
 	import { ref, reactive, computed, nextTick } from 'vue'
-	import QRCode from 'qrcode-generator';
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	
 	import {
 		getToken
 	} from '@/utils/auth'
+	
 	const gotoXcx = () => {
 		// const data = [{
 		// 		"id": "sinaweibo",
@@ -93,19 +85,6 @@
 
 	};
 	
-	const qrCodeUrl = ref(null)
-	// 生成二维码函数
-	const generateQRCode = (url) => {
-	  const qr = QRCode(0, 'L') // 0: QR_CODE_VERSION, 'L': Error Correction Level
-	  qr.addData(url)
-	  qr.make()
-	  const qrCodeImageUrl = qr.createDataURL(4) // 4: Image size
-	  qrCodeUrl.value = qrCodeImageUrl
-	}
-	
-onLoad(() => {
-  generateQRCode(config.appInfo.invite_url)
-})
 </script>
 
 <style scoped lang="scss">
@@ -119,52 +98,4 @@ onLoad(() => {
 		align-items: center;
 		justify-content: center;
 	}
-.qrCode-box {
-	position: fixed;
-	right: 0;
-	bottom: 286rpx;
-	width: 486rpx;
-	height: 136rpx;
-	background: #fff;
-	border-radius: 166rpx 0rpx 0rpx 166rpx;
-	border: 2rpx solid #F3F3F3;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	
-	// <view class="qrCode-box">
-	//   <image class="logo" src="/static/images/common/logo_small.png"></image>
-	//   <view class="sub-desc">
-	// 	 <view class="title">艺品品</view>
-	// 	 <view class="desc">每一次收藏都是传承的开始</view>
-	//   </view>
-	//   <view class="qr-code-cell"></view>
-	// </view>
-	.logo {
-		width: 64rpx;
-		height: 64rpx;
-		border-radius: 20rpx;
-		margin: 0 8rpx 0 30rpx;
-	}
-	.sub-desc {
-		flex: 1;
-		.title {
-			font-weight: 600;
-			font-size: 28rpx;
-			color: #2C2E3A;
-		}
-		
-		.desc {
-			font-weight: 400;
-			font-size: 20rpx;
-			color: #ABABAB;
-		}
-	}
-	.qr-code-cell {
-		background: #ccc;
-		width: 112rpx;
-		height: 112rpx;
-		margin: 0 20rpx 0 12rpx;
-	}
-}
 </style>
