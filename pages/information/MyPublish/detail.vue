@@ -72,6 +72,15 @@
         <view class="title-h1">价格/库存/等备份</view>
 		<block v-if="orderType == 1">
 			<view class="cell-row">
+			  <view class="label">单位</view>
+			  <view class="value ver-mid">
+				<view class="choose-unit" @tap="selectUnitDom.openPop()">
+					请选择
+					<uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
+				</view>
+			  </view>
+			</view>	
+			<view class="cell-row">
 			  <view class="label">单价</view>
 			  <view class="value ver-mid">
 				<input 
@@ -231,6 +240,8 @@
 	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
 	    需要实名认证之后方可操作
 	  </custom-confirm>
+	  <!-- 选择单位 -->
+	  <SelectUnit ref="selectUnitDom" />
   </view>
 </template>
 
@@ -238,6 +249,7 @@
 import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
+import SelectUnit from './components/SelectUnit.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
@@ -383,6 +395,9 @@ const intervalChange = (e) => {
   const v = e.detail.value
   _tradingMarginRatio.value = v
 }
+
+//选择单位
+const selectUnitDom = ref(null)
 
 //预览
 const previewImage = (e) => {
@@ -604,7 +619,7 @@ onLoad((e) => {
   .input {
 	  ::v-deep .input-placeholder {
 		 color: #ABABAB;
-		 font-size: 26rpx;
+		 font-size: 28rpx;
 		 font-weight:  normal !important;
 		 top: 2rpx !important;
 	  }
@@ -793,6 +808,14 @@ onLoad((e) => {
       position: relative;
 
     }
+	
+	.choose-unit {
+		font-weight: 400;
+		font-size: 28rpx;
+		color: #ABABAB;
+		width: 100%;
+		text-align: right;
+	}
   }
 
   .progress-box {
