@@ -54,7 +54,7 @@
 				</view>
 			</view> -->
 			<view class="warehouse-title">
-				<image src="/static/images/home/warehouse-title.png"></image>
+				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 			</view>
 			<view class="section-box">
 				<view class="warehouse" @click="clickManage">
@@ -634,6 +634,8 @@
 			justify-content: space-between;
 			margin: 20rpx 0;
 			padding: 0 28rpx;
+			flex-grow: 0;
+			flex-shrink: 0;
 
 			.image-pic {
 				width: 296rpx;
@@ -801,8 +803,13 @@
 		// }
 		.warehouse-title {
 			margin: 20rpx 0 18rpx 22rpx;
+			flex-shrink: 0;
+			flex-grow: 0;
+			height: 56rpx;
+			// width: 750rpx;
+			// border: 1rpx solid red;
 
-			uni-image {
+			.warehouse-title-image {
 				width: 176rpx;
 				height: 56rpx;
 			}
