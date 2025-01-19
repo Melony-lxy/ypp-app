@@ -31,7 +31,7 @@
 					<image class="image-v" src="../../../static/images/warehouse/member.png"></image>
 					<view class="view-member-div">
 						<text class="text-nickname-member">{{nickName}}</text>
-						<text class="text-member-code">会员码: {{inviterCode}}</text>
+						<text class="text-member-code">会员码: {{memberNumber}}</text>
 					</view>
 					<label @click="clickInvite" class="label-invite"><text class="text-invite">立即邀请</text></label>
 				</view>
@@ -245,6 +245,7 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifMember = computed(() => store.state.user.ifMember);
 	const inviterCode = computed(() => store.state.user.inviterCode);
+	const memberNumber = computed(() => store.state.user.memberNumber);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 
 	const isRuku = ref(0);
