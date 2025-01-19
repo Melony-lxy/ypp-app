@@ -1,6 +1,6 @@
 <!-- 平台介入 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="bottom">
+  <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
     <view class="pop-header">
 		<view></view>
 		<view class="title">选择提现到账账户</view>

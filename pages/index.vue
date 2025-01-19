@@ -94,7 +94,7 @@
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 
 			<!-- 一键查询pop -->
-			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange">
+			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange" :safeArea="false">
 				<view class="header-title">
 					一键查价
 					<uni-icons @tap="oneTouchSearchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
@@ -112,7 +112,7 @@
 				</view>
 			</uni-popup>
 			<!-- 一键配号pop -->
-			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange">
+			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange" :safeArea="false">
 				<view class="header-title">
 					请选择您已有的品种
 					<uni-icons @tap="oneTouchMatchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />

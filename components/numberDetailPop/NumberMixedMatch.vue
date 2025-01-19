@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop">
+		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
 			<view class="pop-number-detail">
 				<view class="view-pop-head">
 					<text class="text-title">{{props.productName}}/{{title}}</text>
@@ -196,7 +196,7 @@
 			</view>
 		</uni-popup>
 
-		<uni-popup ref="popNumberDetailList" type="bottom">
+		<uni-popup ref="popNumberDetailList" type="bottom" :safeArea="false">
 			<view class="pop-number-detail-list">
 				<view class="view-pop-head">
 					<image @click="closePopNumberDetailList" class="back-button" src="/static/images/head/back_image.png"></image>
@@ -224,7 +224,7 @@
 			</view>
 		</uni-popup>
 
-		<uni-popup ref="popNumberDetailHead" type="bottom">
+		<uni-popup ref="popNumberDetailHead" type="bottom" :safeArea="false">
 			<view class="pop-number-detail" style="height: 60vh;">
 				<view class="view-pop-head">
 					<text class="text-title">{{productName2}}/散钞</text>
@@ -251,7 +251,7 @@
 			</view>
 		</uni-popup>
 
-		<uni-popup ref="popRemark" type="bottom">
+		<uni-popup ref="popRemark" type="bottom" :safeArea="false">
 			<view class="pop-remark">
 				<view class="view-pop-remark-head">
 					<text class="text-title">编辑备注</text>
@@ -935,7 +935,7 @@
 	.pop-number-detail {
 		width: 750rpx;
 		// height: 1246rpx;
-		height: 100vh;
+		height: 90vh;
 		background: #FFFFFF;
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
 		display: flex;
