@@ -1,17 +1,21 @@
 <template>
-	<view>
+	<view >
+		<view v-for="item in 100">{{ item }}</view>
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
+		
+		<sliderQRcode />
 	</view>
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
+	import config from '@/config.js'
+	import { ref, reactive, computed, nextTick } from 'vue'
+	import { onLoad, onUnload } from "@dcloudio/uni-app"
+	
 	import {
 		getToken
 	} from '@/utils/auth'
+	
 	const gotoXcx = () => {
 		// const data = [{
 		// 		"id": "sinaweibo",
@@ -80,9 +84,10 @@
 
 
 	};
+	
 </script>
 
-<style>
+<style scoped lang="scss">
 	.label-text {
 		width: 100rpx;
 		height: 100rpx;

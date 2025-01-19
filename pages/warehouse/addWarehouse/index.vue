@@ -71,7 +71,7 @@
 			</view>
 		</view>
 		<view>
-			<uni-popup ref="popup" type="bottom">
+			<uni-popup ref="popup" type="bottom" :safeArea="false">
 				<view class="view-popup">
 					<view class="popup-header">
 						<text class="text-title">选择冠号类型</text>

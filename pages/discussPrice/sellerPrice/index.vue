@@ -154,7 +154,7 @@
 			</z-paging>
 		</view>
 		<view>
-			<uni-popup ref="popUpdate" type="bottom">
+			<uni-popup ref="popUpdate" type="bottom" :safeArea="false">
 				<view class="view-popup-update">
 					<view class="view-popup-area-head">
 						<text class="text-xz-diqu">修改冠号详情</text>

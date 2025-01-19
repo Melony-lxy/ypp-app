@@ -90,14 +90,14 @@
 	position: relative;
 	
 	.chao-mark {
-		width: 72rpx;
+		padding: 0 12rpx;
 		height: 34rpx;
 		line-height: 34rpx;
 		background: #5C97E0;
 		border-radius: 0rpx 200rpx 200rpx 0rpx;
 		position: absolute;
 		top: 20rpx;
-		left: -4rpx;
+		left: -6rpx;
 		text-align: center;
 		font-weight: 600;
 		font-size: 22rpx;
@@ -109,8 +109,8 @@
 			width: 0;
 			height: 0;
 			position: absolute;
-			left: 0;
-			bottom: -5rpx;
+			left: 0rpx;
+			bottom: -7rpx;
 			z-index: 1;
 		    border-top: 4rpx solid #3366A5;
 			border-right: 4rpx solid transparent;
@@ -211,11 +211,11 @@
 	  align-items: center;
 
 	 .icon {
-	   width: 32rpx;
-	   height: 32rpx;
+	   width: 28rpx;
+	   height: 28rpx;
 	   display: inline-block;
 	   vertical-align: middle;
-	   margin: -4rpx 6rpx 0 0;
+	   margin: -2rpx 6rpx 0 0;
 	 }
 	}
   }

@@ -1,6 +1,6 @@
 <!-- 同意退货退款 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="bottom">
+  <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
     <view class="pop-header">
       <view></view>
       <view class="title">同意退货退款</view>

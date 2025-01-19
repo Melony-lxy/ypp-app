@@ -1,6 +1,6 @@
 <!-- 选择售后类型 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="bottom">
+  <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
     <view class="pop-header">
 		<view class="icon-cell">
 			<uni-icons v-if="showType === 2" @click="showType = 1" class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="back" size="22"></uni-icons>

@@ -135,27 +135,27 @@
 
 
 	onLoad(() => {
-		// getInviteCode().then(res => {
-		// 	console.log('res1:' + JSON.stringify(res))
-		// 	if (res.code == 200) {
-		// 		inviteCode.value = res.data.inviteCode;
-		// 		appUrl.value = res.data.url;
+		getInviteCode().then(res => {
+			console.log('res1:' + JSON.stringify(res))
+			if (res.code == 200) {
+				inviteCode.value = res.data.inviteCode;
+				appUrl.value = res.data.url;
 
-		// 		generateQRCode(inviteCode.value);
-		// 	}
-		// })
-
-		let res = {
-			"msg": "操作成功",
-			"code": 200,
-			"data": {
-				"inviteCode": "000030",
-				"url": "https://www.yipinhui.shop/jump_download.html?inviteCode=000030"
+				generateQRCode(inviteCode.value);
 			}
-		};
-		inviteCode.value = res.data.inviteCode;
-		appUrl.value = res.data.url;
-		generateQRCode(inviteCode.value);
+		})
+
+		// let res = {
+		// 	"msg": "操作成功",
+		// 	"code": 200,
+		// 	"data": {
+		// 		"inviteCode": "000030",
+		// 		"url": "https://www.yipinhui.shop/jump_download.html?inviteCode=000030"
+		// 	}
+		// };
+		// inviteCode.value = res.data.inviteCode;
+		// appUrl.value = res.data.url;
+		// generateQRCode(inviteCode.value);
 
 
 	});

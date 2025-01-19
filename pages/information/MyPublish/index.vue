@@ -35,21 +35,19 @@
 		  </navigator>
           <view class="action-row">
             <!-- <view class="more">更多</view> -->
-            <view>
               <block v-if="current === 0">
                 <button class="btn" @click="confirmXJ(item.id)">下架</button>
-                <button class="btn btn-confirm" @click="editPage(item)">编辑</button>
+                <button class="btn btn-confirm" @tap="editPage(item)">编辑</button>
               </block>
               <block v-if="current === 1">
-                <navigator :url="`/pages/information/MyPublish/detail?id=${item.id}&orderType=${item.orderType}`"><button class="btn btn-confirm">重新上架</button></navigator>
+                <button class="btn btn-confirm" @tap="editPage(item)">重新上架</button>
               </block>
-            </view>
           </view>
         </view>
       </z-paging>
     </view>
     <!-- 编辑价格 -->
-    <uni-popup ref="editPricePop" class="custom-popup" type="bottom">
+    <uni-popup ref="editPricePop" class="custom-popup" type="bottom" :safeArea="false">
 	    <view class="pop-header">
 	      <view></view>
 	      <view class="title">编辑价格</view>
@@ -134,8 +132,9 @@ const tabClick = (i, item) => {
 }
 
 const editPage = (item) => {
+	const { id, orderType } = item
 	uni.navigateTo({
-		url: `/pages/information/MyPublish/detail?id=${item.id}&orderType=${item.orderType}`
+		url: `/pages/information/MyPublish/detail?id=${id}&orderType=${orderType}`
 	})
 }
 //下架

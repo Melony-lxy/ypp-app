@@ -25,18 +25,18 @@
 
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-	<!-- 		<view class="one-touch-panel">
-			  <view class="common-box search-panel">
-				 <view class="left-times">今日剩余{{ searchTimes }}次</view>
-				 <image class="image-pic" src="/static/images/home/input.png"></image>
-				 <button class="subimt-btn">靓号识别</button>
-			  </view>
-			  <view class="common-box match-panel">
-			  	<image class="image-pic" src="/static/images/home/match-icon.png"></image>
-				<button class="subimt-btn">立即匹配</button>
-			  </view>
-			</view> -->
-			<view class="button-area">
+			<view class="one-touch-panel">
+				<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
+					<view class="left-times">今日剩余{{ searchTimes }}次</view>
+					<image class="image-pic" src="/static/images/home/input.png"></image>
+					<button class="subimt-btn">靓号识别</button>
+				</view>
+				<view class="common-box match-panel" @tap="oneTouchMatchPop.open()">
+					<image class="image-pic" src="/static/images/home/match-icon.png"></image>
+					<button class="subimt-btn">立即匹配</button>
+				</view>
+			</view>
+			<!-- <view class="button-area">
 				<view class="btn-item1" @click="handleInput">
 					<view class="view-shengyu1">
 						<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
@@ -46,14 +46,16 @@
 				</view>
 				<view class="btn-item2" @click="handlePhoto">
 					<view class="view-shengyu2">
-											<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
-										</view>
+						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+					</view>
 
 					<image class="image-photo" src="/static/images/home/photograph.png"></image>
 					<label class="label-photo">一键拍照</label>
 				</view>
+			</view> -->
+			<view class="warehouse-title">
+				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 			</view>
-			<view class="warehouse-title"><image src="/static/images/home/warehouse-title.png"></image></view>
 			<view class="section-box">
 				<view class="warehouse" @click="clickManage">
 					<image class="image-ai" src="/static/images/first/AISmart.png"></image>
@@ -67,62 +69,75 @@
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
 						<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="currentTabIndex=i" :class="{ active: (currentTabIndex === i) }">
-						  {{ item }}
+							{{ item }}
 						</view>
-					  </view>
-					  <view class="sub-tab-menu small" v-if="currentTabIndex === 1">
-						 <view class="menu" v-for="(item, i) in SECOND_MENU" @click="currentSecondTab = i" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
-					  </view>
-				  </view>
-				  <view class="deal-info-header" v-if="currentTabIndex === 1">
-				    <view class="name-col">名称</view>
-				    <view class="count-col">数量</view>
-				    <view class="price-col">单价</view>
-				  </view>
+					</view>
+					<view class="sub-tab-menu small" v-if="currentTabIndex === 1">
+						<view class="menu" v-for="(item, i) in SECOND_MENU" @click="currentSecondTab = i" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
+					</view>
+				</view>
+				<view class="deal-info-header" v-if="currentTabIndex === 1">
+					<view class="name-col">名称</view>
+					<view class="count-col">数量</view>
+					<view class="price-col">单价</view>
+				</view>
 			</view>
 			<!-- 出售 -->
-	        <imageList :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
+			<imageList :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
 			<!-- 成交 -->
-			 <view v-if="currentTabIndex === 1">
-			    <view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
-			       <DealList :tab-value="currentSecondTab" />
-			    </view>
-			  </view>
-			
+			<view v-if="currentTabIndex === 1">
+				<view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
+					<DealList :tab-value="currentSecondTab" />
+				</view>
+			</view>
+
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
+
 			<!-- 一键查询pop -->
-			<uni-popup ref="oneTouchSearchPop" type="bottom" background-color="#fff">底部弹出 Popup</uni-popup>
+			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange" :safeArea="false">
+				<view class="header-title">
+					一键查价
+					<uni-icons @tap="oneTouchSearchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
+				</view>
+				<view class="sub-title">选择模式</view>
+				<view class="mode-panel">
+					<view class="mode-cell" @tap="handleInput">
+						<image class="icon" src="/static/images/home/input-icon.png"></image>
+						<view class="txt-info">手动输入</view>
+					</view>
+					<view class="mode-cell" @tap="handlePhoto">
+						<image class="icon" src="/static/images/home/camera-icon.png"></image>
+						<view class="txt-info">拍照识别</view>
+					</view>
+				</view>
+			</uni-popup>
+			<!-- 一键配号pop -->
+			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange" :safeArea="false">
+				<view class="header-title">
+					请选择您已有的品种
+					<uni-icons @tap="oneTouchMatchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
+				</view>
+				<view class="list-item">
+					<view class="link" data-type="1" @tap="goToMatchDetail(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
+					<view class="link" @tap="goToMatchDetail(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+				</view>
+			</uni-popup>
 		</view>
 	</view>
 </template>
 
 <script setup>
-	import {
-		ref,
-		reactive,
-		onMounted,
-		computed,
-		nextTick,
-		watch
-	} from "vue";
-	import {
-		onLoad,
-		onShow,
-		onHide
-	} from "@dcloudio/uni-app";
-	import {
-		getSearchTimes
-	} from '@/api/product/productTemp.js';
-	import {
-		getNoticeTop,
-		getQiangGeng
-	} from '@/api/system/user.js';
+	import { ref, reactive, onMounted, computed, nextTick, watch } from "vue";
+	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
+	import { getSearchTimes } from '@/api/product/productTemp.js';
+	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
-  import imageList from '@/pages/information/store/components/imageList.vue'
-  import { data } from '@/pages/information/store/components/data.js'
-  import { myPublishList } from '@/api/information/publish.js'
-  import DealList from '@/pages/order/components/DealList.vue'
-	 
+	import imageList from '@/pages/information/store/components/imageList.vue'
+	import { data } from '@/pages/information/store/components/data.js'
+	import { myPublishList } from '@/api/information/publish.js'
+	import DealList from '@/pages/order/components/DealList.vue'
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -132,22 +147,17 @@
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
-	
-  const hideTabBar = () => {
-	  // 隐藏tabBar
-	  uni.hideTabBar({ animation: false })
-	  // uni.showTabBar({ animation: false })
-  }
-  const state = reactive({
-    columnNum: 2,
-    minHeightColNum: 1,
-    columnData: {},
-    totalList: data,
-    pages: {
-      page: 1,
-      pageSize: 10
-    }
-  })
+
+	const state = reactive({
+		columnNum: 2,
+		minHeightColNum: 1,
+		columnData: {},
+		totalList: data,
+		pages: {
+			page: 1,
+			pageSize: 10
+		}
+	})
 	// 资讯数据
 	const newsList = ref([]);
 
@@ -159,6 +169,23 @@
 	const handleInput = () => {
 		uni.navigateTo({
 			url: '/pages/first/input/index'
+		});
+	}
+	//一键查询
+	const oneTouchSearchPop = ref(null)
+	const searchPopChange = (v) => {
+		v.show ? uni.hideTabBar({ animation: false }) :
+			uni.showTabBar({ animation: true })
+	}
+
+	//一键配号
+	const oneTouchMatchPop = ref(null)
+	const goToMatchDetail = (paramVo) => {
+		console.log(JSON.stringify(paramVo))
+		uni.setStorageSync('productType', paramVo.code);
+		uni.navigateTo({
+			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
+				'&productCategoryId=' + paramVo.code + '&productName=' + paramVo.info
 		});
 	}
 
@@ -224,7 +251,7 @@
 
 	}
 	onLoad(() => {
-		
+
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
@@ -240,9 +267,7 @@
 				})
 			},
 		});
-		if (ifLogin.value) {
-			loginSuccess();
-		}
+
 		getNoticeTop().then(res => {
 			// console.log(JSON.stringify(res))
 			newsList.value = res.data;
@@ -257,7 +282,9 @@
 			// console.log(JSON.stringify(res))
 			newsList.value = res.data;
 		});
-		
+		if (ifLogin.value) {
+			loginSuccess();
+		}
 
 		uni.getSystemInfo({
 			success: (res) => {
@@ -300,11 +327,13 @@
 		line-height: 28rpx;
 		text-align: center;
 	}
+
 	.noData {
 		text-align: center;
 		padding: 50rpx 0;
 		color: #ccc;
 	}
+
 	.deal-info-header {
 		display: flex;
 		font-weight: 400;
@@ -312,22 +341,31 @@
 		color: #ABABAB;
 		padding: 20rpx 66rpx 20rpx 48rpx;
 		background: #F8F8F8;
-		
-		.name-col { width: calc(50% + 40rpx); }
-		.count-col {  flex: 1; }
-		.price-col { }
+
+		.name-col {
+			width: calc(50% + 40rpx);
+		}
+
+		.count-col {
+			flex: 1;
+		}
+
+		.price-col {}
 	}
+
 	.sticky-box {
-		position: -webkit-sticky; 
-	    position: sticky;
-	    top: 0; 
-	    z-index: 10; 
+		position: -webkit-sticky;
+		position: sticky;
+		top: 0;
+		z-index: 10;
 	}
+
 	.menu-panel {
 		background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
-		border-radius: 24rpx 24rpx 0rpx 0rpx;	
+		border-radius: 24rpx 24rpx 0rpx 0rpx;
 	}
-	.sub-tab-menu{
+
+	.sub-tab-menu {
 		.menu {
 			font-weight: 600;
 			font-size: 30rpx;
@@ -338,17 +376,17 @@
 			padding: 0 40rpx;
 			position: relative;
 			text-align: center;
-			
+
 			&.active {
 				font-weight: 600;
 				font-size: 32rpx;
 				color: #2C2E3A;
-				
+
 				&:after {
 					content: '';
 					width: 68rpx;
 					height: 8rpx;
-					background: linear-gradient( 270deg, #FFFFFF 0%, #FFC400 100%);
+					background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
 					border-radius: 4rpx;
 					position: absolute;
 					bottom: 0;
@@ -357,6 +395,7 @@
 				}
 			}
 		}
+
 		&.small {
 			.menu {
 				font-weight: 400;
@@ -364,12 +403,13 @@
 			}
 		}
 	}
+
 	.container {
 		display: flex;
 		flex-direction: column;
 		width: 750rpx;
 		height: 100vh;
-		background:#F8F8F8 url('/static/images/home/home-bg.png') no-repeat left top;
+		background: #F8F8F8 url('/static/images/home/home-bg.png') no-repeat left top;
 		background-size: 100% auto;
 
 
@@ -502,188 +542,286 @@
 				right: 18rpx;
 			}
 		}
-		// <view class="one-touch-panel">
-		//   <view class="search-panel">
-		// 	 <view class="left-times">今日剩余500次</view>
-		// 	 <image class="image-input" src="/static/images/home/input.png"></image>
-		// 	 <button class="subimt-btn">靓号识别</button>
-		//   </view>
-		//   <view class="match-panel">
-		//   	<image class="image-match" src="/static/images/home/match-icon.png"></image>
-		// 	<button class="subimt-btn">立即匹配</button>
-		//   </view>
-		// </view>
+
+		.pop-common {
+			&.match-pop {
+				::v-deep .uni-popup__wrapper {
+					background: #fff !important;
+				}
+			}
+
+			.mode-panel {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin: 0 28rpx;
+
+				.mode-cell {
+					width: 335rpx;
+					height: 276rpx;
+					background: #fff;
+					border-radius: 12rpx;
+					text-align: center;
+
+					.txt-info {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #2C2E3A;
+					}
+
+					.icon {
+						width: 202rpx;
+						height: 118rpx;
+						margin: 44rpx 0 34rpx;
+					}
+
+					&:active {
+						opacity: 0.85;
+					}
+				}
+			}
+
+			::v-deep {
+				.uni-popup__wrapper {
+					background: #F8F8F8 !important;
+					border-radius: 20rpx 20rpx 0rpx 0rpx;
+					padding-bottom: 106rpx;
+
+					.header-title {
+						font-weight: 500;
+						font-size: 32rpx;
+						color: #656565;
+						padding: 40rpx 0;
+						position: relative;
+						text-align: center;
+
+						.closeempty {
+							position: absolute;
+							top: 36rpx;
+							right: 24rpx;
+						}
+					}
+
+					.list-item {
+						.link {
+							height: 110rpx;
+							line-height: 114rpx;
+							text-align: center;
+							font-weight: 600;
+							font-size: 32rpx;
+							color: #2C2E3A;
+							border-top: 2rpx solid #F9F9F9;
+
+							&:active {
+								background: #F9F9F9;
+							}
+						}
+					}
+
+					.sub-title {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #ABABAB;
+						margin: 0 28rpx 24rpx;
+					}
+				}
+			}
+
+		}
+
 		.one-touch-panel {
-		  display: flex;
-		  justify-content: space-between;
-		  margin: 20rpx 0;
-		  padding: 0 28rpx;
-		  
-		  .image-pic {
-		  	width: 296rpx;
-		  	height: 220rpx;
-			margin: 28rpx 0 12rpx 20rpx;
-		  }
-		  .subimt-btn {
-			  margin: 0 auto;
-			  width: 224rpx;
-			  height: 60rpx;
-			  line-height: 60rpx;
-			  background: #FFC400;
-			  border-radius: 30rpx;
-			  text-align: center;
-			  padding: 0;
-			  border: none;
-			  color: #fff;
-			  font-weight: 600;
-			  font-size: 28rpx;
-			  
-			  &:active { opacity: 0.85;}
-			  &:after { display: none;}
-		  }
-		  .common-box {
-			width: 336rpx;
-			height: 340rpx;
-			position: relative;  
-		  }
-		  .search-panel {
-			  background: url('/static/images/home/one-serch-bg.png') no-repeat;
-			  background-size: 100% 100%;
-			  
-			  .left-times {
-				  position: absolute;
-				  top: 0;
-				  right: 0;
-				  height: 40rpx;
-				  line-height: 40rpx;
-				  font-weight: 400;
-				  font-size: 20rpx;
-				  color: #FF3200;
-				  background: url('/static/images/home/left-times-bg.png') no-repeat;
-				  background-size: 100% 100%;
-				  padding: 0 6rpx 0 22rpx;
-			  }
-		  }
-		  
-		  .match-panel {
-			background: url('/static/images/home/math-bg.png') no-repeat;
-			background-size: 100% 100%;
-			 
-		  }
-		}
-		.button-area {
 			display: flex;
-			margin-top: 20rpx;
-			width: 694rpx;
-			flex: 0 0 384rpx;
-			margin-left: 28rpx;
-			// border: 1rpx dotted;
+			justify-content: space-between;
+			margin: 20rpx 0;
+			padding: 0 28rpx;
+			flex-grow: 0;
+			flex-shrink: 0;
 
+			.image-pic {
+				width: 296rpx;
+				height: 220rpx;
+				margin: 28rpx 0 12rpx 20rpx;
+			}
 
-			.btn-item1 {
-				width: 336rpx;
-				height: 384rpx;
-				background: url('/static/images/home/one-serch-bg.png') no-repeat;
-		        background-size: 100% 100%;
+			.subimt-btn {
+				margin: 0 auto;
+				width: 224rpx;
+				height: 60rpx;
+				line-height: 60rpx;
+				background: #FFC400;
+				border-radius: 30rpx;
+				text-align: center;
+				padding: 0;
+				border: none;
+				color: #fff;
+				font-weight: 600;
+				font-size: 28rpx;
 
-				.view-shengyu1 {
-					width: 336rpx;
-					display: flex;
-					justify-content: flex-end;
+				&:active {
+					opacity: 0.85;
 				}
 
-				.text-shengyu1 {
-					width: auto;
-					height: 40rpx;
-					padding-left: 32rpx;
-					padding-right: 8rpx;
-					background-image: url('/static/images/home/input_recognition_remaining.png');
-					background-size: cover;
-					background-position: center;
-					display: inline-flex;
-					align-items: center;
-					justify-content: flex-end;
-
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 20rpx;
-					color: #FE4B02;
-					line-height: 20rpx;
-					text-align: left;
-				}
-
-				.image-input {
-					width: 298rpx;
-					height: 236rpx;
-					margin-left: 18rpx;
-					margin-top: -10rpx;
-				}
-
-				.label-input {
-					@extend .label-temp;
+				&:after {
+					display: none;
 				}
 			}
 
-			.btn-item2 {
+			.common-box {
 				width: 336rpx;
-				height: 384rpx;
-				margin-left: 22rpx;
-				background-image: url('/static/images/home/photo_recognition.png');
-				background-size: cover;
-				background-position: center;
+				height: 340rpx;
+				position: relative;
 
-				.view-shengyu2 {
-					width: 336rpx;
-					display: flex;
-					justify-content: flex-end;
+				&:active {
+					opacity: 0.85;
 				}
+			}
 
-				.text-shengyu2 {
-					width: auto;
+			.search-panel {
+				background: url('/static/images/home/one-serch-bg.png') no-repeat;
+				background-size: 100% 100%;
+
+				.left-times {
+					position: absolute;
+					top: 0;
+					right: 0;
 					height: 40rpx;
-					padding-left: 32rpx;
-					padding-right: 8rpx;
-					background-image: url('/static/images/home/photo_recognition_remaining.png');
-					background-size: cover;
-					background-position: center;
-
-					display: flex;
-					align-items: center;
-					justify-content: center;
-
-					font-family: PingFangSC, PingFang SC;
+					line-height: 40rpx;
 					font-weight: 400;
 					font-size: 20rpx;
-					color: #018FFF;
-					line-height: 20rpx;
-					text-align: left;
+					color: #FF3200;
+					background: url('/static/images/home/left-times-bg.png') no-repeat;
+					background-size: 100% 100%;
+					padding: 0 6rpx 0 22rpx;
 				}
+			}
 
-				.image-photo {
-					width: 298rpx;
-					height: 236rpx;
-					margin-left: 18rpx;
-					margin-top: -10rpx;
-				}
-
-				.label-photo {
-					@extend .label-temp;
-				}
+			.match-panel {
+				background: url('/static/images/home/math-bg.png') no-repeat;
+				background-size: 100% 100%;
 			}
 		}
+
+
+		// .button-area {
+		// 	display: flex;
+		// 	margin-top: 20rpx;
+		// 	width: 694rpx;
+		// 	flex: 0 0 384rpx;
+		// 	margin-left: 28rpx;
+
+
+		// 	.btn-item1 {
+		// 		width: 336rpx;
+		// 		height: 384rpx;
+		// 		background: url('/static/images/home/one-serch-bg.png') no-repeat;
+		//         background-size: 100% 100%;
+
+		// 		.view-shengyu1 {
+		// 			width: 336rpx;
+		// 			display: flex;
+		// 			justify-content: flex-end;
+		// 		}
+
+		// 		.text-shengyu1 {
+		// 			width: auto;
+		// 			height: 40rpx;
+		// 			padding-left: 32rpx;
+		// 			padding-right: 8rpx;
+		// 			background-image: url('/static/images/home/input_recognition_remaining.png');
+		// 			background-size: cover;
+		// 			background-position: center;
+		// 			display: inline-flex;
+		// 			align-items: center;
+		// 			justify-content: flex-end;
+
+		// 			font-family: PingFangSC, PingFang SC;
+		// 			font-weight: 400;
+		// 			font-size: 20rpx;
+		// 			color: #FE4B02;
+		// 			line-height: 20rpx;
+		// 			text-align: left;
+		// 		}
+
+		// 		.image-input {
+		// 			width: 298rpx;
+		// 			height: 236rpx;
+		// 			margin-left: 18rpx;
+		// 			margin-top: -10rpx;
+		// 		}
+
+		// 		.label-input {
+		// 			@extend .label-temp;
+		// 		}
+		// 	}
+
+		// 	.btn-item2 {
+		// 		width: 336rpx;
+		// 		height: 384rpx;
+		// 		margin-left: 22rpx;
+		// 		background-image: url('/static/images/home/photo_recognition.png');
+		// 		background-size: cover;
+		// 		background-position: center;
+
+		// 		.view-shengyu2 {
+		// 			width: 336rpx;
+		// 			display: flex;
+		// 			justify-content: flex-end;
+		// 		}
+
+		// 		.text-shengyu2 {
+		// 			width: auto;
+		// 			height: 40rpx;
+		// 			padding-left: 32rpx;
+		// 			padding-right: 8rpx;
+		// 			background-image: url('/static/images/home/photo_recognition_remaining.png');
+		// 			background-size: cover;
+		// 			background-position: center;
+
+		// 			display: flex;
+		// 			align-items: center;
+		// 			justify-content: center;
+
+		// 			font-family: PingFangSC, PingFang SC;
+		// 			font-weight: 400;
+		// 			font-size: 20rpx;
+		// 			color: #018FFF;
+		// 			line-height: 20rpx;
+		// 			text-align: left;
+		// 		}
+
+		// 		.image-photo {
+		// 			width: 298rpx;
+		// 			height: 236rpx;
+		// 			margin-left: 18rpx;
+		// 			margin-top: -10rpx;
+		// 		}
+
+		// 		.label-photo {
+		// 			@extend .label-temp;
+		// 		}
+		// 	}
+		// }
 		.warehouse-title {
 			margin: 20rpx 0 18rpx 22rpx;
-			uni-image {
+			flex-shrink: 0;
+			flex-grow: 0;
+			height: 56rpx;
+			// width: 750rpx;
+			// border: 1rpx solid red;
+
+			.warehouse-title-image {
 				width: 176rpx;
 				height: 56rpx;
 			}
 		}
+
 		.section-box {
 			background: #fff;
 			border-radius: 12rpx;
 			margin: 0 28rpx 20rpx;
 			padding: 20rpx;
 		}
+
 		.warehouse {
 			background: url('/static/images/home/warehouse_manage01.png') no-repeat;
 			background-size: 100% auto;
@@ -699,7 +837,7 @@
 			}
 
 		}
-		
+
 		.warehouse-info {
 			font-weight: 400;
 			font-size: 26rpx;
@@ -723,8 +861,8 @@
 		}
 	}
 
-	
-	
+
+
 	.notes-wrap {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
@@ -732,25 +870,29 @@
 		padding: 26rpx 28rpx;
 		margin-bottom: 20rpx;
 	}
+
 	.image-container {
-	  display: flex;
-	  padding: 20rpx;
-	  .columnItem {
-	    width: calc(100% / v-bind('state.columnNum'));
-	    height: fit-content;
-	    & + .columnItem {
-	      margin-left: 20rpx;
-	    }
-	  }
+		display: flex;
+		padding: 20rpx;
+
+		.columnItem {
+			width: calc(100% / v-bind('state.columnNum'));
+			height: fit-content;
+
+			&+.columnItem {
+				margin-left: 20rpx;
+			}
+		}
 	}
+
 	.bank-notes {
-	  font-size: 0;
-	  border-radius: 10rpx;
-	  margin-bottom: 20rpx;
-	  // overflow: hidden;
-	  transition: all ease 0.35s;
+		font-size: 0;
+		border-radius: 10rpx;
+		margin-bottom: 20rpx;
+		// overflow: hidden;
+		transition: all ease 0.35s;
 		position: relative;
-		
+
 		.chao-mark {
 			width: 72rpx;
 			height: 34rpx;
@@ -765,7 +907,7 @@
 			font-size: 22rpx;
 			color: #FFFFFF;
 			z-index: 10;
-			
+
 			&:after {
 				content: '';
 				width: 0;
@@ -774,97 +916,97 @@
 				left: 0;
 				bottom: -5rpx;
 				z-index: 1;
-			    border-top: 4rpx solid #3366A5;
+				border-top: 4rpx solid #3366A5;
 				border-right: 4rpx solid transparent;
 				border-bottom: 4rpx solid transparent;
-				border-left:4rpx solid #3366A5;
+				border-left: 4rpx solid #3366A5;
 				transform: rotate(90deg);
 			}
 		}
-		
-	  .pic {
-	    width: 100%;
-	  }
-	  
-	  &.isShow {
-	    opacity: 1;
-	  }
-		
+
+		.pic {
+			width: 100%;
+		}
+
+		&.isShow {
+			opacity: 1;
+		}
+
 		.info-section {
-		  padding: 20rpx;
-		  background: #fff;
-			
+			padding: 20rpx;
+			background: #fff;
+
 			.title {
-			  font-weight: 500;
-			  font-size: 30rpx;
-			  color: #2C2E3A;
-			  margin-bottom: 5rpx;
+				font-weight: 500;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				margin-bottom: 5rpx;
 			}
-			
+
 			.desc {
-			  height: 40rpx;
-			  line-height: 40rpx;
-			  overflow: hidden;
-			  text-overflow: ellipsis;
-			  display: -webkit-box;
-			  -webkit-line-clamp: 1;
-			  font-size: 28rpx;
-			  color: #656565;
-			  -webkit-box-orient: vertical;
+				height: 40rpx;
+				line-height: 40rpx;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				display: -webkit-box;
+				-webkit-line-clamp: 1;
+				font-size: 28rpx;
+				color: #656565;
+				-webkit-box-orient: vertical;
 			}
-			
+
 			.mark {
-			  height: 32rpx;
-			  line-height: 32rpx;
-			  background: #FDF1DE;
-			  border-radius: 12rpx;
-			  padding: 0 14rpx;
-			  font-size: 24rpx;
-			  color: #BF7D2B;
-			  display: inline-block;
-			  margin-right: 12rpx;
+				height: 32rpx;
+				line-height: 32rpx;
+				background: #FDF1DE;
+				border-radius: 12rpx;
+				padding: 0 14rpx;
+				font-size: 24rpx;
+				color: #BF7D2B;
+				display: inline-block;
+				margin-right: 12rpx;
 			}
-			
+
 			.price-row {
-			  color: #FF5500;
-			  font-weight: 600;
-			  padding: 8rpx 0 0;
-			  display: flex;
-			  justify-content: space-between;
-			  align-items: center;
-			  
-			  .spe-mark {
-				 font-size: 24rpx;
-				 color: #656565;
-			  }
-			
-			  .unit {
-			    font-size: 24rpx;
-			  }
-			
-			  .value {
-			    font-size: 34rpx;
-			  }
+				color: #FF5500;
+				font-weight: 600;
+				padding: 8rpx 0 0;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+
+				.spe-mark {
+					font-size: 24rpx;
+					color: #656565;
+				}
+
+				.unit {
+					font-size: 24rpx;
+				}
+
+				.value {
+					font-size: 34rpx;
+				}
 			}
 		}
-		
+
 		.guarantee-row {
-		  margin-bottom: 8rpx;
-		
-		  .cell {
-		    display: inline-block;
-		    margin-right: 24rpx;
-		    font-size: 24rpx;
-		    color: #ABABAB;
-		
-		    .icon {
-		      width: 32rpx;
-		      height: 32rpx;
-		      display: inline-block;
-		      vertical-align: middle;
-		      margin: -4rpx 6rpx 0 0;
-		    }
-		  }
+			margin-bottom: 8rpx;
+
+			.cell {
+				display: inline-block;
+				margin-right: 24rpx;
+				font-size: 24rpx;
+				color: #ABABAB;
+
+				.icon {
+					width: 32rpx;
+					height: 32rpx;
+					display: inline-block;
+					vertical-align: middle;
+					margin: -4rpx 6rpx 0 0;
+				}
+			}
 		}
 	}
 </style>
