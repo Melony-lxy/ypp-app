@@ -77,28 +77,6 @@ export const diffTime = (nowTimeStamp, expireTimeStamp) => {
   // return `相差 ${days} 天 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒 ${milliseconds} 毫秒`;
 }
 
-export const countdown = (nowTimeStamp, expireTimeStamp) => {
-  return `<uni-countdown :day="1" :hour="1" :minute="12" :second="40"></uni-countdown>`
- //  if (!expireTimeStamp) return null
- //  const diffStamp = expireTimeStamp - nowTimeStamp
- //  if (diffStamp < 0) return null
- //  const timeDiff = expireTimeStamp - nowTimeStamp
- //  const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24))
- //  const leave1 = timeDiff % (1000 * 60 * 60 * 24)
- //  const hours = Math.floor(leave1 / (1000 * 60 * 60))
- //  const leave2 = leave1 % (1000 * 60 * 60)
- //  const minutes = Math.floor(leave2 / (1000 * 60))
- //  const leave3 = leave2 % (1000 * 60)
- //  const seconds = Math.floor(leave3 / 1000)
- //  const milliseconds = leave3 % 1000
- //  return {
-	// d: days,
- //    h: hours,
- //    m: minutes,
- //    s: seconds
- //  }
-  // return `相差 ${days} 天 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒 ${milliseconds} 毫秒`;
-}
 //聊天
 export const createChatEvent = (oppositeUserId) => {
   createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {

@@ -227,11 +227,11 @@
 	  @optionSelected="handleOptionSelected"
 	  :shengCode="formData.shippingProvince" 
 	  :shiCode="formData.shippingCity" />
+	  <!-- 实名认证pop -->
+	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
+	    需要实名认证之后方可操作
+	  </custom-confirm>
   </view>
-  <!-- 实名认证pop -->
-  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
-    需要实名认证之后方可操作
-  </custom-confirm>
 </template>
 
 <script setup>
@@ -539,13 +539,10 @@ const gePublishDetailHandle = async(id) => {
   formData.value.agreeDeal = true
 }
 
-
 onLoad((e) => {
-	
 	orderType.value = e.orderType*1 || 0
 	//普通订单 
 	//pages/information/MyPublish/detail?orderType=1
-	//发布订单
 	if(e.id) { //编辑
 	  id.value = e.id
 	  gePublishDetailHandle(e.id)

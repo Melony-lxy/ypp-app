@@ -25,18 +25,18 @@
 
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-	<!-- 		<view class="one-touch-panel">
-			  <view class="common-box search-panel">
+			<view class="one-touch-panel">
+			  <view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
 				 <view class="left-times">今日剩余{{ searchTimes }}次</view>
 				 <image class="image-pic" src="/static/images/home/input.png"></image>
 				 <button class="subimt-btn">靓号识别</button>
 			  </view>
-			  <view class="common-box match-panel">
+			  <view class="common-box match-panel" @tap="oneTouchMatchPop.open()">
 			  	<image class="image-pic" src="/static/images/home/match-icon.png"></image>
 				<button class="subimt-btn">立即匹配</button>
 			  </view>
-			</view> -->
-			<view class="button-area">
+			</view>
+			<!-- <view class="button-area">
 				<view class="btn-item1" @click="handleInput">
 					<view class="view-shengyu1">
 						<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
@@ -46,13 +46,13 @@
 				</view>
 				<view class="btn-item2" @click="handlePhoto">
 					<view class="view-shengyu2">
-											<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
-										</view>
+						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
+					</view>
 
 					<image class="image-photo" src="/static/images/home/photograph.png"></image>
 					<label class="label-photo">一键拍照</label>
 				</view>
-			</view>
+			</view> -->
 			<view class="warehouse-title"><image src="/static/images/home/warehouse-title.png"></image></view>
 			<view class="section-box">
 				<view class="warehouse" @click="clickManage">
@@ -90,8 +90,36 @@
 			  </view>
 			
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
+			
 			<!-- 一键查询pop -->
-			<uni-popup ref="oneTouchSearchPop" type="bottom" background-color="#fff">底部弹出 Popup</uni-popup>
+			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange">
+				<view class="header-title">
+					一键查价
+					<uni-icons @tap="oneTouchSearchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
+				</view>
+				<view class="sub-title">选择模式</view>
+				<view class="mode-panel">
+					<view class="mode-cell" @tap="handleInput">
+						<image class="icon" src="/static/images/home/input-icon.png"></image>
+						<view class="txt-info">手动输入</view>
+					</view>
+					<view class="mode-cell" @tap="handlePhoto">
+						<image class="icon" src="/static/images/home/camera-icon.png"></image>
+						<view class="txt-info">拍照识别</view>
+					</view>
+				</view>
+			</uni-popup>
+			<!-- 一键配号pop -->
+			<uni-popup ref="oneTouchMatchPop" class="pop-common match-pop" type="bottom" @change="searchPopChange">
+				<view class="header-title">
+					请选择您已有的品种
+					<uni-icons @tap="oneTouchMatchPop.close()" custom-prefix="custom-icon" type="closeempty" size="22" />
+				</view>
+				<view class="list-item">
+					<view class="link" data-type="1" @tap="goToMatchDetail(1)">2025蛇年贺岁纪念钞</view>
+					<view class="link" @tap="goToMatchDetail(2)">2024龙年贺岁纪念钞</view>
+				</view>
+			</uni-popup>
 		</view>
 	</view>
 </template>
@@ -133,11 +161,6 @@
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	
-  const hideTabBar = () => {
-	  // 隐藏tabBar
-	  uni.hideTabBar({ animation: false })
-	  // uni.showTabBar({ animation: false })
-  }
   const state = reactive({
     columnNum: 2,
     minHeightColNum: 1,
@@ -161,7 +184,19 @@
 			url: '/pages/first/input/index'
 		});
 	}
-
+	//一键查询
+	const oneTouchSearchPop = ref(null)
+	const searchPopChange = (v) => {
+	  v.show ? uni.hideTabBar({ animation: false })
+			 : uni.showTabBar({ animation: true }) 
+	}
+	
+	//一键配号
+	const oneTouchMatchPop = ref(null)
+	const goToMatchDetail = (type) => {
+	   console.log(type)
+	}
+	
 	const handlePhoto = () => {
 		uni.chooseImage({
 			count: 1, //默认9
@@ -502,17 +537,83 @@
 				right: 18rpx;
 			}
 		}
-		// <view class="one-touch-panel">
-		//   <view class="search-panel">
-		// 	 <view class="left-times">今日剩余500次</view>
-		// 	 <image class="image-input" src="/static/images/home/input.png"></image>
-		// 	 <button class="subimt-btn">靓号识别</button>
-		//   </view>
-		//   <view class="match-panel">
-		//   	<image class="image-match" src="/static/images/home/match-icon.png"></image>
-		// 	<button class="subimt-btn">立即匹配</button>
-		//   </view>
-		// </view>
+		.pop-common {
+			&.match-pop {
+			  ::v-deep .uni-popup__wrapper {
+				  background: #fff !important;
+			  }	
+			}
+			.mode-panel {
+			  display: flex;
+			  align-items: center;
+			  justify-content: space-between;
+			  margin: 0 28rpx;
+			  .mode-cell {
+				  width: 335rpx;
+				  height: 276rpx;
+				  background: #fff;
+				  border-radius: 12rpx;
+				  text-align: center;
+				  .txt-info {
+					  font-weight: 600;
+					  font-size: 30rpx;
+					  color: #2C2E3A;
+				  }
+				  .icon {
+					  width: 202rpx;
+					  height: 118rpx;
+					  margin: 44rpx 0 34rpx;
+				  }
+				  
+				  &:active { opacity: 0.85; }
+			  }	
+			}
+			::v-deep {
+				.uni-popup__wrapper {
+					background: #F8F8F8 !important;
+					border-radius: 20rpx 20rpx 0rpx 0rpx;
+					padding-bottom: 106rpx;
+					
+					.header-title {
+						font-weight: 500;
+						font-size: 32rpx;
+						color: #656565;
+						padding: 40rpx 0;
+						position: relative;
+						text-align: center;
+						
+						.closeempty {
+							position: absolute;
+							top: 36rpx;
+							right: 24rpx;
+						}
+					}
+					
+					.list-item {
+						.link {
+							height: 110rpx;
+							line-height: 114rpx;
+							text-align: center;
+							font-weight: 600;
+							font-size: 32rpx;
+							color: #2C2E3A;
+							border-top: 2rpx solid #F9F9F9;
+							
+							&:active {
+							  background: #F9F9F9;
+							}
+						}
+					}
+					.sub-title {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #ABABAB;
+						margin: 0 28rpx 24rpx;
+					}
+				}
+			}
+
+		}
 		.one-touch-panel {
 		  display: flex;
 		  justify-content: space-between;
@@ -544,7 +645,9 @@
 		  .common-box {
 			width: 336rpx;
 			height: 340rpx;
-			position: relative;  
+			position: relative;
+			
+			&:active { opacity: 0.85; }
 		  }
 		  .search-panel {
 			  background: url('/static/images/home/one-serch-bg.png') no-repeat;
@@ -568,109 +671,109 @@
 		  .match-panel {
 			background: url('/static/images/home/math-bg.png') no-repeat;
 			background-size: 100% 100%;
-			 
 		  }
 		}
-		.button-area {
-			display: flex;
-			margin-top: 20rpx;
-			width: 694rpx;
-			flex: 0 0 384rpx;
-			margin-left: 28rpx;
-			// border: 1rpx dotted;
+		
+		
+		// .button-area {
+		// 	display: flex;
+		// 	margin-top: 20rpx;
+		// 	width: 694rpx;
+		// 	flex: 0 0 384rpx;
+		// 	margin-left: 28rpx;
 
 
-			.btn-item1 {
-				width: 336rpx;
-				height: 384rpx;
-				background: url('/static/images/home/one-serch-bg.png') no-repeat;
-		        background-size: 100% 100%;
+		// 	.btn-item1 {
+		// 		width: 336rpx;
+		// 		height: 384rpx;
+		// 		background: url('/static/images/home/one-serch-bg.png') no-repeat;
+		//         background-size: 100% 100%;
 
-				.view-shengyu1 {
-					width: 336rpx;
-					display: flex;
-					justify-content: flex-end;
-				}
+		// 		.view-shengyu1 {
+		// 			width: 336rpx;
+		// 			display: flex;
+		// 			justify-content: flex-end;
+		// 		}
 
-				.text-shengyu1 {
-					width: auto;
-					height: 40rpx;
-					padding-left: 32rpx;
-					padding-right: 8rpx;
-					background-image: url('/static/images/home/input_recognition_remaining.png');
-					background-size: cover;
-					background-position: center;
-					display: inline-flex;
-					align-items: center;
-					justify-content: flex-end;
+		// 		.text-shengyu1 {
+		// 			width: auto;
+		// 			height: 40rpx;
+		// 			padding-left: 32rpx;
+		// 			padding-right: 8rpx;
+		// 			background-image: url('/static/images/home/input_recognition_remaining.png');
+		// 			background-size: cover;
+		// 			background-position: center;
+		// 			display: inline-flex;
+		// 			align-items: center;
+		// 			justify-content: flex-end;
 
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 20rpx;
-					color: #FE4B02;
-					line-height: 20rpx;
-					text-align: left;
-				}
+		// 			font-family: PingFangSC, PingFang SC;
+		// 			font-weight: 400;
+		// 			font-size: 20rpx;
+		// 			color: #FE4B02;
+		// 			line-height: 20rpx;
+		// 			text-align: left;
+		// 		}
 
-				.image-input {
-					width: 298rpx;
-					height: 236rpx;
-					margin-left: 18rpx;
-					margin-top: -10rpx;
-				}
+		// 		.image-input {
+		// 			width: 298rpx;
+		// 			height: 236rpx;
+		// 			margin-left: 18rpx;
+		// 			margin-top: -10rpx;
+		// 		}
 
-				.label-input {
-					@extend .label-temp;
-				}
-			}
+		// 		.label-input {
+		// 			@extend .label-temp;
+		// 		}
+		// 	}
 
-			.btn-item2 {
-				width: 336rpx;
-				height: 384rpx;
-				margin-left: 22rpx;
-				background-image: url('/static/images/home/photo_recognition.png');
-				background-size: cover;
-				background-position: center;
+		// 	.btn-item2 {
+		// 		width: 336rpx;
+		// 		height: 384rpx;
+		// 		margin-left: 22rpx;
+		// 		background-image: url('/static/images/home/photo_recognition.png');
+		// 		background-size: cover;
+		// 		background-position: center;
 
-				.view-shengyu2 {
-					width: 336rpx;
-					display: flex;
-					justify-content: flex-end;
-				}
+		// 		.view-shengyu2 {
+		// 			width: 336rpx;
+		// 			display: flex;
+		// 			justify-content: flex-end;
+		// 		}
 
-				.text-shengyu2 {
-					width: auto;
-					height: 40rpx;
-					padding-left: 32rpx;
-					padding-right: 8rpx;
-					background-image: url('/static/images/home/photo_recognition_remaining.png');
-					background-size: cover;
-					background-position: center;
+		// 		.text-shengyu2 {
+		// 			width: auto;
+		// 			height: 40rpx;
+		// 			padding-left: 32rpx;
+		// 			padding-right: 8rpx;
+		// 			background-image: url('/static/images/home/photo_recognition_remaining.png');
+		// 			background-size: cover;
+		// 			background-position: center;
 
-					display: flex;
-					align-items: center;
-					justify-content: center;
+		// 			display: flex;
+		// 			align-items: center;
+		// 			justify-content: center;
 
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 20rpx;
-					color: #018FFF;
-					line-height: 20rpx;
-					text-align: left;
-				}
+		// 			font-family: PingFangSC, PingFang SC;
+		// 			font-weight: 400;
+		// 			font-size: 20rpx;
+		// 			color: #018FFF;
+		// 			line-height: 20rpx;
+		// 			text-align: left;
+		// 		}
 
-				.image-photo {
-					width: 298rpx;
-					height: 236rpx;
-					margin-left: 18rpx;
-					margin-top: -10rpx;
-				}
+		// 		.image-photo {
+		// 			width: 298rpx;
+		// 			height: 236rpx;
+		// 			margin-left: 18rpx;
+		// 			margin-top: -10rpx;
+		// 		}
 
-				.label-photo {
-					@extend .label-temp;
-				}
-			}
-		}
+		// 		.label-photo {
+		// 			@extend .label-temp;
+		// 		}
+		// 	}
+		// }
 		.warehouse-title {
 			margin: 20rpx 0 18rpx 22rpx;
 			uni-image {
