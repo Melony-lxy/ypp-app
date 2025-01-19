@@ -1,4 +1,5 @@
 <template>
+  <view>
   <view class="qrCode-box" :class="showAll ? 'full' : 'part'" @tap="showAll = !showAll">
     <view class="inner-wrap">
       <view class="logo-cell">
@@ -10,10 +11,12 @@
           <view class="desc">每一次收藏都是传承的开始</view>
         </view>
         <view class="qr-code-cell">
+		 <image class="logo-mid" src="/static/images/common/logo_small.png"></image>
           <image class="img" :src="qrCodeUrl"></image>
         </view>
       </view>
     </view>
+  </view>
   </view>
 </template>
 <script setup>
@@ -49,6 +52,7 @@ onPageScroll((e) => {
   position: fixed;
   right: 0;
   bottom: 286rpx;
+  height: 136rpx;
   background: #fff;
   border-radius: 166rpx 0rpx 0rpx 166rpx;
   border: 2rpx solid #F3F3F3;
@@ -62,7 +66,7 @@ onPageScroll((e) => {
   // justify-content: space-between;
 
   .inner-wrap {
-    height: 112rpx;
+    height: 120rpx;
     overflow: hidden;
     padding: 0 0 0 30rpx;
   }
@@ -76,7 +80,7 @@ onPageScroll((e) => {
   }
 
   .logo-cell {
-    height: 112rpx;
+    height: 120rpx;
     width: 64rpx;
     float: left;
   }
@@ -85,7 +89,7 @@ onPageScroll((e) => {
     width: 64rpx;
     height: 64rpx;
     border-radius: 20rpx;
-    margin-top: 24rpx;
+    margin-top: 28rpx;
   }
 
   .right-info {
@@ -113,14 +117,24 @@ onPageScroll((e) => {
   }
 
   .qr-code-cell {
-    background: #ccc;
-    width: 112rpx;
-    height: 112rpx;
+    width: 124rpx;
+    height: 124rpx;
+	position: relative;
 
     .img {
       width: 100%;
       height: 100%;
     }
+	
+	.logo-mid {
+		position: absolute;
+		top: 52rpx;
+		left: 51rpx;
+		width: 20rpx;
+		height: 20rpx;
+		border: 2rpx solid #fff;
+		z-index: 999;
+	}
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-	<view>
+	<view >
 		<view v-for="item in 100">{{ item }}</view>
 		<label class="label-text" @click="gotoXcx">一个按钮</label>
 		
