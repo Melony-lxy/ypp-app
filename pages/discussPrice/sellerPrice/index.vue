@@ -208,38 +208,19 @@
 	</view>
 	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="crownType" :numberFirst="firstNumber">
 	</NumberDetailPop>
-	
+
 	<!-- 实名认证pop -->
 	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去认证">
-	  需要实名认证之后方可操作
+		需要实名认证之后方可操作
 	</custom-confirm>
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		negotiationList0,
-		negotiationListRecevi0
-	} from '/enum/Test.js';
-	import {
-		myBargaining,
-		myReceivedBargaining,
-		startBargaining,
-		alterCrownNumber,
-		acceptBargaining,
-		confirmProduct1,
-		cancelBargaining
-	} from '/api/trade/trade.js';
-	import {
-		createChatChannel
-	} from '/api/chat/chat.js';
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
+	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
+	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining } from '/api/trade/trade.js';
+	import { createChatChannel } from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
@@ -247,11 +228,11 @@
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import { diffTime, goToNameAuth } from '@/utils/common.js'
 	import store from '@/store'
-	
+
 	const authPopDom = ref(null)
-	
-	const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
-	
+
+	const isAuthenticationBank = computed(() => store.state.user.finishLevel === 2)
+
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
 	const noReplayCount = ref(0);
@@ -263,7 +244,7 @@
 	const numberDetailPop = ref(false);
 	const crownType = ref('');
 	const firstNumber = ref('');
-	
+
 
 	const tabList = ref([{
 			label: '全部',
@@ -332,7 +313,7 @@
 			delta: 1
 		});
 	};
-	
+
 	const authCancelEvent = () => {
 		uni.reLaunch({
 			url: '/pages/index'
@@ -341,7 +322,7 @@
 
 	const clickBeginYJ = (bargainIdParam, sumReferencePriceParam) => {
 		//是否绑定银行卡判断
-		if(!isAuthenticationBank.value) {
+		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
 		}
@@ -522,12 +503,22 @@
 		}
 		paging.value.reload();
 	};
+	const reloadPageDiscuss = () => {
+		console.log('页面刷新000')
+		paging.value.reload();
+	}
+
 	onMounted(() => {
 
 	});
 	onLoad(() => {
-
-	})
+		console.log('调用onLoad方法')
+		uni.$on('reloadDiscussList', reloadPageDiscuss)
+	});
+	onUnload(() => {
+		console.log('调用onUnload方法')
+		uni.$off('reloadDiscussList')
+	});
 </script>
 
 <style scoped lang="scss">

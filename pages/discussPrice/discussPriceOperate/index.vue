@@ -32,16 +32,9 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		sellerProposedBargaining,
-		buyerProposedBargaining
-	} from '/api/trade/trade.js';
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { sellerProposedBargaining, buyerProposedBargaining } from '/api/trade/trade.js';
 
 
 	const fcYijia = ref('');
@@ -67,27 +60,23 @@
 		console.log(JSON.stringify(objYj))
 		if (ifmyYijia.value) {
 			console.log('买方开始议价')
-
 			buyerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
-				uni.reLaunch({
-					url: '/pages/discussPrice/sellerPrice/index'
-				})
+				callPrevPageMethod();
 			})
-
 		} else {
 			console.log('卖方开始议价')
-
-
 			sellerProposedBargaining(objYj).then(res => {
 				console.log(JSON.stringify(res))
-				uni.reLaunch({
-					url: '/pages/discussPrice/sellerPrice/index'
-				})
+				callPrevPageMethod();
 			})
-
 		}
 	};
+
+	const callPrevPageMethod = () => {
+		uni.$emit('reloadDiscussList');
+		clickBack();
+	}
 
 
 	onLoad((options) => {

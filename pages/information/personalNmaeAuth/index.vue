@@ -247,15 +247,15 @@
 		// });
 		addForm.value.mobileNo = phonenumber.value;
 		console.log(JSON.stringify(addForm.value))
-		// personalAccountOpeningAndAccountSet(addForm.value).then(res => {
-		// 	console.log(JSON.stringify(res))
-		// 	if (res.code == 200) {
-		// 		uni.redirectTo({
-		// 			url: '/pages/user/accountSet/index'
-		// 		})
-		// 	}
+		personalAccountOpeningAndAccountSet(addForm.value).then(res => {
+			console.log(JSON.stringify(res))
+			if (res.code == 200) {
+				uni.redirectTo({
+					url: '/pages/user/accountSet/index'
+				})
+			}
 
-		// })
+		})
 
 	};
 	onMounted(() => {

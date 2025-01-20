@@ -124,7 +124,7 @@
 					<view class="view-content-column">
 						<view class="view-first-row">
 							<view class="view-row-content" v-for="column in userCrownNumberVoList">
-								<image class="image-touxiang" :src="column.avatar"></image>
+								<image class="image-touxiang" :src="column.avatar||'/static/images/profile.png'"></image>
 								<text class="text--nc">{{column.userName}}</text>
 							</view>
 						</view>
@@ -449,7 +449,7 @@
 				weiList.value[i].ifSelect = false;
 			}
 		}
-		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: 3 }
+		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: weiNum.value }
 		if (props.crownType == '1') {
 			mixLoongSnake(obj).then(res => {
 				console.log(JSON.stringify(res))
