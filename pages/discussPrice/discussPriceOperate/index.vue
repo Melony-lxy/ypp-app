@@ -32,16 +32,9 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		sellerProposedBargaining,
-		buyerProposedBargaining
-	} from '/api/trade/trade.js';
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { sellerProposedBargaining, buyerProposedBargaining } from '/api/trade/trade.js';
 
 
 	const fcYijia = ref('');
@@ -65,49 +58,24 @@
 			"quotedPrice": fcYijia.value
 		}
 		console.log(JSON.stringify(objYj))
-		callPrevPageMethod();
-		// if (ifmyYijia.value) {
-		// 	console.log('买方开始议价')
-
-		// 	buyerProposedBargaining(objYj).then(res => {
-		// 		console.log(JSON.stringify(res))
-		// 		uni.reLaunch({
-		// 			url: '/pages/discussPrice/sellerPrice/index'
-		// 		})
-		// 	})
-
-		// } else {
-		// 	console.log('卖方开始议价')
-
-
-		// 	sellerProposedBargaining(objYj).then(res => {
-		// 		console.log(JSON.stringify(res))
-		// 		uni.reLaunch({
-		// 			url: '/pages/discussPrice/sellerPrice/index'
-		// 		})
-		// 	})
-
-		// }
+		if (ifmyYijia.value) {
+			console.log('买方开始议价')
+			buyerProposedBargaining(objYj).then(res => {
+				console.log(JSON.stringify(res))
+				callPrevPageMethod();
+			})
+		} else {
+			console.log('卖方开始议价')
+			sellerProposedBargaining(objYj).then(res => {
+				console.log(JSON.stringify(res))
+				callPrevPageMethod();
+			})
+		}
 	};
 
 	const callPrevPageMethod = () => {
-		// 获取页面栈
-		const pages = getCurrentPages();
-		console.log(pages)
-		// 获取上一页面实例
-		const prevPage = pages[pages.length - 2]; // 页面栈倒数第二个是上一页面
-		// console.log(prevPage.$vm)
-		// console.log(prevPage.$vm.$scope)
-		prevPage.$vm.$.reloadPageDiscuss();
-		prevPage.onLoad();
-		// prevPage.reloadPageDiscuss();
-		// console.log(prevPage.reloadPageDiscuss())
-		// if (prevPage && prevPage.reloadPageDiscuss()) {
-		// 	// 调用上一页面的方法，并传递参数
-		// 	prevPage.reloadPageDiscuss();
-		// } else {
-		// 	console.error('上一页面不存在或未定义方法');
-		// }
+		uni.$emit('reloadDiscussList');
+		clickBack();
 	}
 
 

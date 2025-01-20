@@ -217,7 +217,7 @@
 
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
 	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
@@ -505,17 +505,20 @@
 	};
 	const reloadPageDiscuss = () => {
 		console.log('页面刷新000')
+		paging.value.reload();
 	}
-	// 确保将方法暴露
-	defineExpose({
-	  reloadPageDiscuss
-	});
+
 	onMounted(() => {
 
 	});
 	onLoad(() => {
 		console.log('调用onLoad方法')
-	})
+		uni.$on('reloadDiscussList', reloadPageDiscuss)
+	});
+	onUnload(() => {
+		console.log('调用onUnload方法')
+		uni.$off('reloadDiscussList')
+	});
 </script>
 
 <style scoped lang="scss">
