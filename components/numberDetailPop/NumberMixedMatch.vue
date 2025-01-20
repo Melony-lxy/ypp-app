@@ -449,7 +449,7 @@
 				weiList.value[i].ifSelect = false;
 			}
 		}
-		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: 3 }
+		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: weiNum.value }
 		if (props.crownType == '1') {
 			mixLoongSnake(obj).then(res => {
 				console.log(JSON.stringify(res))
