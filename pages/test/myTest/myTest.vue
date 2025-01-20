@@ -1,9 +1,9 @@
 <template>
 	<view >
-		<view v-for="item in 100">{{ item }}</view>
-		<label class="label-text" @click="gotoXcx">一个按钮</label>
-		
+		<label class="label-text">一个按钮</label>
+		<view v-for="item in 100" style="background: pink; margin-bottom: 20rpx;" @click="test">{{ item }}</view>
 		<sliderQRcode />
+		
 	</view>
 </template>
 
@@ -15,6 +15,10 @@
 	import {
 		getToken
 	} from '@/utils/auth'
+	
+	const test = () => {
+		alert()
+	}
 	
 	const gotoXcx = () => {
 		// const data = [{
@@ -98,4 +102,5 @@
 		align-items: center;
 		justify-content: center;
 	}
+	
 </style>
