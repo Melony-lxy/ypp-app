@@ -6,7 +6,7 @@
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>
 	</view>
     <view class="pop-body">
-		123
+		<uni-data-checkbox class="redefine-checkbox" v-model="unit" :localdata="unitList" />
     </view>
   </uni-popup>
 </template>
@@ -16,7 +16,11 @@
 import { computed, ref } from "vue"
 const emits = defineEmits(['callBack'])
 const popup = ref(null)
-const unitList = ref(['张','组','刀','捆','版','本','套','枚','包','盒','箱','卷','件','条','封','个'])
+const unit = ref('')
+const unitList = ref([])
+const UNIT_ARR = ['张','组','刀','捆','版','本','套','枚','包','盒','箱','卷','件','条','封','个']
+unitList.value = UNIT_ARR.map((text, i) => ({ text, value: i }))
+
 const openPop = (v) => {
   popup.value.open()
 }
@@ -39,7 +43,21 @@ defineExpose({ openPop })
 
 <style scoped lang="scss">
 .custom-popup {
-  
+  .redefine-checkbox {
+	  background: #fff;
+	  border-radius: 12rpx;
+	  padding: 0 24rpx;
+	   ::v-deep {
+		 .checklist-group {
+		 	display: block !important;
+		 }
+		 .checklist-box {
+			 padding: 26rpx 0;
+			 margin: 0;
+			 border-bottom: 1rpx solid #F3F3F3;
+		 }
+	   }
+  }
   ::v-deep {
 	.uni-popup__wrapper {
 	  background: #F8F8F8 !important;
@@ -67,7 +85,7 @@ defineExpose({ openPop })
   .pop-body {
 	  overflow-y: auto;
 	  padding: 0 28rpx 30rpx 28rpx;
-	  // max-height: 80vh;
+	  max-height: 85vh;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
 	  background: #F8F8F8;
