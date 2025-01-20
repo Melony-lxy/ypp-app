@@ -38,7 +38,14 @@ export function personalAccountOpeningAndAccountSet(data) {
 		data: data
 	})
 }
-
+//账户余额查询
+export function balanceQuery(data) {
+	return request({
+		url: '/pay/pays/user/balanceQuery',
+		method: 'post',
+		data: data
+	})
+}
 //  获取微信/支付宝是否支持
 export function getPayChannelConfig() {
 	return request({

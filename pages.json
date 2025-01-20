@@ -334,13 +334,19 @@
 			}
 		},
 		{
-			"path": "pages/information/withdrawal/index",
+			"path": "pages/withdrawal/index",
 			"style": {
 				"navigationBarTitleText": "提现"
 			}
 		},
 		{
-			"path": "pages/information/withdrawalSuccess/index",
+			"path": "pages/withdrawal/account",
+			"style": {
+				"navigationBarTitleText": "选择账户"
+			}
+		},
+		{
+			"path": "pages/withdrawal/withdrawalSuccess/index",
 			"style": {
 				"navigationBarTitleText": "提现成功"
 			}
@@ -352,7 +358,7 @@
 			}
 		},
 		{
-			"path": "pages/information/withdrawaRecord/index",
+			"path": "pages/withdrawal/record/index",
 			"style": {
 				"navigationBarTitleText": "提现记录"
 			}
@@ -376,25 +382,25 @@
 			}
 		},
 		{
-			"path": "pages/information/accountSettings/index",
+			"path": "pages/withdrawal/accountSettings/index",
 			"style": {
 				"navigationBarTitleText": "账户设置"
 			}
 		},
 		{
-			"path": "pages/information/accountSettings/breakContractList",
+			"path": "pages/withdrawal/accountSettings/breakContractList",
 			"style": {
 				"navigationBarTitleText": "违约记录"
 			}
 		},
 		{
-			"path": "pages/information/accountSettings/breakContract-detail",
+			"path": "pages/withdrawal/accountSettings/breakContract-detail",
 			"style": {
 				"navigationBarTitleText": "违约详情"
 			}
 		},
 		{
-			"path": "pages/information/accountSettings/breakContract-rules",
+			"path": "pages/withdrawal/accountSettings/breakContract-rules",
 			"style": {
 				"navigationBarTitleText": "违约惩罚规则"
 			}

@@ -75,7 +75,8 @@
 			  <view class="label">单位</view>
 			  <view class="value ver-mid">
 				<view class="choose-unit" @tap="selectUnitDom.openPop()">
-					请选择
+					<text v-if="normalOtherData.unit" style="color:#2C2E3A">{{ normalOtherData.unit }}</text>
+					<text v-else>请选择</text>
 					<uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
 				</view>
 			  </view>
@@ -89,7 +90,7 @@
 				 type="number" 
 				 v-model="normalOtherData.transactionUnitPrice" 
 				 placeholder="请输入">
-				<text> /件</text>
+				<text style="font-size: 24rpx; color: #ABABAB;" v-if="normalOtherData.unit"> /{{ normalOtherData.unit }}</text>
 			  </view>
 			</view>	
 			<view class="cell-row">
@@ -101,7 +102,7 @@
 				 type="number" 
 				 v-model="normalOtherData.identifyQuantity" 
 				 placeholder="请输入">
-				<text> 件</text>
+				<text> {{ normalOtherData.unit }}</text>
 			  </view>
 			</view>
 			<block v-if="normalOtherData.identifyQuantity &&  normalOtherData.transactionUnitPrice">
@@ -112,7 +113,7 @@
 				  </view>
 				</view>
 				<view class="total-summary">
-					¥{{ normalOtherData.transactionUnitPrice }}/件 x{{ normalOtherData.identifyQuantity }}件
+					¥{{ normalOtherData.transactionUnitPrice }}/{{ normalOtherData.unit }} x{{ normalOtherData.identifyQuantity }}{{ normalOtherData.unit }}
 				</view>
 			</block>
 		</block>
@@ -241,7 +242,7 @@
 	    需要实名认证之后方可操作
 	  </custom-confirm>
 	  <!-- 选择单位 -->
-	  <SelectUnit ref="selectUnitDom" />
+	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
   </view>
 </template>
 
@@ -318,7 +319,8 @@ const formData = ref({
 //普通订单额外数据
 const normalOtherData = ref({
 	transactionUnitPrice: '',
-	identifyQuantity: ''
+	identifyQuantity: '',
+	unit: ''
 })
 
 
@@ -342,6 +344,10 @@ const handlePrivacy=(index, title)=> {
 	uni.navigateTo({
 		url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 	})
+}
+
+const getUnit = (v) => {
+  normalOtherData.value.unit = v
 }
 
 const updatePublishPackageItem = (item) => {
@@ -504,6 +510,11 @@ const submitHandle = async() => {
   if(orderType.value == 1) { //普通订单
     params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice
 	params.identifyQuantity = normalOtherData.value.identifyQuantity
+	params.unit = normalOtherData.value.unit
+	if(!normalOtherData.value.unit) {
+	  uni.showToast({ title: '请选择单位', icon: 'none' })
+	  return
+	}
 	const res = id.value ? await updateNormalPublishPackage(params) 
 	                     : await saveNormalPublishPackage(params)
 	
@@ -548,8 +559,10 @@ const gePublishDetailHandle = async(id) => {
   }
   _tradingMarginRatio.value = data.tradingMarginRatio * 100
   if(orderType.value == 1){
-	  normalOtherData.value.identifyQuantity = data.identifyQuantity
-	  normalOtherData.value.transactionUnitPrice = data.transactionUnitPrice
+	  const { identifyQuantity, transactionUnitPrice, unit } = data
+	  normalOtherData.value.identifyQuantity = identifyQuantity
+	  normalOtherData.value.transactionUnitPrice = transactionUnitPrice
+	  normalOtherData.value.unit = unit
   }
   formData.value.agreeDeal = true
 }

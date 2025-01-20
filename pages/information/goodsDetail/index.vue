@@ -20,7 +20,7 @@
       <view class="pro-header">
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}张</text></view>
+			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">

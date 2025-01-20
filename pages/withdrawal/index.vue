@@ -2,16 +2,16 @@
   <view class="container">
 	<custom-nav-bar>
 		<text>提现</text>
-		<template #right><navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator></template>
+		<template #right><navigator class="record-btn" url="/pages/withdrawal/record/index">记录</navigator></template>
 
 	</custom-nav-bar>
-	
+	{{ settlementCard }}
 	<view class="bank-card-panel">
 		<view class="title-h1">账户余额</view>
-		<view class="account-balance"><text class="f1">¥</text><text class="f2">564788.</text><text class="f3">00</text></view>
+		<view class="account-balance"><text class="f1">¥</text><text class="f2">{{ accountData.balanceAmt }}</text></view>
 		<view class="account-info ver-mid">
-			<text>可提现金额:¥500000.00</text>
-			<view>冻结金额:¥64788.00 <uni-icons color="#804E29" custom-prefix="custom-icon" type="help" size="17"></uni-icons></view>
+			<text>可提现金额:¥{{ accountData.avlBal }}</text>
+			<view>冻结金额:¥{{ accountData.frzBal }}<uni-icons color="#804E29" custom-prefix="custom-icon" type="help" size="17"></uni-icons></view>
 		</view>
 	</view>
 	
@@ -23,8 +23,8 @@
 	<view class="card-section account-style ver-mid">
 		<view class="label">到账方式</view>
 		<view class="card-info" @tap="selectBankCard">
-			<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
-			<text>中国招商银行(6688)</text>
+			<!-- <image class="bank-logo" src="/static/images/information/zs-logo.png"></image> -->
+			<text>{{ settlementCard.cardName }}</text>
 			<uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
 		</view>
 	</view>
@@ -36,10 +36,10 @@
 			<input class="input" placeholder="请输入提现金额" />
 			<text class="all">全部</text>
 		</view>
-		<view class="charge-row ver-mid">
+<!-- 		<view class="charge-row ver-mid">
 		  <text class="charge-value">手续费: ¥750</text>
 		  <text class="charge-tip">手续费规则:2.5‰(会员尊享价)</text>
-		</view>
+		</view> -->
 	</view>
 	
 	<button class="subimt-btn" @tap="openConfirmPop">提现</button>
@@ -58,13 +58,29 @@
 
 <script setup>
 import { ref } from 'vue'
+import { balanceQuery } from '@/api/pay/pay.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectBankCard from './components/SelectBankCard.vue'
 const withdrawalPop = ref(null)
 const bankCardPopup = ref(null)
+const accountData = ref(null)
+const settlementCard = ref(null)
+const currentAccountId = ref('')
+
+const balanceQueryHandle = async() => {
+	const userId = uni.getStorageSync('storage_data').vuex_user_Id
+	const res = await balanceQuery({ userId })
+	if(res.code !== 200) return
+	const { accountVOS, settlementCardVO }  = res.data
+	settlementCard.value = settlementCardVO
+	accountData.value = accountVOS.filter(item => item.accountId === currentAccountId.value)[0]
+}
+
+balanceQueryHandle()
 
 //选择、新增银行卡
 const selectBankCard = () => {
-	bankCardPopup.value.openPop()
+	bankCardPopup.value.openPop(settlementCard.value)
 }
 //提现确认
 const openConfirmPop = () => {
@@ -75,7 +91,7 @@ const openConfirmPop = () => {
 const withdrawalHandle = () => {
   withdrawalPop.value.close()
   uni.navigateTo({
-    url: '/pages/information/withdrawalSuccess/index'
+    url: '/pages/withdrawal/withdrawalSuccess/index'
   })
   //...
 }
@@ -83,6 +99,10 @@ const withdrawalHandle = () => {
 const getSelectedBankInfo = (bankInfo) => {
   console.log(bankInfo)
 }
+
+onLoad((e) => {
+	currentAccountId.value = e.accountId
+})
 	
 </script>
 <style scoped lang="scss">
