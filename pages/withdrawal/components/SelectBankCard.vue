@@ -3,31 +3,37 @@
   <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
     <view class="pop-header">
 		<view></view>
-		<view class="title">选择提现到账账户</view>
+		<view class="title">提现账户</view>
 		<view class="icon-cell">
 			<uni-icons @click="closePop" class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="closeempty" size="22"></uni-icons>
 		</view>
 	</view>
     
 	<view class="pop-body">
-	  <view class="card-item" v-for="(bank, i) in dataList" @click="setBankId(bank)" :class="(bank.id === currentBankId) && 'current'" :key="`b-${i}`">
-		<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
-		<text class="bank-name">{{ bank.name }}</text>
+	  <view class="card-item">
+	  	 <text class="bank-name">{{ cardData.cardName }}</text>
+		 <text>更改银行卡 <uni-icons custom-prefix="custom-icon" type="right" color="#C2C2C2" size="18"></uni-icons></text>
 	  </view>
 	  
-	  <view class="add-card">
+<!-- 	  <view class="card-item" v-for="(bank, i) in dataList" @click="setBankId(bank)" :class="(bank.id === currentBankId) && 'current'" :key="`b-${i}`">
+		<image class="bank-logo" src="/static/images/information/zs-logo.png"></image>
+		<text class="bank-name">{{ bank.name }}</text>
+	  </view> -->
+	  
+<!-- 	  <view class="add-card">
 		<view>
 			<image class="add-icon" src="/static/images/information/add-icon.png"></image>
 			<text>添加银行卡</text>
 		</view>
 		<uni-icons custom-prefix="custom-icon" type="right" color="#C2C2C2" size="18"></uni-icons>
-	  </view>
+	  </view> -->
 	</view>
   </uni-popup>
 </template>
 
 <script setup>
 import { computed, ref, nextTick } from "vue"
+const cardData = ref(null)
 const emits = defineEmits(['callBack'])
 const dataList = ref([
 	{ name: '中国招商银行(6688)', id: '123' },
@@ -35,7 +41,8 @@ const dataList = ref([
 ])
 const currentBankId = ref('123')
 const popup = ref(null)
-const openPop = () => {
+const openPop = (data) => {
+  cardData.value = data
   popup.value.open()
 }
 
@@ -102,9 +109,12 @@ defineExpose({ openPop })
 	  }
   }
   .card-item {
-	 border-bottom: 2rpx solid #F3F3F3;
+	 // border-bottom: 2rpx solid #F3F3F3;
 	 padding: 30rpx 0;
 	 width: 100%;
+	 display: flex;
+	 justify-content: space-between;
+	 align-items: center;
 	 
 	 &.current {
 		 background: url('/static/images/information/checkbox.png') no-repeat right center;

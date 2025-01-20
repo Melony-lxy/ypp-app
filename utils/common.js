@@ -114,6 +114,18 @@ export const getUnitByNumType = (consecutiveNumType) => {
 	return map[consecutiveNumType]
 }
 
+export const makePhoneCall = async () => {
+  const phoneNumber = "400-6080-660"
+  uni.makePhoneCall({
+    phoneNumber, // 电话号码
+    success: function () {
+      console.log("拨打电话成功！")
+    },
+    fail: function () {
+      console.log("拨打电话失败！")
+    }
+  })
+}
 //实名认证
 export const personalNmaeAuthEvent = () => {
 	uni.showModal({

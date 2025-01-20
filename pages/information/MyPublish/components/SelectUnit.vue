@@ -6,7 +6,7 @@
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>
 	</view>
     <view class="pop-body">
-		<uni-data-checkbox class="redefine-checkbox" v-model="unit" :localdata="unitList" />
+		<uni-data-checkbox class="redefine-checkbox" @change="checkboxChange" v-model="unit" :localdata="unitList" />
     </view>
   </uni-popup>
 </template>
@@ -28,7 +28,10 @@ const openPop = (v) => {
 const closePop = () => {
   popup.value.close()
 }
-
+const checkboxChange = (e)=> {
+	emits('callBack', e.detail.data.text)
+	closePop()
+}
 // const submitHandle = (parent) => {
 // 	const { transactionUnitPrice} = data.value
 // 	const params = {
@@ -48,6 +51,17 @@ defineExpose({ openPop })
 	  border-radius: 12rpx;
 	  padding: 0 24rpx;
 	   ::v-deep {
+		 .is-checked {
+			 .radio__inner  {
+			 	background: url('/static/images/information/checked-w.png') no-repeat;
+			 	background-size: 100% 100%;
+			 	border: none;
+			 	.radio__inner-icon {
+			 		display: none;
+			 	}
+			 }
+			 .checklist-text { color: #FFC400 !important;}
+		 }
 		 .checklist-group {
 		 	display: block !important;
 		 }
@@ -55,6 +69,9 @@ defineExpose({ openPop })
 			 padding: 26rpx 0;
 			 margin: 0;
 			 border-bottom: 1rpx solid #F3F3F3;
+		 }
+		 .radio__inner {
+			 order: 3;
 		 }
 	   }
   }

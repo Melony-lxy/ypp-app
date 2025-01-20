@@ -16,7 +16,7 @@
       </view>
 	  <view class="desc detail-row">
 		  <text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-		  <text>{{ item.souvenirCoinNumber }}张</text>
+		  <text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
 	  </view>
 <!--      <view>
 		  <text class="mark">{{ map_productCondition[item.productCondition] }}</text><text

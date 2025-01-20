@@ -72,23 +72,10 @@ import { getSellerOrderDetail, getBuyerOrderDetail } from '@/api/order/order.js'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, makePhoneCall } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
-
-const makePhoneCall = async () => {
-  const phoneNumber = "400-6080-660"
-  uni.makePhoneCall({
-    phoneNumber, // 电话号码
-    success: function () {
-      console.log("拨打电话成功！")
-    },
-    fail: function () {
-      console.log("拨打电话失败！")
-    }
-  })
-}
 
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })

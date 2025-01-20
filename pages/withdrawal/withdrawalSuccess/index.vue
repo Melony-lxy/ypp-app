@@ -2,13 +2,13 @@
   <view class="container">
     <custom-nav-bar>
 		<text>提现</text>
-        <template #right><navigator class="record-btn" url="/pages/information/withdrawaRecord/index">记录</navigator></template>
+        <template #right><navigator class="record-btn" url="/pages/withdrawal/record/index">记录</navigator></template>
     </custom-nav-bar>
 
     <view class="success-box">
       <view class="title">恭喜您提现成功</view>
       <view class="sub-info">您的余额️将在1个工作日后转入您的银行卡，届时请注意查收。</view>
-	  <navigator url="/pages/information/withdrawal/index"><button class="subimt-btn">好的</button></navigator>
+	  <navigator url="/pages/withdrawal/index"><button class="subimt-btn">好的</button></navigator>
 	  <navigator url="/" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
     </view>
   </view>

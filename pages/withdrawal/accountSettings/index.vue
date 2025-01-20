@@ -3,7 +3,7 @@
 	<custom-nav-bar>账户设置</custom-nav-bar>
 	<view class="view-body smooth-scrolling">
 		<view class="section-box">
-			<navigator url="/pages/information/accountSettings/breakContractList">
+			<navigator url="/pages/withdrawal/accountSettings/breakContractList">
 				<view class="cell">
 					<text class="label">违约记录</text>
 					<view class="value">1次</view>

@@ -3,7 +3,7 @@
     <custom-nav-bar>
       <view>违约记录</view>
       <template v-slot:right>
-        <navigator url="/pages/information/accountSettings/breakContract-rules">
+        <navigator url="/pages/withdrawal/accountSettings/breakContract-rules">
 			<view class="rule"><uni-icons color="#FFC400" custom-prefix="custom-icon" type="info" size="20"></uni-icons>规则
 			</view>
 		</navigator>
