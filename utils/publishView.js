@@ -110,6 +110,10 @@ function publishPopupView() {
 			console.log('求购')
 			maskPublish.hide()
 			popupView.hide()
+			uni.showToast({
+				icon: 'none',
+				title: '该功能暂未开放敬请期待…'
+			})
 		}
 		if (clientX >= 526 * rate && clientX <= 608 * rate && clientY >= 110 * rate && clientY <= 220 * rate) {
 			console.log('出售')
@@ -119,7 +123,7 @@ function publishPopupView() {
 				url: '/pages/information/MyPublish/detail?orderType=1'
 			})
 		}
-		if (clientX >= 360 * rate && clientX <= 390 * rate && clientY >= 302 * rate && clientY <= 332 * rate) {
+		if (clientX >= 340 * rate && clientX <= 420 * rate && clientY >= 302 * rate && clientY <= 332 * rate) {
 			console.log('关闭。。。。。。')
 			maskPublish.hide()
 			popupView.hide()
