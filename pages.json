@@ -458,6 +458,13 @@
 					"background": "transparent"
 				}
 			}
+		},
+		{
+			"path" : "pages/hotTopic/hotTopicOperate/index",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 
