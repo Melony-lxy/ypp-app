@@ -115,7 +115,7 @@
         <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
-<!-- 		<button class="contact-btn" style="padding-top: 7rpx;" @click="makePhoneCall((pageType==1) ? '13605883413' : '15867212701')">
+	<!-- 	<button class="contact-btn" style="padding-top: 10rpx;" @click="makePhoneCall((pageType==1) ? '13605883413' : '15867212701')">
 		  <uni-icons type="phone" size="23" style="margin: 0 auto;"></uni-icons>
 		  <view style="margin-top: -1rpx;">电话</view>
 		</button> -->
