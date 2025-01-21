@@ -12,7 +12,7 @@ const config = {
 		name: "艺品品",
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.1.0",
+		appVersion: "1.1.4",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",

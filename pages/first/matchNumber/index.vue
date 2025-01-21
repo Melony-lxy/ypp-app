@@ -771,6 +771,7 @@
 					// flex: 0 0 546rpx;
 					width: 546rpx;
 					display: flex;
+					
 
 					.shi-box {
 						height: 410rpx;
