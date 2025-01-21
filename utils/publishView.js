@@ -3,7 +3,7 @@ import store from '@/store'
 import { ref, computed } from "vue"
 const ifLogin = computed(() => store.state.user.ifLogin)
 // 是否绑定银行卡
-const isAuthenticationBank = computed(() => store.state.user.finishLevel === 2)
+const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
 const imageZoom = {
 	top: '0px',

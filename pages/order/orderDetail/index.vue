@@ -115,6 +115,10 @@
         <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
+<!-- 		<button class="contact-btn" style="padding-top: 7rpx;" @click="makePhoneCall((pageType==1) ? '13605883413' : '15867212701')">
+		  <uni-icons type="phone" size="23" style="margin: 0 auto;"></uni-icons>
+		  <view style="margin-top: -1rpx;">电话</view>
+		</button> -->
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
 			<!--支付保证金 -->
@@ -313,6 +317,18 @@ const canclOrderCallBack = async () => {
   })
   uni.navigateTo({
     url: '/pages/order/myBought/index'
+  })
+}
+
+const makePhoneCall = async (phoneNumber) => {
+  uni.makePhoneCall({
+    phoneNumber, // 电话号码
+    success: function () {
+      console.log("拨打电话成功！")
+    },
+    fail: function () {
+      console.log("拨打电话失败！")
+    }
   })
 }
 
