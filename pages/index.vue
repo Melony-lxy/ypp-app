@@ -36,23 +36,6 @@
 					<button class="subimt-btn">立即匹配</button>
 				</view>
 			</view>
-			<!-- <view class="button-area">
-				<view class="btn-item1" @click="handleInput">
-					<view class="view-shengyu1">
-						<view class="text-shengyu1">今日剩余{{searchTimes}}次</view>
-					</view>
-					<image class="image-input" src="/static/images/home/input.png"></image>
-					<label class="label-input">一键输入</label>
-				</view>
-				<view class="btn-item2" @click="handlePhoto">
-					<view class="view-shengyu2">
-						<view class="text-shengyu2">今日剩余{{searchTimes}}次</view>
-					</view>
-
-					<image class="image-photo" src="/static/images/home/photograph.png"></image>
-					<label class="label-photo">一键拍照</label>
-				</view>
-			</view> -->
 			<view class="warehouse-title">
 				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 			</view>
@@ -65,6 +48,11 @@
 					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 				</view>
 			</view>
+			
+<!-- 			<view class="title-h3">
+				<image class="img" src="/static/images/home/hot-title.png"></image>
+			</view> -->
+			
 			<view class="sticky-box">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
@@ -363,6 +351,15 @@
 	.menu-panel {
 		background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
 		border-radius: 24rpx 24rpx 0rpx 0rpx;
+	}
+	.title-h3 {
+	  margin:  14rpx 28rpx;
+	  flex-shrink: 0;
+	  flex-grow: 0;
+	  .img {
+		  height: 36rpx;
+		  width: 170rpx;
+	  }
 	}
 
 	.sub-tab-menu {
@@ -701,106 +698,6 @@
 			}
 		}
 
-
-		// .button-area {
-		// 	display: flex;
-		// 	margin-top: 20rpx;
-		// 	width: 694rpx;
-		// 	flex: 0 0 384rpx;
-		// 	margin-left: 28rpx;
-
-
-		// 	.btn-item1 {
-		// 		width: 336rpx;
-		// 		height: 384rpx;
-		// 		background: url('/static/images/home/one-serch-bg.png') no-repeat;
-		//         background-size: 100% 100%;
-
-		// 		.view-shengyu1 {
-		// 			width: 336rpx;
-		// 			display: flex;
-		// 			justify-content: flex-end;
-		// 		}
-
-		// 		.text-shengyu1 {
-		// 			width: auto;
-		// 			height: 40rpx;
-		// 			padding-left: 32rpx;
-		// 			padding-right: 8rpx;
-		// 			background-image: url('/static/images/home/input_recognition_remaining.png');
-		// 			background-size: cover;
-		// 			background-position: center;
-		// 			display: inline-flex;
-		// 			align-items: center;
-		// 			justify-content: flex-end;
-
-		// 			font-family: PingFangSC, PingFang SC;
-		// 			font-weight: 400;
-		// 			font-size: 20rpx;
-		// 			color: #FE4B02;
-		// 			line-height: 20rpx;
-		// 			text-align: left;
-		// 		}
-
-		// 		.image-input {
-		// 			width: 298rpx;
-		// 			height: 236rpx;
-		// 			margin-left: 18rpx;
-		// 			margin-top: -10rpx;
-		// 		}
-
-		// 		.label-input {
-		// 			@extend .label-temp;
-		// 		}
-		// 	}
-
-		// 	.btn-item2 {
-		// 		width: 336rpx;
-		// 		height: 384rpx;
-		// 		margin-left: 22rpx;
-		// 		background-image: url('/static/images/home/photo_recognition.png');
-		// 		background-size: cover;
-		// 		background-position: center;
-
-		// 		.view-shengyu2 {
-		// 			width: 336rpx;
-		// 			display: flex;
-		// 			justify-content: flex-end;
-		// 		}
-
-		// 		.text-shengyu2 {
-		// 			width: auto;
-		// 			height: 40rpx;
-		// 			padding-left: 32rpx;
-		// 			padding-right: 8rpx;
-		// 			background-image: url('/static/images/home/photo_recognition_remaining.png');
-		// 			background-size: cover;
-		// 			background-position: center;
-
-		// 			display: flex;
-		// 			align-items: center;
-		// 			justify-content: center;
-
-		// 			font-family: PingFangSC, PingFang SC;
-		// 			font-weight: 400;
-		// 			font-size: 20rpx;
-		// 			color: #018FFF;
-		// 			line-height: 20rpx;
-		// 			text-align: left;
-		// 		}
-
-		// 		.image-photo {
-		// 			width: 298rpx;
-		// 			height: 236rpx;
-		// 			margin-left: 18rpx;
-		// 			margin-top: -10rpx;
-		// 		}
-
-		// 		.label-photo {
-		// 			@extend .label-temp;
-		// 		}
-		// 	}
-		// }
 		.warehouse-title {
 			margin: 20rpx 0 18rpx 22rpx;
 			flex-shrink: 0;
