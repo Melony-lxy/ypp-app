@@ -64,7 +64,7 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" />
+					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="number" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
