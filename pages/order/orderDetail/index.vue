@@ -42,7 +42,7 @@
 		 <block v-if="orderSource === '002' || orderSource === '003'">
 			 <view class="publish-pro-info">
 				<view class="img-box">
-				  <image class="img" :src="dataInfo.itemImageUrl || (dataInfo.pictureDetails && dataInfo.pictureDetails.split(',')[0])" mode="aspectFit"></image>
+				  <image class="img" :src="imageList[0]" @tap="previewImage(0, imageList)" mode="aspectFit"></image>
 				</view>
 				<view class="right-info">
 				  <view class="title">{{ dataInfo.productName }}</view>
@@ -94,8 +94,8 @@
             </view>
 			<!-- itemImageUrl -->
 			<view class="imageListBox">
-				<view v-for="image in dataInfo.sentPictUrls" class="image-item">
-					<image class="uni-uploader__img" :src="image"  @tap="previewImage" mode="aspectFit" :data-src="image"></image>
+				<view v-for="(image, i) in dataInfo.sentPictUrls" class="image-item">
+					<image class="uni-uploader__img" :src="image" @tap="previewImage(i, dataInfo.sentPictUrls)" mode="aspectFit" :data-src="image"></image>
 				</view>
 			</view>
           </view>
@@ -291,6 +291,7 @@ const orderCode = ref('')
 const _params = ref(null)
 const dataInfo = ref(null)
 const payHave = ref(false)
+const imageList = ref([])
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
@@ -425,11 +426,11 @@ const remindHandle = async() => {
 }
 
 //预览
-const previewImage = (e) => {
-  const currentImg = e.target.dataset.src
+const previewImage = (i, list) => {
+  const currentImg = list[i]
   uni.previewImage({
   	current: currentImg,
-  	urls: dataInfo.value.sentPictUrls
+  	urls: list
   })
 }
 
@@ -463,7 +464,10 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '003': commonDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
-  
+  const { itemImageUrl, pictureDetails } = dataInfo.value
+  const _itemImageUrl = itemImageUrl && itemImageUrl.split(',')
+  const _pictureDetails =  pictureDetails && pictureDetails.split(',')
+  imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
   //我卖出的待发货发货超时
   if(pageType.value == 2 && dataInfo.value.orderStatus == 2) {
