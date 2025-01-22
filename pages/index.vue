@@ -25,6 +25,7 @@
 
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
+			<!-- 一键查价配号 -->
 			<view class="one-touch-panel">
 				<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
 					<view class="left-times">今日剩余{{ searchTimes }}次</view>
@@ -36,6 +37,7 @@
 					<button class="subimt-btn">立即匹配</button>
 				</view>
 			</view>
+			<!-- 仓库管理 -->
 			<view class="warehouse-title">
 				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 			</view>
@@ -48,11 +50,23 @@
 					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 				</view>
 			</view>
-			
-<!-- 			<view class="title-h3">
+			<!-- 热点直击 -->
+			<view class="title-h3">
 				<image class="img" src="/static/images/home/hot-title.png"></image>
-			</view> -->
-			
+			</view>
+			<view class="section-box hot-info">
+			  <view class="hot-cell">
+				<view class="img-cell"><image class="img" src="/static/images/home/snake-note.png"></image></view>
+				<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+				<view class="title">2025蛇年贺岁纪念钞</view>
+			  </view>
+			  <view class="hot-cell">
+			  	<view class="img-cell"><image class="img" src="/static/images/home/dragon-note.png"></image></view>
+			  	<view class="top-rank">&nbsp;</view>
+			  	<view class="title">2025蛇年贺岁纪念钞</view>
+			  </view>
+			</view>
+			<!-- 出售成交 -->
 			<view class="sticky-box">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
@@ -295,6 +309,78 @@
 </script>
 
 <style scoped lang="scss">
+	// <view class="section-box hot-info">
+	//   <view class="hot-cell">
+	// 	<image class="img" src="/static/images/home/snake-note.png"></image>
+	// 	<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+	// 	<view class="title">2025蛇年贺岁纪念钞</view>
+	//   </view>
+	//   <view class="hot-cell">
+	//   	<image class="img" src="/static/images/home/dragon-note.png"></image>
+	//   	<view class="top-rank">&nbsp;</view>
+	//   	<view class="title">2025蛇年贺岁纪念钞</view>
+	//   </view>
+	// </view>
+	.hot-info {
+	  padding: 0 !important;
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  margin-bottom: 30rpx;
+	  
+	  .hot-cell {
+		  flex: 1;
+		  padding-bottom: 34rpx;
+		  
+		  &:active {
+			  background: #fafafa;
+		  }
+		  
+		  &:first-child {
+			border-right: 2rpx solid #D8D8D8;  
+		  }
+		  
+		  .img-cell {
+			padding: 36rpx 0 20rpx;
+			text-align: center;
+			
+			.img {
+				width: 234rpx;
+				height: 222rpx;
+				display: block;
+				margin: 0 auto;
+			}
+		  }
+		  .top-rank {
+			background: #f7f5ef;
+			display: inline-block;
+			height: 32rpx;
+			line-height: 32rpx;
+			border-radius: 6rpx;
+			font-size: 24rpx;
+			margin: 0 24rpx 10rpx;
+			
+			.top-txt {
+				display: inline-block;
+				background: #272932;
+				color: #f3b34c;
+				padding: 0 14rpx;
+				border-radius: 6rpx 0 0 6rpx;
+
+			}
+			.view-amount {
+				color: #333;
+				padding: 0 18rpx;
+			}
+		  }
+		  .title {
+			 margin: 0 24rpx; 
+			 font-size: 28rpx;
+			 color: #2C2E3A;
+		  }
+		  
+	  }
+	}
 	.label-temp {
 		width: 224rpx;
 		height: 60rpx;
