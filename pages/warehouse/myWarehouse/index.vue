@@ -49,9 +49,11 @@
 		<view class="view-wdjy">
 			<view class="view-wdjy-first">
 				<text class="text-wdjy">我的交易</text>
-				<view class="text-tixian">提现
-					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
-				</view>
+				<navigator url="/pages/withdrawal/account">
+					<view class="text-tixian">提现
+						<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
+					</view>
+				</navigator>
 			</view>
 			<view class="view-wdjy-second">
 				<navigator url="/pages/order/myBought/index">

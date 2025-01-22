@@ -28,7 +28,6 @@
             <!-- 只售后有 -->
             <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99" class="after-sales-info">
               {{ getAfterSalesInfo(item.afterSalesStatus) }}
-
               <!-- 买家提供了新的举证 显示 -->
               <text v-if="item.afterSalesStatus === 7" class="link-btn">去查看</text>
             </text>
@@ -91,6 +90,12 @@
                 </navigator>
               </view>
             </view>
+			<view class="remind-wrap" v-if="item[idefOrderInfoVO(item.orderSource)].urgSentItem">
+				<view class="receipt-tip">
+				  买家提醒您尽快发货哦～
+				  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+				</view>
+			</view>
           </block>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 			<view class="action-row">
