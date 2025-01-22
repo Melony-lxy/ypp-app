@@ -101,7 +101,14 @@ export function finishedOrderDetail(data) {
 		data: data
 	})
 }
-
+//提醒发货
+export function urgSentItem(data) {
+	return request({
+		url: '/order/orderBuyer/urgSentItem',
+		method: 'post',
+		data: data
+	})
+}
 export function queryOrderDetailNoToken(data) {
 	return request({
 		url: '/order/order/noToken/queryOrderDetailNoToken',

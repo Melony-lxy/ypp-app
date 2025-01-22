@@ -145,9 +145,8 @@
 		  </block>
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
-		    <view class="action-row">
-				<!-- <button class="btn disabled" disabled>待发货</button> -->
-		  		<button class="btn disabled" disabled>待发货</button>
+		    <view class="action-row" @tap="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">
+		  		<button class="btn btn-confirm">提醒发货</button>
 		    </view>
 		  </block>
           <!-- 待签收 -->
@@ -209,7 +208,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-import { saveBargainOrder, testPay } from '/api/order/order.js'
+import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 import { getCurrentInstance } from 'vue'
@@ -284,6 +283,7 @@ const orderInfo_map = {
 	'002': 'packageOrderInfoVO',
 	'003': 'commonOrderInfoVO'
 }
+
 const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
 
 const getCrownNumbers = (arr = []) => {
@@ -294,9 +294,7 @@ const getCrownNumbers = (arr = []) => {
 	})
 	return str.substr(1)
 }
-const testPayHandle = async(orderCode)=> {
-  const res = await testPay({ orderCode })
-}
+
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -456,6 +454,16 @@ const remidMarginPay = async(orderCode) => {
   	duration: 2000,
   	icon:"none"
   })	
+}
+//提醒发货
+const remindDeliverGoods = async(orderCode) => {
+   const res = await urgSentItem({ orderCode })	
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
 }
 
 onLoad((e) => { })

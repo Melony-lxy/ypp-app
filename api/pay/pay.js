@@ -46,6 +46,14 @@ export function balanceQuery(data) {
 		data: data
 	})
 }
+//用户提现
+export function settlementEnashment(data) {
+	return request({
+		url: '/pay/pays/user/settlementEnashment',
+		method: 'post',
+		data: data
+	})
+}
 //  获取微信/支付宝是否支持
 export function getPayChannelConfig() {
 	return request({
