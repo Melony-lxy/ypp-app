@@ -32,7 +32,7 @@
 					<image class="image-sort" :src="selectSortPic" @click="clickCkeckSort"></image>
 				</view>
 				<image class="image-head-list" :src="selectListHeadPic"></image>
-				<view class="view-list-little-box" v-for="{item,index} in 20" :key="index">
+				<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
 					<view>¥1289800</view>
 					<view>2025-01-02 15:20</view>
 					<view>1,000,000张</view>

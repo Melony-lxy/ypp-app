@@ -95,7 +95,7 @@
 		// #ifdef APP-PLUS
 		// openinstall.init();
 		if (plus.os.name == "Android") {
-			plus.android.requestPermissions(["android.permission.READ_PHONE_STATE"], function(event) {
+			plus.android.requestPermissions(["android.permission.ACCESS_NETWORK_STATE"], function(event) {
 				if (event.granted) {
 					console.log(event.granted);
 				}
