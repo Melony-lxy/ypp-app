@@ -53,3 +53,20 @@ export function getPayChannelConfig() {
 		method: 'post'
 	})
 }
+
+//  获取实名或者银行卡信息
+export function queryRealNameInfo() {
+	return request({
+		url: '/pay/pays/user/queryRealNameInfo',
+		method: 'post',
+		data: { userId: 0 }
+	})
+}
+//  绑定银行卡信息
+export function addOrUpdateBankCard(data) {
+	return request({
+		url: '/pay/pays/user/addOrUpdateBankCard',
+		method: 'post',
+		data: data
+	})
+}

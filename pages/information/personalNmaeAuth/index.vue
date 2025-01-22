@@ -66,7 +66,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box">
+			<!-- <view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">卡号</text>
@@ -87,7 +87,7 @@
 					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
 			<!-- 	<view class="view-input-box" style="border: none;">
 				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
@@ -99,8 +99,8 @@
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
 
-			<AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode">
-			</AreaSelect2>
+			<!-- <AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode">
+			</AreaSelect2> -->
 		</view>
 
 		<view>
@@ -129,14 +129,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		personalAccountOpeningAndAccountSet
-	} from '@/api/pay/pay.js';
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { personalAccountOpeningAndAccountSet, queryRealNameInfo } from '@/api/pay/pay.js';
 	import store from '@/store';
 	import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue';
 	const phonenumber = computed(() => store.state.user.phonenumber);
@@ -178,15 +173,16 @@
 	const popupBaocun = ref(null);
 
 	const addForm = ref({
+		cardType: -1,
 		name: '',
 		certNo: '',
 		certValidityType: '0', // 1 长期。 0 短期
 		certBeginDate: '',
 		certEndDate: '',
 		mobileNo: '',
-		provId: '',
-		areaId: '',
-		cardNo: '',
+		// provId: '',
+		// areaId: '',
+		// cardNo: '',
 	})
 
 
@@ -250,9 +246,9 @@
 		personalAccountOpeningAndAccountSet(addForm.value).then(res => {
 			console.log(JSON.stringify(res))
 			if (res.code == 200) {
-				uni.redirectTo({
-					url: '/pages/user/accountSet/index'
-				})
+				uni.navigateBack({
+					delta: 1
+				});
 			}
 
 		})
@@ -261,6 +257,21 @@
 	onMounted(() => {
 		// popupCaogao.value.open();
 		// popupBaocun.value.open();
+	});
+	onLoad(() => {
+		queryRealNameInfo().then(res => {
+			console.log(JSON.stringify(res))
+			let realNameInfoVO = res.data.realNameInfoVO;
+			addForm.value = {
+				cardType: -1,
+				name: realNameInfoVO.name,
+				certNo: realNameInfoVO.certNo,
+				certValidityType: realNameInfoVO.certValidityType, // 1 长期。 0 短期
+				certBeginDate: realNameInfoVO.certBeginDate,
+				certEndDate: realNameInfoVO.certEndDate,
+				mobileNo: realNameInfoVO.mobileNo
+			}
+		})
 	});
 </script>
 
