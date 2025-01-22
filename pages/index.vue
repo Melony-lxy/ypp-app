@@ -51,21 +51,25 @@
 				</view>
 			</view>
 			<!-- 热点直击 -->
-			<view class="title-h3">
+			<!-- <view class="title-h3">
 				<image class="img" src="/static/images/home/hot-title.png"></image>
 			</view>
 			<view class="section-box hot-info">
-			  <view class="hot-cell">
-				<view class="img-cell"><image class="img" src="/static/images/home/snake-note.png"></image></view>
-				<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-				<view class="title">2025蛇年贺岁纪念钞</view>
-			  </view>
-			  <view class="hot-cell">
-			  	<view class="img-cell"><image class="img" src="/static/images/home/dragon-note.png"></image></view>
-			  	<view class="top-rank">&nbsp;</view>
-			  	<view class="title">2025蛇年贺岁纪念钞</view>
-			  </view>
-			</view>
+				<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">
+					<view class="img-cell">
+						<image class="img" src="/static/images/home/snake-note.png"></image>
+					</view>
+					<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+					<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
+				</view>
+				<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">
+					<view class="img-cell">
+						<image class="img" src="/static/images/home/dragon-note.png"></image>
+					</view>
+					<view class="top-rank">&nbsp;</view>
+					<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+				</view>
+			</view> -->
 			<!-- 出售成交 -->
 			<view class="sticky-box">
 				<view class="menu-panel">
@@ -188,6 +192,13 @@
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
 				'&productCategoryId=' + paramVo.code + '&productName=' + paramVo.info
+		});
+	}
+	const goToHot = (paramVo) => {
+		console.log(JSON.stringify(paramVo))
+		uni.setStorageSync('productType', paramVo.code);
+		uni.navigateTo({
+			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
 		});
 	}
 
@@ -322,65 +333,69 @@
 	//   </view>
 	// </view>
 	.hot-info {
-	  padding: 0 !important;
-	  display: flex;
-	  justify-content: space-between;
-	  align-items: center;
-	  margin-bottom: 30rpx;
-	  
-	  .hot-cell {
-		  flex: 1;
-		  padding-bottom: 34rpx;
-		  
-		  &:active {
-			  background: #fafafa;
-		  }
-		  
-		  &:first-child {
-			border-right: 2rpx solid #D8D8D8;  
-		  }
-		  
-		  .img-cell {
-			padding: 36rpx 0 20rpx;
-			text-align: center;
-			
-			.img {
-				width: 234rpx;
-				height: 222rpx;
-				display: block;
-				margin: 0 auto;
-			}
-		  }
-		  .top-rank {
-			background: #f7f5ef;
-			display: inline-block;
-			height: 32rpx;
-			line-height: 32rpx;
-			border-radius: 6rpx;
-			font-size: 24rpx;
-			margin: 0 24rpx 10rpx;
-			
-			.top-txt {
-				display: inline-block;
-				background: #272932;
-				color: #f3b34c;
-				padding: 0 14rpx;
-				border-radius: 6rpx 0 0 6rpx;
+		padding: 0 !important;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 30rpx;
 
+		.hot-cell {
+			flex: 1;
+			padding-bottom: 34rpx;
+
+			&:active {
+				background: #fafafa;
 			}
-			.view-amount {
-				color: #333;
-				padding: 0 18rpx;
+
+			&:first-child {
+				border-right: 2rpx solid #D8D8D8;
 			}
-		  }
-		  .title {
-			 margin: 0 24rpx; 
-			 font-size: 28rpx;
-			 color: #2C2E3A;
-		  }
-		  
-	  }
+
+			.img-cell {
+				padding: 36rpx 0 20rpx;
+				text-align: center;
+
+				.img {
+					width: 234rpx;
+					height: 222rpx;
+					display: block;
+					margin: 0 auto;
+				}
+			}
+
+			.top-rank {
+				background: #f7f5ef;
+				display: inline-block;
+				height: 32rpx;
+				line-height: 32rpx;
+				border-radius: 6rpx;
+				font-size: 24rpx;
+				margin: 0 24rpx 10rpx;
+
+				.top-txt {
+					display: inline-block;
+					background: #272932;
+					color: #f3b34c;
+					padding: 0 14rpx;
+					border-radius: 6rpx 0 0 6rpx;
+
+				}
+
+				.view-amount {
+					color: #333;
+					padding: 0 18rpx;
+				}
+			}
+
+			.title {
+				margin: 0 24rpx;
+				font-size: 28rpx;
+				color: #2C2E3A;
+			}
+
+		}
 	}
+
 	.label-temp {
 		width: 224rpx;
 		height: 60rpx;
@@ -438,14 +453,16 @@
 		background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
 		border-radius: 24rpx 24rpx 0rpx 0rpx;
 	}
+
 	.title-h3 {
-	  margin:  14rpx 28rpx;
-	  flex-shrink: 0;
-	  flex-grow: 0;
-	  .img {
-		  height: 36rpx;
-		  width: 170rpx;
-	  }
+		margin: 14rpx 28rpx;
+		flex-shrink: 0;
+		flex-grow: 0;
+
+		.img {
+			height: 36rpx;
+			width: 170rpx;
+		}
 	}
 
 	.sub-tab-menu {

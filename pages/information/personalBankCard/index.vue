@@ -64,7 +64,7 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -268,9 +268,15 @@
 
 
 	const clickJumpName = () => {
-		uni.navigateTo({
-			url: '/pages/information/enterpriseBankCard/index'
-		});
+		addOrUpdateBankCard({ userId: 0, cardNo: cardNo.value }).then(res => {
+			console.log(JSON.stringify(res))
+			if (res.code == 200) {
+				uni.navigateBack({
+					delta: 1
+				});
+			}
+
+		})
 	};
 
 	onMounted(() => {
@@ -282,17 +288,20 @@
 			console.log(JSON.stringify(res))
 			let realNameInfoVO = res.data.realNameInfoVO;
 			let settlementCardVO = res.data.settlementCardVO;
-			name.value = realNameInfoVO.name;
-			certNo.value = realNameInfoVO.certNo;
-			certBeginDate.value = realNameInfoVO.certBeginDate;
-			certEndDate.value = !realNameInfoVO.certEndDate ? '长期' : realNameInfoVO.certEndDate;
-			if (!settlementCardVO.cardName) {
-				cardNoPlaceholder.value = settlementCardVO.cardName;
-				cardNo.value = '';
-			} else {
-				cardNoPlaceholder.value = '输入卡号';
+			if (realNameInfoVO) {
+				name.value = realNameInfoVO.name;
+				certNo.value = realNameInfoVO.certNo;
+				certBeginDate.value = realNameInfoVO.certBeginDate;
+				certEndDate.value = !realNameInfoVO.certEndDate ? '长期' : realNameInfoVO.certEndDate;
 			}
-
+			if (settlementCardVO) {
+				if (!settlementCardVO.cardName) {
+					cardNoPlaceholder.value = '输入卡号';
+				} else {
+					cardNoPlaceholder.value = settlementCardVO.cardName;
+					cardNo.value = '';
+				}
+			}
 		})
 	});
 </script>

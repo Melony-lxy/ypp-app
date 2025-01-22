@@ -262,15 +262,18 @@
 		queryRealNameInfo().then(res => {
 			console.log(JSON.stringify(res))
 			let realNameInfoVO = res.data.realNameInfoVO;
-			addForm.value = {
-				cardType: -1,
-				name: realNameInfoVO.name,
-				certNo: realNameInfoVO.certNo,
-				certValidityType: realNameInfoVO.certValidityType, // 1 长期。 0 短期
-				certBeginDate: realNameInfoVO.certBeginDate,
-				certEndDate: realNameInfoVO.certEndDate,
-				mobileNo: realNameInfoVO.mobileNo
+			if (realNameInfoVO) {
+				addForm.value = {
+					cardType: -1,
+					name: realNameInfoVO.name,
+					certNo: realNameInfoVO.certNo,
+					certValidityType: realNameInfoVO.certValidityType, // 1 长期。 0 短期
+					certBeginDate: realNameInfoVO.certBeginDate,
+					certEndDate: realNameInfoVO.certEndDate,
+					mobileNo: realNameInfoVO.mobileNo
+				}
 			}
+
 		})
 	});
 </script>

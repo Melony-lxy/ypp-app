@@ -28,8 +28,9 @@
 				<view class="view-title">
 					<view>单价/数量</view>
 					<view>时间/标签</view>
-					<view>{{selectSortInfo}}</view>
-					<image class="image-sort" :src="selectSortPic" @click="clickCkeckSort"></image>
+					<view @click="clickCkeckSort">{{selectSortInfo}}
+						<image class="image-sort" :src="selectSortPic" ></image>
+					</view>
 				</view>
 				<image class="image-head-list" :src="selectListHeadPic"></image>
 				<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
@@ -126,10 +127,10 @@
 		if (options) {
 			productCategoryId.value = options.productCategoryId || "";
 			if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
-				productPic.value = '/static/images/hotTopic/loong_background.png';
+				productPic.value = '/static/images/hotTopic/snake_background.png';
 				productName.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
 			} else if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
-				productPic.value = '/static/images/hotTopic/snake_background.png';
+				productPic.value = '/static/images/hotTopic/loong_background.png';
 				productName.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info;
 			} else {}
 		}
@@ -328,14 +329,18 @@
 
 					view:nth-child(3) {
 						color: #00B0F9;
-						margin-left: 244rpx;
+						margin-left: 230rpx;
+						display: flex;
+						align-items: center;
+
+						.image-sort {
+							width: 20rpx;
+							height: 24rpx;
+							margin-left: 4rpx;
+						}
 					}
 
-					.image-sort {
-						width: 20rpx;
-						height: 24rpx;
-						margin-left: 4rpx;
-					}
+
 
 				}
 

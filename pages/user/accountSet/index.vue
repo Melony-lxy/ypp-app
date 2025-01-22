@@ -120,7 +120,8 @@
 
 <script setup>
 	import {
-		ref,computed
+		ref,
+		computed
 	} from 'vue';
 	import {
 		onShow
@@ -171,6 +172,7 @@
 
 
 	const clickSmrz = () => {
+		popupYhk.value.close();
 		uni.navigateTo({
 			// url: '/pages/information/nameAuth/index'
 			url: '/pages/information/personalNmaeAuth/index'
@@ -178,9 +180,9 @@
 	};
 
 	const clickBdyhk = () => {
-		if(!finishLevel.value||finishLevel.value !=3){
+		if (!finishLevel.value || finishLevel.value == 1) {
 			popupYhk.value.open()
-		}else{
+		} else {
 			uni.navigateTo({
 				url: '/pages/information/personalBankCard/index'
 			});
