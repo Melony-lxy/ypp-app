@@ -156,7 +156,7 @@
 			  <view class="right-info">
 			    <view class="btn-group">
 			      <!-- <button class="btn">申请售后</button> -->
-			      <button class="btn disabled">待发货</button>
+			      <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button>
 			    </view>
 			  </view>
 			</block>	
@@ -275,7 +275,7 @@ const MAP_STATUS = ref({
 })
 
 **/
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -305,6 +305,18 @@ const toggleEvent = () => {
 const uploadImageList = computed(() => {
 	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
 })
+
+//提醒发货
+const remindDeliverGoods = async(orderCode) => {
+   const res = await urgSentItem({ orderCode })	
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
+}
+
 //取消订单
 const cancelOrderPopDom = ref(null)
 const currentOrderCode = ref('')
