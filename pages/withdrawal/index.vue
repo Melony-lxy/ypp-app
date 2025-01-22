@@ -102,7 +102,9 @@ const withdrawalHandle = async () => {
     tokenNo: settlementCard.value.tokenNo,
     cashAmt: _cashAmt.toFixed(2)
   }
-  const res = await settlementEnashment(params)
+  uni.showLoading({ title: '' })
+  const res = await settlementEnashment(params).catch(() => { uni.hideLoading() })
+  uni.hideLoading()
   // if (res.code !== 200) return
   withdrawalPop.value.close()
   uni.navigateTo({
