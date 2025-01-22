@@ -9,7 +9,7 @@
       <view class="confirm-group">
         <button class="confirm-button" @click="close">取消</button>
         <button class="confirm-button btn-ok" @click="emits('sumitEvent')">
-          确定
+          {{ props.confirmText }}
         </button>
       </view>
     </view>

@@ -49,11 +49,9 @@
 		<view class="view-wdjy">
 			<view class="view-wdjy-first">
 				<text class="text-wdjy">我的交易</text>
-				<navigator url="/pages/withdrawal/account">
-					<view class="text-tixian">提现
-						<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
-					</view>
-				</navigator>
+				<view class="text-tixian" @tap="withdrawalHandle">提现
+					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
+				</view>
 			</view>
 			<view class="view-wdjy-second">
 				<navigator url="/pages/order/myBought/index">
@@ -226,6 +224,11 @@
 				</image>
 			</uni-popup>
 		</view>
+		
+		<!-- 实名认证pop -->
+		<custom-confirm ref="authenticationPopDom" title="提示" confirmText="去实名" @sumitEvent="goToAuth">
+		   您还未实名认证，请先去实名哦～
+		 </custom-confirm>
 	</view>
 </template>
 
@@ -240,6 +243,24 @@
 	import { ref, computed, onMounted, nextTick } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	//提现前实名认证
+	const authenticationPopDom = ref(null)
+	const withdrawalHandle = () => {
+		const isAuthentication = store.state.user.finishLevel >= 2
+		if(!isAuthentication) {
+			authenticationPopDom.value.open()
+			return
+		}
+		uni.navigateTo({
+			url: '/pages/withdrawal/account'
+		})
+	}
+	
+	const goToAuth = () => {
+		uni.navigateTo({
+			url: '/pages/information/personalNmaeAuth/index'
+		})
+	}
 
 	//常规参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -480,6 +501,7 @@
 	}
 
 	onShow(() => {
+		authenticationPopDom.value.close()
 		// console.log('ifLogin.value:' + ifLogin.value)
 		if (!ifLogin.value) {
 			uni.reLaunch({
