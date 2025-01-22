@@ -11,7 +11,7 @@
         <view class="role-cell">
           <view class="avatar">
             <text class="mark">卖</text>
-            <image class="img" :src="item.sellerAvatar"></image>
+            <image class="img" :src="item.sellerAvatar || '/static/images/profile.png'"></image>
           </view>
           <view class="nick-name">{{ item.sellerNickName }}</view>
         </view>
@@ -19,7 +19,7 @@
         <view class="role-cell">
           <view class="avatar">
             <text class="mark buyer">买</text>
-            <image class="img" :src="item.buyerAvatar"></image>
+            <image class="img" :src="item.buyerAvatar || '/static/images/profile.png'"></image>
           </view>
           <view class="nick-name">{{ item.buyerNickName }}</view>
         </view>
