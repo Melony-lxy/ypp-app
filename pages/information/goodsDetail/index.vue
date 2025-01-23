@@ -24,17 +24,17 @@
 		</view>
         <view class="title">{{ dataObj.productName }}</view>
         <view class="guarantee-row">
-         <view class="cell" v-if="dataObj.appraisalInstitutionId">
+         <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
-            <text>评级币</text>
+            <text>{{ dataObj.appraisalInstitutionId ? '评级币' : '无评级'}}</text>
           </view>
-          <view class="cell" v-if="dataObj.needTradeMargin">
+          <view class="cell">
             <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-            <text>保证金</text>
+            <text>{{ dataObj.needTradeMargin ? '保证金' : '无保证金'}}</text>
           </view>
-          <view class="cell" v-if="dataObj.transactionMode">
+          <view class="cell">
             <image class="icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-            <text>担保交易</text>
+            <text>{{ dataObj.transactionMode ? '担保交易' : '非担保交易'}}</text>
           </view>
         </view>
       </view>
