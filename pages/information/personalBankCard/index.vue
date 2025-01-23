@@ -4,15 +4,11 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定个人银行卡</text>
 		</view>
-		<text class="view-tab-title">选择绑定类型</text>
+		<!-- <text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
-			<text class="text-tab-content"
-				:class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'"
-				@click="tabIndex=0">本人银行卡</text>
-			<text class="text-tab-content"
-				:class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'"
-				@click="tabIndex=1">他人银行卡</text>
-		</view>
+			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="tabIndex=0">本人银行卡</text>
+			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="tabIndex=1">他人银行卡</text>
+		</view> -->
 
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
@@ -20,7 +16,7 @@
 					<text class="text-zdm">姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="阳光" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input :placeholder="name" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 
@@ -29,8 +25,7 @@
 					<text class="text-zdm">身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="311381201511228899" :disabled="true" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input :placeholder="certNo" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 
@@ -39,8 +34,7 @@
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="2012-12-12" :disabled="true" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input :placeholder="certBeginDate" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 
@@ -49,8 +43,7 @@
 					<text class="text-zdm">证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="2112-12-12" :disabled="true" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input :placeholder="certEndDate" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 
@@ -60,8 +53,7 @@
 					<text class="text-zdm">持卡人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -72,13 +64,12 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入卡号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="number" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-
-			<view class="view-input-box" @click="clickAreaOpen">
+			<!-- 
+			<view class="view-input-box" @click="clickAreaOpen" v-if="tabIndex==1">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">银行所在地区</text>
@@ -88,17 +79,16 @@
 					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
 
-			<view class="view-input-box" v-if="tabIndex==1">
+			<!-- <view class="view-input-box" v-if="tabIndex==1">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">持卡人身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -109,10 +99,8 @@
 					<text class="text-zdm">身份证有效期类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze" :class="idLicenseYxlx==1?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idLicenseYxlx=1">长期有效</text>
-					<text class="text-xuanze" :class="idLicenseYxlx==0?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idLicenseYxlx=0">非长期有效</text>
+					<text class="text-xuanze" :class="idLicenseYxlx==1?'text-xuanze-selected':'text-xuanze-unselected'" @click="idLicenseYxlx=1">长期有效</text>
+					<text class="text-xuanze" :class="idLicenseYxlx==0?'text-xuanze-selected':'text-xuanze-unselected'" @click="idLicenseYxlx=0">非长期有效</text>
 				</view>
 			</view>
 
@@ -142,22 +130,21 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
-			<view class="view-input-box" style="border: none;">
+			<!-- <view class="view-input-box" style="border: none;">
 				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
 					<view v-if="!ifJiesuan" class="jiesuan-unselected"></view>
 					<image v-if="ifJiesuan" class="jiesuan-selected" src="/static/images/login/xieyi_.png"></image>
 					<text class="text-zdm">默认为结算卡</text>
 				</view>
-			</view>
+			</view> -->
 		</view>
 		<label class="label-qd" @click="clickJumpName">确定</label>
 
-		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-			:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
+		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
 		</AreaSelect>
-		
+
 		<view>
 			<uni-popup ref="popupCaogao" type="center">
 				<view class="view-popup">
@@ -184,16 +171,10 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
+	import { addOrUpdateBankCard, queryRealNameInfo } from '@/api/pay/pay.js';
 	// 获取日期方法
 	const getDate = (type) => {
 		const date = new Date();
@@ -229,10 +210,19 @@
 	const shengIndex = ref(null);
 	const shiIndex = ref(null);
 	const quIndex = ref(null);
-	
+
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
-	
+
+
+
+	const name = ref('');
+	const certNo = ref('');
+	const certBeginDate = ref('');
+	const certEndDate = ref('');
+	const cardNo = ref('');
+	const cardNoPlaceholder = ref('输入卡号');
+
 	const closePopupCaogao = () => {
 		popupCaogao.value.close()
 	}
@@ -278,14 +268,41 @@
 
 
 	const clickJumpName = () => {
-		uni.navigateTo({
-			url: '/pages/information/enterpriseBankCard/index'
-		});
+		addOrUpdateBankCard({ userId: 0, cardNo: cardNo.value }).then(res => {
+			console.log(JSON.stringify(res))
+			if (res.code == 200) {
+				uni.navigateBack({
+					delta: 1
+				});
+			}
+
+		})
 	};
-	
+
 	onMounted(() => {
-		popupCaogao.value.open();
-		popupBaocun.value.open();
+		// popupCaogao.value.open();
+		// popupBaocun.value.open();
+	});
+	onLoad(() => {
+		queryRealNameInfo().then(res => {
+			console.log(JSON.stringify(res))
+			let realNameInfoVO = res.data.realNameInfoVO;
+			let settlementCardVO = res.data.settlementCardVO;
+			if (realNameInfoVO) {
+				name.value = realNameInfoVO.name;
+				certNo.value = realNameInfoVO.certNo;
+				certBeginDate.value = realNameInfoVO.certBeginDate;
+				certEndDate.value = !realNameInfoVO.certEndDate ? '长期' : realNameInfoVO.certEndDate;
+			}
+			if (settlementCardVO) {
+				if (!settlementCardVO.cardName) {
+					cardNoPlaceholder.value = '输入卡号';
+				} else {
+					cardNoPlaceholder.value = settlementCardVO.cardName;
+					cardNo.value = '';
+				}
+			}
+		})
 	});
 </script>
 
@@ -488,7 +505,7 @@
 			align-items: center;
 
 		}
-		
+
 		.view-popup {
 			width: 654rpx;
 			height: 292rpx;
@@ -496,14 +513,14 @@
 			border-radius: 24rpx;
 			display: flex;
 			flex-direction: column;
-		
+
 			.text-tuichu {
 				width: 654rpx;
 				height: 184rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-		
+
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 34rpx;
@@ -512,15 +529,15 @@
 				text-align: left;
 				font-style: normal;
 			}
-		
-		
+
+
 			.view-button {
 				width: 620rpx;
 				height: 108rpx;
 				// border-style: dotted;
 				display: flex;
 				flex-direction: row;
-		
+
 				.label-quxiao {
 					width: 309rpx;
 					height: 108rpx;
@@ -535,7 +552,7 @@
 					align-items: center;
 					justify-content: center;
 				}
-		
+
 				.label-queding {
 					width: 309rpx;
 					height: 108rpx;
@@ -551,7 +568,7 @@
 					justify-content: center;
 				}
 			}
-		
+
 		}
 	}
 </style>

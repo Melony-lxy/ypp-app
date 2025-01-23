@@ -93,33 +93,7 @@
 		console.log('App Launch')
 
 		// #ifdef APP-PLUS
-		// openinstall.init();
-		if (plus.os.name == "Android") {
-			plus.android.requestPermissions(["android.permission.READ_PHONE_STATE"], function(event) {
-				if (event.granted) {
-					console.log(event.granted);
-				}
-				if (event.deniedPresent) {
-					console.log(event.deniedPresent);
-				}
-				if (event.deniedAlways) {
-					console.log(event.deniedAlways);
-				}
-				// 配置初始化，设置 OAID 
-				var options = {
-					adEnabled: true
-				}
-				openinstall.configAndroid(options);
-				// 权限申请成功，不管用户是否同意，都需要做初始化
-				openinstall.init();
-				// 初始化完成后，才能做其他api调用
-				openinstall.registerWakeUp(function(result) {
-					console.log('wakeup : channel=' + result.channelCode + ', data=' + result.bindData);
-				});
-			}, function(event) {
-				// 权限申请错误
-			})
-		}
+		openinstall.init();
 		// #endif
 		if (ifLogin.value) {
 			TUILogin.login({

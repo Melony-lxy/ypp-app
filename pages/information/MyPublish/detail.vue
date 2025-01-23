@@ -259,8 +259,7 @@ import config from '@/config.js'
 import { format } from 'echarts'
 import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType } from '@/utils/common.js'
 import store from '@/store'
-const isAuthenticationBank =  computed(() => store.state.user.finishLevel === 2)
-
+const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
 const globalConfig = ref(config)
 const areaSelectPop = ref(false)

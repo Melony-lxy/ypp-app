@@ -233,8 +233,7 @@
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
 
-	const isAuthenticationBank = computed(() => store.state.user.finishLevel === 2)
-
+	const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 	const paging = ref(null);
 	const popup = ref(null);
 	const popupDelete = ref(null);

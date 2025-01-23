@@ -231,7 +231,7 @@
 
 	const authPopDom = ref(null)
 
-	const isAuthenticationBank = computed(() => store.state.user.finishLevel === 2)
+	const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
 	const paging = ref(null);
 	const selectTabIndex = ref(6);

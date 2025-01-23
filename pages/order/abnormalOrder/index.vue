@@ -17,7 +17,7 @@
         <block v-if="orderSource === '002' || orderSource === '003'">
           <view class="publish-pro-info">
             <view class="img-box">
-              <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
+              <image class="img" :src="dataInfo.itemImageUrl || dataInfo.pictureDetails.split(',')[0]" mode="aspectFit"></image>
             </view>
             <view class="right-info">
               <view class="title">{{ dataInfo.productName }}</view>

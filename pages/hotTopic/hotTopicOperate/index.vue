@@ -1,0 +1,443 @@
+<template>
+	<view class="container-hot">
+		<view class="header-hot">
+			<view class="title-xq">{{productName}}</view>
+			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
+		</view>
+
+		<view class="view-body-hot">
+			<image class="image_loone_snake" :src="productPic"></image>
+			<view class="view-gh-head">
+				<text>类型</text>
+				<image class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>
+				<text>筛选</text>
+				<view v-if="!tagNames" class="tag-box tag-box-have">
+					<view class="text-xzghlx">选择冠号标签类型</view>
+					<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
+				</view>
+				<view v-if="tagNames" class="tag-box tag-box-no">
+					{{tagNames}}
+				</view>
+			</view>
+			<view class="view-list-box">
+				<view class="view-select-tab">
+					<image :src="selectTabPicBuy" :style="{ zIndex: zIndexBuy }" @click="clickCkeckTab(1)"></image>
+					<image :src="selectTabPicSell" :style="{ zIndex: zIndexSell }" @click="clickCkeckTab(2)"></image>
+					<image :src="selectTabPicTransacted" :style="{ zIndex: zIndexTransacted }" @click="clickCkeckTab(3)"></image>
+				</view>
+				<view class="view-title">
+					<view>单价/数量</view>
+					<view>时间/标签</view>
+					<view @click="clickCkeckSort">{{selectSortInfo}}
+						<image class="image-sort" :src="selectSortPic" ></image>
+					</view>
+				</view>
+				<image class="image-head-list" :src="selectListHeadPic"></image>
+				<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
+					<view>¥1289800</view>
+					<view>2025-01-02 15:20</view>
+					<view>1,000,000张</view>
+					<view>标百、如意王标百(25(各1个)+068</view>
+					<view></view>
+				</view>
+			</view>
+		</view>
+		<view class="view-foot-hot">
+			<image class="image-button" @click="clickBuy" src="/static/images/hotTopic/publish_buy.png"></image>
+			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+
+	const productCategoryId = ref('');
+	const productName = ref('');
+	const productPic = ref('');
+	const selectTab = ref(1);
+	const selectTabPicBuy = ref('/static/images/hotTopic/buy_1.png');
+	const selectTabPicSell = ref('/static/images/hotTopic/sell_1.png');
+	const selectTabPicTransacted = ref('/static/images/hotTopic/transacted_1.png');
+	const selectListHeadPic = ref('/static/images/hotTopic/red_head.png');
+	const zIndexBuy = ref(30);
+	const zIndexSell = ref(20);
+	const zIndexTransacted = ref(10);
+	const tagNames = ref('散钞、全偶数(02468)、国门头(086头)、毛泽东生辰(1893结尾)');
+	// const tagNames = ref('');
+	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
+	const selectSortInfo = ref('价格排序');
+	const selectSortIndex = ref(0);
+
+	const clickBack = () => {
+		console.log('返回。。。')
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+	const clickBuy = () => {
+		console.log('发布。。。')
+	};
+	const clickSell = () => {
+		console.log('出售。。。')
+	};
+	const clickCkeckTab = (selectTabParam) => {
+		selectTab.value = selectTabParam;
+		if (selectTab.value == 1) {
+			selectTabPicBuy.value = '/static/images/hotTopic/buy_1.png';
+			selectTabPicSell.value = '/static/images/hotTopic/sell_1.png';
+			selectTabPicTransacted.value = '/static/images/hotTopic/transacted_1.png';
+			selectListHeadPic.value = '/static/images/hotTopic/red_head.png';
+			zIndexBuy.value = 30;
+			zIndexSell.value = 20;
+			zIndexTransacted.value = 10;
+		} else if (selectTab.value == 2) {
+			selectTabPicBuy.value = '/static/images/hotTopic/buy_2.png';
+			selectTabPicSell.value = '/static/images/hotTopic/sell_2.png';
+			selectTabPicTransacted.value = '/static/images/hotTopic/transacted_2.png';
+			selectListHeadPic.value = '/static/images/hotTopic/blue_head.png';
+			zIndexBuy.value = 10;
+			zIndexSell.value = 30;
+			zIndexTransacted.value = 10;
+		} else if (selectTab.value == 3) {
+			selectTabPicBuy.value = '/static/images/hotTopic/buy_3.png';
+			selectTabPicSell.value = '/static/images/hotTopic/sell_3.png';
+			selectTabPicTransacted.value = '/static/images/hotTopic/transacted_3.png';
+			selectListHeadPic.value = '/static/images/hotTopic/yellow_head.png';
+			zIndexBuy.value = 10;
+			zIndexSell.value = 20;
+			zIndexTransacted.value = 30;
+		} else {}
+	};
+	const clickCkeckSort = () => {
+		if (selectSortIndex.value == 0 || selectSortIndex.value == 1) {
+			selectSortPic.value = '/static/images/hotTopic/price_desc.png';
+			selectSortIndex.value = 2;
+			selectSortInfo.value = '按价格降序';
+		} else if (selectSortIndex.value == 2) {
+			selectSortPic.value = '/static/images/hotTopic/price_asc.png';
+			selectSortIndex.value = 1;
+			selectSortInfo.value = '按价格升序';
+		} else {}
+	};
+
+	onLoad((options) => {
+		if (options) {
+			productCategoryId.value = options.productCategoryId || "";
+			if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
+				productPic.value = '/static/images/hotTopic/snake_background.png';
+				productName.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
+			} else if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
+				productPic.value = '/static/images/hotTopic/loong_background.png';
+				productName.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info;
+			} else {}
+		}
+	});
+</script>
+
+<style scoped lang="scss">
+	.container-hot {
+		width: 750rpx;
+		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		overflow-y: hidden;
+		font-family: PingFangSC, PingFang SC;
+
+		.header-hot {
+			width: 750rpx;
+			height: 206rpx;
+			flex-grow: 0;
+			flex-shrink: 0;
+			background: #FFFFFF;
+			position: relative;
+
+			.back-button {
+				width: 36rpx;
+				height: 36rpx;
+				position: absolute;
+				left: 28rpx;
+				top: 126rpx;
+			}
+
+			.title-xq {
+				width: 750rpx;
+				height: 36rpx;
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				position: absolute;
+				top: 126rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+		}
+
+		.view-body-hot {
+			flex-grow: 0;
+			flex-shrink: 0;
+			flex: 1;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			background: #F8F8F8;
+
+			.image_loone_snake {
+				width: 750rpx;
+				height: 300rpx;
+				flex-grow: 0;
+				flex-shrink: 0;
+			}
+
+			.view-gh-head {
+				width: 750rpx;
+				height: 210rpx;
+				flex-grow: 0;
+				flex-shrink: 0;
+				background: #F8F8F8;
+				border-radius: 24rpx 24rpx 0rpx 0rpx;
+				z-index: 99;
+				position: relative;
+
+				&:nth-child(2) {
+					margin-top: -20px;
+				}
+
+				text {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					position: absolute;
+					top: 30rpx;
+
+					&:nth-child(1) {
+						left: 28rpx;
+					}
+
+					&:nth-child(3) {
+						right: 28rpx;
+					}
+				}
+
+				.image_filter {
+					width: 34rpx;
+					height: 28rpx;
+					position: absolute;
+					top: 30rpx;
+					right: 88rpx;
+				}
+
+				.tag-box {
+					position: absolute;
+					width: 694rpx;
+					height: 116rpx;
+					background: #FFFFFF;
+					border-radius: 12rpx;
+					left: 28rpx;
+					top: 74rpx;
+
+				}
+
+				.tag-box-have {
+					display: flex;
+					justify-content: center;
+					align-items: center;
+
+					.text-xzghlx {
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #B6802B;
+						line-height: 26rpx;
+					}
+
+					.image-jr {
+						width: 26rpx;
+						height: 26rpx;
+						margin-left: 12rpx;
+					}
+				}
+
+				.tag-box-no {
+					padding: 20rpx;
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #B6802B;
+					line-height: 38rpx;
+				}
+			}
+
+			.view-list-box {
+				flex-grow: 0;
+				flex-shrink: 0;
+				width: 750rpx;
+				// height: 70rpx;
+				// border: 1rpx solid;
+				// overflow: visible;
+
+
+				.view-select-tab {
+					width: 750rpx;
+					height: 70rpx;
+					position: sticky;
+					top: 0;
+					z-index: 999;
+
+					image {
+						width: 268rpx;
+						height: 70rpx;
+
+						//从第二个子元素开始应用 
+						&:nth-child(n+2) {
+							margin-left: -28rpx;
+						}
+					}
+				}
+
+				.view-title {
+					width: 750rpx;
+					height: 64rpx;
+					background: linear-gradient(180deg, #FFFFFF 0%, #F8F8F8 100%);
+					// border: 1rpx solid;
+					position: sticky;
+					top: 70rpx;
+					z-index: 999;
+
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+					// justify-content: center;
+
+					font-weight: 400;
+					font-size: 24rpx;
+
+					line-height: 24rpx;
+
+					view:nth-child(1) {
+						color: #656565;
+						margin-left: 48rpx;
+					}
+
+					view:nth-child(2) {
+						color: #656565;
+						margin-left: 70rpx;
+					}
+
+					view:nth-child(3) {
+						color: #00B0F9;
+						margin-left: 230rpx;
+						display: flex;
+						align-items: center;
+
+						.image-sort {
+							width: 20rpx;
+							height: 24rpx;
+							margin-left: 4rpx;
+						}
+					}
+
+
+
+				}
+
+				.image-head-list {
+					width: 694rpx;
+					height: 104rpx;
+					margin-left: 28rpx;
+					position: sticky;
+					top: 134rpx;
+				}
+
+				.view-list-little-box {
+					width: 694rpx;
+					height: 116rpx;
+					margin-left: 28rpx;
+					padding-left: 20rpx;
+					position: relative;
+					background: #FFFFFF;
+					background: rgba(255, 255, 255, 0.5);
+
+					&:nth-child(4) {
+						border-radius: 20rpx 20rpx 0rpx 0rpx;
+						margin-top: -110rpx;
+					}
+
+					view:nth-child(1) {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #FF5500;
+						line-height: 28rpx;
+						position: absolute;
+						left: 20rpx;
+						top: 24rpx;
+					}
+
+					view:nth-child(2) {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						position: absolute;
+						left: 198rpx;
+						top: 28rpx;
+					}
+
+					view:nth-child(3) {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+						position: absolute;
+						left: 20rpx;
+						bottom: 12rpx;
+					}
+
+					view:nth-child(4) {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+						position: absolute;
+						left: 198rpx;
+						bottom: 12rpx;
+					}
+
+					view:nth-child(5) {
+						width: 654rpx;
+						height: 2rpx;
+						border: 1rpx solid #D8D8D8;
+						position: absolute;
+						bottom: 0;
+					}
+				}
+			}
+		}
+
+		.view-foot-hot {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 750rpx;
+			height: 172rpx;
+			padding-top: 32rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+
+			.image-button {
+				width: 368rpx;
+				height: 84rpx;
+
+				&:first-child {
+					margin-left: 28rpx;
+				}
+
+				&:last-child {
+					margin-left: -42rpx;
+				}
+			}
+		}
+	}
+</style>

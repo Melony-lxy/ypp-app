@@ -4,7 +4,6 @@
     <custom-nav-bar>我买到的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
-		<!-- <view @click="showModalHandle">showModalHandle</view> -->
       <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
@@ -24,7 +23,6 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
-			<!-- <button @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button> -->
             <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
@@ -145,9 +143,8 @@
 		  </block>
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
-		    <view class="action-row">
-				<!-- <button class="btn disabled" disabled>待发货</button> -->
-		  		<button class="btn disabled" disabled>待发货</button>
+		    <view class="action-row" @tap="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">
+		  		<button class="btn btn-confirm">提醒发货</button>
 		    </view>
 		  </block>
           <!-- 待签收 -->
@@ -163,7 +160,6 @@
 		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
-		   <!-- <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons> -->
 		 </view>
           <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="label">快递单号:</view>
@@ -209,7 +205,7 @@ import PlatformIntervention from '../components/PlatformIntervention.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-import { saveBargainOrder, testPay } from '/api/order/order.js'
+import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 import { getCurrentInstance } from 'vue'
@@ -284,6 +280,7 @@ const orderInfo_map = {
 	'002': 'packageOrderInfoVO',
 	'003': 'commonOrderInfoVO'
 }
+
 const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
 
 const getCrownNumbers = (arr = []) => {
@@ -294,9 +291,7 @@ const getCrownNumbers = (arr = []) => {
 	})
 	return str.substr(1)
 }
-const testPayHandle = async(orderCode)=> {
-  const res = await testPay({ orderCode })
-}
+
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -456,6 +451,16 @@ const remidMarginPay = async(orderCode) => {
   	duration: 2000,
   	icon:"none"
   })	
+}
+//提醒发货
+const remindDeliverGoods = async(orderCode) => {
+   const res = await urgSentItem({ orderCode })	
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
 }
 
 onLoad((e) => { })

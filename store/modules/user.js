@@ -45,7 +45,7 @@ const user = {
 		memberNumber: storage.get(constant.memberNumber),
 		//邀请人数
 		inviterCount: storage.get(constant.inviterCount),
-		// 是否完成   0未完成  1实名认证成功 2银行卡绑定成功
+		// 是否完成   0未完成  2实名认证成功 3银行卡绑定成功
 		finishLevel: storage.get(constant.finishLevel),
 		// 1 - 个人，2 - 企业
 		verificationType: storage.get(constant.verificationType),

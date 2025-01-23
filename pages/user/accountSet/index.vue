@@ -22,22 +22,23 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view> -->
 				<!-- <view class="view-line"></view> -->
+				<!--{{verificationType==1?'个人用户':'企业用户'}}-->
 				<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx;">
 					<text class="text-name">实名认证</text>
-					<view class="text-wc" v-if="finishLevel==2">
+					<view class="text-wc" v-if="finishLevel==2||finishLevel==3">
 						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-						已实名认证{{verificationType==1?'个人用户':'企业用户'}}
+						已实名认证
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<!-- <view class="view-line2"></view> -->
-				<!-- <view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
+				<view class="view-line2"></view>
+				<view class="view-little" @click="clickBdyhk" style="margin-top: 0rpx;margin-left: 0rpx; border-radius: 0rpx;">
 					<text class="text-name">绑定银行卡</text>
-					<view class="text-wc">
+					<view class="text-wc" v-if="finishLevel==3">
 						已绑定
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
-				</view> -->
+				</view>
 			</view>
 
 
@@ -120,7 +121,8 @@
 
 <script setup>
 	import {
-		ref,computed
+		ref,
+		computed
 	} from 'vue';
 	import {
 		onShow
@@ -171,6 +173,7 @@
 
 
 	const clickSmrz = () => {
+		popupYhk.value.close();
 		uni.navigateTo({
 			// url: '/pages/information/nameAuth/index'
 			url: '/pages/information/personalNmaeAuth/index'
@@ -178,10 +181,13 @@
 	};
 
 	const clickBdyhk = () => {
-		popupYhk.value.open()
-		// uni.navigateTo({
-		// 	url: '/pages/information/nameAuth/index'
-		// });
+		if (!finishLevel.value || finishLevel.value == 1) {
+			popupYhk.value.open()
+		} else {
+			uni.navigateTo({
+				url: '/pages/information/personalBankCard/index'
+			});
+		}
 	};
 
 	// 隐私协议

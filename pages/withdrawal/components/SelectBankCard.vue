@@ -11,8 +11,9 @@
     
 	<view class="pop-body">
 	  <view class="card-item">
-	  	 <text class="bank-name">{{ cardData.cardName }}</text>
-		 <text>更改银行卡 <uni-icons custom-prefix="custom-icon" type="right" color="#C2C2C2" size="18"></uni-icons></text>
+	  	 <!-- <text class="bank-name">{{ cardData.cardName }}</text> -->
+		 <text class="bank-name">123</text>
+		 <text class="edit">更改银行卡 <uni-icons custom-prefix="custom-icon" type="right" color="#00B0F9" size="18"></uni-icons></text>
 	  </view>
 	  
 <!-- 	  <view class="card-item" v-for="(bank, i) in dataList" @click="setBankId(bank)" :class="(bank.id === currentBankId) && 'current'" :key="`b-${i}`">
@@ -115,6 +116,7 @@ defineExpose({ openPop })
 	 display: flex;
 	 justify-content: space-between;
 	 align-items: center;
+	 font-size: 30rpx;
 	 
 	 &.current {
 		 background: url('/static/images/information/checkbox.png') no-repeat right center;
@@ -130,8 +132,15 @@ defineExpose({ openPop })
 	 }
 	 .bank-name {
 		font-weight: 400;
-		font-size: 30rpx;
 		color: #2C2E3A; 
+	 }
+	 .edit { 
+		 color: #00B0F9;
+	  }
+	 .right {
+		 vertical-align: middle;
+		 display: inline-block;
+		 margin-top: -10rpx;
 	 }
   }
   

@@ -2,17 +2,16 @@
 const config = {
 	//正式环境url地址
 	baseUrl: 'https://yipinhui.shop/behind',
-	//本地url地址1114
+	//本地url地址
 	// baseUrl: '/apibehind',
+	//测试环境url地址
 	// baseUrl: 'http://1.15.232.172:8080',
-	// baseUrl: 'http://192.168.1.88:8080',
-	// baseUrl: 'http://192.168.1.97:8080',
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
 		// version: "1.0.0",
 		deviceType: "Android",
-		appVersion: "1.1.4",
+		appVersion: "1.1.5",
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",

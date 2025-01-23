@@ -22,7 +22,9 @@ const accountList = ref([])
 const currentAccountId = ref('')
 const balanceQueryHandle = async() => {
 	const userId = uni.getStorageSync('storage_data').vuex_user_Id
-	const res = await balanceQuery({ userId })
+	uni.showLoading({ title: '' })
+	const res = await balanceQuery({ userId }).catch(() => { uni.hideLoading() })
+	uni.hideLoading()
 	if(res.code !== 200) return
 	const { accountVOS }  = res.data
 	accountList.value = accountVOS

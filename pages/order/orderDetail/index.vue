@@ -42,7 +42,7 @@
 		 <block v-if="orderSource === '002' || orderSource === '003'">
 			 <view class="publish-pro-info">
 				<view class="img-box">
-				  <image class="img" :src="dataInfo.itemImageUrl || (dataInfo.pictureDetails && dataInfo.pictureDetails.split(',')[0])" mode="aspectFit"></image>
+				  <image class="img" :src="imageList[0]" @tap="previewImage(0, imageList)" mode="aspectFit"></image>
 				</view>
 				<view class="right-info">
 				  <view class="title">{{ dataInfo.productName }}</view>
@@ -94,8 +94,8 @@
             </view>
 			<!-- itemImageUrl -->
 			<view class="imageListBox">
-				<view v-for="image in dataInfo.sentPictUrls" class="image-item">
-					<image class="uni-uploader__img" :src="image"  @tap="previewImage" mode="aspectFit" :data-src="image"></image>
+				<view v-for="(image, i) in dataInfo.sentPictUrls" class="image-item">
+					<image class="uni-uploader__img" :src="image" @tap="previewImage(i, dataInfo.sentPictUrls)" mode="aspectFit" :data-src="image"></image>
 				</view>
 			</view>
           </view>
@@ -115,6 +115,10 @@
         <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
+		<button class="contact-btn" @click="makePhoneCall((pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
+		  <image src="/static/images/order/phone-gray.png"></image>
+		  电话
+		</button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
 			<!--支付保证金 -->
@@ -152,7 +156,7 @@
 			  <view class="right-info">
 			    <view class="btn-group">
 			      <!-- <button class="btn">申请售后</button> -->
-			      <button class="btn disabled">待发货</button>
+			      <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button>
 			    </view>
 			  </view>
 			</block>	
@@ -271,7 +275,7 @@ const MAP_STATUS = ref({
 })
 
 **/
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -287,6 +291,7 @@ const orderCode = ref('')
 const _params = ref(null)
 const dataInfo = ref(null)
 const payHave = ref(false)
+const imageList = ref([])
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
@@ -300,6 +305,18 @@ const toggleEvent = () => {
 const uploadImageList = computed(() => {
 	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
 })
+
+//提醒发货
+const remindDeliverGoods = async(orderCode) => {
+   const res = await urgSentItem({ orderCode })	
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
+}
+
 //取消订单
 const cancelOrderPopDom = ref(null)
 const currentOrderCode = ref('')
@@ -313,6 +330,19 @@ const canclOrderCallBack = async () => {
   })
   uni.navigateTo({
     url: '/pages/order/myBought/index'
+  })
+}
+
+const makePhoneCall = async (phoneNumber) => {
+  console.log(phoneNumber)
+  uni.makePhoneCall({
+    phoneNumber, // 电话号码
+    success: function () {
+      console.log("拨打电话成功！")
+    },
+    fail: function () {
+      console.log("拨打电话失败！")
+    }
   })
 }
 
@@ -341,13 +371,7 @@ const SELLER_TITLE = {
   // 1: '继续支付',
 }
 
-const getTitle = computed(() => {
-  if(pageType.value === 1) {
-	return BUYER_TITLE[orderStatus.value] || '订单详情'  
-  } else {
-	return SELLER_TITLE[orderStatus.value] || '订单详情' 
-  }
-})
+const getTitle = computed(() => ((pageType.value === 1) ? BUYER_TITLE[orderStatus.value] : SELLER_TITLE[orderStatus.value]) || '订单详情')
 
 const getAvatar = computed(() => {
 	return ((pageType.value === 1)  ? dataInfo.value.sellerAvatar 
@@ -408,11 +432,11 @@ const remindHandle = async() => {
 }
 
 //预览
-const previewImage = (e) => {
-  const currentImg = e.target.dataset.src
+const previewImage = (i, list) => {
+  const currentImg = list[i]
   uni.previewImage({
   	current: currentImg,
-  	urls: dataInfo.value.sentPictUrls
+  	urls: list
   })
 }
 
@@ -446,7 +470,10 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '003': commonDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
-  
+  const { itemImageUrl, pictureDetails } = dataInfo.value
+  const _itemImageUrl = itemImageUrl && itemImageUrl.split(',')
+  const _pictureDetails =  pictureDetails && pictureDetails.split(',')
+  imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
   //我卖出的待发货发货超时
   if(pageType.value == 2 && dataInfo.value.orderStatus == 2) {

@@ -7,7 +7,7 @@
       <view class="relate-colum mine">
         <view class="sub-title">{{ title[0] }}</view>
 		<view v-if="otherData && showAvatar" class="avatar-info">
-			<image :src="otherData.buyerAvatar" class="avatar"></image>
+			<image :src="otherData.buyerAvatar || '/static/images/profile.png'" class="avatar"></image>
 			<text>{{ otherData.buyerNickName }}</text>
 		</view>
         <view class="item-row" v-for="(item, i) in _data[0]" :key="`m-${i}`">
@@ -27,7 +27,7 @@
       <view class="relate-colum sellers">
         <view class="sub-title">{{ title[1] }}</view>
 		<view v-if="otherData && showAvatar" class="avatar-info">
-			<image class="avatar" :src="otherData.sellerAvatar"></image>
+			<image class="avatar" :src="otherData.sellerAvatar || '/static/images/profile.png'"></image>
 			<text>{{ otherData.sellerNickName }}</text>
 		</view>
         <view class="item-row" v-for="(item, i) in _data[1]" :key="`s-${i}`">

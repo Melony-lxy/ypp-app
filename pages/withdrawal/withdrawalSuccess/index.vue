@@ -2,17 +2,22 @@
   <view class="container">
     <custom-nav-bar>
 		<text>提现</text>
-        <template #right><navigator class="record-btn" url="/pages/withdrawal/record/index">记录</navigator></template>
+        <!-- <template #right><navigator class="record-btn" url="/pages/withdrawal/record/index">记录</navigator></template> -->
     </custom-nav-bar>
 
     <view class="success-box">
-      <view class="title">恭喜您提现成功</view>
-      <view class="sub-info">您的余额️将在1个工作日后转入您的银行卡，届时请注意查收。</view>
-	  <navigator url="/pages/withdrawal/index"><button class="subimt-btn">好的</button></navigator>
+      <view class="title">提现受理中</view>
+      <view class="sub-info">您的提现处理将在1个工作日后给您反馈，届时请注意查看结果。</view>
+	  <button class="subimt-btn" @click="navBack">好的</button>
 	  <navigator url="/" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
     </view>
   </view>
 </template>
+<script setup>
+const navBack = () => {
+  uni.navigateBack({ delta: 1 })
+}
+</script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
 .container {
