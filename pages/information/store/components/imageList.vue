@@ -60,7 +60,7 @@
 	loading.value = true
 	const params = {
 	  pageNum: state.pages.page -1,
-	  pageSize: 15,
+	  pageSize: 25,
 	  ...props._params
 	}
 	myPublishList(params).then((res) => {

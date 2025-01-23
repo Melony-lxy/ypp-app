@@ -11,19 +11,30 @@
 			</view>
 			<image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image>
 		</view>
+	
 		<view class="view-body">
-			<view class="view-zixun" @click="jumpRedian">
-				<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
-
-				<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
-					<swiper-item class="swiper-item-class" v-for="item in newsList">
-						<text class="text-redian-ming">{{item.noticeTitle}}</text>
-						<text class="text-redian-shijian">{{item.createTime}}</text>
-					</swiper-item>
-				</swiper>
-
-
-				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			<z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+			  <template #refresher="{ refresherStatus }">
+			    <customRefresher :status="refresherStatus" />
+			  </template>
+			  <template #loadingMoreNoMore>
+			    <customNomore />
+			  </template>
+			
+			<view>
+				<view class="view-zixun" @click="jumpRedian">
+					<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
+				
+					<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
+						<swiper-item class="swiper-item-class" v-for="item in newsList">
+							<text class="text-redian-ming">{{item.noticeTitle}}</text>
+							<text class="text-redian-shijian">{{item.createTime}}</text>
+						</swiper-item>
+					</swiper>
+				
+				
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
 			</view>
 			<!-- 一键查价配号 -->
 			<view class="one-touch-panel">
@@ -89,15 +100,16 @@
 				</view>
 			</view>
 			<!-- 出售 -->
-			<imageList :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
+			<imageList ref="imageListDom" :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
 			<!-- 成交 -->
 			<view v-if="currentTabIndex === 1">
 				<view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 					<DealList :tab-value="currentSecondTab" />
 				</view>
 			</view>
-
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
+			</z-paging>
+			
 
 			<!-- 一键查询pop -->
 			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange" :safeArea="false">
@@ -129,6 +141,8 @@
 				</view>
 			</uni-popup>
 		</view>
+		
+		
 	</view>
 </template>
 
@@ -143,6 +157,9 @@
 	import { myPublishList } from '@/api/information/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+	import { getOrderBuyerList } from '@/api/order/order.js'
 
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
@@ -150,7 +167,7 @@
 	const searchTimes = ref(0);
 	const subTabMenu = ref(['出售', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
-	const currentTabIndex = ref(0)
+	const currentTabIndex = ref('')
 	const currentSecondTab = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 
@@ -166,6 +183,18 @@
 	})
 	// 资讯数据
 	const newsList = ref([]);
+	
+	
+	const paging = ref(null)
+	const dataList = ref([])
+	const queryList = (pageNo, pageSize) => {
+		const _oldIndex = currentTabIndex.value || 0
+		currentTabIndex.value = ''
+		setTimeout(() => {
+			currentTabIndex.value = _oldIndex
+			paging.value.complete([1])
+		}, 10)
+	}
 
 	const clickSetting = () => {
 		uni.navigateTo({
@@ -320,18 +349,6 @@
 </script>
 
 <style scoped lang="scss">
-	// <view class="section-box hot-info">
-	//   <view class="hot-cell">
-	// 	<image class="img" src="/static/images/home/snake-note.png"></image>
-	// 	<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-	// 	<view class="title">2025蛇年贺岁纪念钞</view>
-	//   </view>
-	//   <view class="hot-cell">
-	//   	<image class="img" src="/static/images/home/dragon-note.png"></image>
-	//   	<view class="top-rank">&nbsp;</view>
-	//   	<view class="title">2025蛇年贺岁纪念钞</view>
-	//   </view>
-	// </view>
 	.hot-info {
 		padding: 0 !important;
 		display: flex;
@@ -582,6 +599,7 @@
 
 		.view-zixun {
 			width: 694rpx;
+			height: 124rpx;
 			flex: 0 0 124rpx;
 			background: linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 100%);
 			border-radius: 12rpx;
