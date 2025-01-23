@@ -501,7 +501,7 @@
 	}
 
 	onShow(() => {
-		authenticationPopDom.value.close()
+		authenticationPopDom.value && authenticationPopDom.value.close()
 		// console.log('ifLogin.value:' + ifLogin.value)
 		if (!ifLogin.value) {
 			uni.reLaunch({

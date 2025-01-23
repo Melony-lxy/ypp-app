@@ -21,8 +21,10 @@
       <view class="card-info">
         <image class="bank-logo" :src="settlementCard.logo" mode="heightFix"></image>
         <text>{{ settlementCard.cardName }}</text>
-        <navigator url="/pages/information/personalBankCard/index" style="display: inline-block;"><text style="color:#00B0F9; margin-left: 12rpx;">更改</text></navigator>
-        <uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
+        <navigator url="/pages/information/personalBankCard/index" style="display: inline-block;">
+			<text style="color:#00B0F9; margin-left: 12rpx;">更改</text>
+			<uni-icons custom-prefix="custom-icon" color="#C2C2C2" type="right" size="16"></uni-icons>
+		</navigator>
       </view>
     </view>
 	<navigator url="/pages/information/personalBankCard/index" v-else>
