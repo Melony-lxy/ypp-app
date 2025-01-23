@@ -1,4 +1,3 @@
-
 <template>
   <view class="child-item" :class="{ isShow }" @click="goToDetail(item)">
     <view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
