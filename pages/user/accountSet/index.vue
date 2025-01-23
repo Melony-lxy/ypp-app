@@ -22,11 +22,12 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view> -->
 				<!-- <view class="view-line"></view> -->
+				<!--{{verificationType==1?'个人用户':'企业用户'}}-->
 				<view class="view-little" @click="clickSmrz" style="margin-top: 0rpx;margin-left: 0rpx;">
 					<text class="text-name">实名认证</text>
 					<view class="text-wc" v-if="finishLevel==2||finishLevel==3">
 						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-						已实名认证{{verificationType==1?'个人用户':'企业用户'}}
+						已实名认证
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
