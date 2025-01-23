@@ -10,7 +10,7 @@
 	      />
 	    </view>
 	  </view>
-	  <view class="loading" v-if="!noMoreData">加载中…</view>
+	 <!-- <view class="loading" v-if="!noMoreData">加载中…</view> -->
 	  <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view>
   </view>
 </template>
@@ -69,13 +69,13 @@
 		const list = rows || []	
 		state.totalList.push(...list)
 		loadNextItem()
-		if(params.pageNum + 2 > totalPages) noMoreData.value = true
+		//if(params.pageNum + 2 > totalPages) noMoreData.value = true
 	})
   }
 
   /** @加载更多 **/
   onReachBottom(() => {
-	if(noMoreData.value) return
+	//if(noMoreData.value) return
     state.pages.page++
 	loading.value = true
     getData()
