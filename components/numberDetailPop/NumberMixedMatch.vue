@@ -311,6 +311,7 @@
 	const popupTag = ref(null);
 	const tagName = ref('');
 	const tagIntroduction = ref('');
+	const rateId = ref('');
 
 	const popNumberDetail = ref(null);
 	const popNumberDetailList = ref(null);
@@ -567,7 +568,8 @@
 	const getNumDetailMethod = () => {
 		getNumDetail({
 			crownType: props.crownType,
-			number: props.numberFirst
+			number: props.numberFirst,
+			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
 			console.log('objData:' + JSON.stringify(objData))
@@ -583,6 +585,7 @@
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = index2;
 		updateRateForm.value.rateId = id;
+		rateId.value = id;
 	};
 
 	const goYJList = () => {

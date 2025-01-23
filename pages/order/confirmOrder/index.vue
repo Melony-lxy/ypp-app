@@ -55,18 +55,10 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		buyer2Pay
-	} from '/api/trade/trade.js';
-	import {
-		saveBargainOrder
-	} from '/api/order/order.js';
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { buyer2Pay, addressList } from '/api/trade/trade.js';
+	import { saveBargainOrder } from '/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import AddressPop from '@/components/addressPop/AddressPop.vue';
 	const payHave = ref(false);
@@ -108,7 +100,7 @@
 			"userAddressId": addressId.value
 		}).then(res => {
 			console.log(JSON.stringify(res))
-			orderCode.value=res.data.orderCode;
+			orderCode.value = res.data.orderCode;
 			// payTotal.value=res.data.amount;
 			payHave.value = true;
 		})
@@ -136,6 +128,20 @@
 				total.value = buyVo.total || 0.1;
 			})
 		}
+		addressList().then(res => {
+			console.log(JSON.stringify(res))
+			let objList = res.data;
+			objList.forEach(obj => {
+				if (obj.isDefault) {
+					ifHaveAddress.value = true;
+					addressId.value = obj.id + '';
+					receiverName.value = obj.receiverName;
+					receiverPhone.value = obj.receiverPhone;
+					addressName.value = obj.province + obj.city + obj.district + obj.detailAddress;
+				}
+			})
+
+		})
 	})
 </script>
 

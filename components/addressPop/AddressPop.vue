@@ -31,17 +31,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-	import {
-		addressList
-	} from '/api/trade/trade.js';
+	import { ref, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { addressList } from '/api/trade/trade.js';
 	const props = defineProps({
 		addressId: {
 			type: String,
@@ -63,7 +55,7 @@
 	const clickSelect = (item) => {
 		console.log(JSON.stringify(item))
 		selectId.value = item.id;
-		emit('updateAddress',item);
+		emit('updateAddress', item);
 		emit('close');
 	};
 
