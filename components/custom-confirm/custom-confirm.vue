@@ -7,7 +7,7 @@
 		  <slot></slot>
 	  </view>
       <view class="confirm-group">
-        <button class="confirm-button" @click="close">取消</button>
+        <button class="confirm-button" @click="close">{{ props.cancelText }}</button>
         <button class="confirm-button btn-ok" @click="emits('sumitEvent')">
           {{ props.confirmText }}
         </button>
@@ -28,6 +28,10 @@ const props = defineProps({
   confirmText: {
     type: String,
     default: "确认",
+  },
+  cancelText: {
+    type: String,
+    default: "取消",
   },
   check: {
     type: Function,

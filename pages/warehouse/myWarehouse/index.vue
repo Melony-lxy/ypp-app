@@ -226,8 +226,8 @@
 		</view>
 		
 		<!-- 实名认证pop -->
-		<custom-confirm ref="authenticationPopDom" title="提示" confirmText="去实名" @sumitEvent="goToAuth">
-		   您还未实名认证，请先去实名哦～
+		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
+		   <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		 </custom-confirm>
 	</view>
 </template>

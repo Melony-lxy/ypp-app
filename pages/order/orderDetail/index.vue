@@ -371,13 +371,7 @@ const SELLER_TITLE = {
   // 1: '继续支付',
 }
 
-const getTitle = computed(() => {
-  if(pageType.value === 1) {
-	return BUYER_TITLE[orderStatus.value] || '订单详情'  
-  } else {
-	return SELLER_TITLE[orderStatus.value] || '订单详情' 
-  }
-})
+const getTitle = computed(() => ((pageType.value === 1) ? BUYER_TITLE[orderStatus.value] : SELLER_TITLE[orderStatus.value]) || '订单详情')
 
 const getAvatar = computed(() => {
 	return ((pageType.value === 1)  ? dataInfo.value.sellerAvatar 

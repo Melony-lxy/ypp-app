@@ -4,7 +4,6 @@
     <custom-nav-bar>我买到的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
-		<!-- <view @click="showModalHandle">showModalHandle</view> -->
       <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
@@ -24,7 +23,6 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
-			<!-- <button @click="testPayHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus == 1" class="btn">支付测试</button> -->
             <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
@@ -162,7 +160,6 @@
 		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
-		   <!-- <uni-icons custom-prefix="custom-icon" color="#666" type="clear" size="26"></uni-icons> -->
 		 </view>
           <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="label">快递单号:</view>
