@@ -134,10 +134,11 @@
 	const title = ref('');
 	const guanhao = ref('');
 	const rateEdit = ref(false);
-	
+
 	const popupTag = ref(null);
 	const tagName = ref('');
 	const tagIntroduction = ref('');
+	const rateId = ref('');
 
 	const popNumberDetail = ref(null);
 	const popRemark = ref(null);
@@ -233,7 +234,7 @@
 			emit('close');
 		}
 	}
-	
+
 	const clickTag = (name, introduction) => {
 		popupTag.value.open();
 		tagName.value = name;
@@ -300,7 +301,8 @@
 	const getNumDetailMethod = () => {
 		getNumDetail({
 			crownType: props.crownType,
-			number: props.numberFirst
+			number: props.numberFirst,
+			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
 			console.log('objData:' + JSON.stringify(objData))
@@ -316,6 +318,7 @@
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = index2;
 		updateRateForm.value.rateId = id;
+		rateId.value = id;
 	};
 
 	onLoad(() => {
@@ -1006,13 +1009,14 @@
 		}
 
 	}
-	
+
 	.image-guanbi-white {
 		height: 56rpx;
 		width: 56rpx;
 		margin-left: 300rpx;
 		margin-top: 56rpx;
 	}
+
 	.view-popup-tag {
 		width: 674rpx;
 		height: 848rpx;
@@ -1023,8 +1027,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-	
-		
+
+
 		.text-tag-name {
 			height: 40rpx;
 			width: auto;
@@ -1041,12 +1045,12 @@
 			font-size: 40rpx;
 			color: #B6802B;
 			line-height: 40rpx;
-	
+
 			display: flex;
 			// align-items: center;
 			// justify-content: center;
 		}
-	
+
 		.text-hanyi {
 			font-family: PingFangSC, PingFang SC;
 			font-weight: 600;
@@ -1057,7 +1061,7 @@
 			margin-bottom: 10rpx;
 			margin-left: -440rpx;
 		}
-	
+
 		.view-tag-js {
 			width: 538rpx;
 			height: 352rpx;
@@ -1069,9 +1073,9 @@
 			text-align: justify;
 			font-style: normal;
 			// border: 1rpx solid red;
-	
+
 		}
-	
+
 		.label-hd {
 			display: flex;
 			align-items: center;
@@ -1089,7 +1093,6 @@
 			color: #B6802B;
 			line-height: 34rpx;
 		}
-	
+
 	}
-		
 </style>
