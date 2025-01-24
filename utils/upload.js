@@ -16,7 +16,14 @@ const upload = config => {
 		config.header['Authorization'] = 'Bearer ' + getToken()
 	}
 
-	config.header['deviceType'] = appInfo.deviceType
+	uni.getSystemInfo({
+		success: function(res) {
+			config.header['deviceType'] = res.platform
+			config.header['deviceBrand'] = res.brand
+		}
+	});
+
+
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
@@ -41,7 +48,7 @@ const upload = config => {
 			header: config.header,
 			formData: config.formData,
 			success: (res) => {
-				console.log('响应' + JSON.stringify(res));
+				// console.log('响应' + JSON.stringify(res));
 				let result = JSON.parse(res.data)
 				const code = result.code || 200
 				const msg = errorCode[code] || result.msg || errorCode['default']

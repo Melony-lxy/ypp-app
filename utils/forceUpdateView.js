@@ -117,13 +117,21 @@ function forceUpdateView(updateFlag) {
 			uni.getSystemInfo({
 				success: function(res) {
 					console.log(res)
-					let brand = res.brand;
+					let brand = res.brand; // 品牌
+					let platform = res.platform; // 平台（iOS 或 Android）
 					let appurl = '';
-					if (brand == 'oppo' || brand == 'vivo' || brand == 'xiaomi' || brand == 'honor' || brand == 'huawei') {
-						appurl = "market://details?id=" + config.appInfo.packageName;
+
+					if (platform === 'ios') {
+						// 苹果设备的处理逻辑
+						appurl = 'https://apps.apple.com/app/id' + config.appInfo.appleAppId; // 替换为你的 Apple 应用的 App Store ID
 					} else {
-						appurl = 'https://android.myapp.com/myapp/detail.htm?apkName=' + config.appInfo
-							.yybAppId;
+						// 安卓设备的处理逻辑
+						if (brand === 'oppo' || brand === 'vivo' || brand === 'xiaomi' || brand === 'honor' || brand === 'huawei') {
+							appurl = 'market://details?id=' + config.appInfo.packageName;
+						} else {
+							appurl =
+								'https://android.myapp.com/myapp/detail.htm?apkName=' + config.appInfo.yybAppId;
+						}
 					}
 					plus.runtime.openURL(appurl);
 				}
