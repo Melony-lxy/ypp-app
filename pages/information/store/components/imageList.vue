@@ -118,11 +118,16 @@
     })
   }
   watch([() => props.dataList], (newValue, oldValue) => {
-	if(props.currentPageNo == 0) setDefaultData()
+	if(props.currentPageNo == 0) {
+		loading.value = true
+		setDefaultData()
+	}
 	state.totalList = props.dataList
-    loadNextItem()
+    setTimeout(() =>{
+		loadNextItem()
+	},500)
   },{
-	  deep: true
+	deep: true
   })
   
  //  watchEffect(() => {
