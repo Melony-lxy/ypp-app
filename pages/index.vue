@@ -11,9 +11,9 @@
 			</view>
 			<image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image>
 		</view>
-	
 		<view class="view-body">
-			<z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+			<!-- :default-page-no="0" :default-page-size="2" -->
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
 			  <template #refresher="{ refresherStatus }">
 			    <customRefresher :status="refresherStatus" />
 			  </template>
@@ -100,12 +100,10 @@
 				</view>
 			</view>
 			<!-- 出售 -->
-			<imageList ref="imageListDom" :_params="{ orderStatus: 0 }" v-if="currentTabIndex === 0" />
+			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0" />
 			<!-- 成交 -->
-			<view v-if="currentTabIndex === 1">
-				<view class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
-					<DealList :tab-value="currentSecondTab" />
-				</view>
+			<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
+				<DealList :dataList="dataList" :tabValue="currentSecondTab" />
 			</view>
 			<view class="view-beian">沪ICP备2024081529号-3A</view>
 			</z-paging>
@@ -147,7 +145,7 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted, computed, nextTick, watch } from "vue";
+	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
 	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
@@ -159,7 +157,7 @@
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-	import { getOrderBuyerList } from '@/api/order/order.js'
+	import { finishedOrderDetail } from '@/api/order/order.js'
 
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
@@ -167,35 +165,48 @@
 	const searchTimes = ref(0);
 	const subTabMenu = ref(['出售', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
-	const currentTabIndex = ref('')
+	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
+	const currentPageNo = ref(0)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
-
-	const state = reactive({
-		columnNum: 2,
-		minHeightColNum: 1,
-		columnData: {},
-		totalList: data,
-		pages: {
-			page: 1,
-			pageSize: 10
+	const paging = ref(null)
+	const dataList = ref([])
+	const queryList = async (pageNo, pageSize) => {
+		currentPageNo.value = pageNo
+		const params = {
+		  pageNum: pageNo,
+		  pageSize
 		}
+		
+		const _map = {
+			0: ["002","003"],
+			1: ["001"]
+		}
+		
+		if(currentTabIndex.value === 0) {
+			params.orderStatus = 0
+		} else {
+			params.orderSourceIds = _map[currentSecondTab.value]
+		}
+		
+		const res = (currentTabIndex.value === 0) ? await myPublishList(params).catch(res => { paging.value.complete([]) })
+											      : await finishedOrderDetail(params).catch(res => { paging.value.complete([]) })
+		if(res.code !== 200) return	
+		const data = res.data
+		const list = data.rows || []	
+		paging.value.complete(list)
+	}
+	watch([currentTabIndex, currentSecondTab], (newValue) => {
+	  // dataList.value = []
+	  console.log(paging.value)
+	   paging.value.clear() 
+	  paging.value.reload() 
 	})
+	
 	// 资讯数据
 	const newsList = ref([]);
 	
 	
-	const paging = ref(null)
-	const dataList = ref([])
-	const queryList = (pageNo, pageSize) => {
-		const _oldIndex = currentTabIndex.value || 0
-		currentTabIndex.value = ''
-		setTimeout(() => {
-			currentTabIndex.value = _oldIndex
-			paging.value.complete([1])
-		}, 10)
-	}
-
 	const clickSetting = () => {
 		uni.navigateTo({
 			url: '/pages/user/accountSet/index'
@@ -876,155 +887,6 @@
 			display: flex;
 			align-items: center;
 			justify-content: center;
-		}
-	}
-
-
-
-	.notes-wrap {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 18rpx;
-		padding: 26rpx 28rpx;
-		margin-bottom: 20rpx;
-	}
-
-	.image-container {
-		display: flex;
-		padding: 20rpx;
-
-		.columnItem {
-			width: calc(100% / v-bind('state.columnNum'));
-			height: fit-content;
-
-			&+.columnItem {
-				margin-left: 20rpx;
-			}
-		}
-	}
-
-	.bank-notes {
-		font-size: 0;
-		border-radius: 10rpx;
-		margin-bottom: 20rpx;
-		// overflow: hidden;
-		transition: all ease 0.35s;
-		position: relative;
-
-		.chao-mark {
-			width: 72rpx;
-			height: 34rpx;
-			line-height: 34rpx;
-			background: #5C97E0;
-			border-radius: 0rpx 200rpx 200rpx 0rpx;
-			position: absolute;
-			top: 20rpx;
-			left: -4rpx;
-			text-align: center;
-			font-weight: 600;
-			font-size: 22rpx;
-			color: #FFFFFF;
-			z-index: 10;
-
-			&:after {
-				content: '';
-				width: 0;
-				height: 0;
-				position: absolute;
-				left: 0;
-				bottom: -5rpx;
-				z-index: 1;
-				border-top: 4rpx solid #3366A5;
-				border-right: 4rpx solid transparent;
-				border-bottom: 4rpx solid transparent;
-				border-left: 4rpx solid #3366A5;
-				transform: rotate(90deg);
-			}
-		}
-
-		.pic {
-			width: 100%;
-		}
-
-		&.isShow {
-			opacity: 1;
-		}
-
-		.info-section {
-			padding: 20rpx;
-			background: #fff;
-
-			.title {
-				font-weight: 500;
-				font-size: 30rpx;
-				color: #2C2E3A;
-				margin-bottom: 5rpx;
-			}
-
-			.desc {
-				height: 40rpx;
-				line-height: 40rpx;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				display: -webkit-box;
-				-webkit-line-clamp: 1;
-				font-size: 28rpx;
-				color: #656565;
-				-webkit-box-orient: vertical;
-			}
-
-			.mark {
-				height: 32rpx;
-				line-height: 32rpx;
-				background: #FDF1DE;
-				border-radius: 12rpx;
-				padding: 0 14rpx;
-				font-size: 24rpx;
-				color: #BF7D2B;
-				display: inline-block;
-				margin-right: 12rpx;
-			}
-
-			.price-row {
-				color: #FF5500;
-				font-weight: 600;
-				padding: 8rpx 0 0;
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-
-				.spe-mark {
-					font-size: 24rpx;
-					color: #656565;
-				}
-
-				.unit {
-					font-size: 24rpx;
-				}
-
-				.value {
-					font-size: 34rpx;
-				}
-			}
-		}
-
-		.guarantee-row {
-			margin-bottom: 8rpx;
-
-			.cell {
-				display: inline-block;
-				margin-right: 24rpx;
-				font-size: 24rpx;
-				color: #ABABAB;
-
-				.icon {
-					width: 32rpx;
-					height: 32rpx;
-					display: inline-block;
-					vertical-align: middle;
-					margin: -4rpx 6rpx 0 0;
-				}
-			}
 		}
 	}
 </style>

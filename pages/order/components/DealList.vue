@@ -1,7 +1,7 @@
 <!-- 成交列表 -->
 <template>
   <view class="deal-list">
-    <view class="item-row" v-for="item in finishedOrderList" @tap="goToDetail(item)">
+    <view class="item-row" v-for="item in props.dataList" @tap="goToDetail(item)">
       <view class="top-info">
         <view class="title">{{ item.productName }}</view>
         <view class="count">{{ item.totalCount }}张</view>
@@ -25,54 +25,30 @@
         </view>
       </view>
     </view>
-    <view v-if="!finishedOrderList.length" class="noData">暂无数据</view>
+    <view v-if="!props.dataList.length" class="noData">暂无数据</view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref, reactive, watchEffect, watch } from "vue"
-import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
-import { finishedOrderDetail } from '@/api/order/order.js'
-const finishedOrderList = ref([])
-const pageNum = ref(0)
-const orderSourceIds = ref([])
+import { ref, reactive } from "vue"
 const props = defineProps({
   tabValue: {
     type: Number,
     default: 0 //0:发布 1；议价
+  },
+  dataList: {
+	type: Array,
+	default: function() {
+		return []
+	}  
   }
-})
-//配号成交
-const finishedOrderDetailHandle = async() => {
-  const params = {
-    pageNum: pageNum.value,
-    pageSize: 50,
-    orderSourceIds: orderSourceIds.value
-  }
-  const res = await finishedOrderDetail(params)
-  const rows = res.data.rows || []
-  finishedOrderList.value .push(...rows)
-}
-
-watch(() => props.tabValue, (newVal, oldVal) => {
-  pageNum.value = 0
-  finishedOrderList.value = []
-  orderSourceIds.value = (newVal === 0) ? ['002', '003'] : ['001']
-  finishedOrderDetailHandle()
-}, { immediate: true })
-
-onReachBottom(() => {
-  pageNum.value++
-  finishedOrderDetailHandle()
 })
 
 const goToDetail = (item) => {
 	const { publishId, buyerUserId, sellerUserId, orderCode } = item
 	const url = props.tabValue == 0 ? `/pages/information/goodsDetail/index?id=${publishId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
 									: `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
-	uni.navigateTo({
-		url
-	})
+	uni.navigateTo({ url })
 }
 </script>
 
