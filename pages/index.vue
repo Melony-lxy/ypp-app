@@ -100,7 +100,7 @@
 				</view>
 			</view>
 			<!-- 出售 -->
-			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0" />
+			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
 			<!-- 成交 -->
 			<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 				<DealList :dataList="dataList" :tabValue="currentSecondTab" />
@@ -168,6 +168,7 @@
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
 	const currentPageNo = ref(0)
+	const showImageList = ref(true)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	const paging = ref(null)
 	const dataList = ref([])
@@ -196,7 +197,11 @@
 		const list = data.rows || []	
 		paging.value.complete(list)
 	}
-	watch([currentTabIndex, currentSecondTab], (newValue) => {
+	watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {
+	  if(newValue[0] == 0) {
+		showImageList.value = false
+		showImageList.value = true
+	  }
 	  paging.value.reload() 
 	})
 	
@@ -233,14 +238,14 @@
 	}
 	const goToHot = (paramVo) => {
 		console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
-		uni.navigateTo({
-			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
-		});
-		// uni.showToast({
-		// 	icon: 'none',
-		// 	title: '热点功能暂未开发，敬请期待'
-		// })
+		// uni.setStorageSync('productType', paramVo.code);
+		// uni.navigateTo({
+		// 	url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
+		// });
+		uni.showToast({
+			icon: 'none',
+			title: '热点功能即将开放，敬请期待'
+		})
 	}
 
 	const handlePhoto = () => {
