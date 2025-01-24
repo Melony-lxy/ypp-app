@@ -1,8 +1,5 @@
 <template>
-	<view>
-		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
-
-		</uni-popup>
+	<view style="zIndex:2000;">
 		<uni-popup ref="popup" type="top" @change="listenerShaiPop">
 			<view class="view-popup">
 				<view class="pop-header">
@@ -43,10 +40,14 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue';
+	import { ref, onMounted } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
+	const tagObj = ref([]);
+	const hmTagList = ref([]);
 	const popup = ref(null);
+	const crownType = ref('1');
+	const fuzzyStr = ref('');
 	const tagIds = ref([]);
 	const tagNames = ref([]);
 	const more = ref('0');
@@ -61,7 +62,7 @@
 			default: '1',
 		}
 	});
-	const emit = defineEmits(['close']);
+	const emit = defineEmits(['close', 'updateTag']);
 
 
 
@@ -69,23 +70,56 @@
 	const closePopup = () => {
 		popup.value.close()
 	}
-	const changePop = (e) => {
-		if (!e.show) {
-			emit('close');
-		}
-	}
+
 	const listenerShaiPop = (e) => {
 		if (!e.show) {
 			fuzzyStr.value = '';
+			emit('close');
 		} else {
 			tagIds.value = [];
 			tagNames.value = [];
 		}
 	}
+	const clickCZ = () => {
+		selectCPTag.value = 1;
+		crownType.value = '1';
+		tagIds.value = [];
+		tagNames.value = [];
+
+		// console.log('tagObj.value:'+JSON.stringify(tagObj.value))
+
+		tagObj.value.san.forEach(m => {
+			m.list.forEach(n => {
+				n.ifSelect = false;
+			})
+		});
+		tagObj.value.shi.forEach(m => {
+			m.list.forEach(n => {
+				n.ifSelect = false;
+			})
+		});
+		tagObj.value.bai.forEach(m => {
+			m.list.forEach(n => {
+				n.ifSelect = false;
+			})
+		});
+
+
+		hmTagList.value = tagObj.value.san;
+
+	};
+	const clickWC = () => {
+		// cilckNumberDetail();
+		popup.value.close()
+		emit('updateTag', tagIds.value, tagNames.value);
+	};
 	const clickMoreQD = (tagId, tagName) => {
-		// console.log('tagId gd:' + tagId)
+		console.log('tagId gd:' + tagId)
+		console.log('tagName gd:' + tagName)
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
+		popup.value.close();
+		emit('updateTag', tagIds.value, tagNames.value);
 	};
 	const clickHMXZ = (tagId, index, indexTag, tagName) => {
 		// console.log('tagId hm:' + tagId)
@@ -104,7 +138,7 @@
 			}
 		})
 
-		// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
+		console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 	};
 	const checkTab = (num) => {
 		selectTab.value = num;
@@ -181,6 +215,9 @@
 			hmTagList.value = tagObj.value.san;
 		})
 	});
+	onMounted(() => {
+		popup.value.open();
+	})
 </script>
 
 <style scoped lang="scss">
