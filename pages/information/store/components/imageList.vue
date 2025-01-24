@@ -1,10 +1,10 @@
 <template>
   <view>
 	  <view class="image-container">
-	    <view v-for="colNum in state.columnNum" :key="colNum" class="columnItem">
+	    <view v-for="colNum in state.columnNum" :key="`item-${colNum.id}`" class="columnItem">
 	     <child-item
 	        v-for="(item, i) in state.columnData[colNum]"
-	        :key="i"
+	        :key="`str${item.id}`"
 	        :item="item"
 	        @load="imageLoad"
 	      />
@@ -33,6 +33,10 @@
 		default: function() {
 			return []
 		}
+	  },
+	  show: {
+		type: Boolean,
+		default: true
 	  }
   })
   const state = reactive({
@@ -91,6 +95,8 @@
 
   /** @设置默认数据 **/
   function setDefaultData() {
+	  console.log('初始化了')
+	// state.columnData = []
     state.totalList = []
     Array(state.columnNum)
       .fill(null)
@@ -112,13 +118,21 @@
     })
   }
   watch([() => props.dataList], (newValue, oldValue) => {
+	if(props.currentPageNo == 0) {
+		loading.value = true
+		setDefaultData()
+	}
 	state.totalList = props.dataList
-    loadNextItem()
+    setTimeout(() =>{
+	  loadNextItem()
+	},50)
+  },{
+	  deep: true
   })
   
-  watchEffect(() => {
-	if(props.currentPageNo == 0) setDefaultData()
-  })
+ //  watchEffect(() => {
+	// if(props.currentPageNo == 0) setDefaultData()
+ //  })
   
   defineExpose({ state, loadNextItem, setDefaultData, noMoreData })
 </script>
@@ -128,7 +142,7 @@
     display: flex;
     padding: 20rpx;
     .columnItem {
-      width: calc(100% / v-bind('state.columnNum'));
+      width: 50%;
       height: fit-content;
       & + .columnItem {
         margin-left: 20rpx;

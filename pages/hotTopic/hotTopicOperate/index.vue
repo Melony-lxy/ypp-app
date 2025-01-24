@@ -6,46 +6,55 @@
 		</view>
 
 		<view class="view-body-hot">
-			<image class="image_loone_snake" :src="productPic"></image>
-			<view class="view-gh-head">
-				<text>类型</text>
-				<image class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>
-				<text>筛选</text>
-				<view v-if="!tagNames" class="tag-box tag-box-have">
-					<view class="text-xzghlx">选择冠号标签类型</view>
-					<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
-				</view>
-				<view v-if="tagNames" class="tag-box tag-box-no">
-					{{tagNames}}
-				</view>
-			</view>
-			<view class="view-list-box">
-				<view class="view-select-tab">
-					<image :src="selectTabPicBuy" :style="{ zIndex: zIndexBuy }" @click="clickCkeckTab(1)"></image>
-					<image :src="selectTabPicSell" :style="{ zIndex: zIndexSell }" @click="clickCkeckTab(2)"></image>
-					<image :src="selectTabPicTransacted" :style="{ zIndex: zIndexTransacted }" @click="clickCkeckTab(3)"></image>
-				</view>
-				<view class="view-title">
-					<view>单价/数量</view>
-					<view>时间/标签</view>
-					<view @click="clickCkeckSort">{{selectSortInfo}}
-						<image class="image-sort" :src="selectSortPic"></image>
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+				<template #refresher="{ refresherStatus }">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+				<image class="image_loone_snake" :src="productPic"></image>
+				<view class="view-gh-head">
+					<text>类型</text>
+					<image @click="clickOpenTag" class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>
+					<text @click="clickOpenTag">筛选</text>
+					<view v-if="!tagNames" class="tag-box tag-box-have" @click="clickOpenTag">
+						<view class="text-xzghlx">选择冠号标签类型</view>
+						<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
+					</view>
+					<view @click="clickOpenTag" v-if="tagNames" class="tag-box tag-box-no">
+						{{tagNames}}
 					</view>
 				</view>
-				<image class="image-head-list" :src="selectListHeadPic"></image>
-				<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
-					<view>¥1289800</view>
-					<view>2025-01-02 15:20</view>
-					<view>1,000,000张</view>
-					<view>标百、如意王标百(25(各1个)+068</view>
-					<view></view>
+				<view class="view-list-box">
+					<view class="view-select-tab">
+						<image :src="selectTabPicBuy" :style="{ zIndex: zIndexBuy }" @click="clickCkeckTab(1)"></image>
+						<image :src="selectTabPicSell" :style="{ zIndex: zIndexSell }" @click="clickCkeckTab(2)"></image>
+						<image :src="selectTabPicTransacted" :style="{ zIndex: zIndexTransacted }" @click="clickCkeckTab(3)"></image>
+					</view>
+					<view class="view-title">
+						<view>单价/数量</view>
+						<view>时间/标签</view>
+						<view @click="clickCkeckSort">{{selectSortInfo}}
+							<image class="image-sort" :src="selectSortPic"></image>
+						</view>
+					</view>
+					<image class="image-head-list" :src="selectListHeadPic"></image>
+					<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
+						<view>¥1289800</view>
+						<view>2025-01-02 15:20</view>
+						<view>1,000,000张</view>
+						<view>标百、如意王标百(25(各1个)+068</view>
+						<view></view>
+					</view>
 				</view>
-			</view>
+			</z-paging>
 		</view>
 		<view class="view-foot-hot">
 			<image class="image-button" @click="clickBuy" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
+		<FilterTag v-if="ifFilterTag" @close="clickCloseTag" @updateTag="clickUpdateTag" />
 	</view>
 </template>
 
@@ -53,6 +62,9 @@
 	import { ref } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import FilterTag from '@/components/filterTag/FilterTag.vue';
 
 	const productCategoryId = ref('');
 	const productName = ref('');
@@ -65,11 +77,16 @@
 	const zIndexBuy = ref(30);
 	const zIndexSell = ref(20);
 	const zIndexTransacted = ref(10);
-	const tagNames = ref('散钞、全偶数(02468)、国门头(086头)、毛泽东生辰(1893结尾)');
+	const tagIds = ref([]);
+	const tagNames = ref([]);
 	// const tagNames = ref('');
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
 	const selectSortIndex = ref(0);
+
+	const paging = ref(null);
+	const dataList = ref([]);
+	const ifFilterTag = ref(false);
 
 	const clickBack = () => {
 		console.log('返回。。。')
@@ -91,6 +108,21 @@
 			title: '发布出售功能暂未开发，敬请期待'
 		})
 	};
+	const clickOpenTag = () => {
+		ifFilterTag.value = true;
+	};
+	const clickCloseTag = () => {
+		ifFilterTag.value = false;
+	};
+	const clickUpdateTag = (tagIdsParam, tagNamesParam) => {
+		tagIds.value = tagIdsParam;
+		tagNames.value = tagNamesParam;
+	};
+	const queryList = async (pageNo, pageSize) => {
+
+		paging.value.complete([1, 2, 3])
+	}
+
 	const clickCkeckTab = (selectTabParam) => {
 		selectTab.value = selectTabParam;
 		if (selectTab.value == 1) {

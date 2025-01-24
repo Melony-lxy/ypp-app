@@ -85,12 +85,12 @@
 			<view class="sticky-box">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
-						<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="currentTabIndex=i" :class="{ active: (currentTabIndex === i) }">
+						<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
 							{{ item }}
 						</view>
 					</view>
 					<view class="sub-tab-menu small" v-if="currentTabIndex === 1">
-						<view class="menu" v-for="(item, i) in SECOND_MENU" @click="currentSecondTab = i" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
+						<view class="menu" v-for="(item, i) in SECOND_MENU" @click="secondTabChange(i)" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
 					</view>
 				</view>
 				<view class="deal-info-header" v-if="currentTabIndex === 1">
@@ -100,7 +100,7 @@
 				</view>
 			</view>
 			<!-- 出售 -->
-			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0" />
+			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
 			<!-- 成交 -->
 			<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 				<DealList :dataList="dataList" :tabValue="currentSecondTab" />
@@ -158,7 +158,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import { finishedOrderDetail } from '@/api/order/order.js'
-
+	
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -168,6 +168,7 @@
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
 	const currentPageNo = ref(0)
+	const showImageList = ref(true)
 	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	const paging = ref(null)
 	const dataList = ref([])
@@ -196,9 +197,22 @@
 		const list = data.rows || []	
 		paging.value.complete(list)
 	}
-	watch([currentTabIndex, currentSecondTab], (newValue) => {
-	  paging.value.reload() 
-	})
+	
+	const tabChange = (i) => {
+		currentTabIndex.value = i
+		paging.value.reload() 
+	}
+	const secondTabChange = (i) => {
+		currentSecondTab.value = i
+		paging.value.reload() 
+	}
+	// watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {
+	//     if(newValue[0] == 0) {
+	//   		showImageList.value = false
+	//   		showImageList.value = true
+	//   	}
+	//   paging.value.reload() 
+	// })
 	
 	// 资讯数据
 	const newsList = ref([]);
@@ -239,7 +253,7 @@
 		// });
 		uni.showToast({
 			icon: 'none',
-			title: '热点功能暂未开发，敬请期待'
+			title: '热点功能即将开放，敬请期待'
 		})
 	}
 

@@ -5,7 +5,7 @@ const config = {
 	//本地url地址
 	// baseUrl: '/apibehind',
 	//测试环境url地址
-	// baseUrl: 'http://1.15.232.172:8080',
+	baseUrl: 'http://1.15.232.172:8080',
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
