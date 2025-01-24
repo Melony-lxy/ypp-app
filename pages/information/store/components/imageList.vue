@@ -1,10 +1,10 @@
 <template>
   <view>
 	  <view class="image-container">
-	    <view v-for="colNum in state.columnNum" :key="colNum" class="columnItem">
+	    <view v-for="colNum in state.columnNum" :key="`item-${colNum.id}`" class="columnItem">
 	     <child-item
 	        v-for="(item, i) in state.columnData[colNum]"
-	        :key="i"
+	        :key="`str${item.id}`"
 	        :item="item"
 	        @load="imageLoad"
 	      />
@@ -91,7 +91,9 @@
 
   /** @设置默认数据 **/
   function setDefaultData() {
+	  console.log('初始化了')
     state.totalList = []
+	state.columnData = []
     Array(state.columnNum)
       .fill(null)
       .map((item, i) => {
@@ -112,13 +114,16 @@
     })
   }
   watch([() => props.dataList], (newValue, oldValue) => {
+	setDefaultData()
 	state.totalList = props.dataList
     loadNextItem()
+  },{
+	  deep: true
   })
   
-  watchEffect(() => {
-	if(props.currentPageNo == 0) setDefaultData()
-  })
+ //  watchEffect(() => {
+	// if(props.currentPageNo == 0) setDefaultData()
+ //  })
   
   defineExpose({ state, loadNextItem, setDefaultData, noMoreData })
 </script>
