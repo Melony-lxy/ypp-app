@@ -123,11 +123,9 @@
 		setDefaultData()
 	}
 	state.totalList = props.dataList
-    setTimeout(() =>{
-		loadNextItem()
-	},500)
+	loadNextItem()
   },{
-	deep: true
+	  deep: true
   })
   
  //  watchEffect(() => {
@@ -142,7 +140,7 @@
     display: flex;
     padding: 20rpx;
     .columnItem {
-      width: calc(100% / v-bind('state.columnNum'));
+      width: 50%;
       height: fit-content;
       & + .columnItem {
         margin-left: 20rpx;
