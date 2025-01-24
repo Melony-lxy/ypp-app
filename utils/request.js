@@ -16,7 +16,12 @@ const request = config => {
 	if (getToken() && !isToken) {
 		config.header['Authorization'] = 'Bearer ' + getToken()
 	}
-	config.header['deviceType'] = appInfo.deviceType
+	uni.getSystemInfo({
+		success: function(res) {
+			config.header['deviceType'] = res.platform
+			config.header['deviceBrand'] = res.brand
+		}
+	});
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
