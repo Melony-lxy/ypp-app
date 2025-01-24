@@ -62,7 +62,7 @@
 				</view>
 			</view>
 			<!-- 热点直击 -->
-			<!-- <view class="title-h3">
+			<view class="title-h3">
 				<image class="img" src="/static/images/home/hot-title.png"></image>
 			</view>
 			<view class="section-box hot-info">
@@ -80,7 +80,7 @@
 					<view class="top-rank">&nbsp;</view>
 					<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
 				</view>
-			</view> -->
+			</view>
 			<!-- 出售成交 -->
 			<view class="sticky-box">
 				<view class="menu-panel">
@@ -233,10 +233,14 @@
 	}
 	const goToHot = (paramVo) => {
 		console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
-		uni.navigateTo({
-			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
-		});
+		// uni.setStorageSync('productType', paramVo.code);
+		// uni.navigateTo({
+		// 	url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
+		// });
+		uni.showToast({
+			icon: 'none',
+			title: '热点功能暂未开发，敬请期待'
+		})
 	}
 
 	const handlePhoto = () => {

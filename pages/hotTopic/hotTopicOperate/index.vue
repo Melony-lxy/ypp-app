@@ -29,7 +29,7 @@
 					<view>单价/数量</view>
 					<view>时间/标签</view>
 					<view @click="clickCkeckSort">{{selectSortInfo}}
-						<image class="image-sort" :src="selectSortPic" ></image>
+						<image class="image-sort" :src="selectSortPic"></image>
 					</view>
 				</view>
 				<image class="image-head-list" :src="selectListHeadPic"></image>
@@ -79,9 +79,17 @@
 	};
 	const clickBuy = () => {
 		console.log('发布。。。')
+		uni.showToast({
+			icon: 'none',
+			title: '发布求购功能暂未开发，敬请期待'
+		})
 	};
 	const clickSell = () => {
 		console.log('出售。。。')
+		uni.showToast({
+			icon: 'none',
+			title: '发布出售功能暂未开发，敬请期待'
+		})
 	};
 	const clickCkeckTab = (selectTabParam) => {
 		selectTab.value = selectTabParam;
