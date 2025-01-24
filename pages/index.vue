@@ -198,10 +198,10 @@
 		paging.value.complete(list)
 	}
 	watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {
-	  if(newValue[0] == 0) {
-		showImageList.value = false
-		showImageList.value = true
-	  }
+	    if(newValue[0] == 0) {
+	  		showImageList.value = false
+	  		showImageList.value = true
+	  	}
 	  paging.value.reload() 
 	})
 	

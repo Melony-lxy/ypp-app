@@ -33,6 +33,10 @@
 		default: function() {
 			return []
 		}
+	  },
+	  show: {
+		type: Boolean,
+		default: true
 	  }
   })
   const state = reactive({
@@ -92,8 +96,8 @@
   /** @设置默认数据 **/
   function setDefaultData() {
 	  console.log('初始化了')
+	// state.columnData = []
     state.totalList = []
-	state.columnData = []
     Array(state.columnNum)
       .fill(null)
       .map((item, i) => {
@@ -114,7 +118,7 @@
     })
   }
   watch([() => props.dataList], (newValue, oldValue) => {
-	setDefaultData()
+	if(props.currentPageNo == 0) setDefaultData()
 	state.totalList = props.dataList
     loadNextItem()
   },{
