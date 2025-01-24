@@ -3,8 +3,8 @@ const config = {
 	//正式环境url地址
 	// baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
-	baseUrl: '/apibehind',	
-	// baseUrl: 'http://1.15.232.172:8080',
+	// baseUrl: '/apibehind',	
+	baseUrl: 'http://1.15.232.172:8080',
 	// baseUrl: 'http://192.168.1.88:8080',
 	// baseUrl: 'http://192.168.1.97:8080',
 	// 应用信息
@@ -16,6 +16,7 @@ const config = {
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",
+		appleAppId: "id6670428854",
 		yybAppId: "1112334947",
 		logo: "/static/logo.png",
 		site_url: "https://yipinhui.shop",
