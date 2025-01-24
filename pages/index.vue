@@ -197,9 +197,6 @@
 		paging.value.complete(list)
 	}
 	watch([currentTabIndex, currentSecondTab], (newValue) => {
-	  // dataList.value = []
-	  console.log(paging.value)
-	   paging.value.clear() 
 	  paging.value.reload() 
 	})
 	
