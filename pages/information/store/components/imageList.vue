@@ -10,14 +10,13 @@
 	      />
 	    </view>
 	  </view>
-	 <!-- <view class="loading" v-if="!noMoreData">加载中…</view> -->
 	  <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view>
   </view>
 </template>
 <script setup>
-  import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
+  import { onLoad } from '@dcloudio/uni-app'
   import { data } from './data.js'
-  import { ref, reactive, getCurrentInstance } from 'vue'
+  import { ref, reactive, getCurrentInstance, watchEffect, watch } from 'vue'
   import { myPublishList } from '@/api/information/publish.js'
   import childItem from './child-item.vue'
   const { proxy } = getCurrentInstance()
@@ -25,9 +24,15 @@
   const noMoreData = ref(false)
   const loading = ref(true)
   const props = defineProps({
-	  _params: {
-		type: Object,
-		default: () => {}
+	  currentPageNo: {
+		 type: Number,
+         default: 0
+	  },
+	  dataList: {
+		type: Array,
+		default: function() {
+			return []
+		}
 	  }
   })
   const state = reactive({
@@ -43,7 +48,7 @@
   onLoad(() => {
     setDefaultData()
 	loading.value = true
-    getData()
+    // getData()
   })
   
   const navigateBackHandle = () => {
@@ -54,42 +59,6 @@
 	  });
   }
 
-  // 模拟获取数据
-  function getData() {
-    if (state.pages.page == 1) setDefaultData()
-	loading.value = true
-	const params = {
-	  pageNum: state.pages.page -1,
-	  pageSize: 25,
-	  ...props._params
-	}
-	myPublishList(params).then((res) => {
-		const data = res.data
-		const { rows, totalPages } = data
-		const list = rows || []	
-		state.totalList.push(...list)
-		loadNextItem()
-		//if(params.pageNum + 2 > totalPages) noMoreData.value = true
-	})
-  }
-
-  /** @加载更多 **/
-  onReachBottom(() => {
-	//if(noMoreData.value) return
-    state.pages.page++
-	loading.value = true
-    getData()
-  })
-  
-  onPullDownRefresh(() => {
-	// state.pages.page = 
-	setDefaultData()
-	loading.value = true
-	getData()
-	setTimeout(() => {
-	    uni.stopPullDownRefresh()
-	}, 600)
-  })
 
   /** @图片加载成功 **/
   function imageLoad() {
@@ -142,6 +111,14 @@
         })
     })
   }
+  watch([() => props.dataList], (newValue, oldValue) => {
+	state.totalList = props.dataList
+    loadNextItem()
+  })
+  
+  watchEffect(() => {
+	if(props.currentPageNo == 0) setDefaultData()
+  })
   
   defineExpose({ state, loadNextItem, setDefaultData, noMoreData })
 </script>

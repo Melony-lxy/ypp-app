@@ -1,46 +1,57 @@
 <template>
   <view class="container">
-	<view class="empty-cell"></view>
-    <view class="store-section">
-      <view class="header-info">
-        <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
-        <view class="title">他的店铺</view>
-        <view class="contact" @click="createChatEvent(otherUserId)">
-          <image class="img" src="/static/images/information/contact-2.png"></image>
-          私聊
-        </view>
-      </view>
-      <view class="user-info">
-        <view class="avatar-info">
-		  <image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
-          <view>
-            <view class="user-name">{{ statisticsInfo.nickName }}</view>
-            <view>
-			  <image class="icon-type" :src="(statisticsInfo.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
-            </view>
-          </view>
-        </view>
-        <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${statisticsInfo.totalAmount}元` }}</text>
-          <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
-        </view>
-      </view>
-      <view class="titleH3">售卖中</view>
-    </view>
-
     <view class="view-body">
-	 <imageList ref="imageListDom" :_params="{ orderStatus: 0, userId: otherUserId }"></imageList>
+		<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+		  <template #refresher="{ refresherStatus }">
+		    <customRefresher :status="refresherStatus" />
+		  </template>
+		  <template #loadingMoreNoMore>
+		    <customNomore />
+		  </template>
+		  <view class="empty-cell"></view>
+		  <view class="store-section">
+		    <view class="header-info">
+		      <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
+		      <view class="title">他的店铺</view>
+		      <view class="contact" @click="createChatEvent(otherUserId)">
+		        <image class="img" src="/static/images/information/contact-2.png"></image>
+		        私聊
+		      </view>
+		    </view>
+		    <view class="user-info">
+		      <view class="avatar-info">
+		  	  <image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
+		        <view>
+		          <view class="user-name">{{ statisticsInfo.nickName }}</view>
+		          <view>
+		  		  <image class="icon-type" :src="(statisticsInfo.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		          </view>
+		        </view>
+		      </view>
+		      <view class="deal-info">
+		        <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${statisticsInfo.totalAmount}元` }}</text>
+		        <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
+		      </view>
+		    </view>
+		    <view class="titleH3">售卖中</view>
+		  </view>
+		  
+		  <imageList ref="imageListDom" :dataList="dataList" />
+		</z-paging>
+	 
     </view>
   </view>
 </template>
 <script setup>
-  import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+  import { onLoad } from '@dcloudio/uni-app'
   import { ref, reactive, getCurrentInstance, nextTick } from 'vue'
   import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
   import { myPublishList } from '@/api/information/publish.js'
   import { createChatEvent } from '@/utils/common.js'
+  import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
+  import customNomore from '@/components/custom-nomore/custom-nomore.vue'
   
   const imageListDom = ref()
   const otherUserId = ref('')
@@ -48,6 +59,23 @@
   	verificationType: '',
   	nickName: ''
   })
+  const paging = ref(null)
+  const dataList = ref([])
+  
+  const queryList = async (pageNo, pageSize) => {
+  	const params = {
+  	  pageNum: pageNo,
+  	  pageSize,
+	  orderStatus: 0, 
+	  userId: otherUserId
+  	}
+  	
+  	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })
+  	if(res.code !== 200) return	
+  	const data = res.data
+  	const list = data.rows || []	
+  	paging.value.complete(list)
+  }
   
   const navigateBackHandle = () => {
   	  uni.navigateBack({
@@ -78,10 +106,10 @@
 }
 
 .view-body {
-  flex: 1;
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 60rpx;
+  height: 100vh;
+  // height:calc(100vh - 450rpx);
 }
 
 
