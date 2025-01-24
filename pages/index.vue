@@ -233,14 +233,14 @@
 	}
 	const goToHot = (paramVo) => {
 		console.log(JSON.stringify(paramVo))
-		// uni.setStorageSync('productType', paramVo.code);
-		// uni.navigateTo({
-		// 	url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
-		// });
-		uni.showToast({
-			icon: 'none',
-			title: '热点功能暂未开发，敬请期待'
-		})
+		uni.setStorageSync('productType', paramVo.code);
+		uni.navigateTo({
+			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
+		});
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '热点功能暂未开发，敬请期待'
+		// })
 	}
 
 	const handlePhoto = () => {
