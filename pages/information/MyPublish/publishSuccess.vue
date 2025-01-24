@@ -1,6 +1,6 @@
 <template>
   <view class="container">
-    <custom-nav-bar></custom-nav-bar>
+   <view style="height: 220rpx;"></view>
 
     <view class="success-box">
       <view class="title">发布成功</view>

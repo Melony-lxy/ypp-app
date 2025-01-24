@@ -1,6 +1,6 @@
 <!-- 选择单位 -->
 <template>
-  <uni-popup ref="popup" class="custom-popup" type="bottom">
+  <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
 	<view class="pop-header">
 		选择单位
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>

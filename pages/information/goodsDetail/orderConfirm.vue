@@ -88,6 +88,7 @@
 import { computed, ref, reactive } from "vue"
 import { gePublishDetail } from '@/api/information/publish.js'
 import { savePublishOrder } from '/api/order/order.js'
+import { addressList } from '/api/trade/trade.js';
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import PayPop from '@/components/payPop/PayPop.vue'
 import AddressPop from '@/components/addressPop/AddressPop.vue'
@@ -155,6 +156,17 @@ onLoad((e) => {
   _params.value = e
   id.value = e.id
   gePublishDetailHandle(e.id)
+  
+  addressList().then(res => {
+  	console.log(JSON.stringify(res))
+  	let objList = res.data;
+  	objList.forEach(obj => {
+  		if (obj.isDefault) {
+  			addressInfo.value = obj
+  		}
+  	})
+  
+  })
 })
 </script>
 

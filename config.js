@@ -15,6 +15,7 @@ const config = {
 		apiVersion: "1.2.1",
 		deviceId: "",
 		packageName: "io.dcloud.UNIF957C85",
+		appleAppId: "id6670428854",
 		yybAppId: "1112334947",
 		logo: "/static/logo.png",
 		site_url: "https://yipinhui.shop",
