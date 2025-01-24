@@ -202,9 +202,8 @@
 		currentTabIndex.value = i
 		paging.value.reload() 
 	}
-	
 	const secondTabChange = (i) => {
-		currentSecondTab.value  = i
+		currentSecondTab.value = i
 		paging.value.reload() 
 	}
 	// watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {

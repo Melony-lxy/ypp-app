@@ -123,7 +123,9 @@
 		setDefaultData()
 	}
 	state.totalList = props.dataList
-	loadNextItem()
+    setTimeout(() =>{
+	  loadNextItem()
+	},50)
   },{
 	  deep: true
   })
