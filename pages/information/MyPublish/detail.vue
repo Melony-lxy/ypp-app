@@ -1,5 +1,6 @@
 <template>
-  <view class="container" v-if="isAuthenticationBank">
+  <view class="container">
+	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
@@ -230,6 +231,7 @@
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
     </view>
+	</block>
 	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
 	<AreaSelect2 
 	  v-if="areaSelectPop" 
@@ -238,8 +240,8 @@
 	  :shengCode="formData.shippingProvince" 
 	  :shiCode="formData.shippingCity" />
 	  <!-- 实名认证pop -->
-	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
-	    需要实名认证之后方可操作
+	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去实名">
+	    您还未实名认证，请先去实名哦～
 	  </custom-confirm>
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
