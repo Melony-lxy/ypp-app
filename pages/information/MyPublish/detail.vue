@@ -1,5 +1,6 @@
 <template>
-  <view class="container" v-if="isAuthenticationBank">
+  <view class="container">
+	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
     <view class="view-body">
@@ -230,6 +231,7 @@
       <button class="subimt-btn" @click="submitHandle">发布</button>
 	  
     </view>
+	</block>
 	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
 	<AreaSelect2 
 	  v-if="areaSelectPop" 
