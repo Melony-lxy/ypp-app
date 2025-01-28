@@ -240,8 +240,8 @@
 	  :shengCode="formData.shippingProvince" 
 	  :shiCode="formData.shippingCity" />
 	  <!-- 实名认证pop -->
-	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去认证">
-	    需要实名认证之后方可操作
+	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去实名">
+	    您还未实名认证，请先去实名哦～
 	  </custom-confirm>
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
