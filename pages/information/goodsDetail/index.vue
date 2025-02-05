@@ -93,7 +93,7 @@
 		   <view class="info-right">
 		     <view class="user-name">
 			    <view>{{ sellerData.nickName }}<text class="role seller">卖家</text></view>
-				<view class="link" @click="createChatEvent(sellerData.userId)">
+				<view class="link" @click.stop="createChatEvent(sellerData.userId)">
 				  <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 				</view>
 			  </view>
@@ -107,7 +107,7 @@
 		   <view class="info-right">
 		     <view class="user-name">
 			   <view>{{ buyerData.nickName }}<text class="role buyer">买家</text></view>
-			   <view class="link" @click="createChatEvent(buyerData.userId)">
+			   <view class="link" @click.stop="createChatEvent(buyerData.userId)">
 			     <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 			   </view>
 			 </view>

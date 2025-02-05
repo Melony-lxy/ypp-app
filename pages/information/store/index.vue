@@ -69,7 +69,7 @@
   	  pageNum: pageNo,
   	  pageSize,
 	  orderStatus: 0, 
-	  userId: otherUserId
+	  userId: otherUserId.value
   	}
   	
   	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })
