@@ -87,8 +87,8 @@
 							<view class="view-xiugai" v-if="!ifmyYijia">
 								<text class="text-xiugai" @click="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">修改</text>
 								<image class="image-brown-pen" @click="clickUpdateOpen" src="/static/images/first/little_brown_pen.png"></image>
-								<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber)">查看仓库</text>
-								<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber)" src="/static/images/first/little_brown_eye.png"></image>
+								<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)">查看仓库</text>
+								<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)" src="/static/images/first/little_brown_eye.png"></image>
 							</view>
 						</view>
 					</view>
@@ -206,7 +206,7 @@
 			</uni-popup>
 		</view>
 	</view>
-	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="crownType" :numberFirst="firstNumber">
+	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber">
 	</NumberDetailPop>
 
 	<!-- 实名认证pop -->
@@ -244,6 +244,7 @@
 	const numberDetailPop = ref(false);
 	const crownType = ref('');
 	const firstNumber = ref('');
+	const currentProductName = ref('')
 
 
 	const tabList = ref([{
@@ -252,12 +253,12 @@
 			ifSelected: true
 		},
 		{
-			label: '已回复',
+			label: '已处理',
 			value: 1,
 			ifSelected: false
 		},
 		{
-			label: '未回复',
+			label: '待处理',
 			value: 2,
 			ifSelected: false
 		},
@@ -301,10 +302,14 @@
 		numberDetailPop.value = false;
 	};
 
-	const openPopNumberDetail = (crownTypeParam, firstNumberParam) => {
+	const openPopNumberDetail = (crownTypeParam, firstNumberParam, item) => {
 		crownType.value = crownTypeParam + '';
 		firstNumber.value = firstNumberParam;
 		numberDetailPop.value = true;
+		
+		const { productName, productCategoryId } = item
+		uni.setStorageSync('productType', productCategoryId)
+		currentProductName.value = productName
 	};
 
 
