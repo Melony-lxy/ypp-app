@@ -338,7 +338,7 @@
 		} else if (index == 1) {
 			match.value = 1;
 		} else if (index == 2) {
-			match.value = 1;
+			match.value = 0;
 		} else {}
 		selectIndex.value = index;
 		paging.value.reload();
@@ -352,7 +352,7 @@
 		// console.log('match.value:' + match.value);
 		findDefaultNumberList({
 			productTempId: productTempId.value,
-			match: selectIndex.value,
+			match: match.value,
 			pageNum: pageNo,
 			pageSize: pageSize,
 			sortType: 1,
