@@ -206,8 +206,8 @@
 			</uni-popup>
 		</view>
 	</view>
-	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true">
-	</NumberDetailPop>
+	<NumberViewWarehouse v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true">
+	</NumberViewWarehouse>
 
 	<!-- 实名认证pop -->
 	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
@@ -225,7 +225,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
-	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
+	import NumberViewWarehouse from '@/components/numberDetailPop/NumberViewWarehouse.vue';
 	import { diffTime, goToNameAuth } from '@/utils/common.js'
 	import store from '@/store'
 

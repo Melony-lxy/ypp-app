@@ -24,7 +24,7 @@
 									<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
 								</view>
 							</view>
-							<view class="view-kuozhan" v-if="!rateEdit" @click="openPopNumberDetailList">
+							<view class="view-kuozhan" v-if="!rateEdit&&(props.crownType=='2'||props.crownType=='3')" @click="openPopNumberDetailList">
 								查看该{{title}}更多冠号信息
 								<image class="image-kuozhan" src="/static/images/user/enter.png"></image>
 							</view>
