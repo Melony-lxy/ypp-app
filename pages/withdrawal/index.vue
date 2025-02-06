@@ -38,7 +38,7 @@
       <view class="title">提现金额</view>
       <view class="amount-row ver-mid">
         <text class="yuan">¥</text>
-        <input class="input" v-model="cashAmt" type="number" placeholder="请输入提现金额" />
+        <input class="input" v-model.number="cashAmt" type="number" placeholder="请输入提现金额" />
         <text class="all" @click="cashAmt = accountData.avlBal">全部</text>
       </view>
       <!-- 		<view class="charge-row ver-mid">
@@ -88,8 +88,11 @@ const selectBankCard = () => {
 }
 //提现确认
 const openConfirmPop = () => {
+  const _cashAmt = cashAmt.value * 1
   if(!settlementCard.value) return uni.showToast({ title: '请添加银行卡', icon: "none"})
-  if (!cashAmt.value) return uni.showToast({ title: '请输入提现金额', icon: "none" })
+  if (!_cashAmt) return uni.showToast({ title: '请输入提现金额', icon: "none" })
+  if(accountData.value.avlBal === 0) return uni.showToast({ title: '可提现金额为0', icon: "none" })
+  if(cashAmt.value > accountData.value.avlBal) return uni.showToast({ title: '提现金额不能超过可提现金额', icon: "none" })
   withdrawalPop.value.open()
 }
 

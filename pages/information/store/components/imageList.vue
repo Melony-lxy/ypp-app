@@ -10,7 +10,7 @@
 	      />
 	    </view>
 	  </view>
-	  <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view>
+	  <!-- <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view> -->
   </view>
 </template>
 <script setup>

@@ -25,7 +25,7 @@
         </view>
       </view>
     </view>
-    <view v-if="!props.dataList.length" class="noData">暂无数据</view>
+    <!-- <view v-if="!props.dataList.length" class="noData">暂无数据</view> -->
   </view>
 </template>
 
