@@ -501,7 +501,7 @@
 			}
 
 			.text-head-add {
-				width: 136rpx;
+				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
@@ -523,7 +523,7 @@
 				justify-content: center;
 				align-items: center;
 				margin-top: 142rpx;
-				margin-left: 350rpx;
+				margin-left: 340rpx;
 
 				.text-confirm {
 					width: 60rpx;

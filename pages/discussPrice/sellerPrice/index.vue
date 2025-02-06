@@ -206,7 +206,7 @@
 			</uni-popup>
 		</view>
 	</view>
-	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber">
+	<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true">
 	</NumberDetailPop>
 
 	<!-- 实名认证pop -->
