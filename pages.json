@@ -545,9 +545,8 @@
 		"color": "#000000",
 		"selectedColor": "#000000",
 		"backgroundColor": "#FFFFFF",
-		// "backgroundImage": "static/images/tabbar/bar_background.png",
 		"borderStyle": "white",
-		"height": "60px",
+		"height": "55px",
 		"fontSize": "10px",
 		"list": [{
 				"pagePath": "pages/index",
@@ -575,9 +574,8 @@
 			}
 		],
 		"midButton": {
-			// "text": "发布",
 			"iconPath": "static/images/tabbar/release.png",
-			"height": "80px",
+			"height": "75px",
 			"iconWidth": "70px"
 		}
 	},
