@@ -69,7 +69,7 @@
 	const numberList = ref([]);
 	const imageForm = ref({
 		crownType: '1',
-		banknoteType: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,
+		banknoteType: '',
 		joinNum: '',
 		typeName: '散钞',
 		numberList: []
@@ -90,6 +90,7 @@
 		selectedLabelIndex3.value = index3;
 		productCategoryId.value = id;
 		uni.setStorageSync('productType', productCategoryId.value);
+		imageForm.value.banknoteType = productCategoryId.value;
 	};
 	const shibieClick = () => {
 		if (!isPaused.value) return;
