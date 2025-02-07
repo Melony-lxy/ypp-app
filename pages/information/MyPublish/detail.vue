@@ -35,7 +35,7 @@
             <view>出售总价</view>
           </view>
           <view class="summary-value ver-mid">
-            <view class="label">参考总价:¥{{ summary.referenceTotalPrice }}</view>
+            <view class="label">参考总价:¥{{ referenceTotalPrice }}</view>
             <view class="value">¥{{ summary.totalSellingPrice }}</view>
           </view>
         </view>
@@ -278,6 +278,7 @@ const selectedLabelRateIndex2 = ref(null)
 const initParams = ref(null)
 const authPopDom = ref(null)
 const selectAreaDom = ref(null)
+const referenceTotalPrice = ref('')
 let editItemIndex = ''
 
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
@@ -371,7 +372,6 @@ const summary = computed(() => {
 	if(orderType.value==0) {
 		let o = {
 			identifyQuantity: 0,
-			referenceTotalPrice: 0,
 			totalSellingPrice: 0
 		}
 		publishPackageItemDTOList.value && publishPackageItemDTOList.value.forEach(item => {
@@ -381,7 +381,7 @@ const summary = computed(() => {
 			const _transactionUnitPrice = transactionUnitPrice*1
 			const _totalSellingPrice = _transactionUnitPrice * (productQuantity*1)
 			o.identifyQuantity += souvenirCoinNumber*1
-			o.referenceTotalPrice += _referencePrice
+			// o.referenceTotalPrice += _referencePrice
 			o.totalSellingPrice +=  _totalSellingPrice
 		})
 		return o
@@ -389,7 +389,6 @@ const summary = computed(() => {
 		const { transactionUnitPrice, identifyQuantity } = normalOtherData.value
 		return {
 			identifyQuantity: 0,
-			referenceTotalPrice: 0,
 			totalSellingPrice: transactionUnitPrice * identifyQuantity
 		}
 	}
@@ -553,8 +552,10 @@ const getPublishPackageDetailsHandle = async() => {
   const res = await getPublishPackageDetails(initParams.value).catch(() => {  uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
-  const { productCategoryType } = res.data
-  publishPackageItemDTOList.value = res.data.publishPackageItemDTOList || []
+  const _data = res.data
+  const { productCategoryType } = _data
+  referenceTotalPrice.value = _data.referenceTotalPrice
+  publishPackageItemDTOList.value = _data.publishPackageItemDTOList || []
   formData.value.productCategoryType = productCategoryType
 }
 //编辑获取详情
@@ -564,6 +565,7 @@ const gePublishDetailHandle = async(id) => {
   uni.hideLoading()
   if(res.code !== 200) return
   const data = res.data
+  referenceTotalPrice.value = data.referenceTotalPrice
   publishPackageItemDTOList.value = data.itemDTOList
   for(const key in formData.value) {
 	 formData.value[key] = data[key]
