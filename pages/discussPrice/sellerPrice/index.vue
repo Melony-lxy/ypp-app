@@ -45,7 +45,7 @@
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 					</view>
 					<view class="view-touxiang">
-						<image class="image-avatar" :src="ifmyYijia?item.sellUserAvatar:item.buyUserAvatar"></image>
+						<image class="image-avatar" :src="(ifmyYijia?item.sellUserAvatar:item.buyUserAvatar)||'/static/images/profile.png'"></image>
 						<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
 						<text class="text-lxmj" @click="clickLxmj(ifmyYijia?item.sellUserId:item.buyUserId)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
 						<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
@@ -70,7 +70,7 @@
 						</view>
 						<image v-if="ifmyYijia&&item.status==-1" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-num-box view-num-box-yellow">
+					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)||!item.replyState" class="view-num-box view-num-box-yellow">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
 								<view class="view-num-num-black">{{numVo.firstNumber}}</view>
@@ -231,7 +231,7 @@
 
 	const authPopDom = ref(null)
 
-	const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
@@ -306,7 +306,7 @@
 		crownType.value = crownTypeParam + '';
 		firstNumber.value = firstNumberParam;
 		numberDetailPop.value = true;
-		
+
 		const { productName, productCategoryId } = item
 		uni.setStorageSync('productType', productCategoryId)
 		currentProductName.value = productName

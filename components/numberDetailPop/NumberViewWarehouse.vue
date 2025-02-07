@@ -43,6 +43,50 @@
 					<text class="text-bianji">编辑</text>
 					<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
 				</view>
+				<view class="text-tishi">冠号标百组详情</view>
+				<view class="foot1">
+					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
+						<view class="bai-box">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup">
+								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
+								<view class="view-select-box">
+									<view class="view-select-quan"></view>
+									<text class="text-select">{{bai.selectCount}}张</text>
+								</view>
+								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
+								<text class="text-bai-num">总计价格</text>
+							</view>
+							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
+								<view class="shi-scroll">
+									<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group">
+											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+										</view>
+										<view class="ge-box" :class="shi.geBox">
+											<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
+											</view>
+										</view>
+									</view>
+								</view>
+							</scroll-view>
+						</view>
+					</view>
+				</view>
+				<view class="text-tishi">颜色标识说明</view>
+				<view class="view-shuoming">
+					<image class="color-image" src="/static/images/warehouse/direct/black_spot.png" />
+					<text class="color-text" style="color: #2C2E3A;">数组内黑色的数字表示您的仓库内有该号码</text>
+				</view>
+				<view class="view-shuoming">
+					<image class="color-image" src="/static/images/warehouse/direct/blue_spot.png" />
+					<text class="color-text" style="color: #00B0F9;">数组内蓝色的数字表示您的仓库内没有该号码</text>
+				</view>
+				<view class="view-shuoming">
+					<view class="view-yellow-quan"></view>
+					<text class="color-text" style="color: #FFC400;">黄色圆圈选中的号码表示您当前查看的号码</text>
+				</view>
 			</view>
 		</uni-popup>
 
@@ -231,7 +275,7 @@
 	const formatNumber = (wei, num) => {
 		return num.toString().padStart(wei, '0');
 	};
-	
+
 
 	const clickTag = (name, introduction) => {
 		popupTag.value.open();
@@ -323,7 +367,7 @@
 			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			console.log('objData:' + JSON.stringify(objData))
+			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -368,12 +412,12 @@
 			pageNum: 0,
 			pageSize: 10
 		}, searchForm.value, 1).then(res => {
-			console.log('res: ' + JSON.stringify(res))
+			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
 				banknoteNumberGroupVoList.value = dealObj(newItems);
 
-				console.log('banknoteNumberGroupVoList.value: ' + JSON.stringify(banknoteNumberGroupVoList.value))
+				// console.log('banknoteNumberGroupVoList.value: ' + JSON.stringify(banknoteNumberGroupVoList.value))
 			}
 		})
 
@@ -1080,6 +1124,325 @@
 			margin-left: 46rpx;
 		}
 
+		.text-tishi {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 600;
+			font-size: 28rpx;
+			color: #ABABAB;
+			margin-top: 20rpx;
+			margin-bottom: 20rpx;
+			margin-left: 28rpx;
+		}
+
+		.view-shuoming {
+			display: flex;
+			align-items: center;
+			padding-left: 28rpx;
+			margin-bottom: 10rpx;
+
+			.color-image {
+				width: 24rpx;
+				height: 24rpx;
+			}
+
+			.view-yellow-quan {
+				width: 24rpx;
+				height: 16rpx;
+				border: 4rpx solid #FFC400;
+				border-radius: 100%;
+			}
+
+			.color-text {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				margin-left: 10rpx;
+			}
+		}
+
+
+
+	}
+
+
+
+	.foot1 {
+		width: 750rpx;
+		// padding-bottom: 50rpx;
+		overflow-x: hidden;
+
+		border-top: 1rpx solid #D8D8D8;
+		border-bottom: 1rpx solid #D8D8D8;
+
+		.bai-box {
+			height: 412rpx;
+			width: 750rpx;
+
+			// margin-bottom: 22rpx;
+			background: #FFFFFF;
+			display: flex;
+			flex-direction: row;
+			overflow-x: hidden;
+
+			.view-bai-group-height-1 {
+				height: 410rpx;
+			}
+
+
+			.view-bai-group {
+				flex: 0 0 202rpx;
+
+				// height: 145rpx;
+				// border-right: 1rpx solid #D8D8D8;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				// align-items: center;
+				padding-left: 24rpx;
+				align-items: flex-start;
+
+				.text-bai-name {
+					display: block;
+					// margin-top: 100rpx;
+					// margin-left: 24rpx;
+					width: 156rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					line-height: 28rpx;
+					text-align: center;
+					font-style: normal;
+				}
+
+				.text-bai-num {
+					display: block;
+					// width: 156rpx;
+					// margin-left: 24rpx;
+					margin-top: 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+					text-align: center;
+					font-style: normal;
+				}
+
+				.text-bai-price {
+					display: block;
+					// margin-left: 24rpx;
+					margin-top: 28rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #EA3752;
+					line-height: 24rpx;
+					text-align: center;
+				}
+
+				.view-select-box {
+					margin-top: 28rpx;
+					display: flex;
+					flex-direction: row;
+					align-items: center;
+					// justify-content: center;
+					// border-style: solid;
+
+					.view-select-quan {
+						// margin-left: 24rpx;
+						width: 44rpx;
+						height: 24rpx;
+						border: 4rpx solid #FFC400;
+						border-radius: 50%;
+					}
+
+					.text-select {
+						display: block;
+						margin-left: 5rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+					}
+				}
+
+			}
+
+			.shi-scroll-view {
+				width: 546rpx;
+				// height: 100%;
+				white-space: nowrap;
+				overflow-x: scroll;
+				overflow-y: hidden;
+			}
+
+			.shi-scroll {
+				height: 412rpx;
+				overflow-x: scroll;
+				// flex: 0 0 546rpx;
+				width: 546rpx;
+				display: flex;
+
+
+				.shi-box {
+					height: 410rpx;
+					flex: 0 0 182rpx;
+
+					// .view-shi-group1 {
+					// 	height: 85rpx;
+					// 	border-bottom: 1rpx solid #D8D8D8;
+					// }
+
+					// .view-shi-group2 {
+					// 	height: 142rpx;
+					// }
+
+					.view-shi-group {
+						width: 182rpx;
+						height: 85rpx;
+						border-bottom: 1rpx solid #D8D8D8;
+
+						border-left: 1rpx solid #D8D8D8;
+						display: flex;
+						align-items: center;
+						justify-content: space-around;
+
+						.text-shi {
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							width: 122rpx;
+							height: 56rpx;
+							border-radius: 8rpx;
+						}
+					}
+
+					.ge-box {
+						width: 182rpx;
+						height: 325rpx;
+						display: flex;
+						flex-direction: column;
+						flex-wrap: wrap;
+						border-left: 1rpx solid #D8D8D8;
+
+						.view-ge {
+							width: 90rpx;
+							height: 65rpx;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+
+							.text-ge {
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								width: 66rpx;
+								height: 36rpx;
+								font-family: PingFangSC, PingFang SC;
+								font-weight: 500;
+								font-size: 28rpx;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		//百盒子全满
+		.view-bai-group1 {
+			background: rgba(255, 196, 0, 0.06)
+		}
+
+		//百盒子0到99
+		.view-bai-group2 {
+			background: #FFFFFF;
+		}
+
+		//十全满
+		.text-shi1 {
+			background: rgba(255, 196, 0, 0.06);
+			color: #C8882F;
+		}
+
+		//十1到9
+		.text-shi2 {
+			background: #F8F8F8;
+			color: #2C2E3A;
+		}
+
+		//十0
+		.text-shi3 {
+			background: rgba(31, 173, 243, 0.05);
+			color: #1FADF3;
+		}
+
+		//个盒子全满
+		.ge-box1 {
+			background: rgba(255, 196, 0, 0.06)
+		}
+
+		//个盒子0到99
+		.ge-box2 {
+			background: #FFFFFF;
+		}
+
+		//百全满文字
+		.text-bai-name1 {
+			color: #C8882F;
+		}
+
+		//百1到99文字
+		.text-bai-name2 {
+			color: #2C2E3A;
+		}
+
+		//百0文字
+		.text-bai-name3 {
+			color: #1FADF3;
+		}
+
+
+		//十全满
+		.text-ge1 {
+			color: #2C2E3A;
+		}
+
+		//十1到9
+		.text-ge2 {
+			background: #FFFFFF;
+			color: #2C2E3A;
+		}
+
+		//十0
+		.text-ge3 {
+			background: rgba(31, 173, 243, 0.05);
+			color: #1FADF3;
+		}
+
+		//十全满选择
+		.text-ge1-select {
+			color: #2C2E3A;
+			border: 4rpx solid #FFC400;
+			border-radius: 50%;
+		}
+
+		//十1到9选择
+		.text-ge2-select {
+			background: #FFFFFF;
+			color: #2C2E3A;
+			border: 4rpx solid #FFC400;
+			border-radius: 50%;
+		}
+
+		//十0选择
+		.text-ge3-select {
+			background: rgba(31, 173, 243, 0.05);
+			color: #1FADF3;
+			border: 4rpx solid #FFC400;
+			border-radius: 50%;
+		}
 
 	}
 
