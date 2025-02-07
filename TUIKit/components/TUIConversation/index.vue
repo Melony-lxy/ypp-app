@@ -80,34 +80,34 @@ const handleClickConv = () => {
 onHide(closeChildren);
 
 onShow(()=>{
-	console.log('进来onSHow');
+	// console.log('进来onSHow');
 	// 获取单聊和群聊会话的未读总数
 	let totalUnreadCount = chat.getTotalUnreadMessageCount();
-	console.log('totalUnreadCount: '+totalUnreadCount);
+	// console.log('totalUnreadCount: '+totalUnreadCount);
 	let count = totalUnreadCount ? totalUnreadCount : 0;
 	let textMsg = count > 99 ? '99+' : count + '';
 	
 	if (count > 0) {
-		console.log('添加角标...');
+		// console.log('添加角标...');
 		uni.setTabBarBadge({
 			index: 2,
 			text: textMsg,
 			success: () => {
-				console.log('角标添加成功');
+				// console.log('角标添加成功');
 			},
 			fail: (err) => {
-				console.error('角标添加失败', err);
+				// console.error('角标添加失败', err);
 			}
 		});
 	} else {
-		console.log('移除角标...');
+		// console.log('移除角标...');
 		uni.removeTabBarBadge({
 			index: 2,
 			success: () => {
-				console.log('角标移除成功');
+				// console.log('角标移除成功');
 			},
 			fail: (err) => {
-				console.error('角标移除失败', err);
+				// console.error('角标移除失败', err);
 			}
 		});
 	

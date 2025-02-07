@@ -453,17 +453,17 @@
 		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: weiNum.value }
 		if (props.crownType == '1') {
 			mixLoongSnake(obj).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			})
 		} else if (props.crownType == '2') {
 			mixLoongSnake10(obj).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			})
 		} else if (props.crownType == '3') {
 			mixLoongSnake100(obj).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			})
 		} else {
@@ -503,7 +503,7 @@
 		rateEdit.value = !rateEdit.value;
 	}
 	const openDetailHead = (locationVo, rowIndexParam, columnIndexParam, locationIndexParam) => {
-		console.log(JSON.stringify(locationVo))
+		// console.log(JSON.stringify(locationVo))
 		crownNumberLcation.value = locationVo.firstNumber;
 		referencePriceLcation.value = locationVo.referencePrice;
 		locationTags.value = locationVo.tagVOList;
@@ -572,7 +572,7 @@
 			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			console.log('objData:' + JSON.stringify(objData))
+			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -640,13 +640,13 @@
 			}
 		}
 
-		console.log(JSON.stringify({
-			confirmProductDTOList: yijiaBodyList.value
-		}))
+		// console.log(JSON.stringify({
+		// 	confirmProductDTOList: yijiaBodyList.value
+		// }))
 		confirmProduct({
 			confirmProductDTOList: yijiaBodyList.value
 		}).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			uni.redirectTo({
 				url: '/pages/discussPrice/discussPriceSuccess/index'
 			});

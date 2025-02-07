@@ -161,7 +161,7 @@
 					}
 				})
 			}
-			console.log(appearanceSet.value); // Set { "x", "y", "z" }
+			// console.log(appearanceSet.value); // Set { "x", "y", "z" }
 		}
 	});
 </script>

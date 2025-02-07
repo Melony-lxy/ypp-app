@@ -40,47 +40,47 @@
 	// 监听通知栏点击事件，获取推送扩展信息
 	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
 		// res 为推送扩展信息
-		console.log('notification clicked', res);
+		// console.log('notification clicked', res);
 	});
 
 	// 监听在线推送
 	Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
 		// res 为消息内容
-		console.log('message received', res);
+		// console.log('message received', res);
 	});
 
 	// 监听在线推送被撤回
 	Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
 		// res 为被撤回的消息 ID
-		console.log('message revoked', res);
+		// console.log('message revoked', res);
 	});
 
 	const onTotalUnreadMessageCountUpdated = (event) => {
-		console.log('未读消息个数：' + event.data);
+		// console.log('未读消息个数：' + event.data);
 		let count = event.data ? event.data : 0;
 		let textMsg = count > 99 ? '99+' : count + '';
 
 		if (count > 0) {
-			console.log('添加角标...');
+			// console.log('添加角标...');
 			uni.setTabBarBadge({
 				index: 2,
 				text: textMsg,
 				success: () => {
-					console.log('角标添加成功');
+					// console.log('角标添加成功');
 				},
 				fail: (err) => {
-					console.error('角标添加失败', err);
+					// console.error('角标添加失败', err);
 				}
 			});
 		} else {
-			console.log('移除角标...');
+			// console.log('移除角标...');
 			uni.removeTabBarBadge({
 				index: 2,
 				success: () => {
-					console.log('角标移除成功');
+					// console.log('角标移除成功');
 				},
 				fail: (err) => {
-					console.error('角标移除失败', err);
+					// console.error('角标移除失败', err);
 				}
 			});
 
@@ -117,7 +117,7 @@
 	onShow(() => {
 		console.log('App Show')
 		getQiangGeng().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			flag.value = res.data;
 			// flag.value = 1;
 			forceUpdateView(flag.value)

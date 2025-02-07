@@ -62,9 +62,9 @@
 	watch(
 		() => [props.selectedLabelIndex, props.selectedLabelIndex2, props.selectedLabelIndex3],
 		([newVal1, newVal2, newVal3], [oldVal1, oldVal2, oldVal3]) => {
-			console.log(`value1 从 ${oldVal1} 变为 ${newVal1}`);
-			console.log(`value2 从 ${oldVal2} 变为 ${newVal2}`);
-			console.log(`value3 从 ${oldVal3} 变为 ${newVal3}`);
+			// console.log(`value1 从 ${oldVal1} 变为 ${newVal1}`);
+			// console.log(`value2 从 ${oldVal2} 变为 ${newVal2}`);
+			// console.log(`value3 从 ${oldVal3} 变为 ${newVal3}`);
 
 			selectedLabelIndex.value = newVal1;
 			selectedLabelIndex2.value = newVal2;

@@ -305,7 +305,7 @@
 			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			console.log('objData:' + JSON.stringify(objData))
+			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
