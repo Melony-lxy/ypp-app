@@ -46,7 +46,7 @@
 				</view>
 				<view class="right-info">
 				  <view class="title">{{ dataInfo.productName }}</view>
-				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+				  <view class="desc line2">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
 			  <view v-if="dataInfo.crownNumbers && dataInfo.crownNumbers.length" v-for="(item, i) in dataInfo.crownNumbers" :key="`list-${i}`">
