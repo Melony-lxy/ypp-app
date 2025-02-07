@@ -35,7 +35,7 @@
             <view>出售总价</view>
           </view>
           <view class="summary-value ver-mid">
-            <view class="label">参考总价:¥{{ referenceTotalPrice }}</view>
+            <view class="label">参考总价:¥{{ summary.referenceTotalPrice }}</view>
             <view class="value">¥{{ summary.totalSellingPrice }}</view>
           </view>
         </view>
@@ -372,6 +372,7 @@ const summary = computed(() => {
 	if(orderType.value==0) {
 		let o = {
 			identifyQuantity: 0,
+			referenceTotalPrice: 0,
 			totalSellingPrice: 0
 		}
 		publishPackageItemDTOList.value && publishPackageItemDTOList.value.forEach(item => {
@@ -380,8 +381,9 @@ const summary = computed(() => {
 			const _referencePrice = referencePrice*1
 			const _transactionUnitPrice = transactionUnitPrice*1
 			const _totalSellingPrice = _transactionUnitPrice * (productQuantity*1)
+			const _totalReferenceTotalPrice = _referencePrice * (productQuantity*1)
 			o.identifyQuantity += souvenirCoinNumber*1
-			// o.referenceTotalPrice += _referencePrice
+			o.referenceTotalPrice += _totalReferenceTotalPrice
 			o.totalSellingPrice +=  _totalSellingPrice
 		})
 		return o
@@ -389,11 +391,12 @@ const summary = computed(() => {
 		const { transactionUnitPrice, identifyQuantity } = normalOtherData.value
 		return {
 			identifyQuantity: 0,
+			referenceTotalPrice: 0,
 			totalSellingPrice: transactionUnitPrice * identifyQuantity
 		}
 	}
-
 })
+
 
 const deletePublishPackage = (i) => {
 	publishPackageItemDTOList.value.splice(i,1)

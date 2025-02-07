@@ -574,10 +574,11 @@ onLoad(async(e) => {
 	
 	.title {
 		font-size: 34rpx;
-		margin-bottom:6rpx;
+		margin-bottom:0;
 	}
 	.price-row {
-		.unit, .price { font-size: 30rpx;}
+		margin-bottom: 0;
+		.unit, .price { font-size: 26rpx;}
 	}
   }
 
@@ -614,7 +615,6 @@ onLoad(async(e) => {
 	  color: #FF5500;
 	  font-weight: bold;
       font-size: 32rpx;
-      margin-right: 6rpx;
     }
 
     .price {
