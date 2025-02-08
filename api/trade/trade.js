@@ -120,7 +120,14 @@ export function buyer2Pay(bargainId) {
 // bargainingCount
 export function bargainingCount() {
 	return request({
-		url: 'trade/bargain/bargainingCount',
+		url: '/trade/bargain/bargainingCount',
+		method: 'post'
+	})
+}
+// bargainingCount
+export function bargainingCount2() {
+	return request({
+		url: '/trade/bargain/bargainingCount2',
 		method: 'post'
 	})
 }
