@@ -132,6 +132,7 @@
 	const isFirstClick = ref(true);
 	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
 	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
+	const qualityCompress = ref(100);
 	const isPaused = ref(true);
 	const selectedLabelIndex = ref(0);
 	const selectedLabelIndex2 = ref(0);
@@ -297,17 +298,25 @@
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				// console.log(JSON.stringify(res));
-				addImage.value = res.tempFilePaths[0];
-				shibie_image.value = res.tempFilePaths[0];
-				isSHibie.value = true;
-				uploadPost({
-					name: 'file',
-					filePath: addImage.value
-				}).then(res => {
-					// console.log(JSON.stringify(res));
-					addForm.value.imageUrls[0] = res.data.url;
-				})
+				console.log(JSON.stringify(res));
+
+				// uni.compressImage({
+				// 	src: res.tempFilePaths[0],
+				// 	quality: qualityCompress.value,
+				// 	success: res => {
+				// 		console.log('压缩后：  ' + JSON.stringify(res))
+						addImage.value = res.tempFilePath;
+						shibie_image.value = res.tempFilePath;
+						isSHibie.value = true;
+						uploadPost({
+							name: 'file',
+							filePath: addImage.value
+						}).then(res => {
+							// console.log(JSON.stringify(res));
+							addForm.value.imageUrls[0] = res.data.url;
+						})
+				// 	}
+				// })
 			}
 		});
 
@@ -452,6 +461,17 @@
 
 	const onLoad = () => {
 
+		uni.getSystemInfo({
+			success: function(res) {
+				console.log(res)
+				let platform = res.platform; // 平台（iOS 或 Android）
+				if (platform === 'ios') {
+					qualityCompress.value = 50;
+				} else if (platform === 'android') {
+					qualityCompress.value = 80;
+				}
+			}
+		});
 
 	};
 
