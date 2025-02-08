@@ -281,6 +281,7 @@ const selectAreaDom = ref(null)
 const referenceTotalPrice = ref('')
 let editItemIndex = ''
 
+const scrollBody = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 
 const priceModelList = ref([
@@ -429,7 +430,6 @@ const previewImage = (e) => {
 
 //鉴定机构
 const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutionName) => {
-    console.log(appraisalInstitutionId, index, index2, appraisalInstitutionName)
 	if(appraisalInstitutionName) {
 	  formData.value.appraisalInstitutionId = appraisalInstitutionId
 	  formData.value.appraisalInstitutionName = appraisalInstitutionName	

@@ -84,7 +84,7 @@
             </view>
           </view>
           <!-- 待支付 -->
-          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1 || item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
+          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
             <view class="time-row">
 			 <view>
 				  <view class="time" v-if="dateFun(item)">
@@ -97,7 +97,10 @@
 				  </view>
 				  <text v-else class="time">支付已超时</text>
 			  </view>
-              <view><button @click="toPay(item)" class="btn btn-confirm">继续支付</button></view>
+              <view>
+				  <button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消订单</button>
+				  <button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">继续支付</button>
+			  </view>
             </view>
           </block>
           <!-- 售后中 -->
@@ -137,7 +140,7 @@
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 			<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
 		    <view class="action-row">
-		  		<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消</button>
+		  		<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消订单</button>
 				<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
 		    </view>
 		  </block>
@@ -724,17 +727,17 @@ defineExpose({ isShowPop })
         .uni-countdown__number,
         .uni-countdown__splitor {
           color: #bf7d2b !important;
-          font-size: 28rpx !important;
+          font-size: 26rpx !important;
         }
       }
     }
 
     .time {
       color: #bf7d2b;
-      font-size: 28rpx;
-      padding-left: 30rpx;
+      font-size: 24rpx;
+      padding-left: 26rpx;
       background: url('/static/images/order/clock.png') no-repeat left center;
-      background-size: 26rpx 26rpx;
+      background-size: 24rpx 24rpx;
     }
   }
 }

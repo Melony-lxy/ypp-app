@@ -93,7 +93,6 @@
 	onLoad(() => {
 		getBanknoteRateList().then(res => {
 			rate.value = res.data || [];
-			console.log(JSON.stringify(res))
 			if (props.rateId) {
 				// 使用两层 for 循环遍历
 				for (let i = 0; i < rate.value.length; i++) {

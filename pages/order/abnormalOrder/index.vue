@@ -15,12 +15,13 @@
 
       <view class="section-box">
         <block v-if="orderSource === '002' || orderSource === '003'">
-          <view class="publish-pro-info">
+          <view class="publish-pro-info" @click="goToPublishDetail">
             <view class="img-box">
-			  <image class="img" :src="imageList[0]" @tap="previewImage(0, imageList)" mode="aspectFit"></image>
+				<!-- @tap.stop="previewImage(0, imageList)" -->
+			  <image class="img" :src="imageList[0]"  mode="aspectFit"></image>
             </view>
             <view class="right-info">
-              <view class="title">{{ dataInfo.productName }}</view>
+              <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
               <view class="desc line2">{{ dataInfo.descriptionDetails }}</view>
             </view>
           </view>
@@ -95,8 +96,8 @@ const getOrderDetail = async (orderCode, pageType) => {
   const _data = map[res.data.orderSource]
   dataInfo.value = _data
   const { itemImageUrl, pictureDetails } = _data
-  const _itemImageUrl = itemImageUrl && itemImageUrl.split(',')
-  const _pictureDetails =  pictureDetails && pictureDetails.split(',')
+  const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
+  const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
 }
 
@@ -126,6 +127,11 @@ const copyClipboar = async (value) => {
       console.log('success')
     }
   })
+}
+const goToPublishDetail = () => {
+	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
+	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	uni.navigateTo({ url })
 }
 
 onLoad((e) => {
@@ -216,6 +222,11 @@ onLoad((e) => {
       font-size: 28rpx;
       color: #BF7D2B;
     }
+  }
+  .flex-item {
+  	  display: flex;
+  	  align-items: center;
+  	  justify-content: space-between;
   }
 }
 </style>

@@ -40,12 +40,13 @@
 			
 		   <!-- 发布订单-->
 		 <block v-if="orderSource === '002' || orderSource === '003'">
-			 <view class="publish-pro-info">
+			 <view class="publish-pro-info" @click="goToPublishDetail">
 				<view class="img-box">
-				  <image class="img" :src="imageList[0]" @tap="previewImage(0, imageList)" mode="aspectFit"></image>
+					<!-- @tap.stop="previewImage(0, imageList)" -->
+				  <image class="img" :src="imageList[0]" mode="aspectFit"></image>
 				</view>
 				<view class="right-info">
-				  <view class="title">{{ dataInfo.productName }}</view>
+				  <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
 				  <view class="desc line2">{{ dataInfo.descriptionDetails }}</view>
 				</view>
 			  </view>
@@ -119,13 +120,17 @@
 		  <image src="/static/images/order/phone-gray.png"></image>
 		  电话
 		</button>
+		<button class="contact-btn" v-if="(pageType==1) && (orderStatus === 1)" @click="cancelOrderPopDom.open()">
+		  <image src="/static/images/order/cancel.png"></image>
+		  取消
+		</button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
 			<!--支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <button class="btn" @click="cancelOrderPopDom.open()">取消</button>
+			      <button class="btn" @click="cancelOrderPopDom.open()">取消订单</button>
 			      <button class="btn btn-confirm" @tap="remidMarginPay(dataInfo.orderCode)">提醒付款</button>
 			    </view>
 			  </view>
@@ -137,7 +142,6 @@
 				  <text>合计:</text>
 				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
-				<!-- v-if="dataInfo.isCreateHuiFuOrder === 0" -->
 				<view class="pay-btn">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
@@ -471,8 +475,8 @@ const getOrderDetailHandle = async(orderCode) => {
   }
   dataInfo.value = map[_orderSource]
   const { itemImageUrl, pictureDetails } = dataInfo.value
-  const _itemImageUrl = itemImageUrl && itemImageUrl.split(',')
-  const _pictureDetails =  pictureDetails && pictureDetails.split(',')
+  const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
+  const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
   //我卖出的待发货发货超时
@@ -482,6 +486,12 @@ const getOrderDetailHandle = async(orderCode) => {
 		  orderTimeoutPopDom.value.open()
 	  }
   }
+}
+
+const goToPublishDetail = () => {
+	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
+	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	uni.navigateTo({ url })
 }
 
 onLoad((e) => {
@@ -523,7 +533,11 @@ onLoad((e) => {
     line-height: 24rpx;
     padding-top: 16rpx;
   }
-  
+  .flex-item {
+	  display: flex;
+	  align-items: center;
+	  justify-content: space-between;
+  }
   .imageListBox {
 	  overflow: hidden;
 	  padding-top: 20rpx;
