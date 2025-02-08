@@ -120,13 +120,17 @@
 		  <image src="/static/images/order/phone-gray.png"></image>
 		  电话
 		</button>
+		<button class="contact-btn" v-if="(pageType==1) && (orderStatus === 1)" @click="cancelOrderPopDom.open()">
+		  <image src="/static/images/order/cancel.png"></image>
+		  取消
+		</button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
 			<!--支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <button class="btn" @click="cancelOrderPopDom.open()">取消</button>
+			      <button class="btn" @click="cancelOrderPopDom.open()">取消订单</button>
 			      <button class="btn btn-confirm" @tap="remidMarginPay(dataInfo.orderCode)">提醒付款</button>
 			    </view>
 			  </view>
@@ -138,7 +142,6 @@
 				  <text>合计:</text>
 				  <view class="price">¥{{ dataInfo.totalPrice }}</view>
 				</view>
-				<!-- v-if="dataInfo.isCreateHuiFuOrder === 0" -->
 				<view class="pay-btn">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
