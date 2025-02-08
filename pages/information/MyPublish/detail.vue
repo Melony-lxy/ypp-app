@@ -3,7 +3,7 @@
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
     <custom-nav-bar>发布详情</custom-nav-bar>
-    <view class="view-body">
+    <view class="view-body" ref="scrollBody" @scroll.passive="test">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
       </view>
@@ -281,6 +281,10 @@ const selectAreaDom = ref(null)
 const referenceTotalPrice = ref('')
 let editItemIndex = ''
 
+const scrollBody = ref(null)
+const test = (e) => {
+	console.log(scrollBody.value.scrollTop)
+}
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 
 const priceModelList = ref([

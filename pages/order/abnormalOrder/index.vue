@@ -15,7 +15,7 @@
 
       <view class="section-box">
         <block v-if="orderSource === '002' || orderSource === '003'">
-          <view class="publish-pro-info">
+          <view class="publish-pro-info" @click="goToPublishDetail">
             <view class="img-box">
 			  <image class="img" :src="imageList[0]" @tap="previewImage(0, imageList)" mode="aspectFit"></image>
             </view>
@@ -126,6 +126,11 @@ const copyClipboar = async (value) => {
       console.log('success')
     }
   })
+}
+const goToPublishDetail = () => {
+	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
+	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	uni.navigateTo({ url })
 }
 
 onLoad((e) => {
