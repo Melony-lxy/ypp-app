@@ -120,7 +120,7 @@
   line-height: 76rpx;
   border-radius: 38rpx;
   border: 2rpx solid #D8D8D8;
-  padding: 0 28rpx;
+  padding: 0 24rpx;
   min-width: 140rpx;
   box-shadow: none;
   outline: none;
@@ -225,7 +225,7 @@
 	 text-align: right;
   	 
   	 .price-info {
-  		margin-right: 30rpx;
+  		margin-right: 24rpx;
   		
   		.price {
   			color: #FF5500;
@@ -413,19 +413,22 @@
 	    font-weight: 500;
 	    font-size: 30rpx;
 	    color: #2C2E3A;
-	    margin-bottom: 12rpx;
+	    margin-bottom: 10rpx;
 	  }
 	
 	  .desc {
-	    height: 28rpx;
-	    line-height: 28rpx;
-	    margin-bottom: 24rpx;
+	    line-height: 40rpx;
+	    margin-bottom: 20rpx;
 	    color: #656565;
 	    overflow: hidden;
 	    text-overflow: ellipsis;
 	    display: -webkit-box;
 	    -webkit-line-clamp: 1;
 	    -webkit-box-orient: vertical;
+		
+		&.line2 {
+			-webkit-line-clamp: 2;
+		}
 	  }
 	
 	  .price {

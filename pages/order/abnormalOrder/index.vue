@@ -15,13 +15,14 @@
 
       <view class="section-box">
         <block v-if="orderSource === '002' || orderSource === '003'">
-          <view class="publish-pro-info">
+          <view class="publish-pro-info" @click="goToPublishDetail">
             <view class="img-box">
-              <image class="img" :src="dataInfo.itemImageUrl || dataInfo.pictureDetails.split(',')[0]" mode="aspectFit"></image>
+				<!-- @tap.stop="previewImage(0, imageList)" -->
+			  <image class="img" :src="imageList[0]"  mode="aspectFit"></image>
             </view>
             <view class="right-info">
-              <view class="title">{{ dataInfo.productName }}</view>
-              <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+              <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
+              <view class="desc line2">{{ dataInfo.descriptionDetails }}</view>
             </view>
           </view>
 		 <view v-if="dataInfo.crownNumbers && dataInfo.crownNumbers.length" v-for="(item, i) in dataInfo.crownNumbers" :key="`list-${i}`">
@@ -76,6 +77,7 @@ import { getPublishPackageItemDTOList, makePhoneCall } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
+const imageList = ref([])
 
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
@@ -91,7 +93,12 @@ const getOrderDetail = async (orderCode, pageType) => {
   	  '002': packageDetailOrderInfoVO,
   	  '003': commonDetailOrderInfoVO
   }
-  dataInfo.value = map[res.data.orderSource]
+  const _data = map[res.data.orderSource]
+  dataInfo.value = _data
+  const { itemImageUrl, pictureDetails } = _data
+  const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
+  const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
+  imageList.value = [..._itemImageUrl, ..._pictureDetails]
 }
 
 const getCrownNumbers = (arr = []) => {
@@ -103,6 +110,15 @@ const getCrownNumbers = (arr = []) => {
 	return str.substr(1)
 }
 
+//预览
+const previewImage = (i, list) => {
+  const currentImg = list[i]
+  uni.previewImage({
+  	current: currentImg,
+  	urls: list
+  })
+}
+
 // 复制
 const copyClipboar = async (value) => {
   uni.setClipboardData({
@@ -111,6 +127,11 @@ const copyClipboar = async (value) => {
       console.log('success')
     }
   })
+}
+const goToPublishDetail = () => {
+	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
+	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	uni.navigateTo({ url })
 }
 
 onLoad((e) => {
@@ -201,6 +222,11 @@ onLoad((e) => {
       font-size: 28rpx;
       color: #BF7D2B;
     }
+  }
+  .flex-item {
+  	  display: flex;
+  	  align-items: center;
+  	  justify-content: space-between;
   }
 }
 </style>

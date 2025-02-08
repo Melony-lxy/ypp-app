@@ -187,6 +187,7 @@
 			</view>
           </view>
         </view>
+		<!-- <button @click="selectAreaDom.openPop()">发货地区2</button> -->
         <view class="fh-item">
           <view class="left">发货方式</view>
           <view class="right">包邮</view>
@@ -245,6 +246,7 @@
 	  </custom-confirm>
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
+	  <SelectArea ref="selectAreaDom" @callBack="getArea" :value="areaList"  />
   </view>
 </template>
 
@@ -253,6 +255,7 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
 import SelectUnit from './components/SelectUnit.vue'
+import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
@@ -274,8 +277,11 @@ const selectedLabelRateIndex = ref(null)
 const selectedLabelRateIndex2 = ref(null)
 const initParams = ref(null)
 const authPopDom = ref(null)
+const selectAreaDom = ref(null)
+const referenceTotalPrice = ref('')
 let editItemIndex = ''
 
+const scrollBody = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 
 const priceModelList = ref([
@@ -351,6 +357,12 @@ const getUnit = (v) => {
   normalOtherData.value.unit = v
 }
 
+const areaList = ref([])
+const getArea = (v, name) => {
+  console.log(v, name)
+  areaList.value = v
+}
+
 const updatePublishPackageItem = (item) => {
 	const currentItem = publishPackageItemDTOList.value[editItemIndex]
 	publishPackageItemDTOList.value[editItemIndex] = Object.assign(currentItem, item)
@@ -370,8 +382,9 @@ const summary = computed(() => {
 			const _referencePrice = referencePrice*1
 			const _transactionUnitPrice = transactionUnitPrice*1
 			const _totalSellingPrice = _transactionUnitPrice * (productQuantity*1)
+			const _totalReferenceTotalPrice = _referencePrice * (productQuantity*1)
 			o.identifyQuantity += souvenirCoinNumber*1
-			o.referenceTotalPrice += _referencePrice
+			o.referenceTotalPrice += _totalReferenceTotalPrice
 			o.totalSellingPrice +=  _totalSellingPrice
 		})
 		return o
@@ -383,8 +396,8 @@ const summary = computed(() => {
 			totalSellingPrice: transactionUnitPrice * identifyQuantity
 		}
 	}
-
 })
+
 
 const deletePublishPackage = (i) => {
 	publishPackageItemDTOList.value.splice(i,1)
@@ -417,7 +430,6 @@ const previewImage = (e) => {
 
 //鉴定机构
 const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutionName) => {
-    console.log(appraisalInstitutionId, index, index2, appraisalInstitutionName)
 	if(appraisalInstitutionName) {
 	  formData.value.appraisalInstitutionId = appraisalInstitutionId
 	  formData.value.appraisalInstitutionName = appraisalInstitutionName	
@@ -543,8 +555,10 @@ const getPublishPackageDetailsHandle = async() => {
   const res = await getPublishPackageDetails(initParams.value).catch(() => {  uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
-  const { productCategoryType } = res.data
-  publishPackageItemDTOList.value = res.data.publishPackageItemDTOList || []
+  const _data = res.data
+  const { productCategoryType } = _data
+  referenceTotalPrice.value = _data.referenceTotalPrice
+  publishPackageItemDTOList.value = _data.publishPackageItemDTOList || []
   formData.value.productCategoryType = productCategoryType
 }
 //编辑获取详情
@@ -554,6 +568,7 @@ const gePublishDetailHandle = async(id) => {
   uni.hideLoading()
   if(res.code !== 200) return
   const data = res.data
+  referenceTotalPrice.value = data.referenceTotalPrice
   publishPackageItemDTOList.value = data.itemDTOList
   for(const key in formData.value) {
 	 formData.value[key] = data[key]
@@ -997,15 +1012,18 @@ onLoad((e) => {
     background: #FFFBF5;
     border-radius: 0rpx 0rpx 12rpx 12rpx;
     padding: 24rpx;
-    margin: 0 -28rpx -28rpx;
+    // margin: 0 -28rpx -28rpx;
     border-top: 2rpx solid #ffe5cd;
     position: relative;
+	margin-left: -33rpx;
+	margin-right: -33rpx;
+	margin-bottom: -26rpx;
 
     &:before {
       content: '';
       position: absolute;
-      left: -7rpx;
-      top: -10rpx;
+      left: 0;
+      top: -8rpx;
       width: 0;
       height: 0;
       border-color: transparent #ffbb67 transparent transparent;
@@ -1016,8 +1034,8 @@ onLoad((e) => {
     &:after {
       content: '';
       position: absolute;
-      right: -6rpx;
-      top: -10rpx;
+      right: 0;
+      top: -8rpx;
       width: 0;
       height: 0;
       border-color: #ffbb67 transparent transparent transparent;
@@ -1079,10 +1097,11 @@ onLoad((e) => {
 }
 
 .section-card {
-  background: #FFFFFF;
+  background: #fff;
   border-radius: 12rpx;
   padding: 26rpx;
   margin-bottom: 20rpx;
+  position: relative;
 
   .pack-cell {
     margin-bottom: 44rpx;

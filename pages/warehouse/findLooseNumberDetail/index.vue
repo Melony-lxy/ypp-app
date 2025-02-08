@@ -598,6 +598,11 @@
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
+					width: 100%;
+					position: absolute;
+					left: 0;
+					text-align: center;
+					pointer-events: none;
 				}
 
 

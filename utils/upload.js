@@ -20,6 +20,7 @@ const upload = config => {
 		success: function(res) {
 			config.header['deviceType'] = res.platform
 			config.header['deviceBrand'] = res.brand
+			config.header['deviceId'] = res.deviceId
 		}
 	});
 

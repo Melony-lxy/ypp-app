@@ -225,13 +225,13 @@
 			}
 		}
 
-		console.log(JSON.stringify({
-			confirmProductDTOList: yijiaBodyList.value
-		}))
+		// console.log(JSON.stringify({
+		// 	confirmProductDTOList: yijiaBodyList.value
+		// }))
 		confirmProduct({
 			confirmProductDTOList: yijiaBodyList.value
 		}).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			uni.redirectTo({
 				url: '/pages/discussPrice/discussPriceSuccess/index'
 			});
@@ -274,7 +274,7 @@
 		toNegotiate({
 			crownNumber: props.numberFirst
 		}).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			yijiaDetail.value = res.data;
 			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
 			productType.value = yijiaDetail.value.productType;

@@ -53,7 +53,7 @@
 		});
 	};
 	const clickSelect = (item) => {
-		console.log(JSON.stringify(item))
+		// console.log(JSON.stringify(item))
 		selectId.value = item.id;
 		emit('updateAddress', item);
 		emit('close');
@@ -77,7 +77,7 @@
 	onShow(() => {
 		console.log('onShow')
 		addressList().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			addresssList.value = res.data;
 		})
 	})
@@ -88,7 +88,7 @@
 			selectId.value = props.addressId;
 		}
 		addressList().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			addresssList.value = res.data;
 		})
 	})

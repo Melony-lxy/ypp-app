@@ -44,9 +44,9 @@ const chooseImageEvent = () => {
     sizeType: ['original', 'compressed'], //可以指定是原图还是压缩图，默认二者都有
     sourceType: ['album', 'camera'], //从相册选择
     success: (res) => {
-	  console.log(res)
+	  // console.log(res)
 	  const { tempFiles, tempFilePaths } = res
-	  console.log(tempFilePaths[0])
+	  // console.log(tempFilePaths[0])
 	  /**
 	   * tempFiles: 图片的本地文件列表，每一项是一个 File 对象
 	   * tempFilePaths: 图片的本地文件路径列表
@@ -78,7 +78,7 @@ watchEffect(() => {
 
 //预览
 const previewImage = (e) => {
-  console.log(e)
+  // console.log(e)
   const currentImg = e.target.dataset.src
   uni.previewImage({
   	current: currentImg,

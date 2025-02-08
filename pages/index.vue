@@ -158,7 +158,6 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import { finishedOrderDetail } from '@/api/order/order.js'
-	
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -319,7 +318,6 @@
 
 	}
 	onLoad(() => {
-
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;

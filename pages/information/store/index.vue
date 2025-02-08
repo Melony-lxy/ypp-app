@@ -36,7 +36,7 @@
 		    <view class="titleH3">售卖中</view>
 		  </view>
 		  
-		  <imageList ref="imageListDom" :dataList="dataList" />
+		  <imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" />
 		</z-paging>
 	 
     </view>
@@ -61,13 +61,15 @@
   })
   const paging = ref(null)
   const dataList = ref([])
+  const currentPageNo = ref(0)
   
   const queryList = async (pageNo, pageSize) => {
+	currentPageNo.value = pageNo
   	const params = {
   	  pageNum: pageNo,
   	  pageSize,
 	  orderStatus: 0, 
-	  userId: otherUserId
+	  userId: otherUserId.value
   	}
   	
   	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })

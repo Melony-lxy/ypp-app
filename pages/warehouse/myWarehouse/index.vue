@@ -238,7 +238,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
-	import { bargainingCount } from '@/api/trade/trade.js';
+	import { bargainingCount,bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount } from '@/api/order/order.js';
 	import { ref, computed, onMounted, nextTick } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
@@ -516,9 +516,9 @@
 
 		}
 
-		bargainingCount().then(res => {
-			// console.log(JSON.stringify(res))
-			discussCount.value = res.data;
+		bargainingCount2().then(res => {
+			console.log(JSON.stringify(res))
+			discussCount.value = res.data[0];
 		});
 		queryOrderCount().then(res => {
 			// console.log(JSON.stringify(res))

@@ -10,7 +10,7 @@
 	      />
 	    </view>
 	  </view>
-	  <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view>
+	  <!-- <view v-if="!loading && !state.totalList.length" class="loading">暂无数据</view> -->
   </view>
 </template>
 <script setup>
@@ -95,8 +95,8 @@
 
   /** @设置默认数据 **/
   function setDefaultData() {
-	  console.log('初始化了')
-	// state.columnData = []
+	console.log('初始化了')
+	state.minHeightColNum = 1 //不加下拉刷新会错位
     state.totalList = []
     Array(state.columnNum)
       .fill(null)

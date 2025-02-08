@@ -1,29 +1,29 @@
 <template>
   <view class="container">
-	  <view class="banner-space"></view>
-	  <!-- banner-section start -->
-	  <view class="banner-section">
-	    <view class="nav-back" @click="navBack"><uni-icons custom-prefix="custom-icon" color="#fff" type="back" size="24"></uni-icons>
-	    </view>
-	    <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
-	      <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
-	        <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
-	          <view class="swiper-item" :class="'swiper-item' + index">
-	            <image class="banner-img" :src="item" mode="heightFix"></image>
-	          </view>
-	        </swiper-item>
-	      </swiper>
-	    </uni-swiper-dot>
-	    <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
-	  </view>
-    <view class="view-body">
-      <view class="pro-header">
+    <scroll-view class="view-body">
+		<!-- banner-section start -->
+		<view class="banner-section" id="bannerDom">
+		  <view class="nav-back" :class="isFixedBanner && 'spe'" @click="navBack"><uni-icons custom-prefix="custom-icon" :color="isFixedBanner ? '#333' : '#fff'" type="back" size="24"></uni-icons>
+		  </view>
+		  <uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
+		    <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
+		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
+		        <view class="swiper-item" :class="'swiper-item' + index">
+		          <image class="banner-img" :src="item" mode="heightFix"></image>
+		        </view>
+		      </swiper-item>
+		    </swiper>
+		  </uni-swiper-dot>
+		  <view class="swiper-detail"><text style="color: #F5BD60;">{{ current + 1 }}</text>/{{ bannerList.length }}</view>
+		</view>
+      <view class="pro-header" :class="isFixedBanner && 'fixed'">
+		<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 		</view>
-        <view class="title">{{ dataObj.productName }}</view>
-        <view class="guarantee-row">
+        <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }}</view>
+        <view class="guarantee-row" v-if="!isFixedBanner">
          <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
             <text>{{ dataObj.appraisalInstitutionId ? '评级币' : '无评级'}}</text>
@@ -38,8 +38,11 @@
           </view>
         </view>
       </view>
+	  <view v-if="isFixedBanner" style="height: 200rpx;">&nbsp;</view>
       <view class="section-box pro-detail">
-		<view class="finished-mark" v-if="isFinishedOrder"></view>
+		<view class="finished-mark" v-if="isFinishedOrder">
+			<image :src="`/static/images/information/${publishType == 1 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
+		</view>
         <view class="row">
           <view class="label">有效期</view>
           <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
@@ -93,7 +96,7 @@
 		   <view class="info-right">
 		     <view class="user-name">
 			    <view>{{ sellerData.nickName }}<text class="role seller">卖家</text></view>
-				<view class="link" @click="createChatEvent(sellerData.userId)">
+				<view class="link" @click.stop="createChatEvent(sellerData.userId)">
 				  <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 				</view>
 			  </view>
@@ -107,7 +110,7 @@
 		   <view class="info-right">
 		     <view class="user-name">
 			   <view>{{ buyerData.nickName }}<text class="role buyer">买家</text></view>
-			   <view class="link" @click="createChatEvent(buyerData.userId)">
+			   <view class="link" @click.stop="createChatEvent(buyerData.userId)">
 			     <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 			   </view>
 			 </view>
@@ -128,7 +131,7 @@
 			</view>
 		</block>
       </view>
-    </view>
+    </scroll-view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
     <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) && (vuex_user_Id !== dataObj.userId)" @touchmove.prevent>
       <view class="submit-info">
@@ -147,17 +150,17 @@
     </view>
 	
 	<view class="fixed-bottom" v-if="isFinishedOrder">
-		<button class="btn-disabled">已售完</button>
+		<button class="btn-disabled">{{ publishType == 1 ? '已售完' : '交割中'}}</button>
 	</view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from "vue"
+import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
-import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent } from '@/utils/common.js'
 //orderStatus 0：在售  1:已下架
 const current = ref(0)
@@ -167,6 +170,8 @@ const publishOrderId = ref('')
 const bannerList = ref([])
 const dataObj = ref([])
 const isFinishedOrder = ref(false)
+const bannerHeight = ref(0)
+const isFixedBanner = ref(false)
 const statisticsInfo = ref({
 	verificationType: '',
 	nickName: ''
@@ -174,6 +179,7 @@ const statisticsInfo = ref({
 const buyerData = ref(null)
 const sellerData = ref(null)
 const vuex_user_Id = ref('')
+const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
 	0: '一口价',
@@ -197,6 +203,10 @@ const map_currentCargoStatus = ref({
 //发货方式
 const map_delivery = ref( {
 	0: '包邮'
+})
+
+onPageScroll((e) => {
+  isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
 
 //预览
@@ -248,10 +258,13 @@ const gePublishDetailHandle = async(publishOrderId) => {
   
 }
 onLoad(async(e) => {
+  /**
+   * finished: 1 已售完 2:交割中
+  */  
   publishOrderId.value = e.id
   gePublishDetailHandle(e.id)
   isFinishedOrder.value = !!e.finished
-  
+  publishType.value = e.finished || 0
   if(e.finished) {
 	 const { buyerUserId = '', sellerUserId = '' } = e
 	 const buyerResult = await statisticsOrderCountAndAmount({ userId: buyerUserId })
@@ -261,16 +274,23 @@ onLoad(async(e) => {
   }
   
   vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
+
+  nextTick(() => {
+	const query = uni.createSelectorQuery().in(this)
+	 query.select('#bannerDom').boundingClientRect(data => {
+		bannerHeight.value = data.height
+	 }).exec(); 
+  })
 })
 
 </script>
 
 <style scoped lang="scss">
 .container {
-  width: 750rpx;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+  // width: 750rpx;
+  // height: 100vh;
+  // display: flex;
+  // flex-direction: column;
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
@@ -281,6 +301,12 @@ onLoad(async(e) => {
 	top: 0; 
 	z-index: 10; 
 }
+
+// ::v-deep .uni-scroll-view-content {
+// 	background: red;
+// 	height: 100vh;
+// 	overflow-y: auto;
+// }
 .btn-disabled {
 	width: 400rpx;
 	height: 84rpx;
@@ -354,9 +380,10 @@ onLoad(async(e) => {
 }
 
 .view-body {
-  flex: 1;
+	
+  // flex: 1;
   overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
+  // -webkit-overflow-scrolling: touch;
   padding-bottom: 170rpx;
 }
 
@@ -388,8 +415,8 @@ onLoad(async(e) => {
 	right: -15rpx;
 	top: -80rpx;
 	z-index: 3;
-	background: url('/static/images/information/finished-icon.png') no-repeat;
-	background-size: 100% auto;
+	// background: url('/static/images/information/finished-icon.png') no-repeat;
+	// background-size: 100% auto;
   }
 
   .title-h2 {
@@ -532,6 +559,28 @@ onLoad(async(e) => {
 
 .pro-header {
   padding: 28rpx;
+  
+  &.fixed {
+	position: fixed;
+	top: 0;
+	left: 0;
+	background: #fff;
+	z-index: 90;
+	width: 100%;
+	border-bottom: 1px solid #f1f2f2;
+	padding-top: 88rpx;
+	padding-bottom: 12rpx;
+	padding-left: 95rpx;
+	
+	.title {
+		font-size: 34rpx;
+		margin-bottom:0;
+	}
+	.price-row {
+		margin-bottom: 0;
+		.unit, .price { font-size: 26rpx;}
+	}
+  }
 
   .guarantee-row {
     .cell {
@@ -566,7 +615,6 @@ onLoad(async(e) => {
 	  color: #FF5500;
 	  font-weight: bold;
       font-size: 32rpx;
-      margin-right: 6rpx;
     }
 
     .price {
@@ -617,10 +665,10 @@ onLoad(async(e) => {
 .banner-space { height: 562rpx;}
 .banner-section {
   height: 562rpx;
-  position: fixed;
-  width: 100%;
-  left: 0;
-  top: 0;
+  position: relative;
+  // width: 100%;
+  // left: 0;
+  // top: 0;
 
   .nav-back {
     position: fixed;
@@ -634,6 +682,10 @@ onLoad(async(e) => {
     z-index: 100;
     text-align: center;
     line-height: 60rpx;
+	
+	&.spe {
+	  background: none;
+	}
   }
 
   .swiper-detail {

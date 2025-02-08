@@ -114,8 +114,8 @@
 		emit('updateTag', tagIds.value, tagNames.value);
 	};
 	const clickMoreQD = (tagId, tagName) => {
-		console.log('tagId gd:' + tagId)
-		console.log('tagName gd:' + tagName)
+		// console.log('tagId gd:' + tagId)
+		// console.log('tagName gd:' + tagName)
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
 		popup.value.close();
@@ -138,7 +138,7 @@
 			}
 		})
 
-		console.log('tagIds.value:' + JSON.stringify(tagIds.value))
+		// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 	};
 	const checkTab = (num) => {
 		selectTab.value = num;

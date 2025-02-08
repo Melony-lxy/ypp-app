@@ -52,7 +52,8 @@ const user = {
 		// chatId
 		chatId: storage.get(constant.chatId),
 		// userSign
-		userSign: storage.get(constant.userSign)
+		userSign: storage.get(constant.userSign),
+		status: storage.get(constant.status)
 	},
 
 	mutations: {
@@ -122,6 +123,10 @@ const user = {
 		SET_USER_SIGN: (state, userSign) => {
 			state.userSign = userSign
 			storage.set(constant.userSign, userSign)
+		},
+		SET_STATUS: (state, status) => {
+			state.status = status
+			storage.set(constant.status, status)
 		}
 	},
 
@@ -173,6 +178,7 @@ const user = {
 					const verificationType = (userIfNull || user.verificationType == null) ? 0 : user.verificationType
 					const chatId = (userIfNull || user.chatId == "") ? "" : user.chatId
 					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
+					const status = (userIfNull || user.userSign == "0") ? "" : user.status
 
 
 					commit('SET_USER_ID', userId)
@@ -190,6 +196,7 @@ const user = {
 					commit('SET_VERIFICATION_TYPE', verificationType)
 					commit('SET_CHAT_ID', chatId)
 					commit('SET_USER_SIGN', userSign)
+					commit('SET_STATUS', status)
 
 
 					resolve(res)
@@ -223,6 +230,7 @@ const user = {
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
+					commit('SET_STATUS', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -256,6 +264,7 @@ const user = {
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
+					commit('SET_STATUS', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');

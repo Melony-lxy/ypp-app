@@ -334,9 +334,9 @@
 	}
 	const clickXuanze = (index) => {
 		if (index == 0) {
-			match.value = 1;
-		} else if (index == 1) {
 			match.value = 0;
+		} else if (index == 1) {
+			match.value = 1;
 		} else if (index == 2) {
 			match.value = 0;
 		} else {}

@@ -4,12 +4,12 @@ const config = {
 	baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
 	// baseUrl: '/apibehind',
-	//测试环境url地址1.1.8
+	//测试环境url地址1.1.9
 	// baseUrl: 'http://1.15.232.172:8080',
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.1.8",
+		appVersion: "1.1.9",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",
