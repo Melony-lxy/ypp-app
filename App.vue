@@ -11,10 +11,11 @@
 	import forceUpdateView from '@/utils/forceUpdateView.js'
 	import disableUserView from '@/utils/disableUserView.js'
 	import config from '@/config.js'
-	
+
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
+	const status = computed(() => store.state.user.status);
 	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
@@ -79,7 +80,7 @@
 	// 页面显示时的操作
 	onLaunch(() => {
 		console.log('App Launch')
-		
+
 		// #ifdef APP-PLUS
 		openinstall.init();
 		// #endif
@@ -104,7 +105,11 @@
 	// 页面显示时的操作
 	onShow(() => {
 		console.log('App Show')
-		disableUserView();
+		console.log('status.value:' + status.value)
+		if (status.value == '1') {
+			disableUserView();
+		}
+
 
 		getQiangGeng().then(res => {
 			// console.log(JSON.stringify(res))
