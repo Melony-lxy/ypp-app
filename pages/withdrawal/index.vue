@@ -2,8 +2,8 @@
   <view class="container">
     <custom-nav-bar>
       <text>提现</text>
-<!--      <template #right>
-        <navigator class="record-btn" url="/pages/withdrawal/record/index">记录</navigator>
+<!--     <template #right>
+        <navigator class="record-btn" :url="`/pages/withdrawal/record/index?accountId=${currentAccountId}`">记录</navigator>
       </template> -->
     </custom-nav-bar>
     <view class="bank-card-panel">

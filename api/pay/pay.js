@@ -78,3 +78,11 @@ export function addOrUpdateBankCard(data) {
 		data: data
 	})
 }
+// 账户流水查询
+export function queryAccountFlow(data) {
+	return request({
+		url: '/pay/pays/user/queryAccountFlow',
+		method: 'post',
+		data: data
+	})
+}
