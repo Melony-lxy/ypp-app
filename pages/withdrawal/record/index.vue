@@ -9,6 +9,13 @@
 	</view>
 	
 	<view class="view-body">
+	  <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+	    <template #refresher="{ refresherStatus }">
+	      <customRefresher :status="refresherStatus" />
+	    </template>
+	    <template #loadingMoreNoMore>
+	      <customNomore />
+	    </template>
 		<!-- 提现记录 -->
 		<block v-if="current === 0">
 		   <view class="item-row" v-for="item in 20">
@@ -48,21 +55,45 @@
 			</view>	   
 		   
 		</block>
+	  </z-paging>
 	</view>
   </view>
 </template>
 
 <script setup>
 import { ref } from "vue";
-import { onLoad, onUnload } from "@dcloudio/uni-app";
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { queryAccountFlow } from '@/api/pay/pay.js'
+import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
+import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 const tabMenuList = ref(["提现记录", "交易记录"])
 const current = ref(0)
+const dataList = ref([])
+const paging = ref(null)
+const _accountId = ref('')
+const userId = uni.getStorageSync('storage_data').vuex_user_Id
 
 const tabClick = (i) => {
   if (current.value != i) {
     current.value = i
   }
 }
+
+const queryList = async(pageNo, pageSize) => {
+	const params = {
+	  pageNum: pageNo,
+	  pageSize,
+	  userId,
+	  accountId: _accountId.value,
+	  transactionType: 2  //1 分账。2 提现 0或null 是全部
+	}
+	const res = await queryAccountFlow(params)
+}
+
+onLoad((e) => {
+  _accountId.value = e.accountId
+})
+
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";

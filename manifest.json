@@ -3,7 +3,11 @@
     "appid" : "__UNI__F957C85",
     "description" : "",
     "versionName" : "1.1.9",
+<<<<<<< HEAD
     "versionCode" : 120,
+=======
+    "versionCode" : 123,
+>>>>>>> test
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
@@ -64,7 +68,16 @@
             "ios" : {
                 "dSYMs" : false,
                 "urltypes" : "bxkyti",
+<<<<<<< HEAD
                 "idfa" : false
+=======
+                "idfa" : false,
+                "capabilities" : {
+                    "entitlements" : {
+                        "com.apple.developer.associated-domains" : [ "applinks:bxkyti.oplinking.com", "applinks:yipinhui.shop" ]
+                    }
+                }
+>>>>>>> test
             },
             /* SDK配置 */
             "sdkConfigs" : {

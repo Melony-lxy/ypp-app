@@ -67,9 +67,23 @@
 			  </view>
 			</view>
           </view>
+<!-- 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
+		    <view class="time-row" style="padding-top: 0;">
+		  		<view class="time">
+		  			买家支付剩余时间:
+		  			<uni-countdown
+					style="display: inline-block;"
+					v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)"
+		  			:show-day="false" 
+		  			:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" 
+		  			:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" 
+		  			:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+		  		</view>
+		  		<view><button class="btn btn-confirm">修改价格</button></view>	 
+		    </view>
+		  </block> -->
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
-			  
             <view class="time-row">
               <view class="time">
 				<block v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">

@@ -75,7 +75,10 @@
       </view>
 
     </view>
-
+	<!-- 实名认证pop -->
+	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
+	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+	 </custom-confirm>
     <view class="fixed-bottom" v-if="dataObj">
       <button class="btn-submit" @click="openPayPop">立即支付</button>
     </view>
@@ -92,7 +95,10 @@ import { addressList } from '/api/trade/trade.js';
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import PayPop from '@/components/payPop/PayPop.vue'
 import AddressPop from '@/components/addressPop/AddressPop.vue'
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
+import store from '@/store'
+const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+const addressId = ref('')
 
 const dataObj = ref(null)
 const payHave = ref(false)
@@ -104,6 +110,7 @@ const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2
 const showBtn = ref(true)
 const bannerList = ref([])
 const _params = ref(null)
+const authPopDom = ref(null)
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
@@ -131,6 +138,11 @@ const updateAddress = (obj) => {
 }
 
 const openPayPop = async() => {
+	//实名认证
+	if(!isAuthenticationBank.value) {
+		authPopDom.value.open()
+		return
+	}
 	if(!addressInfo.value) {
 		uni.showToast({
 			title: '请选择收货地址',
