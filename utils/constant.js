@@ -14,7 +14,8 @@ const constant = {
 	finishLevel: 'vuex_finishe_level',
 	verificationType: 'vuex_verification_type',
 	chatId: 'vuex_chat_id',
-	userSign: 'vuex_user_sign'
+	userSign: 'vuex_user_sign',
+	status: 'vuex_status'
 }
 
 export default constant

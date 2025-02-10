@@ -1,32 +1,21 @@
 <script setup>
-	import {
-		TUIChatKit
-	} from './TUIKit';
-	import {
-		TUILogin
-	} from '@tencentcloud/tui-core';
+	import { TUIChatKit } from './TUIKit';
+	import { TUILogin } from '@tencentcloud/tui-core';
 	import TencentCloudChat from '@tencentcloud/chat';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
-	import {
-		onLoad,
-		onLaunch,
-		onShow,
-		onHide
-	} from "@dcloudio/uni-app";
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		getQiangGeng
-	} from '@/api/system/user.js';
+	import { onLoad, onLaunch, onShow, onHide } from "@dcloudio/uni-app";
+	import { ref, computed } from 'vue';
+	import { getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
 	import publishView from '@/utils/publishView.js'
 	import forceUpdateView from '@/utils/forceUpdateView.js'
+	import disableUserView from '@/utils/disableUserView.js'
 	import config from '@/config.js'
+
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
+	const status = computed(() => store.state.user.status);
 	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
@@ -116,6 +105,12 @@
 	// 页面显示时的操作
 	onShow(() => {
 		console.log('App Show')
+		console.log('status.value:' + status.value)
+		if (status.value == '1') {
+			disableUserView();
+		}
+
+
 		getQiangGeng().then(res => {
 			// console.log(JSON.stringify(res))
 			flag.value = res.data;

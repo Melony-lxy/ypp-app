@@ -4,10 +4,12 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<view class="title-text" :class="ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(true)">
 				我发起的议价
+				<view v-if="initiateBargainingCount>0" class="view-jiaobiao">{{initiateBargainingCount}}</view>
 				<image class="image-xuanze-tou" v-if="ifmyYijia" src="/static/images/discussPrice/xuanzhong_yellow.png" />
 			</view>
 			<view class="title-text" :class="!ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(false)">
 				我收到的议价
+				<view v-if="receivedBargainingCount>0" class="view-jiaobiao">{{receivedBargainingCount}}</view>
 				<image class="image-xuanze-tou" v-if="!ifmyYijia" src="/static/images/discussPrice/xuanzhong_yellow.png" />
 			</view>
 		</view>
@@ -17,7 +19,7 @@
 					{{item.label}}
 				</view>
 				<image class="image-xuanze" v-if="item.ifSelected" src="/static/images/discussPrice/xuanzhong_yellow.png" />
-				<view v-if="index==0" class="view-jiaobiao">{{noReplayCount}}</view>
+				<view v-if="item.count>0" class="view-jiaobiao">{{item.count}}</view>
 			</view>
 		</view>
 		<view class="view-body">
@@ -30,16 +32,16 @@
 					<customNomore />
 				</template>
 				<view class="view-yijia-box" v-for="(item,index) in yiJiaList" :key="index">
-					<view v-if="item.status==-1||item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-color-head view-grey-head">
+					<view v-if="item.replyState==4||item.replyState==8" class="view-color-head view-grey-head">
 						<text class="text-ybzj">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 						<text v-if="ifmyYijia&&item.status==-1" class="text-qxyj">卖家取消了议价</text>
 					</view>
-					<view v-if="item.replyState==1||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-color-head view-yellow-head">
+					<view v-if="item.replyState==2" class="view-color-head view-yellow-head">
 						<text class="text-whf">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 					</view>
-					<view v-if="item.replyState==2" class="view-color-head view-blue-head">
+					<view v-if="item.replyState==1" class="view-color-head view-blue-head">
 						<image class="image-dui" src="/static/images/discussPrice/yihuifu.png"></image>
 						<text class="text-yhf">{{item.replyStateDesc}}</text>
 						<text class="text-shijian">{{item.replyStateTime}}</text>
@@ -55,7 +57,7 @@
 						<view>已选冠号</view>
 						<view>参考价格</view>
 					</view>
-					<view v-if="item.status==-1||item.replyState==4||(ifmyYijia&&item.replyState==3)" class="view-num-box view-num-box-grey">
+					<view v-if="item.replyState==4||item.replyState==8" class="view-num-box view-num-box-grey">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
 								<view class="view-num-num-gery">{{numVo.firstNumber}}</view>
@@ -70,7 +72,7 @@
 						</view>
 						<image v-if="ifmyYijia&&item.status==-1" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)||!item.replyState" class="view-num-box view-num-box-yellow">
+					<view v-if="item.replyState==1||item.replyState==2" class="view-num-box view-num-box-yellow">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
 								<view class="view-num-num-black">{{numVo.firstNumber}}</view>
@@ -93,7 +95,7 @@
 						</view>
 					</view>
 
-					<view v-if="item.status==-1" class="view-jiage-box view-jiage-box-grey">
+					<view v-if="item.status==-1||item.status==-11" class="view-jiage-box view-jiage-box-grey">
 						<text class="text-ckzj-gery">¥{{item.sumReferencePrice}}</text>
 						<text class="text-ckzj-name-gery">参考总价:</text>
 					</view>
@@ -101,7 +103,7 @@
 						<text class="text-ckzj-black">¥{{item.acceptQuotedPrice}}</text>
 						<text class="text-ckzj-name-gery">成交价:</text>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2||(!ifmyYijia&&item.replyState==3&&item.status!=-1)" class="view-jiage-box view-jiage-box-yellow">
+					<view v-if="item.status!=-1&&item.status!=-11" class="view-jiage-box view-jiage-box-yellow">
 						<text class="text-ckzj-red" v-if="[0, 10].includes(item.status)||(ifmyYijia&&!item.sellQuotedPrice)||(!ifmyYijia&&!item.buyQuotedPrice)">¥{{item.sumReferencePrice}}</text>
 						<text class="text-ckzj-name-yellow" v-if="[0, 10].includes(item.status)||(ifmyYijia&&!item.sellQuotedPrice)||(!ifmyYijia&&!item.buyQuotedPrice)">参考总价:</text>
 						<text class="text-ckzj-red" v-if="ifmyYijia&&item.sellQuotedPrice&&[11,12,13,14,15,31,32,33,34,35,-11].includes(item.status)">¥{{item.sellQuotedPrice}}</text>
@@ -226,6 +228,7 @@
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
 	import NumberViewWarehouse from '@/components/numberDetailPop/NumberViewWarehouse.vue';
+	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { diffTime, goToNameAuth } from '@/utils/common.js'
 	import store from '@/store'
 
@@ -235,7 +238,8 @@
 
 	const paging = ref(null);
 	const selectTabIndex = ref(6);
-	const noReplayCount = ref(0);
+	const initiateBargainingCount = ref(0);
+	const receivedBargainingCount = ref(0);
 	const bargainId = ref('');
 	const baojia = ref('');
 	const bargainDetailId = ref('');
@@ -245,32 +249,38 @@
 	const crownType = ref('');
 	const firstNumber = ref('');
 	const currentProductName = ref('')
+	const discussCountList = ref([])
 
 
 	const tabList = ref([{
 			label: '全部',
 			value: 0,
-			ifSelected: true
+			ifSelected: true,
+			count: 0
 		},
 		{
 			label: '已处理',
 			value: 1,
-			ifSelected: false
+			ifSelected: false,
+			count: 0
 		},
 		{
 			label: '待处理',
 			value: 2,
-			ifSelected: false
+			ifSelected: false,
+			count: 0
 		},
 		{
 			label: '已失效',
 			value: 4,
-			ifSelected: false
+			ifSelected: false,
+			count: 0
 		},
 		{
 			label: '已完成',
 			value: 8,
-			ifSelected: false
+			ifSelected: false,
+			count: 0
 		}
 	]);
 	const ifmyYijia = ref(true);
@@ -466,7 +476,7 @@
 			myBargaining({ status: status.value }).then(res => {
 				console.log(JSON.stringify(res))
 				newItems.push(...res.data)
-				noReplayCount.value = res.otherData;
+				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
 				console.log(JSON.stringify(yiJiaList.value))
 			})
@@ -475,11 +485,31 @@
 			myReceivedBargaining({ status: status.value }).then(res => {
 				console.log(JSON.stringify(res))
 				newItems.push(...res.data)
-				noReplayCount.value = res.otherData;
+				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
 				console.log(JSON.stringify(yiJiaList.value))
 			})
 		}
+
+		bargainingCount2().then(res => {
+			console.log(JSON.stringify(res))
+			discussCountList.value = res.data;
+
+			initiateBargainingCount.value = discussCountList.value[2];
+			receivedBargainingCount.value = discussCountList.value[5];
+
+			if (ifmyYijia.value) {
+				console.log('进入我发起的议价')
+				tabList.value[0].count = discussCountList.value[1];
+				tabList.value[1].count = discussCountList.value[3];
+				tabList.value[2].count = discussCountList.value[2];
+			} else {
+				console.log('进入我收到的议价')
+				tabList.value[0].count = discussCountList.value[4];
+				tabList.value[1].count = discussCountList.value[6];
+				tabList.value[2].count = discussCountList.value[5];
+			}
+		});
 	};
 	const clickSelectTab = (index) => {
 		for (let i = 0; i < tabList.value.length; i++) {
@@ -581,11 +611,29 @@
 				display: flex;
 				flex-direction: column;
 				align-items: center;
+				position: relative;
 
 				.image-xuanze-tou {
 					width: 88rpx;
 					height: 8rpx;
 					margin-top: 10rpx;
+				}
+
+				.view-jiaobiao {
+					position: absolute;
+					background: #FF5500;
+					color: #fff;
+					height: 28rpx;
+					min-width: 28rpx;
+					line-height: 28rpx;
+					border-radius: 28rpx;
+					font-size: 22rpx;
+					display: inline-block;
+					text-align: center;
+					padding: 0 2rpx;
+					box-sizing: border-box;
+					right: -14rpx;
+					top: -10rpx;
 				}
 			}
 		}

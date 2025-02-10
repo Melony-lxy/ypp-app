@@ -18,8 +18,10 @@ const request = config => {
 	}
 	uni.getSystemInfo({
 		success: function(res) {
+			// console.log(JSON.stringify(res))
 			config.header['deviceType'] = res.platform
 			config.header['deviceBrand'] = res.brand
+			config.header['deviceId'] = res.deviceId
 		}
 	});
 	config.header['appVersion'] = appInfo.appVersion
