@@ -501,13 +501,13 @@
 			if (ifmyYijia.value) {
 				console.log('进入我发起的议价')
 				tabList.value[0].count = discussCountList.value[1];
-				tabList.value[1].count = discussCountList.value[2];
-				tabList.value[2].count = discussCountList.value[3];
+				tabList.value[1].count = discussCountList.value[3];
+				tabList.value[2].count = discussCountList.value[2];
 			} else {
 				console.log('进入我收到的议价')
 				tabList.value[0].count = discussCountList.value[4];
-				tabList.value[1].count = discussCountList.value[5];
-				tabList.value[2].count = discussCountList.value[6];
+				tabList.value[1].count = discussCountList.value[6];
+				tabList.value[2].count = discussCountList.value[5];
 			}
 		});
 	};
