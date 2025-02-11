@@ -6,7 +6,7 @@
 		</view>
 
 		<view class="view-body-hot">
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -28,8 +28,8 @@
 				</view>
 				<view class="view-list-box">
 					<view class="view-select-tab">
-						<image :src="selectTabPicBuy" :style="{ zIndex: zIndexBuy }" @click="clickCkeckTab(1)"></image>
-						<image :src="selectTabPicSell" :style="{ zIndex: zIndexSell }" @click="clickCkeckTab(2)"></image>
+						<image :src="selectTabPicBuy" :style="{ zIndex: zIndexBuy }" @click="clickCkeckTab(2)"></image>
+						<image :src="selectTabPicSell" :style="{ zIndex: zIndexSell }" @click="clickCkeckTab(1)"></image>
 						<image :src="selectTabPicTransacted" :style="{ zIndex: zIndexTransacted }" @click="clickCkeckTab(3)"></image>
 					</view>
 					<view class="view-title">
@@ -65,11 +65,12 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag.vue';
+	import { hotspotQuery } from '@/api/information/publish.js';
 
 	const productCategoryId = ref('');
 	const productName = ref('');
 	const productPic = ref('');
-	const selectTab = ref(1);
+	const selectTab = ref(2);
 	const selectTabPicBuy = ref('/static/images/hotTopic/buy_1.png');
 	const selectTabPicSell = ref('/static/images/hotTopic/sell_1.png');
 	const selectTabPicTransacted = ref('/static/images/hotTopic/transacted_1.png');
@@ -79,7 +80,11 @@
 	const zIndexTransacted = ref(10);
 	const tagIds = ref([]);
 	const tagNames = ref([]);
-	// const tagNames = ref('');
+	const tagMapList = ref([]);
+	const tagMap = ref(new Map());
+	const crownType = ref('1');
+	const more = ref('0');
+
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
 	const selectSortIndex = ref(0);
@@ -95,18 +100,42 @@
 		});
 	};
 	const clickBuy = () => {
-		console.log('发布。。。')
+		console.log('发布求购。。。')
 		uni.showToast({
 			icon: 'none',
 			title: '发布求购功能暂未开发，敬请期待'
 		})
 	};
 	const clickSell = () => {
-		console.log('出售。。。')
-		uni.showToast({
-			icon: 'none',
-			title: '发布出售功能暂未开发，敬请期待'
-		})
+		// console.log('发布出售。。。')
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '发布出售功能暂未开发，敬请期待'
+		// })
+		cilckNumberDetail();
+	};
+	const cilckNumberDetail = () => {
+		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
+		let headTagStr = '';
+		if (tagNames.value.length > 0) {
+			for (let i = 0; i < tagNames.value.length; i++) {
+				headTagStr = headTagStr + tagNames.value[i] + '、';
+			}
+			headTagStr = headTagStr.slice(0, -1);
+		}
+
+		if (crownType.value == '1' && more.value != '1') {
+			uni.navigateTo({
+				url: '/pages/warehouse/findLooseNumberDetail/index?crownType=' + crownType.value +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&productName=' + productName.value
+			});
+		} else {
+			uni.navigateTo({
+				url: '/pages/warehouse/findNumberDetail/index?crownType=' + crownType.value +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&more=' + more.value + '&productName=' + productName.value
+			});
+		}
+
 	};
 	const clickOpenTag = () => {
 		ifFilterTag.value = true;
@@ -114,18 +143,39 @@
 	const clickCloseTag = () => {
 		ifFilterTag.value = false;
 	};
-	const clickUpdateTag = (tagIdsParam, tagNamesParam) => {
-		tagIds.value = tagIdsParam;
-		tagNames.value = tagNamesParam;
+	const clickUpdateTag = (objVo) => {
+		tagIds.value = objVo.tagIds;
+		tagNames.value = objVo.tagNames;
+		tagMapList.value = objVo.tagMapList;
+		tagMap.value = objVo.tagMap;
+		crownType.value = objVo.crownType;
+		more.value = objVo.more;
+		console.log(JSON.stringify(objVo))
+		paging.value.reload();
 	};
 	const queryList = async (pageNo, pageSize) => {
+
+		let objData = {
+			productCategoryId: productCategoryId.value,
+			type: selectTab.value,
+			crownType: more.value == '1' ? '4' : crownType.value,
+			tagMap: tagMap.value,
+			priceSort: selectSortIndex.value,
+			pageNo: pageNo,
+			pageSize: pageSize
+		}
+		console.log(JSON.stringify(objData))
+		hotspotQuery(objData).then(res => {
+			console.log(JSON.stringify(res))
+		})
 
 		paging.value.complete([1, 2, 3])
 	}
 
 	const clickCkeckTab = (selectTabParam) => {
+		if (selectTab.value == selectTabParam) return
 		selectTab.value = selectTabParam;
-		if (selectTab.value == 1) {
+		if (selectTab.value == 2) {
 			selectTabPicBuy.value = '/static/images/hotTopic/buy_1.png';
 			selectTabPicSell.value = '/static/images/hotTopic/sell_1.png';
 			selectTabPicTransacted.value = '/static/images/hotTopic/transacted_1.png';
@@ -133,7 +183,7 @@
 			zIndexBuy.value = 30;
 			zIndexSell.value = 20;
 			zIndexTransacted.value = 10;
-		} else if (selectTab.value == 2) {
+		} else if (selectTab.value == 1) {
 			selectTabPicBuy.value = '/static/images/hotTopic/buy_2.png';
 			selectTabPicSell.value = '/static/images/hotTopic/sell_2.png';
 			selectTabPicTransacted.value = '/static/images/hotTopic/transacted_2.png';
@@ -150,6 +200,7 @@
 			zIndexSell.value = 20;
 			zIndexTransacted.value = 30;
 		} else {}
+		paging.value.reload();
 	};
 	const clickCkeckSort = () => {
 		if (selectSortIndex.value == 0 || selectSortIndex.value == 1) {
@@ -161,6 +212,7 @@
 			selectSortIndex.value = 1;
 			selectSortInfo.value = '按价格升序';
 		} else {}
+		paging.value.reload();
 	};
 
 	onLoad((options) => {

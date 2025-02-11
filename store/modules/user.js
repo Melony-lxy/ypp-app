@@ -108,7 +108,7 @@ const user = {
 			state.inviterCount = inviterCount
 			storage.set(constant.inviterCount, inviterCount)
 		},
-		SET_FINISHE_LEVEL: (state, finishLevel) => {
+		SET_FINISH_LEVEL: (state, finishLevel) => {
 			state.finishLevel = finishLevel
 			storage.set(constant.finishLevel, finishLevel)
 		},
@@ -192,7 +192,7 @@ const user = {
 					commit('SET_INVITER_CODE2', inviterCode2)
 					commit('SET_MEMBER_NUMBER', memberNumber)
 					commit('SET_INVITER_COUNT', inviterCount)
-					commit('SET_FINISHE_LEVEL', finishLevel)
+					commit('SET_FINISH_LEVEL', finishLevel)
 					commit('SET_VERIFICATION_TYPE', verificationType)
 					commit('SET_CHAT_ID', chatId)
 					commit('SET_USER_SIGN', userSign)
@@ -226,7 +226,7 @@ const user = {
 					commit('SET_INVITER_CODE2', "")
 					commit('SET_MEMBER_NUMBER', "")
 					commit('SET_INVITER_COUNT', 0)
-					commit('SET_FINISHE_LEVEL', 0)
+					commit('SET_FINISH_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
@@ -260,7 +260,7 @@ const user = {
 					commit('SET_INVITER_CODE2', "")
 					commit('SET_MEMBER_NUMBER', "")
 					commit('SET_INVITER_COUNT', 0)
-					commit('SET_FINISHE_LEVEL', 0)
+					commit('SET_FINISH_LEVEL', 0)
 					commit('SET_VERIFICATION_TYPE', 0)
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")

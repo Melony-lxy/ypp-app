@@ -21,7 +21,7 @@
 						<view v-for="(item,index) in hmTagList">
 							<text class="text-title">{{item.name}}</text>
 							<view class="view-tag-box">
-								<text v-for="(tag,indexTag) in item.list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'" @click="clickHMXZ(tag.id,index,indexTag,tag.name)">{{tag.name}}</text>
+								<text v-for="(tag,indexTag) in item.list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'" @click="clickHMXZ(tag.id,index)">{{tag.name}}</text>
 							</view>
 						</view>
 					</view>
@@ -30,7 +30,7 @@
 						<label class="label-wc" @click="clickWC">完成</label>
 					</view>
 					<view v-if="selectTab==2" class="view-tag-2">
-						<text @click="clickMoreQD(tag.id,tag.name)" v-for="(tag,index) in tagObj.more[0].list" class="text-tag-unselect">{{tag.name}}</text>
+						<text @click="clickMoreQD(tag.id,tag.name)" v-for="(tag,index) in hmTagList[0].list" class="text-tag-unselect">{{tag.name}}</text>
 					</view>
 				</view>
 			</view>
@@ -47,25 +47,17 @@
 	const hmTagList = ref([]);
 	const popup = ref(null);
 	const crownType = ref('1');
-	const fuzzyStr = ref('');
 	const tagIds = ref([]);
 	const tagNames = ref([]);
+	const tagMapList = ref([]);
+	const tagMap = ref(new Map());
 	const more = ref('0');
 	const tabLeft = ref(['text-tab-select', 'text-tab-select-left']);
 	const tabRight = ref(['text-tab-unselect', 'text-tab-unselect-right']);
 	const selectTab = ref(1);
 	const selectCPTag = ref(1);
 
-	const props = defineProps({
-		crownType: {
-			type: String,
-			default: '1',
-		}
-	});
 	const emit = defineEmits(['close', 'updateTag']);
-
-
-
 
 	const closePopup = () => {
 		popup.value.close()
@@ -73,11 +65,7 @@
 
 	const listenerShaiPop = (e) => {
 		if (!e.show) {
-			fuzzyStr.value = '';
 			emit('close');
-		} else {
-			tagIds.value = [];
-			tagNames.value = [];
 		}
 	}
 	const clickCZ = () => {
@@ -85,134 +73,113 @@
 		crownType.value = '1';
 		tagIds.value = [];
 		tagNames.value = [];
-
-		// console.log('tagObj.value:'+JSON.stringify(tagObj.value))
-
-		tagObj.value.san.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
-		tagObj.value.shi.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
-		tagObj.value.bai.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
-
-
-		hmTagList.value = tagObj.value.san;
-
+		tagMapList.value = [];
+		tagMap.value.clear();
+		deepCopy(tagObj.value.san);
 	};
 	const clickWC = () => {
-		// cilckNumberDetail();
 		popup.value.close()
-		emit('updateTag', tagIds.value, tagNames.value);
+		let objVo = {
+			tagIds: tagIds.value,
+			tagNames: tagNames.value,
+			crownType: crownType.value,
+			tagMapList: tagMapList.value,
+			tagMap: tagMap.value,
+			more: more.value
+		}
+		emit('updateTag', objVo);
 	};
 	const clickMoreQD = (tagId, tagName) => {
-		// console.log('tagId gd:' + tagId)
-		// console.log('tagName gd:' + tagName)
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
+		tagMapList.value.push({ type: hmTagList.value[0].type, tagId: tagId });
+		tagMap.value.set(hmTagList.value[0].type, tagId);
 		popup.value.close();
-		emit('updateTag', tagIds.value, tagNames.value);
+		let objVo = {
+			tagIds: tagIds.value,
+			tagNames: tagNames.value,
+			crownType: crownType.value,
+			tagMapList: tagMapList.value,
+			tagMap: tagMap.value,
+			more: more.value
+		}
+		emit('updateTag', objVo);
 	};
-	const clickHMXZ = (tagId, index, indexTag, tagName) => {
-		// console.log('tagId hm:' + tagId)
+	const clickHMXZ = (tagId, index) => {
 		let hmTag = hmTagList.value[index];
 		let tagList = hmTag.list;
 		tagList.forEach(p => {
 			if (tagId != p.id && p.ifSelect) {
 				tagIds.value = tagIds.value.filter(item => item != p.id);
 				tagNames.value = tagNames.value.filter(item => item != p.name);
+				tagMapList.value = tagMapList.value.filter(item => item.tagId != p.id);
 				p.ifSelect = false;
 			}
 			if (tagId == p.id && !p.ifSelect) {
 				tagIds.value.push(tagId);
-				tagNames.value.push(tagName);
+				tagNames.value.push(p.name);
+				tagMapList.value.push({ type: hmTag.type, tagId: tagId });
+				tagMap.value.set(hmTagList.value[0].type, tagId);
 				p.ifSelect = true;
 			}
 		})
-
-		// console.log('tagIds.value:' + JSON.stringify(tagIds.value))
 	};
 	const checkTab = (num) => {
+		if (selectTab.value == num) return
 		selectTab.value = num;
 		if (num == 1) {
+			deepCopy(tagObj.value.san);
 			tabLeft.value = ['text-tab-select', 'text-tab-select-left'];
 			tabRight.value = ['text-tab-unselect', 'text-tab-unselect-right'];
-			selectCPTag.value = 1;
-			tagIds.value = [];
-			tagNames.value = [];
 			more.value = '0';
 		} else {
+			deepCopy(tagObj.value.more);
 			tabLeft.value = ['text-tab-unselect', 'text-tab-unselect-left'];
 			tabRight.value = ['text-tab-select', 'text-tab-select-right'];
-			selectCPTag.value = 1;
-			tagIds.value = [];
-			tagNames.value = [];
 			more.value = '1';
-			tagObj.value.san.forEach(m => {
-				m.list.forEach(n => {
-					n.ifSelect = false;
-				})
-			});
-			tagObj.value.shi.forEach(m => {
-				m.list.forEach(n => {
-					n.ifSelect = false;
-				})
-			});
-			tagObj.value.bai.forEach(m => {
-				m.list.forEach(n => {
-					n.ifSelect = false;
-				})
-			});
 		}
+		selectCPTag.value = 1;
+		crownType.value = '1';
+		tagIds.value = [];
+		tagNames.value = [];
+		tagMapList.value = [];
+		tagMap.value.clear();
 	};
 	const checkTag = (num) => {
+		if (selectCPTag.value == num) return
 		selectCPTag.value = num;
 		if (num == 1) {
-			hmTagList.value = tagObj.value.san;
+			deepCopy(tagObj.value.san);
 			crownType.value = '1';
 		} else if (num == 2) {
-			hmTagList.value = tagObj.value.shi;
+			deepCopy(tagObj.value.shi);
 			crownType.value = '2';
 		} else if (num == 3) {
-			hmTagList.value = tagObj.value.bai;
+			deepCopy(tagObj.value.bai);
 			crownType.value = '3';
 		} else {
 
 		}
-
-		tagObj.value.san.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
-		tagObj.value.shi.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
-		tagObj.value.bai.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
 		tagIds.value = [];
 		tagNames.value = [];
+		tagMapList.value = [];
+		tagMap.value.clear();
 	};
 
+	const deepCopy = (listParam) => {
+		listParam.forEach(m => {
+			m.list.forEach(n => {
+				n.ifSelect = false;
+			})
+		});
+		hmTagList.value = listParam;
+	}
 
 	onLoad(() => {
 		getLoongBanknoteTags().then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			tagObj.value = res.data;
-			hmTagList.value = tagObj.value.san;
+			deepCopy(tagObj.value.san);
 		})
 	});
 	onMounted(() => {
