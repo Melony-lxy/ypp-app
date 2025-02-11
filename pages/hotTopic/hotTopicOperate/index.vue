@@ -18,12 +18,12 @@
 					<text>类型</text>
 					<image @click="clickOpenTag" class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>
 					<text @click="clickOpenTag">筛选</text>
-					<view v-if="!tagNames" class="tag-box tag-box-have" @click="clickOpenTag">
+					<view @click="clickOpenTag" v-if="tagNames && tagNames.length > 0" class="tag-box tag-box-no">
+						{{ tagNames.join('、') }}
+					</view>
+					<view v-else class="tag-box tag-box-have" @click="clickOpenTag">
 						<view class="text-xzghlx">选择冠号标签类型</view>
 						<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
-					</view>
-					<view @click="clickOpenTag" v-if="tagNames" class="tag-box tag-box-no">
-						{{tagNames}}
 					</view>
 				</view>
 				<view class="view-list-box">
@@ -448,8 +448,9 @@
 
 					view:nth-child(5) {
 						width: 654rpx;
-						height: 2rpx;
-						border: 1rpx solid #D8D8D8;
+						// height: 2rpx;
+						border: 0.5rpx solid #F3F3F3;
+						// border-bottom: 0.3rpx solid #D8D8D8;
 						position: absolute;
 						bottom: 0;
 					}
