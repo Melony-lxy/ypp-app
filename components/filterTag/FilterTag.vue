@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted } from 'vue';
+	import { ref, onMounted,reactive } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	const tagObj = ref([]);
