@@ -302,7 +302,7 @@
 			display: block;
 			width: 236rpx;
 			height: 80rpx;
-			border-radius: 4px;
+			// border-radius: 4px;
 			margin-bottom: 20rpx;
 			margin-left: 258rpx;
 			margin-top: 116rpx;
@@ -370,16 +370,17 @@
 
 				.icon {
 					font-size: 38rpx;
-					margin-left: 10px;
+					margin-left: 20rpx;
 					color: #999;
 				}
 
 				.input {
 					width: 100%;
-					font-size: 14px;
-					line-height: 20px;
+					font-size: 28rpx;
+					line-height: 40rpx;
 					text-align: left;
-					padding-left: 15px;
+					padding-left: 30rpx;
+					font-family: PingFangSC, PingFang SC;
 				}
 
 			}

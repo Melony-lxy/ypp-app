@@ -428,7 +428,7 @@
 
 			.middle-text-name {
 				display: block;
-				width: 270rpx;
+				// width: 270rpx;
 				height: 44rpx;
 				margin-left: 28rpx;
 				margin-top: 28rpx;
