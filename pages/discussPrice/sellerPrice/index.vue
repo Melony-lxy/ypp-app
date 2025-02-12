@@ -300,8 +300,8 @@
 	const clickLxmj = (oppositeUserId) => {
 		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
 			console.log(JSON.stringify(res))
-			// const conversationID = 'C2C' + res.data.oppositeChatId;
-			const conversationID = 'C2C' + '463680222';
+			const conversationID = 'C2C' + res.data.oppositeChatId;
+			// const conversationID = 'C2C' + '463680222';
 			uni.navigateTo({
 				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
 			});
