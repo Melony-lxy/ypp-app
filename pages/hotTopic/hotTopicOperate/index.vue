@@ -81,7 +81,6 @@
 	const tagIds = ref([]);
 	const tagNames = ref([]);
 	const tagMapList = ref([]);
-	const tagMap = ref(new Map());
 	const crownType = ref('1');
 	const more = ref('0');
 
@@ -147,7 +146,6 @@
 		tagIds.value = objVo.tagIds;
 		tagNames.value = objVo.tagNames;
 		tagMapList.value = objVo.tagMapList;
-		tagMap.value = objVo.tagMap;
 		crownType.value = objVo.crownType;
 		more.value = objVo.more;
 		console.log(JSON.stringify(objVo))
@@ -159,7 +157,7 @@
 			productCategoryId: productCategoryId.value,
 			type: selectTab.value,
 			crownType: more.value == '1' ? '4' : crownType.value,
-			tagMap: tagMap.value,
+			tagCategoryList: tagMapList.value,
 			priceSort: selectSortIndex.value,
 			pageNo: pageNo,
 			pageSize: pageSize
