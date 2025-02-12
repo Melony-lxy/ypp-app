@@ -6,7 +6,7 @@ export function getPublishPackageDetails(data) {
 	return request({
 		url: '/publish/publish-order/getPublishPackageDetails',
 		method: 'post',
-		timeout: 1000*60,
+		timeout: 1000 * 60,
 		data: data
 	})
 }
@@ -34,7 +34,7 @@ export function myPublishList(params) {
 	return request({
 		url: '/publish/publish-order/noToken/page',
 		method: 'get',
-		timeout: 1000*60,
+		timeout: 1000 * 60,
 		params
 	})
 }
@@ -86,5 +86,14 @@ export function publishOrderMe(params) {
 		url: '/publish/publish-order/me/page',
 		method: 'get',
 		params
+	})
+}
+
+//卖盘、买盘、成交盘列表
+export function hotspotQuery(data) {
+	return request({
+		url: '/publish//hotspot/noToken/query',
+		method: 'post',
+		data: data
 	})
 }

@@ -221,38 +221,6 @@
 		numbers: []
 	});
 
-	// const fetchItems = (pageNum) => {
-	// 	return new Promise((resolve) => {
-	// 		findNumberList({
-	// 			pageNum: pageNum,
-	// 			pageSize: pageSize
-	// 		}, {
-	// 			productTempId: productTempId.value,
-	// 			crownType: crownType.value,
-	// 			fuzzyStr: fuzzyStr.value,
-	// 			tagIds: tagIds.value
-	// 		}).then(res => {
-	// 			// console.log('res: ' + JSON.stringify(res))
-	// 			if (res.code == 200) {
-	// 				// console.log('进来了！！！')
-	// 				const newItems = res.data.rows;
-	// 				if (crownType.value == '1') {
-	// 					headTitle.value = '散钞';
-	// 					headShuliang.value = res.data.otherData.count + '张';
-	// 				} else if (crownType.value == '2') {
-	// 					headTitle.value = '标十';
-	// 					headShuliang.value = res.data.otherData.count + '组';
-	// 				} else if (crownType.value == '3') {
-	// 					headTitle.value = '标百';
-	// 					headShuliang.value = res.data.otherData.count + '刀';
-	// 				}
-	// 				headPrice.value = res.data.otherData.sumPrice;
-	// 				noMoreData.value = !res.data.hasNext;
-	// 				resolve(newItems);
-	// 			}
-	// 		})
-	// 	});
-	// };
 	const authPopDom = ref(null)
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
@@ -544,20 +512,6 @@
 	}
 
 	onLoad((options) => {
-		// options = {
-		// 	"productTempId": "753384d1872a49c3aa158a2cfddd4135",
-		// 	"crownType": "1",
-		// 	"fuzzyStr": "5678",
-		// 	"tagIds": "[]",
-		// 	"productCategoryId": "dc2456b4c0c246eeadfa8161e394f93a",
-		// 	"tagNames": ""
-		// }
-		// console.log('options:' + JSON.stringify(options))
-		// console.log('formatNumber1000:' + formatNumber1000(0))
-		// console.log('formatNumber1000:' + formatNumber1000(1))
-		// console.log('formatNumber1000:' + formatNumber1000(89))
-		// console.log('formatNumber1000:' + formatNumber1000(899))
-		// console.log('formatNumber1000:' + formatNumber1000(8999))
 		if (options) {
 			productTempId.value = options.productTempId || "";
 			productCategoryId.value = options.productCategoryId || "";

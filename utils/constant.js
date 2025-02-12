@@ -11,7 +11,7 @@ const constant = {
 	inviterCode2: 'vuex_inviter_code2',
 	memberNumber: 'vuex_member_number',
 	inviterCount: 'vuex_inviter_count',
-	finishLevel: 'vuex_finishe_level',
+	finishLevel: 'vuex_finish_level',
 	verificationType: 'vuex_verification_type',
 	chatId: 'vuex_chat_id',
 	userSign: 'vuex_user_sign',
