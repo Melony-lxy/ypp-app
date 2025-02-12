@@ -489,8 +489,8 @@ const getOrderDetailHandle = async(orderCode) => {
 }
 
 const goToPublishDetail = () => {
-	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
-	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
 

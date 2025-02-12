@@ -45,8 +45,8 @@ const props = defineProps({
 })
 
 const goToDetail = (item) => {
-	const { publishId, buyerUserId, sellerUserId, orderCode } = item
-	const url = props.tabValue == 0 ? `/pages/information/goodsDetail/index?id=${publishId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus } = item
+	const url = props.tabValue == 0 ? `/pages/information/goodsDetail/index?id=${publishId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 									: `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
 	uni.navigateTo({ url })
 }

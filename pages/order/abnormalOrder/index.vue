@@ -129,7 +129,7 @@ const copyClipboar = async (value) => {
   })
 }
 const goToPublishDetail = () => {
-	const { publishId, buyerUserId, sellerUserId } = dataInfo.value
+	const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
 	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
 	uni.navigateTo({ url })
 }

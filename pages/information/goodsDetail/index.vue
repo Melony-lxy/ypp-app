@@ -40,8 +40,8 @@
       </view>
 	  <view v-if="isFixedBanner" style="height: 200rpx;">&nbsp;</view>
       <view class="section-box pro-detail">
-		<view class="finished-mark" v-if="isFinishedOrder">
-			<image :src="`/static/images/information/${publishType == 1 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
+		<view class="finished-mark" v-if="_orderStatus">
+			<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
 		</view>
         <view class="row">
           <view class="label">有效期</view>
@@ -72,7 +72,6 @@
           <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
         </view> -->
       </view>
-	
       <view class="section-box user-info" v-if="!isFinishedOrder && statisticsInfo" @click="goToStore(statisticsInfo.userId)">
         <view class="avatar-info">
           <image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
@@ -84,7 +83,7 @@
           </view>
         </view>
         <view class="deal-info">
-          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${statisticsInfo.totalAmount}元` }}</text>
+          <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${(statisticsInfo.totalAmount*1).toFixed(2)}元` }}</text>
           <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
         </view>
       </view>
@@ -149,8 +148,8 @@
       </view>
     </view>
 	
-	<view class="fixed-bottom" v-if="isFinishedOrder">
-		<button class="btn-disabled">{{ publishType == 1 ? '已售完' : '交割中'}}</button>
+	<view class="fixed-bottom" v-if="_orderStatus">
+		<button class="btn-disabled">{{ _orderStatusMap[_orderStatus] || '交割中' }}</button>
 	</view>
   </view>
 </template>
@@ -176,10 +175,11 @@ const statisticsInfo = ref({
 	verificationType: '',
 	nickName: ''
 })
+const _orderStatus = ref('')
 const buyerData = ref(null)
 const sellerData = ref(null)
 const vuex_user_Id = ref('')
-const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
+// const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
 	0: '一口价',
@@ -204,6 +204,10 @@ const map_currentCargoStatus = ref({
 const map_delivery = ref( {
 	0: '包邮'
 })
+
+const _orderStatusMap = {
+	4: '已售完'
+}
 
 onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
@@ -258,13 +262,10 @@ const gePublishDetailHandle = async(publishOrderId) => {
   
 }
 onLoad(async(e) => {
-  /**
-   * finished: 1 已售完 2:交割中
-  */  
+  _orderStatus.value = e.orderStatus
   publishOrderId.value = e.id
   gePublishDetailHandle(e.id)
   isFinishedOrder.value = !!e.finished
-  publishType.value = e.finished || 0
   if(e.finished) {
 	 const { buyerUserId = '', sellerUserId = '' } = e
 	 const buyerResult = await statisticsOrderCountAndAmount({ userId: buyerUserId })

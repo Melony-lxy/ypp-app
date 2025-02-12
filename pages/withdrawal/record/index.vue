@@ -1,62 +1,51 @@
 <template>
   <view class="container withdrawal-record-page">
     <custom-nav-bar>记录</custom-nav-bar>
-	
-	<view class="scroll-tab-menu">
-	  <view class="menu-item" v-for="(item,i) in tabMenuList" :class="current === i && 'active'" @click="tabClick(i)" :key='`menu-${i}`'>
-		  <text class="name">{{ item }}</text>
-	  </view>
-	</view>
-	
-	<view class="view-body">
-	  <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
-	    <template #refresher="{ refresherStatus }">
-	      <customRefresher :status="refresherStatus" />
-	    </template>
-	    <template #loadingMoreNoMore>
-	      <customNomore />
-	    </template>
-		<!-- 提现记录 -->
-		<block v-if="current === 0">
-		   <view class="item-row" v-for="item in 20">
-			   <view class="title-row ver-mid">
-				   <view class="bank-info">
-					   <image src="../../../static/images/information/zs-logo.png"></image>
-					   <text>中国招商银行(6688)</text>
-					</view>
-				   <view class="price_t">¥300000</view>
-			   </view>
-			   <view class="date">2024-11-12</view>
-		   </view>
-		</block>
-		
-		<!-- 交易记录 -->
-		<block v-if="current === 1">
-		   <view class="item-row">
-			   <view class="title-row ver-mid">
-				   <view class="bank-info">
-					   <image src="../../../static/images/profile.png"></image>
-					   <text>用户昵称</text>
-					</view>
-				   <view class="price_t orangered">+¥300000</view>
-			   </view>
-			   <view class="date">2024-11-12</view>
-		   </view>
-	
-			<view class="item-row">
-				<view class="title-row ver-mid">
-					<view class="bank-info">
-						<image src="../../../static/images/profile.png"></image>
-						<text>用户昵称</text>
-					 </view>
-					<view class="price_t">-¥800</view>
-				</view>
-				<view class="date">2024-11-12</view>
-			</view>	   
-		   
-		</block>
-	  </z-paging>
-	</view>
+
+    <view class="scroll-tab-menu">
+      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
+        @click="tabClick(i, item)" :key='`menu-${i}`'>
+        <text class="name">{{ item.name }}</text>
+      </view>
+    </view>
+
+    <view class="view-body">
+      <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+        <template #refresher="{ refresherStatus }">
+          <customRefresher :status="refresherStatus" />
+        </template>
+        <template #loadingMoreNoMore>
+          <customNomore />
+        </template>
+        <view class="item-row" v-for="item in dataList">
+          <!-- 提现记录 -->
+          <block v-if="current === 0">
+            <view class="title-row ver-mid">
+              <view class="bank-info">
+                <image class="bankLogo" :src="item.logo" mode="heightFix"></image>
+                <text>{{ item.cardNo }}</text>
+              </view>
+              <view class="price_t">¥{{ item.transactionAmt }}</view>
+            </view>
+            <view class="date">
+				<view>{{ item.createTime }}</view>
+				<view class="transaction-Desc" :class="(item.transactionStatus == 2) && 'orangered'">{{ item.transactionStatusDesc }}</view>
+			</view>
+          </block>
+          <!-- 交易记录 -->
+          <block v-if="current === 1">
+            <view class="title-row ver-mid">
+              <view class="bank-info">
+                <image class="avatar" :src="item.userAvatar" mode="aspectFill"></image>
+                <text>{{ item.userNickName }}</text>
+              </view>
+              <view class="price_t" :class="(item.transactionAmt > 0) && 'orangered'">{{ item.transactionAmt && (item.transactionAmt > 0 ? '+' : '-')}}¥{{ Math.abs(item.transactionAmt) }}</view>
+            </view>
+            <view class="date">{{ item.createTime }}</view>
+          </block>
+        </view>
+      </z-paging>
+    </view>
   </view>
 </template>
 
@@ -66,28 +55,38 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { queryAccountFlow } from '@/api/pay/pay.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-const tabMenuList = ref(["提现记录", "交易记录"])
+const tabMenuList = ref([
+  { name: '提现记录', value: 2 },
+  { name: '交易记录', value: 1 }
+])
 const current = ref(0)
 const dataList = ref([])
 const paging = ref(null)
 const _accountId = ref('')
 const userId = uni.getStorageSync('storage_data').vuex_user_Id
+const transactionType = ref(2) //1 交易记录。2 提现 0或null 是全部
 
-const tabClick = (i) => {
+const tabClick = (i, item) => {
+  transactionType.value = item.value
   if (current.value != i) {
     current.value = i
   }
+  paging.value.reload()
 }
 
-const queryList = async(pageNo, pageSize) => {
-	const params = {
-	  pageNum: pageNo,
-	  pageSize,
-	  userId,
-	  accountId: _accountId.value,
-	  transactionType: 2  //1 分账。2 提现 0或null 是全部
-	}
-	const res = await queryAccountFlow(params)
+const queryList = async (pageNo, pageSize) => {
+  const params = {
+    pageNum: pageNo,
+    pageSize,
+    userId,
+    accountId: _accountId.value,
+    transactionType: transactionType.value  //1 分账。2 提现 0或null 是全部
+  }
+  const res = await queryAccountFlow(params).catch(() => {
+    paging.value.complete([])
+  })
+  const { rows } = res
+  paging.value.complete(rows)
 }
 
 onLoad((e) => {
@@ -97,6 +96,7 @@ onLoad((e) => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
+
 .container {
   width: 750rpx;
   height: 100vh;
@@ -116,10 +116,11 @@ onLoad((e) => {
 }
 
 .withdrawal-record-page {
-  .menu-item { 
-	  width: 50% !important; 
-	  text-align: center;
+  .menu-item {
+    width: 50% !important;
+    text-align: center;
   }
+
   .item-row {
     background: #fff;
     box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
@@ -128,7 +129,7 @@ onLoad((e) => {
     margin-bottom: 20rpx;
 
     .title-row {
-      margin-bottom: 28rpx;
+      margin-bottom: 22rpx;
     }
 
     .bank-info {
@@ -136,30 +137,51 @@ onLoad((e) => {
       font-size: 28rpx;
       font-weight: 400;
 
-      image {
-        width: 40rpx;
-        height: 40rpx;
+      .bankLogo {
+        // width: 40rpx;
+        height: 32rpx;
         vertical-align: middle;
-        border-radius: 50%;
+        // border-radius: 50%;
         margin-top: -6rpx;
         margin-right: 10rpx;
       }
+	  
+	  .avatar {
+		width: 40rpx;
+		height: 40rpx;
+		vertical-align: middle;
+		border-radius: 50%;
+		margin-top: -6rpx;
+		margin-right: 10rpx;  
+	  }
     }
 
     .price_t {
       font-weight: 600;
       font-size: 32rpx;
       color: #2c2e3a;
-	  
-	  &.orangered { color: #FF5500; }
+
+      &.orangered {
+        color: #FF5500;
+      }
     }
 
     .date {
       font-weight: 400;
       font-size: 28rpx;
       color: #ababab;
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  
+	  .transaction-Desc { 
+		  color: #2C2E3A; 
+		  font-size: 28rpx;
+		  &.orangered {
+		    color: #FF5500;
+		  }
+	  }
     }
   }
 }
 </style>
-

@@ -44,8 +44,9 @@
             <view class="user-row">
               <text class="nick">{{ dataInfo.addressUserName }}</text>
               <text class="tel">{{ dataInfo.addressUserPhone }}</text>
+			  <text class="copy-btn" @click="copyClipboar(dataInfo.addressUserPhone)">复制</text>
             </view>
-            <view class="address-row">{{ dataInfo.address }}</view>
+            <view class="address-row">{{ dataInfo.address }}  <text class="copy-btn" @click="copyClipboar(dataInfo.address)">复制</text></view>
           </view>
         </view>
         <view class="logistics-info">
@@ -108,6 +109,13 @@ const submitHandle = async () => {
       url: '/pages/order/mySold/index'
     })
   }
+}
+
+const copyClipboar = async(value) => {
+	uni.setClipboardData({
+		data: value,
+		success: function () {}
+	})
 }
 
 const getCrownNumbers = (arr = []) => {
@@ -208,7 +216,12 @@ onLoad((e) => {
       .addressee-info {
         flex: 1;
         margin-left: 12rpx;
-
+		
+		.copy-btn {
+		  color: #BF7D2B;
+		  margin-left: 15rpx;
+		  cursor: pointer;
+		}
         .user-row {
           color: #2c2e3a;
           font-size: 28rpx;

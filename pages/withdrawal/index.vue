@@ -2,9 +2,9 @@
   <view class="container">
     <custom-nav-bar>
       <text>提现</text>
-<!--     <template #right>
+    <template #right>
         <navigator class="record-btn" :url="`/pages/withdrawal/record/index?accountId=${currentAccountId}`">记录</navigator>
-      </template> -->
+      </template>
     </custom-nav-bar>
     <view class="bank-card-panel">
       <view class="title-h1">账户余额</view>
@@ -110,7 +110,7 @@ const withdrawalHandle = async () => {
   uni.showLoading({ title: '' })
   const res = await settlementEnashment(params).catch(() => { uni.hideLoading() })
   uni.hideLoading()
-  if (res.code !== 200) return
+  // if (res.code !== 200) return
   withdrawalPop.value.close()
   uni.navigateTo({
     url: '/pages/withdrawal/withdrawalSuccess/index'

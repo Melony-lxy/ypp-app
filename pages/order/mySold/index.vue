@@ -67,8 +67,8 @@
 			  </view>
 			</view>
           </view>
-<!-- 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
-		    <view class="time-row" style="padding-top: 0;">
+		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
+		    <view class="time-row" style="padding-top: 10rpx;">
 		  		<view class="time">
 		  			买家支付剩余时间:
 		  			<uni-countdown
@@ -78,10 +78,11 @@
 		  			:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" 
 		  			:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" 
 		  			:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+					<text v-else>已超时</text>
 		  		</view>
-		  		<view><button class="btn btn-confirm">修改价格</button></view>	 
+		  		<view><button class="btn btn-confirm" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button></view>	 
 		    </view>
-		  </block> -->
+		  </block>
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
             <view class="time-row">
@@ -212,7 +213,8 @@
     </custom-confirm>
 	<!-- 支付保证金 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
-
+	<!-- 修改价格 -->
+	<EditPrice ref="editPriceDom" :originalData="originalData" @callBack="paging.reload()"></EditPrice>
   </view>
 </template>
 <script setup>
@@ -221,6 +223,7 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
+import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
@@ -234,8 +237,10 @@ const afterSalesConfirmPop = ref(null)
 const cancelApplyPop = ref(null)
 const toast = ref(null)
 const isShowPop = ref(false)
+const editPriceDom = ref(null)
 const currentTabStatus = ref('')
 const dataList = ref([])
+const originalData = ref(null)
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
@@ -367,6 +372,11 @@ const payMarginHandle = async(item)=> {
 const getAfterSalesInfo = (v) => {
   if (v === '') return ''
   return MAP_AFTER_SALES[v] || ''
+}
+
+const editPriceEvent = (row) => {
+	const { totalPrice,  orderCode } = row
+	editPriceDom.value.openPop({ totalPrice, orderCode })
 }
 
 //申请售后

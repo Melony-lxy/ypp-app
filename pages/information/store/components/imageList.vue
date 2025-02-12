@@ -95,7 +95,6 @@
 
   /** @设置默认数据 **/
   function setDefaultData() {
-	console.log('初始化了')
 	state.minHeightColNum = 1 //不加下拉刷新会错位
     state.totalList = []
     Array(state.columnNum)

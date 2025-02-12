@@ -29,7 +29,7 @@
 		        </view>
 		      </view>
 		      <view class="deal-info">
-		        <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${statisticsInfo.totalAmount}元` }}</text>
+		        <text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${(statisticsInfo.totalAmount*1).toFixed(2)}元` }}</text>
 		        <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
 		      </view>
 		    </view>
