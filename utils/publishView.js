@@ -34,7 +34,7 @@ function publishPopupView() {
 	// const viewContentWidth = parseInt(popupViewWidth - (viewContentPadding * 2))
 	let maskPublish = new plus.nativeObj.View('maskPublish', {
 		...imageZoom,
-		backgroundColor: 'rgba(0,0,0,0.5)'
+		backgroundColor: 'rgba(0,0,0,0.3)'
 	})
 
 
@@ -149,7 +149,7 @@ function publishPopupTipView() {
 
 	let maskPublish = new plus.nativeObj.View('maskPublish', {
 		...imageZoom,
-		backgroundColor: 'rgba(0,0,0,0.5)'
+		backgroundColor: 'rgba(0,0,0,0.3)'
 	})
 
 
