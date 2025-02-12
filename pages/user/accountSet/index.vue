@@ -584,7 +584,7 @@
 
 		.view-popup-out {
 			width: 654rpx;
-			height: 292rpx;
+			// height: 292rpx;
 			background: #FFFFFF;
 			border-radius: 24rpx;
 			display: flex;
@@ -596,7 +596,6 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 34rpx;
@@ -608,8 +607,9 @@
 
 
 			.view-button {
-				width: 620rpx;
+				width: 100%;
 				height: 108rpx;
+				margin-top: 0;
 				// border-style: dotted;
 				display: flex;
 				flex-direction: row;
@@ -623,10 +623,11 @@
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #2C2E3B;
-					line-height: 48rpx;
-					display: flex;
-					align-items: center;
-					justify-content: center;
+					line-height: 108rpx;
+					flex: 1;
+					// display: flex;
+					// align-items: center;
+					// justify-content: center;
 				}
 
 				.label-queding {
@@ -638,10 +639,11 @@
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #FFC400;
-					line-height: 48rpx;
-					display: flex;
-					align-items: center;
-					justify-content: center;
+					line-height: 108rpx;
+					flex: 1;
+					// display: flex;
+					// align-items: center;
+					// justify-content: center;
 				}
 			}
 
