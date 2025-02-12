@@ -30,7 +30,7 @@
 							</view>
 							<view class="view-yellow-a2" v-if="rateEdit">
 								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" :rateId="userRate.id" />
+								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id||''" />
 								<label class="label-rate-qd" @click="clickRateQD">确定</label>
 							</view>
 						</view>
@@ -343,10 +343,6 @@
 		tagNames: [],
 	});
 
-	const selectedLabelRateIndex = ref(null);
-	const selectedLabelRateIndex2 = ref(null);
-	const rateLeft = ref('70rpx');
-
 
 	const crownNumberLcation = ref('');
 	const popNumberDetailHead = ref(null);
@@ -572,7 +568,7 @@
 			rateId: rateId.value
 		}, ifLogin.value).then(res => {
 			let objData = res.data;
-			// console.log('objData:' + JSON.stringify(objData))
+			console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -581,11 +577,9 @@
 		})
 	}
 
-	const updateRateId = (id, index, index2) => {
-		selectedLabelRateIndex.value = index;
-		selectedLabelRateIndex2.value = index2;
-		updateRateForm.value.rateId = id;
-		rateId.value = id;
+	const updateRateId = (objVo) => {
+		updateRateForm.value.rateId = objVo.rateId;
+		rateId.value = objVo.rateId;
 	};
 
 	const goYJList = () => {

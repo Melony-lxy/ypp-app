@@ -26,7 +26,7 @@
 							</view>
 							<view class="view-yellow-a2" v-if="rateEdit">
 								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" :rateId="userRate.id" />
+								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id" />
 								<label class="label-rate-qd" @click="clickRateQD">确定</label>
 							</view>
 						</view>
@@ -109,25 +109,10 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted,
-		onBeforeMount,
-		nextTick,
-		watch
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		getNumDetail,
-		updateRate,
-		addRemark
-	} from '@/api/product/productTemp.js';
-	import {
-		getBanknoteRateList
-	} from '@/api/product/select.js';
+	import { ref, computed, onMounted, onBeforeMount, nextTick, watch } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { getNumDetail, updateRate, addRemark } from '@/api/product/productTemp.js';
+	import { getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import store from '@/store';
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -155,11 +140,6 @@
 	const bzPrice = ref('');
 	const bzOther = ref('');
 
-	// const rate = ref([]);
-	// const rateLittle = ref([]);
-	const selectedLabelRateIndex = ref(null);
-	const selectedLabelRateIndex2 = ref(null);
-	const rateLeft = ref('70rpx');
 
 	const updateRemarkForm = ref({
 		crownType: '',
@@ -314,11 +294,9 @@
 		})
 	}
 
-	const updateRateId = (id, index, index2) => {
-		selectedLabelRateIndex.value = index;
-		selectedLabelRateIndex2.value = index2;
-		updateRateForm.value.rateId = id;
-		rateId.value = id;
+	const updateRateId = (objVo) => {
+		updateRateForm.value.rateId = objVo.rateId;
+		rateId.value = objVo.rateId;
 	};
 
 	onLoad(() => {

@@ -203,10 +203,6 @@
 		tagNames: [],
 	});
 
-	const selectedLabelRateIndex = ref(null);
-	const selectedLabelRateIndex2 = ref(null);
-	const rateLeft = ref('70rpx');
-
 	const banknoteNumberGroupVoList = ref([]);
 
 	const updateRemarkForm = ref({
@@ -378,11 +374,9 @@
 
 	}
 
-	const updateRateId = (id, index, index2) => {
-		selectedLabelRateIndex.value = index;
-		selectedLabelRateIndex2.value = index2;
-		updateRateForm.value.rateId = id;
-		rateId.value = id;
+	const updateRateId = (objVo) => {
+		updateRateForm.value.rateId = objVo.rateId;
+		rateId.value = objVo.rateId;
 	};
 
 

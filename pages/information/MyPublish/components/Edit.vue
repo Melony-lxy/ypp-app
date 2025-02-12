@@ -41,7 +41,6 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue'
 const emits = defineEmits(['callBack'])
 const popup = ref(null)

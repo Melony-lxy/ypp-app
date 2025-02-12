@@ -1,19 +1,14 @@
 <template>
 	<view class="view-rate">
 		<view class="view-rate-big">
-			<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in rate"
-				:key="index">
-				<label class="label-common-big"
-					:class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
-				<image v-if="selectedLabelRateIndex === index" class="image-select"
-					src="/static/images/warehouse/addWarehouse/select.png"></image>
+			<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in rate" :key="index">
+				<label class="label-common-big" :class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
+				<image v-if="selectedLabelRateIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 			</view>
 		</view>
 
 		<view class="view-rate-little" v-if="rateLittle.length>0">
-			<label class="label-common"
-				:class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'"
-				@click="clickRate2(index, item.id)" v-for="(item, index) in rateLittle" :key="index">
+			<label class="label-common" :class="selectedLabelRateIndex2 === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickRate2(index, item.id,item.name)" v-for="(item, index) in rateLittle" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
@@ -21,17 +16,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		watch,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		getBanknoteRateList
-	} from '@/api/product/select.js';
+	import { ref, watch, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { getBanknoteRateList } from '@/api/product/select.js';
 
 	const rate = ref([]);
 	const rateLittle = ref([]);
@@ -39,14 +26,6 @@
 	const selectedLabelRateIndex2 = ref(null);
 
 	const props = defineProps({
-		selectedLabelRateIndex: {
-			type: Number,
-			default: null,
-		},
-		selectedLabelRateIndex2: {
-			type: Number,
-			default: null,
-		},
 		rateId: {
 			type: String,
 			default: '',
@@ -54,72 +33,42 @@
 	});
 	const emit = defineEmits(['updateRate']);
 
-	// 同时监听多个值
-	watch(
-		() => [props.selectedLabelRateIndex, props.selectedLabelRateIndex2],
-		([newVal1, newVal2], [oldVal1, oldVal2]) => {
-			console.log(`value1 从 ${oldVal1} 变为 ${newVal1}`);
-			console.log(`value2 从 ${oldVal2} 变为 ${newVal2}`);
-
-			selectedLabelRateIndex.value = newVal1;
-			selectedLabelRateIndex2.value = newVal2;
-
-			if (props.selectedLabelRateIndex || props.selectedLabelRateIndex == 0) {
-				rateLittle.value = rate.value[selectedLabelRateIndex.value].list || [];
-				if (props.selectedLabelRateIndex2 || props.selectedLabelRateIndex2 == 0) {
-					emit('updateRate', rateLittle.value[selectedLabelRateIndex2.value].id,
-						selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
-							selectedLabelRateIndex2.value].name);
-				}
-			} else {
-				rateLittle.value = [];
-			}
-		}
-	);
 
 	const getElementAttributes = (index) => {
 		selectedLabelRateIndex.value = index;
 		selectedLabelRateIndex2.value = null;
 		rateLittle.value = rate.value[index].list || [];
-		emit('updateRate', '', selectedLabelRateIndex.value, null, '');
+		emit('updateRate', { rateId: '', rateName: '' });
 	};
 
-	const clickRate2 = (index, id) => {
+	const clickRate2 = (index, id, name) => {
 		selectedLabelRateIndex2.value = index;
-		emit('updateRate', id, selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
-			selectedLabelRateIndex2.value].name);
+		emit('updateRate', { rateId: id, rateName: name });
 	};
 
 	onLoad(() => {
 		getBanknoteRateList().then(res => {
 			rate.value = res.data || [];
 			if (props.rateId) {
-				// 使用两层 for 循环遍历
 				for (let i = 0; i < rate.value.length; i++) {
 					const rateLittleFor = rate.value[i].list;
 					for (let j = 0; j < rateLittleFor.length; j++) {
 						if (rateLittleFor[j].id == props.rateId) {
 							selectedLabelRateIndex.value = i;
 							selectedLabelRateIndex2.value = j;
+							rateLittle.value = rate.value[selectedLabelRateIndex.value].list || [];
 						}
 					}
 				}
-			} else {
-				selectedLabelRateIndex.value = props.selectedLabelRateIndex;
-				selectedLabelRateIndex2.value = props.selectedLabelRateIndex2;
-			}
-
-			if (selectedLabelRateIndex.value || selectedLabelRateIndex.value == 0) {
-				rateLittle.value = rate.value[selectedLabelRateIndex.value].list || [];
-				if (selectedLabelRateIndex2.value || selectedLabelRateIndex2.value == 0) {
-					emit('updateRate', rateLittle.value[selectedLabelRateIndex2.value].id,
-						selectedLabelRateIndex.value, selectedLabelRateIndex2.value, rateLittle.value[
-							selectedLabelRateIndex2.value].name);
-				}
-			} else {
-				rateLittle.value = [];
 			}
 		});
+	});
+	onShow(() => {
+		if (!props.rateId) {
+			selectedLabelRateIndex.value = null;
+			selectedLabelRateIndex2.value = null;
+			rateLittle.value = [];
+		}
 	});
 </script>
 

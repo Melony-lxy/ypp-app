@@ -60,11 +60,7 @@
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
 		 </view>
 		 <view class="title-h2">鉴定机构</view>
-		 <RateSelect
-		   :rateId="formData.appraisalInstitutionId" 
-		   :selectedLabelRateIndex="selectedLabelRateIndex" 
-		   :selectedLabelRateIndex2="selectedLabelRateIndex2" 
-		   @updateRate="updateRateId" />
+		 <RateSelect :rateId="formData.appraisalInstitutionId" @updateRate="updateRateId" />
 	  </view>
 	  <view class="section-card" v-if="orderType==1">
 	  	 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
@@ -273,8 +269,6 @@ const isShowEdit = ref(false)
 const id = ref('')
 const orderType = ref(0) //1:普通订单 0:发布订单（默认）
 const _tradingMarginRatio = ref(5)
-const selectedLabelRateIndex = ref(null)
-const selectedLabelRateIndex2 = ref(null)
 const initParams = ref(null)
 const authPopDom = ref(null)
 const selectAreaDom = ref(null)
@@ -429,17 +423,14 @@ const previewImage = (e) => {
 }
 
 //鉴定机构
-const updateRateId = (appraisalInstitutionId, index, index2, appraisalInstitutionName) => {
-	if(appraisalInstitutionName) {
-	  formData.value.appraisalInstitutionId = appraisalInstitutionId
-	  formData.value.appraisalInstitutionName = appraisalInstitutionName	
-	}
+const updateRateId = (objVo) => {
+	formData.value.appraisalInstitutionId = objVo.rateId;
+	formData.value.appraisalInstitutionNam = objVo.rateName;
 }
 //分类
-const updateClassificationId = (id,name, index, index2, index3) => {
-  console.log(id, name, index, index2, index3)
-  formData.value.productCategoryId = id
-  formData.value.productName = name
+const updateClassificationId = (objVo) => {
+  formData.value.productCategoryId = objVo.classificationId
+  formData.value.productName = objVo.classificationName
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {

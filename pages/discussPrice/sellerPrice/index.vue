@@ -171,7 +171,7 @@
 					</view>
 					<view class="view-pj">
 						<text class="text-xzpj">选择评级</text>
-						<RateSelect :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" :rateId="rateId" />
+						<RateSelect  @updateRate="updateRateId" :rateId="rateId" />
 					</view>
 					<label class="label-xgqd" @click="clickUpdateQd">确定</label>
 				</view>
@@ -293,8 +293,6 @@
 
 	const apearanceName = ref('');
 	const rateName = ref('');
-	const selectedLabelRateIndex = ref(null);
-	const selectedLabelRateIndex2 = ref(null);
 	const rateId = ref('');
 
 	const clickLxmj = (oppositeUserId) => {
@@ -366,8 +364,6 @@
 		bargainDetailId.value = bargainDetailIdParam;
 		apearanceName.value = apearanceNameParam;
 		rateName.value = '';
-		selectedLabelRateIndex.value = null;
-		selectedLabelRateIndex2.value = null;
 		rateId.value = rateIdParam;
 
 		popUpdate.value.open();
@@ -390,11 +386,9 @@
 			paging.value.reload();
 		})
 	};
-	const updateRateId = (id, index, index2, name) => {
-		selectedLabelRateIndex.value = index;
-		selectedLabelRateIndex2.value = index2;
-		rateId.value = id;
-		rateName.value = name;
+	const updateRateId = (objVo) => {
+		rateId.value = objVo.rateId;
+		rateName.value = objVo.rateName;
 	};
 	const updateAppearanceId = (name) => {
 		console.log(name)

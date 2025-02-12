@@ -22,7 +22,7 @@
 				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :classificationId="addForm.productCategoryId" @updateClassification="updateClassificationId" />
 
 				<text class="text-add-image">评级</text>
-				<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" />
+				<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :rateId="addForm.rateId" @updateRate="updateRateId" />
 			</view>
 		</view>
 
@@ -123,8 +123,6 @@
 	const shibie_image = ref('/static/images/warehouse/loonge_example.png');
 	const qualityCompress = ref(100);
 	const isPaused = ref(true);
-	const selectedLabelRateIndex = ref(null);
-	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
 	const popup = ref(null);
 	const popupRk = ref(null);
@@ -261,11 +259,6 @@
 			banknoteType: '',
 			joinNum: ''
 		};
-		// addForm.value.productCategoryId = productCategoryId;
-		// imageForm.value.banknoteType = productCategoryId;
-
-		selectedLabelRateIndex.value = null;
-		selectedLabelRateIndex2.value = null;
 
 		guiziIndex.value = 0;
 		bzPrice.value = '';
@@ -325,10 +318,8 @@
 		addForm.value.productCategoryId = objVo.classificationId;
 		imageForm.value.banknoteType = objVo.classificationId;
 	};
-	const updateRateId = (id, index, index2) => {
-		selectedLabelRateIndex.value = index;
-		selectedLabelRateIndex2.value = index2;
-		addForm.value.rateId = id;
+	const updateRateId = (objVo) => {
+		addForm.value.rateId = objVo.rateId;
 	};
 	//号码识别接口
 	const imageTextClick = () => {
