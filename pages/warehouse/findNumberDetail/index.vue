@@ -913,8 +913,11 @@
 				bottom: 0;
 				position: absolute;
 				display: block;
-				width: 16rpx;
-				height: 18rpx;
+				width: 32rpx;
+				height: 36rpx;
+				padding-left: 16rpx;
+				padding-top: 18rpx;
+				// border: 1rpx solid red;
 			}
 
 			.image-open {
@@ -922,8 +925,11 @@
 				bottom: 0;
 				position: absolute;
 				display: block;
-				width: 16rpx;
-				height: 18rpx;
+				width: 32rpx;
+				height: 36rpx;
+				padding-left: 16rpx;
+				padding-top: 18rpx;
+				// border: 1rpx solid red;
 			}
 
 			.bai-box1 {

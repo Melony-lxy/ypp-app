@@ -1071,26 +1071,27 @@
 			// border-top: 1rpx solid #D8D8D8;
 
 			.image-close {
-				// left: 90rpx;
-				// top: 93rpx;
-				// position: relative;
 				right: 0;
 				bottom: 0;
 				position: absolute;
 				display: block;
-				width: 16rpx;
-				height: 18rpx;
+				width: 32rpx;
+				height: 36rpx;
+				padding-left: 16rpx;
+				padding-top: 18rpx;
+				// border: 1rpx solid red;
 			}
 
 			.image-open {
-				// left: 90rpx;
-				// top: 30rpx;
 				right: 0;
 				bottom: 0;
 				position: absolute;
 				display: block;
-				width: 16rpx;
-				height: 18rpx;
+				width: 32rpx;
+				height: 36rpx;
+				padding-left: 16rpx;
+				padding-top: 18rpx;
+				// border: 1rpx solid red;
 			}
 
 			.bai-box1 {
