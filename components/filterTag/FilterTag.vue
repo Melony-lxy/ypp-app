@@ -50,7 +50,6 @@
 	const tagIds = ref([]);
 	const tagNames = ref([]);
 	const tagMapList = ref([]);
-	const tagMap = ref(new Map());
 	const more = ref('0');
 	const tabLeft = ref(['text-tab-select', 'text-tab-select-left']);
 	const tabRight = ref(['text-tab-unselect', 'text-tab-unselect-right']);
@@ -74,7 +73,6 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
-		tagMap.value.clear();
 		deepCopy(tagObj.value.san);
 	};
 	const clickWC = () => {
@@ -84,7 +82,6 @@
 			tagNames: tagNames.value,
 			crownType: crownType.value,
 			tagMapList: tagMapList.value,
-			tagMap: tagMap.value,
 			more: more.value
 		}
 		emit('updateTag', objVo);
@@ -93,14 +90,12 @@
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
 		tagMapList.value.push({ type: hmTagList.value[0].type, tagId: tagId });
-		tagMap.value.set(hmTagList.value[0].type, tagId);
 		popup.value.close();
 		let objVo = {
 			tagIds: tagIds.value,
 			tagNames: tagNames.value,
 			crownType: crownType.value,
 			tagMapList: tagMapList.value,
-			tagMap: tagMap.value,
 			more: more.value
 		}
 		emit('updateTag', objVo);
@@ -119,7 +114,6 @@
 				tagIds.value.push(tagId);
 				tagNames.value.push(p.name);
 				tagMapList.value.push({ type: hmTag.type, tagId: tagId });
-				tagMap.value.set(hmTagList.value[0].type, tagId);
 				p.ifSelect = true;
 			}
 		})
@@ -143,7 +137,6 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
-		tagMap.value.clear();
 	};
 	const checkTag = (num) => {
 		if (selectCPTag.value == num) return
@@ -163,7 +156,6 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
-		tagMap.value.clear();
 	};
 
 	const deepCopy = (listParam) => {
