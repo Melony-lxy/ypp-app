@@ -19,7 +19,7 @@
 		</view>
 		<view class="view-select-div-box">
 			<text class="text-add-image">分类</text>
-			<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2" :selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
+			<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :classificationId="productCategoryId" @updateClassification="updateClassificationId" />
 		</view>
 		<view class="view-tag">
 			<view class="view-select-box" @click="clickSelect(index,item)" v-for="(item,index) in banknoteTypeList">
@@ -45,23 +45,12 @@
 	</view>
 </template>
 <script setup>
-	import {
-		onMounted,
-		ref
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		ConsecutiveNumTypeEnum
-	} from "../../../enum/ConsecutiveNumTypeEnum";
-	import {
-		BanknoteCaregoryEnum
-	} from "../../../enum/BanknoteCaregoryEnum";
-	import {
-		imageRecognitionTextSearch
-	} from '@/api/product/productTemp.js';
-	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
+	import { onMounted, ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
+	import { BanknoteCaregoryEnum } from "../../../enum/BanknoteCaregoryEnum";
+	import { imageRecognitionTextSearch } from '@/api/product/productTemp.js';
+	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const shibie_image = ref('');
@@ -72,25 +61,17 @@
 		banknoteType: '',
 		joinNum: '',
 		typeName: '散钞',
-		numberList: []
+		numberList: [],
+		productName: ''
 	});
-	// const addForm = ref({
-	// 	ifFirst: '1',
-	// 	keyStr: '',
-	// 	crownType: '',
-	// 	numberList: []
-	// });
-	const selectedLabelIndex = ref(0);
-	const selectedLabelIndex2 = ref(0);
-	const selectedLabelIndex3 = ref(0);
-	const productCategoryId = ref(0);
-	const updateClassificationId = (id, index, index2, index3) => {
-		selectedLabelIndex.value = index;
-		selectedLabelIndex2.value = index2;
-		selectedLabelIndex3.value = index3;
-		productCategoryId.value = id;
+
+	const productCategoryId = ref('');
+	const productName = ref('');
+	const updateClassificationId = (objVo) => {
+		productCategoryId.value = objVo.classificationId;
 		uni.setStorageSync('productType', productCategoryId.value);
 		imageForm.value.banknoteType = productCategoryId.value;
+		imageForm.value.productName = objVo.classificationName;
 	};
 	const shibieClick = () => {
 		if (!isPaused.value) return;
@@ -131,10 +112,6 @@
 		});
 	};
 	const clickAddImage = () => {
-
-
-
-
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有

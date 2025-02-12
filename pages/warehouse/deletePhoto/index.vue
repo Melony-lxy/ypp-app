@@ -9,20 +9,10 @@
 			</label>
 		</view>
 		<view class="view-select">
-
 			<text class="text-add-image">添加图片</text>
 			<view class="view-image-litle-box">
 				<image class="image-add" @click="clickAddImage" :src="addImage"></image>
-				<image @click="closeShibie" class="quan-cha" v-if="isSHibie==true"
-					src="/static/images/head/quan_cha.png"></image>
-			</view>
-
-
-			<view v-if="isSHibie==true" class="view-select-div-box">
-				<text class="text-add-image">分类</text>
-				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;"
-					:selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2"
-					:selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
+				<image @click="closeShibie" class="quan-cha" v-if="isSHibie==true" src="/static/images/head/quan_cha.png"></image>
 			</view>
 		</view>
 
@@ -31,19 +21,16 @@
 			<view v-if="isFirstClick==true" class="view-shibie-grey">
 				<view class="view-border-border">
 					<image class="image-shibie-iamge" :src="shibie_image"></image>
-					<image class="image-scan" :class="{ 'paused': isPaused }"
-						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }" src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
 				<label @click="shibieClick" class="lable-shibie-text">识别号码</label>
 			</view>
 			<view v-if="isFirstClick==false" class="view-shibie-grey" style="display: flex; flex-direction: row;">
 				<view class="view-border-border" style="left: 24rpx;">
 					<image class="image-shibie-iamge" :src="shibie_image"></image>
-					<image class="image-scan" :class="{ 'paused': isPaused }"
-						src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
+					<image class="image-scan" :class="{ 'paused': isPaused }" src="../../../static/images/warehouse/addWarehouse/scan.png"></image>
 				</view>
-				<image @click="shibieClick" class="re-identify-image"
-					src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
+				<image @click="shibieClick" class="re-identify-image" src="../../../static/images/warehouse/addWarehouse/re_identify.png"></image>
 				<text @click="shibieClick" class="re-identify-text">重新识别</text>
 			</view>
 			<view v-if="isFirstClick==false" class="view-number">
@@ -64,16 +51,14 @@
 						<view class="view-select-box" v-for="(item,index) in banknoteTypeList">
 							<view @click="clickSelect(index)" v-if="index != selectIndex" class="view-select-quan">
 							</view>
-							<image @click="clickSelect(index)" v-if="index == selectIndex" class="image-selected"
-								src="/static/images/first/selected.png"></image>
+							<image @click="clickSelect(index)" v-if="index == selectIndex" class="image-selected" src="/static/images/first/selected.png"></image>
 							<text class="text-type">{{item}}</text>
 						</view>
 					</view>
 					<view class="view-tag2">
 						<view class="view-select-box">
 							<view @click="clickSelect(8)" v-if="8 != selectIndex" class="view-select-quan"></view>
-							<image @click="clickSelect(8)" v-if="8 == selectIndex" class="image-selected"
-								src="/static/images/first/selected.png"></image>
+							<image @click="clickSelect(8)" v-if="8 == selectIndex" class="image-selected" src="/static/images/first/selected.png"></image>
 							<text class="text-type">连号</text>
 						</view>
 						<input v-model="joinNum" placeholder="输入数量" type="number" class="input-text" />
@@ -95,37 +80,18 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		watch
-	} from "vue";
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		getMoneyItemList,
-		getBanknoteRateList
-	} from '@/api/product/select.js';
-	import {
-		deleteStock,
-		uploadPost,
-		imageRecognitionText
-	} from '@/api/product/productTemp.js';
-	import {
-		ConsecutiveNumTypeEnum
-	} from "../../../enum/ConsecutiveNumTypeEnum";
-	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
+	import { ref, watch } from "vue";
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
+	import { deleteStock, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
+	// import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
 	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
 	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
 	const productTempId = ref('');
 	const isPaused = ref(true);
-	const selectedLabelIndex = ref(0);
-	const selectedLabelIndex2 = ref(0);
-	const selectedLabelIndex3 = ref(0);
-	const selectedLabelRateIndex = ref(0);
-	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
 	const popup = ref(null);
 	const popupDelete = ref(null);
@@ -149,7 +115,6 @@
 
 	// 使用 watch 监听属性的变化
 	watch(joinNum, (newValue, oldValue) => {
-		// console.log('')
 		imageForm.value.joinNum = newValue;
 	});
 	const backClick = () => {
@@ -174,11 +139,6 @@
 	};
 	const clickSelect = (index) => {
 		selectIndex.value = index;
-		// if (index == 8) {
-		// 	xianshType.value = '连号'
-		// } else {
-		// 	xianshType.value = banknoteTypeList.value[index]
-		// }
 
 	};
 	const closeShibie = () => {
@@ -200,11 +160,6 @@
 			banknoteType: '',
 			joinNum: ''
 		};
-
-		selectedLabelIndex.value = 0;
-		selectedLabelIndex2.value = 0;
-		selectedLabelIndex3.value = 0;
-
 	};
 	const clickAddImage = () => {
 		uni.chooseImage({
@@ -245,20 +200,10 @@
 		popup.value.open();
 	};
 
-	const updateClassificationId = (id, index, index2, index3) => {
-		selectedLabelIndex.value = index;
-		selectedLabelIndex2.value = index2;
-		selectedLabelIndex3.value = index3;
-		addForm.value.productCategoryId = id;
-		imageForm.value.banknoteType = id;
-		uni.setStorageSync('productType', id);
-	};
 	//号码识别接口
 	const imageTextClick = () => {
 		popup.value.close();
 		isPaused.value = false;
-
-
 		switch (selectIndex.value) {
 			case 0:
 				imageForm.value.crownType = ConsecutiveNumTypeEnum.LOOSE.code;
@@ -362,10 +307,10 @@
 	onLoad((options) => {
 		if (options) {
 			addForm.value.productTempId = options.productTempId;
-			productTempId.value = options.productTempId;;
+			productTempId.value = options.productTemp
+			addForm.value.productCategoryId = options.productCategoryId;
+			imageForm.value.banknoteType = options.productCategoryId;
 		}
-
-
 	});
 </script>
 
@@ -500,11 +445,6 @@
 				margin-left: -30rpx;
 			}
 
-			.view-select-div-box {
-				// border-style: solid;
-				display: flex;
-				flex-direction: column;
-			}
 
 		}
 

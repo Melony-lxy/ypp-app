@@ -3,7 +3,7 @@
 		<view class="header">
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-				<text class="title-xq">查询结果</text>
+				<text class="title-xq">{{productName}}</text>
 			</view>
 			<view class="all-jieshao">
 				<text class="text-ck">{{headTitle}}</text>
@@ -20,8 +20,7 @@
 			<text class="text-mc">名称</text>
 		</view>
 		<view class="view-page-peihao">
-			<z-paging ref="pagingMatch" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false"
-				:default-page-no="0" :default-page-size="10">
+			<z-paging ref="pagingMatch" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -31,8 +30,7 @@
 
 				<view class="foot1">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-						<view class="view-little-box"
-							:class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
+						<view class="view-little-box" :class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
 							<view class="view-title-box">
 								<text class="text-hao1">{{bai.firstNumberWai}}</text>
 								<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
@@ -45,13 +43,11 @@
 								</view>
 							</view>
 							<view class="view-tag-box">
-								<text class="text-tag-aa" @click="clickTag(tag.name,tag.introduction)"
-									v-for="(tag,index) in bai.tagList">{{tag.name}}</text>
+								<text class="text-tag-aa" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in bai.tagList">{{tag.name}}</text>
 							</view>
 						</view>
 						<view class="bai-box" v-if="bai.ifzk">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup"
-								@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber)">
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<view class="view-select-box">
@@ -63,16 +59,13 @@
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList"
-										:key="indexShi">
-										<view class="view-shi-group"
-											@click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
+									<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+										<view class="view-shi-group" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber)">
 											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
 											<view class="view-ge" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-												<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge"
-													:class="ge.textGe">{{ge.twoLast}}</text>
+												<text @click="jumpDetailPop('1',ge.number,'')" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 											</view>
 										</view>
 									</view>
@@ -97,32 +90,23 @@
 				</image>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
 	</view>
 </template>
 
 <script setup>
-	import {
-		onMounted,
-		ref,
-		computed
-	} from 'vue';
+	import { onMounted, ref, computed } from 'vue';
 	import store from '@/store';
-	// import Pagination from '@/components/page/Pagination.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		matchNumber
-	} from '@/api/product/productTemp.js';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { matchNumber } from '@/api/product/productTemp.js';
 
 	const pagingMatch = ref(null);
 
 	const headTitle = ref('');
+	const productName = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
 	const popupTag = ref(null);
@@ -141,41 +125,6 @@
 		numberList: []
 	});
 	const ifLogin = computed(() => store.state.user.ifLogin);
-
-
-	// const fetchItems = (pageNum) => {
-	// 	// console.log('ifLogin111:' + ifLogin.value);
-	// 	return new Promise((resolve) => {
-	// 		matchNumber({
-	// 			pageNum: pageNum,
-	// 			pageSize: pageSize
-	// 		}, searchForm.value, ifLogin.value).then(res => {
-	// 			// console.log('res: ' + JSON.stringify(res))
-	// 			if (res.code == 200) {
-	// 				// console.log('进来了！！！')
-	// 				const newItems = res.data.rows;
-	// 				const otherData = res.data.otherData;
-	// 				headShuliang.value = '';
-	// 				let count = otherData.count || 0;
-	// 				let count10 = otherData.count10 || 0;
-	// 				let count100 = otherData.count100 || 0
-	// 				if (count > 0) {
-	// 					headShuliang.value += (count + '张散钞、');
-	// 				}
-	// 				if (count10 > 0) {
-	// 					headShuliang.value += (count10 + '组标十、');
-	// 				}
-	// 				if (count100 > 0) {
-	// 					headShuliang.value += (count100 + '刀标百、');
-	// 				}
-	// 				headShuliang.value = headShuliang.value.slice(0, -1);
-	// 				headPrice.value = otherData.sumPrice;
-	// 				noMoreData.value = !res.data.hasNext;
-	// 				resolve(newItems);
-	// 			}
-	// 		})
-	// 	});
-	// };
 
 	const queryList = (pageNo, pageSize) => {
 		// console.log('pageNo:' + (pageNo));
@@ -269,6 +218,7 @@
 			searchForm.value.consecutiveCount = obj.joinNum;
 			searchForm.value.numberList = obj.numberList;
 			headTitle.value = obj.typeName;
+			productName.value = obj.productName;
 		}
 
 	});
@@ -420,7 +370,6 @@
 		return tempList;
 
 	};
-
 </script>
 
 
@@ -559,6 +508,7 @@
 			padding-bottom: 50rpx;
 			// border-top: 1rpx solid #D8D8D8;
 			overflow-x: hidden;
+
 			.view-little-box1 {
 				height: 266rpx;
 			}
@@ -776,7 +726,7 @@
 					// flex: 0 0 546rpx;
 					width: 546rpx;
 					display: flex;
-					
+
 
 					.shi-box {
 						height: 410rpx;
@@ -1026,6 +976,6 @@
 			}
 
 		}
-	
+
 	}
 </style>

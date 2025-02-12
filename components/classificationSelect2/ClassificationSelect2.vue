@@ -21,16 +21,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		watch
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		getMoneyItemList
-	} from '@/api/product/select.js';
+	import { ref, watch } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { getMoneyItemList } from '@/api/product/select.js';
 	const biaoqian = ref([]);
 	const biaoqian2 = ref([]);
 	const biaoqian3 = ref([]);
@@ -39,18 +32,6 @@
 	const selectedLabelIndex3 = ref(null);
 
 	const props = defineProps({
-		selectedLabelIndex: {
-			type: Number,
-			default: null,
-		},
-		selectedLabelIndex2: {
-			type: Number,
-			default: null,
-		},
-		selectedLabelIndex3: {
-			type: Number,
-			default: null,
-		},
 		classificationId: {
 			type: String,
 			default: '',
@@ -58,51 +39,28 @@
 	});
 	const emit = defineEmits(['updateClassification']);
 
-	// 同时监听多个值
-	watch(
-		() => [props.selectedLabelIndex, props.selectedLabelIndex2, props.selectedLabelIndex3],
-		([newVal1, newVal2, newVal3], [oldVal1, oldVal2, oldVal3]) => {
-			// console.log(`value1 从 ${oldVal1} 变为 ${newVal1}`);
-			// console.log(`value2 从 ${oldVal2} 变为 ${newVal2}`);
-			// console.log(`value3 从 ${oldVal3} 变为 ${newVal3}`);
-
-			selectedLabelIndex.value = newVal1;
-			selectedLabelIndex2.value = newVal2;
-			selectedLabelIndex3.value = newVal3;
-			biaoqian2.value = biaoqian.value[newVal1].childList;
-			biaoqian3.value = biaoqian2.value[newVal2].childList;
-
-			emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, biaoqian3.value[selectedLabelIndex3.value].name,
-				selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
-		}
-	);
-
 	const getElementAttributes = (index) => {
 		selectedLabelIndex.value = index;
 		selectedLabelIndex2.value = null;
 		selectedLabelIndex3.value = null;
 		biaoqian2.value = biaoqian.value[index].childList;
 		biaoqian3.value = null;
-		emit('updateClassification', '', '', selectedLabelIndex.value, null,
-			null);
+		emit('updateClassification', { classificationId: '', classificationName: '' });
 	};
 	const clickClass2 = (index) => {
 		selectedLabelIndex2.value = index;
 		selectedLabelIndex3.value = null;
 		biaoqian3.value = biaoqian2.value[index].childList;
-		emit('updateClassification', '', '', selectedLabelIndex.value, null,
-			null);
+		emit('updateClassification', { classificationId: '', classificationName: '' });
 	};
 	const clickClass3 = (index, id, name) => {
 		selectedLabelIndex3.value = index;
-		emit('updateClassification', id, name, selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3
-			.value);
+		emit('updateClassification', { classificationId: id, classificationName: name });
 	};
 	onLoad(() => {
+		console.log('执行onShow方法')
 		getMoneyItemList().then(res => {
-			// console.log(JSON.stringify(res))
 			biaoqian.value = res.data;
-
 			if (props.classificationId) {
 				for (let i = 0; i < biaoqian.value.length; i++) {
 					const biaoqianLittleFor2 = biaoqian.value[i].childList;
@@ -120,17 +78,20 @@
 						}
 					}
 				}
-			} else {
-				// selectedLabelIndex.value = props.selectedLabelIndex;
-				// selectedLabelIndex2.value = props.selectedLabelIndex2;
-				// selectedLabelIndex3.value = props.selectedLabelIndex3;
-				// biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
-				// biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
-				// emit('updateClassification', biaoqian3.value[selectedLabelIndex3.value].id, biaoqian3.value[selectedLabelIndex3.value].name,
-				// 	selectedLabelIndex.value, selectedLabelIndex2.value, selectedLabelIndex3.value);
 			}
-
 		})
+
+	});
+
+	onShow(() => {
+		console.log('执行onShow方法')
+		if (!props.classificationId) {
+			selectedLabelIndex.value = null;
+			selectedLabelIndex2.value = null;
+			selectedLabelIndex3.value = null;
+			biaoqian2.value = [];
+			biaoqian3.value = [];
+		}
 	});
 </script>
 

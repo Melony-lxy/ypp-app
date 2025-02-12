@@ -19,7 +19,7 @@
 
 			<view v-show="isSHibie" class="view-select-div-box">
 				<text class="text-add-image">分类</text>
-				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelIndex="selectedLabelIndex" :selectedLabelIndex2="selectedLabelIndex2" :selectedLabelIndex3="selectedLabelIndex3" @updateClassification="updateClassificationId" />
+				<ClassificationSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :classificationId="addForm.productCategoryId" @updateClassification="updateClassificationId" />
 
 				<text class="text-add-image">评级</text>
 				<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" :selectedLabelRateIndex="selectedLabelRateIndex" :selectedLabelRateIndex2="selectedLabelRateIndex2" @updateRate="updateRateId" />
@@ -110,33 +110,19 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		watch
-	} from "vue";
-	import {
-		getMoneyItemList,
-		getBanknoteRateList
-	} from '@/api/product/select.js';
+	import { ref, watch } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
+	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
-	import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
-	import {
-		warehousing,
-		uploadPost,
-		imageRecognitionText
-	} from '@/api/product/productTemp.js';
-	import {
-		ConsecutiveNumTypeEnum
-	} from "../../../enum/ConsecutiveNumTypeEnum";
+	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
+	import { warehousing, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
-	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
-	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
+	const addImage = ref('/static/images/warehouse/addWarehouse/add_image.png');
+	const shibie_image = ref('/static/images/warehouse/loonge_example.png');
 	const qualityCompress = ref(100);
 	const isPaused = ref(true);
-	const selectedLabelIndex = ref(0);
-	const selectedLabelIndex2 = ref(0);
-	const selectedLabelIndex3 = ref(0);
 	const selectedLabelRateIndex = ref(null);
 	const selectedLabelRateIndex2 = ref(null);
 	const popupShow = ref(true);
@@ -260,7 +246,7 @@
 		joinNum.value = '';
 		addImage.value = '../../../static/images/warehouse/addWarehouse/add_image.png';
 
-		let productCategoryId = addForm.value.productCategoryId;
+		// let productCategoryId = addForm.value.productCategoryId;
 		addForm.value = {
 			productCategoryId: "",
 			rateId: "",
@@ -275,17 +261,11 @@
 			banknoteType: '',
 			joinNum: ''
 		};
-		addForm.value.productCategoryId = productCategoryId;
-		imageForm.value.banknoteType = productCategoryId;
+		// addForm.value.productCategoryId = productCategoryId;
+		// imageForm.value.banknoteType = productCategoryId;
 
-		selectedLabelIndex.value = 0;
-		selectedLabelIndex2.value = 0;
-		selectedLabelIndex3.value = 1;
-		selectedLabelIndex3.value = 0;
 		selectedLabelRateIndex.value = null;
 		selectedLabelRateIndex2.value = null;
-
-
 
 		guiziIndex.value = 0;
 		bzPrice.value = '';
@@ -305,16 +285,16 @@
 				// 	quality: qualityCompress.value,
 				// 	success: res => {
 				// 		console.log('压缩后：  ' + JSON.stringify(res))
-						addImage.value = res.tempFilePath;
-						shibie_image.value = res.tempFilePath;
-						isSHibie.value = true;
-						uploadPost({
-							name: 'file',
-							filePath: addImage.value
-						}).then(res => {
-							// console.log(JSON.stringify(res));
-							addForm.value.imageUrls[0] = res.data.url;
-						})
+				addImage.value = res.tempFilePaths[0];
+				shibie_image.value = res.tempFilePaths[0];
+				isSHibie.value = true;
+				uploadPost({
+					name: 'file',
+					filePath: addImage.value
+				}).then(res => {
+					// console.log(JSON.stringify(res));
+					addForm.value.imageUrls[0] = res.data.url;
+				})
 				// 	}
 				// })
 			}
@@ -341,12 +321,9 @@
 		popup.value.open();
 	};
 
-	const updateClassificationId = (id, index, index2, index3) => {
-		selectedLabelIndex.value = index;
-		selectedLabelIndex2.value = index2;
-		selectedLabelIndex3.value = index3;
-		addForm.value.productCategoryId = id;
-		imageForm.value.banknoteType = id;
+	const updateClassificationId = (objVo) => {
+		addForm.value.productCategoryId = objVo.classificationId;
+		imageForm.value.banknoteType = objVo.classificationId;
 	};
 	const updateRateId = (id, index, index2) => {
 		selectedLabelRateIndex.value = index;
@@ -459,8 +436,7 @@
 	};
 
 
-	const onLoad = () => {
-
+	onLoad(() => {
 		uni.getSystemInfo({
 			success: function(res) {
 				console.log(res)
@@ -472,11 +448,7 @@
 				}
 			}
 		});
-
-	};
-
-
-	onLoad();
+	});
 </script>
 
 <style lang="scss" scoped>

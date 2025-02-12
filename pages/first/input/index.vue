@@ -59,27 +59,18 @@
 	</view>
 </template>
 <script setup>
-	import {
-		onMounted,
-		ref,
-		watch
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		ConsecutiveNumTypeEnum
-	} from "../../../enum/ConsecutiveNumTypeEnum";
-	import {
-		getMoneyItemList
-	} from '@/api/product/select.js';
+	import { onMounted, ref, watch } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
+	import { getMoneyItemList } from '@/api/product/select.js';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const imageForm = ref({
 		crownType: '1',
 		joinNum: null,
 		typeName: '散钞',
-		numberList: []
+		numberList: [],
+		productName: ''
 	});
 	const number = ref('');
 	const productName = ref('');
@@ -177,7 +168,7 @@
 			uni.setStorageSync('history_list_key', historyList.value);
 		}
 
-
+		imageForm.value.productName = productName.value;
 		// console.log('objStr:' + JSON.stringify(imageForm.value));
 		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 		// console.log('objStr:' + objStr);
