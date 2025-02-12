@@ -40,7 +40,7 @@
 								<text class="text-ckjg">参考价格</text>
 								<text class="text-jiage">¥{{bai.price}}</text>
 								<view @click="bai.ifzk=!bai.ifzk" class="view-ckpp">查看匹配
-									<image class="image-zk" src="/static/images/first/zhankai.png">
+									<image class="image-zk" :src="bai.ifzk?'/static/images/first/suoqi.png':'/static/images/first/zhankai.png'">
 									</image>
 								</view>
 							</view>
