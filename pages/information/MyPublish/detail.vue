@@ -1074,10 +1074,9 @@ onLoad((e) => {
     font-weight: 600;
     font-size: 32rpx;
     color: #fff;
-    margin: 0 28rpx;
     display: block;
     letter-spacing: 3rpx;
-    margin: 45rpx 0 60rpx;
+    margin: 45rpx 28rpx 60rpx;
 
     &:after {
       display: none;

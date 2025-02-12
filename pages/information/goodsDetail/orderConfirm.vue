@@ -403,7 +403,6 @@ onLoad((e) => {
     font-weight: 600;
     font-size: 30rpx;
     color: #FFFFFF;
-    margin-right: 28rpx;
 
     &:active {
       opacity: 0.9;

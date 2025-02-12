@@ -100,19 +100,7 @@ defineExpose({ open, close })
 
       &.btn-ok {
         color: #ffc400;
-		position: relative;
-       
-	   
-	   &:after {
-		   content: '';
-		   height: 200rpx;
-		   width: 1rpx;
-		   position: absolute;
-		   left: 0;
-		   top: 0;
-		   border-left: 1rpx solid #eaeaea;
-		   display: block;
-	   }
+        border-left: 1rpx solid #eaeaea !important;
       }
 
       &:after {

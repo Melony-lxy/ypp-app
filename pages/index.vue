@@ -77,7 +77,7 @@
 					<view class="img-cell">
 						<image class="img" src="/static/images/home/dragon-note.png"></image>
 					</view>
-					<view class="top-rank">&nbsp;</view>
+					<view style="height: 32rpx;">&nbsp;</view>
 					<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
 				</view>
 			</view>
