@@ -48,6 +48,12 @@
 			}
 		},
 		{
+			"path": "pages/warehouse/addWarehouse/index22",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
 			"path": "pages/price/priceTrend/index",
 			"style": {
 				"navigationBarTitleText": ""
