@@ -18,7 +18,7 @@
         </template>
 
         <view class="section-card" v-for="(item, i) in dataList" :key="`list-${i}`">
-		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}&orderType=${item.orderType}`">
+		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
           <view class="pro-info">
             <view class="img-box">
               <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
