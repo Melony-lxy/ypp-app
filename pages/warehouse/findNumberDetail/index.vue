@@ -157,6 +157,7 @@
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			您还未实名认证，请先去实名哦～
 		</custom-confirm>
+		<sliderQRcode />
 	</view>
 </template>
 

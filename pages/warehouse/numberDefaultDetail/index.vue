@@ -167,6 +167,7 @@
 			您还未实名认证，请先去实名哦～
 		</custom-confirm>
 		<FilterTag v-if="ifFilterTag" @close="clickCloseTag" @updateTag="clickUpdateTag" />
+		<sliderQRcode />
 	</view>
 </template>
 
