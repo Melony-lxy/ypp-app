@@ -132,8 +132,8 @@
       </view>
     </scroll-view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-    <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) && (vuex_user_Id !== dataObj.userId)" @touchmove.prevent>
-      <view class="submit-info">
+    <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0)" @touchmove.prevent>
+      <view class="submit-info" v-if="(vuex_user_Id !== dataObj.userId)">
         <view class="left">
           <view class="link">
             <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
@@ -146,6 +146,11 @@
 			<button class="btn-submit">立即购买</button>
 		</navigator>
       </view>
+	  <view v-else>
+		<navigator :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+		  <button class="btn-submit" style="margin: 0 auto;">编辑</button>
+		</navigator>
+	  </view>
     </view>
 	
 	<view class="fixed-bottom" v-if="_orderStatus">
@@ -332,13 +337,7 @@ onLoad(async(e) => {
   background: #fff;
   box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
   z-index: 10;
-
-  .submit-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .btn-submit {
+  .btn-submit {
       height: 84rpx;
       line-height: 84rpx;
       background: #FF5500;
@@ -356,7 +355,11 @@ onLoad(async(e) => {
       &:after {
         display: none;
       }
-    }
+  }
+  .submit-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
     .left {
       flex: 1;

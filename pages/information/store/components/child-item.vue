@@ -73,7 +73,7 @@
   
   const goToDetail = (item)=> {
 	  uni.navigateTo({
-	  	url: `/pages/information/goodsDetail/index?id=${item.id}&orderType=${item.orderType}`
+	  	url: `/pages/information/goodsDetail/index?id=${item.id}`
 	  })
   }
 </script>
