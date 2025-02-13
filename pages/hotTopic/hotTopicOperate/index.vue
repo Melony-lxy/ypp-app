@@ -40,7 +40,7 @@
 						</view>
 					</view>
 					<image class="image-head-list" v-if="dataList.length>0" :src="selectListHeadPic"></image>
-					<view class="view-list-little-box" v-for="(item,index) in dataList" :key="index">
+					<view class="view-list-little-box" v-for="(item,index) in dataList" :key="index" @click="goToDetail(item)">
 						<view>¥{{item.unitPrice}}</view>
 						<view>{{item.createTime}}</view>
 						<view>{{item.quantity}}{{item.unit}}</view>
@@ -91,6 +91,17 @@
 	const paging = ref(null);
 	const dataList = ref([]);
 	const ifFilterTag = ref(false);
+	
+	const goToDetail = (item) => {
+		// selectTab 1: 卖盘 3: 已成交
+		const { hotId, buyerUserId = '', sellerUserId = '' } = item
+		const _map = {
+			1: `/pages/information/goodsDetail/index?id=${hotId}`,
+			3: `/pages/information/goodsDetail/index?id=${hotId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=4`
+		}
+		const url = _map[selectTab.value]
+		url && uni.navigateTo({ url })
+	}
 
 	const clickBack = () => {
 		console.log('返回。。。')
@@ -281,7 +292,7 @@
 			overflow-y: auto;
 			display: flex;
 			flex-direction: column;
-			background: #F8F8F8;
+			background: #FFFFFF;
 
 			.image_loone_snake {
 				width: 750rpx;
