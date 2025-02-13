@@ -18,7 +18,8 @@
 			<view class="item-row">
 				<view class="label">商品修改后价格</view>
 				<view class="right-value"><input v-model="price" type="number" placeholder="请输入" /></view>
-			</view>	
+			</view>
+			<view class="tip">修改订单金额需小于原订单金额</view>
 		</view>
 		
 		<view class="action-row"><button class="submitBtn" @click="editPriceHandle">确定修改</button></view>
@@ -28,6 +29,7 @@
 
 <script setup>
 import { computed, ref, nextTick } from "vue"
+import { updateOrderAmount } from '@/api/order/order.js'
 const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const originalPrice = ref('')
@@ -44,14 +46,24 @@ const closePop = () => {
   popup.value.close()
 }
 
-const editPriceHandle = () => {
-	if(!price.value) {
+const editPriceHandle = async() => {
+	let errMsg = '请输入商品修改后的价格'
+	const isBigOrigin = !!(price.value >= originalPrice.value)
+
+	if(isBigOrigin) errMsg = '修改订单金额需小于原订单金额'
+	if(!price.value || isBigOrigin) {
 		return uni.showToast({
-			title: '请输入商品修改后的价格',
+			title: errMsg,
 			duration: 2000,
 			icon:"none"
 		})
 	}
+
+	const params = {
+	  orderCode: _orderCode.value,
+	  orderAmt: price.value
+	}
+	const res = await updateOrderAmount(params)
 	
 	uni.showToast({
 		title: '修改成功',
@@ -85,6 +97,12 @@ defineExpose({ openPop })
 	.close-btn {
 		line-height: 50rpx;
 	}
+  }
+  .tip { 
+	  font-size: 26rpx; 
+	  text-align: right; 
+	  color: #999;
+	  padding-top: 20rpx;
   }
   .pop-body {
 	  overflow-y: auto;
@@ -144,6 +162,7 @@ defineExpose({ openPop })
 		border-radius: 42rpx;
 		color: #fff;
 		font-size: 32rpx;
+		font-weight: bold;
 	}
   }
 }

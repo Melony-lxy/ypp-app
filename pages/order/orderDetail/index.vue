@@ -226,6 +226,22 @@
 				</navigator>
 			  </view>
 			</block>
+			<!-- 待发货 -->
+			<block v-if="orderStatus === 1">
+			  <view class="right-info">
+				  <view class="pay-btn">
+					<view class="pay" @click="editPriceEvent">修改价格</view>
+		<!-- 			<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">
+						 买家支付剩余: 
+						<uni-countdown
+							:day="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).d"
+							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
+							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
+							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+					</view> -->
+				  </view>
+			  </view>
+			</block>
 			<!-- 已发货 -->
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
@@ -249,8 +265,12 @@
  <custom-confirm ref="orderTimeoutPopDom" title="订单超时" @sumitEvent="orderTimeout">
     该订单已超时，请您尽快发货
   </custom-confirm>
+  
+  <!-- 修改价格 -->
+  <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
   </view>
 </template>
+
 
 <script setup>
 /***
@@ -283,6 +303,7 @@ import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiv
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
+import EditPrice from '../components/EditPrice.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
@@ -296,6 +317,7 @@ const _params = ref(null)
 const dataInfo = ref(null)
 const payHave = ref(false)
 const imageList = ref([])
+const editPriceDom = ref(null)
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
@@ -433,6 +455,11 @@ const remindHandle = async() => {
 		icon:"none"
 	  })
   }
+}
+
+const editPriceEvent = (row) => {
+	const { totalPrice,  orderCode } = dataInfo.value
+	editPriceDom.value.openPop({ totalPrice, orderCode })
 }
 
 //预览
