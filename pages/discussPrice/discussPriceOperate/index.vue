@@ -57,17 +57,17 @@
 			"quotedType": quotedType,
 			"quotedPrice": fcYijia.value
 		}
-		console.log(JSON.stringify(objYj))
+		// console.log(JSON.stringify(objYj))
 		if (ifmyYijia.value) {
-			console.log('买方开始议价')
+			// console.log('买方开始议价')
 			buyerProposedBargaining(objYj).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				callPrevPageMethod();
 			})
 		} else {
-			console.log('卖方开始议价')
+			// console.log('卖方开始议价')
 			sellerProposedBargaining(objYj).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				callPrevPageMethod();
 			})
 		}
@@ -80,7 +80,7 @@
 
 
 	onLoad((options) => {
-		console.log(JSON.parse(decodeURIComponent(options.bargainVo)))
+		// console.log(JSON.parse(decodeURIComponent(options.bargainVo)))
 		// console.log()
 
 		let obj = JSON.parse(decodeURIComponent(options.bargainVo));

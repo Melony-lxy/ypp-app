@@ -91,11 +91,11 @@ const rules = ref({
 })
 
 const cityChange = (e) => {
-  console.log(e)
+  // console.log(e)
 }
 const submitHandle = () => {
   formDom.value.validate().then(res => {
-    console.log(res)
+    // console.log(res)
   })
 }
 

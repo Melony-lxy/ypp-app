@@ -209,7 +209,7 @@
 		shengName.value = obj.shengName;
 		shiName.value = obj.shiName;
 		quName.value = obj.quName;
-		console.log(obj.provinceCode)
+		// console.log(obj.provinceCode)
 
 		addressVo.value.provinceCode = shengCode.value;
 		addressVo.value.cityCode = shiCode.value;
@@ -219,19 +219,19 @@
 		addressVo.value.district = quName.value;
 
 
-		console.log('obj:' + JSON.stringify(obj))
-		console.log('赋值后:' + JSON.stringify(addressVo.value))
+		// console.log('obj:' + JSON.stringify(obj))
+		// console.log('赋值后:' + JSON.stringify(addressVo.value))
 	};
 
 	const clickSelect = () => {
 		addressVo.value.isDefault = !addressVo.value.isDefault;
 	};
 	const clickBc = () => {
-		console.log('addressVo.value:' + JSON.stringify(addressVo.value))
+		// console.log('addressVo.value:' + JSON.stringify(addressVo.value))
 		saveAddress(addressVo.value).then(res => {
-			console.log('res:' + JSON.stringify(res))
+			// console.log('res:' + JSON.stringify(res))
 			addressList().then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				addresssList.value = res.data;
 			})
 			popAddDizhi.value.close();
@@ -239,9 +239,9 @@
 	};
 	const clickDelete = () => {
 		deleteAddress(deleteId.value).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			addressList().then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				addresssList.value = res.data;
 			})
 			popAddDizhi.value.close();
@@ -262,7 +262,7 @@
 	};
 	onLoad(() => {
 		addressList().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			addresssList.value = res.data;
 		})
 	})

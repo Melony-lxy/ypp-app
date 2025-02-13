@@ -248,12 +248,12 @@
 	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			console.log('获取用户res1:' + JSON.stringify(res))
-			console.log('ifLogin.value:' + ifLogin.value)
-			console.log('finishLevel.value:' + finishLevel.value)
-			console.log('verificationType.value:' + verificationType.value)
-			console.log('chatId.value:' + chatId.value)
-			console.log('userSign.value:' + userSign.value)
+			// console.log('获取用户res1:' + JSON.stringify(res))
+			// console.log('ifLogin.value:' + ifLogin.value)
+			// console.log('finishLevel.value:' + finishLevel.value)
+			// console.log('verificationType.value:' + verificationType.value)
+			// console.log('chatId.value:' + chatId.value)
+			// console.log('userSign.value:' + userSign.value)
 		}).finally(() => {
 				// uni.hideLoading();
 			}

@@ -608,13 +608,13 @@
 			productName.value = options.productName || "";
 
 			if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
-				console.log('龙年纪念钞进来了')
+				// console.log('龙年纪念钞进来了')
 				matchSelectList.value = ['全部', '龙钞匹配', '龙钞蛇钞匹配']
 			} else if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
-				console.log('蛇年纪念钞进来了')
+				// console.log('蛇年纪念钞进来了')
 				matchSelectList.value = ['全部', '蛇钞匹配', '蛇钞龙钞匹配']
 			} else {
-				console.log('其他钞进来了')
+				// console.log('其他钞进来了')
 			}
 		}
 

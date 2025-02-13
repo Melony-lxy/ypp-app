@@ -271,7 +271,7 @@
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				console.log(JSON.stringify(res));
+				// console.log(JSON.stringify(res));
 
 				// uni.compressImage({
 				// 	src: res.tempFilePaths[0],
@@ -430,7 +430,7 @@
 	onLoad(() => {
 		uni.getSystemInfo({
 			success: function(res) {
-				console.log(res)
+				// console.log(res)
 				let platform = res.platform; // 平台（iOS 或 Android）
 				if (platform === 'ios') {
 					qualityCompress.value = 50;

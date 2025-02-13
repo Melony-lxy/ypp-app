@@ -75,7 +75,7 @@
 	};
 
 	onShow(() => {
-		console.log('onShow')
+		// console.log('onShow')
 		addressList().then(res => {
 			// console.log(JSON.stringify(res))
 			addresssList.value = res.data;

@@ -141,7 +141,7 @@
 	// 	})
 	// };
 	const gotoZhifubao = async () => {
-		console.log('进来支付了')
+		// console.log('进来支付了')
 		const objData = {
 			"orderCode": props.orderCode,
 			"payType": "ALIPAY"
@@ -149,14 +149,14 @@
 		const res = (props.type === 1) ? await accessMarginPaymentPage(objData)
 									   : await payScan(objData)
 		
-		console.log(JSON.stringify(res))
-		console.log(res.data.qr_code_topic)
+		// console.log(JSON.stringify(res))
+		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
 		
 		if (uni.getSystemInfoSync().platform == "ios") {
 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
 		}
-		console.log(qr_code_topic)
+		// console.log(qr_code_topic)
 		plus.runtime.openURL(qr_code_topic, function(error) {
 			console.error('打开第三方应用失败: ' + error.message);
 		})
@@ -164,7 +164,7 @@
 	};
 
 	const gotoWeixin = () => {
-		console.log('进来支付了')
+		// console.log('进来支付了')
 		const objData = {
 			"orderCode": props.orderCode,
 			"payType": "WECHAT",
@@ -172,12 +172,12 @@
 		}
 
 		let payObj = encodeURIComponent(JSON.stringify(objData))
-		console.log(payObj)
-		console.log('Bearer ' + getToken())
+		// console.log(payObj)
+		// console.log('Bearer ' + getToken())
 
 		plus.share.getServices(
 			(data) => {
-				console.log(JSON.stringify(data))
+				// console.log(JSON.stringify(data))
 				let sweixin = null;
 				data.forEach(item => {
 					if (item.id === "weixin") {
@@ -215,7 +215,7 @@
 	}
 	onLoad(() => {
 		getPayChannelConfig().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			supportWechat.value = res.data.supportWechat;
 			supportAliPay.value = res.data.supportAliPay;
 		})

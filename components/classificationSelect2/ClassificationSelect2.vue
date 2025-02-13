@@ -58,7 +58,7 @@
 		emit('updateClassification', { classificationId: id, classificationName: name });
 	};
 	onLoad(() => {
-		console.log('执行onShow方法')
+		// console.log('执行onShow方法')
 		getMoneyItemList().then(res => {
 			biaoqian.value = res.data;
 			if (props.classificationId) {
@@ -84,7 +84,7 @@
 	});
 
 	onShow(() => {
-		console.log('执行onShow方法')
+		// console.log('执行onShow方法')
 		if (!props.classificationId) {
 			selectedLabelIndex.value = null;
 			selectedLabelIndex2.value = null;

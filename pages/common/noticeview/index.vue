@@ -14,7 +14,7 @@
 	const url = ref('');
 	
 	onLoad((options)=>{
-		console.log(options)
+		// console.log(options)
 		url.value = JSON.parse(decodeURIComponent(options.noticeLink)) || '';
 	})
 </script>

@@ -517,7 +517,7 @@
 		}
 
 		bargainingCount2().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			discussCount.value = res.data[0];
 		});
 		queryOrderCount().then(res => {

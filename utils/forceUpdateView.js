@@ -111,12 +111,12 @@ function forceUpdateView(updateFlag) {
 		var clientY = e.clientY; // 在View控件中的Y坐标
 
 		if (clientX >= 36 * rate && clientX <= 476 * rate && clientY >= 426 * rate && clientY <= 466 * rate) {
-			console.log('版本更新')
+			// console.log('版本更新')
 			maskForce.hide()
 			popupView.hide()
 			uni.getSystemInfo({
 				success: function(res) {
-					console.log(res)
+					// console.log(res)
 					let brand = res.brand; // 品牌
 					let platform = res.platform; // 平台（iOS 或 Android）
 					let appurl = '';
@@ -140,11 +140,11 @@ function forceUpdateView(updateFlag) {
 
 		if (clientX >= 230 * rate && clientX <= 286 * rate && clientY >= 612 * rate && clientY <= 668 * rate) {
 			if (updateFlag == 1) {
-				console.log('关闭。。。。。。')
+				// console.log('关闭。。。。。。')
 				maskForce.hide()
 				popupView.hide()
 			} else if (updateFlag == 2) {
-				console.log('强制更新，不能关闭。。。。。。')
+				// console.log('强制更新，不能关闭。。。。。。')
 				uni.navigateBack({
 					delta: 1
 				});

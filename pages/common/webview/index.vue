@@ -49,7 +49,7 @@
 
 	// 返回上一页的方法
 	const clickBack = () => {
-		console.log('进来back了');
+		// console.log('进来back了');
 		uni.navigateBack({
 			delta: 1 // 返回上一页，delta 默认值是 1，表示返回上一页
 		});

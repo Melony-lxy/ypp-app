@@ -353,7 +353,7 @@ const getUnit = (v) => {
 
 const areaList = ref([])
 const getArea = (v, name) => {
-  console.log(v, name)
+  // console.log(v, name)
   areaList.value = v
 }
 
@@ -585,7 +585,7 @@ onLoad((e) => {
 	if(!e.id && orderType.value === 1) { //新建普通订单
 	  nextTick(() => {
 		//是否绑定银行卡判断
-		console.log('实名认证判断==',isAuthenticationBank.value)
+		// console.log('实名认证判断==',isAuthenticationBank.value)
 		if(!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
@@ -595,7 +595,7 @@ onLoad((e) => {
 	if(e.orderType == 1) return
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
-	  console.log(_params)
+	  // console.log(_params)
 	  const { productTempId,productName, numbers, productCategoryId } = _params
 	  initParams.value =  {
 		productCategoryId,

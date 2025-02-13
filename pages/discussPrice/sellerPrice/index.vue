@@ -297,7 +297,7 @@
 
 	const clickLxmj = (oppositeUserId) => {
 		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			const conversationID = 'C2C' + res.data.oppositeChatId;
 			// const conversationID = 'C2C' + '463680222';
 			uni.navigateTo({
@@ -350,9 +350,9 @@
 			"quotedType": priceBJ.value ? 1 : 0,
 			"quotedPrice": priceBJ.value
 		}
-		console.log(JSON.stringify(objBeginYjData))
+		// console.log(JSON.stringify(objBeginYjData))
 		startBargaining(objBeginYjData).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			paging.value.reload();
 			popbeginYijia.value.close();
 		})
@@ -369,7 +369,7 @@
 		popUpdate.value.open();
 	};
 	const clickUpdateClose = () => {
-		console.log('进来修改了')
+		// console.log('进来修改了')
 		popUpdate.value.close();
 	};
 	const clickUpdateQd = () => {
@@ -380,9 +380,9 @@
 			"evaluateCode2": rateId.value,
 			"evaluate2": rateName.value
 		}
-		console.log(JSON.stringify(objUpdateData))
+		// console.log(JSON.stringify(objUpdateData))
 		alterCrownNumber(objUpdateData).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			paging.value.reload();
 		})
 	};
@@ -391,7 +391,7 @@
 		rateName.value = objVo.rateName;
 	};
 	const updateAppearanceId = (name) => {
-		console.log(name)
+		// console.log(name)
 		apearanceName.value = name;
 	};
 
@@ -420,9 +420,9 @@
 			"acceptQuotingParty": ifmyYijia ? 2 : 1,
 			"acceptQuotedPrice": baojia.value
 		}
-		console.log(JSON.stringify(objReceiveData))
+		// console.log(JSON.stringify(objReceiveData))
 		acceptBargaining(objReceiveData).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			paging.value.reload();
 			popConfirmYijia.value.close();
 		})
@@ -446,7 +446,7 @@
 	const clickAgainConfirm = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
 		confirmProduct1(bargainId.value).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			paging.value.reload();
 		})
 	};
@@ -459,46 +459,46 @@
 	const clickCancleYJ = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
 		cancelBargaining(bargainId.value).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			paging.value.reload();
 		})
 	};
 	const queryList = (pageNo, pageSize) => {
 		let newItems = [];
 		if (ifmyYijia.value) {
-			console.log('进入我发起的议价')
+			// console.log('进入我发起的议价')
 			myBargaining({ status: status.value }).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				newItems.push(...res.data)
 				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
-				console.log(JSON.stringify(yiJiaList.value))
+				// console.log(JSON.stringify(yiJiaList.value))
 			})
 		} else {
-			console.log('进入我收到的议价')
+			// console.log('进入我收到的议价')
 			myReceivedBargaining({ status: status.value }).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				newItems.push(...res.data)
 				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);
-				console.log(JSON.stringify(yiJiaList.value))
+				// console.log(JSON.stringify(yiJiaList.value))
 			})
 		}
 
 		bargainingCount2().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			discussCountList.value = res.data;
 
 			initiateBargainingCount.value = discussCountList.value[2];
 			receivedBargainingCount.value = discussCountList.value[5];
 
 			if (ifmyYijia.value) {
-				console.log('进入我发起的议价')
+				// console.log('进入我发起的议价')
 				tabList.value[0].count = discussCountList.value[1];
 				tabList.value[1].count = discussCountList.value[3];
 				tabList.value[2].count = discussCountList.value[2];
 			} else {
-				console.log('进入我收到的议价')
+				// console.log('进入我收到的议价')
 				tabList.value[0].count = discussCountList.value[4];
 				tabList.value[1].count = discussCountList.value[6];
 				tabList.value[2].count = discussCountList.value[5];
@@ -518,7 +518,7 @@
 		paging.value.reload();
 	};
 	const clickSelectBigTab = (bool) => {
-		console.log(ifmyYijia.value)
+		// console.log(ifmyYijia.value)
 		if (ifmyYijia.value == bool) return;
 		status.value = 0;
 		ifmyYijia.value = bool;
@@ -533,7 +533,7 @@
 		paging.value.reload();
 	};
 	const reloadPageDiscuss = () => {
-		console.log('页面刷新000')
+		// console.log('页面刷新000')
 		paging.value.reload();
 	}
 
@@ -541,11 +541,11 @@
 
 	});
 	onLoad(() => {
-		console.log('调用onLoad方法')
+		// console.log('调用onLoad方法')
 		uni.$on('reloadDiscussList', reloadPageDiscuss)
 	});
 	onUnload(() => {
-		console.log('调用onUnload方法')
+		// console.log('调用onUnload方法')
 		uni.$off('reloadDiscussList')
 	});
 </script>

@@ -124,7 +124,7 @@ const copyClipboar = async (value) => {
   uni.setClipboardData({
     data: value,
     success: function () {
-      console.log('success')
+      // console.log('success')
     }
   })
 }

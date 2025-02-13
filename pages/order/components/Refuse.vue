@@ -51,7 +51,7 @@ const rules = ref({
 
 const submitHandle = () => {
   formDom.value.validate().then(res => {
-    console.log(res)
+    // console.log(res)
   })
 }
 

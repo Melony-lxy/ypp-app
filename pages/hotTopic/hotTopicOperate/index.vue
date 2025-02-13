@@ -70,13 +70,13 @@
 	const productCategoryId = ref('');
 	const productName = ref('');
 	const productPic = ref('');
-	const selectTab = ref(2);
-	const selectTabPicBuy = ref('/static/images/hotTopic/buy_1.png');
-	const selectTabPicSell = ref('/static/images/hotTopic/sell_1.png');
-	const selectTabPicTransacted = ref('/static/images/hotTopic/transacted_1.png');
-	const selectListHeadPic = ref('/static/images/hotTopic/red_head.png');
-	const zIndexBuy = ref(30);
-	const zIndexSell = ref(20);
+	const selectTab = ref(1);
+	const selectTabPicBuy = ref('/static/images/hotTopic/buy_2.png');
+	const selectTabPicSell = ref('/static/images/hotTopic/sell_2.png');
+	const selectTabPicTransacted = ref('/static/images/hotTopic/transacted_2.png');
+	const selectListHeadPic = ref('/static/images/hotTopic/blue_head.png');
+	const zIndexBuy = ref(10);
+	const zIndexSell = ref(30);
 	const zIndexTransacted = ref(10);
 	const tagIds = ref([]);
 	const tagNames = ref([]);
@@ -104,13 +104,12 @@
 	}
 
 	const clickBack = () => {
-		console.log('返回。。。')
 		uni.navigateBack({
 			delta: 1
 		});
 	};
 	const clickBuy = () => {
-		console.log('发布求购。。。')
+		// console.log('发布求购。。。')
 		uni.showToast({
 			icon: 'none',
 			title: '发布求购功能暂未开发，敬请期待'
@@ -159,7 +158,7 @@
 		tagMapList.value = objVo.tagMapList;
 		crownType.value = objVo.crownType;
 		more.value = objVo.more;
-		console.log(JSON.stringify(objVo))
+		// console.log(JSON.stringify(objVo))
 		paging.value.reload();
 	};
 	const queryList = async (pageNo, pageSize) => {
@@ -173,9 +172,9 @@
 			pageNo: pageNo,
 			pageSize: pageSize
 		}
-		console.log(JSON.stringify(objData))
+		// console.log(JSON.stringify(objData))
 		hotspotQuery(objData).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			if (res.data.hasNext) {
 				paging.value.completeByNoMore(res.data.rows, false);
 			} else {

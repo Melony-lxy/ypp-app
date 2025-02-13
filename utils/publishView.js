@@ -107,7 +107,7 @@ function publishPopupView() {
 		var clientY = e.clientY; // 在View控件中的Y坐标
 
 		if (clientX >= 146 * rate && clientX <= 226 * rate && clientY >= 110 * rate && clientY <= 220 * rate) {
-			console.log('求购')
+			// console.log('求购')
 			maskPublish.hide()
 			popupView.hide()
 			uni.showToast({
@@ -116,7 +116,7 @@ function publishPopupView() {
 			})
 		}
 		if (clientX >= 526 * rate && clientX <= 608 * rate && clientY >= 110 * rate && clientY <= 220 * rate) {
-			console.log('出售')
+			// console.log('出售')
 			maskPublish.hide()
 			popupView.hide()
 			uni.navigateTo({
@@ -124,7 +124,7 @@ function publishPopupView() {
 			})
 		}
 		if (clientX >= 340 * rate && clientX <= 420 * rate && clientY >= 302 * rate && clientY <= 332 * rate) {
-			console.log('关闭。。。。。。')
+			// console.log('关闭。。。。。。')
 			maskPublish.hide()
 			popupView.hide()
 		}
@@ -224,12 +224,12 @@ function publishPopupTipView() {
 		var clientY = e.clientY; // 在View控件中的Y坐标
 
 		if (clientX >= 180 * rate && clientX <= 570 * rate && clientY >= 738 * rate && clientY <= 822 * rate) {
-			console.log('好的')
+			// console.log('好的')
 			maskPublish.hide()
 			popupView.hide()
 		}
 		if (clientX >= 256 * rate && clientX <= 494 * rate && clientY >= 850 * rate && clientY <= 886 * rate) {
-			console.log('关闭。。。。。。')
+			// console.log('关闭。。。。。。')
 			let ifSelect = uni.getStorageSync('open_tip') || 0;
 			if (ifSelect == 0) {
 				// console.log('进来000')

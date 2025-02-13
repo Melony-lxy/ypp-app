@@ -237,7 +237,7 @@
 	//一键配号
 	const oneTouchMatchPop = ref(null)
 	const goToMatchDetail = (paramVo) => {
-		console.log(JSON.stringify(paramVo))
+		// console.log(JSON.stringify(paramVo))
 		uni.setStorageSync('productType', paramVo.code);
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
@@ -245,7 +245,7 @@
 		});
 	}
 	const goToHot = (paramVo) => {
-		console.log(JSON.stringify(paramVo))
+		// console.log(JSON.stringify(paramVo))
 		uni.setStorageSync('productType', paramVo.code);
 		uni.navigateTo({
 			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code

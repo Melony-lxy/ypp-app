@@ -112,7 +112,7 @@ const emits = defineEmits(['nextCallback'])
 const submitHandle = () => {
   formDom.value.validate().then(res => {
     const reason = res.reason || res.reason2
-    console.log({ type: formData.type, ...res, reason })
+    // console.log({ type: formData.type, ...res, reason })
 	
 	emits('nextCallback', formData.type)
   })

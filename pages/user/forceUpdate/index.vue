@@ -33,7 +33,7 @@
 	const goUpdate = () => {
 		uni.getSystemInfo({
 			success: function(res) {
-				console.log(res)
+				// console.log(res)
 				let brand = res.brand;
 				let appurl = '';
 				if (brand == 'oppo' || brand == 'vivo' || brand == 'xiaomi' || brand == 'honor' || brand == 'huawei') {

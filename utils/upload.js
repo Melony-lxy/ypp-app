@@ -39,7 +39,7 @@ const upload = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
-	console.log(JSON.stringify(config));
+	// console.log(JSON.stringify(config));
 	return new Promise((resolve, reject) => {
 		uni.uploadFile({
 			timeout: config.timeout || timeout,

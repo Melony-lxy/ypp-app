@@ -86,7 +86,7 @@
 	};
 
 	const updateAddress = (obj) => {
-		console.log(JSON.stringify(obj))
+		// console.log(JSON.stringify(obj))
 		ifHaveAddress.value = true;
 		addressId.value = obj.id + '';
 		receiverName.value = obj.receiverName;
@@ -99,7 +99,7 @@
 			// "bargainId": 10,
 			"userAddressId": addressId.value
 		}).then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			orderCode.value = res.data.orderCode;
 			// payTotal.value=res.data.amount;
 			payHave.value = true;
@@ -117,10 +117,10 @@
 	};
 	onLoad((options) => {
 		if (options.bargainId) {
-			console.log(options.bargainId)
+			// console.log(options.bargainId)
 			bargainId.value = options.bargainId;
 			buyer2Pay(bargainId.value).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				let buyVo = res.data;
 				productName.value = buyVo.productName;
 				crownNumbers.value = buyVo.crownNumbers;
@@ -129,7 +129,7 @@
 			})
 		}
 		addressList().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			let objList = res.data;
 			objList.forEach(obj => {
 				if (obj.isDefault) {

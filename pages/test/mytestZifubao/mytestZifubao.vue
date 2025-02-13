@@ -30,9 +30,9 @@
 			topic = topic;
 		}
 
-		console.log(topic)
+		// console.log(topic)
 		plus.runtime.openURL(topic, function(error) {
-			console.error('打开第三方应用失败: ' + error.message);
+			// console.error('打开第三方应用失败: ' + error.message);
 		})
 
 		// payScan(objData).then(res => {

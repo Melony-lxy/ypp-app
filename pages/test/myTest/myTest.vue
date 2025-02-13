@@ -54,12 +54,12 @@
 		}
 		
 		let payObj = encodeURIComponent(JSON.stringify(objData))
-		console.log(payObj)
-		console.log('Bearer ' + getToken())
+		// console.log(payObj)
+		// console.log('Bearer ' + getToken())
 
 		plus.share.getServices(
 			(data) => {
-				console.log(JSON.stringify(data))
+				// console.log(JSON.stringify(data))
 				let sweixin = null;
 				data.forEach(item => {
 					if (item.id === "weixin") {
@@ -82,7 +82,7 @@
 				}
 			},
 			(err) => {
-				console.log("跳转失败");
+				// console.log("跳转失败");
 			}
 		);
 
