@@ -136,8 +136,18 @@ export function testPay(data) {
 }
 export function queryOrderCount(data) {
 	return request({
-		url: '/order/order/queryOrderCount ',
+		url: '/order/order/queryOrderCount',
 		method: 'post',
 		data: data
 	})
 }
+
+// 修改价格
+export function updateOrderAmount(data) {
+	return request({
+		url: '/order/orderSeller/updateOrderAmount',
+		method: 'post',
+		data: data
+	})
+}
+

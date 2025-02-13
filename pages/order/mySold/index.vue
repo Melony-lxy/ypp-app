@@ -214,7 +214,7 @@
 	<!-- 支付保证金 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 修改价格 -->
-	<EditPrice ref="editPriceDom" :originalData="originalData" @callBack="paging.reload()"></EditPrice>
+	<EditPrice ref="editPriceDom" @callBack="paging.reload()" />
   </view>
 </template>
 <script setup>
@@ -240,7 +240,6 @@ const isShowPop = ref(false)
 const editPriceDom = ref(null)
 const currentTabStatus = ref('')
 const dataList = ref([])
-const originalData = ref(null)
 const payInfo = ref({
 	payHave: false,
 	orderCode: '',
