@@ -39,12 +39,12 @@
 							<image class="image-sort" :src="selectSortPic"></image>
 						</view>
 					</view>
-					<image class="image-head-list" :src="selectListHeadPic"></image>
-					<view class="view-list-little-box" v-for="{item,index} in 100" :key="index">
-						<view>¥1289800</view>
-						<view>2025-01-02 15:20</view>
-						<view>1,000,000张</view>
-						<view>标百、如意王标百(25(各1个)+068</view>
+					<image class="image-head-list" v-if="dataList.length>0" :src="selectListHeadPic"></image>
+					<view class="view-list-little-box" v-for="(item,index) in dataList" :key="index">
+						<view>¥{{item.unitPrice}}</view>
+						<view>{{item.createTime}}</view>
+						<view>{{item.quantity}}{{item.unit}}</view>
+						<view>{{item.tagName}}</view>
 						<view></view>
 					</view>
 				</view>
@@ -165,9 +165,10 @@
 		console.log(JSON.stringify(objData))
 		hotspotQuery(objData).then(res => {
 			console.log(JSON.stringify(res))
+			paging.value.complete(res.data)
 		})
 
-		paging.value.complete([1, 2, 3])
+
 	}
 
 	const clickCkeckTab = (selectTabParam) => {
