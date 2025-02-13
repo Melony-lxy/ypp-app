@@ -27,7 +27,7 @@
 		<view class="view-no-baby" v-if="ifFirst">
 			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 			</image>
-			<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
+			<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧~</text>
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-class" v-show="!ifFirst">
@@ -252,7 +252,7 @@
 
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
-		console.log('实名认证判断==', isAuthenticationBank.value)
+		// console.log('实名认证判断==', isAuthenticationBank.value)
 		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
@@ -262,7 +262,7 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...deleteNumberList];
-		console.log(JSON.stringify(deleteForm.value))
+		// console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
 			url: '/pages/information/MyPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
@@ -275,12 +275,8 @@
 	}
 
 	const jumpAdd = () => {
-		// matchSuccessList.value = [{type:'1',firstNumber:'J012345671',lastNumber:'J012345680'}];
-		// tag100AddedList.value = [{firstNumber:'J012345671',lastNumber:'J012345680'}];
-		// popupPeihao.value.open();
-		// popupPeihao100.value.open();
 		uni.navigateTo({
-			url: '/pages/warehouse/addWarehouse/index'
+			url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
 		});
 	};
 
@@ -320,7 +316,7 @@
 			isAsc: "asc",
 			orderByColumn: "eightTop"
 		}).then(res => {
-			console.log('res: ' + JSON.stringify(res))
+			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
 				if (res.data.hasContent) {
@@ -627,7 +623,6 @@
 		if (ifFirst.value) {
 			paging.value.reload();
 		}
-
 	});
 
 
@@ -1020,7 +1015,7 @@
 			}
 
 			.text-shp {
-				width: 448rpx;
+				// width: 448rpx;
 				height: 28rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
@@ -1379,7 +1374,7 @@
 			// position: fixed;
 			// bottom: 0rpx;
 			// z-index: 888;
-			border: 1rpx solid #ABABAB;
+			// border: 1rpx solid #ABABAB;
 			display: flex;
 			align-items: center;
 

@@ -23,7 +23,13 @@
 				</view>
 			</view>
 		</view>
-		<view class="view-page-shi-bai">
+		<view class="view-no-baby" v-if="ifFirst">
+			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
+			</image>
+			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
+			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
+		</view>
+		<view class="view-page-shi-bai" v-show="!ifFirst">
 			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
@@ -149,39 +155,28 @@
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
-		  您还未实名认证，请先去实名哦～
+			您还未实名认证，请先去实名哦～
 		</custom-confirm>
 	</view>
 </template>
 
 <script setup>
-	import {
-		ref,
-		reactive,
-		computed
-	} from 'vue';
+	import { ref, reactive, computed } from 'vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import NumberMixedMatch from '@/components/numberDetailPop/NumberMixedMatch.vue';
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
-	import {
-		findNumberList,
-		deleteStock
-	} from '@/api/product/productTemp.js';
-	import {
-		getLoongBanknoteTags
-	} from '@/api/product/select.js';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
+	import { findNumberList, deleteStock } from '@/api/product/productTemp.js';
+	import { getLoongBanknoteTags } from '@/api/product/select.js';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
-	
-	const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+
+	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
 	const pagingNumber = ref(null);
-
+	const ifFirst = ref(false);
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
 	const ifQUanxuan = ref(false);
@@ -224,8 +219,8 @@
 	const authPopDom = ref(null)
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
-		console.log('实名认证判断==',isAuthenticationBank.value)
-		if(!isAuthenticationBank.value) {
+		// console.log('实名认证判断==',isAuthenticationBank.value)
+		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
 		}
@@ -233,11 +228,17 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...deleteNumberList];
-		console.log(JSON.stringify(deleteForm.value))
+		// console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
 			url: '/pages/information/MyPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
 	}
+
+	const jumpAdd = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
+		});
+	};
 
 	const clickOpenPoupSc = () => {
 		popupDelete.value.open()
@@ -264,6 +265,12 @@
 				const newItems = res.data.rows;
 
 				const otherData = res.data.otherData;
+
+				if (res.data.hasContent) {
+					ifFirst.value = false;
+				} else {
+					ifFirst.value = true;
+				}
 
 				if (crownType.value == '1') {
 					headTitle.value = '散钞';
@@ -312,7 +319,7 @@
 		// console.log('进来了跳转222')
 		numberDiscussDetailPop.value = false;
 	};
-	
+
 	const closePopNumberMixedMatch = () => {
 		// console.log('进来了跳转222')
 		numberMixedMatchPop.value = false;
@@ -524,7 +531,11 @@
 			// console.log('tagIds.value:' + tagIds.value.length)
 		}
 	});
-
+	onShow(() => {
+		if (ifFirst.value) {
+			pagingNumber.value.reload();
+		}
+	});
 
 
 	const dealObj = (obj) => {
@@ -896,6 +907,53 @@
 
 		}
 
+		.view-no-baby {
+			flex: 1;
+			display: flex;
+			// border: 1rpx solid;
+			width: 750rpx;
+			flex-direction: column;
+			align-items: center;
+
+			.image-placeholder {
+				width: 268rpx;
+				height: 218rpx;
+				margin-top: 54rpx;
+			}
+
+			.text-shp {
+				// width: 448rpx;
+				height: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: center;
+				font-style: normal;
+				margin-top: 6rpx;
+			}
+
+			.label-add-baby {
+				width: 296rpx;
+				height: 76rpx;
+				background: #FFC400;
+				border-radius: 40rpx;
+				margin-top: 80rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				text-align: center;
+				font-style: normal;
+
+			}
+		}
+
 		.view-page-shi-bai {
 			flex: 1;
 			width: 750rpx;
@@ -1241,7 +1299,7 @@
 			// position: fixed;
 			// bottom: 0rpx;
 			// z-index: 888;
-			border: 1rpx solid #ABABAB;
+			// border: 1rpx solid #ABABAB;
 			display: flex;
 			align-items: center;
 

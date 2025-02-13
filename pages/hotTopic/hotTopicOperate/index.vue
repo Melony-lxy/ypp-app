@@ -156,7 +156,7 @@
 		let objData = {
 			productCategoryId: productCategoryId.value,
 			type: selectTab.value,
-			crownType: more.value == '1' ? '4' : crownType.value,
+			crownType: crownType.value,
 			tagCategoryList: tagMapList.value,
 			priceSort: selectSortIndex.value,
 			pageNo: pageNo,
@@ -165,7 +165,13 @@
 		console.log(JSON.stringify(objData))
 		hotspotQuery(objData).then(res => {
 			console.log(JSON.stringify(res))
-			paging.value.complete(res.data)
+			if (res.data.hasNext) {
+				paging.value.completeByNoMore(res.data.rows, false);
+			} else {
+				paging.value.completeByNoMore(res.data.rows, true);
+			}
+		}).catch(res => {
+			paging.value.complete(false);
 		})
 
 
