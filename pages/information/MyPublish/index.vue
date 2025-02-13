@@ -90,7 +90,7 @@
 
     <!-- 下架 确认-->
     <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle">
-      <view style="text-align: center; padding-bottom: 60rpx;">是否确定下架该产品？</view>
+      <view style="text-align: center;">是否确定下架该产品？</view>
     </custom-confirm>
   </view>
 </template>
