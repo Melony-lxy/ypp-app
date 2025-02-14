@@ -59,14 +59,16 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue';
+	import { ref, computed } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
+	import store from '@/store';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag.vue';
 	import { hotspotQuery } from '@/api/information/publish.js';
 
+	const ifLogin = computed(() => store.state.user.ifLogin);
 	const productCategoryId = ref('');
 	const productName = ref('');
 	const productPic = ref('');
@@ -91,7 +93,7 @@
 	const paging = ref(null);
 	const dataList = ref([]);
 	const ifFilterTag = ref(false);
-	
+
 	const goToDetail = (item) => {
 		// selectTab 1: 卖盘 3: 已成交
 		const { hotId, buyerUserId = '', sellerUserId = '' } = item
@@ -121,7 +123,14 @@
 		// 	icon: 'none',
 		// 	title: '发布出售功能暂未开发，敬请期待'
 		// })
-		cilckNumberDetail();
+		if (ifLogin.value) {
+			cilckNumberDetail();
+		} else {
+			uni.navigateTo({
+				url: '/pages/login?tabNum=3'
+			});
+		}
+
 	};
 	const cilckNumberDetail = () => {
 		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))

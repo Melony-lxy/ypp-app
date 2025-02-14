@@ -236,12 +236,6 @@
 			}
 		},
 		{
-			"path": "pages/discussPrice/buyerPrice/index",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/discussPrice/sellerPrice/index",
 			"style": {
 				"navigationBarTitleText": ""
