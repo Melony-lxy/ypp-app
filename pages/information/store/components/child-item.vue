@@ -87,6 +87,7 @@
     transition: all ease 0.35s;
     opacity: 0;
 	position: relative;
+	background: #fff;
 	
 	.chao-mark {
 		padding: 0 12rpx;
