@@ -131,3 +131,10 @@ export function bargainingCount2() {
 		method: 'post'
 	})
 }
+// 议价提醒功能
+export function remindNegotiate(bargainId) {
+	return request({
+		url: '/trade/bargain/remindNegotiate/' + bargainId,
+		method: 'post'
+	})
+}

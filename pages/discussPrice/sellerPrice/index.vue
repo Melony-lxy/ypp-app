@@ -145,6 +145,7 @@
 					</view>
 					<view class="view-button">
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>
+						<label v-if="ifmyYijia&&item.status==0" class="label-yellow" @click="clickRemindNegotiate(item.bargainId)">提醒对方议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&item.sellQuotedType!=2)||(!ifmyYijia&&item.lastQuotingParty==2&&item.buyQuotedType!=2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&(!item.buyQuotedCount||item.buyQuotedCount<5))||(!ifmyYijia&&item.lastQuotingParty==2&&(!item.sellQuotedCount||item.sellQuotedCount<5)))&&[10,11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
@@ -171,7 +172,7 @@
 					</view>
 					<view class="view-pj">
 						<text class="text-xzpj">选择评级</text>
-						<RateSelect  @updateRate="updateRateId" :rateId="rateId" />
+						<RateSelect @updateRate="updateRateId" :rateId="rateId" />
 					</view>
 					<label class="label-xgqd" @click="clickUpdateQd">确定</label>
 				</view>
@@ -221,7 +222,7 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
-	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining } from '/api/trade/trade.js';
+	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
@@ -343,6 +344,16 @@
 		sumReferencePrice.value = sumReferencePriceParam
 		priceBJ.value = '';
 		popbeginYijia.value.open();
+	};
+	const clickRemindNegotiate = (bargainIdParam) => {
+		bargainId.value = bargainIdParam;
+		remindNegotiate(bargainId.value).then(res => {
+			// console.log(JSON.stringify(res))
+			uni.showToast({
+				icon: 'none',
+				title: res.data
+			})
+		})
 	};
 	const clickSendYj = () => {
 		const objBeginYjData = {
