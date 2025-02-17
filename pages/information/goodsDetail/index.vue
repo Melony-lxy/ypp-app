@@ -146,23 +146,28 @@
 			<button class="btn-submit">立即购买</button>
 		</navigator>
       </view>
-	  <view v-else>
-		<navigator :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
-		  <button class="btn-submit" style="margin: 0 auto;">编辑</button>
+	  <view v-else style="text-align: center;">
+		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+		  <button class="btn-submit">编辑</button>
 		</navigator>
+		<!-- <button class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button> -->
 	  </view>
     </view>
 	
 	<view class="fixed-bottom" v-if="_orderStatus">
 		<button class="btn-disabled">{{ _orderStatusMap[_orderStatus] || '交割中' }}</button>
 	</view>
+	<!-- 下架 确认-->
+	<custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle(publishOrderId)">
+	  <view style="text-align: center;">是否确定下架该产品？</view>
+	</custom-confirm>
   </view>
 </template>
 
 <script setup>
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
-import { gePublishDetail } from '@/api/information/publish.js'
+import { gePublishDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent } from '@/utils/common.js'
@@ -184,6 +189,7 @@ const _orderStatus = ref('')
 const buyerData = ref(null)
 const sellerData = ref(null)
 const vuex_user_Id = ref('')
+const confirmPopDom = ref(null)
 // const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
@@ -217,6 +223,18 @@ const _orderStatusMap = {
 onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
+
+//下架
+const offShelfHandle = async(id) => {
+	const res = await offShelf(id)
+	confirmPopDom.value.close()
+	if(res.code !== 200) return
+	uni.showToast({
+	  title: '下架成功',
+	  duration: 2000
+	})
+	gePublishDetailHandle(publishOrderId.value)
+}
 
 //预览
 const previewImage = (index) => {
@@ -347,6 +365,13 @@ onLoad(async(e) => {
       color: #FFFFFF;
       width: 400rpx;
       margin-right: 28rpx;
+	  display: inline-block;
+	  
+	  &.btn-gray {
+		background: #f8f8f8; 
+		 color: #000;
+		 border: 1px solid #D8D8D8;
+	  }
 
       &:active {
         opacity: 0.9;

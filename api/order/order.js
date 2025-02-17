@@ -151,3 +151,12 @@ export function updateOrderAmount(data) {
 	})
 }
 
+//售后类型信息
+export function getAfterSaleTypeInfo() {
+	return request({
+		url: '/order/afterSale/afterSaleTypeInfo',
+		method: 'get'
+	})
+}
+
+
