@@ -111,7 +111,6 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
-	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 	import { warehousing, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
 	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 	const isSHibie = ref(false);

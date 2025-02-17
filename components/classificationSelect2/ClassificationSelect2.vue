@@ -84,15 +84,41 @@
 	});
 
 	onShow(() => {
-		// console.log('执行onShow方法')
-		if (!props.classificationId) {
-			selectedLabelIndex.value = null;
-			selectedLabelIndex2.value = null;
-			selectedLabelIndex3.value = null;
-			biaoqian2.value = [];
-			biaoqian3.value = [];
-		}
+
 	});
+	watch(
+		() => props.classificationId,
+		(newVal, oldVal) => {
+			console.log("新值:", newVal, "旧值:", oldVal);
+			// console.log('执行onShow方法')
+			if (!props.classificationId) {
+				console.log('进来111')
+				selectedLabelIndex.value = null;
+				selectedLabelIndex2.value = null;
+				selectedLabelIndex3.value = null;
+				biaoqian2.value = [];
+				biaoqian3.value = [];
+			} else {
+				console.log('进来222')
+				for (let i = 0; i < biaoqian.value.length; i++) {
+					const biaoqianLittleFor2 = biaoqian.value[i].childList;
+					for (let j = 0; j < biaoqianLittleFor2.length; j++) {
+						const biaoqianLittleFor3 = biaoqianLittleFor2[j].childList;
+						for (let k = 0; k < biaoqianLittleFor3.length; k++) {
+							let thirdVo = biaoqianLittleFor3[k];
+							if (thirdVo.id == props.classificationId) {
+								selectedLabelIndex.value = i;
+								selectedLabelIndex2.value = j;
+								selectedLabelIndex3.value = k;
+								biaoqian2.value = biaoqian.value[selectedLabelIndex.value].childList;
+								biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+							}
+						}
+					}
+				}
+			}
+		}
+	);
 </script>
 
 <style scoped lang="scss">

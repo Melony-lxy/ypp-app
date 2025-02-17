@@ -3,7 +3,7 @@
 		<view class="header">
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-				<text class="title-xq">查询结果</text>
+				<text class="title-xq">{{productName}}</text>
 				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 			</view>
 			<view class="all-jieshao">
@@ -30,7 +30,7 @@
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-shi-bai" v-show="!ifFirst">
-			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
+			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -134,7 +134,7 @@
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
 				<view v-else class="view-quan"></view>
-				<text class="text-quanxuan">全选</text>
+				<text class="text-quanxuan">页面全选</text>
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
@@ -218,6 +218,20 @@
 	});
 
 	const authPopDom = ref(null)
+
+	const refereshMethod = () => {
+		if (ifEdit.value) {
+			console.log('编辑刷新进来了')
+			ifQUanxuan.value = false;
+			deleteNumberList.clear();
+			userSelectCount.value = 0;
+			existAllNumCount.value = 0;
+		} else {
+			console.log('非编辑刷新进来了')
+		}
+
+	}
+
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
 		// console.log('实名认证判断==',isAuthenticationBank.value)
@@ -342,9 +356,10 @@
 							groupShi.ifSelectShi = true;
 							groupShi.userSelectCount = groupShi.banknoteQuantities;
 							groupShi.numberList.forEach((groupGe) => {
-								groupGe.ifSelectGe = true;
-								// console.log('groupGe.number:'+groupGe.number)
-								deleteNumberList.add(groupGe.number);
+								if (groupGe.ifExist) {
+									groupGe.ifSelectGe = true;
+									deleteNumberList.add(groupGe.number);
+								}
 							})
 						})
 					});
@@ -357,9 +372,10 @@
 							groupShi.ifSelectShi = false;
 							groupShi.userSelectCount = 0;
 							groupShi.numberList.forEach((groupGe) => {
-								groupGe.ifSelectGe = false;
-								// console.log('groupGe.number:'+groupGe.number)
-								deleteNumberList.delete(groupGe.number);
+								if (groupGe.ifExist) {
+									groupGe.ifSelectGe = false;
+									deleteNumberList.delete(groupGe.number);
+								}
 							})
 						})
 					});
@@ -482,9 +498,11 @@
 					title: res.msg,
 					icon: 'none'
 				})
-				ifEdit.value = false;
+				// ifEdit.value = false;
 				pagingNumber.value.reload();
 				popupDelete.value.close();
+				existAllNumCount.value = 0;
+				userSelectCount.value = 0;
 			}
 		})
 	};
@@ -581,6 +599,9 @@
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
 			};
+			if (banknoteQuantities > 0 && ifEdit.value && ifQUanxuan.value) {
+				banknoteNumberGroupVo.ifSelectBai = true;
+			}
 			for (let ten = 0; ten < 10; ten++) {
 				let sliceNum2 = sliceNum1 + ten;
 				let nineTop = 'J' + formatNumber(8, sliceNum2);
@@ -632,6 +653,11 @@
 						"ifYijia": ifGhpp,
 						"textGe": ''
 					}
+					if (ifExist && ifEdit.value && ifQUanxuan.value) {
+						userSelectCount.value++;
+						numberVo.ifSelectGe = true;
+						deleteNumberList.add(number);
+					}
 					banknoteNumberTen.numberList.push(numberVo);
 				}
 				if (tenPpCount == 10) {
@@ -655,6 +681,9 @@
 					ifFull = 1;
 				} else {
 
+				}
+				if (banknoteNumberTen.banknoteQuantities > 0 && ifEdit.value && ifQUanxuan.value) {
+					banknoteNumberTen.ifSelectShi = true;
 				}
 				banknoteNumberTen.textShi = textShi;
 				banknoteNumberTen.geBox = geBox;
@@ -1345,7 +1374,7 @@
 				font-size: 30rpx;
 				color: #FFC400;
 				line-height: 30rpx;
-				margin-left: 200rpx;
+				margin-left: 150rpx;
 			}
 
 			.class-opacity {

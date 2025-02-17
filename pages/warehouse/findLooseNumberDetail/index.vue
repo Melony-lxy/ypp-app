@@ -3,7 +3,7 @@
 		<view class="header">
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-				<text class="title-xq">查询结果</text>
+				<text class="title-xq">{{productName}}</text>
 				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 			</view>
 			<view class="all-jieshao">
@@ -26,7 +26,7 @@
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-loose" v-show="!ifFirst">
-			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
+			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -92,7 +92,7 @@
 			<view class="view-box1" @click="clickQuanxuan('quan',0,0)">
 				<image v-if="ifQUanxuan" class="image-xieyi" src="/static/images/login/xieyi_.png"></image>
 				<view v-else class="view-quan"></view>
-				<text class="text-quanxuan">全选</text>
+				<text class="text-quanxuan">页面全选</text>
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
@@ -175,6 +175,20 @@
 		numbers: []
 	});
 	const authPopDom = ref(null)
+
+	const refereshMethod = () => {
+		if (ifEdit.value) {
+			console.log('编辑刷新进来了')
+			ifQUanxuan.value = false;
+			deleteNumberList.clear();
+			userSelectCount.value = 0;
+			existAllNumCount.value = 0;
+		} else {
+			console.log('非编辑刷新进来了')
+		}
+
+	}
+
 	const clickJumpSc = () => {
 		//是否绑定银行卡判断
 		// console.log('实名认证判断==',isAuthenticationBank.value)
@@ -278,8 +292,10 @@
 						groupShi.ifSelectShi = true;
 						groupShi.userSelectCount = groupShi.banknoteQuantities;
 						groupShi.numberList.forEach((groupGe) => {
-							groupGe.ifSelectGe = true;
-							deleteNumberList.add(groupGe.number);
+							if (groupGe.ifExist) {
+								groupGe.ifSelectGe = true;
+								deleteNumberList.add(groupGe.number);
+							}
 						})
 
 					});
@@ -289,8 +305,10 @@
 						groupShi.ifSelectShi = false;
 						groupShi.userSelectCount = 0;
 						groupShi.numberList.forEach((groupGe) => {
-							groupGe.ifSelectGe = false;
-							deleteNumberList.delete(groupGe.number);
+							if (groupGe.ifExist) {
+								groupGe.ifSelectGe = false;
+								deleteNumberList.delete(groupGe.number);
+							}
 						})
 					});
 					userSelectCount.value = 0;
@@ -367,9 +385,11 @@
 					title: res.msg,
 					icon: 'none'
 				})
-				ifEdit.value = false;
+				// ifEdit.value = false;
 				pagingLoose.value.reload();
 				popupDelete.value.close();
+				existAllNumCount.value = 0;
+				userSelectCount.value = 0;
 			}
 		})
 	};
@@ -445,6 +465,9 @@
 				"selectCount": group.selectedNumberList.length,
 				"numberList": []
 			};
+			if (group.selectedNumberList.length > 0 && ifEdit.value && ifQUanxuan.value) {
+				banknoteNumberGroupVo.ifSelectShi = true;
+			}
 			for (let ge = 0; ge < 10; ge++) {
 				let number = 'J' + formatNumber(9, sliceNum1 + ge);
 				let twoLast = number.slice(-2);
@@ -481,6 +504,11 @@
 					"ifGhpp": ifGhpp,
 					"viewTextMargin": viewTextMargin,
 					"textGe": textGe
+				}
+				if (ifExist && ifEdit.value && ifQUanxuan.value) {
+					userSelectCount.value++;
+					numberVo.ifSelectGe = true;
+					deleteNumberList.add(number);
 				}
 				banknoteNumberGroupVo.numberList.push(numberVo);
 			}
@@ -952,7 +980,7 @@
 				font-size: 30rpx;
 				color: #FFC400;
 				line-height: 30rpx;
-				margin-left: 200rpx;
+				margin-left: 150rpx;
 			}
 
 			.class-opacity {
