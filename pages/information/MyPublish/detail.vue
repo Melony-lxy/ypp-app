@@ -242,7 +242,7 @@
 	  </custom-confirm>
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
-	  <SelectArea ref="selectAreaDom" @callBack="getArea" :value="areaList"  />
+	 <!-- <SelectArea ref="selectAreaDom" @callBack="getArea" :value="areaList"  /> -->
   </view>
 </template>
 
@@ -251,7 +251,7 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
 import SelectUnit from './components/SelectUnit.vue'
-import SelectArea from './components/SelectArea.vue'
+// import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import RateSelect from '@/components/rateSelect/RateSelect.vue'
