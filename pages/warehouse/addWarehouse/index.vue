@@ -117,6 +117,7 @@
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 	import { warehousing, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
 	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
+	import { BanknoteCaregoryEnum } from "/enum/BanknoteCaregoryEnum";
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
 	const addImage = ref('/static/images/warehouse/addWarehouse/add_image.png');
@@ -266,6 +267,10 @@
 
 	};
 	const clickAddImage = () => {
+		//过渡代码，接入大模型后要修改
+		addForm.value.productCategoryId = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+		imageForm.value.banknoteType = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+		console.log(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code)
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
@@ -287,6 +292,7 @@
 				}).then(res => {
 					// console.log(JSON.stringify(res));
 					addForm.value.imageUrls[0] = res.data.url;
+					
 				})
 				// 	}
 				// })

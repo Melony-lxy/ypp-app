@@ -112,6 +112,11 @@
 		});
 	};
 	const clickAddImage = () => {
+		//过渡代码，接入大模型后要修改
+		productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+		uni.setStorageSync('productType', productCategoryId.value);
+		imageForm.value.banknoteType = productCategoryId.value;
+		imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
@@ -163,6 +168,12 @@
 			// console.log('obj:' + JSON.stringify(obj));
 			// console.log(JSON.stringify(obj.tempFilePaths[0]));
 			shibie_image.value = obj.tempFilePaths[0];
+			
+			//过渡代码，接入大模型后要修改
+			productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+			uni.setStorageSync('productType', productCategoryId.value);
+			imageForm.value.banknoteType = productCategoryId.value;
+			imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
 		}
 
 

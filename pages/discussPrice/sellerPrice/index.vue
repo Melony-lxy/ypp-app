@@ -103,7 +103,7 @@
 						<text class="text-ckzj-black">¥{{item.acceptQuotedPrice}}</text>
 						<text class="text-ckzj-name-gery">成交价:</text>
 					</view>
-					<view v-if="item.status!=-1&&item.status!=-11" class="view-jiage-box view-jiage-box-yellow">
+					<view v-if="item.status!=-1&&item.status!=-11&&item.replyState!=4" class="view-jiage-box view-jiage-box-yellow">
 						<text class="text-ckzj-red" v-if="[0, 10].includes(item.status)||(ifmyYijia&&!item.sellQuotedPrice)||(!ifmyYijia&&!item.buyQuotedPrice)">¥{{item.sumReferencePrice}}</text>
 						<text class="text-ckzj-name-yellow" v-if="[0, 10].includes(item.status)||(ifmyYijia&&!item.sellQuotedPrice)||(!ifmyYijia&&!item.buyQuotedPrice)">参考总价:</text>
 						<text class="text-ckzj-red" v-if="ifmyYijia&&item.sellQuotedPrice&&[11,12,13,14,15,31,32,33,34,35,-11].includes(item.status)">¥{{item.sellQuotedPrice}}</text>
@@ -252,6 +252,21 @@
 	const currentProductName = ref('')
 	const discussCountList = ref([])
 
+	// 入参数：status：0（不传）=全部；1=已回复；2=未回复；4已失效；8=已完成
+	// 入参数：replyState：1=已处理；2=待处理；4=已完成；8=已失效
+
+	/**
+	 * 议价状态：
+	 * 0=init;
+	 * 10=bargainNoQuoted;
+	 * 11=sellQuoted；11-15为卖家第1-5次出价
+	 * 31-35为买家第1-5次出价
+	 * -1=取消议价
+	 * 51=卖方接收报价
+	 * 71=买方接收报价（去付款）
+	 * 100=订单已创建；
+	 * -11=议价失效
+	 */
 
 	const tabList = ref([{
 			label: '全部',
