@@ -290,7 +290,7 @@
 					name: 'file',
 					filePath: addImage.value
 				}).then(res => {
-					// console.log(JSON.stringify(res));
+					console.log(JSON.stringify(res));
 					addForm.value.imageUrls[0] = res.data.url;
 					
 				})

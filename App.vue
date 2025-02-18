@@ -16,32 +16,33 @@
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
 	const status = computed(() => store.state.user.status);
+	const flag = ref(0);
 	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
-	// #endif
-	const flag = ref(0)
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
 	});
-
 	TUIChatKit.init();
 
 	// 监听通知栏点击事件，获取推送扩展信息
 	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
 		// res 为推送扩展信息
-		// console.log('notification clicked', res);
+		console.log('--------------------------------------------------------------------------------------------------');
+		console.log('notification clicked', JSON.stringify(res));
 	});
 
 	// 监听在线推送
 	Push.addPushListener(Push.EVENT.MESSAGE_RECEIVED, (res) => {
 		// res 为消息内容
-		// console.log('message received', res);
+		console.log('--------------------------------------------------------------------------------------------------');
+		console.log('message received', res);
 	});
 
 	// 监听在线推送被撤回
 	Push.addPushListener(Push.EVENT.MESSAGE_REVOKED, (res) => {
 		// res 为被撤回的消息 ID
-		// console.log('message revoked', res);
+		console.log('--------------------------------------------------------------------------------------------------');
+		console.log('message revoked', res);
 	});
 
 	const onTotalUnreadMessageCountUpdated = (event) => {
@@ -76,6 +77,10 @@
 		}
 	};
 	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
+	// #endif
+
+
+
 
 	// 页面显示时的操作
 	onLaunch(() => {
@@ -83,7 +88,7 @@
 
 		// #ifdef APP-PLUS
 		openinstall.init();
-		// #endif
+
 		if (ifLogin.value) {
 			TUILogin.login({
 					SDKAppID: config.appInfo.SDKAppID,
@@ -93,7 +98,21 @@
 					framework: `vue3` // framework used vue2 / vue3
 				})
 				.catch(() => {});
+
+			Push.setRegistrationID(chatId.value, () => {
+				console.log('setRegistrationID ok', chatId.value);
+				Push.registerPush(config.appInfo.SDKAppID, config.appInfo
+					.appKey, (data) => {
+						console.log('registerPush ok', data);
+						Push.getRegistrationID((registrationID) => {
+							console.log('getRegistrationID ok', registrationID);
+						});
+					}, (errCode, errMsg) => {
+						console.error('registerPush failed', errCode, errMsg);
+					});
+			});
 		}
+		// #endif
 
 		// tabbar中间按钮点击事件
 		uni.onTabBarMidButtonTap((e) => {
