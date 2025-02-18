@@ -88,7 +88,7 @@
 
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
-	const selectSortIndex = ref(0);
+	const selectSortIndex = ref(null);
 
 	const paging = ref(null);
 	const dataList = ref([]);
@@ -227,7 +227,7 @@
 		paging.value.reload();
 	};
 	const clickCkeckSort = () => {
-		if (selectSortIndex.value == 0 || selectSortIndex.value == 1) {
+		if (!selectSortIndex.value || selectSortIndex.value == 1) {
 			selectSortPic.value = '/static/images/hotTopic/price_desc.png';
 			selectSortIndex.value = 2;
 			selectSortInfo.value = '按价格降序';

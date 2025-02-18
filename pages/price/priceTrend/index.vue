@@ -18,8 +18,7 @@
 		<view class="leg">
 			<text class="text-title">价格走势图(元)</text>
 			<view class="view-tag">
-				<label :class="selectTagId==index?'label-tag-select':'label-tag-no-select'"
-					v-for="(tag,index) in tagList" @click="checkChart(index,tag.name,tag.type)">{{tag.name}}</label>
+				<label :class="selectTagId==index?'label-tag-select':'label-tag-no-select'" v-for="(tag,index) in tagList" @click="checkChart(index,tag.name,tag.type)">{{tag.name}}</label>
 			</view>
 			<view class="container-eCharts">
 				<qiun-data-charts type="line" :opts="opts" :chartData="chartData" />
@@ -33,17 +32,9 @@
 	</view>
 </template>
 <script setup>
-	import {
-		onMounted,
-		ref
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		getTrends,
-		getLoongBanknoteEvaluates
-	} from '@/api/product/select.js';
+	import { onMounted, ref } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { getTrends, getLoongBanknoteEvaluates } from '@/api/product/select.js';
 	const groupId = ref('');
 	const dataObj = ref(null);
 	const tagList = ref([{
@@ -102,9 +93,9 @@
 			fontSize: 12,
 			lineHeight: 12,
 			scrollAlign: 'left', // 启用滚动对齐方式（left、right、center）
-			  enableScroll: true,  // 开启横向滚动
-			   rotateLabel: true, // 开启旋转
-			    rotateAngle: 45,   // 设置旋转角度（单位：度）
+			enableScroll: true, // 开启横向滚动
+			rotateLabel: true, // 开启旋转
+			rotateAngle: 45, // 设置旋转角度（单位：度）
 		},
 		yAxis: {
 			gridType: "solid",
@@ -158,6 +149,23 @@
 			default:
 				break;
 		}
+		// 计算最大最小值
+		const zongValues = tempObj.zong || [];
+		if (zongValues.length > 0) {
+			// 计算基础的最大最小值
+			let maxValue = Math.max(...zongValues) * 1.1;
+			let minValue = Math.min(...zongValues) / 1.1;
+
+			// 向上取整到最接近的10的倍数
+			maxValue = Math.ceil(maxValue / 10) * 10;
+
+			// 向下取整到最接近的10的倍数
+			minValue = Math.floor(minValue / 10) * 10;
+
+			// 更新opts中的yAxis配置
+			opts.yAxis.data[0].min = minValue;
+			opts.yAxis.data[0].max = maxValue;
+		}
 		const res = {
 			categories: tempObj.heng || [],
 			series: [{
@@ -166,7 +174,6 @@
 			}]
 		};
 		chartData.value = JSON.parse(JSON.stringify(res));
-		// console.log('chartData:' + JSON.stringify(res))
 	};
 	const checkChart = (index, name, type) => {
 		selectTagId.value = index;
@@ -177,32 +184,19 @@
 			delta: 1
 		});
 	};
-	// onMounted(() => {
-	// 	getServerData(tagList.value[0].name,tagList.value[0].type);
-	// });
 
 	onLoad((options) => {
-		// options = {
-		// 	"groupId": "t000000012//t000000000"
-		// };
-		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			groupId.value = options.groupId || "";
 			getLoongBanknoteEvaluates(groupId.value).then(res => {
-
-				// console.log(res)
 				dataObj.value = res.data;
 				getServerData(tagList.value[0].name, tagList.value[0].type);
 			})
 			getTrends(groupId.value).then(res => {
-				// console.log(res)
-
-
 				time.value = res.data.time;
 				name.value = res.data.name;
 				price.value = res.data.price;
 				let trendPrice = res.data.priceVariance;
-
 				if (trendPrice > 0) {
 					priceColor.value = '#E74932';
 					imageSrc.value = '/static/images/price/priceTrend/up.png';
@@ -216,15 +210,8 @@
 					imageSrc.value = '';
 					priceVariance.value = '+' + trendPrice;
 				}
-
 			})
 		}
-
-
-
-
-
-
 	});
 </script>
 <style lang="scss" scoped>

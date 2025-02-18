@@ -198,7 +198,7 @@
 			userVo.sellUserId = userCrownNumberVo.userId;
 			userVo.productType = productType.value;
 			userVo.productTempId = crownNumberInfo.value.productTempId;
-			userVo.productName = crownNumberInfo.value.productName;
+			// userVo.productName = crownNumberInfo.value.productName;
 			userVo.crownNumber = crownNumberInfo.value.crownNumber;
 			userVo.confirmProductDetailDTOList = [];
 			let ifPush = false;

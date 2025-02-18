@@ -50,8 +50,8 @@
 								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
 								<view class="text-bai-name" :class="bai.textBaiName">
-									<text>{{tailNum&&selectIndex==2?bai.firstNumber:bai.firstNumber.slice(0,-tailNum)}}</text>
-									<text style="color: #FF5500;">{{!tailNum&&selectIndex==2?'':bai.firstNumber.slice(-tailNum)}}</text>
+									<text>{{tailNum&&selectIndex==2?bai.firstNumber.slice(0,-tailNum):bai.firstNumber}}</text>
+									<text style="color: #FF5500;">{{tailNum&&selectIndex==2?bai.firstNumber.slice(-tailNum):''}}</text>
 								</view>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
@@ -86,7 +86,7 @@
 								<!-- <view class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</view> -->
 								<view class="text-bai-name" :class="bai.textBaiName">
 									<text>{{tailNum&&selectIndex==2?bai.firstNumber.slice(0,-tailNum):bai.firstNumber}}</text>
-									<text style="color: #FF5500;">{{!tailNum&&selectIndex==2?'':bai.firstNumber.slice(-tailNum)}}</text>
+									<text style="color: #FF5500;">{{tailNum&&selectIndex==2?bai.firstNumber.slice(-tailNum):''}}</text>
 								</view>
 								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 								<image @click.stop="switchState(index,true)" class="image-open" src="/static/images/warehouse/numberDetail/open.png"></image>
@@ -319,6 +319,14 @@
 		popChaxun.value.open();
 	}
 	const clickXuanze = (index) => {
+		if (tailNum.value) {
+			tailNum.value = null;
+			for (let i = 0; i < weiList.value.length; i++) {
+				if (tailNum.value = weiList.value[i].code) {
+					weiList.value[i].ifSelect = false;
+				}
+			}
+		}
 		if (index == 0) {
 			match.value = 0;
 		} else if (index == 1) {
@@ -326,6 +334,7 @@
 		} else if (index == 2) {
 			match.value = 2;
 			weiList.value[0].ifSelect = true;
+			tailNum.value = weiList.value[0].code;
 		} else {}
 		selectIndex.value = index;
 		paging.value.reload();
