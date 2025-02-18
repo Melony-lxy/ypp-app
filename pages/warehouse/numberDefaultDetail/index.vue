@@ -346,8 +346,8 @@
 
 
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 		// console.log('match.value:' + match.value);
 		findDefaultNumberList({
 			productTempId: productTempId.value,
@@ -557,7 +557,7 @@
 
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
-		console.log([...deleteNumberList]);
+		// console.log([...deleteNumberList]);
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
