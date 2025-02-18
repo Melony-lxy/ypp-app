@@ -179,8 +179,7 @@
     <!-- toast提示 -->
     <custom-toast ref="toast" />
     <!-- 选择售后类型pop -->
-    <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)">
-    </SelectAfterSalesTypePop>
+    <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)" />
     <!-- 平台介入 -->
     <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
     <!-- 拒绝 -->

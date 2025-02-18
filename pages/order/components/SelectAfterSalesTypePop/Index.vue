@@ -74,7 +74,7 @@ defineExpose({ openPop })
   .pop-body {
 	  overflow-y: auto;
 	  padding: 0 28rpx 30rpx 28rpx;
-	  max-height: 85vh;
+	  // max-height: 85vh;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
 	  

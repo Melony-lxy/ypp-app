@@ -2,7 +2,7 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar>发布详情</custom-nav-bar>
+    <custom-nav-bar> {{ (orderType == 6 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
@@ -21,8 +21,7 @@
               <view class="action-row">
                 <view class="price">¥{{ item.transactionUnitPrice }}</view>
                 <view class="btn-group">
-				  <!-- <button class="btn" v-if="publishPackageItemDTOList.length > 1">删除</button> -->
-                  <button class="btn" @click="deletePublishPackage(i)" v-if="!id && (publishPackageItemDTOList.length > 1)">删除</button>
+                  <button class="btn" @click="deletePublishPackage(i)" v-if="(publishPackageItemDTOList.length > 1)">删除</button>
                   <button class="btn btn-confirm" @click="openEditPop(item, i)">编辑</button>
                 </view>
               </view>
@@ -47,7 +46,26 @@
 	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
 	      placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
 	  </view>
-	  
+	  <block v-if="orderType == 6">
+		  <view class="section-card">
+			<view class="title-h2">分类</view>
+			<ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
+		  </view>
+		  <view class="section-card">
+			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
+		  </view>
+		  <view class="section-card">
+			 <view class="mark-header">
+				 <view>标签</view>
+				 <view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
+			 </view>
+			 <view class="no-data" v-if="!selectTagsList.length">
+				 <image src="/static/images/information/noData.png" />
+				 <view>暂无信息</view>
+			 </view>
+			 <view v-else class="mark-desc">{{ markInfo }}</view>
+		  </view>  
+	  </block>
 	  <view class="section-card">
 		 <view class="title-h1">品相/机构/等</view>
 		 <block v-if="orderType == 1">
@@ -66,7 +84,7 @@
 	  	 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 	  </view>
       <view class="section-card">
-        <view class="title-h1">价格/库存/等备份</view>
+        <view class="title-h1">价格/库存/等</view>
 		<block v-if="orderType == 1">
 			<view class="cell-row">
 			  <view class="label">单位</view>
@@ -162,7 +180,7 @@
 	
 
       <view class="section-card" style="padding-bottom: 4rpx;">
-        <view class="title-h1" style="margin-bottom: 0;">发货详情</view>
+        <view class="title-h1" style="margin-bottom: 0;">{{ orderType == 6 ? '求购详情' : '发货详情'}}</view>
 
         <view class="fh-item">
           <view class="left">当前货物状态<text class="goods-state">现货</text></view>
@@ -183,7 +201,6 @@
 			</view>
           </view>
         </view>
-		<!-- <button @click="selectAreaDom.openPop()">发货地区2</button> -->
         <view class="fh-item">
           <view class="left">发货方式</view>
           <view class="right">包邮</view>
@@ -196,7 +213,11 @@
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
         <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
-
+	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 6">
+	    <view class="title-h1">添加详情</view>
+	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
+	      placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
+	  </view>
       <view class="section-card" style="padding-bottom: 4rpx;">
         <view class="title-h1">其他</view>
         <view class="date-info">有效期 
@@ -242,7 +263,8 @@
 	  </custom-confirm>
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
-	 <!-- <SelectArea ref="selectAreaDom" @callBack="getArea" :value="areaList"  /> -->
+	  <!-- 选择标签 -->
+	  <SelectMark ref="markDom" @callBack="getMark" />
   </view>
 </template>
 
@@ -250,6 +272,7 @@
 import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import Edit from './components/Edit.vue'
+import SelectMark from './components/SelectMark.vue'
 import SelectUnit from './components/SelectUnit.vue'
 // import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
@@ -258,7 +281,7 @@ import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
-import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
@@ -267,12 +290,14 @@ const areaSelectPop = ref(false)
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
-const orderType = ref(0) //1:普通订单 0:发布订单（默认）
+const orderType = ref(0) //0:打包发布订单（默认） 1:普通订单  6:发布求购
 const _tradingMarginRatio = ref(5)
 const initParams = ref(null)
 const authPopDom = ref(null)
 const selectAreaDom = ref(null)
+const markDom = ref(null)
 const referenceTotalPrice = ref('')
+const selectTagsList = ref([])
 let editItemIndex = ''
 
 const scrollBody = ref(null)
@@ -345,6 +370,10 @@ const handlePrivacy=(index, title)=> {
 	uni.navigateTo({
 		url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 	})
+}
+
+const filterMark = () => {
+	markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
 }
 
 const getUnit = (v) => {
@@ -421,6 +450,14 @@ const previewImage = (e) => {
   	urls: [currentImg]
   })
 }
+
+const getMark = (v) => {
+  selectTagsList.value = v
+}
+const markInfo = computed(() => {
+  return selectTagsList.value.map(item => item.name).join('、')
+})
+
 
 //鉴定机构
 const updateRateId = (objVo) => {
@@ -595,7 +632,6 @@ onLoad((e) => {
 	if(e.orderType == 1) return
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
-	  // console.log(_params)
 	  const { productTempId,productName, numbers, productCategoryId } = _params
 	  initParams.value =  {
 		productCategoryId,
@@ -609,7 +645,6 @@ onLoad((e) => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-
 .container {
   width: 750rpx;
   height: 100vh;
@@ -618,7 +653,39 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-
+  
+  .mark-header {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  font-weight: 600;
+	  font-size: 28rpx;
+	  color: #2C2E3A;
+	  margin-bottom: 22rpx;
+	  
+	  .filter-icon {
+		  width: 34rpx;
+		  height: 28rpx;
+		  vertical-align: middle;
+		  margin: -2rpx 6rpx 0 0;
+	  }
+  }
+  .mark-desc {
+	 font-weight: 400;
+	 font-size: 28rpx;
+	 color: #BF7D2B;
+	 line-height: 38rpx; 
+  }
+  .no-data {
+	  text-align: center;
+	  font-size: 24rpx;
+	  color: #C2C2C2;
+	  image {
+		 width: 110rpx;
+		 height: 82rpx;
+		 margin-bottom: 12rpx;
+	  }
+  }
   .errValid {
 	  color:red; 
 	  font-size: 24rpx; 

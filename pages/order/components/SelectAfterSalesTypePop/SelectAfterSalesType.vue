@@ -11,7 +11,7 @@
       </view>
     </view>
 
-    <view class="section-box">
+    <view class="section-box" style="height: 832rpx;">
       <view class="header-title">请选择退货原因</view>
       <uni-forms :modelValue="formData" ref="formDom" :rules="rules">
 
@@ -22,7 +22,7 @@
 
         <block v-if="formData.type === 2">
           <uni-forms-item label="" name="reason2" required>
-            <uni-data-checkbox class="radio-define" v-model="formData.reason2" :localdata="reBackReason2List" />
+            <uni-data-checkbox class="radio-define" v-model="formData.reason" :localdata="reBackReason2List" />
           </uni-forms-item>
         </block>
 
@@ -53,16 +53,16 @@ const typeList = ref([
 ])
 //退货退款
 const reBackReasonList = ref([
-  { text: '与描述不符', value: 1 },
-  { text: '物品损坏', value: 2 },
-  { text: '不想要了', value: 3 },
-  { text: '其它', value: 4 }
+  { text: '与描述不符', value: 11 },
+  { text: '物品损坏', value: 12 },
+  { text: '不想要了', value: 13 },
+  { text: '其它', value: 14 }
 ])
 //仅退款
 const reBackReason2List = ref([
-  { text: '未发货', value: 5 },
-  { text: '未收到货', value: 6 },
-  { text: '与商家协商一致', value: 7 }
+  { text: '未发货', value: 21 },
+  { text: '未收到货', value: 22 },
+  { text: '与商家协商一致', value: 23 }
 ])
 
 const formData = reactive({
