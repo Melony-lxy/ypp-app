@@ -15,19 +15,19 @@
         <view class="header-title">买家退货，请填写您的收货地址</view>
         <uni-forms :modelValue="formData" ref="formDom" :rules="rules" label-width="180rpx">
 		  <uni-forms-item label="收货人姓名" name="receiverName" required>
-			<uni-easyinput v-model="formData.receiverName" placeholder="请输入真实姓名" />
+			<uni-easyinput v-model="formData.receiverName" :inputBorder="false" placeholder="请输入真实姓名" />
 		  </uni-forms-item>
 		  <uni-forms-item label="手机号" name="tel" required>
-		  	 <uni-easyinput v-model="formData.tel" placeholder="请输入手机号" />
+		  	 <uni-easyinput v-model="formData.tel" placeholder="请输入手机号" :inputBorder="false" />
 		  </uni-forms-item>
 		  
 		  <uni-forms-item label="所在地区" name="city" required>
-		  	 <uni-data-select v-model="formData.city" :localdata="cityList" @change="cityChange"></uni-data-select>
+		  	 <uni-data-select v-model="formData.city" :localdata="cityList" @change="cityChange" :inputBorder="false"></uni-data-select>
 		  </uni-forms-item>
 		  
 		  
           <uni-forms-item label="详细地址" name="address" required>
-            <uni-easyinput type="textarea" v-model="formData.address" placeholder="请输入详细地址" />
+            <uni-easyinput type="textarea" autoHeight v-model="formData.address" :inputBorder="false" placeholder="请输入详细地址" />
           </uni-forms-item>
 
         </uni-forms>
@@ -124,6 +124,9 @@ defineExpose({ openPop })
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	background: #F8F8F8;
+	margin-bottom: 24rpx;
+	border-radius: 20rpx 20rpx 0 0;
 	
 	.title { flex: 1; text-align: center;}
 	
@@ -133,11 +136,10 @@ defineExpose({ openPop })
   }
   .pop-body {
 	  overflow-y: auto;
-	  padding: 0 28rpx 30rpx 28rpx;
-	  max-height: 85vh;
+	  padding: 0 28rpx 0 28rpx;
+	  height: 1000rpx;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
-	  padding-bottom: 290rpx;
   }
   
   ::v-deep {
@@ -152,22 +154,36 @@ defineExpose({ openPop })
     margin-bottom: 20rpx;
 
     ::v-deep {
+	  .uni-forms-item__label {
+		font-weight: 400;
+		font-size: 30rpx;
+		color: #2C2E3A;  
+	  }
+	  .is-required { color: #FF5500; margin-right: 6rpx;}
+	  .uni-forms-item__error {
+		  text-align: right;
+		  position:static;
+	  }
 	  .uni-forms-item__label uni-text { white-space: nowrap}
 	  .uni-forms-item {
-		 // border-bottom: 2rpx solid #F3F3F3;
+		 border-bottom: 2rpx solid #F3F3F3;
 		 padding: 20rpx 0;
 		 margin: 0;
 
 	  }
-      .is-input-border, .uni-select__input-box {
-        // text-align: right;
+	  .uni-input-input, .uni-select__input-box  {
+        text-align: right;
+		font-weight: 400;
+		font-size: 30rpx;
+		color: #2C2E3A;
       }
 
       .uni-textarea-textarea {
         font-size: 28rpx;
       }
-
-      .uni-easyinput__placeholder-class {
+	  .uni-select { border: none;}
+      .uni-easyinput__placeholder-class, .uni-select__input-placeholder {
+		text-align: right;
         font-weight: 400;
         font-size: 28rpx;
         color: #ABABAB;
@@ -202,7 +218,7 @@ defineExpose({ openPop })
     margin: 0 28rpx;
     display: block;
     letter-spacing: 3rpx;
-	margin-top: 50rpx;
+	margin-top: 100rpx;
   
     &:after {
       display: none;

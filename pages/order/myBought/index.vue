@@ -23,15 +23,15 @@
           :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 
           <view class="order-status">
-            <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
+            <view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
               <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
             <!-- 只售后有 -->
-            <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99" class="after-sales-info">
-              {{ getAfterSalesInfo(item.afterSalesStatus) }}
+            <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
+              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
               <!-- 卖家提供了新的举证 显示 -->
-              <text v-if="item.afterSalesStatus === 3" class="link-btn">去查看</text>
+             <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
             </text>
           </view>
           <view class="avatar-info">
@@ -104,21 +104,54 @@
             </view>
           </block>
           <!-- 售后中 -->
-          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99">
+          <block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
             <view class="action-row">
               <!-- 等待卖家处理 -->
-              <block v-if="item.afterSalesStatus === 0">
+              <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
+				<button class="btn" @click="openPlatformInterventionPop">平台介入</button>
                 <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>
               </block>
+			  <!-- 卖家已拒绝您的申请 -->
+			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
+			  	<button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+				<button class="btn">更新售后</button>
+			    <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>
+			  </block>
+			  <!-- 平台介入中 -->
+			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '008'">
+				 <button class="btn">查看结果</button>
+				 <button class="btn">去举证</button>
+				 <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>
+			  </block>
+			  <!-- 拦截中 -->
+			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '003'">
+			  	  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+			  </block>
+			  <!-- 商家已同意您的售后申请 -->
+			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '004'">
+				<navigator url="/pages/order/deliverGoods/index">
+					<button class="btn btn-confirm">去退货</button>
+                </navigator>
+			  </block>
+			  <!-- 商家已拒收了您发的商品 -->
+			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '006'">
+				  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+			  	  <button class="btn btn-confirm">确认收货</button>
+			  </block>
+			  <!-- 平台介入结束 -->
+			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '010'">
+			  		<button class="btn">查看结果</button>
+			  		<button class="btn btn-confirm">关闭申请</button>
+			  </block>
               <!-- 卖家已拒绝您的申请 -->
               <!-- 商家已同意您的售后申请 -->
-              <block v-else-if="item.afterSalesStatus === 4">
+        <!--      <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 4">
                 <navigator url="/pages/order/deliverGoods/index"><button class="btn btn-confirm">去退货</button>
                 </navigator>
-              </block>
+              </block> -->
 
               <!-- 拦截中-->
-              <block v-else-if="item.afterSalesStatus === 6">
+         <!--     <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 6">
                 <button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>
               </block>
 
@@ -126,7 +159,7 @@
                 <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
                 <button class="btn" @click="goAdduceEvidence">去举证</button>
                 <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>
-              </block>
+              </block> -->
             </view>
           </block>
           <!-- 平台介入中 -->
@@ -146,14 +179,15 @@
 		  </block>
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
-		    <view class="action-row" @tap="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">
-		  		<button class="btn btn-confirm">提醒发货</button>
+		    <view class="action-row">
+				<!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+		  		<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
 		    </view>
 		  </block>
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-              <!-- <button class="btn" @tap="applyAfterSales">申请售后</button> -->
+              <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -178,24 +212,22 @@
 
     <!-- toast提示 -->
     <custom-toast ref="toast" />
-    <!-- 选择售后类型pop -->
-    <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)" />
     <!-- 平台介入 -->
     <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
     <!-- 拒绝 -->
     <Refuse ref="refuseDom"></Refuse>
-
     <!-- 撤销申请pop -->
     <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
     </custom-confirm>
-	
 	<!-- 取消订单pop -->
 	<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
 	  卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
 	</custom-confirm>
-	
+	<!-- 支付 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
+	<!-- 选择售后类型pop -->
+	<SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
   </view>
 </template>
 <script setup>
@@ -209,7 +241,7 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, deepCopy } from '@/utils/common.js'
 import { getCurrentInstance } from 'vue'
 const { proxy } = getCurrentInstance()
 
@@ -257,8 +289,22 @@ const MAP_STATUS = ref({
   2: "待收货",
   3: "待签收",
   11: "待卖家支付保证金",
+  99: "售后"
 })
 
+/**
+售后记录(新建) 001
+买家：【等待卖家处理】 卖家：【待处理】
+售后记录(卖家拒绝售后)002
+买家：〔卖家已拒绝你的申请】 卖家：(己拒绝】
+售后记录(拦截返货） 003 买家：【拦截中，卖家：〔拦截中】
+售后记录(待买方退货)004 买家：【去退货】卖家：【待验收】
+售后记录(买方己退货）005
+买家：【待买家退货确认】卖家：【确认收货同意退款】
+006（卖家拒绝收货） 买家【卖家拒绝收货】 卖家【拒绝收货】
+售后记录(平台介入）008 买家：【平台介入】卖家：【平台介入】
+售后记录（完成）010 买家：【完成】 卖家：【完成】
+*/
 //售后中 对应的状态
 const MAP_AFTER_SALES = {
   0: "等待卖家处理",
@@ -322,6 +368,8 @@ const toPay = (item) => {
   payInfo.value.payHave = true
 }
 
+//判断是否为售后
+const isAfterSale = (orderStatus) => orderStatus.toString().includes(99)
 // 复制
 const copyClipboar = async(value) => {
 	uni.setClipboardData({
@@ -368,24 +416,36 @@ const confirmCallBackHandle = () => {
 }
 
 //售后对应状态
-const getAfterSalesInfo = (v) => {
-  if (v === '') return ''
-  return MAP_AFTER_SALES[v] || ''
-}
+// const getAfterSalesInfo = (v) => {
+//   if (v === '') return ''
+//   return MAP_AFTER_SALES[v] || ''
+// }
 
 //申请售后
-const selectAfterSalesType = ref(null)
-const applyAfterSales = () => {
-  setIsShowPop(true)
+const isShowAfterSales = ref(false)
+const selectAfterSalesDom = ref(null)
+const applyAfterSales = (orderSource, item) => {
+  isShowAfterSales.value = true
+  const obj = deepCopy(item)
+  obj.orderSource = orderSource
   nextTick(() => {
-    selectAfterSalesType.value.openPop()
+	 selectAfterSalesDom.value.openPop(obj)
   })
+}
+
+const afterSalesCallBack = () => {
+	uni.showToast({
+		title: '操作成功',
+		duration: 2000,
+		icon:"none"
+	})
+	paging.value.reload()
 }
 
 //平台介入
 const platformInterventionDom = ref(null)
 const openPlatformInterventionPop = () => {
-  platformInterventionDom.value.openPop()
+  //platformInterventionDom.value.openPop()
 }
 
 //拒绝

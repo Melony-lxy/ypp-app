@@ -16,11 +16,14 @@
 			  	:second="diffTime(dataInfo.nowTimeStamp, dataInfo.receiveExpireTimeStamp).s" />
 		  </text>自动收货
 	  </view>
-      <block v-else>{{ getTitle }}</block>
+      <block v-else><template v-if="dataInfo">{{ getTitle }}</template></block>
     </custom-nav-bar>
 
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
+	  <block v-if="isAfterSale">
+		  <StepAfterSale  :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :orderStatus="orderStatus" />
+	  </block>
       <!-- 待支付 待收货-->
       <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2">
         <view class="address">{{ dataInfo.address }}</view>
@@ -57,6 +60,36 @@
 		  
           <!-- order-info-box start -->
           <view class="order-info-box">
+			<block v-if="isAfterSale">
+				<block v-if="pageType==1">
+					<view class="order-item">
+					  <label>退款原因:</label>
+					  <view class="value"><text class="color_deep">{{ afterSaleDetailVO.afterSaleReasonDesc }}</text></view>
+					</view>
+					<view v-if="afterSaleDetailVO.otherReasonDesc" style="text-align: right; color: #ABABAB;">{{ afterSaleDetailVO.otherReasonDesc }}</view>
+					<view class="order-item" v-if="afterSaleDetailVO.submitAfterReasonPictUrls.length">
+					   <label>退款上传图片:</label>
+					 </view>
+					<view class="imageListBox">
+						<view v-for="(image, i) in afterSaleDetailVO.submitAfterReasonPictUrls" class="image-item">
+						   <image class="uni-uploader__img" :src="image" @tap="previewImage(i, afterSaleDetailVO.submitAfterReasonPictUrls)" mode="aspectFit" :data-src="image"></image>
+						</view>
+					</view>
+					<view class="order-item">
+					  <label>退款金额:</label>
+					  <view class="value price">¥{{ afterSaleDetailVO.refundAmt }}</view>
+					</view>
+				</block>
+				<view class="order-item">
+				  <label>订单编号:</label>
+				  <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text></view>
+				</view>
+				<view class="order-item">
+				  <label>申请时间:</label>
+				  <view class="value">{{ afterSaleDetailVO.createTime }}</view>
+				</view>
+			</block>
+			<block v-else>
             <view class="order-item" v-if="dataInfo.referencePrice">
               <label>参考总价:</label>
               <view class="value price">¥{{ dataInfo.referencePrice }}</view>
@@ -99,6 +132,7 @@
 					<image class="uni-uploader__img" :src="image" @tap="previewImage(i, dataInfo.sentPictUrls)" mode="aspectFit" :data-src="image"></image>
 				</view>
 			</view>
+			</block>
           </view>
         </view>
 <!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -126,6 +160,49 @@
 		</button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
+			<!-- 买家售后 -->
+			<view v-if="isAfterSale" class="right-info">
+			  <view class="btn-group">
+				<!-- 等待卖家处理 -->
+				<block v-if="(orderStatus === 99001)">
+				  <button class="btn">平台介入</button>
+				  <button class="btn btn-confirm">撤销申请</button>
+				</block>
+				<!-- 卖家已拒绝您的申请 -->
+				<block v-if="orderStatus === 99002">
+				  <button class="btn" style="margin-left: 0;">平台介入</button>
+				  <button class="btn">更新售后</button>
+				  <button class="btn btn-confirm">撤销申请</button>
+				</block>
+				<!-- 平台介入中 -->
+				<block v-else-if="orderStatus === '008'">
+					<button class="btn">查看结果</button>
+					 <button class="btn">去举证</button>
+					<button class="btn btn-confirm">撤销申请</button>
+				</block>
+				<!-- 拦截中 -->
+				<block v-else-if="orderStatus === '003'">
+					<button class="btn">平台介入</button>
+				</block>
+				<!-- 商家已同意您的售后申请 -->
+				<block v-else-if="orderStatus === '004'">
+					<navigator url="/pages/order/deliverGoods/index">
+						<button class="btn btn-confirm">去退货</button>
+				   </navigator>
+				</block>
+				<!-- 商家已拒收了您发的商品 -->
+				<block v-else-if="orderStatus === '006'">
+					<button class="btn">平台介入</button>
+					  <button class="btn btn-confirm">确认收货</button>
+				</block>
+				<!-- 平台介入结束 -->
+				<block v-else-if="orderStatus === '010'">
+					<button class="btn">查看结果</button>
+					<button class="btn btn-confirm">关闭申请</button>
+				</block>
+			  </view>
+			</view>
+			<!-- 买家售后END -->
 			<!--支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
@@ -176,6 +253,19 @@
 		</block>
 		<!-- 卖家 -->
 		<block v-if="pageType == 2">
+			<!-- 买家售后 -->
+			<view v-if="isAfterSale" class="right-info">
+			  <view class="btn-group">
+				<!-- 等待卖家处理 || 卖家已拒绝您的申请 -->
+				<block v-if="(orderStatus === 99001)">
+				  <!-- <button class="btn btn-confirm">处理售后</button> -->
+				  <button class="btn" @click="refuseDom.openPop()">拒绝</button>
+				  <button class="btn btn-confirm" @click="agreeRefundDom.openPop()">同意</button>
+				</block>
+				<!-- <button v-if="(orderStatus === 99002)" class="btn btn-confirm">平台介入</button> -->
+			  </view>
+			</view>
+			<!-- 买家售后END -->
 			<!-- 支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
@@ -231,14 +321,6 @@
 			  <view class="right-info">
 				  <view class="pay-btn">
 					<view class="pay" @click="editPriceEvent">修改价格</view>
-		<!-- 			<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">
-						 买家支付剩余: 
-						<uni-countdown
-							:day="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).d"
-							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
-							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
-							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
-					</view> -->
 				  </view>
 			  </view>
 			</block>
@@ -260,14 +342,16 @@
   <custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
     卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
   </custom-confirm>
-  
   <!-- 发货超时pop -->
  <custom-confirm ref="orderTimeoutPopDom" title="订单超时" @sumitEvent="orderTimeout">
     该订单已超时，请您尽快发货
   </custom-confirm>
-  
   <!-- 修改价格 -->
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
+  <!-- 同意退货退款 -->
+  <AgreeRefundPop ref="agreeRefundDom" :afterSaleCode="afterSaleDetailVO && afterSaleDetailVO.afterSaleCode" />
+  <!-- 拒绝 -->
+  <Refuse ref="refuseDom" :afterSaleCode="afterSaleDetailVO && afterSaleDetailVO.afterSaleCode" @callBack="goToList(2)" />
   </view>
 </template>
 
@@ -304,6 +388,9 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import EditPrice from '../components/EditPrice.vue'
+import StepAfterSale from '../components/StepAfterSale.vue'
+import AgreeRefundPop from '../components/AgreeRefundPop.vue'
+import Refuse from '../components/Refuse.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
@@ -314,6 +401,8 @@ const pageType = ref(1) //1：我买到的 2:我卖出的
 const orderSource = ref('001') // 001 议价订单 002 发布订单
 const orderCode = ref('')
 const _params = ref(null)
+const agreeRefundDom = ref(null)
+const refuseDom = ref(null)
 const dataInfo = ref(null)
 const payHave = ref(false)
 const imageList = ref([])
@@ -323,6 +412,8 @@ const payInfo = ref({
 	orderCode: '',
 	price: ''
 })
+
+const afterSaleDetailVO = ref(null) //售后Obj
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -357,6 +448,16 @@ const canclOrderCallBack = async () => {
   uni.navigateTo({
     url: '/pages/order/myBought/index'
   })
+}
+
+const goToList =(type) => {
+  uni.showToast({
+  	title: '操作成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  const url = (type == 1) ? '/pages/order/myBought/index' : '/pages/order/mySold/index' 
+  uni.redirectTo({ url })
 }
 
 const makePhoneCall = async (phoneNumber) => {
@@ -397,7 +498,11 @@ const SELLER_TITLE = {
   // 1: '继续支付',
 }
 
-const getTitle = computed(() => ((pageType.value === 1) ? BUYER_TITLE[orderStatus.value] : SELLER_TITLE[orderStatus.value]) || '订单详情')
+const getTitle = computed(() => {
+	const { orderStatus = '' } = dataInfo.value
+	if(orderStatus.toString().includes(99)) return pageType.value === 1 ? '售后详情' : '处理售后'
+	return ((pageType.value === 1) ? BUYER_TITLE[orderStatus.value] : SELLER_TITLE[orderStatus.value]) ||  '订单详情'
+})
 
 const getAvatar = computed(() => {
 	return ((pageType.value === 1)  ? dataInfo.value.sellerAvatar 
@@ -462,6 +567,12 @@ const editPriceEvent = (row) => {
 	editPriceDom.value.openPop({ totalPrice, orderCode })
 }
 
+//判断是否为售后
+const isAfterSale = computed(() => {
+    const { orderStatus } = dataInfo.value
+	return orderStatus.toString().includes(99)
+})
+
 //预览
 const previewImage = (i, list) => {
   const currentImg = list[i]
@@ -501,6 +612,7 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '003': commonDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
+  afterSaleDetailVO.value = map[_orderSource].afterSaleDetailVO
   const { itemImageUrl, pictureDetails } = dataInfo.value
   const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
   const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []

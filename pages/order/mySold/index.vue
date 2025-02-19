@@ -21,15 +21,16 @@
         </template>
         <view class="card-section" v-for="(item, i) in dataList" :key="`s{i}`"
            :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-         <view class="order-status">
-           <view class="order-mark" :class="`status-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-             <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
-           </view>
+          <view class="order-status">
+            <view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
+              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+            </view>
             <!-- 只售后有 -->
-            <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99" class="after-sales-info">
-              {{ getAfterSalesInfo(item.afterSalesStatus) }}
-              <!-- 买家提供了新的举证 显示 -->
-              <text v-if="item.afterSalesStatus === 7" class="link-btn">去查看</text>
+            <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
+              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
+
+              <!-- 卖家提供了新的举证 显示 -->
+             <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
             </text>
           </view>
           <view class="avatar-info">
@@ -162,34 +163,38 @@
 				</view>
 			</view>
 		  </block>
-          <!-- 售后中 暂时不做-->
-          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99">
+          <!-- 售后中-->
+           <block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
             <view class="action-row">
               <!-- 待处理 -->
-              <block v-if="item.afterSalesStatus === 0">
-                <button class="btn btn-confirm">处理售后</button>
-              </block>
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
+			  <button class="btn btn-confirm" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">处理售后</button>
+			</block>
+			<!-- 已拒绝 -->
+	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
+			  <button class="btn btn-confirm">平台介入</button>
+			</block> -->
 
               <!-- 待收货-->
-              <block v-else-if="item.afterSalesStatus === 8">
+        <!--      <block v-else-if="item.afterSalesStatus === 8">
                 <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
                 <button class="btn" @click="openRefusePop">拒收</button>
                 <button class="btn btn-confirm">确认收货同意退款</button>
-              </block>
+              </block> -->
 
               <!-- 买家提供了新的举证、举证中-->
-              <block v-else-if="item.afterSalesStatus === 7 || item.afterSalesStatus === 2">
+   <!--           <block v-else-if="item.afterSalesStatus === 7 || item.afterSalesStatus === 2">
                 <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
                 <button class="btn" @click="goAdduceEvidence">去举证</button>
                 <button class="btn btn-confirm" @click="openPop(afterSalesConfirmPop)">同意售后</button>
-              </block>
+              </block> -->
 
               <!-- 举证中、拦截中-->
-              <block v-else>
+      <!--        <block v-else>
                 <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
                 <button class="btn" @click="goAdduceEvidence">去举证</button>
                 <button class="btn btn-confirm">确认收货同意退款</button>
-              </block>
+              </block> -->
             </view>
           </block>
 
@@ -311,7 +316,8 @@ const timeup = () => {
 	  clearTimeout(time)
   },1500)
 }
-
+//判断是否为售后
+const isAfterSale = (orderStatus) => orderStatus.toString().includes(99)
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -681,7 +687,10 @@ defineExpose({ isShowPop })
         background: url('/static/images/order/list-icon.png') no-repeat center center;
         background-size: 30rpx 32rpx;
       }
-
+      &.status-99 .icon {
+        background: url('/static/images/order/afterSale.png') no-repeat center center;
+        background-size: 32rpx 32rpx;
+      }
       //待收货、待签收、已发货、待发货
       &.status-2 .icon,
       &.status-3 .icon {

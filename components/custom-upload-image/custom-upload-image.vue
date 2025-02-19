@@ -3,13 +3,13 @@
     <!-- 图片 -->
     <block v-for="(image, index) in uploadedImgUrlList" :key="index">
       <view class="image-item">
-        <uni-icons custom-prefix="custom-icon" @tap="deleteImage(index)" color="#fff" type="closeempty"
+        <uni-icons v-if="isNeedEdit" custom-prefix="custom-icon" @tap="deleteImage(index)" color="#fff" type="closeempty"
           size="10"></uni-icons>
         <image class="uni-uploader__img" :src="image" @tap="previewImage" :data-src="image"></image>
       </view>
     </block>
 
-	<view class="upload-btn" v-if="IS_SHOW_UPLOAD" @click="chooseImageEvent">
+	<view class="upload-btn" v-if="isNeedEdit && IS_SHOW_UPLOAD" @click="chooseImageEvent">
 	   <image src="/static/images/order/upload-img-icon.png"></image>
 	</view>
   </view>
@@ -20,6 +20,10 @@ import { ref, watchEffect } from 'vue'
 import { uploadPost } from '@/api/product/productTemp.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 const props = defineProps({
+  isNeedEdit: {
+	type: Boolean,
+	default: true,  
+  },
   uploadUrl: {
     type: String,
     default: "",

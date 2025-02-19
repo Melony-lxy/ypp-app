@@ -54,7 +54,7 @@
 			<view style="color: #ABABAB;">举证上传图片/视频</view>
 			<view class="image-list">
 			  <view class="image-cell" v-for="img in imageList">
-				<image :data-src="img" :src="img" @tap="previewImage(img)"></image>
+				<image :data-src="img" mode="heightFix" :src="img" @tap="previewImage(img)"></image>
 			  </view>
 			</view>
 		</block>
@@ -98,7 +98,7 @@
           <view>退款上传图片</view>
           <view class="image-list">
             <view class="image-cell" v-for="img in imageList">
-			  <image :data-src="img" :src="img" @tap="previewImage(img)"></image>
+			  <image class="img" :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img)"></image>
             </view>
           </view>
           <view class="order-item">
@@ -259,6 +259,8 @@ const goAdduceEvidence = () => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-@import "./afterSalesDetail.scss"
-
+@import "./afterSalesDetail.scss";
+.img {
+	background: #FFF8E1;
+}
 </style>
