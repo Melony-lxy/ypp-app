@@ -49,7 +49,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
 	import { BanknoteCaregoryEnum } from "../../../enum/BanknoteCaregoryEnum";
-	import { imageRecognitionTextSearch } from '@/api/product/productTemp.js';
+	import { imageRecognitionTextSearch, uploadClassify } from '@/api/product/productTemp.js';
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
@@ -113,10 +113,10 @@
 	};
 	const clickAddImage = () => {
 		//过渡代码，接入大模型后要修改
-		productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
-		uni.setStorageSync('productType', productCategoryId.value);
-		imageForm.value.banknoteType = productCategoryId.value;
-		imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
+		// productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+		// uni.setStorageSync('productType', productCategoryId.value);
+		// imageForm.value.banknoteType = productCategoryId.value;
+		// imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
@@ -125,6 +125,22 @@
 				// console.log(JSON.stringify(res));
 				// console.log(JSON.stringify(res.tempFilePaths[0]));
 				shibie_image.value = res.tempFilePaths[0];
+				uni.showLoading({
+					title:'加载中'
+				})
+				uploadClassify({
+					name: 'file',
+					filePath: shibie_image.value
+				}).then(res => {
+					console.log(JSON.stringify(res));
+					console.log(res.data.level3Id)
+					productCategoryId.value = res.data.level3Id;
+					uni.setStorageSync('productType', productCategoryId.value);
+					imageForm.value.banknoteType = productCategoryId.value;
+					imageForm.value.productName = res.data.level3;
+				}).finally(res=>{
+					uni.hideLoading();
+				});
 
 			}
 		});
@@ -168,12 +184,12 @@
 			// console.log('obj:' + JSON.stringify(obj));
 			// console.log(JSON.stringify(obj.tempFilePaths[0]));
 			shibie_image.value = obj.tempFilePaths[0];
-			
+
 			//过渡代码，接入大模型后要修改
-			productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+			productCategoryId.value = options.productCategoryId;
 			uni.setStorageSync('productType', productCategoryId.value);
 			imageForm.value.banknoteType = productCategoryId.value;
-			imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
+			imageForm.value.productName = options.productName;
 		}
 
 
