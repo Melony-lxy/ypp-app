@@ -20,7 +20,7 @@
 
           <view class="header-title">上传照片<text class="tip">*最多上传4张图片</text></view>
           <!-- 图片上传 -->
-          <custom-upload-image ref="uploadImg" :MAX_COUNT="4" />
+          <custom-upload-image ref="uploadImg" :MAX_COUNT="4" @callBack="getUploadImg" />
         </uni-forms>
       </view>
       <button class="subimt-btn" @tap="submitHandle">确定发送</button>
@@ -31,10 +31,20 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
+import { confirmAfterSales } from '/api/order/order.js'
+const emit = defineEmits(['closePop', 'callBack'])
+const props = defineProps({
+  afterSaleCode: {
+    type: String,
+    default: ''
+  }
+})
+
 const popup = ref(null)
 const formDom = ref(null)
-const formData = reactive({
-  reasonDesc: ''
+const formData = ref({
+  reasonDesc: '',
+  unAgreePictUrls: []
 })
 
 //校验
@@ -49,10 +59,31 @@ const rules = ref({
   }
 })
 
+const getUploadImg = (v) => {
+	formData.value.unAgreePictUrls = v
+}
+
 const submitHandle = () => {
   formDom.value.validate().then(res => {
-    // console.log(res)
+    confirmAfterSalesHandle()
   })
+}
+
+const confirmAfterSalesHandle = async() => {
+  const { reasonDesc, unAgreePictUrls } = formData.value
+  const params = {
+	  isAgree: 0, //0表示拒绝 1表示同意
+	  reason: reasonDesc,
+	  unAgreePictUrls,
+	  afterSaleCode: props.afterSaleCode,
+	  refundUserName: "",
+	  refundUserAddress: "",
+	  refundUserCity: "",
+	  refundUserPhone: ""
+	}
+  const res = await confirmAfterSales(params)
+  emit('callBack')
+  closePop()
 }
 
 const openPop = () => {

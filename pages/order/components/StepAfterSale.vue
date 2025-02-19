@@ -1,0 +1,304 @@
+<!-- 售后进度 -->
+<template>
+  <view class="section-box bg">
+	  <view class="step-section" style="margin-right: -30rpx;">
+		<view class="step-cell" v-for="(step, i) in _STEP_LIST" :key="`s-${i}`"
+		  :class="{ current: step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
+		  <text class="step-number">{{ step.index }}</text>
+		  <view class="step-info">{{ step.desc }}</view>
+		</view>
+	  </view>
+	  <!-- 买家 -->
+	  <block v-if="pageType === 1">
+	    <block v-if="orderStatus === 99001">
+			<view class="title">等待卖家处理</view>
+			<view class="desc">
+			  卖家将在48小时内为您处理，请您耐心等待
+			</view>
+		</block>
+		<block v-if="orderStatus === 99002">
+			<block v-if="data.reason">
+				<view class="title ver-mid">
+					<view><image class="info-icon" src="/static/images/order/info.png"></image>卖家已拒绝</view>
+					<view class="view-history">
+						<navigator url="/pages/order/adduceEvidence/history">
+						  历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
+						</navigator>
+					</view>
+				</view>
+				<view class="desc-orange">{{ data.reason }}</view>
+				<view class="image-list">
+				  <view class="image-cell" v-for="img in data.unAgreePictUrls">
+					 <image :data-src="img" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
+				  </view>
+				</view>
+			</block>
+		</block>
+	  </block>
+	  <!-- 卖家 -->
+	  <block v-if="pageType==2">
+		<block v-if="orderStatus === 99002">
+		   <block v-if="data.reason">
+				<view class="title font30">您已拒绝此售后</view>
+				<view class="desc-orange">{{ data.reason }}</view>
+				<view class="image-list">
+				  <view class="image-cell" v-for="img in data.unAgreePictUrls">
+					 <image :data-src="img" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
+				  </view>
+				</view>
+			</block>
+		</block> 
+			<view class="title font30" style="padding-top: 20rpx;">买家退货退款原因</view>
+			<view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
+			<view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
+			<view style="color: #ABABAB; padding: 22rpx 0 6rpx;">退款上传图片</view>
+			<view class="image-list">
+			  <view class="image-cell" v-for="img in data.submitAfterReasonPictUrls">
+				 <image :data-src="img" :src="img" @tap="previewImage(img, data.submitAfterReasonPictUrls)"></image>
+			  </view>
+			</view>
+			<view class="ver-mid spe-row">
+				<view class="label">退款金额</view>
+				<view class="value">¥290000.00</view>
+			</view>
+		 
+	  </block>
+  </view>
+</template>
+
+<script setup>
+import { computed, ref, nextTick } from "vue"
+const props = defineProps({
+  data: {
+    type: Object,
+    default: function () {
+      return {}
+    }
+  },
+  pageType: {
+    type: Number,
+    default: 1
+  },
+  orderStatus: ''
+})
+
+const _STEP_LIST = computed(() => {
+  const { processNodeInfoVO } = props.data
+  return props.pageType == 1 ? processNodeInfoVO.buyerNodes : processNodeInfoVO.sellerNodes
+})
+
+const currentStep = _STEP_LIST.value.filter(item => item.ifExec)[0]['index']
+//预览
+const previewImage = (i, list) => {
+  const currentImg = list[i]
+  uni.previewImage({
+  	current: currentImg,
+  	urls: list
+  })
+}
+</script>
+
+<style scoped lang="scss">
+.step-section {
+  display: flex;
+
+  .step-cell {
+    flex: 1;
+    position: relative;
+    margin-bottom: 30rpx;
+
+    &.finished {
+      .step-number {
+        background: url('/static/images/order/finished.png') no-repeat;
+        background-size: 100% 100%;
+        text-indent: -100rpx;
+      }
+    }
+
+    &:after {
+      content: '';
+      width: 30rpx;
+      height: 16rpx;
+      display: inline-block;
+      background: url('/static/images/order/step-arrow.png') no-repeat;
+      background-size: 100% 100%;
+      position: absolute;
+      right: 20rpx;
+      top: 15rpx;
+    }
+
+    &:last-child:after {
+      display: none;
+    }
+
+    .step-number {
+      width: 38rpx;
+      height: 38rpx;
+      line-height: 40rpx;
+      background: #ABABAB;
+      border-radius: 50%;
+      text-align: center;
+      font-weight: 600;
+      font-size: 26rpx;
+      color: #FFFFFF;
+      text-align: center;
+      display: inline-block;
+      margin-right: 12rpx;
+      box-sizing: border-box;
+    }
+
+    &.current {
+      .step-number {
+        background: #FFC400;
+      }
+
+      .step-info {
+        color: #2C2E3A;
+      }
+    }
+
+    .step-info {
+      font-weight: 600;
+      font-size: 24rpx;
+      color: #ABABAB;
+      display: inline-block;
+    }
+
+    &.spe {
+
+      &:first-child {
+        min-width: 208rpx;
+      }
+
+      .step-number {
+        width: 24rpx;
+        height: 24rpx;
+        font-size: 20rpx;
+        line-height: 27rpx;
+        margin: -2rpx 4rpx 0 0;
+        vertical-align: middle;
+      }
+
+      &:after {
+        width: 22rpx;
+        height: 14rpx;
+        right: 5rpx;
+      }
+
+      .step-info {}
+    }
+  }
+}
+  .refund-info {
+    font-weight: 400;
+    font-size: 28rpx;
+    color: #ABABAB;
+    text-align: right;
+    margin: -6rpx 0 5rpx;
+  }
+  .info-icon {
+  	width: 34rpx;
+  	height: 34rpx;
+  	display: inline-block;
+  	vertical-align: middle;
+  	margin: -10rpx 10rpx 0 0;
+  }
+  .arrow-icon {
+  	  width: 16rpx;
+  	  height: 24rpx;
+  	  display: inline-block;
+  	  vertical-align: middle;
+  	  margin: -4rpx 0 0 10rpx;
+  }
+  .desc-orange { color: #BF7D2B; margin-bottom: 10rpx;}
+.section-box {
+    padding: 24rpx;
+    background: #fff;
+    border-radius: 12rpx;
+    margin-bottom: 20rpx;
+
+
+    &.bg {
+      position: relative;
+      background: linear-gradient(#FFFDF5 0%, #fff 100%);
+
+      &:after {
+        content: '';
+        width: 178rpx;
+        height: 178rpx;
+        display: block;
+        background: url('/static/images/order/clock_bg.png') no-repeat right top;
+        background-size: 178rpx 178rpx;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+    }
+
+    .info-row {
+      font-weight: 400;
+      font-size: 28rpx;
+      color: #2C2E3A;
+      margin-bottom: 16rpx;
+    }
+
+    .title {
+      font-weight: 600;
+      font-size: 34rpx;
+      color: #2C2E3A;
+      margin-bottom: 4rpx;
+      margin-bottom: 14rpx;
+	  position: relative;
+	  z-index: 1;
+	  .view-history {
+		 font-weight: 600;
+		 font-size: 28rpx;
+		 color: #FFC400; 
+	  }
+    }
+	
+	.font30 { font-size: 30rpx;}
+
+    .desc {
+      font-size: 24rpx;
+      color: #ABABAB;
+    }
+
+    .tel {
+      font-weight: 500;
+      font-size: 28rpx;
+      color: #BF7D2B;
+    }
+  }
+  .spe-row {
+  	.label {
+  		font-weight: 600;
+  		font-size: 30rpx;
+  		color: #2C2E3A;
+  	}
+  	.value {
+  		font-weight: 600;
+  		font-size: 34rpx;
+  		color: #FF5500;	
+  	}
+  }
+  .ver-mid {
+  	display: flex;
+  	align-items: center;
+  	justify-content: space-between;
+  }
+  .image-list {
+  	  display: grid;
+  	  grid-template-columns: repeat(4, 1fr);
+  	  gap: 10rpx;
+  	  padding: 10rpx;
+  	  
+  	  .image-cell {
+  		image {
+  		  width: 134rpx;
+  		  height: 134rpx;
+  		  border-radius: 12rpx;  		
+  		}
+  	  }
+  }
+</style>

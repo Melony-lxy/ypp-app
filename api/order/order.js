@@ -159,4 +159,19 @@ export function getAfterSaleTypeInfo() {
 	})
 }
 
-
+//申请售后
+export function submitAfterSales(data) {
+	return request({
+		url: '/order/orderBuyer/submitAfterSales',
+		method: 'post',
+		data: data
+	})	
+}
+//拒绝 同意
+export function confirmAfterSales(data) {
+	return request({
+		url: '/order/orderSeller/confirmAfterSales',
+		method: 'post',
+		data: data
+	})	
+}
