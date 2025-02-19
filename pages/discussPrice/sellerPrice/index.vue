@@ -333,6 +333,7 @@
 
 		const { productName, productCategoryId } = item
 		uni.setStorageSync('productType', productCategoryId)
+		
 		currentProductName.value = productName
 	};
 
@@ -503,7 +504,7 @@
 		} else {
 			// console.log('进入我收到的议价')
 			myReceivedBargaining({ status: status.value }).then(res => {
-				// console.log(JSON.stringify(res))
+				console.log(JSON.stringify(res))
 				newItems.push(...res.data)
 				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);

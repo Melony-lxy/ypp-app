@@ -14,12 +14,17 @@
 				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" placeholder="输入搜索号码" />
 				<text class="text-search" @click="clickSearch">搜索</text>
 			</view>
-			<view class="view-neck" v-if="!ifFirst">
-				<label @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
+			<view class="view-neck">
+				<label v-if="!ifFirst" @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
 				<view class="view-pp" @click="clickPipei" v-show="!ifEdit">
 					<view class="text-kpp">{{matchSelectList[selectIndex]}}
 						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
 					</view>
+				</view>
+			</view>
+			<view class="view-wei-box" v-if="!ifEdit&&selectIndex==2">
+				<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+					{{item.name}}
 				</view>
 			</view>
 		</view>
@@ -42,8 +47,12 @@
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
 							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp&&selectIndex!=2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
-								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
+								<view class="text-bai-name" :class="bai.textBaiName">
+									<text>{{tailNum&&selectIndex==2?bai.firstNumber.slice(0,-tailNum):bai.firstNumber}}</text>
+									<text style="color: #FF5500;">{{tailNum&&selectIndex==2?bai.firstNumber.slice(-tailNum):''}}</text>
+								</view>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
 								<text class="text-bai-price">¥{{formatLittleNumber(bai.price)}}</text>
 								<text class="text-bai-num">总计价格</text>
@@ -72,8 +81,13 @@
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
 							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
-								<image v-if="bai.ifContainGhpp&&selectIndex!=2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
-								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
+								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
+								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
+								<!-- <view class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</view> -->
+								<view class="text-bai-name" :class="bai.textBaiName">
+									<text>{{tailNum&&selectIndex==2?bai.firstNumber.slice(0,-tailNum):bai.firstNumber}}</text>
+									<text style="color: #FF5500;">{{tailNum&&selectIndex==2?bai.firstNumber.slice(-tailNum):''}}</text>
+								</view>
 								<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 								<image @click.stop="switchState(index,true)" class="image-open" src="/static/images/warehouse/numberDetail/open.png"></image>
 							</view>
@@ -194,9 +208,11 @@
 	const ifQUanxuan = ref(false);
 
 	const ifFirst = ref(false);
+	const weiList = ref([{ name: '尾3位', code: 3, ifSelect: false }, { name: '尾4位', code: 4, ifSelect: false }, { name: '尾5位', code: 5, ifSelect: false }, { name: '尾6位', code: 6, ifSelect: false }, { name: '尾7位', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
 
 	const productTempId = ref('');
 	const match = ref(0);
+	const tailNum = ref(null);
 	const productCategoryId = ref('');
 	const productName = ref('');
 	const crownType = ref('1');
@@ -303,26 +319,49 @@
 		popChaxun.value.open();
 	}
 	const clickXuanze = (index) => {
+		if (tailNum.value) {
+			tailNum.value = null;
+			for (let i = 0; i < weiList.value.length; i++) {
+				if (tailNum.value = weiList.value[i].code) {
+					weiList.value[i].ifSelect = false;
+				}
+			}
+		}
 		if (index == 0) {
 			match.value = 0;
 		} else if (index == 1) {
 			match.value = 1;
 		} else if (index == 2) {
-			match.value = 0;
+			match.value = 2;
+			weiList.value[0].ifSelect = true;
+			tailNum.value = weiList.value[0].code;
 		} else {}
 		selectIndex.value = index;
 		paging.value.reload();
 		popChaxun.value.close();
 	}
 
+	const clickWeiList = (index) => {
+		for (let i = 0; i < weiList.value.length; i++) {
+			if (index == i) {
+				weiList.value[i].ifSelect = true;
+				tailNum.value = weiList.value[i].code;
+			} else {
+				weiList.value[i].ifSelect = false;
+			}
+		}
+		paging.value.reload();
+	}
+
 
 	const queryList = (pageNo, pageSize) => {
-		console.log('pageNo:' + (pageNo));
-		console.log('pageSize:' + pageSize);
+		// console.log('pageNo:' + (pageNo));
+		// console.log('pageSize:' + pageSize);
 		// console.log('match.value:' + match.value);
 		findDefaultNumberList({
 			productTempId: productTempId.value,
 			match: match.value,
+			tailNum: tailNum.value,
 			pageNum: pageNo,
 			pageSize: pageSize,
 			sortType: 1,
@@ -347,6 +386,7 @@
 			paging.value.complete(false);
 		})
 	};
+
 
 	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
 		numberCrownType.value = crownType;
@@ -526,7 +566,7 @@
 
 	const clickDelete = () => {
 		// console.log('删除deleteNumberList:')
-		console.log([...deleteNumberList]);
+		// console.log([...deleteNumberList]);
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
@@ -979,15 +1019,14 @@
 				margin-top: 32rpx;
 				// border: 1rpx solid;
 				display: flex;
-				flex-direction: row-reverse;
 				align-items: center;
-				justify-content: space-between;
-				padding-left: 28rpx;
-				padding-right: 28rpx;
+				position: relative;
 
 				.view-pp {
 					display: flex;
 					align-items: center;
+					position: absolute;
+					left: 28rpx;
 				}
 
 				.image-kpp {
@@ -1022,8 +1061,45 @@
 					font-size: 26rpx;
 					color: #FFFFFF;
 					line-height: 26rpx;
-					// text-align: left;
-					font-style: normal;
+					position: absolute;
+					right: 28rpx;
+				}
+			}
+
+			.view-wei-box {
+				// border: 1rpx solid;
+				width: 750rpx;
+				height: 56rpx;
+				margin-top: 20rpx;
+				display: flex;
+				flex-direction: row;
+				overflow-x: scroll;
+				// margin-bottom: 18rpx;
+
+				.wei-tag {
+					flex: 0 0 108rpx;
+					height: 54rpx;
+					margin-left: 28rpx;
+
+					border-radius: 28rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 26rpx;
+
+					line-height: 26rpx;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+				}
+
+				.wei-tag-select {
+					background: #FFF0DC;
+					color: #BF7D2B;
+				}
+
+				.wei-tag-unselect {
+					background: #F8F8F8;
+					color: #2C2E3A;
 				}
 			}
 		}

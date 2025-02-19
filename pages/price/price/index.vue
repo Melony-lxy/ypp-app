@@ -43,17 +43,9 @@
 	</view>
 </template>
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		getLoongBanknoteEvaluateMenus,
-		getLoongBanknoteTagGroups
-	} from '@/api/product/select.js';
-	import {
-		BanknoteCaregoryEnum
-	} from '@/enum/BanknoteCaregoryEnum.js';
+	import { ref, computed } from 'vue';
+	import { getLoongBanknoteEvaluateMenus, getLoongBanknoteTagGroups } from '@/api/product/select.js';
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import store from '@/store';
 	const whetherAdmin = computed(() => store.state.user.whetherAdmin);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -108,16 +100,15 @@
 			bigLeft.value = '195rpx';
 		} else if (index == 2) {
 			bigLeft.value = '445rpx';
-		} else {
-		}
+		} else {}
 		uni.setStorageSync('productType', type);
 		selectedBigTabIndex.value = index;
-		
+
 		hengLeft.value = '100rpx';
 		sanjiaoLeft.value = '110rpx';
 		selectedTabIndex.value = 0;
 		selectedLabelIndex.value = 0;
-		
+
 		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
 			// console.log('res:' + JSON.stringify(res));
 			allMenus.value = res.data;

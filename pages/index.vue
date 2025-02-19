@@ -14,100 +14,100 @@
 		<view class="view-body">
 			<!-- :default-page-no="0" :default-page-size="2" -->
 			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
-			  <template #refresher="{ refresherStatus }">
-			    <customRefresher :status="refresherStatus" />
-			  </template>
-			  <template #loadingMoreNoMore>
-			    <customNomore />
-			  </template>
-			
-			<view>
-				<view class="view-zixun" @click="jumpRedian">
-					<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
-				
-					<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
-						<swiper-item class="swiper-item-class" v-for="item in newsList">
-							<text class="text-redian-ming">{{item.noticeTitle}}</text>
-							<text class="text-redian-shijian">{{item.createTime}}</text>
-						</swiper-item>
-					</swiper>
-				
-				
-					<image class="image-enter" src="/static/images/user/enter.png"></image>
-				</view>
-			</view>
-			<!-- 一键查价配号 -->
-			<view class="one-touch-panel">
-				<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
-					<view class="left-times">今日剩余{{ searchTimes }}次</view>
-					<image class="image-pic" src="/static/images/home/input.png"></image>
-					<button class="subimt-btn">靓号识别</button>
-				</view>
-				<view class="common-box match-panel" @tap="oneTouchMatchPop.open()">
-					<image class="image-pic" src="/static/images/home/match-icon.png"></image>
-					<button class="subimt-btn">立即匹配</button>
-				</view>
-			</view>
-			<!-- 仓库管理 -->
-			<view class="warehouse-title">
-				<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
-			</view>
-			<view class="section-box">
-				<view class="warehouse" @click="clickManage">
-					<image class="image-ai" src="/static/images/first/AISmart.png"></image>
-				</view>
-				<view @click="clickManage" class="warehouse-info">
-					<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
-					<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
-				</view>
-			</view>
-			<!-- 热点直击 -->
-			<view class="title-h3">
-				<image class="img" src="/static/images/home/hot-title.png"></image>
-			</view>
-			<view class="section-box hot-info">
-				<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">
-					<view class="img-cell">
-						<image class="img" src="/static/images/home/snake-note.png"></image>
+				<template #refresher="{ refresherStatus }">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+
+				<view>
+					<view class="view-zixun" @click="jumpRedian">
+						<image class="image-redian" src="/static/images/home/redian_zixun.png"></image>
+
+						<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
+							<swiper-item class="swiper-item-class" v-for="item in newsList">
+								<text class="text-redian-ming">{{item.noticeTitle}}</text>
+								<text class="text-redian-shijian">{{item.createTime}}</text>
+							</swiper-item>
+						</swiper>
+
+
+						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
-					<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-					<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
 				</view>
-				<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">
-					<view class="img-cell">
-						<image class="img" src="/static/images/home/dragon-note.png"></image>
+				<!-- 一键查价配号 -->
+				<view class="one-touch-panel">
+					<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
+						<view class="left-times">今日剩余{{ searchTimes }}次</view>
+						<image class="image-pic" src="/static/images/home/input.png"></image>
+						<button class="subimt-btn">靓号识别</button>
 					</view>
-					<view style="height: 32rpx;">&nbsp;</view>
-					<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+					<view class="common-box match-panel" @tap="oneTouchMatchPop.open()">
+						<image class="image-pic" src="/static/images/home/match-icon.png"></image>
+						<button class="subimt-btn">立即匹配</button>
+					</view>
 				</view>
-			</view>
-			<!-- 出售成交 -->
-			<view class="sticky-box">
-				<view class="menu-panel">
-					<view class="sub-tab-menu">
-						<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
-							{{ item }}
+				<!-- 仓库管理 -->
+				<view class="warehouse-title">
+					<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
+				</view>
+				<view class="section-box">
+					<view class="warehouse" @click="clickManage">
+						<image class="image-ai" src="/static/images/first/AISmart.png"></image>
+					</view>
+					<view @click="clickManage" class="warehouse-info">
+						<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
+						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+					</view>
+				</view>
+				<!-- 热点直击 -->
+				<view class="title-h3">
+					<image class="img" src="/static/images/home/hot-title.png"></image>
+				</view>
+				<view class="section-box hot-info">
+					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">
+						<view class="img-cell">
+							<image class="img" src="/static/images/home/snake-note.png"></image>
+						</view>
+						<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+						<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
+					</view>
+					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">
+						<view class="img-cell">
+							<image class="img" src="/static/images/home/dragon-note.png"></image>
+						</view>
+						<view style="height: 32rpx;">&nbsp;</view>
+						<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+					</view>
+				</view>
+				<!-- 出售成交 -->
+				<view class="sticky-box">
+					<view class="menu-panel">
+						<view class="sub-tab-menu">
+							<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
+								{{ item }}
+							</view>
+						</view>
+						<view class="sub-tab-menu small" v-if="currentTabIndex === 1">
+							<view class="menu" v-for="(item, i) in SECOND_MENU" @click="secondTabChange(i)" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
 						</view>
 					</view>
-					<view class="sub-tab-menu small" v-if="currentTabIndex === 1">
-						<view class="menu" v-for="(item, i) in SECOND_MENU" @click="secondTabChange(i)" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
+					<view class="deal-info-header" v-if="currentTabIndex === 1">
+						<view class="name-col">名称</view>
+						<view class="count-col">数量</view>
+						<view class="price-col">单价</view>
 					</view>
 				</view>
-				<view class="deal-info-header" v-if="currentTabIndex === 1">
-					<view class="name-col">名称</view>
-					<view class="count-col">数量</view>
-					<view class="price-col">单价</view>
+				<!-- 出售 -->
+				<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
+				<!-- 成交 -->
+				<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
+					<DealList :dataList="dataList" :tabValue="currentSecondTab" />
 				</view>
-			</view>
-			<!-- 出售 -->
-			<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
-			<!-- 成交 -->
-			<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
-				<DealList :dataList="dataList" :tabValue="currentSecondTab" />
-			</view>
-			<view class="view-beian">沪ICP备2024081529号-3A</view>
+				<view class="view-beian">沪ICP备2024081529号-3A</view>
 			</z-paging>
-			
+
 
 			<!-- 一键查询pop -->
 			<uni-popup ref="oneTouchSearchPop" class="pop-common search-pop" type="bottom" @change="searchPopChange" :safeArea="false">
@@ -139,15 +139,15 @@
 				</view>
 			</uni-popup>
 		</view>
-		
-		
+
+
 	</view>
 </template>
 
 <script setup>
 	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
 	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
-	import { getSearchTimes } from '@/api/product/productTemp.js';
+	import { getSearchTimes, uploadClassify } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
@@ -174,36 +174,36 @@
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
-		  pageNum: pageNo,
-		  pageSize
+			pageNum: pageNo,
+			pageSize
 		}
-		
+
 		const _map = {
-			0: ["002","003"],
+			0: ["002", "003"],
 			1: ["001"]
 		}
-		
-		if(currentTabIndex.value === 0) {
+
+		if (currentTabIndex.value === 0) {
 			params.orderStatus = 0
 		} else {
 			params.orderSourceIds = _map[currentSecondTab.value]
 		}
-		
-		const res = (currentTabIndex.value === 0) ? await myPublishList(params).catch(res => { paging.value.complete([]) })
-											      : await finishedOrderDetail(params).catch(res => { paging.value.complete([]) })
-		if(res.code !== 200) return	
+
+		const res = (currentTabIndex.value === 0) ? await myPublishList(params).catch(res => { paging.value.complete([]) }) :
+			await finishedOrderDetail(params).catch(res => { paging.value.complete([]) })
+		if (res.code !== 200) return
 		const data = res.data
-		const list = data.rows || []	
+		const list = data.rows || []
 		paging.value.complete(list)
 	}
-	
+
 	const tabChange = (i) => {
 		currentTabIndex.value = i
-		paging.value.reload() 
+		paging.value.reload()
 	}
 	const secondTabChange = (i) => {
 		currentSecondTab.value = i
-		paging.value.reload() 
+		paging.value.reload()
 	}
 	// watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {
 	//     if(newValue[0] == 0) {
@@ -212,11 +212,11 @@
 	//   	}
 	//   paging.value.reload() 
 	// })
-	
+
 	// 资讯数据
 	const newsList = ref([]);
-	
-	
+
+
 	const clickSetting = () => {
 		uni.navigateTo({
 			url: '/pages/user/accountSet/index'
@@ -266,9 +266,26 @@
 				// console.log(JSON.stringify(res));
 				// shibie_image.value = res.tempFilePaths[0];
 				let objStr = encodeURIComponent(JSON.stringify(res))
-				uni.navigateTo({
-					url: '/pages/first/photo/index?objStr=' + objStr
+				uni.showLoading({
+					title:'加载中'
+				})
+				uploadClassify({
+					name: 'file',
+					filePath: res.tempFilePaths[0]
+				}).then(res => {
+					console.log(JSON.stringify(res));
+					let productCategoryId = res.data.level3Id;
+					let productName = res.data.level3;
+					console.log(res.data.level3Id)
+					console.log(res.data.level3)
+
+					uni.navigateTo({
+						url: '/pages/first/photo/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId + '&productName=' + productName
+					});
+				}).finally(res=>{
+					uni.hideLoading();
 				});
+
 			}
 		});
 
