@@ -195,6 +195,14 @@ export function uploadClassify(data) {
 		filePath: data.filePath
 	})
 }
+// 龙蛇图片类别识别
+export function uploadAndClassify(data) {
+	return upload({
+		url: '/file/uploadAndClassify',
+		name: data.name,
+		filePath: data.filePath
+	})
+}
 // 入库图像识别
 export function imageRecognitionText(data) {
 	return upload({

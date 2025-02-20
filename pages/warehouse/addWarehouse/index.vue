@@ -115,7 +115,7 @@
 	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
-	import { warehousing, uploadPost, imageRecognitionText, uploadClassify } from '@/api/product/productTemp.js';
+	import { warehousing, uploadPost, imageRecognitionText, uploadAndClassify } from '@/api/product/productTemp.js';
 	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 	import { BanknoteCaregoryEnum } from "/enum/BanknoteCaregoryEnum";
 	const isSHibie = ref(false);
@@ -275,43 +275,37 @@
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
 				// console.log(JSON.stringify(res));
-
-				// uni.compressImage({
-				// 	src: res.tempFilePaths[0],
-				// 	quality: qualityCompress.value,
-				// 	success: res => {
-				// 		console.log('压缩后：  ' + JSON.stringify(res))
 				addImage.value = res.tempFilePaths[0];
 				shibie_image.value = res.tempFilePaths[0];
 				isSHibie.value = true;
-				
-				uni.showLoading({
-					title:'加载中'
+				uni.compressImage({
+					src: res.tempFilePaths[0],
+					quality: qualityCompress.value,
+					success: res => {
+						console.log('压缩后：  ' + JSON.stringify(res))
+
+
+						uni.showLoading({
+							title: '加载中'
+						})
+						console.log('开始类型识别-----------------------------------------------')
+						uploadAndClassify({
+							name: 'file',
+							filePath: res.tempFilePath
+						}).then(res => {
+							console.log(JSON.stringify(res));
+							addForm.value.productCategoryId = res.data.level3Id;
+							imageForm.value.banknoteType = res.data.level3Id;
+							addForm.value.imageUrls[0] = res.data.url;
+							console.log(res.data.level3Id)
+							console.log('结束类型识别-----------------------------------------------')
+						}).finally(res => {
+							uni.hideLoading();
+						});
+
+
+					}
 				})
-				console.log('开始类型识别-----------------------------------------------')
-				uploadClassify({
-					name: 'file',
-					filePath: addImage.value
-				}).then(res => {
-					console.log(JSON.stringify(res));
-					addForm.value.productCategoryId = res.data.level3Id;
-					imageForm.value.banknoteType = res.data.level3Id;
-					console.log(res.data.level3Id)
-					console.log('结束类型识别-----------------------------------------------')
-				}).finally(res=>{
-					uni.hideLoading();
-				});
-				
-				
-				uploadPost({
-					name: 'file',
-					filePath: addImage.value
-				}).then(res => {
-					console.log(JSON.stringify(res));
-					addForm.value.imageUrls[0] = res.data.url;
-				});
-				// 	}
-				// })
 			}
 		});
 
