@@ -253,7 +253,7 @@
 
 
 			.text-intro1 {
-				width: 136rpx;
+				// width: 136rpx;
 				height: 48rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
@@ -276,7 +276,7 @@
 			}
 
 			.text-intro2 {
-				width: 294rpx;
+				// width: 294rpx;
 				height: 40rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;

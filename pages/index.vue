@@ -262,29 +262,41 @@
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-
-				// console.log(JSON.stringify(res));
+				console.log(JSON.stringify(res));
 				// shibie_image.value = res.tempFilePaths[0];
 				let objStr = encodeURIComponent(JSON.stringify(res))
-				uni.showLoading({
-					title:'加载中'
-				})
-				uploadClassify({
-					name: 'file',
-					filePath: res.tempFilePaths[0]
-				}).then(res => {
-					console.log(JSON.stringify(res));
-					let productCategoryId = res.data.level3Id;
-					let productName = res.data.level3;
-					console.log(res.data.level3Id)
-					console.log(res.data.level3)
 
-					uni.navigateTo({
-						url: '/pages/first/photo/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId + '&productName=' + productName
-					});
-				}).finally(res=>{
-					uni.hideLoading();
-				});
+
+				uni.compressImage({
+					src: res.tempFilePaths[0],
+					quality: 60,
+					success: res => {
+						console.log('压缩后：  ' + JSON.stringify(res))
+						
+						uni.showLoading({
+							title: '加载中'
+						})
+						console.log('开始类型识别-----------------------------------------------')
+						uploadClassify({
+							name: 'file',
+							filePath: res.tempFilePath
+						}).then(res => {
+							console.log(JSON.stringify(res));
+							let productCategoryId = res.data.level3Id;
+							let productName = res.data.level3;
+							console.log(res.data.level3Id)
+							console.log(res.data.level3)
+							console.log('结束类型识别-----------------------------------------------')
+							uni.navigateTo({
+								url: '/pages/first/photo/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId + '&productName=' + productName
+							});
+						}).finally(res => {
+							uni.hideLoading();
+						});
+						
+					}
+				})
+
 
 			}
 		});

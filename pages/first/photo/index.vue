@@ -112,11 +112,6 @@
 		});
 	};
 	const clickAddImage = () => {
-		//过渡代码，接入大模型后要修改
-		// productCategoryId.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
-		// uni.setStorageSync('productType', productCategoryId.value);
-		// imageForm.value.banknoteType = productCategoryId.value;
-		// imageForm.value.productName = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
 		uni.chooseImage({
 			count: 1, //默认9
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
@@ -125,22 +120,31 @@
 				// console.log(JSON.stringify(res));
 				// console.log(JSON.stringify(res.tempFilePaths[0]));
 				shibie_image.value = res.tempFilePaths[0];
-				uni.showLoading({
-					title:'加载中'
+
+				uni.compressImage({
+					src: res.tempFilePaths[0],
+					quality: 60,
+					success: res => {
+						console.log('压缩后：  ' + JSON.stringify(res))
+						uni.showLoading({
+							title: '加载中'
+						})
+						uploadClassify({
+							name: 'file',
+							filePath: res.tempFilePath
+						}).then(res => {
+							console.log(JSON.stringify(res));
+							console.log(res.data.level3Id)
+							productCategoryId.value = res.data.level3Id;
+							uni.setStorageSync('productType', productCategoryId.value);
+							imageForm.value.banknoteType = productCategoryId.value;
+							imageForm.value.productName = res.data.level3;
+						}).finally(res => {
+							uni.hideLoading();
+						});
+					}
 				})
-				uploadClassify({
-					name: 'file',
-					filePath: shibie_image.value
-				}).then(res => {
-					console.log(JSON.stringify(res));
-					console.log(res.data.level3Id)
-					productCategoryId.value = res.data.level3Id;
-					uni.setStorageSync('productType', productCategoryId.value);
-					imageForm.value.banknoteType = productCategoryId.value;
-					imageForm.value.productName = res.data.level3;
-				}).finally(res=>{
-					uni.hideLoading();
-				});
+
 
 			}
 		});
@@ -240,7 +244,7 @@
 				.text-head {
 					display: inline-block;
 					// border-style: dotted;
-					width: 136rpx;
+					// width: 136rpx;
 					height: 34rpx;
 					margin-left: 28rpx;
 					font-family: PingFangSC, PingFang SC;
@@ -265,7 +269,7 @@
 			// margin-bottom: 20rpx;
 
 			.text-shibie-num {
-				width: 112rpx;
+				// width: 112rpx;
 				height: 28rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;

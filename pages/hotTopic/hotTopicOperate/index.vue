@@ -83,7 +83,7 @@
 	const tagIds = ref([]);
 	const tagNames = ref([]);
 	const tagMapList = ref([]);
-	const crownType = ref('1');
+	const crownType = ref('');
 	const more = ref('0');
 
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
