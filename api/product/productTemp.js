@@ -204,12 +204,11 @@ export function uploadAndClassify(data) {
 	})
 }
 // 入库图像识别
-export function imageRecognitionText(data) {
-	return upload({
-		url: '/product/productTemp/imageRecognitionText',
-		name: data.name,
-		filePath: data.filePath,
-		formData: data.formData
+export function imageRecognitionText(params) {
+	return request({
+		url: '/product/productTemp/imageRecognitionText2',
+		method: 'post',
+		params
 	})
 }
 // 外部配号图像识别

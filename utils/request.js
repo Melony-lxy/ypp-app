@@ -4,7 +4,7 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 10000
+let timeout = 50000
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
@@ -50,13 +50,14 @@ const request = config => {
 				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
 				// console.log('auth:'+JSON.stringify(config.header))
 				// console.log('header是：'+JSON.stringify(config.header))
+				// console.log('response:'+JSON.stringify(response))
 				// let [error, res] = response
 				//  if (error) {
 				//    toast('后端接口连接异常')
 				//    reject('后端接口连接异常')
 				//    return
 				//  }
-				// console.log('response:'+JSON.stringify(response))
+				
 				const res = response
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']

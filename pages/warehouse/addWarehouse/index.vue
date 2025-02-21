@@ -115,9 +115,11 @@
 	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
-	import { warehousing, uploadPost, imageRecognitionText, uploadAndClassify } from '@/api/product/productTemp.js';
+	import { warehousing, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { classify } from '@/api/file/file.js';
 	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 	import { BanknoteCaregoryEnum } from "/enum/BanknoteCaregoryEnum";
+	import { uploadToCloud } from '@/utils/uploadHelper';
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
 	const addImage = ref('/static/images/warehouse/addWarehouse/add_image.png');
@@ -137,6 +139,7 @@
 	const scrollLeft = ref(0);
 	const isRukuLoading = ref(false);
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
+	const fileUrl = ref('');
 	const addForm = ref({
 		productCategoryId: "",
 		rateId: "",
@@ -146,6 +149,7 @@
 		storageType: '1'
 	});
 	const imageForm = ref({
+		url: '',
 		crownType: '1',
 		banknoteType: '',
 		joinNum: ''
@@ -258,7 +262,8 @@
 		imageForm.value = {
 			crownType: '1',
 			banknoteType: '',
-			joinNum: ''
+			joinNum: '',
+			url: '',
 		};
 
 		guiziIndex.value = 0;
@@ -274,38 +279,60 @@
 			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
 			sourceType: ['album', 'camera'], //从相册选择
 			success: function(res) {
-				// console.log(JSON.stringify(res));
+				console.log(JSON.stringify(res));
 				addImage.value = res.tempFilePaths[0];
 				shibie_image.value = res.tempFilePaths[0];
 				isSHibie.value = true;
-				uni.compressImage({
-					src: res.tempFilePaths[0],
-					quality: qualityCompress.value,
-					success: res => {
-						console.log('压缩后：  ' + JSON.stringify(res))
+				// uni.compressImage({
+				// 	src: res.tempFilePaths[0],
+				// 	quality: qualityCompress.value,
+				// 	success: res => {
+				// 		console.log('压缩后：  ' + JSON.stringify(res))
 
 
-						uni.showLoading({
-							title: '加载中'
-						})
+				// 		uni.showLoading({
+				// 			title: '加载中'
+				// 		})
+				// 		console.log('开始类型识别-----------------------------------------------')
+				// 		uploadAndClassify({
+				// 			name: 'file',
+				// 			filePath: res.tempFilePath
+				// 		}).then(res => {
+				// 			console.log(JSON.stringify(res));
+				// 			addForm.value.productCategoryId = res.data.level3Id;
+				// 			imageForm.value.banknoteType = res.data.level3Id;
+				// 			addForm.value.imageUrls[0] = res.data.url;
+				// 			console.log(res.data.level3Id)
+				// 			console.log('结束类型识别-----------------------------------------------')
+				// 		}).finally(res => {
+				// 			uni.hideLoading();
+				// 		});
+
+
+				// 	}
+				// })
+
+				console.log('开始上传-----------------------------------------------')
+				uni.showLoading({ title: '上传中...' })
+				uploadToCloud(res.tempFilePaths[0])
+					.then(url => {
+						fileUrl.value = url
+						imageForm.value.url = url
+						addForm.value.imageUrls[0] = url;
 						console.log('开始类型识别-----------------------------------------------')
-						uploadAndClassify({
-							name: 'file',
-							filePath: res.tempFilePath
-						}).then(res => {
-							console.log(JSON.stringify(res));
+						classify(fileUrl.value).then(res => {
+							console.log(JSON.stringify(res))
 							addForm.value.productCategoryId = res.data.level3Id;
 							imageForm.value.banknoteType = res.data.level3Id;
-							addForm.value.imageUrls[0] = res.data.url;
-							console.log(res.data.level3Id)
 							console.log('结束类型识别-----------------------------------------------')
-						}).finally(res => {
-							uni.hideLoading();
-						});
+						})
+					})
+					.finally(() => {
+						uni.hideLoading()
+						console.log('结束上传 -----------------------------------------------')
+					})
 
 
-					}
-				})
 			}
 		});
 
@@ -385,13 +412,14 @@
 		}
 
 
-		let imageData = {
-			name: 'file',
-			filePath: addImage.value,
-			formData: imageForm.value
-		};
+		// let imageData = {
+		// 	name: 'file',
+		// 	filePath: addImage.value,
+		// 	formData: imageForm.value
+		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionText(imageData).then(res => {
+		console.log('开始号码识别-----------------------------------------------')
+		imageRecognitionText(imageForm.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
@@ -438,6 +466,7 @@
 			}
 
 		}).finally(() => {
+			console.log('结束号码识别-----------------------------------------------')
 			isPaused.value = true;
 		})
 	};
@@ -448,11 +477,11 @@
 			success: function(res) {
 				// console.log(res)
 				let platform = res.platform; // 平台（iOS 或 Android）
-				if (platform === 'ios') {
-					qualityCompress.value = 50;
-				} else if (platform === 'android') {
-					qualityCompress.value = 80;
-				}
+				// if (platform === 'ios') {
+				// 	qualityCompress.value = 50;
+				// } else if (platform === 'android') {
+				// 	qualityCompress.value = 80;
+				// }
 			}
 		});
 	});

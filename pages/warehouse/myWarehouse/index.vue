@@ -286,16 +286,6 @@
 	const sellCount = ref(0);
 	const discussCount = ref(0);
 
-	// const crownType = ref('1');
-	// const san = ref('#B6802B');
-	// const shi = ref('#ABABAB');
-	// const bai = ref('#ABABAB');
-	// const pic1 = ref('../../../static/images/warehouse/type_number_open.png');
-	// const pic2 = ref('../../../static/images/warehouse/type_number_close.png');
-	// const pic3 = ref('../../../static/images/warehouse/type_number_close.png');
-	// const tagLittleList = ref([]);
-	// const driectMarginLeft = ref('70rpx');
-
 	//分页相关参数
 	const items = ref([]);
 	const pagingWarehouse = ref(null); // 无更多数据标志
@@ -387,10 +377,6 @@
 		});
 	};
 	const jumpAdd = () => {
-		// matchSuccessList.value = [{type:'1',firstNumber:'J012345671',lastNumber:'J012345680'}];
-		// tag100AddedList.value = [{firstNumber:'J012345671',lastNumber:'J012345680'}];
-		// popupPeihao.value.open();
-		// popupPeihao100.value.open();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
 		});
@@ -510,9 +496,9 @@
 		} else {
 			// isRuku.value = uni.getStorageSync('isRuku');
 			loginSuccess();
-			setTimeout(() => {
-				pagingWarehouse.value.reload();
-			}, 500);
+			// setTimeout(() => {
+			// 	pagingWarehouse.value.reload();
+			// }, 500);
 
 		}
 
