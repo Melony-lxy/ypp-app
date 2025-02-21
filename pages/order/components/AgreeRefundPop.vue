@@ -14,49 +14,62 @@
       <view class="section-box">
         <view class="header-title">买家退货，请填写您的收货地址</view>
         <uni-forms :modelValue="formData" ref="formDom" :rules="rules" label-width="180rpx">
-		  <uni-forms-item label="收货人姓名" name="receiverName" required>
-			<uni-easyinput v-model="formData.receiverName" :inputBorder="false" placeholder="请输入真实姓名" />
+		  <uni-forms-item label="收货人姓名" name="refundUserName" required>
+			<uni-easyinput v-model="formData.refundUserName" :inputBorder="false" placeholder="请输入真实姓名" />
 		  </uni-forms-item>
-		  <uni-forms-item label="手机号" name="tel" required>
-		  	 <uni-easyinput v-model="formData.tel" placeholder="请输入手机号" :inputBorder="false" />
-		  </uni-forms-item>
-		  
-		  <uni-forms-item label="所在地区" name="city" required>
-		  	 <uni-data-select v-model="formData.city" :localdata="cityList" @change="cityChange" :inputBorder="false"></uni-data-select>
+		  <uni-forms-item label="手机号" name="refundUserPhone" required>
+		  	 <uni-easyinput v-model="formData.refundUserPhone" type="number" placeholder="请输入手机号" :inputBorder="false" />
 		  </uni-forms-item>
 		  
+		  <uni-forms-item label="所在地区" name="refundUserCity" required>
+			  <view style="text-align: right; margin-top: 18rpx;font-size: 30rpx;" @click="areaSelectPop=true">
+			     <text v-if="formData.refundUserCity">{{ formData.refundUserCity }}</text>
+				 <text v-else style="color: #ABABAB;">选择地区</text>
+			  </view>
+		  	 <uni-easyinput style="width: 1rpx; height: 1rpx; opacity: 0;" v-model="formData.refundUserCity" :inputBorder="false" />
+		  </uni-forms-item>
 		  
-          <uni-forms-item label="详细地址" name="address" required>
-            <uni-easyinput type="textarea" autoHeight v-model="formData.address" :inputBorder="false" placeholder="请输入详细地址" />
+          <uni-forms-item label="详细地址" name="refundUserAddress" required>
+            <uni-easyinput type="textarea" autoHeight v-model="formData.refundUserAddress" :inputBorder="false" placeholder="请输入详细地址" />
           </uni-forms-item>
 
         </uni-forms>
       </view>
       <button class="subimt-btn" @tap="submitHandle">确定发送</button>
     </view>
+	<AreaSelect
+	  v-if="areaSelectPop" 
+	  @close="areaSelectPop=false" 
+	  @optionSelected="handleOptionSelected" />
   </uni-popup>
+
 </template>
 
 
 <script setup>
-import { computed, ref, reactive } from "vue"
+import { computed, ref, reactive, nextTick } from "vue"
+import { confirmAfterSales } from '/api/order/order.js'
+import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
 const popup = ref(null)
 const formDom = ref(null)
+const areaSelectPop = ref(false)
+const emits = defineEmits(['callBack', 'closePop'])
+const afterSaleCode = ref('')
 const cityList = ref([
 	{ value: 0, text: "上海" },
 	{ value: 1, text: "北京" },
 	{ value: 2, text: "深圳" }
 ])
-const formData = reactive({
-  receiverName: '',
-  tel: '',
-  city: '',
-  address: ''
+const formData = ref({
+  refundUserName: '',
+  refundUserPhone: '',
+  refundUserCity: '',
+  refundUserAddress: ''
 })
 
 //校验
 const rules = ref({
-  receiverName: {
+  refundUserName: {
     rules: [
       {
         required: true,
@@ -64,7 +77,7 @@ const rules = ref({
       }
     ]
   },
-  tel: {
+  refundUserPhone: {
     rules: [
       {
         required: true,
@@ -72,7 +85,7 @@ const rules = ref({
       }
     ]
   },
-  city: {
+  refundUserCity: {
     rules: [
       {
         required: true,
@@ -80,31 +93,51 @@ const rules = ref({
       }
     ]
   },
-  address: {
+  refundUserAddress: {
     rules: [
       {
         required: true,
-        errorMessage: '请输入您的退货原因',
+        errorMessage: '请输入',
       }
     ]
   },
 })
 
-const cityChange = (e) => {
-  // console.log(e)
-}
 const submitHandle = () => {
   formDom.value.validate().then(res => {
-    // console.log(res)
+    confirmAfterSalesHandle()
   })
 }
 
-const openPop = () => {
+const openPop = (v) => {
+  afterSaleCode.value = v.afterSaleCode
   popup.value.open()
 }
 
 const closePop = () => {
   popup.value.close()
+  setTimeout(() => {
+	emits('closePop')
+  }, 600)
+}
+
+const handleOptionSelected = (arg) => {
+  formData.value.refundUserCity = arg.areaAll
+}
+
+const confirmAfterSalesHandle = async() => {
+  const { refundUserName, refundUserPhone, refundUserCity, refundUserAddress } = formData.value
+  const params = {
+	  isAgree: 1, //0表示拒绝 1表示同意
+	  afterSaleCode: afterSaleCode.value, 
+	  refundUserName,
+	  refundUserAddress,
+	  refundUserCity,
+	  refundUserPhone
+	}
+  const res = await confirmAfterSales(params)
+  if(res.code !== 200) return
+  emits('callBack')
 }
 
 defineExpose({ openPop })
@@ -154,6 +187,7 @@ defineExpose({ openPop })
     margin-bottom: 20rpx;
 
     ::v-deep {
+	  .uni-textarea-textarea { text-align: right;}
 	  .uni-forms-item__label {
 		font-weight: 400;
 		font-size: 30rpx;

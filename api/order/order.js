@@ -175,3 +175,28 @@ export function confirmAfterSales(data) {
 		data: data
 	})	
 }
+//更新售后订单
+export function updateAfterSales(data) {
+	return request({
+		url: '/order/orderBuyer/updateAfterSales',
+		method: 'post',
+		data: data
+	})	
+}
+
+//买方进行退货
+export function returnShipment(data) {
+	return request({
+		url: '/order/orderBuyer/returnShipment',
+		method: 'post',
+		data: data
+	})	
+}
+//撤销售后
+export function cancelAfterSales(data) {
+	return request({
+		url: '/order/orderBuyer/cancelAfterSales',
+		method: 'post',
+		data: data
+	})	
+}

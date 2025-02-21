@@ -12,8 +12,14 @@
 
     <view class="pop-body">
       <view class="section-box">
-        <view class="header-title">添加拒绝原因</view>
         <uni-forms :modelValue="formData" ref="formDom" :rules="rules">
+		  <block v-if="(afterSaleDetailVO.afterSaleReasonId === 21) || (afterSaleDetailVO.afterSaleTypeId === 21)">
+			  <view class="header-title">物流信息</view>
+			  <uni-forms-item name="rejectTrackingNumbers" label="" required>
+				  <uni-easyinput v-model="formData.rejectTrackingNumbers" placeholder="请填写快递单号" />
+			  </uni-forms-item>
+		  </block>
+		  <view class="header-title">添加拒绝原因</view>
           <uni-forms-item name="reasonDesc" label="" required>
             <uni-easyinput type="textarea" v-model="formData.reasonDesc" placeholder="请输入拒绝退货的原因吧" />
           </uni-forms-item>
@@ -33,22 +39,26 @@
 import { computed, ref, reactive } from "vue"
 import { confirmAfterSales } from '/api/order/order.js'
 const emit = defineEmits(['closePop', 'callBack'])
-const props = defineProps({
-  afterSaleCode: {
-    type: String,
-    default: ''
-  }
-})
-
+const afterSaleDetailVO = ref(null)
+const afterSaleCode = ref('')
 const popup = ref(null)
 const formDom = ref(null)
 const formData = ref({
+  rejectTrackingNumbers: '', //仅退款里面的未发货并且没有物流单号才显示
   reasonDesc: '',
   unAgreePictUrls: []
 })
 
 //校验
 const rules = ref({
+  rejectTrackingNumbers: {
+    rules: [
+      {
+        required: true,
+        errorMessage: '请填写快递单号',
+      }
+    ]
+  },	
   reasonDesc: {
     rules: [
       {
@@ -70,23 +80,27 @@ const submitHandle = () => {
 }
 
 const confirmAfterSalesHandle = async() => {
-  const { reasonDesc, unAgreePictUrls } = formData.value
+  const { reasonDesc, unAgreePictUrls, rejectTrackingNumbers } = formData.value
   const params = {
 	  isAgree: 0, //0表示拒绝 1表示同意
 	  reason: reasonDesc,
 	  unAgreePictUrls,
-	  afterSaleCode: props.afterSaleCode,
+	  afterSaleCode: afterSaleCode.value,
+	  rejectTrackingNumbers: '',
 	  refundUserName: "",
 	  refundUserAddress: "",
 	  refundUserCity: "",
 	  refundUserPhone: ""
 	}
   const res = await confirmAfterSales(params)
+  if(res.code !== 200) return
   emit('callBack')
   closePop()
 }
 
-const openPop = () => {
+const openPop = (_afterSaleDetailVO) => {
+  afterSaleDetailVO.value = _afterSaleDetailVO
+  afterSaleCode.value = _afterSaleDetailVO.afterSaleCode
   popup.value.open()
 }
 

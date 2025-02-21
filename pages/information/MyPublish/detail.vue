@@ -574,8 +574,13 @@ const submitAfter = ()=> {
 	  duration: 2000
 	})  
   }												   
-  const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
-  uni.reLaunch({ url: pageUrl })	
+  // const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
+  if(id.value) {
+	  uni.navigateBack({ delta: 1 })
+  } else {
+	 uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess` })	 
+  }
+  
 }
 
 const getPublishPackageDetailsHandle = async() => {
