@@ -4,7 +4,7 @@
     <custom-nav-bar>我卖出的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
-      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
+      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="currentTabStatus === item.code && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
         <text v-if="item.count" class="count">{{ item.count }}</text>
@@ -168,7 +168,25 @@
             <view class="action-row">
               <!-- 待处理 -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-			  <button class="btn btn-confirm" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">处理售后</button>
+			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">拒绝</button>
+			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
+			</block>
+			<!-- 拦截中（仅退款） -->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
+			  <button class="btn">平台介入</button>
+			  <button class="btn btn-confirm">确认收货同意退款</button>
+			</block>
+			<!-- 待收货(退货退款) -->
+	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
+			  <button class="btn">平台介入</button>
+			  <button class="btn">拒收</button>
+			  <button class="btn btn-confirm">确认收货同意退款</button>
+			</block> -->
+			<!-- 待收货(退货退款) -->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+			  <button class="btn">平台介入</button>
+			  <button class="btn">拒收</button>
+			  <button class="btn btn-confirm">确认收货同意退款</button>
 			</block>
 			<!-- 已拒绝 -->
 	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
@@ -209,9 +227,6 @@
     </SelectAfterSalesTypePop>
     <!-- 平台介入 -->
     <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
-    <!-- 拒绝 -->
-    <Refuse ref="refuseDom"></Refuse>
-
     <!-- 售后确认pop -->
     <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
@@ -220,6 +235,10 @@
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 修改价格 -->
 	<EditPrice ref="editPriceDom" @callBack="paging.reload()" />
+	<!-- 拒绝 -->
+	<Refuse ref="refuseDom" @callBack="paging.reload()" />
+	<!-- 同意退货退款 -->
+	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="paging.reload()" />
   </view>
 </template>
 <script setup>
@@ -230,6 +249,7 @@ import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index
 import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
+import AgreeRefundPop from '../components/AgreeRefundPop.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
@@ -401,10 +421,18 @@ const openPlatformInterventionPop = () => {
 
 //拒绝
 const refuseDom = ref(null)
-const openRefusePop = () => {
-  refuseDom.value.openPop()
+const openRefusePop = (afterSaleInfoVO) => {
+  refuseDom.value.openPop(afterSaleInfoVO)
 }
-
+//售后同意
+const agreeRefundDom = ref(null)
+const showAgreePop = ref(false)
+const agreeSetting = (_afterSaleCode) => {
+	showAgreePop.value = true
+	nextTick(() => {
+	  agreeRefundDom.value.openPop(_afterSaleCode)
+	})
+}
 //提醒收货
 const remindHandle = async(orderCode) => {
   const res = await urgReceiptOrderItems({ orderCode })
@@ -428,6 +456,11 @@ const goAdduceEvidence = () => {
 const setIsShowPop = (v) => {
   isShowPop.value = v
 }
+
+onLoad((e) => {
+  const _currentTabStatus = e.currentTabStatus * 1 || ''
+  currentTabStatus.value = _currentTabStatus
+})
 
 defineExpose({ isShowPop })
 /** 保证金加入后，有5个超时  

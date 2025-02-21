@@ -1,7 +1,7 @@
 // 应用全局配置
 const config = {
 	//正式环境url地址
-	baseUrl: 'https://yipinhui.shop/behind',
+	// baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
 	baseUrl: '/apibehind',
 	//测试环境url地址1.2.0版本上线,议价个数问题修复

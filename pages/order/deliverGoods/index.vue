@@ -32,14 +32,24 @@
             </view>
           </view>
         </block>
-
       </view>
       <!-- card-section END -->
       <!-- card-section start -->
       <view class="card-section">
         <view class="addressee-panel">
           <text class="icon-left">收</text>
-          <view class="addressee-info">
+		  <!-- 买家退货 -->
+		  <view class="addressee-info" v-if="dataInfo.orderStatus ==99004">
+		    <view class="title-h2">收件人信息</view>
+		    <view class="user-row">
+		      <text class="nick">{{ dataInfo.afterSaleDetailVO.refundUserName }}</text>
+		      <text class="tel">{{ dataInfo.afterSaleDetailVO.refundUserPhone }}</text>
+		  		<text class="copy-btn" @click="copyClipboar(dataInfo.refundUserPhone)">复制</text>
+		    </view>
+		    <view class="address-row">{{ dataInfo.afterSaleDetailVO.refundUserCity }} {{ dataInfo.afterSaleDetailVO.refundUserAddress }}   <text class="copy-btn" @click="copyClipboar(`${dataInfo.refundUserCity}${dataInfo.refundUserAddress}`)">复制</text></view>
+		  </view>
+		  <!-- 卖家发货 -->
+          <view class="addressee-info" v-else>
             <view class="title-h2">收件人信息</view>
             <view class="user-row">
               <text class="nick">{{ dataInfo.addressUserName }}</text>
@@ -75,7 +85,7 @@
 </template>
 <script setup>
 import { ref, watchEffect } from 'vue'
-import { getSellerOrderDetail, shipOrderItems } from '@/api/order/order.js'
+import { getSellerOrderDetail, getBuyerOrderDetail, shipOrderItems, returnShipment } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
@@ -103,11 +113,15 @@ const submitHandle = async () => {
     })
     return
   }
-  const res = await shipOrderItems(params)
+
+  const res = (dataInfo.value.orderStatus == 99004) ? await returnShipment({
+	 refundTrackingNumbers: formData.value.trackingNumber,
+	 returnShipmentUrls: sentPictUrls,
+	 afterSaleCode: dataInfo.value.afterSaleDetailVO.afterSaleCode
+  })  :  await shipOrderItems(params)
   if (res.code === 200) {
-    uni.navigateTo({
-      url: '/pages/order/mySold/index'
-    })
+	let url = (dataInfo.value.orderStatus == 99004) ? '/pages/order/myBought/index' : '/pages/order/mySold/index'
+    uni.navigateTo({ url })
   }
 }
 
@@ -131,9 +145,10 @@ const getUploadImg = (imgList) => {
   formData.value.sentPictUrls = imgList.join(',')
 }
 
-const getSellerOrderDetailHandle = async (orderCode) => {
+const getSellerOrderDetailHandle = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
-  const res = await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
+  const res = pageType == 1 ? await getBuyerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
+							: await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if (res.code !== 200) return
   const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
@@ -148,7 +163,8 @@ const getSellerOrderDetailHandle = async (orderCode) => {
 onLoad((e) => {
   const _orderCode = e.orderCode
   orderCode.value = _orderCode
-  getSellerOrderDetailHandle(_orderCode)
+  // e.pageType == 1买家去退货  2:卖家去发货
+  getSellerOrderDetailHandle(_orderCode, e.pageType || 2)
 })
 </script>
 <style scoped lang="scss">
