@@ -200,3 +200,11 @@ export function cancelAfterSales(data) {
 		data: data
 	})	
 }
+// 确认买方已退货
+export function confirmReturnItem(data) {
+	return request({
+		url: '/order/orderSeller/confirmReturnItem',
+		method: 'post',
+		data: data
+	})	
+}

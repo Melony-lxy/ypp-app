@@ -595,7 +595,9 @@ defineExpose({ openPop })
     padding: 20rpx;
     margin-bottom: 20rpx;
 	font-size: 28rpx;
-	height: 1052rpx;
+	min-height: 1052rpx;
+	max-height: 96vh;
+	overflow-y: auto;
 	
 	.info-row { 
 		margin-bottom: 20rpx;

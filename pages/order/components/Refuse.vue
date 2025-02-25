@@ -86,7 +86,7 @@ const confirmAfterSalesHandle = async() => {
 	  reason: reasonDesc,
 	  unAgreePictUrls,
 	  afterSaleCode: afterSaleCode.value,
-	  rejectTrackingNumbers: '',
+	  rejectTrackingNumbers,
 	  refundUserName: "",
 	  refundUserAddress: "",
 	  refundUserCity: "",

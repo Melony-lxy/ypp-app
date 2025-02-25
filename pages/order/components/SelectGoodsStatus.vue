@@ -46,7 +46,7 @@ const confirmAfterSalesHandle = async() => {
 	}
 	const params = {
 		isAgree: 1, //0表示拒绝 1表示同意
-		afterSaleCode: confirmAfterSales.value,
+		afterSaleCode: afterSaleCode.value,
 		isSentItem: selectId.value
 	}
   const res = await confirmAfterSales(params)

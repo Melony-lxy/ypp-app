@@ -1,9 +1,10 @@
 <!-- 售后进度 -->
 <template>
   <view class="section-box bg">
+	  {{ currentStep }}
 	  <view class="step-section" style="margin-right: -30rpx;">
 		<view class="step-cell" v-for="(step, i) in _STEP_LIST" :key="`s-${i}`"
-		  :class="{ current: step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
+		  :class="{ current: !!step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
 		  <text class="step-number">{{ step.index }}</text>
 		  <view class="step-info">{{ step.desc }}</view>
 		</view>
@@ -17,7 +18,6 @@
 			</view>
 		</block>
 		<block v-if="orderStatus === 99002">
-			<block v-if="data.reason">
 				<view class="title ver-mid">
 					<view><image class="info-icon" src="/static/images/order/info.png"></image>卖家已拒绝</view>
 					<view class="view-history">
@@ -32,13 +32,19 @@
 					 <image :data-src="img" mode="aspectFit" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
 				  </view>
 				</view>
-			</block>
 		</block>
 		<!-- 拦截中 -->
 		<block v-if="orderStatus === 99003">
 			<view class="title">卖家已同意，订单拦截中</view>
 			<view class="desc">
 			  卖家拦截中，请您耐心等待
+			</view>
+		</block>
+		<!-- 待退货 -->
+		<block v-if="orderStatus === 99004">
+			<view class="title">卖家已同意</view>
+			<view class="desc">
+			  请您在48小时内退回商品，超时订单将自动关闭
 			</view>
 		</block>
 	  </block>
@@ -61,12 +67,22 @@
 			  <label>快递单号:</label>
 			  <view class="value">{{ data.refundTrackingNumbers }} | <text class="color_deep" @click="copyClipboar(data.refundTrackingNumbers)">复制</text></view>
 			</view>
+			<view style="color: #ABABAB; padding: 22rpx 0 6rpx;">上传照片：</view>
 			<view class="image-list">
 			  <view class="image-cell" v-for="img in data.returnShipmentUrls">
 				 <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.returnShipmentUrls)"></image>
 			  </view>
 			</view>
-		</block> 
+		</block>
+		<!-- 退款完毕 -->
+		<block v-if="orderStatus === 99010">
+			<view class="title ver-mid">
+				<view><image class="info-icon" src="/static/images/order/success.png"></image>退款成功 ¥290000.00</view>
+			</view>
+		</block>
+		
+		
+		<block v-if="orderStatus !== 99010">
 			<view class="title font30" style="padding-top: 20rpx;">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因</view>
 			<view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
 			<view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
@@ -78,9 +94,9 @@
 			</view>
 			<view class="ver-mid spe-row">
 				<view class="label">退款金额</view>
-				<view class="value">¥290000.00</view>
+				<view class="value">¥{{ data.refundAmt }}</view>
 			</view>
-		 
+		</block> 
 	  </block>
   </view>
 </template>
@@ -106,7 +122,11 @@ const _STEP_LIST = computed(() => {
   return props.pageType == 1 ? processNodeInfoVO.buyerNodes : processNodeInfoVO.sellerNodes
 })
 
-const currentStep = _STEP_LIST.value.filter(item => item.ifExec)[0]['index']
+
+const currentStep = computed(() => {
+  const _c = _STEP_LIST.value.filter(item => item.ifExec)
+  return  _c ? [0]['index'] : ''
+})
 
 const copyClipboar = async(value) => {
 	uni.setClipboardData({
@@ -275,7 +295,6 @@ const previewImage = (i, list) => {
       font-size: 34rpx;
       color: #2C2E3A;
       margin-bottom: 4rpx;
-      margin-bottom: 14rpx;
 	  position: relative;
 	  z-index: 1;
 	  .view-history {

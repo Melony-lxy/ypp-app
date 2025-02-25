@@ -21,9 +21,6 @@
 
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
-	  <block v-if="isAfterSale">
-		  <StepAfterSale  :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :orderStatus="orderStatus" />
-	  </block>
       <!-- 待支付 待收货-->
       <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2">
         <view class="address">{{ dataInfo.address }}</view>
@@ -50,7 +47,8 @@
 				</view>
 				<view class="right-info">
 				  <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
-				  <view class="desc line2">{{ dataInfo.descriptionDetails }}</view>
+				  <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+				  <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 				</view>
 			  </view>
 			  <view v-if="dataInfo.crownNumbers && dataInfo.crownNumbers.length" v-for="(item, i) in dataInfo.crownNumbers" :key="`list-${i}`">
@@ -60,36 +58,6 @@
 		  
           <!-- order-info-box start -->
           <view class="order-info-box">
-			<block v-if="isAfterSale">
-				<block v-if="pageType==1">
-					<view class="order-item">
-					  <label>退款原因:</label>
-					  <view class="value"><text class="color_deep">{{ afterSaleDetailVO.afterSaleReasonDesc }}</text></view>
-					</view>
-					<view v-if="afterSaleDetailVO.otherReasonDesc" style="text-align: right; color: #ABABAB;">{{ afterSaleDetailVO.otherReasonDesc }}</view>
-					<view class="order-item" v-if="afterSaleDetailVO.submitAfterReasonPictUrls.length">
-					   <label>退款上传图片:</label>
-					 </view>
-					<view class="imageListBox">
-						<view v-for="(image, i) in afterSaleDetailVO.submitAfterReasonPictUrls" class="image-item">
-						   <image class="uni-uploader__img" :src="image" @tap="previewImage(i, afterSaleDetailVO.submitAfterReasonPictUrls)" mode="aspectFit" :data-src="image"></image>
-						</view>
-					</view>
-					<view class="order-item">
-					  <label>退款金额:</label>
-					  <view class="value price">¥{{ afterSaleDetailVO.refundAmt }}</view>
-					</view>
-				</block>
-				<view class="order-item">
-				  <label>订单编号:</label>
-				  <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text></view>
-				</view>
-				<view class="order-item">
-				  <label>申请时间:</label>
-				  <view class="value">{{ afterSaleDetailVO.createTime }}</view>
-				</view>
-			</block>
-			<block v-else>
             <view class="order-item" v-if="dataInfo.referencePrice">
               <label>参考总价:</label>
               <view class="value price">¥{{ dataInfo.referencePrice }}</view>
@@ -132,7 +100,6 @@
 					<image class="uni-uploader__img" :src="image" @tap="previewImage(i, dataInfo.sentPictUrls)" mode="aspectFit" :data-src="image"></image>
 				</view>
 			</view>
-			</block>
           </view>
         </view>
 <!--       <view class="toggle-btn" @click="toggleEvent" :class="IS_SHOW_ALL ? 'opened' : ''">
@@ -160,44 +127,6 @@
 		</button>
 		<!-- 买家 -->
 		<block v-if="pageType == 1">
-			<!-- 买家售后 -->
-			<view v-if="isAfterSale" class="right-info">
-			  <view class="btn-group">
-				<!-- 等待卖家处理 -->
-				<block v-if="(orderStatus === 99001)">
-				  <button class="btn">平台介入</button>
-				  <button class="btn" @tap="applyAfterSales(orderSource, dataInfo , true)">更新售后</button>
-				  <button class="btn btn-confirm">撤销申请</button>
-				</block>
-				<!-- 卖家已拒绝您的申请 -->
-				<block v-if="orderStatus === 99002">
-				  <button class="btn" style="margin-left: 0;">平台介入</button>
-				  <button class="btn" @tap="applyAfterSales(orderSource, dataInfo , true)">更新售后</button>
-				  <button class="btn btn-confirm">撤销申请</button>
-				</block>
-				<!-- 拦截中 -->
-				<block v-if="orderStatus === 99003">
-				   <button class="btn btn-confirm">平台介入</button>
-				</block>
-				<!-- 商家已同意您的售后申请 -->
-				<block v-else-if="orderStatus === '004'">
-					<navigator url="/pages/order/deliverGoods/index">
-						<button class="btn btn-confirm">去退货</button>
-				   </navigator>
-				</block>
-				<!-- 商家已拒收了您发的商品 -->
-				<block v-else-if="orderStatus === '006'">
-					<button class="btn">平台介入</button>
-					  <button class="btn btn-confirm">确认收货</button>
-				</block>
-				<!-- 平台介入结束 -->
-				<block v-else-if="orderStatus === '010'">
-					<button class="btn">查看结果</button>
-					<button class="btn btn-confirm">关闭申请</button>
-				</block>
-			  </view>
-			</view>
-			<!-- 买家售后END -->
 			<!--支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
@@ -248,29 +177,6 @@
 		</block>
 		<!-- 卖家 -->
 		<block v-if="pageType == 2">
-			<!-- 买家售后 -->
-			<view v-if="isAfterSale" class="right-info">
-			  <view class="btn-group">
-				<!-- 等待卖家处理 || 卖家已拒绝您的申请 -->
-				<block v-if="(orderStatus === 99001)">
-				  <!-- <button class="btn btn-confirm">处理售后</button> -->
-				  <button class="btn" @click="refuseDom.openPop(afterSaleDetailVO)">拒绝</button>
-				  <button class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意</button>
-				</block>
-				<!-- 拦截中（仅退款） -->
-				<block v-if="(orderStatus === 99003)">
-				  <button class="btn">平台介入</button>
-				  <button class="btn btn-confirm">确认收货同意退款</button>
-				</block>
-				<!-- 待收货(退货退款) -->
-				<block v-if="(orderStatus === 99005)">
-				  <button class="btn small" style="margin-left: 0;">平台介入</button>
-				  <button class="btn small">拒收</button>
-				  <button class="btn btn-confirm small">确认收货同意退款</button>
-				</block>
-			  </view>
-			</view>
-			<!-- 买家售后END -->
 			<!-- 支付保证金 -->
 			<block v-if="orderStatus === 11">
 			  <view class="right-info">
@@ -353,53 +259,16 @@
   </custom-confirm>
   <!-- 修改价格 -->
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
-  <!-- 同意退货退款 -->
-  <AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="goToList(2)" />
-  <!-- 拒绝 -->
-  <Refuse ref="refuseDom" @callBack="goToList(2)" />
-  <!-- 选择售后类型pop -->
-  <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)" @closePop="isShowAfterSales=false" />
-  <!-- 请选择当前物品状态 -->
-  <SelectGoodsStatus ref="selectGoodsStatusDom" />
   </view>
 </template>
 
-
 <script setup>
-/***
-我买到的
-const MAP_STATUS = ref({
-  0: "待支付",
-  1: "售后中",
-  2: "退款",
-  3: "交易成功",
-  4: "交易关闭",
-  5: "异常",
-  6: "待收货",
-  7: "待签收",
-  8: "平台介入中",
-})
-我卖出的订单状态
-const MAP_STATUS = ref({
-  1: "售后中",
-  3: "交易成功",
-  4: "交易关闭",
-  5: "异常",
-  8: "平台介入中", 
-  10: "已提交",
-  11: "待发货",
-  12: "已发货"
-})
-
-**/
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, confirmAfterSales } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem } from '@/api/order/order.js'
+import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import EditPrice from '../components/EditPrice.vue'
-import StepAfterSale from '../components/StepAfterSale.vue'
-import AgreeRefundPop from '../components/AgreeRefundPop.vue'
-import Refuse from '../components/Refuse.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -423,7 +292,6 @@ const payInfo = ref({
 	price: ''
 })
 
-const afterSaleDetailVO = ref(null) //售后Obj
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -511,7 +379,6 @@ const SELLER_TITLE = {
 
 const getTitle = computed(() => {
 	const { orderStatus = '' } = dataInfo.value
-	if(orderStatus.toString().includes(99)) return pageType.value === 1 ? '售后详情' : '处理售后'
 	return ((pageType.value === 1) ? BUYER_TITLE[orderStatus.value] : SELLER_TITLE[orderStatus.value]) ||  '订单详情'
 })
 
@@ -537,33 +404,6 @@ const remidMarginPay = async(orderCode) => {
   	duration: 2000,
   	icon:"none"
   })	
-}
-//售后同意
-const agreeRefundDom = ref(null)
-const showAgreePop = ref(false)
-const selectGoodsStatusDom = ref(false)
-const agreeSetting = async (_afterSaleVO) => {
-	const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleVO
-	// 退货退款
-	if(afterSaleTypeId === 1) {
-	  showAgreePop.value = true
-	  nextTick(() => {
-	    agreeRefundDom.value.openPop(afterSaleCode)
-	  })
-	  return
-	}
-	//仅退款
-	if(afterSaleReasonId === 21) { //未收到货
-		selectGoodsStatusDom.value.openPop(afterSaleCode) 
-	} else { // 直接同意[仅退款和商家协商一致]
-		const params = {
-		  isAgree: 1, //0表示拒绝 1表示同意
-		  afterSaleCode: afterSaleCode
-		}
-	   const res = await confirmAfterSales(params)
-	   if(res.code !== 200)
-	   goToList(2)
-	}
 }
 
 //支付保证金
@@ -606,12 +446,6 @@ const editPriceEvent = (row) => {
 	editPriceDom.value.openPop({ totalPrice, orderCode })
 }
 
-//判断是否为售后
-const isAfterSale = computed(() => {
-    const { orderStatus } = dataInfo.value
-	return orderStatus.toString().includes(99)
-})
-
 //预览
 const previewImage = (i, list) => {
   const currentImg = list[i]
@@ -651,7 +485,6 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '003': commonDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
-  afterSaleDetailVO.value = map[_orderSource].afterSaleDetailVO
   const { itemImageUrl, pictureDetails } = dataInfo.value
   const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
   const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
@@ -672,18 +505,6 @@ const goToPublishDetail = () => {
 	uni.navigateTo({ url })
 }
 
-//申请售后
-const isShowAfterSales = ref(false)
-const selectAfterSalesDom = ref(null)
-//isUpdate是否更新售后，只显示退款
-const applyAfterSales = (orderSource, item, isUpdate = false) => {
-  isShowAfterSales.value = true
-  const obj = deepCopy(item)
-  obj.orderSource = orderSource
-  nextTick(() => {
-	 selectAfterSalesDom.value.openPop(obj, isUpdate)
-  })
-}
 
 onLoad((e) => {
   orderStatus.value = e.orderStatus * 1
@@ -866,8 +687,11 @@ onLoad((e) => {
 	  }
 	}
 	.btn.small {
-		font-size: 26rpx;
-		min-width: 110rpx;
-		margin-left: 6rpx;
+		min-width: 115rpx;
+		margin-left: 10rpx;
+	}
+	.btn.line2-spe {
+	  line-height: 30rpx;
+	  padding: 9rpx 30rpx 0;
 	}
 </style>

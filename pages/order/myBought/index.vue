@@ -123,7 +123,7 @@
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
 			  	<button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>
 			  </block>
-			  <!-- 商家已同意您的售后申请 -->
+			  <!-- 待退货 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
 				  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}&pageType=1`">
 				  	<button class="btn btn-confirm">去退货</button>
@@ -192,14 +192,14 @@
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
 		    <view class="action-row">
-				<!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+				<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
 		  		<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
 		    </view>
 		  </block>
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-              <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+              <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -354,9 +354,9 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (orderStatus === 99) {
+  if (currentTabStatus.value === 99) {
 	// pageType: 1 我买到的  2:我卖出的
-    url = `/pages/order/orderDetail/afterSalesDetail_buyer?${paramsUrl}&afterSalesType=${afterSalesStatus}`
+    url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
   //异常订单
   if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
@@ -427,7 +427,6 @@ const confirmCallBackHandle = async() => {
     duration: 1500,
   })
   paging.value.reload()
-
 }
 
 const openCancelAfterPop = (item) => {
