@@ -22,7 +22,7 @@
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
       <!-- 待支付 待收货-->
-      <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2">
+      <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2 && dataInfo.transactionMode">
         <view class="address">{{ dataInfo.address }}</view>
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
       </view>
@@ -160,8 +160,13 @@
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <!-- <button class="btn">申请售后</button> -->
-			      <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button>
+				  <block v-if="dataInfo.transactionMode === 0">
+					 <button class="btn btn-confirm" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
+				  </block>
+				  <block v-else>
+					 <!-- <button class="btn">申请售后</button> -->
+					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button> 
+				  </block>
 			    </view>
 			  </view>
 			</block>	
@@ -212,19 +217,25 @@
 			<!-- 卖家去发货（待发货） -->
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
-				<navigator :url="`/pages/order/deliverGoods/index?orderCode=${orderCode}`">
-				  <view class="pay-btn">
-					<view class="pay">去发货</view>
-					<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
-						<uni-countdown
-							:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
-							:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
-							:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
-							:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
-							:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
-					</view>
-				  </view>
-				</navigator>
+				<view class="btn-group" v-if="dataInfo.transactionMode === 0">
+					<button class="btn" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
+					<button class="btn btn-confirm" @click="confirmOrder(dataInfo.orderCode)">确认订单</button>
+				</view>
+				<block v-else>
+					<navigator :url="`/pages/order/deliverGoods/index?orderCode=${orderCode}`">
+					  <view class="pay-btn">
+						<view class="pay">去发货</view>
+						<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
+							<uni-countdown
+								:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
+								:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
+								:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
+								:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
+								:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+						</view>
+					  </view>
+					</navigator>
+				</block>
 			  </view>
 			</block>
 			<!-- 待发货 -->
@@ -263,7 +274,7 @@
 </template>
 
 <script setup>
-import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem } from '@/api/order/order.js'
+import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
@@ -326,6 +337,36 @@ const canclOrderCallBack = async () => {
   uni.navigateTo({
     url: '/pages/order/myBought/index'
   })
+}
+
+//非担保交易关闭订单
+const closeOrderHandle = async(orderCode) => {
+  const res = await closeOrder({ orderCode })
+  uni.showToast({
+  	title: '关闭成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  uni.navigateTo({
+    url:  pageType.value == 1 ? '/pages/order/myBought/index' : '/pages/order/mySold/index'
+  })
+}
+
+//确认订单
+const confirmOrder = async(orderCode) => {
+  const params = {
+    sentPictUrls: [],
+    trackingNumber: '',
+    orderCode,
+  }
+  const res = await shipOrderItems(params)
+  if(res.code !== 200) return
+  uni.showToast({
+  	title: '确认成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  uni.redirectTo({ url: '/pages/order/mySold/index' })
 }
 
 //售后 跳回列表售后
@@ -491,7 +532,7 @@ const getOrderDetailHandle = async(orderCode) => {
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
   //我卖出的待发货发货超时
-  if(pageType.value == 2 && dataInfo.value.orderStatus == 2) {
+  if((dataInfo.value.transactionMode === 1) && pageType.value == 2 && dataInfo.value.orderStatus == 2) {
 	  const { nowTimeStamp, sentExpireTimeStamp } = dataInfo.value
 	  if((nowTimeStamp - sentExpireTimeStamp) > 0) { //发货超时
 		  orderTimeoutPopDom.value.open()

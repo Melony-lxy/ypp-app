@@ -1,7 +1,7 @@
 <!-- 我卖出的 -->
 <template>
   <view class="container">
-    <custom-nav-bar>我卖出的{{ currentTabStatus }}</custom-nav-bar>
+    <custom-nav-bar>我卖出的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
       <view class="menu-item" v-for="(item, i) in tabMenuList" :class="currentTabStatus === item.code && 'active'"
@@ -23,11 +23,11 @@
            :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
           <view class="order-status">
             <view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
             <!-- 只售后有 -->
             <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
-              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
+              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
               <!-- 卖家提供了新的举证 显示 -->
              <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
@@ -87,7 +87,8 @@
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
             <view class="time-row">
-              <view class="time">
+			  <view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">&nbsp;</view>
+              <view class="time" v-else>
 				<block v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
 				  发货剩余时间:
 				  <uni-countdown
@@ -100,7 +101,11 @@
 				</block>
 				<text v-else>该订单已超时请您尽快发货</text>
 			  </view>
-              <view>
+			  <view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">
+				 <button class="btn" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button> 
+				 <button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button> 
+			  </view>
+             <view v-else>
                  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
 					 <button class="btn btn-confirm">去发货</button>
                 </navigator>
@@ -244,7 +249,7 @@
 <script setup>
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem } from '@/api/order/order.js'
+import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
@@ -312,7 +317,22 @@ const timeup = () => {
 	  clearTimeout(time)
   },1500)
 }
-
+const confirmOrder = async(orderCode) => {
+  const params = {
+    sentPictUrls: [],
+    trackingNumber: '',
+    orderCode,
+  }
+  const res = await shipOrderItems(params)
+  if(res.code !== 200) return
+  uni.showToast({
+  	title: '确认成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  currentTabStatus.value = ''
+  paging.value.reload()
+}
 const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo-1,
@@ -338,7 +358,17 @@ const tabClick = (i, item) => {
   currentTabStatus.value = item.code
   paging.value.reload()
 }
-
+//非担保交易关闭订单
+const closeOrderHandle = async(orderCode) => {
+  const res = await closeOrder({ orderCode })
+  uni.showToast({
+  	title: '关闭成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  currentTabStatus.value = ''
+  paging.value.reload()
+}
 //延长收货请求
 const confirmCallBackHandle = () => {
   afterSalesConfirmPop.value.close()

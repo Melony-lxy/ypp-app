@@ -1,7 +1,6 @@
 <!-- 售后进度 -->
 <template>
   <view class="section-box bg">
-	  {{ currentStep }}
 	  <view class="step-section" style="margin-right: -30rpx;">
 		<view class="step-cell" v-for="(step, i) in _STEP_LIST" :key="`s-${i}`"
 		  :class="{ current: !!step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
@@ -77,7 +76,11 @@
 		<!-- 退款完毕 -->
 		<block v-if="orderStatus === 99010">
 			<view class="title ver-mid">
-				<view><image class="info-icon" src="/static/images/order/success.png"></image>退款成功 ¥290000.00</view>
+				<view><image class="info-icon" src="/static/images/order/success.png"></image>退款成功 ¥{{ data.refundAmt }}</view>
+			</view>
+			<view class="order-item">
+			  <label>退款时间:</label>
+			  <view class="value">{{ data.refundTime }}</view>
 			</view>
 		</block>
 		

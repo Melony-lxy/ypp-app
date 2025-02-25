@@ -25,11 +25,11 @@
 
           <view class="order-status">
             <view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
             <!-- 只售后有 -->
             <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
-              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
+              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
               <!-- 卖家提供了新的举证 显示 -->
              <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
@@ -192,14 +192,20 @@
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
 		    <view class="action-row">
-				<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-		  		<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
+				<!-- 非担保交易 -->
+				<block v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
+				  <button class="btn btn-confirm" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>	
+				</block>
+				<block v-else>
+					<!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+					<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
+				</block>
 		    </view>
 		  </block>
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-              <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
+              <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -242,7 +248,7 @@
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
-import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales } from '@/api/order/order.js'
+import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
@@ -413,6 +419,18 @@ const tabClick = (i, item) => {
 //打开延长收货pop
 const openPop = (v) => {
   v.open()
+}
+
+//非担保交易关闭订单
+const closeOrderHandle = async(orderCode) => {
+  const res = await closeOrder({ orderCode })
+  uni.showToast({
+  	title: '关闭成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  currentTabStatus.value = ''
+  paging.value.reload()
 }
 
 //售后撤销申请

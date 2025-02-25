@@ -208,3 +208,12 @@ export function confirmReturnItem(data) {
 		data: data
 	})	
 }
+
+//关闭非担保订单订单
+export function closeOrder(data) {
+	return request({
+		url: '/order/orderSeller/closeOrder',
+		method: 'post',
+		data: data
+	})	
+}

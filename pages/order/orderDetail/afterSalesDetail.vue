@@ -115,22 +115,6 @@
                   <button class="btn btn-confirm">去退货</button>
                 </navigator>
               </block>
-              <!-- 商家已同意您的售后申请 -->
-              <block v-else-if="orderStatus === '004'">
-                <navigator url="/pages/order/deliverGoods/index">
-                  <button class="btn btn-confirm">去退货</button>
-                </navigator>
-              </block>
-              <!-- 商家已拒收了您发的商品 -->
-              <block v-else-if="orderStatus === '006'">
-                <button class="btn">平台介入</button>
-                <button class="btn btn-confirm">确认收货</button>
-              </block>
-              <!-- 平台介入结束 -->
-              <block v-else-if="orderStatus === '010'">
-                <button class="btn">查看结果</button>
-                <button class="btn btn-confirm">关闭申请</button>
-              </block>
             </view>
           </view>
           <!-- 买家售后END -->
@@ -138,7 +122,7 @@
         <!-- 卖家 -->
         <block v-if="pageType == 2">
           <!-- 买家售后 -->
-          <view class="right-info">
+          <view class="right-info" v-if="orderStatus !== 99010">
             <view class="btn-group">
               <!-- 等待卖家处理 || 卖家已拒绝您的申请 -->
               <block v-if="(orderStatus === 99001)">
