@@ -1,0 +1,530 @@
+<!-- 售后中详情 -->
+<template>
+  <view class="container">
+    <!-- custom-nav-bar -->
+    <custom-nav-bar>
+      <template v-if="dataInfo">{{ getTitle }}</template>
+    </custom-nav-bar>
+
+    <!-- view-body -->
+    <view class="view-body" v-if="dataInfo">
+      <StepAfterSale :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :orderStatus="orderStatus" />
+
+      <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
+        <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName }}</view>
+        <view class="control-box">
+          <!-- 已选冠号列表 -->
+          <SelectedCrownNumberList v-if="orderSource === '001'" :data="dataInfo.crownNumbers" />
+
+          <!-- 发布订单-->
+          <block v-if="orderSource === '002' || orderSource === '003'">
+            <view class="publish-pro-info" @click="goToPublishDetail">
+              <view class="img-box">
+                <!-- @tap.stop="previewImage(0, imageList)" -->
+                <image class="img" :src="imageList[0]" mode="aspectFit"></image>
+              </view>
+              <view class="right-info">
+                <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16"
+                    color="#ABABAB" />
+                </view>
+                <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+                <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+
+          <!-- order-info-box start -->
+          <view class="order-info-box">
+            <block v-if="pageType == 1">
+              <view class="order-item">
+                <label>退款原因:</label>
+                <view class="value"><text class="color_deep">{{ afterSaleDetailVO.afterSaleReasonDesc }}</text></view>
+              </view>
+              <view v-if="afterSaleDetailVO.otherReasonDesc" style="text-align: right; color: #ABABAB;">{{
+                afterSaleDetailVO.otherReasonDesc }}</view>
+              <view class="order-item" v-if="afterSaleDetailVO.submitAfterReasonPictUrls.length">
+                <label>退款上传图片:</label>
+              </view>
+              <view class="imageListBox">
+                <view v-for="(image, i) in afterSaleDetailVO.submitAfterReasonPictUrls" class="image-item">
+                  <image class="uni-uploader__img" :src="image"
+                    @tap="previewImage(i, afterSaleDetailVO.submitAfterReasonPictUrls)" mode="aspectFit"
+                    :data-src="image">
+                  </image>
+                </view>
+              </view>
+              <view class="order-item">
+                <label>退款金额:</label>
+                <view class="value price">¥{{ afterSaleDetailVO.refundAmt }}</view>
+              </view>
+            </block>
+            <view class="order-item">
+              <label>订单编号:</label>
+              <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text>
+              </view>
+            </view>
+            <view class="order-item">
+              <label>申请时间:</label>
+              <view class="value">{{ afterSaleDetailVO.createTime }}</view>
+            </view>
+          </view>
+        </view>
+        <!-- order-info-box END -->
+      </view>
+      <!-- 相关议价格记录  -->
+      <RelatedBargainingRecords v-if="orderSource === '001'" :data="dataInfo.bargainOrderRecordVO"
+        :pageType="pageType" />
+    </view>
+    <!-- <view class="empty-space"></view> -->
+    <view class="fixed-bottom" @touchmove.prevent>
+      <view class="inner-section" v-if="dataInfo">
+        <button class="contact-btn" open-type="contact"
+          @click="createChatEvent((pageType == 1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
+          <image src="/static/images/order/contact.png"></image>联系
+        </button>
+        <button class="contact-btn"
+          @click="makePhoneCall((pageType == 1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
+          <image src="/static/images/order/phone-gray.png"></image>
+          电话
+        </button>
+        <!-- 买家 -->
+        <block v-if="pageType == 1">
+          <!-- 买家售后 -->
+          <view class="right-info">
+            <view class="btn-group">
+              <!-- 等待卖家处理 -->
+              <block v-if="(orderStatus === 99001)">
+                <button class="btn">平台介入</button>
+                <button class="btn" @tap="applyAfterSales(orderSource, dataInfo, true)">更新售后</button>
+                <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
+              </block>
+              <!-- 卖家已拒绝您的申请 -->
+              <block v-if="orderStatus === 99002">
+                <button class="btn" style="margin-left: 0;">平台介入</button>
+                <button class="btn" @tap="applyAfterSales(orderSource, dataInfo, true)">更新售后</button>
+                <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
+              </block>
+              <!-- 拦截中 -->
+              <block v-if="orderStatus === 99003">
+                <button class="btn btn-confirm">平台介入</button>
+              </block>
+              <!-- 商家已同意您的售后申请 -->
+              <block v-if="orderStatus === 99004">
+                <navigator :url="`/pages/order/deliverGoods/index?orderCode=${dataInfo.orderCode}&pageType=1`">
+                  <button class="btn btn-confirm">去退货</button>
+                </navigator>
+              </block>
+            </view>
+          </view>
+          <!-- 买家售后END -->
+        </block>
+        <!-- 卖家 -->
+        <block v-if="pageType == 2">
+          <!-- 买家售后 -->
+          <view class="right-info" v-if="orderStatus !== 99010">
+            <view class="btn-group">
+              <!-- 等待卖家处理 || 卖家已拒绝您的申请 -->
+              <block v-if="(orderStatus === 99001)">
+                <!-- <button class="btn btn-confirm">处理售后</button> -->
+                <button class="btn" @click="refuseDom.openPop(afterSaleDetailVO)">拒绝</button>
+                <button class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意</button>
+              </block>
+              <!-- 拦截中（仅退款） -->
+              <block v-if="(orderStatus === 99003)">
+                <button class="btn">平台介入</button>
+                <button class="btn btn-confirm line2-spe">确认收货<br>同意退款</button>
+              </block>
+              <!-- 待收货(退货退款) -->
+              <block v-if="(orderStatus === 99005)">
+                <button class="btn small" style="margin-left: 0;">平台介入</button>
+                <button class="btn small">拒收</button>
+                <button class="btn btn-confirm small line2-spe">确认收货<br>同意退款</button>
+              </block>
+              <!-- 待买家退货 -->
+              <block v-if="(orderStatus === 99004)">
+                <button class="btn btn-confirm">提醒退货</button>
+              </block>
+            </view>
+          </view>
+          <!-- 买家售后END -->
+        </block>
+      </view>
+    </view>
+
+    <!-- 同意退货退款 -->
+    <AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop = false" ref="agreeRefundDom" @callBack="goToList(2)" />
+    <!-- 拒绝 -->
+    <Refuse ref="refuseDom" @callBack="goToList(2)" />
+    <!-- 选择售后类型pop -->
+    <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)"
+      @closePop="isShowAfterSales = false" />
+    <!-- 请选择当前物品状态 -->
+    <SelectGoodsStatus ref="selectGoodsStatusDom" />
+    <!-- 撤销申请pop -->
+    <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
+      请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
+    </custom-confirm>
+  </view>
+</template>
+
+<script setup>
+import { getBuyerOrderDetail, getSellerOrderDetail } from '@/api/order/order.js'
+import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
+import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
+import StepAfterSale from '../components/StepAfterSale.vue'
+import AgreeRefundPop from '../components/AgreeRefundPop.vue'
+import Refuse from '../components/Refuse.vue'
+import PayPop from '@/components/payPop/PayPop.vue'
+import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
+import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
+import { createChatEvent, getPublishPackageItemDTOList, deepCopy } from '@/utils/common.js'
+import { computed, reactive, ref, nextTick } from 'vue'
+const orderStatus = ref('')
+const pageType = ref(1) //1：我买到的 2:我卖出的
+const orderSource = ref('001') // 001 议价订单 002 发布订单
+const orderCode = ref('')
+const refuseDom = ref(null)
+const dataInfo = ref(null)
+const imageList = ref([])
+
+const afterSaleDetailVO = ref(null) //售后Obj
+
+//售后 跳回列表售后
+const goToList = (type) => {
+  uni.showToast({
+    title: '操作成功',
+    duration: 2000,
+    icon: "none"
+  })
+  const url = (type == 1) ? '/pages/order/myBought/index?currentTabStatus=99' : '/pages/order/mySold/index?currentTabStatus=99'
+  uni.redirectTo({ url })
+}
+
+const makePhoneCall = async (phoneNumber) => {
+  // console.log(phoneNumber)
+  uni.makePhoneCall({
+    phoneNumber, // 电话号码
+    success: function () {
+      // console.log("拨打电话成功！")
+    },
+    fail: function () {
+      // console.log("拨打电话失败！")
+    }
+  })
+}
+
+const getTitle = computed(() => {
+  return pageType.value === 1 ? '售后详情' : '处理售后'
+})
+
+// 复制
+const copyClipboar = async (value) => {
+  uni.setClipboardData({
+    data: value,
+    success: function () {
+      // console.log('success')
+    }
+  })
+}
+
+//售后同意
+const agreeRefundDom = ref(null)
+const showAgreePop = ref(false)
+const selectGoodsStatusDom = ref(false)
+const agreeSetting = async (_afterSaleVO) => {
+  const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleVO
+  // 退货退款
+  if (afterSaleTypeId === 1) {
+    showAgreePop.value = true
+    nextTick(() => {
+      agreeRefundDom.value.openPop(afterSaleCode)
+    })
+    return
+  }
+  //仅退款
+  if (afterSaleReasonId === 21) { //未收到货
+    selectGoodsStatusDom.value.openPop(afterSaleCode)
+  } else { // 直接同意[仅退款和商家协商一致]
+    const params = {
+      isAgree: 1, //0表示拒绝 1表示同意
+      afterSaleCode: afterSaleCode
+    }
+    const res = await confirmAfterSales(params)
+    if (res.code !== 200) return
+    goToList(2)
+  }
+}
+//售后撤销申请
+const cancelApplyPopDom = ref(null)
+const confirmCallBackHandle = async () => {
+  const res = await cancelAfterSales({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
+  if (res.code !== 200) return
+  cancelApplyPopDom.value.close()
+  uni.showToast({
+    title: '已撤销申请',
+    duration: 2000,
+    icon: "none"
+  })
+  goToList(1)
+}
+
+//预览
+const previewImage = (i, list) => {
+  const currentImg = list[i]
+  uni.previewImage({
+    current: currentImg,
+    urls: list
+  })
+}
+
+const getOrderDetailHandle = async (orderCode) => {
+  uni.showLoading({ title: '' })
+  const res = (pageType.value == 1) ? await getBuyerOrderDetail({ orderCode }) : await getSellerOrderDetail({ orderCode })
+  uni.hideLoading()
+  if (res.code !== 200) return
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
+  const _orderSource = res.data.orderSource
+  orderSource.value = _orderSource
+  const map = {
+    '001': bargainDetailOrderInfoVO,
+    '002': packageDetailOrderInfoVO,
+    '003': commonDetailOrderInfoVO
+  }
+  dataInfo.value = map[_orderSource]
+  afterSaleDetailVO.value = map[_orderSource].afterSaleDetailVO
+  const { itemImageUrl, pictureDetails } = dataInfo.value
+  const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
+  const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
+  imageList.value = [..._itemImageUrl, ..._pictureDetails]
+  orderStatus.value = dataInfo.value.orderStatus
+}
+
+const goToPublishDetail = () => {
+  const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+  const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+  uni.navigateTo({ url })
+}
+
+//申请售后
+const isShowAfterSales = ref(false)
+const selectAfterSalesDom = ref(null)
+//isUpdate是否更新售后，只显示退款
+const applyAfterSales = (orderSource, item, isUpdate = false) => {
+  isShowAfterSales.value = true
+  const obj = deepCopy(item)
+  obj.orderSource = orderSource
+  nextTick(() => {
+    selectAfterSalesDom.value.openPop(obj, isUpdate)
+  })
+}
+
+onLoad((e) => {
+  orderStatus.value = e.orderStatus * 1
+  pageType.value = e.pageType * 1
+  orderSource.value = e.orderSource
+  orderCode.value = e.orderCode
+
+  getOrderDetailHandle(e.orderCode)
+})
+
+</script>
+<style scoped lang="scss">
+@import "@/static/scss/orderCommon.scss";
+
+.disabled {
+  background: #C2C2C2;
+  color: #fff;
+  border: none;
+}
+
+.container {
+  width: 750rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: PingFangSC, PingFang SC;
+  overflow: hidden;
+  background: #F8F8F8;
+
+  .tradingMargin-tip {
+    color: #ABABAB;
+    font-size: 26rpx;
+    line-height: 38rpx;
+    margin-bottom: 10rpx;
+  }
+
+  .sub-title {
+    font-weight: 400;
+    font-size: 24rpx;
+    color: #656565;
+    line-height: 24rpx;
+    padding-top: 16rpx;
+  }
+
+  .flex-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .imageListBox {
+    overflow: hidden;
+    padding-top: 20rpx;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10rpx;
+    padding: 10rpx 0;
+
+    .image-item {
+      width: 134rpx;
+      height: 134rpx;
+      position: relative;
+      background: #FFF7DE;
+      border-radius: 16rpx;
+
+
+      image {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 16rpx;
+      }
+    }
+  }
+
+}
+
+.control-box {
+  overflow: hidden;
+
+  &.part-info {
+    height: 600rpx;
+  }
+}
+
+.view-body {
+  flex: 1;
+  padding: 20rpx 28rpx 190rpx;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+
+
+  .card-section {
+    background: #fff;
+    border-radius: 12rpx;
+    padding: 24rpx 20rpx;
+    margin-bottom: 20rpx;
+
+    .address {
+      font-weight: 400;
+      font-size: 28rpx;
+      color: #2c2e3a;
+      padding-left: 32rpx;
+      background: url('/static/images/order/address.png') no-repeat left 6rpx;
+      background-size: 26rpx 32rpx;
+      margin-bottom: 16rpx;
+      line-height: 44rpx;
+    }
+
+    .user-info {
+      color: #ababab;
+      font-size: 28rpx;
+      padding-left: 32rpx;
+
+      .nickName {
+        margin-right: 20rpx;
+      }
+    }
+
+    .pro-info {
+      font-size: 28rpx;
+      margin-bottom: 20rpx;
+    }
+
+    .toggle-btn {
+      color: #ABABAB;
+      font-size: 26rpx;
+      font-weight: 500;
+      margin: 0 auto;
+      width: 140rpx;
+      text-align: center;
+      padding: 16rpx 0;
+
+      image {
+        width: 24rpx;
+        height: 16rpx;
+        margin: 0 0 0 10rpx;
+        transition: all 0.2s ease-in-out;
+        transform: rotate(-180deg);
+      }
+
+      &.opened {
+        image {
+          transform: rotate(-360deg);
+        }
+      }
+    }
+  }
+}
+
+.uni-countdown {
+  display: inline-block;
+  font-size: 30rpx;
+
+  ::v-deep {
+
+    .uni-countdown__number,
+    .uni-countdown__splitor {
+      color: #bf7d2b !important;
+      font-size: 30rpx !important;
+    }
+  }
+}
+
+.pay-btn {
+  line-height: 1;
+
+  .uni-countdown {
+    ::v-deep {
+
+      .uni-countdown__number,
+      .uni-countdown__splitor {
+        font-size: 24rpx !important;
+      }
+    }
+  }
+
+  &.disabled {
+    background: #ABABAB;
+
+    .remaining-time {
+      color: #fff;
+    }
+
+    .uni-countdown {
+      display: inline-block;
+      font-size: 30rpx;
+
+      ::v-deep {
+
+        .uni-countdown__number,
+        .uni-countdown__splitor {
+          color: #fff !important;
+        }
+      }
+    }
+  }
+}
+
+.btn.small {
+  min-width: 115rpx;
+  margin-left: 10rpx;
+}
+
+.btn.line2-spe {
+  line-height: 30rpx;
+  padding: 9rpx 30rpx 0;
+}
+</style>

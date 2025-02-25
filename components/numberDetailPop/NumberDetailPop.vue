@@ -184,7 +184,7 @@
 	watch([guiziIndex, bzPrice, bzOther], ([newGuiziIndex, newBzPrice, newBzOther]) => {
 		// 拼接 remark
 		let str = '';
-		if (newGuiziIndex) {
+		if (newGuiziIndex || newGuiziIndex == 0) {
 			//存放在1号柜采购价格288元
 			str = '存放在' + guiziList.value[newGuiziIndex] + '号柜';
 		}

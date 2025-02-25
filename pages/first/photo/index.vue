@@ -48,15 +48,19 @@
 	import { onMounted, ref } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
 	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
+	import { classify } from '@/api/file/file.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
 	import { BanknoteCaregoryEnum } from "../../../enum/BanknoteCaregoryEnum";
-	import { imageRecognitionTextSearch, uploadClassify } from '@/api/product/productTemp.js';
+	import { imageRecognitionTextSearch } from '@/api/product/productTemp.js';
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
+	const platform = ref('');
 	const banknoteTypeList = ref(['散钞', '标十', '标百', '十连', '二十连', '百连']);
 	const selectIndex = ref(0);
 	const shibie_image = ref('');
 	const isPaused = ref(true);
 	const numberList = ref([]);
 	const imageForm = ref({
+		url:'',
 		crownType: '1',
 		banknoteType: '',
 		joinNum: '',
@@ -88,13 +92,13 @@
 		}
 
 		isPaused.value = false;
-		let imageData = {
-			name: 'file',
-			filePath: shibie_image.value,
-			formData: imageForm.value
-		};
+		// let imageData = {
+		// 	name: 'file',
+		// 	filePath: shibie_image.value,
+		// 	formData: imageForm.value
+		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionTextSearch(imageData).then(res => {
+		imageRecognitionTextSearch(imageForm.value).then(res => {
 			// console.log(JSON.stringify(res));
 			imageForm.value.numberList = res.data;
 			let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
@@ -111,43 +115,60 @@
 			delta: 1
 		});
 	};
-	const clickAddImage = () => {
-		uni.chooseImage({
-			count: 1, //默认9
-			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
-			sourceType: ['album', 'camera'], //从相册选择
-			success: function(res) {
-				// console.log(JSON.stringify(res));
-				// console.log(JSON.stringify(res.tempFilePaths[0]));
-				shibie_image.value = res.tempFilePaths[0];
-
-				uni.compressImage({
-					src: res.tempFilePaths[0],
-					quality: 60,
-					success: res => {
-						console.log('压缩后：  ' + JSON.stringify(res))
-						uni.showLoading({
-							title: '加载中'
-						})
-						uploadClassify({
-							name: 'file',
-							filePath: res.tempFilePath
-						}).then(res => {
-							console.log(JSON.stringify(res));
-							console.log(res.data.level3Id)
-							productCategoryId.value = res.data.level3Id;
-							uni.setStorageSync('productType', productCategoryId.value);
-							imageForm.value.banknoteType = productCategoryId.value;
-							imageForm.value.productName = res.data.level3;
-						}).finally(res => {
-							uni.hideLoading();
-						});
-					}
-				})
-
-
+	
+	const clickAddImage = async () => {
+		try {
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sizeType: ['original'],
+				sourceType: ['album', 'camera']
+			});
+	
+			// console.log(JSON.stringify(chooseRes));
+	
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: chooseRes.tempFilePaths[0],
+					quality: 60
+				});
+				// console.log('压缩后：', JSON.stringify(compressRes));
+				finalImagePath = compressRes.tempFilePath;
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = chooseRes.tempFilePaths[0];
 			}
-		});
+	
+			uni.showLoading({ title: '加载中' });
+			// console.log('开始类型识别-----------------------------------------------');
+	
+			// 上传并识别
+			const url = await uploadToCloud(finalImagePath);
+			const classifyRes = await classify(url);
+	
+			// console.log(JSON.stringify(classifyRes));
+			const productCategoryIdInside = classifyRes.data.level3Id;
+			const productName = classifyRes.data.level3;
+	
+			// console.log(classifyRes.data.level3Id);
+			// console.log(classifyRes.data.level3);
+			// console.log('结束类型识别-----------------------------------------------');
+			
+			shibie_image.value = finalImagePath;
+			productCategoryId.value = productCategoryIdInside;
+			uni.setStorageSync('productType', productCategoryId.value);
+			imageForm.value.banknoteType = productCategoryId.value;
+			imageForm.value.productName = productName;
+			imageForm.value.url = url;
+	
+		} catch (error) {
+			console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 
 	const clickSelect = (index, typeName) => {
@@ -182,18 +203,21 @@
 		}
 	};
 	onLoad((options) => {
-
+		uni.getSystemInfo({
+			success: (res) => {
+				platform.value = res.platform;
+			}
+		});
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
 			// console.log('obj:' + JSON.stringify(obj));
 			// console.log(JSON.stringify(obj.tempFilePaths[0]));
-			shibie_image.value = obj.tempFilePaths[0];
-
-			//过渡代码，接入大模型后要修改
-			productCategoryId.value = options.productCategoryId;
+			shibie_image.value = obj.finalImagePath;
+			productCategoryId.value = obj.productCategoryId;
 			uni.setStorageSync('productType', productCategoryId.value);
 			imageForm.value.banknoteType = productCategoryId.value;
-			imageForm.value.productName = options.productName;
+			imageForm.value.productName = obj.productName;
+			imageForm.value.url = obj.url;
 		}
 
 

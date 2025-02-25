@@ -82,15 +82,16 @@
 <script setup>
 	import { ref, watch } from "vue";
 	import { onLoad, } from "@dcloudio/uni-app";
-	import { getMoneyItemList, getBanknoteRateList } from '@/api/product/select.js';
-	import { deleteStock, uploadPost, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { deleteStock, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
 	import { ConsecutiveNumTypeEnum } from "../../../enum/ConsecutiveNumTypeEnum";
-	// import ClassificationSelect from '@/components/classificationSelect/ClassificationSelect.vue';
 	const isSHibie = ref(false);
 	const isFirstClick = ref(true);
 	const addImage = ref('../../../static/images/warehouse/addWarehouse/add_image.png');
 	const shibie_image = ref('../../../static/images/warehouse/loonge_example.png');
 	const productTempId = ref('');
+	const productCategoryId = ref('');
+	const platform = ref('');
 	const isPaused = ref(true);
 	const popupShow = ref(true);
 	const popup = ref(null);
@@ -106,6 +107,7 @@
 		numbers: []
 	});
 	const imageForm = ref({
+		url: '',
 		crownType: '1',
 		banknoteType: '',
 		joinNum: ''
@@ -156,31 +158,77 @@
 		};
 		addForm.value.productTempId = productTempId.value;
 		imageForm.value = {
+			url: '',
 			crownType: '1',
 			banknoteType: '',
 			joinNum: ''
 		};
+		addForm.value.productCategoryId = productCategoryId.value;
+		imageForm.value.banknoteType = productCategoryId.value;
 	};
-	const clickAddImage = () => {
-		uni.chooseImage({
-			count: 1, //默认9
-			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
-			sourceType: ['album', 'camera'], //从相册选择
-			success: function(res) {
-				// console.log(JSON.stringify(res));
-				addImage.value = res.tempFilePaths[0];
-				shibie_image.value = res.tempFilePaths[0];
-				isSHibie.value = true;
-				uploadPost({
-					name: 'file',
-					filePath: addImage.value
-				}).then(res => {
-					// console.log(JSON.stringify(res));
-					addForm.value.imageUrls[0] = res.data.url;
-				})
-			}
-		});
+	// const clickAddImage = () => {
+	// 	uni.chooseImage({
+	// 		count: 1, //默认9
+	// 		sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
+	// 		sourceType: ['album', 'camera'], //从相册选择
+	// 		success: function(res) {
+	// 			// console.log(JSON.stringify(res));
+	// 			addImage.value = res.tempFilePaths[0];
+	// 			shibie_image.value = res.tempFilePaths[0];
+	// 			isSHibie.value = true;
+	// 			console.log('开始上传-----------------------------------------------')
+	// 			uni.showLoading({ title: '上传中...' })
+	// 			uploadToCloud(res.tempFilePaths[0])
+	// 				.then(url => {
+	// 					imageForm.value.url = url
+	// 					addForm.value.imageUrls[0] = url;
+	// 				}).finally(() => {
+	// 					uni.hideLoading()
+	// 				})
+	// 		}
+	// 	});
 
+	// };
+	const clickAddImage = async () => {
+		try {
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sourceType: ['album', 'camera'],
+				sizeType: ['original']
+			});
+			// console.log(JSON.stringify(chooseRes));
+			// 显示加载提示
+			uni.showLoading({ title: '上传中...' });
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: chooseRes.tempFilePaths[0],
+					quality: 60
+				});
+				finalImagePath = compressRes.tempFilePath;
+				// console.log(JSON.stringify(compressRes));
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = chooseRes.tempFilePaths[0];
+			}
+			// 更新界面显示
+			addImage.value = finalImagePath;
+			shibie_image.value = finalImagePath;
+			isSHibie.value = true;
+
+			// 上传图片
+			const url = await uploadToCloud(finalImagePath);
+			imageForm.value.url = url;
+			addForm.value.imageUrls[0] = url;
+
+		} catch (error) {
+			// console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 	const clickOpenPoupSc = () => {
 		popupDelete.value.open()
@@ -245,13 +293,13 @@
 		}
 
 
-		let imageData = {
-			name: 'file',
-			filePath: addImage.value,
-			formData: imageForm.value
-		};
+		// let imageData = {
+		// 	name: 'file',
+		// 	filePath: addImage.value,
+		// 	formData: imageForm.value
+		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionText(imageData).then(res => {
+		imageRecognitionText(imageForm.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
@@ -305,9 +353,16 @@
 
 
 	onLoad((options) => {
+		uni.getSystemInfo({
+			success: function(res) {
+				// console.log(res)
+				platform.value = res.platform; // 平台（iOS 或 Android）
+			}
+		});
 		if (options) {
 			addForm.value.productTempId = options.productTempId;
 			productTempId.value = options.productTemp
+			productCategoryId.value = options.productCategoryId;
 			addForm.value.productCategoryId = options.productCategoryId;
 			imageForm.value.banknoteType = options.productCategoryId;
 		}
@@ -358,7 +413,7 @@
 			}
 
 			.text-head-add {
-				width: 136rpx;
+				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;

@@ -285,6 +285,13 @@
 			}
 		},
 		{
+			"path": "pages/order/orderDetail/afterSalesDetail",
+			"style": {
+				"navigationBarTitleText": "售后详情",
+				"navigationStyle": "custom"
+			}
+		},
+		{
 			"path": "pages/order/orderDetail/afterSalesDetail_buyer",
 			"style": {
 				"navigationBarTitleText": "售后详情"

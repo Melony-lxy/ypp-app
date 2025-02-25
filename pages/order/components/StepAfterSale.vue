@@ -3,7 +3,7 @@
   <view class="section-box bg">
 	  <view class="step-section" style="margin-right: -30rpx;">
 		<view class="step-cell" v-for="(step, i) in _STEP_LIST" :key="`s-${i}`"
-		  :class="{ current: step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
+		  :class="{ current: !!step.ifExec, finished: (i + 1) < currentStep, spe: pageType == 2 }">
 		  <text class="step-number">{{ step.index }}</text>
 		  <view class="step-info">{{ step.desc }}</view>
 		</view>
@@ -17,7 +17,6 @@
 			</view>
 		</block>
 		<block v-if="orderStatus === 99002">
-			<block v-if="data.reason">
 				<view class="title ver-mid">
 					<view><image class="info-icon" src="/static/images/order/info.png"></image>卖家已拒绝</view>
 					<view class="view-history">
@@ -29,10 +28,23 @@
 				<view class="desc-orange">{{ data.reason }}</view>
 				<view class="image-list">
 				  <view class="image-cell" v-for="img in data.unAgreePictUrls">
-					 <image :data-src="img" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
+					 <image :data-src="img" mode="aspectFit" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
 				  </view>
 				</view>
-			</block>
+		</block>
+		<!-- 拦截中 -->
+		<block v-if="orderStatus === 99003">
+			<view class="title">卖家已同意，订单拦截中</view>
+			<view class="desc">
+			  卖家拦截中，请您耐心等待
+			</view>
+		</block>
+		<!-- 待退货 -->
+		<block v-if="orderStatus === 99004">
+			<view class="title">卖家已同意</view>
+			<view class="desc">
+			  请您在48小时内退回商品，超时订单将自动关闭
+			</view>
 		</block>
 	  </block>
 	  <!-- 卖家 -->
@@ -43,25 +55,51 @@
 				<view class="desc-orange">{{ data.reason }}</view>
 				<view class="image-list">
 				  <view class="image-cell" v-for="img in data.unAgreePictUrls">
-					 <image :data-src="img" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
+					 <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.unAgreePictUrls)"></image>
 				  </view>
 				</view>
 			</block>
 		</block> 
-			<view class="title font30" style="padding-top: 20rpx;">买家退货退款原因</view>
+		<block v-if="orderStatus === 99005">
+			<view class="title font30">买家退货信息</view>
+			<view class="order-item">
+			  <label>快递单号:</label>
+			  <view class="value">{{ data.refundTrackingNumbers }} | <text class="color_deep" @click="copyClipboar(data.refundTrackingNumbers)">复制</text></view>
+			</view>
+			<view style="color: #ABABAB; padding: 22rpx 0 6rpx;">上传照片：</view>
+			<view class="image-list">
+			  <view class="image-cell" v-for="img in data.returnShipmentUrls">
+				 <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.returnShipmentUrls)"></image>
+			  </view>
+			</view>
+		</block>
+		<!-- 退款完毕 -->
+		<block v-if="orderStatus === 99010">
+			<view class="title ver-mid">
+				<view><image class="info-icon" src="/static/images/order/success.png"></image>退款成功 ¥{{ data.refundAmt }}</view>
+			</view>
+			<view class="order-item">
+			  <label>退款时间:</label>
+			  <view class="value">{{ data.refundTime }}</view>
+			</view>
+		</block>
+		
+		
+		<block v-if="orderStatus !== 99010">
+			<view class="title font30" style="padding-top: 20rpx;">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因</view>
 			<view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
 			<view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
 			<view style="color: #ABABAB; padding: 22rpx 0 6rpx;">退款上传图片</view>
 			<view class="image-list">
 			  <view class="image-cell" v-for="img in data.submitAfterReasonPictUrls">
-				 <image :data-src="img" :src="img" @tap="previewImage(img, data.submitAfterReasonPictUrls)"></image>
+				 <image :data-src="img" mode="aspectFit" :src="img" @tap="previewImage(img, data.submitAfterReasonPictUrls)"></image>
 			  </view>
 			</view>
 			<view class="ver-mid spe-row">
 				<view class="label">退款金额</view>
-				<view class="value">¥290000.00</view>
+				<view class="value">¥{{ data.refundAmt }}</view>
 			</view>
-		 
+		</block> 
 	  </block>
   </view>
 </template>
@@ -87,7 +125,20 @@ const _STEP_LIST = computed(() => {
   return props.pageType == 1 ? processNodeInfoVO.buyerNodes : processNodeInfoVO.sellerNodes
 })
 
-const currentStep = _STEP_LIST.value.filter(item => item.ifExec)[0]['index']
+
+const currentStep = computed(() => {
+  const _c = _STEP_LIST.value.filter(item => item.ifExec)
+  return  _c ? [0]['index'] : ''
+})
+
+const copyClipboar = async(value) => {
+	uni.setClipboardData({
+		data: value,
+		success: function () {
+			// console.log('success')
+		}
+	})
+}
 //预览
 const previewImage = (i, list) => {
   const currentImg = list[i]
@@ -247,7 +298,6 @@ const previewImage = (i, list) => {
       font-size: 34rpx;
       color: #2C2E3A;
       margin-bottom: 4rpx;
-      margin-bottom: 14rpx;
 	  position: relative;
 	  z-index: 1;
 	  .view-history {
@@ -297,8 +347,36 @@ const previewImage = (i, list) => {
   		image {
   		  width: 134rpx;
   		  height: 134rpx;
-  		  border-radius: 12rpx;  		
+  		  border-radius: 12rpx;
+		  background: #FFF7DE;
   		}
   	  }
+  }
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 13rpx 0;
+    font-size: 28rpx;
+  
+    label {
+      color: #2C2E3A;
+    }
+  
+    .value {
+      color: #ABABAB;
+      flex: 1;
+      text-align: right;
+    }
+  
+    .price {
+      font-weight: 600;
+      font-size: 28rpx;
+      color: #2C2E3A;
+    }
+  
+    .color_deep {
+      color: #2C2E3A !important;
+    }
+  
   }
 </style>

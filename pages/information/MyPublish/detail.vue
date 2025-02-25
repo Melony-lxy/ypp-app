@@ -146,7 +146,8 @@
           <view class="value">
             <view class="radio-box">
               <view class="radio-cell" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-              <view class="radio-cell" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0">非担保交易 <text class="tip">!慎选</text></view>
+              <view class="radio-cell" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
+			  <text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
             </view>
           </view>
         </view>
@@ -265,6 +266,36 @@
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
 	  <!-- 选择标签 -->
 	  <SelectMark ref="markDom" @callBack="getMark" />
+	  
+	  <uni-popup ref="unTransactionPop" type="center">
+	    <view class="tip-body">
+		  <view class="tip-h1">非担保交易</view>
+	      <view class="tip-title">
+	        <image class="icon" src="/static/images/information/bell.png"></image>非担保交易温馨提示
+	      </view>
+	      <view class="tip-list">
+	        <view class="tip-row">
+	          <view class="title-h4">资金无保障</view>
+	          <view class="sub-info">买卖双方直接沟通付款，平台不托管资金</view>
+	        </view>
+	        <view class="tip-row">
+	          <view class="title-h4">纠纷需自理</view>
+	          <view class="sub-info">如遇欺诈/违约需自行协商或司法解决</view>
+	        </view>
+	        <view class="tip-row">
+	          <view class="title-h4">信息防泄漏</view>
+	          <view class="sub-info">切勿通过平台外发送身份证/银行卡等敏感信</view>
+	        </view>
+	        <view class="tip-row">
+	          <view class="title-h4">风险自承担</view>
+	          <view class="sub-info">平台不介入交易过程且不承担任何责任</view>
+	        </view>
+	      </view>
+		 <view class="btn-tip" @click="knownOk">好的</view>
+		 <view v-if="isShowRemind" class="remind-row"  @click="isRemind = !isRemind"><text class="radio-icon" :class="isRemind && 'active'"></text>下次打开不再提醒</view>
+	    </view>
+	  </uni-popup>
+	  
   </view>
 </template>
 
@@ -285,6 +316,8 @@ import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy 
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
+const isRemind = ref(false)
+const isShowRemind = ref(true)
 const globalConfig = ref(config)
 const areaSelectPop = ref(false)
 const quIndex = ref(null)
@@ -375,6 +408,12 @@ const handlePrivacy=(index, title)=> {
 const filterMark = () => {
 	markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
 }
+const unTransactionPop = ref(null)
+const unTransactionTip = () => {
+  isShowRemind.value = true
+  const _remindUnTransactionTip =  uni.getStorageSync('remindUnTransactionTip')
+  if(!_remindUnTransactionTip) unTransactionPop.value.open()
+}
 
 const getUnit = (v) => {
   normalOtherData.value.unit = v
@@ -424,6 +463,11 @@ const summary = computed(() => {
 
 const deletePublishPackage = (i) => {
 	publishPackageItemDTOList.value.splice(i,1)
+}
+
+const knownOk = () => {
+  if(isRemind.value) uni.setStorageSync('remindUnTransactionTip', 1)
+  unTransactionPop.value.close()
 }
 
 //选择地址
@@ -574,8 +618,13 @@ const submitAfter = ()=> {
 	  duration: 2000
 	})  
   }												   
-  const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
-  uni.reLaunch({ url: pageUrl })	
+  // const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
+  if(id.value) {
+	  uni.navigateBack({ delta: 1 })
+  } else {
+	 uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess` })	 
+  }
+  
 }
 
 const getPublishPackageDetailsHandle = async() => {
@@ -1292,6 +1341,100 @@ onLoad((e) => {
       }
     }
   }
+}
 
+.tip-body {
+	background: #fff;
+	width: 654rpx;
+	border-radius: 12rpx;
+	padding: 36rpx;
+	
+	.tip-h1 {
+	  font-weight: 600;
+	  font-size: 34rpx;
+	  color: #2C2E3A;	
+	  margin-bottom: 28rpx;
+	  text-align: center;
+	}
+	.tip-title {
+		font-weight: 600;
+		font-size: 32rpx;
+		color: #FFC400;
+		margin-bottom: 20rpx;
+		
+		image {
+			width: 48rpx;
+			height: 48rpx;
+			vertical-align: middle;
+			margin: -3rpx 5rpx 0 0;
+		}
+	}
+	.btn-tip {
+		width: 390rpx;
+		height: 84rpx;
+		line-height: 84rpx;
+		background: #FFC400;
+		border-radius: 50rpx;
+		margin: 0 auto;
+		color: #fff;
+		font-weight: 600;
+		font-size: 30rpx;
+		text-align: center;
+		margin-bottom: 30rpx;
+	}
+	.remind-row {
+		.radio-icon {
+			width: 30rpx;
+			height: 30rpx;
+			display: inline-block;
+			border: 2rpx solid #353741;
+			border-radius: 50%;
+			vertical-align: middle;
+			margin-top: -6rpx;
+			margin-right: 6rpx;
+			box-sizing: border-box;
+			
+			&.active {
+				background: url(/static/images/information/checked-w.png) no-repeat center center;
+				background-size: 100% 100%;
+				border: none;
+			}
+		}
+		text-align: center;
+		font-size: 26rpx;
+		color: #353741;
+	}
+	.tip-list {
+	  padding-left: 55rpx;
+	  margin-bottom: 30rpx;
+	  
+	  .tip-row {
+		line-height: 40rpx;
+		.title-h4 {
+			position: relative;
+			font-weight: 600;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			
+			&:before {
+			  content: '';
+			  width: 10rpx;
+			  height: 10rpx;
+			  display: block;
+			  background: #2C2E3A;
+			  border-radius: 50%;
+			  position: absolute;
+			  left: -18rpx;
+			  top: 18rpx;
+			}
+		}
+		.sub-info {
+			font-weight: 400;
+			font-size: 26rpx;
+			color: #656565;
+			margin-bottom: 6rpx;
+		}
+	  }
+	}
 }
 </style>

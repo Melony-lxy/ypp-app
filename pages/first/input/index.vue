@@ -18,10 +18,7 @@
 			<label class="label-aaa">
 				<text class="text-j">J0</text>
 			</label>
-			<view>
-				<input class="input-aaa" type="number" maxlength="8" v-model="number" placeholder="请输入8位数字"></input>
-				<input v-if="6 == selectIndex" class="input-aaa" type="number" maxlength="3" v-model="imageForm.joinNum" placeholder="请输入连号数量"></input>
-			</view>
+			<input class="input-aaa" type="number" maxlength="8" v-model="number" placeholder="请输入8位数字"></input>
 		</view>
 		<view class="view-tag">
 			<view class="view-select-box" @click="clickSelect(index,item)" v-for="(item,index) in banknoteTypeList">
@@ -36,6 +33,7 @@
 				<text class="text-type">连号</text>
 				<text class="text-type2">*最多输入100张连号</text>
 			</view>
+			<input v-if="6 == selectIndex" class="input-linahao" type="number" maxlength="3" v-model="imageForm.joinNum" placeholder="请输入连号数量"></input>
 		</view>
 		<view class="view-button">
 			<label class="label-shibie" @click="jumpMatchNumber">识别</label>
@@ -407,6 +405,26 @@
 					width: 28rpx;
 					height: 28rpx;
 				}
+			}
+
+			.input-linahao {
+				width: 308rpx;
+				height: 82rpx;
+				margin-left: 25rpx;
+				// margin: 20rpx 15rpx;
+				background-image: url('/static/images/first/input_border_308_82.png');
+				background-size: cover;
+				background-position: center;
+
+				padding-left: 18rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #2C2E3A;
+				line-height: 26rpx;
+				// text-align: left;
+				// font-style: normal;
+				// border: 1rpx solid;
 			}
 
 		}

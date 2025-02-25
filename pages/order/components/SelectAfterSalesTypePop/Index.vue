@@ -17,7 +17,7 @@
 		  <view class="section-box">
 		    <view class="header-title">请选择售后类型</view>
 		    <view class="type-list">
-		      <view class="cell" v-for="(item, index) in typeList" :key="`t-${index}`" @tap="setType(item.value)">
+		      <view class="cell" v-for="(item, index) in typeList" :key="`t-${index}`"  @tap="setType(item.value)">
 		        <button class="btn-cell" :class="item.value === formData.type && 'active'">{{ item.name }}</button>
 		        <text class="tip">{{ item.des }}</text>
 		      </view>
@@ -32,11 +32,11 @@
 		        <uni-data-checkbox class="radio-define" v-model="formData.reason" @change="reaonChange" :localdata="(formData.type === 1 ) ? reBackReasonList : reBackReason2List" />
 		      </uni-forms-item>
 		
-		      <block v-if="formData.reason === 14">
+		   <!--   <block v-if="formData.reason === 14">
 		        <uni-forms-item name="otherReasonDesc" label="" required>
 		          <uni-easyinput type="textarea" v-model="formData.otherReasonDesc" placeholder="请输入您的退货原因" />
 		        </uni-forms-item>
-		      </block>
+		      </block> -->
 		      <view class="header-title">上传照片<text class="tip">*最多上传4张图片(选填)</text></view>
 			  
 		      <custom-upload-image ref="uploadImg" :MAX_COUNT="4" @callBack="getUploadImg" />
@@ -66,19 +66,19 @@
 				<BankNotes :data="item" />
 			  </view>
 		   </block>
-		
+			
 		    <view class="ver-mid item-row">
 		      <view>退款原因</view>
 		      <view>{{ reasonTxt }}</view>
 		    </view>
-		    <view class="reason" v-if="formData.reason === 14">{{ formData.otherReasonDesc }}</view>
+		    <!-- <view class="reason" v-if="formData.reason === 14">{{ formData.otherReasonDesc }}</view> -->
 		    <view v-if="formData.submitAfterReasonPictUrls.length">退款上传图片</view>
 			<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :isNeedEdit="false" :uploadUrl="formData.submitAfterReasonPictUrls.join(',')" />
 			  <!-- 仅退款可以修改金额 -->
 			  <view class="ver-mid item-row" v-if="formData.type === 2">
 				  <view class="label">退款金额</view>
 				  <view class="value">
-					   <input class="input" v-model="refundPrice" type="number" placeholder="请输入" />
+					   <input class="input" v-model="refundPrice" placeholder="请输入" />
 					  <image class="edit" src="/static/images/order/edit-icon.png"></image>
 				   </view>
 			  </view>
@@ -99,7 +99,7 @@
 
 <script setup>
 import { computed, ref,reactive, nextTick } from "vue"
-import { submitAfterSales } from '@/api/order/order.js'
+import { submitAfterSales, updateAfterSales } from '@/api/order/order.js'
 import SelectedCrownNumberList from '../SelectedCrownNumberList.vue'
 import BankNotes from "@/pages/information/goodsDetail/components/BankNotes.vue"
 import { deepCopy } from "@/utils/common"
@@ -107,9 +107,28 @@ const emit = defineEmits(['closePop', 'callBack'])
 const popup = ref(null)
 const showType = ref(1) //2=>下一步: 确认退款信息
 const _afterSalesType = ref(1)
-const refundPrice = ref(290000.00)
+const refundPrice = ref('')
 const reasonTxt = ref('')
 const data = ref(null)
+const isUpdate = ref(false)
+const afterSaleCode = ref('')
+const typeList = ref([
+  { value: 1, name: '退货退款', des: '已收到物品'},
+  { value: 2, name: '仅退款', des: '未收到物品' }
+])
+//退货退款
+const reBackReasonList = ref([
+  { text: '与描述不符', value: 11 },
+  { text: '物品损坏', value: 12 },
+  { text: '不想要了', value: 13 },
+  { text: '与商家协商一致', value: 14 }
+])
+//仅退款
+const reBackReason2List = ref([
+  { text: '未发货', value: 21 },
+  { text: '未收到货', value: 22 },
+  { text: '与商家协商一致', value: 23 }
+])
 const title = computed(() => {
   return showType.value === 1 ? '选择售后类型' : '确认退款信息'
 })
@@ -120,8 +139,26 @@ const imageList = computed(() => {
 	const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
 	return [..._itemImageUrl, ..._pictureDetails]
 })
-const openPop = (v) => {
+const openPop = (v, _isUpdate) => {
   data.value = deepCopy(v)
+  isUpdate.value = _isUpdate
+  if(_isUpdate) {
+	formData.type = 2
+	typeList.value = [{ value: 2, name: '仅退款', des: '未收到物品' }]
+	const { afterSaleDetailVO = {}, afterSaleInfoVO ={} } = v
+	afterSaleCode.value = afterSaleInfoVO.afterSaleCode || afterSaleDetailVO.afterSaleCode
+  }
+  if(v.trackingNumber) {
+	reBackReason2List.value = [
+		{ text: '未收到货', value: 22 },
+		{ text: '与商家协商一致', value: 23 }
+	]  
+  } else {
+	 reBackReason2List.value = [
+		 { text: '未发货', value: 21 },
+		 { text: '与商家协商一致', value: 23 }
+	 ]
+  }
   refundPrice.value = v.totalPrice
   popup.value.open()
 }
@@ -138,28 +175,11 @@ const closeHandle = () => {
 }
 const formDom = ref(null)
 
-const typeList = ref([
-  { value: 1, name: '退货退款', des: '已收到物品' },
-  { value: 2, name: '仅退款', des: '未收到物品' }
-])
-//退货退款
-const reBackReasonList = ref([
-  { text: '与描述不符', value: 11 },
-  { text: '物品损坏', value: 12 },
-  { text: '不想要了', value: 13 },
-  { text: '其它', value: 14 }
-])
-//仅退款
-const reBackReason2List = ref([
-  { text: '未发货', value: 21 },
-  { text: '未收到货', value: 22 },
-  { text: '与商家协商一致', value: 23 }
-])
 
 const formData = reactive({
   type: 1,
   reason: '',
-  otherReasonDesc: '',
+  // otherReasonDesc: '',
   submitAfterReasonPictUrls: []
 })
 
@@ -179,14 +199,14 @@ const rules = ref({
       }
     ]
   },
-  otherReasonDesc: {
-    rules: [
-      {
-        required: true,
-        errorMessage: '请输入您的退货原因',
-      }
-    ]
-  }
+  // otherReasonDesc: {
+  //   rules: [
+  //     {
+  //       required: true,
+  //       errorMessage: '请输入您的退货原因',
+  //     }
+  //   ]
+  // }
 })
 
 const getUploadImg = (v) => {
@@ -208,16 +228,17 @@ const nextStepEvent = () => {
 
 const submitApplyHandle = async() => {
 	const { orderCode } = data.value
-	const { type, reason, otherReasonDesc, submitAfterReasonPictUrls } = formData
-	const params = {
+	const { type, reason, submitAfterReasonPictUrls } = formData
+	let params = {
 	  orderCode,
 	  afterSaleTypeId: type,
 	  afterSaleReasonId: reason,
-	  otherReasonDesc,
+	  // otherReasonDesc,
 	  submitAfterReasonPictUrls: deepCopy(submitAfterReasonPictUrls),
 	  refundAmt: refundPrice.value
 	}
-	const res = await submitAfterSales(params)
+	if(isUpdate.value) { params.afterSaleCode = afterSaleCode.value || '' }
+	const res = isUpdate.value ? await updateAfterSales(params) :  await submitAfterSales(params)
 	if(res.code !== 200) return
 	emit('callBack')
 	closeHandle()
@@ -574,7 +595,9 @@ defineExpose({ openPop })
     padding: 20rpx;
     margin-bottom: 20rpx;
 	font-size: 28rpx;
-	height: 1052rpx;
+	min-height: 1052rpx;
+	max-height: 96vh;
+	overflow-y: auto;
 	
 	.info-row { 
 		margin-bottom: 20rpx;

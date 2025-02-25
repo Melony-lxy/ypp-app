@@ -56,6 +56,10 @@
 					<image class="image-wupp" src="/static/images/warehouse/numberDetail/wu_pipei.png"></image>
 					<view class="text-zwpp">暂无匹配号码</view>
 				</view>
+				<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-dan-avatar">
+					<image class="image-dan-touxiang" :src="userCrownNumberVoList[0].avatar||'/static/images/profile.png'"></image>
+					<text class="text-dan-nc">{{userCrownNumberVoList[0].userName}}</text>
+				</view>
 				<image v-if="ifDan&&weiNum>0&&hasPeiBool" class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
 				<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-list-dan">
 					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
@@ -397,7 +401,7 @@
 	watch([guiziIndex, bzPrice, bzOther], ([newGuiziIndex, newBzPrice, newBzOther]) => {
 		// 拼接 remark
 		let str = '';
-		if (newGuiziIndex) {
+		if (newGuiziIndex || newGuiziIndex == 0) {
 			//存放在1号柜采购价格288元
 			str = '存放在' + guiziList.value[newGuiziIndex] + '号柜';
 		}
@@ -1380,6 +1384,33 @@
 			height: 6rpx;
 			margin-left: 28rpx;
 		}
+
+		.view-dan-avatar {
+			width: 694rpx;
+			margin-left: 28rpx;
+			height: 60rpx;
+			flex-grow: 0;
+			flex-shrink: 0;
+			// border: 1rpx solid;
+			background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+			display: flex;
+			align-items: center;
+
+			.image-dan-touxiang {
+				width: 56rpx;
+				height: 56rpx;
+				border-radius: 56rpx;
+			}
+
+			.text-dan-nc {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				margin-left: 10rpx;
+			}
+		}
+
 
 		.view-list-dan {
 			flex: 1;

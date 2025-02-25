@@ -4,7 +4,7 @@
     <custom-nav-bar>我卖出的</custom-nav-bar>
 
     <view class="scroll-tab-menu">
-      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
+      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="currentTabStatus === item.code && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
         <text v-if="item.count" class="count">{{ item.count }}</text>
@@ -23,11 +23,11 @@
            :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
           <view class="order-status">
             <view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+              <text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
             </view>
             <!-- 只售后有 -->
             <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
-              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
+              {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
               <!-- 卖家提供了新的举证 显示 -->
              <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
@@ -87,7 +87,8 @@
           <!-- 待发货 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
             <view class="time-row">
-              <view class="time">
+			  <view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">&nbsp;</view>
+              <view class="time" v-else>
 				<block v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
 				  发货剩余时间:
 				  <uni-countdown
@@ -100,7 +101,11 @@
 				</block>
 				<text v-else>该订单已超时请您尽快发货</text>
 			  </view>
-              <view>
+			  <view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">
+				 <button class="btn" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button> 
+				 <button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button> 
+			  </view>
+             <view v-else>
                  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
 					 <button class="btn btn-confirm">去发货</button>
                 </navigator>
@@ -168,7 +173,23 @@
             <view class="action-row">
               <!-- 待处理 -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-			  <button class="btn btn-confirm" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">处理售后</button>
+			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">拒绝</button>
+			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
+			</block>
+			<!-- 拦截中（仅退款） -->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
+			  <button class="btn">平台介入</button>
+			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+			</block>
+			<!-- 等待买家退货-->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
+			  <button class="btn btn-confirm">提醒退货</button>
+			</block>
+			<!-- 待收货(退货退款) -->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+			  <button class="btn">平台介入</button>
+			  <button class="btn">拒收</button>
+			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
 			<!-- 已拒绝 -->
 	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
@@ -209,9 +230,6 @@
     </SelectAfterSalesTypePop>
     <!-- 平台介入 -->
     <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
-    <!-- 拒绝 -->
-    <Refuse ref="refuseDom"></Refuse>
-
     <!-- 售后确认pop -->
     <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
@@ -220,16 +238,24 @@
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 修改价格 -->
 	<EditPrice ref="editPriceDom" @callBack="paging.reload()" />
+	<!-- 拒绝 -->
+	<Refuse ref="refuseDom" @callBack="paging.reload()" />
+	<!-- 同意退货退款 -->
+	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="paging.reload()" />
+	<!-- 请选择当前物品状态 -->
+	<SelectGoodsStatus ref="selectGoodsStatusDom" @callBack="paging.reload()" />
   </view>
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems } from '@/api/order/order.js'
+import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
+import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
+import AgreeRefundPop from '../components/AgreeRefundPop.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
@@ -250,31 +276,6 @@ const payInfo = ref({
 	orderCode: '',
 	price: ''
 })
-//卖家  @Schema(description = "订单状态【1-已提交】、【2-待发货】 、【3-已发货】、【4-交易成功】、【9-异常】、【99-售后】")
-const MAP_STATUS = ref({
-  //99: "售后中", //99 暂时不做
-  4: "交易成功", //4
-  //4: "交易关闭", //??
-  9: "异常", //9
-  //8: "平台介入中", //暂不做
-  1: "已提交", //1
-  2: "待发货", //2
-  3: "已发货" //3
-})
-
-//售后中 对应的状态
-const MAP_AFTER_SALES = {
-  0: "待处理",
-  1: "卖家已拒绝您的申请",
-  2: "举证中",
-  3: "卖家提供了新的举证",
-  4: "商家已同意您的售后申请",
-  5: "商家已拒收了您发的商品",
-  6: "拦截中",
-  //我买到的
-  7: "买家提供了新的举证",
-  8: "待收货",
-}
 
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
@@ -282,9 +283,9 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=2`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (orderStatus === 99) {
+  if (currentTabStatus.value == 99) {
 	// pageType: 1 我买到的  2:我卖出的
-    url = `/pages/order/orderDetail/afterSalesDetail_seller?${paramsUrl}&afterSalesType=${afterSalesStatus}`
+    url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
   //异常订单
   if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
@@ -316,17 +317,22 @@ const timeup = () => {
 	  clearTimeout(time)
   },1500)
 }
-//判断是否为售后
-const isAfterSale = (orderStatus) => orderStatus.toString().includes(99)
-const getCrownNumbers = (arr = []) => {
-	let str = ''
-	arr.forEach(item => {
-		const { crownType, numDetails } = item
-		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
-	})
-	return str.substr(1)
+const confirmOrder = async(orderCode) => {
+  const params = {
+    sentPictUrls: [],
+    trackingNumber: '',
+    orderCode,
+  }
+  const res = await shipOrderItems(params)
+  if(res.code !== 200) return
+  uni.showToast({
+  	title: '确认成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  currentTabStatus.value = ''
+  paging.value.reload()
 }
-
 const queryList = (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo-1,
@@ -352,11 +358,17 @@ const tabClick = (i, item) => {
   currentTabStatus.value = item.code
   paging.value.reload()
 }
-//打开pop
-const openPop = (v) => {
-  v.open()
+//非担保交易关闭订单
+const closeOrderHandle = async(orderCode) => {
+  const res = await closeOrder({ orderCode })
+  uni.showToast({
+  	title: '关闭成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  currentTabStatus.value = ''
+  paging.value.reload()
 }
-
 //延长收货请求
 const confirmCallBackHandle = () => {
   afterSalesConfirmPop.value.close()
@@ -373,15 +385,20 @@ const payMarginHandle = async(item)=> {
   payInfo.value.payHave = true
 }
 
-//售后对应状态
-const getAfterSalesInfo = (v) => {
-  if (v === '') return ''
-  return MAP_AFTER_SALES[v] || ''
-}
-
+//编辑价格
 const editPriceEvent = (row) => {
 	const { totalPrice,  orderCode } = row
 	editPriceDom.value.openPop({ totalPrice, orderCode })
+}
+//判断是否为售后
+const isAfterSale = (orderStatus) => orderStatus.toString().includes(99)
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
 }
 
 //申请售后
@@ -399,12 +416,58 @@ const openPlatformInterventionPop = () => {
   platformInterventionDom.value.openPop()
 }
 
-//拒绝
+//售后拒绝
 const refuseDom = ref(null)
-const openRefusePop = () => {
-  refuseDom.value.openPop()
+const openRefusePop = (afterSaleInfoVO) => {
+  refuseDom.value.openPop(afterSaleInfoVO)
+}
+//售后同意
+const agreeRefundDom = ref(null)
+const showAgreePop = ref(false)
+const selectGoodsStatusDom = ref(false)
+const agreeSetting = async (_afterSaleVO) => {
+	const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleVO
+	// 退货退款
+	if(afterSaleTypeId === 1) {
+	  showAgreePop.value = true
+	  nextTick(() => {
+	    agreeRefundDom.value.openPop(afterSaleCode)
+	  })
+	  return
+	}
+	//仅退款
+	if(afterSaleReasonId === 21) { //未收到货
+		selectGoodsStatusDom.value.openPop(afterSaleCode) 
+	} else { // 直接同意[仅退款和商家协商一致]
+		const params = {
+		  isAgree: 1, //0表示拒绝 1表示同意
+		  afterSaleCode: afterSaleCode
+		}
+	   const res = await confirmAfterSales(params)
+	   if(res.code !== 200) return
+	   uni.showToast({
+	   	title: '操作成功',
+	   	duration: 2000,
+	   	icon:"none"
+	   })
+	   paging.value.reload()
+	}
 }
 
+const confirmReturnItemHandle = async(_item) => {
+    const params = {
+	  afterSaleCode: _item.afterSaleCode,
+	  isAccept: 1,
+	}
+  	const res = await confirmReturnItem(params)
+	if(res.code !== 200) return
+	uni.showToast({
+		title: '操作成功',
+		duration: 2000,
+		icon:"none"
+	})
+	paging.value.reload()
+}
 //提醒收货
 const remindHandle = async(orderCode) => {
   const res = await urgReceiptOrderItems({ orderCode })
@@ -417,7 +480,6 @@ const remindHandle = async(orderCode) => {
   }
 }
 
-
 //举证
 const goAdduceEvidence = () => {
   uni.navigateTo({
@@ -428,6 +490,11 @@ const goAdduceEvidence = () => {
 const setIsShowPop = (v) => {
   isShowPop.value = v
 }
+
+onLoad((e) => {
+  const _currentTabStatus = e.currentTabStatus * 1 || ''
+  currentTabStatus.value = _currentTabStatus
+})
 
 defineExpose({ isShowPop })
 /** 保证金加入后，有5个超时  

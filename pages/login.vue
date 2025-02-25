@@ -11,7 +11,7 @@
 				<input v-model="loginForm.phone" class="input" type="tel" placeholder="请输入你的手机号" maxlength="11" />
 			</view>
 			<view class="input-item flex align-center">
-				<input v-model="loginForm.code" type="input" class="input input-style" placeholder="请输入验证码" maxlength="6" />
+				<input v-model="loginForm.code" type="number" class="input input-style" placeholder="请输入验证码" maxlength="6" />
 				<view class="text-code" @click="getCode" :disabled="counting">
 					{{ counting ? `${count}秒后重新获取` : '获取验证码' }}
 				</view>

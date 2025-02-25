@@ -142,9 +142,8 @@
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
-        <navigator :url="`/pages/information/goodsDetail/orderConfirm?id=${publishOrderId}&pageType=1&nickName=${statisticsInfo.nickName}&verificationType=${statisticsInfo.verificationType}`">
-			<button class="btn-submit">立即购买</button>
-		</navigator>
+		
+		<button class="btn-submit" @click="buyHandle">立即购买</button>
       </view>
 	  <view v-else style="text-align: center;">
 		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
@@ -161,6 +160,29 @@
 	<custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle(publishOrderId)">
 	  <view style="text-align: center;">是否确定下架该产品？</view>
 	</custom-confirm>
+	<!-- 非担保交易 -->
+	<custom-confirm ref="transactionModePopDom" title="非担保交易确认" confirmText="提交订单" @sumitEvent="transactionHandle">
+	  <view class="tip-h2">因该商品为非担保交易，请您自行联系卖家进行后续的买卖操作。</view>
+	  <view class="tip-title"><image class="icon" src="/static/images/information/bell.png"></image>非担保交易温馨提示</view>
+	  <view class="tip-list">
+		 <view class="cell-row">
+			 <view class="title-h4">资金无保障</view>
+			 <view class="sub-info">买卖双方直接沟通付款，平台不托管资金</view>
+		 </view>
+		 <view class="cell-row">
+		 	<view class="title-h4">纠纷需自理</view>
+		 	<view class="sub-info">如遇欺诈/违约需自行协商或司法解决</view>
+		 </view>
+		 <view class="cell-row">
+		 	<view class="title-h4">信息防泄漏</view>
+		 	<view class="sub-info">切勿通过平台外发送身份证/银行卡等敏感信</view>
+		 </view>
+		 <view class="cell-row">
+		 	<view class="title-h4">风险自承担</view>
+		 	<view class="sub-info">平台不介入交易过程且不承担任何责任</view>
+		 </view>
+	  </view>
+	</custom-confirm>
   </view>
 </template>
 
@@ -168,7 +190,7 @@
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail, offShelf } from '@/api/information/publish.js'
-import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
+import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent } from '@/utils/common.js'
 //orderStatus 0：在售  1:已下架
@@ -190,6 +212,7 @@ const buyerData = ref(null)
 const sellerData = ref(null)
 const vuex_user_Id = ref('')
 const confirmPopDom = ref(null)
+const transactionModePopDom = ref(null)
 // const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
@@ -224,6 +247,27 @@ onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
 
+const buyHandle = () => {
+  if(dataObj.value.transactionMode === 0) {
+	transactionModePopDom.value.open()
+	return
+  }
+  const _publishOrderId = publishOrderId.value
+  const { nickName, verificationType } = statisticsInfo.value
+  const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  uni.navigateTo({ url })
+}
+const transactionHandle = async() => {
+	const res = await savePublishOrder({
+		publishId: publishOrderId.value,
+		userAddressId: ''
+	})
+	if(res.code === 200) {
+		uni.navigateTo({
+			url: '/pages/order/myBought/index'
+		})
+	}
+}
 //下架
 const offShelfHandle = async(id) => {
 	const res = await offShelf(id)
@@ -407,7 +451,67 @@ onLoad(async(e) => {
     }
   }
 }
+::v-deep {
+	.confirm-title {
+	  font-size: 34rpx !important;
+	  padding-bottom: 28rpx !important;
+	}
+	.confirm-content {
+	 padding-bottom: 36rpx !important;	
+    }	
+}
 
+.tip-h2 {
+	font-weight: 600;
+	font-size: 30rpx;
+	color: #2C2E3A;
+	line-height: 46rpx;
+	margin-bottom: 10rpx;
+}
+.tip-title {
+	font-weight: 600;
+	font-size: 32rpx;
+	color: #FFC400;
+	margin-bottom: 20rpx;
+	
+	image {
+		width: 48rpx;
+		height: 48rpx;
+		vertical-align: middle;
+		margin: -3rpx 5rpx 0 0;
+	}
+}
+
+.tip-list {
+  padding-left: 55rpx;
+  
+  .cell-row {
+	.title-h4 {
+		position: relative;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		
+		&:before {
+		  content: '';
+		  width: 10rpx;
+		  height: 10rpx;
+		  display: block;
+		  background: #2C2E3A;
+		  border-radius: 50%;
+		  position: absolute;
+		  left: -18rpx;
+		  top: 18rpx;
+		}
+	}
+	.sub-info {
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #656565;
+		margin-bottom: 6rpx;
+	}
+  }
+}
 .view-body {
 	
   // flex: 1;
