@@ -268,7 +268,7 @@
 				sourceType: ['album', 'camera']
 			});
 
-			console.log(JSON.stringify(chooseRes));
+			// console.log(JSON.stringify(chooseRes));
 
 			// 根据平台判断是否需要压缩
 			let finalImagePath;
@@ -278,7 +278,7 @@
 					src: chooseRes.tempFilePaths[0],
 					quality: 60
 				});
-				console.log('压缩后：', JSON.stringify(compressRes));
+				// console.log('压缩后：', JSON.stringify(compressRes));
 				finalImagePath = compressRes.tempFilePath;
 			} else {
 				// 安卓平台使用原图
@@ -286,19 +286,19 @@
 			}
 
 			uni.showLoading({ title: '加载中' });
-			console.log('开始类型识别-----------------------------------------------');
+			// console.log('开始类型识别-----------------------------------------------');
 
 			// 上传并识别
 			const url = await uploadToCloud(finalImagePath);
 			const classifyRes = await classify(url);
 
-			console.log(JSON.stringify(classifyRes));
+			// console.log(JSON.stringify(classifyRes));
 			const productCategoryId = classifyRes.data.level3Id;
 			const productName = classifyRes.data.level3;
 
-			console.log(classifyRes.data.level3Id);
-			console.log(classifyRes.data.level3);
-			console.log('结束类型识别-----------------------------------------------');
+			// console.log(classifyRes.data.level3Id);
+			// console.log(classifyRes.data.level3);
+			// console.log('结束类型识别-----------------------------------------------');
 
 			let objTemp = {
 				productCategoryId: productCategoryId,

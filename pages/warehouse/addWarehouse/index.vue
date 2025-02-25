@@ -278,7 +278,7 @@
 	            sourceType: ['album', 'camera'],
 	            sizeType: ['original']
 	        });
-			console.log(JSON.stringify(chooseRes));
+			// console.log(JSON.stringify(chooseRes));
 	        // 显示加载提示
 	        uni.showLoading({ title: '上传中...' });
 	        // 根据平台判断是否需要压缩
@@ -290,7 +290,7 @@
 	                quality: 60
 	            });
 	            finalImagePath = compressRes.tempFilePath;
-				console.log(JSON.stringify(compressRes));
+				// console.log(JSON.stringify(compressRes));
 	        } else {
 	            // 安卓平台使用原图
 	            finalImagePath = chooseRes.tempFilePaths[0];
@@ -397,7 +397,7 @@
 		// 	formData: imageForm.value
 		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		console.log('开始号码识别-----------------------------------------------')
+		// console.log('开始号码识别-----------------------------------------------')
 		imageRecognitionText(imageForm.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
@@ -445,7 +445,7 @@
 			}
 
 		}).finally(() => {
-			console.log('结束号码识别-----------------------------------------------')
+			// console.log('结束号码识别-----------------------------------------------')
 			isPaused.value = true;
 		})
 	};
@@ -455,7 +455,7 @@
 		uni.getSystemInfo({
 			success: function(res) {
 				platform.value = res.platform; // 平台（iOS 或 Android）
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 			}
 		});
 	});
