@@ -11,7 +11,9 @@
 			</view>
 			<view class="view-search" v-if="!ifEdit">
 				<image class="image-search" src="/static/images/warehouse/numberDetail/search.png"></image>
-				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" placeholder="输入搜索号码" />
+				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" confirm-type="search" @confirm="clickSearch" placeholder="输入搜索号码" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 500;font-size: 26rpx;color: #C2C2C2;line-height: 26rpx; margin-left: 15rpx;" />
+				<image @click="clickClearNum" class="image-clear" src="/static/images/warehouse/numberDetail/num-clear.png"></image>
+				<image class="image-split-line" src="/static/images/warehouse/numberDetail/split-line.png"></image>
 				<text class="text-search" @click="clickSearch">搜索</text>
 			</view>
 			<view class="view-neck">
@@ -605,6 +607,9 @@
 		}
 		cilckNumberDetail();
 	};
+	const clickClearNum = () => {
+		fuzzyStr.value = '';
+	};
 
 	const switchState = (index, stateBool) => {
 		banknoteNumberGroupVoList.value[index].ifDefault = stateBool;
@@ -956,57 +961,61 @@
 			}
 
 			.view-search {
-				width: 750rpx;
-				height: 75rpx;
+				width: 694rpx;
+				height: 72rpx;
 				margin-top: 35rpx;
+				margin-left: 28rpx;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				position: relative;
 
 				// border-style: dotted;
 				.image-search {
-					width: 26.42rpx;
-					height: 26.42rpx;
+					width: 28rpx;
+					height: 28rpx;
 					position: absolute;
-					left: 50rpx;
+					left: 20rpx;
+				}
+
+				.image-clear {
+					width: 84rpx;
+					height: 72rpx;
+					padding: 22rpx 28rpx;
+					// background: #F8F8F8;
+				}
+
+				.image-split-line {
+					width: 2rpx;
+					height: 68rpx;
+					margin-top: 2rpx;
+					margin-bottom: 2rpx;
 				}
 
 				.number-serach-input {
-					width: 586rpx;
+					width: 500rpx;
 					height: 72rpx;
-					margin-left: 28rpx;
-					padding-left: 60rpx;
-					// padding-top: 22rpx;
-					// padding-bottom: 22rpx;
-					background: #F8F8F8;
-					// border-radius: 12rpx;
-					border-top-left-radius: 12rpx;
-					border-bottom-left-radius: 12rpx;
+					padding-left: 64rpx;
+
 
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 26rpx;
-					// color: #C2C2C2;
 					line-height: 26rpx;
-					text-align: left;
-					font-style: normal;
+					// text-align: left;
+					// font-style: normal;
 				}
 
 				.text-search {
-					// margin-left: 28rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 30rpx;
 					color: #FFC400;
 					line-height: 30rpx;
-					background: #F8F8F8;
-					border-top-right-radius: 12rpx;
-					border-bottom-right-radius: 12rpx;
-					// text-align: left;
-					// font-style: normal;
 					width: 108rpx;
 					height: 72rpx;
-					border-left: 2rpx dashed #D8D8D8;
 					display: flex;
 					align-items: center;
 					justify-content: center;

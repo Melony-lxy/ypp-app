@@ -187,22 +187,7 @@ export function uploadPost(data) {
 		filePath: data.filePath
 	})
 }
-// 龙蛇图片类别识别
-export function uploadClassify(data) {
-	return upload({
-		url: '/file/uploadClassify',
-		name: data.name,
-		filePath: data.filePath
-	})
-}
-// 龙蛇图片类别识别
-export function uploadAndClassify(data) {
-	return upload({
-		url: '/file/uploadAndClassify',
-		name: data.name,
-		filePath: data.filePath
-	})
-}
+
 // 入库图像识别
 export function imageRecognitionText(params) {
 	return request({
@@ -212,11 +197,10 @@ export function imageRecognitionText(params) {
 	})
 }
 // 外部配号图像识别
-export function imageRecognitionTextSearch(data) {
-	return upload({
-		url: '/product/productTemp/noToken/imageRecognitionTextSearch',
-		name: data.name,
-		filePath: data.filePath,
-		formData: data.formData
+export function imageRecognitionTextSearch(params) {
+	return request({
+		url: '/product/productTemp/noToken/imageRecognitionTextSearch2',
+		method: 'post',
+		params
 	})
 }

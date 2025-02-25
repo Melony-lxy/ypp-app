@@ -95,7 +95,7 @@
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
 		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
 		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
-			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false">
+			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -224,11 +224,11 @@
 				</image>
 			</uni-popup>
 		</view>
-		
+
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
-		   <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
-		 </custom-confirm>
+			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+		</custom-confirm>
 	</view>
 </template>
 
@@ -238,7 +238,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
-	import { bargainingCount,bargainingCount2 } from '@/api/trade/trade.js';
+	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount } from '@/api/order/order.js';
 	import { ref, computed, onMounted, nextTick } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
@@ -247,7 +247,7 @@
 	const authenticationPopDom = ref(null)
 	const withdrawalHandle = () => {
 		const isAuthentication = store.state.user.finishLevel >= 2
-		if(!isAuthentication) {
+		if (!isAuthentication) {
 			authenticationPopDom.value.open()
 			return
 		}
@@ -255,7 +255,7 @@
 			url: '/pages/withdrawal/account'
 		})
 	}
-	
+
 	const goToAuth = () => {
 		uni.navigateTo({
 			url: '/pages/information/personalNmaeAuth/index'
@@ -514,7 +514,7 @@
 	});
 
 	onLoad((options) => {
-		// console.log('options:' + JSON.stringify(options))
+		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
 			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options
@@ -533,9 +533,9 @@
 					popupPeihao.value.open();
 				}, 500);
 
-			} else if (options.msg) {
+			} else if (msg) {
 				uni.showToast({
-					title: options.msg,
+					title: msg,
 					icon: 'none'
 				})
 			} else {}

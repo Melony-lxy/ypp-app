@@ -17,13 +17,14 @@ export const uploadToCloud = async (filePath) => {
 		// 获取文件后缀
 		const lastIndex = filePath.lastIndexOf('.')
 		const extName = lastIndex > -1 ? filePath.slice(lastIndex + 1) : ''
-
+		
+		// console.log('开始获取参数--------------------------------------------')
 		// 使用封装的request获取上传信息
 		const res = await postPolicy(extName)
-		console.log(JSON.stringify(res))
+		// console.log(JSON.stringify(res))
+		// console.log('结束获取参数--------------------------------------------')
 
 		const info = res.data
-		info.cosHost = 'ypp-china-1325306284.cos.ap-shanghai.myqcloud.com'
 		// 构建上传参数
 		const formData = {
 			key: info.key,
@@ -38,19 +39,21 @@ export const uploadToCloud = async (filePath) => {
 		if (info['x-cos-security-token']) {
 			formData['x-cos-security-token'] = info['x-cos-security-token']
 		}
-		console.log('formData： ' + JSON.stringify(formData))
+		// console.log('formData： ' + JSON.stringify(formData))
 		// 直接使用uni.uploadFile上传到第三方服务器
+		console.log('开始上传图片--------------------------------------------')
 		return new Promise((resolve, reject) => {
 			uni.uploadFile({
-				url: 'https://' + info.cosHost,
+				url: info.webUrl,
 				filePath: filePath,
 				name: 'file',
 				formData: formData,
 				success: (uploadRes) => {
-					console.log(JSON.stringify(uploadRes))
+					// console.log('返回图片响应：'+JSON.stringify(uploadRes))
 					if (uploadRes.statusCode === 200) {
-						const fileUrl = 'https://' + info.cosHost + camSafeUrlEncode(info.key).replace(/%2F/g, '/')
+						const fileUrl = info.webUrl + camSafeUrlEncode(info.key).replace(/%2F/g, '/')
 						console.log(fileUrl)
+						console.log('结束上传图片--------------------------------------------')
 						resolve(fileUrl)
 					} else {
 						reject(new Error('上传失败：' + uploadRes.statusCode))
