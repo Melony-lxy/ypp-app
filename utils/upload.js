@@ -4,7 +4,7 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 30000
+let timeout = 50000
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
@@ -50,6 +50,9 @@ const upload = config => {
 			formData: config.formData,
 			success: (res) => {
 				// console.log('响应' + JSON.stringify(res));
+				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				// console.log('auth:'+JSON.stringify(config.header))
+				// console.log('header是：'+JSON.stringify(config.header))
 				let result = JSON.parse(res.data)
 				const code = result.code || 200
 				const msg = errorCode[code] || result.msg || errorCode['default']

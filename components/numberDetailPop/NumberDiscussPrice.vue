@@ -30,12 +30,18 @@
 					检测到该号码同时存在于3个用户且匹配到标十数组内的所有散钞
 				</view>
 
-
 				<view v-if="ifDan" class="view-list-dan">
-					<view class="view-tishi" style="position: sticky; top: 0rpx; width: 654rpx;">
-						<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
-						匹配到该用户标百数组内的所有标十
+					<view class="tou-hezi" style="position: sticky; top: 0rpx; width: 654rpx;">
+						<view class="view-tishi">
+							<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
+							匹配到该用户标百数组内的所有标十
+						</view>
+						<view class="view-dan-avatar">
+							<image class="image-dan-touxiang" :src="userCrownNumberVoList[0].avatar||'/static/images/profile.png'"></image>
+							<text class="text-dan-nc">{{userCrownNumberVoList[0].userName}}</text>
+						</view>
 					</view>
+
 					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
 						<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
 						<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
@@ -530,6 +536,35 @@
 			}
 		}
 
+		.tou-hezi {
+			// border: 1rpx solid;
+
+			.view-dan-avatar {
+				// width: 694rpx;
+				margin-left: 28rpx;
+				height: 60rpx;
+				flex-grow: 0;
+				flex-shrink: 0;
+				// border: 1rpx solid;
+				background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+				display: flex;
+				align-items: center;
+
+				.image-dan-touxiang {
+					width: 56rpx;
+					height: 56rpx;
+					border-radius: 56rpx;
+				}
+
+				.text-dan-nc {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					margin-left: 10rpx;
+				}
+			}
+		}
 
 		.view-tishi {
 			// width: 694rpx;

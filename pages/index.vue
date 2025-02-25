@@ -13,7 +13,7 @@
 		</view>
 		<view class="view-body">
 			<!-- :default-page-no="0" :default-page-size="2" -->
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -147,8 +147,10 @@
 <script setup>
 	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
 	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
-	import { getSearchTimes, uploadClassify } from '@/api/product/productTemp.js';
+	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
+	import { classify } from '@/api/file/file.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
 	import { data } from '@/pages/information/store/components/data.js'
@@ -168,7 +170,7 @@
 	const currentSecondTab = ref(0)
 	const currentPageNo = ref(0)
 	const showImageList = ref(true)
-	// const openinstall = uni.requireNativePlugin('openinstall-plugin');
+	const platform = ref('');
 	const paging = ref(null)
 	const dataList = ref([])
 	const queryList = async (pageNo, pageSize) => {
@@ -256,53 +258,66 @@
 		// })
 	}
 
-	const handlePhoto = () => {
-		uni.chooseImage({
-			count: 1, //默认9
-			sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
-			sourceType: ['album', 'camera'], //从相册选择
-			success: function(res) {
-				console.log(JSON.stringify(res));
-				// shibie_image.value = res.tempFilePaths[0];
-				let objStr = encodeURIComponent(JSON.stringify(res))
 
+	const handlePhoto = async () => {
+		try {
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sizeType: ['original'],
+				sourceType: ['album', 'camera']
+			});
 
-				uni.compressImage({
-					src: res.tempFilePaths[0],
-					quality: 60,
-					success: res => {
-						console.log('压缩后：  ' + JSON.stringify(res))
-						
-						uni.showLoading({
-							title: '加载中'
-						})
-						console.log('开始类型识别-----------------------------------------------')
-						uploadClassify({
-							name: 'file',
-							filePath: res.tempFilePath
-						}).then(res => {
-							console.log(JSON.stringify(res));
-							let productCategoryId = res.data.level3Id;
-							let productName = res.data.level3;
-							console.log(res.data.level3Id)
-							console.log(res.data.level3)
-							console.log('结束类型识别-----------------------------------------------')
-							uni.navigateTo({
-								url: '/pages/first/photo/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId + '&productName=' + productName
-							});
-						}).finally(res => {
-							uni.hideLoading();
-						});
-						
-					}
-				})
+			console.log(JSON.stringify(chooseRes));
 
-
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: chooseRes.tempFilePaths[0],
+					quality: 60
+				});
+				console.log('压缩后：', JSON.stringify(compressRes));
+				finalImagePath = compressRes.tempFilePath;
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = chooseRes.tempFilePaths[0];
 			}
-		});
 
+			uni.showLoading({ title: '加载中' });
+			console.log('开始类型识别-----------------------------------------------');
 
-	}
+			// 上传并识别
+			const url = await uploadToCloud(finalImagePath);
+			const classifyRes = await classify(url);
+
+			console.log(JSON.stringify(classifyRes));
+			const productCategoryId = classifyRes.data.level3Id;
+			const productName = classifyRes.data.level3;
+
+			console.log(classifyRes.data.level3Id);
+			console.log(classifyRes.data.level3);
+			console.log('结束类型识别-----------------------------------------------');
+
+			let objTemp = {
+				productCategoryId: productCategoryId,
+				productName: productName,
+				url: url,
+				finalImagePath: finalImagePath
+			}
+			let objStr = encodeURIComponent(JSON.stringify(objTemp));
+			// 跳转页面
+			uni.navigateTo({
+				url: `/pages/first/photo/index?objStr=${objStr}`
+			});
+
+		} catch (error) {
+			console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
 	const clickManage = () => {
 		uni.switchTab({
 			url: '/pages/warehouse/myWarehouse/index'
@@ -350,6 +365,7 @@
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
+				platform.value = res.platform;
 				// console.log('res:' + JSON.stringify(res))
 				getSearchTimes({
 					keyStr: keyStr
