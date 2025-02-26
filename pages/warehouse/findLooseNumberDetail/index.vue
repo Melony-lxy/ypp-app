@@ -550,7 +550,7 @@
 		color: #FFC400;
 		// right: 0;
 		// top: 0;
-		left: 45rpx;
+		left: 55rpx;
 		bottom: 20rpx;
 		margin: 0;
 		padding: 0;

@@ -692,6 +692,9 @@
 		let banknoteNumberGroupList = obj;
 		let tempList = [];
 		banknoteNumberGroupList.forEach((group) => {
+			if (selectIndex.value == 2) {
+				group.numberList = group.stockAllList2;
+			}
 			let firstNumber = group.firstNumber;
 			let banknoteQuantities = group.numberList.length;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
@@ -869,7 +872,7 @@
 		color: #FFC400;
 		// margin-top: -20rpx;
 		// margin-left: -17rpx;
-		right: 0rpx;
+		right: 10rpx;
 		top: 0rpx;
 		position: absolute;
 	}
