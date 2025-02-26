@@ -332,7 +332,7 @@
 	const scrollLeft = ref(0);
 	const bzPrice = ref('');
 	const bzOther = ref('');
-	const weiList = ref([{ name: '尾3位', code: 3, ifSelect: false }, { name: '尾4位', code: 4, ifSelect: false }, { name: '尾5位', code: 5, ifSelect: false }, { name: '尾6位', code: 6, ifSelect: false }, { name: '尾7位', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
+	const weiList = ref([{ name: '尾3同', code: 3, ifSelect: false }, { name: '尾4同', code: 4, ifSelect: false }, { name: '尾5同', code: 5, ifSelect: false }, { name: '尾6同', code: 6, ifSelect: false }, { name: '尾7同', code: 7, ifSelect: false }, { name: '尾8同', code: 8, ifSelect: false }]);
 
 	const ifDan = ref(false);
 	const userCrownNumberVoList = ref([]);
@@ -388,10 +388,6 @@
 			default: '',
 		},
 		ifBeizhu: {
-			type: Boolean,
-			default: false,
-		},
-		ifYijia: {
 			type: Boolean,
 			default: false,
 		}

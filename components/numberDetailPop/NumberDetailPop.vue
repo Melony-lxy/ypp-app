@@ -58,12 +58,12 @@
 						</view>
 					</view>
 				</view>
-				<view v-if="ifYijia" class="view-yijia">
+				<!-- <view v-if="ifYijia" class="view-yijia">
 					<image class="image-yijia" src="/static/images/warehouse/numberDetail/yjgnjqqd.png"></image>
 					<view class="view-yijia-little">
 						<label class="yijia-label">去议价</label>
 					</view>
-				</view>
+				</view> -->
 			</view>
 		</uni-popup>
 
@@ -171,10 +171,6 @@
 			default: '',
 		},
 		ifBeizhu: {
-			type: Boolean,
-			default: false,
-		},
-		ifYijia: {
 			type: Boolean,
 			default: false,
 		}

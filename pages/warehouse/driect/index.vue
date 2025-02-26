@@ -42,8 +42,8 @@
 		<view class="view-foot" style="margin-bottom: 56rpx;">
 			<image class="color-shuoming" src="/static/images/warehouse/direct/mix_match.png"></image>
 			<view class="view-1">
-				<!-- <image class="color-image" src="/static/images/warehouse/direct/red_spot.png"></image> -->
-				<text class="red-text">红色去匹配标签表示龙钞与蛇钞可以互相匹配。</text>
+				<image class="color-image" src="/static/images/warehouse/direct/red_spot.png"></image>
+				<text class="red-text">红色圆点表示龙钞与蛇钞可以互相匹配的冠号。</text>
 			</view>
 		</view>
 	</view>
