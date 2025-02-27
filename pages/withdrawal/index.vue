@@ -64,6 +64,7 @@
 <script setup>
 import { ref } from 'vue'
 import { balanceQuery, settlementEnashment } from '@/api/pay/pay.js'
+import { debounce } from '@/utils/common.js'
 import { onLoad, onUnload, onShow } from "@dcloudio/uni-app"
 import SelectBankCard from './components/SelectBankCard.vue'
 const withdrawalPop = ref(null)
@@ -95,9 +96,8 @@ const openConfirmPop = () => {
   if(cashAmt.value > accountData.value.avlBal) return uni.showToast({ title: '提现金额不能超过可提现金额', icon: "none" })
   withdrawalPop.value.open()
 }
-
 //提现
-const withdrawalHandle = async () => {
+const withdrawalHandle = debounce(async function() {
   const userId = uni.getStorageSync('storage_data').vuex_user_Id
   const { accountId } = accountData.value
   const _cashAmt = Number(cashAmt.value)
@@ -115,7 +115,8 @@ const withdrawalHandle = async () => {
   uni.navigateTo({
     url: '/pages/withdrawal/withdrawalSuccess/index'
   })
-}
+}, 600,true)
+
 onLoad((e) => {
   currentAccountId.value = e.accountId
 })

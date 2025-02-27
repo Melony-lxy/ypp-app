@@ -16,7 +16,7 @@
             </view>
             <view class="right-info">
               <view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}{{ getUnitByNumType(item.consecutiveNumType) }}</text></view>
-			  <view class="desc">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
+			  <view class="desc" style="white-space: pre-line;">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
               <view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
               <view class="action-row">
                 <view class="price">¥{{ item.transactionUnitPrice }}</view>
@@ -67,18 +67,26 @@
 		  </view>  
 	  </block>
 	  <view class="section-card">
-		 <view class="title-h1">品相/机构/等</view>
 		 <block v-if="orderType == 1">
+		   <view class="title-h1">分类/鉴定机构</view>
 		   <view class="title-h2">分类</view>
 		   <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
 		 </block>
-			
-		 <view class="title-h2">品相</view>
+	<!-- 	 <view class="title-h2">品相</view>
+		 <view>productCondition {{ formData.productCondition }}</view>
 		 <view class="radio-box scrollX-panel">
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
-		 </view>
+		 </view> -->
 		 <view class="title-h2">鉴定机构</view>
-		 <RateSelect :rateId="formData.appraisalInstitutionId" @updateRate="updateRateId" />
+		 <RateSelect @click="setRateType" ref="rateSelectDom" :rateId="formData.appraisalInstitutionId" @updateRate="updateRateId">
+			<view class="pcn-cell" id="productCondition" :class="isProductConditionSelected && 'active'" @click="productConditionShow">无评级</view>
+		 </RateSelect>
+		 <block v-if="isProductConditionSelected">
+			 <view><text class="arr-up"></text></view>
+			 <view class="radio-box scrollX-panel pro-con">
+				<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
+			 </view>
+		 </block>
 	  </view>
 	  <view class="section-card" v-if="orderType==1">
 	  	 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
@@ -101,11 +109,10 @@
 			  <view class="value ver-mid">
 				<input 
 				 style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
-				 class="input" 
-				 type="number" 
-				 v-model="normalOtherData.transactionUnitPrice" 
+				 class="input"
+				 v-model.number="normalOtherData.transactionUnitPrice" 
 				 placeholder="请输入">
-				<text style="font-size: 24rpx; color: #ABABAB;" v-if="normalOtherData.unit"> /{{ normalOtherData.unit }}</text>
+				<text style="color: #ABABAB;" v-if="normalOtherData.unit">¥/{{ normalOtherData.unit }}</text>
 			  </view>
 			</view>	
 			<view class="cell-row">
@@ -124,7 +131,7 @@
 				<view class="cell-row">
 				  <view class="label">总价值</view>
 				  <view class="value" style="text-align: right;">
-					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ normalOtherData.transactionUnitPrice*normalOtherData.identifyQuantity }}</text>
+					<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ (normalOtherData.transactionUnitPrice*normalOtherData.identifyQuantity).toFixed(2) }}</text>
 				  </view>
 				</view>
 				<view class="total-summary">
@@ -242,12 +249,12 @@
 			<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 		  </view>
         </view>
-		<view class="errValid">最长{{ 3*30*24}}小时，{{ 3*30 }} 天</view>
+		<view class="errValid">最长{{(formData.validityPeriodUnit == 1) ? '90天' : '72小数' }}</view>
       </view>
 
       <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
 	
-      <button class="subimt-btn" @click="submitHandle">发布</button>
+      <button class="subimt-btn" :loading="isLoading" :disabled="isLoading" @click="submitHandle">发布</button>
 	  
     </view>
 	</block>
@@ -315,7 +322,7 @@ import { format } from 'echarts'
 import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
-
+const isLoading = ref(false)
 const isRemind = ref(false)
 const isShowRemind = ref(true)
 const globalConfig = ref(config)
@@ -333,6 +340,8 @@ const referenceTotalPrice = ref('')
 const selectTagsList = ref([])
 let editItemIndex = ''
 
+const isProductConditionSelected = ref(false)
+
 const scrollBody = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 
@@ -349,7 +358,7 @@ const productConditionList = ref([
 	{name: '个别瑕疵 ', value: 4 },
 	{name: '部分瑕疵 ', value: 5 },
 ])
-const validityPeriodList = ref([{name: '小时', value: 0 }, {name: '天 ', value: 1 }])
+const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
@@ -370,7 +379,7 @@ const formData = ref({
 	delivery: 0, //发货方式 0: 包邮  1预售
 	tradingMarginRatio: 0, //保证金比例
 	pictureDetails: '', 
-	validityPeriodUnit: 0, //有效期单位
+	validityPeriodUnit: 1, //有效期单位
 	validityPeriod: '', //有效期
 	appraisalInstitutionId: '', //鉴定机构id
 	appraisalInstitutionName: ''//鉴定机构名称
@@ -381,7 +390,22 @@ const normalOtherData = ref({
 	identifyQuantity: '',
 	unit: ''
 })
+//品相 鉴定机构合并
+const rateSelectDom = ref(null)
+const productConditionShow = () => {
+  isProductConditionSelected.value = true
+  formData.value.appraisalInstitutionId = ''
+  rateSelectDom.value.initData()
+}
 
+const setRateType = (e) => {
+  isProductConditionSelected.value = !!(e.target.id === 'productCondition')
+  if(e.target.id !== 'productCondition') {
+	formData.value.productCondition = ''
+  } else {
+    formData.value.appraisalInstitutionId = ''  
+  }
+}
 
 const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
@@ -515,18 +539,18 @@ const updateClassificationId = (objVo) => {
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
-	const MAX_HOUR = 3*30*24
+	const MAX_HOUR = 72
 	const MAX_DAY = 3*30
 	if(formData.value.validityPeriodUnit === 0 &&  (v > MAX_HOUR)) {
 		uni.showToast({
-			title: `最长${ 3*30*24}小时`,
+			title: `最长${MAX_HOUR}个小时`,
 			icon: 'none',
 			duration: 2000
 		});
 	}
 	if(formData.value.validityPeriodUnit === 1 &&  (v > MAX_DAY)) {
 		uni.showToast({
-			title: `最长${ 3*30}天`,
+			title: `最长${MAX_DAY}天`,
 			icon: 'none',
 			duration: 2000
 		})
@@ -582,8 +606,17 @@ const formDataVerification = () => {
 
 //新建
 const submitHandle = async() => {
-  const verResult =formDataVerification()
+  const verResult = formDataVerification()
   if(!verResult) return
+  const MAX_HOUR = 72
+  const MAX_DAY = 3*30
+  let periodErrorMsg = ''
+  const { validityPeriod, validityPeriodUnit } = formData.value
+  if(!validityPeriod) periodErrorMsg = '请输入有效期时间'
+  if(validityPeriodUnit === 0 &&  (validityPeriod > MAX_HOUR)) periodErrorMsg = `有效期最长${MAX_HOUR}小时`
+  if(validityPeriodUnit === 1 &&  (validityPeriod > MAX_DAY)) periodErrorMsg = `有效期最长${MAX_DAY}天`
+  if(periodErrorMsg) return uni.showToast({ title: periodErrorMsg, icon: 'none' })
+  
   const _id = id.value
   const params = {
 	  ...formData.value, 
@@ -593,20 +626,25 @@ const submitHandle = async() => {
   }
   
   if(orderType.value == 1) { //普通订单
-    params.transactionUnitPrice = normalOtherData.value.transactionUnitPrice
-	params.identifyQuantity = normalOtherData.value.identifyQuantity
-	params.unit = normalOtherData.value.unit
-	if(!normalOtherData.value.unit) {
-	  uni.showToast({ title: '请选择单位', icon: 'none' })
-	  return
-	}
-	const res = id.value ? await updateNormalPublishPackage(params) 
-	                     : await saveNormalPublishPackage(params)
+   const { transactionUnitPrice, identifyQuantity, unit} = normalOtherData.value
+   if(!unit) return uni.showToast({ title: '请选择单位', icon: 'none' })
+   if(!transactionUnitPrice) return uni.showToast({ title: '请输入单价', icon: 'none' })
+   if(typeof(transactionUnitPrice) !== 'number') return uni.showToast({ title: '请输入正确的单价', icon: 'none' })
+    params.transactionUnitPrice = transactionUnitPrice
+	params.identifyQuantity = identifyQuantity
+	params.unit = unit
 	
+	isLoading.value = true
+	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
+	                     : await saveNormalPublishPackage(params).catch(() => { isLoading.value = false })
+	
+	if(res.code !== 200) return
 	submitAfter()
   } else { //发布订单
-	const res = id.value ? await updatePublishPackage(params) 
-	                      : await savePublishPackage({ ...params, ...initParams.value })
+    isLoading.value = true
+	const res = id.value ? await updatePublishPackage(params).catch(() => { isLoading.value = false }) 
+	                      : await savePublishPackage({ ...params, ...initParams.value }).catch(() => { isLoading.value = false })
+	if(res.code !== 200) return
 	submitAfter()
   }
 }
@@ -658,6 +696,14 @@ const gePublishDetailHandle = async(id) => {
 	  normalOtherData.value.unit = unit
   }
   formData.value.agreeDeal = true
+  //品相、鉴定机构合并（二选一）
+  setTimeout(() => {
+	isProductConditionSelected.value = !!data.productCondition
+	if(data.productCondition) {
+		formData.value.appraisalInstitutionId = ''
+		rateSelectDom.value.initData()
+	}  
+  }, 50)
 }
 
 onLoad((e) => {
@@ -703,6 +749,24 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
   
+  .pcn-cell {
+    height: 50rpx;
+    line-height: 50rpx;
+    background: #F8F8F8;
+    border-radius: 12rpx;
+    display: inline-block;
+    padding: 0 18rpx;
+    font-weight: 400;
+    font-size: 26rpx;
+    color: #2C2E3B;
+    margin-right: 20rpx;
+    margin-bottom: 12rpx;
+  
+    &.active {
+      background: #FDF1DE;
+      color: #B6803C;
+    }
+  }
   .mark-header {
 	  display: flex;
 	  justify-content: space-between;
@@ -1082,7 +1146,15 @@ onLoad((e) => {
       margin-bottom: 24rpx;
     }
   }
-
+  .arr-up {
+	width: 0;
+	height: 0;
+	border-left: 18rpx solid transparent;
+	border-right: 18rpx solid transparent;
+	border-bottom: 16rpx solid #F8F8F8;
+	display: block;
+	margin-left: 36rpx;
+  }
   .radio-box {
     .radio-cell {
       height: 50rpx;
@@ -1108,6 +1180,24 @@ onLoad((e) => {
         color: #B6803C;
       }
     }
+	
+	&.pro-con {
+		background: #F8F8F8;
+		height: 133rpx !important;
+		border-radius: 12rpx;
+		// background: #F8F8F8;
+		padding: 42rpx 12rpx 0;
+		position: relative;
+	
+		.radio-cell {
+		  background: #fff;
+		  
+		  &.active {
+		    background: #FDF1DE;
+		    color: #B6803C;
+		  }
+		}
+	}
   }
 
   .menu-item {
@@ -1192,6 +1282,10 @@ onLoad((e) => {
     &:active {
       opacity: 0.9;
     }
+  }
+  
+  uni-button[loading]:before {
+  	margin: -6rpx 5rpx 0 0 !important;
   }
 }
 

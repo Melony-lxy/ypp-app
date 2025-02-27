@@ -1,6 +1,7 @@
 <template>
 	<view class="view-rate">
 		<view class="view-rate-big">
+			<slot></slot>
 			<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in rate" :key="index">
 				<label class="label-common-big" :class="selectedLabelRateIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
 				<image v-if="selectedLabelRateIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
@@ -45,6 +46,12 @@
 		selectedLabelRateIndex2.value = index;
 		emit('updateRate', { rateId: id, rateName: name });
 	};
+	
+	const initData = () => {
+		selectedLabelRateIndex.value = null
+		selectedLabelRateIndex2.value = null
+		rateLittle.value = []
+	}
 
 	onLoad(() => {
 		getBanknoteRateList().then(res => {
@@ -64,12 +71,10 @@
 		});
 	});
 	onShow(() => {
-		if (!props.rateId) {
-			selectedLabelRateIndex.value = null;
-			selectedLabelRateIndex2.value = null;
-			rateLittle.value = [];
-		}
+		if(!props.rateId) initData()
 	});
+	
+	defineExpose({ initData })
 </script>
 
 <style scoped lang="scss">

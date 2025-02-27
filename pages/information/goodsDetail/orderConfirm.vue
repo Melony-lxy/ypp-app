@@ -37,7 +37,7 @@
         <view class="sub-desc">
 		  <block v-for="(item, i) in dataObj.itemDTOList">
 			  <view class="title">{{ item.horizontalTagName }}</view>
-			  <view class="content">
+			  <view class="content" style="white-space: pre-line;">
 				{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}
 			  </view>
 		  </block>

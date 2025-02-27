@@ -27,7 +27,7 @@
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
           <view class="selected-info">
             <view class="selected-title">选择冠号(共{{ dataInfo.totalCount }}张)</view>
-            <view class="selected-main">
+            <view class="selected-main" style="white-space: pre-line;">
               {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
           </view>

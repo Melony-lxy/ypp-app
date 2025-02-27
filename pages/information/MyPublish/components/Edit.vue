@@ -22,7 +22,7 @@
 	  
 	   <view class="section-box" style="padding-bottom: 60rpx;">
 		   <view class="title-h2">添加号码详情</view>
-		   <view style="max-height: 400rpx; overflow-y:auto;">{{ getPublishPackageItemDTOList(data.consecutiveNumType, data.headTailBookNoteNumDetailsList) }}</view>
+		   <view style="max-height: 400rpx; overflow-y:auto; white-space: pre-line;">{{ getPublishPackageItemDTOList(data.consecutiveNumType, data.headTailBookNoteNumDetailsList) }}</view>
 		   <!-- <uni-easyinput class="spe-textare" type="textarea" v-model="formData.numbersDesc"
 		     placeholder="填写" /> -->
 		   <!-- <view style="color: #C2C2C2; font-size: 24rpx;">添加主图({{imageTotal}}/1)</view> -->

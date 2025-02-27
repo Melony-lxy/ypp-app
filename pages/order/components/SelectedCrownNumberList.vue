@@ -5,7 +5,7 @@
    <view class="select-wrap">
      <view class="item-row" v-for="(item, i) in data" :key="`m-${i}`">
         <view class="info-row">
-          <text class="number">{{ getPublishPackageItemDTOList(item.crownType, item.numDetails) }}</text>
+          <text class="number" style="white-space: pre-line;">{{ getPublishPackageItemDTOList(item.crownType, item.numDetails) }}</text>
           <text class="price">¥{{ item.referencePrice }}</text>
         </view>
         <view class="mark-row">
