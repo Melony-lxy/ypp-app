@@ -72,15 +72,15 @@
 		   <view class="title-h2">分类</view>
 		   <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
 		 </block>
-	<!-- 	 <view class="title-h2">品相</view>
-		 <view>productCondition {{ formData.productCondition }}</view>
+<!-- 		 <view class="title-h2">品相</view>
 		 <view class="radio-box scrollX-panel">
 		 	<view class="radio-cell" v-for="item in productConditionList" :class="(item.value === formData.productCondition) && 'active'" @click="checkChange('productCondition', item.value)">{{ item.name }}</view>
 		 </view> -->
 		 <view class="title-h2">鉴定机构</view>
-		 <RateSelect @click="setRateType" ref="rateSelectDom" :rateId="formData.appraisalInstitutionId" @updateRate="updateRateId">
+		 <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
+	<!-- 	 <RateSelect @click="setRateType" ref="rateSelectDom" :rateId="formData.appraisalInstitutionId" @updateRate="updateRateId">
 			<view class="pcn-cell" id="productCondition" :class="isProductConditionSelected && 'active'" @click="productConditionShow">无评级</view>
-		 </RateSelect>
+		 </RateSelect> -->
 		 <block v-if="isProductConditionSelected">
 			 <view><text class="arr-up"></text></view>
 			 <view class="radio-box scrollX-panel pro-con">
@@ -315,7 +315,7 @@ import SelectUnit from './components/SelectUnit.vue'
 // import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
-import RateSelect from '@/components/rateSelect/RateSelect.vue'
+// import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
@@ -390,22 +390,6 @@ const normalOtherData = ref({
 	identifyQuantity: '',
 	unit: ''
 })
-//品相 鉴定机构合并
-const rateSelectDom = ref(null)
-const productConditionShow = () => {
-  isProductConditionSelected.value = true
-  formData.value.appraisalInstitutionId = ''
-  rateSelectDom.value.initData()
-}
-
-const setRateType = (e) => {
-  isProductConditionSelected.value = !!(e.target.id === 'productCondition')
-  if(e.target.id !== 'productCondition') {
-	formData.value.productCondition = ''
-  } else {
-    formData.value.appraisalInstitutionId = ''  
-  }
-}
 
 const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
@@ -526,11 +510,11 @@ const markInfo = computed(() => {
   return selectTagsList.value.map(item => item.name).join('、')
 })
 
-
 //鉴定机构
-const updateRateId = (objVo) => {
-	formData.value.appraisalInstitutionId = objVo.rateId;
-	formData.value.appraisalInstitutionNam = objVo.rateName;
+const upateAppraisalIn = (_o) => {
+	const {id, name } = _o
+	formData.value.appraisalInstitutionId = id
+	formData.value.appraisalInstitutionName = name
 }
 //分类
 const updateClassificationId = (objVo) => {
@@ -696,14 +680,7 @@ const gePublishDetailHandle = async(id) => {
 	  normalOtherData.value.unit = unit
   }
   formData.value.agreeDeal = true
-  //品相、鉴定机构合并（二选一）
-  setTimeout(() => {
-	isProductConditionSelected.value = !!data.productCondition
-	if(data.productCondition) {
-		formData.value.appraisalInstitutionId = ''
-		rateSelectDom.value.initData()
-	}  
-  }, 50)
+  formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
 
 onLoad((e) => {

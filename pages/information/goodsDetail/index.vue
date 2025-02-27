@@ -53,7 +53,12 @@
         </view>
 		<view class="row">
 			<view class="label">品相评级</view>
-			<view class="value"><text class="mark">{{ map_productCondition[dataObj.productCondition]}}</text><text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text></view>
+			<view class="value">
+				<text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text>
+				<block v-if="dataObj.appraisalInstitutionName === '' && dataObj.productCondition !== ''">
+				  <text class="mark">{{ map_productCondition[dataObj.productCondition]}}</text>
+				</block>
+			</view>
 		</view>
         <view class="row">
           <view class="label">保证金</view>
