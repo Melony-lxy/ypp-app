@@ -237,10 +237,6 @@
 		ifBeizhu: {
 			type: Boolean,
 			default: false,
-		},
-		ifYijia: {
-			type: Boolean,
-			default: false,
 		}
 	});
 	const emit = defineEmits(['close']);

@@ -60,7 +60,7 @@
 					<view v-if="item.replyState==4||item.replyState==8" class="view-num-box view-num-box-grey">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
-								<view class="view-num-num-gery">{{numVo.firstNumber}}</view>
+								<view class="view-num-num-gery">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
 								<view class="view-num-price-gery">¥{{numVo.referencePrice}}</view>
 							</view>
 							<view class="view-num-little-second">
@@ -75,7 +75,7 @@
 					<view v-if="item.replyState==1||item.replyState==2" class="view-num-box view-num-box-yellow">
 						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-first">
-								<view class="view-num-num-black">{{numVo.firstNumber}}</view>
+								<view class="view-num-num-black">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
 								<view class="view-num-price-black">¥{{numVo.referencePrice}}</view>
 							</view>
 							<view class="view-num-little-second">
@@ -333,7 +333,7 @@
 
 		const { productName, productCategoryId } = item
 		uni.setStorageSync('productType', productCategoryId)
-		
+
 		currentProductName.value = productName
 	};
 
@@ -504,7 +504,7 @@
 		} else {
 			// console.log('进入我收到的议价')
 			myReceivedBargaining({ status: status.value }).then(res => {
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 				newItems.push(...res.data)
 				// noReplayCount.value = res.otherData;
 				paging.value.completeByNoMore(newItems, true);

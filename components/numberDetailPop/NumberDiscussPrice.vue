@@ -213,7 +213,7 @@
 				let confirmProductDetailDTO = {};
 				let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
 				if (!userCrownNumberDetail.ifSelect) {
-					break;
+					continue;
 				}
 				confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
 				confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
@@ -231,9 +231,9 @@
 			}
 		}
 
-		// console.log(JSON.stringify({
-		// 	confirmProductDTOList: yijiaBodyList.value
-		// }))
+		console.log(JSON.stringify({
+			confirmProductDTOList: yijiaBodyList.value
+		}))
 		confirmProduct({
 			confirmProductDTOList: yijiaBodyList.value
 		}).then(res => {
@@ -243,9 +243,6 @@
 			});
 		})
 
-		// uni.redirectTo({
-		// 	url: '/pages/discussPrice/discussPriceSuccess/index'
-		// });
 
 	}
 

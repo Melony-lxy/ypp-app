@@ -193,7 +193,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupPeihao" type="center">
 				<view class="view-popup-peihao view-popup-peihao_pt">
 					<view class="view-ph-list-box">
@@ -207,9 +207,9 @@
 				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view>
+		</view> -->
 
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupPeihao100" type="center">
 				<view class="view-popup-peihao view-popup-peihao_100">
 					<view class="view-ph-list-box">
@@ -221,6 +221,22 @@
 					<view class="view-button" @click="jumpRecordetail"></view>
 				</view>
 				<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view> -->
+
+		<view>
+			<uni-popup ref="popupPeihao100" type="center">
+				<view class="view-popup-peihao view-popup-peihao_8t">
+					<view class="view-ph-list-box" style=" margin-left: 65rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tag100AddedList">
+							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
 		</view>
@@ -485,6 +501,15 @@
 		);
 
 	}
+
+	onMounted(() => {
+		// popupPeihao.value.open();
+		tag100AddedList.value = [{ type: 1, firstNumber: 'J012345678', lastNumber: 'J012345678' },
+			{ type: 2, firstNumber: 'J012345678', lastNumber: 'J012345678' },
+			{ type: 3, firstNumber: 'J012345678', lastNumber: 'J012345678' }
+		]
+		popupPeihao100.value.open();
+	})
 
 	onShow(() => {
 		authenticationPopDom.value && authenticationPopDom.value.close()
@@ -821,7 +846,7 @@
 					align-items: center;
 
 					.text-invite-intro {
-						width: 560rpx;
+						// width: 560rpx;
 						height: 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
@@ -1215,7 +1240,7 @@
 					display: inline-block;
 					margin-top: 24rpx;
 					margin-bottom: 16rpx;
-					width: 108rpx;
+					// width: 108rpx;
 					height: 24rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
@@ -1475,15 +1500,24 @@
 
 		.view-popup-peihao_pt {
 			background: url('/static/images/warehouse/addWarehouse/peihao_pop.png');
+			width: 712rpx;
+			height: 754rpx;
 		}
 
 		.view-popup-peihao_100 {
 			background: url('/static/images/warehouse/addWarehouse/peihao_pop_100.png');
+			width: 712rpx;
+			height: 754rpx;
+		}
+
+		.view-popup-peihao_8t {
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop_mixed.png');
+			width: 640rpx;
+			height: 832rpx;
 		}
 
 		.view-popup-peihao {
-			width: 712rpx;
-			height: 754rpx;
+
 			// border: 1rpx solid;
 
 			background-repeat: no-repeat;

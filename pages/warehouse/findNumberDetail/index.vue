@@ -40,7 +40,7 @@
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
 								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<text class="text-bai-num">共{{bai.banknoteQuantities}}张</text>
@@ -55,13 +55,14 @@
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
 									<view class="shi-box shi-box1" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
-										<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+										<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
 											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
-											<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifYijia,ge.ifExist)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+											<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifHhpp,ge.ifBeizhu)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
-												<text v-if="ge.ifGhpp" class="view-xhd">•</text>
+												<text v-if="ge.ifGhpp" class="view-xhd" style="color: #FFC400;">•</text>
+												<text v-if="ge.ifHhpp" class="view-xhd" style="color: #FF5500;">•</text>
 											</view>
 										</view>
 									</view>
@@ -70,7 +71,7 @@
 						</view>
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifYijia,true)">
+							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
 								<image v-if="bai.ifContainGhpp" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 								<!-- <text class="text-bai-num">{{bai.banknoteQuantities}}张</text> -->
@@ -82,9 +83,10 @@
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifYijia,shi.banknoteQuantities>0)">
+									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
 										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+											
 										</view>
 									</view>
 								</view>
@@ -120,6 +122,7 @@
 											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text v-if="!ge.ifExist" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 												<text v-else class="text-ge" :class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
+												<image v-if="ge.ifExist" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
 											</view>
 										</view>
 									</view>
@@ -150,8 +153,8 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
-		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifYijia="ifYijia" :ifBeizhu="ifBeizhu" :productName="productName" />
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
@@ -205,7 +208,6 @@
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
-	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
 
 	const popupDelete = ref(null);
@@ -310,16 +312,15 @@
 		})
 	};
 
-	const jumpDetailPop = (crownType, first, last, yj, ifbz) => {
+	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
-		ifYijia.value = yj;
 		ifBeizhu.value = ifbz;
 		// console.log('进来了跳转')
-		if (yj) {
+		if (ghpp) {
 			numberDiscussDetailPop.value = true;
-		} else if (ifbz) {
+		} else if (hhpp) {
 			numberMixedMatchPop.value = true;
 		} else {
 			numberDetailPop.value = true;
@@ -565,8 +566,16 @@
 			let firstNumber = group.firstNumber;
 			let banknoteQuantities = group.numberList.length;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
-			const ownerSet = new Set(group.numberList);
+			//已经有的号码列表
+			const ownerSet = new Set(group.numberList || []);
+			//龙龙配/蛇蛇配的号码列表
 			const ghppSet = new Set(group.stockAllList || []);
+			//可以龙蛇配的号码列表
+			const hhppSet = new Set(group.stockAllList2 || []);
+			//在售的号码列表
+			const onSaleSet = new Set(group.onSaleList || []);
+			// const onSaleSet = new Set([]);
+
 			let viewBaiGroup = '';
 			let textBaiName = '';
 			if (banknoteQuantities == 0) {
@@ -582,6 +591,8 @@
 
 			}
 			// console.log('gruop.selectedNumberList.length:'+gruop.selectedNumberList.length)
+			let baiGhppCount = 0;
+			let baiHhppCount = 0;
 			const banknoteNumberGroupVo = {
 				"firstNumber": firstNumber,
 				"lastNumber": group.lastNumber,
@@ -594,7 +605,10 @@
 				"userSelectCount": 0,
 				"ifSelectBai": false,
 				"ifContainGhpp": false,
-				"ifYijia": false,
+				"ifContainHhpp": false,
+				"ifGhpp": false,
+				"ifHhpp": false,
+				"ifBeizhu": true,
 				"selectCount": group.selectedNumberList.length,
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
@@ -617,11 +631,14 @@
 					"viewGe": '',
 					"userSelectCount": 0,
 					"ifSelectShi": false,
-					"ifYijia": false,
+					"ifGhpp": false,
+					"ifHhpp": false,
+					"ifBeizhu": false,
 					"numberList": []
 				};
 
-				let tenPpCount = 0;
+				let tenGhppCount = 0;
+				let tenHhppCount = 0;
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
 					if (twoLast == '100') {
@@ -631,17 +648,27 @@
 					const ifExist = ownerSet.has(number);
 					const ifSelect = selectSet.has(number);
 					let ifGhpp = false;
+					let ifHhpp = false;
+					let ifOnsale = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 						existAllNumCount.value++;
+						ifHhpp = hhppSet.has(number);
+						ifOnsale = onSaleSet.has(number);
+						if (ifHhpp) {
+							banknoteNumberGroupVo.ifContainHhpp = true;
+							tenHhppCount += 1;
+							baiHhppCount += 1;
+						}
+
 					} else {
 						ifGhpp = ghppSet.has(number);
 						if (ifGhpp) {
 							banknoteNumberGroupVo.ifContainGhpp = true;
-							tenPpCount += 1;
+							tenGhppCount += 1;
+							baiGhppCount += 1;
 						}
 					}
-					// }
 					const numberVo = {
 						"number": number,
 						"oneLast": ge + 1,
@@ -650,7 +677,9 @@
 						"ifSelect": ifSelect,
 						"ifSelectGe": false,
 						"ifGhpp": ifGhpp,
-						"ifYijia": ifGhpp,
+						"ifHhpp": ifHhpp,
+						"ifBeizhu": ifExist,
+						"ifOnsale": ifOnsale,
 						"textGe": ''
 					}
 					if (ifExist && ifEdit.value && ifQUanxuan.value) {
@@ -660,12 +689,18 @@
 					}
 					banknoteNumberTen.numberList.push(numberVo);
 				}
-				if (tenPpCount == 10) {
-					banknoteNumberTen.ifYijia = true;
+				if (tenGhppCount == 10) {
+					banknoteNumberTen.ifGhpp = true;
+				}
+				if (tenHhppCount == 10) {
+					banknoteNumberTen.ifHhpp = true;
 				}
 				let textShi = '';
 				let geBox = '';
 				let ifFull = 0;
+				if (banknoteNumberTen.banknoteQuantities > 0) {
+					banknoteNumberTen.ifBeizhu = true;
+				}
 				if (banknoteNumberTen.banknoteQuantities == 0) {
 					textShi = 'text-shi3';
 					geBox = 'ge-box2';
@@ -687,7 +722,6 @@
 				}
 				banknoteNumberTen.textShi = textShi;
 				banknoteNumberTen.geBox = geBox;
-
 				banknoteNumberTen.numberList.forEach((numberVo) => {
 					if (ifFull == 1) {
 						if (numberVo.ifSelect) {
@@ -724,6 +758,12 @@
 					banknoteNumberGroupVo.banknoteTenBoxGroupList.push(banknoteNumberTen);
 				}
 			}
+			if (baiGhppCount == 100) {
+				banknoteNumberGroupVo.ifGhpp = true;
+			}
+			if (baiHhppCount == 100) {
+				banknoteNumberGroupVo.ifHhpp = true;
+			}
 			tempList.push(banknoteNumberGroupVo);
 		});
 
@@ -759,12 +799,20 @@
 
 	.view-xhd {
 		font-size: 40rpx;
-		color: #FFC400;
+		// color: #FFC400;
 		// margin-top: -20rpx;
 		// margin-left: -17rpx;
 		position: absolute;
 		top: 0;
+		right: 10rpx;
+	}
+
+	.image-onsale {
+		position: absolute;
+		top: 0;
 		right: 0;
+		width: 30rpx;
+		height: 32rpx;
 	}
 
 	.container {
