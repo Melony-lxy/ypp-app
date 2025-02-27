@@ -164,6 +164,7 @@
 		}).finally(() => {
 			isRukuLoading.value = false;
 			uni.hideLoading();
+			popupRk.value.close();
 		})
 	};
 	const clickSelect = (index) => {
