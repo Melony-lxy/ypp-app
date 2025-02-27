@@ -44,7 +44,7 @@
 				<view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 				<view class="selected-info">
 				  <view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }}张)</view>
-				  <view class="selected-main">
+				  <view class="selected-main" style="white-space: pre-line;">
 					{{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
 				  </view>
 	 
@@ -173,12 +173,11 @@
             <view class="action-row">
               <!-- 待处理 -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">拒绝</button>
+			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 1)">拒绝</button>
 			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
 			</block>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
-			  <button class="btn">平台介入</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
 			<!-- 等待买家退货-->
@@ -187,9 +186,13 @@
 			</block>
 			<!-- 待收货(退货退款) -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-			  <button class="btn">平台介入</button>
-			  <button class="btn">拒收</button>
+			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 2)">拒收</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+			</block>
+			<!-- 平台介入中 -->
+			<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008">
+				 <button class="btn" @click="goAdduceEvidence">去举证</button>
+				 <button class="btn btn-confirm">同意售后</button>
 			</block>
 			<!-- 已拒绝 -->
 	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
@@ -283,7 +286,7 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=2`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (currentTabStatus.value == 99) {
+  if (orderStatus.toString().includes('990')) {
 	// pageType: 1 我买到的  2:我卖出的
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
@@ -418,8 +421,9 @@ const openPlatformInterventionPop = () => {
 
 //售后拒绝
 const refuseDom = ref(null)
-const openRefusePop = (afterSaleInfoVO) => {
-  refuseDom.value.openPop(afterSaleInfoVO)
+ // refuseType 1: 拒绝  2: 拒收
+const openRefusePop = (afterSaleInfoVO, refuseType = 1) => {
+  refuseDom.value.openPop(afterSaleInfoVO, refuseType)
 }
 //售后同意
 const agreeRefundDom = ref(null)

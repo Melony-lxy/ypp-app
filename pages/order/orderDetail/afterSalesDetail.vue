@@ -36,7 +36,7 @@
 
           <!-- order-info-box start -->
           <view class="order-info-box">
-            <block v-if="pageType == 1">
+            <block v-if="pageType == 1 || orderStatus === 99008">
               <view class="order-item">
                 <label>退款原因:</label>
                 <view class="value"><text class="color_deep">{{ afterSaleDetailVO.afterSaleReasonDesc }}</text></view>
@@ -106,15 +106,24 @@
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
               <!-- 拦截中 -->
-              <block v-if="orderStatus === 99003">
+         <!--     <block v-if="orderStatus === 99003">
                 <button class="btn btn-confirm">平台介入</button>
-              </block>
+              </block> -->
               <!-- 商家已同意您的售后申请 -->
               <block v-if="orderStatus === 99004">
                 <navigator :url="`/pages/order/deliverGoods/index?orderCode=${dataInfo.orderCode}&pageType=1`">
                   <button class="btn btn-confirm">去退货</button>
                 </navigator>
               </block>
+			  <!-- 平台介入中 -->
+			  <block v-if="orderStatus === 99008">
+				<button class="btn">去举证</button>
+				<button class="btn btn-confirm">撤销申请</button>
+			  </block>
+			  <!-- 平台介入中 -->
+			  <block v-if="orderStatus === 99005">
+			  	<button class="btn btn-confirm">提醒收货</button>
+			  </block>
             </view>
           </view>
           <!-- 买家售后END -->
@@ -132,19 +141,22 @@
               </block>
               <!-- 拦截中（仅退款） -->
               <block v-if="(orderStatus === 99003)">
-                <button class="btn">平台介入</button>
-                <button class="btn btn-confirm line2-spe">确认收货<br>同意退款</button>
+                <button class="btn btn-confirm">确认收货同意退款</button>
               </block>
               <!-- 待收货(退货退款) -->
               <block v-if="(orderStatus === 99005)">
-                <button class="btn small" style="margin-left: 0;">平台介入</button>
-                <button class="btn small">拒收</button>
-                <button class="btn btn-confirm small line2-spe">确认收货<br>同意退款</button>
+                <button class="btn">拒收</button>
+                <button class="btn btn-confirm">确认收货同意退款</button>
               </block>
               <!-- 待买家退货 -->
               <block v-if="(orderStatus === 99004)">
                 <button class="btn btn-confirm">提醒退货</button>
               </block>
+			  <!-- 平台介入中 -->
+			  <block v-if="orderStatus === 99008">
+			  	 <button class="btn">去举证</button>
+			  	 <button class="btn btn-confirm">同意售后</button>
+			  </block>
             </view>
           </view>
           <!-- 买家售后END -->

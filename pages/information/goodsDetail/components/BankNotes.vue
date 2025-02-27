@@ -52,6 +52,7 @@ const map_productCondition = {
     border-radius: 12rpx;
     padding: 30rpx 20rpx;
     margin: 4rpx 4rpx 0;
+	white-space:  pre-line;
   }
 
   .top-info {

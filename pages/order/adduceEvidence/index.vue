@@ -18,7 +18,7 @@
 			
 			  <view class="header-title">添加照片/视频<text class="tip"></text></view>
 			  <!-- 图片上传 -->
-			  <custom-upload-image ref="uploadImg" :MAX_COUNT="4" />
+			  <custom-upload-image ref="uploadImg" :MAX_COUNT="4" @callBack="getUploadImg" />
 			</uni-forms>
 		</view>
 		<button class="subimt-btn" @tap="submitHandle">确定发送</button>
@@ -32,6 +32,7 @@ const formDom = ref(null)
 const formData = reactive({
   reasonDesc: ''
 })
+const imageList = ref([])
 
 //校验
 const rules = ref({
@@ -49,6 +50,10 @@ const submitHandle = () => {
   formDom.value.validate().then(res => {
     // console.log(res)
   })
+}
+
+const getUploadImg = (list) => {
+	imageList.value = list
 }
 
 </script>
@@ -82,6 +87,7 @@ const submitHandle = () => {
     border-radius: 12rpx;
     padding: 24rpx 20rpx;
     margin-bottom: 20rpx;
+	min-height: 964rpx;
   }
   .header-title {
     font-weight: 600;

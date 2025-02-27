@@ -217,3 +217,12 @@ export function closeOrder(data) {
 		data: data
 	})	
 }
+
+//平台介入
+export function platformIntervention(data) {
+	return request({
+		url: '/order/orderBuyer/platformIntervention',
+		method: 'post',
+		data: data
+	})	
+}

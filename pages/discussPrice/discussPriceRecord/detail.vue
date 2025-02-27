@@ -11,7 +11,7 @@
 
           <view class="selected-info">
             <view class="selected-title">已选冠号(共{{ dataInfo.totalCount }}张)</view>
-            <view class="selected-main">
+            <view class="selected-main" style="white-space: pre-line;">
 			  {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
             <view class="total-price">

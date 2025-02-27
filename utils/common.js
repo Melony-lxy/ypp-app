@@ -125,7 +125,7 @@ export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNot
     const item = headTailBookNoteNumDetailsList[i]
     const { firstNumber, lastNumber } = item
     if (consecutiveNumType === 1) { str += `、${firstNumber}` } else {
-      str += `、${firstNumber}…${lastNumber}`
+      str +=  ((i=== 0) ? `、${firstNumber}…${lastNumber}` : `、\n${firstNumber}…${lastNumber}`)
     }
   }
   return str.substring(1)
@@ -171,6 +171,28 @@ export const personalNmaeAuthEvent = () => {
 			// modal.style.background = 'pink'
 		}
 	})	
+}
+// 防抖
+export function debounce(func, wait, immediate) {
+    var timeout, result; // 自由变量空间
+    // 真正要执行的函数
+    return function() { 
+        var context = this;
+        var args = arguments;
+        if (timeout) clearTimeout(timeout); // 清除定时器
+        if (immediate) {
+            var callNow = !timeout;//立即执行一次
+            timeout = setTimeout(function() {
+                timeout = null; // 释放
+            }, wait);
+            if (callNow) result = func.apply(context, args);
+        } else {
+            timeout = setTimeout(function() {
+                result = func.apply(context, args);
+            }, wait);
+        }
+        return result;
+    };
 }
 
 export const goToNameAuth = () => {

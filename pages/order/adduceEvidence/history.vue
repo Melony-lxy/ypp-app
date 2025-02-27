@@ -78,7 +78,7 @@ const previewImage = (url) => {
   .item-row {
 	  padding-bottom: 36rpx;
 	  padding-left: 28rpx;
-	  border-left: 1rpx dashed #979797;
+	  border-left: 1rpx dashed #ccc;
 	  position: relative;
 	  &:before {
 	    position: absolute;

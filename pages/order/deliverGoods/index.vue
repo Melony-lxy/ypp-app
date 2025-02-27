@@ -27,7 +27,7 @@
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
           <view class="selected-info">
             <view class="selected-title">选择冠号(共{{ dataInfo.totalCount }}张)</view>
-            <view class="selected-main">
+            <view class="selected-main" style="white-space: pre-line;">
               {{ getCrownNumbers(dataInfo.crownNumbers) }}
             </view>
           </view>
@@ -40,23 +40,21 @@
           <text class="icon-left">收</text>
 		  <!-- 买家退货 -->
 		  <view class="addressee-info" v-if="dataInfo.orderStatus ==99004">
-		    <view class="title-h2">收件人信息</view>
+		    <view class="title-h2">收件人信息 <text class="copy-btn" @click="copyClipboar">复制</text></view>
 		    <view class="user-row">
 		      <text class="nick">{{ dataInfo.afterSaleDetailVO.refundUserName }}</text>
 		      <text class="tel">{{ dataInfo.afterSaleDetailVO.refundUserPhone }}</text>
-		  		<text class="copy-btn" @click="copyClipboar(dataInfo.refundUserPhone)">复制</text>
 		    </view>
-		    <view class="address-row">{{ dataInfo.afterSaleDetailVO.refundUserCity }} {{ dataInfo.afterSaleDetailVO.refundUserAddress }}   <text class="copy-btn" @click="copyClipboar(`${dataInfo.refundUserCity}${dataInfo.refundUserAddress}`)">复制</text></view>
+		    <view class="address-row">{{ dataInfo.afterSaleDetailVO.refundUserCity }} {{ dataInfo.afterSaleDetailVO.refundUserAddress }}</view>
 		  </view>
 		  <!-- 卖家发货 -->
           <view class="addressee-info" v-else>
-            <view class="title-h2">收件人信息</view>
+            <view class="title-h2">收件人信息 <text class="copy-btn" @click="copyClipboar">复制</text></view>
             <view class="user-row">
               <text class="nick">{{ dataInfo.addressUserName }}</text>
               <text class="tel">{{ dataInfo.addressUserPhone }}</text>
-			  <text class="copy-btn" @click="copyClipboar(dataInfo.addressUserPhone)">复制</text>
             </view>
-            <view class="address-row">{{ dataInfo.address }}  <text class="copy-btn" @click="copyClipboar(dataInfo.address)">复制</text></view>
+            <view class="address-row">{{ dataInfo.address }}</view>
           </view>
         </view>
         <view class="logistics-info">
@@ -126,8 +124,16 @@ const submitHandle = async () => {
 }
 
 const copyClipboar = async(value) => {
+    let _value = ''
+	if(dataInfo.value.orderStatus == 99004) {
+	  const { refundUserName, refundUserPhone, refundUserCity, refundUserAddress} = dataInfo.afterSaleDetailVO
+	  _value = `${refundUserName}, \n${refundUserPhone}, \n${refundUserCity}${refundUserAddress}`
+	} else {
+	 const { addressUserName, addressUserPhone, address } = dataInfo.value
+	 _value = `${addressUserName}, \n${addressUserPhone}, \n${address}`	
+	}
 	uni.setClipboardData({
-		data: value,
+		data: _value,
 		success: function () {}
 	})
 }

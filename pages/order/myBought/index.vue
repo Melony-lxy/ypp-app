@@ -12,7 +12,6 @@
     </view>
 
     <view class="view-body">
-	
       <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
@@ -109,77 +108,37 @@
             <view class="action-row">
               <!-- 等待卖家处理 -->
               <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-				<button class="btn" @click="openPlatformInterventionPop">平台介入</button>
 				<button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
                 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
               </block>
 			  <!-- 卖家已拒绝您的申请 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-			  	<button class="btn" @click="openPlatformInterventionPop">平台介入</button>
+			  	<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
 				<button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
 			    <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
 			  </block>
 			  <!-- 拦截中 -->
-			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
-			  	<button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>
-			  </block>
+			<!--  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
+			  	<button class="btn btn-confirm">平台介入</button>
+			  </block> -->
 			  <!-- 待退货 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
 				  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}&pageType=1`">
 				  	<button class="btn btn-confirm">去退货</button>
 				  </navigator>
 			  </block>
+			  <!-- 退货待处理  -->
+			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+			  	<button class="btn btn-confirm">提醒收货</button>
+			  </block>
 			  <!-- 平台介入中 -->
-			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '008'">
+			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008)">
 				 <button class="btn">查看结果</button>
-				 <button class="btn">去举证</button>
-				 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+				 <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button> 
+				 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button> 
 			  </block>
-			  <!-- 拦截中 -->
-			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '003'">
-			  	  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-			  </block>
-			  <!-- 商家已同意您的售后申请 -->
-			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '004'">
-				<navigator url="/pages/order/deliverGoods/index">
-					<button class="btn btn-confirm">去退货</button>
-                </navigator>
-			  </block>
-			  <!-- 商家已拒收了您发的商品 -->
-			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '006'">
-				  <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-			  	  <button class="btn btn-confirm">确认收货</button>
-			  </block>
-			  <!-- 平台介入结束 -->
-			  <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === '010'">
-			  		<button class="btn">查看结果</button>
-			  		<button class="btn btn-confirm">关闭申请</button>
-			  </block>
-              <!-- 卖家已拒绝您的申请 -->
-              <!-- 商家已同意您的售后申请 -->
-        <!--      <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 4">
-                <navigator url="/pages/order/deliverGoods/index"><button class="btn btn-confirm">去退货</button>
-                </navigator>
-              </block> -->
-
-              <!-- 拦截中-->
-         <!--     <block v-else-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 6">
-                <button class="btn btn-confirm" @click="openPlatformInterventionPop">平台介入</button>
-              </block>
-
-              <block v-else>
-                <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-                <button class="btn" @click="goAdduceEvidence">去举证</button>
-                <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">撤销申请</button>
-              </block> -->
             </view>
           </block>
-          <!-- 平台介入中 -->
-          <!--          <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 8">
-            <view class="action-row">
-              <button class="btn btn-confirm" @click="openPop(cancelApplyPopDom)">关闭申请</button>
-            </view>
-          </block> -->
 		  <!-- 待卖家支付保证金 11-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 			<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
@@ -230,8 +189,6 @@
 
     <!-- toast提示 -->
     <custom-toast ref="toast" />
-    <!-- 平台介入 -->
-    <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
     <!-- 撤销申请pop -->
     <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
@@ -249,9 +206,9 @@
 <script setup>
 import { ref, nextTick } from "vue";
 import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
+import { platformIntervention } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-import PlatformIntervention from '../components/PlatformIntervention.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
@@ -319,17 +276,6 @@ const MAP_STATUS = ref({
 售后记录(平台介入）008 买家：【平台介入】卖家：【平台介入】
 售后记录（完成）010 买家：【完成】 卖家：【完成】
 */
-//售后中 对应的状态
-const MAP_AFTER_SALES = {
-  0: "等待卖家处理",
-  1: "卖家已拒绝您的申请",
-  2: "举证中",
-  3: "卖家提供了新的举证",
-  4: "商家已同意您的售后申请",
-  5: "商家已拒收了您发的商品",
-  6: "拦截中"
-}
-
 //刷新
 const reLoadPage = () => {
 	current.value = 0
@@ -360,7 +306,7 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (currentTabStatus.value === 99) {
+  if (orderStatus.toString().includes('990')) {
 	// pageType: 1 我买到的  2:我卖出的
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
@@ -452,12 +398,6 @@ const openCancelAfterPop = (item) => {
   cancelApplyPopDom.value.open()
 }
 
-//售后对应状态
-// const getAfterSalesInfo = (v) => {
-//   if (v === '') return ''
-//   return MAP_AFTER_SALES[v] || ''
-// }
-
 //申请售后
 const isShowAfterSales = ref(false)
 const selectAfterSalesDom = ref(null)
@@ -471,23 +411,24 @@ const applyAfterSales = (orderSource, item, isUpdate = false) => {
   })
 }
 
-const afterSalesCallBack = () => {
+const afterSalesCallBack = (title = '操作成功', tabValue = 99) => {
 	uni.showToast({
-		title: '操作成功',
+		title,
 		duration: 2000,
 		icon:"none"
 	})
-	currentTabStatus.value = 99
+	currentTabStatus.value = tabValue
 	paging.value.reload()
 }
 
 //平台介入
-const platformInterventionDom = ref(null)
-const openPlatformInterventionPop = () => {
-  //platformInterventionDom.value.openPop()
+const platformInterventionHandle = async(_o) => {
+  const afterSaleCode = _o.afterSaleCode
+  const res = await platformIntervention({ afterSaleCode })
+  if(res.code !== 200) return
+  afterSalesCallBack()
 }
-
-
+ 
 //举证
 const goAdduceEvidence = () => {
   uni.navigateTo({

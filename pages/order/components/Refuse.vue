@@ -3,7 +3,7 @@
   <uni-popup ref="popup" class="custom-popup" type="bottom" :safeArea="false">
     <view class="pop-header">
       <view></view>
-      <view class="title">拒绝</view>
+      <view class="title">{{ refuseDesc }}</view>
       <view class="icon-cell">
         <uni-icons @click="closePop" class="close-btn" custom-prefix="custom-icon" color="#ABABAB" type="closeempty"
           size="22"></uni-icons>
@@ -19,9 +19,9 @@
 				  <uni-easyinput v-model="formData.rejectTrackingNumbers" placeholder="请填写快递单号" />
 			  </uni-forms-item>
 		  </block>
-		  <view class="header-title">添加拒绝原因</view>
+		  <view class="header-title">添加{{ refuseDesc }}原因</view>
           <uni-forms-item name="reasonDesc" label="" required>
-            <uni-easyinput type="textarea" v-model="formData.reasonDesc" placeholder="请输入拒绝退货的原因吧" />
+            <uni-easyinput type="textarea" v-model="formData.reasonDesc" :placeholder="`请输入${refuseDesc}的原因吧`" />
           </uni-forms-item>
 
           <view class="header-title">上传照片<text class="tip">*最多上传4张图片</text></view>
@@ -37,12 +37,14 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { confirmAfterSales } from '/api/order/order.js'
+import { confirmAfterSales, confirmReturnItem } from '/api/order/order.js'
 const emit = defineEmits(['closePop', 'callBack'])
 const afterSaleDetailVO = ref(null)
 const afterSaleCode = ref('')
 const popup = ref(null)
 const formDom = ref(null)
+const refuseType = ref(1)
+const refuseDesc = ref('拒绝')
 const formData = ref({
   rejectTrackingNumbers: '', //仅退款里面的未发货并且没有物流单号才显示
   reasonDesc: '',
@@ -91,16 +93,26 @@ const confirmAfterSalesHandle = async() => {
 	  refundUserAddress: "",
 	  refundUserCity: "",
 	  refundUserPhone: ""
+  }
+  
+  const params1 = {
+	  afterSaleCode: afterSaleCode.value,
+	  isAccept: 0, //是否接受 0表示拒绝 1表示同意
+	  rejectAcceptReason: reasonDesc,
+	  rejectAcceptUrls: unAgreePictUrls
 	}
-  const res = await confirmAfterSales(params)
+  const res = (refuseType.value === 1) ? await confirmAfterSales(params)
+									   : await confirmReturnItem(params1)
   if(res.code !== 200) return
   emit('callBack')
   closePop()
 }
 
-const openPop = (_afterSaleDetailVO) => {
+const openPop = (_afterSaleDetailVO, _refuseType) => {
+  refuseType.value = _refuseType
   afterSaleDetailVO.value = _afterSaleDetailVO
   afterSaleCode.value = _afterSaleDetailVO.afterSaleCode
+  refuseDesc.value = (_refuseType === 2) ? '拒收' : '拒绝'
   popup.value.open()
 }
 
