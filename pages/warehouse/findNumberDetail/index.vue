@@ -23,17 +23,18 @@
 				</view>
 			</view>
 		</view>
+		<view class="view-wei-box" v-if="!ifEdit&&fuzzyStr">
+			<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+				{{item.name}}
+			</view>
+		</view>
 		<view class="view-no-baby" v-if="ifFirst">
 			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 			</image>
 			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
-		<view class="view-wei-box" v-if="!ifEdit&&fuzzyStr&&!ifFirst">
-			<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
-				{{item.name}}
-			</view>
-		</view>
+		
 		<view class="view-page-shi-bai" v-show="!ifFirst">
 			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
@@ -262,12 +263,11 @@
 		for (let i = 0; i < weiList.value.length; i++) {
 			if (index == i) {
 				weiList.value[i].ifSelect = true;
-				// tailNum.value = weiList.value[i].code;
 			} else {
 				weiList.value[i].ifSelect = false;
 			}
 		}
-		// paging.value.reload();
+		pagingNumber.value.reload();
 	}
 
 	const clickJumpSale = () => {
@@ -307,16 +307,24 @@
 	}
 
 	const queryList = (pageNo, pageSize) => {
-		findNumberList({
-			pageNum: pageNo,
-			pageSize: pageSize
-		}, {
+		let bodyVo = {
 			productTempId: productTempId.value,
 			crownType: crownType.value,
 			fuzzyStr: fuzzyStr.value,
 			tagIds: tagIds.value,
 			more: more.value
-		}).then(res => {
+		};
+		if (fuzzyStr.value) {
+			weiList.value.forEach(item => {
+				if (item.ifSelect) {
+					bodyVo.fuzzyLocation = item.code;
+				}
+			});
+		}
+		findNumberList({
+			pageNum: pageNo,
+			pageSize: pageSize
+		}, bodyVo).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
@@ -1572,7 +1580,7 @@
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
-			
+
 			.view-delete-title {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;

@@ -1,6 +1,7 @@
 <template>
 	<view class="normal-login-container">
 		<view class="view-my">
+			<image v-if="ifSpecial==1" class="image-pei-8t" @click="clickGoPei8t" src="../../../static/images/warehouse/pei_8t.png"></image>
 			<text class="text-my-title">我的仓库</text>
 			<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
 				<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
@@ -241,6 +242,22 @@
 			</uni-popup>
 		</view>
 
+		<view>
+			<uni-popup ref="popupPeihaoSelf8t" type="center">
+				<view class="view-popup-peihao view-popup-peihao_8t_self">
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameSelfList">
+							<text class="text-aa">散钞</text>
+							<text class="text-bb">{{item.firstNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="clickClosePeihaoSelf8t"></view>
+				</view>
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihaoSelf8t" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
@@ -282,6 +299,7 @@
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
+	const ifSpecial = computed(() => store.state.user.ifSpecial);
 	const ifMember = computed(() => store.state.user.ifMember);
 	const inviterCode = computed(() => store.state.user.inviterCode);
 	const memberNumber = computed(() => store.state.user.memberNumber);
@@ -293,10 +311,12 @@
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
 	const popupPeihao8t = ref(null);
+	const popupPeihaoSelf8t = ref(null);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
 	const tail8SameList = ref([]);
+	const tail8SameSelfList = ref([]);
 	const recordDetailId = ref('');
 	const productName = ref('');
 
@@ -398,6 +418,11 @@
 			url: '/pages/warehouse/addWarehouse/index'
 		});
 	};
+	const clickGoPei8t = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/addWarehouse/queryNumber'
+		});
+	};
 	const clickText = () => {
 		uni.navigateTo({
 			url: '/pages/warehouse/deleteText/index?productCategoryId=' + productCategoryId.value +
@@ -486,6 +511,9 @@
 	const clickClosePeihao8t = () => {
 		popupPeihao8t.value.close()
 	}
+	const clickClosePeihaoSelf8t = () => {
+		popupPeihaoSelf8t.value.close()
+	}
 	const clickMember = (e) => {
 		popupMember.value.open()
 	};
@@ -540,12 +568,13 @@
 	});
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
 			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
 			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
 			tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
+			tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
 			let msg = options.msg || '';
 			if (tail8SameList.value.length > 0) {
 				setTimeout(() => {
@@ -560,6 +589,11 @@
 			} else if (matchSuccessList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao.value.open();
+				}, 500);
+
+			} else if (tail8SameSelfList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihaoSelf8t.value.open();
 				}, 500);
 
 			} else if (msg) {
@@ -590,38 +624,39 @@
 			background: linear-gradient(217deg, #F1FCFF 0%, #FCEFD3 100%);
 			background-image: url('../../../static/images/warehouse/head_image.png');
 			background-size: cover;
-			display: flex;
-			flex-direction: row;
+			position: relative;
+
+			.image-pei-8t {
+				width: 84rpx;
+				height: 58rpx;
+				position: absolute;
+				left: 28rpx;
+				top: 112rpx;
+			}
 
 			.text-my-title {
 				display: inline-block;
 				padding: 0;
-				margin-top: 128rpx;
-				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
-				text-align: center;
-				font-style: normal;
-				margin-left: 308rpx;
+				position: absolute;
+				top: 126rpx;
+				left: 300rpx;
 			}
 
 			.label-my {
-				margin-top: 84rpx;
 				width: 100rpx;
 				height: 104rpx;
-				// background: #FFC400;
-				// border-radius: 26rpx;
 				display: flex;
 				flex-direction: column;
-				// justify-content: center;
 				align-items: center;
-				margin-left: 160rpx;
-				// border-width: 0;
-				// border: 1rpx solid;
+				position: absolute;
+				top: 84rpx;
+				right: 28rpx;
 
 				.image-my {
 					width: 84rpx;
@@ -1520,6 +1555,12 @@
 			height: 832rpx;
 		}
 
+		.view-popup-peihao_8t_self {
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop_mixed_self.png');
+			width: 640rpx;
+			height: 832rpx;
+		}
+
 		.view-popup-peihao {
 
 			// border: 1rpx solid;
@@ -1530,7 +1571,7 @@
 			flex-direction: column;
 
 			.view-ph-list-box {
-				border: 1rpx solid;
+				// border: 1rpx solid;
 				margin-left: 100rpx;
 				margin-top: 350rpx;
 				width: 500rpx;

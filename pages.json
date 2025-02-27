@@ -54,6 +54,12 @@
 			}
 		},
 		{
+			"path": "pages/warehouse/addWarehouse/queryNumber",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
 			"path": "pages/price/priceTrend/index",
 			"style": {
 				"navigationBarTitleText": ""
