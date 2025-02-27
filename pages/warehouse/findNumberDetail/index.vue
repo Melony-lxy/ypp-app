@@ -29,6 +29,11 @@
 			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
+		<view class="view-wei-box" v-if="!ifEdit&&fuzzyStr&&!ifFirst">
+			<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+				{{item.name}}
+			</view>
+		</view>
 		<view class="view-page-shi-bai" v-show="!ifFirst">
 			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
@@ -86,7 +91,7 @@
 									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
 										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
-											
+
 										</view>
 									</view>
 								</view>
@@ -141,15 +146,27 @@
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectCount==0">出售</label>
-			<label class="class-fb" v-else @click="clickJumpSc">出售</label>
+			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0">出售</label>
+			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
 		</view>
 		<view>
 			<uni-popup ref="popupDelete" type="center">
 				<view class="view-popup-sc">
-					<view class="view-tishi-kuang">确定要删除这{{userSelectCount}}张吗？</view>
+					<view class="view-delete-title">确认删除</view>
+					<view class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，确定要删除这{{userSelectCount}}张号码吗？</view>
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickDelete">确定</view>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupSale" type="center">
+				<view class="view-popup-sc">
+					<view class="view-delete-title">确认出售</view>
+					<view v-if="userSelectCount==userSelectSaleCount" class="view-tishi-kuang">您已选中{{userSelectSaleCount}}张号码，确定要出售这{{userSelectSaleCount}}张号码吗？</view>
+					<view v-else class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，其中有{{userSelectCount-userSelectSaleCount}}张在售，确定要出售剩余的{{userSelectSaleCount}}张号码吗？</view>
+					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
+					<view class="view-qd" @click="clickJumpSale">确定</view>
 				</view>
 			</uni-popup>
 		</view>
@@ -179,6 +196,8 @@
 
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
+	const weiList = ref([{ name: '全部', code: 0, ifSelect: true }, { name: '头号', code: 1, ifSelect: false }, { name: '尾号', code: 2, ifSelect: false }]);
+
 	const pagingNumber = ref(null);
 	const ifFirst = ref(false);
 	const popupBottom = ref(null);
@@ -193,8 +212,10 @@
 	const tagIds = ref([]);
 
 	const deleteNumberList = reactive(new Set());
+	const saleNumberList = reactive(new Set());
 	const banknoteNumberGroupVoList = ref([]);
 	const userSelectCount = ref(0);
+	const userSelectSaleCount = ref(0);
 	const existAllNumCount = ref(0);
 
 	const headTitle = ref('');
@@ -211,6 +232,7 @@
 	const ifBeizhu = ref(false);
 
 	const popupDelete = ref(null);
+	const popupSale = ref(null);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -226,7 +248,9 @@
 			console.log('编辑刷新进来了')
 			ifQUanxuan.value = false;
 			deleteNumberList.clear();
+			saleNumberList.clear();
 			userSelectCount.value = 0;
+			userSelectSaleCount.value = 0;
 			existAllNumCount.value = 0;
 		} else {
 			console.log('非编辑刷新进来了')
@@ -234,17 +258,23 @@
 
 	}
 
-	const clickJumpSc = () => {
-		//是否绑定银行卡判断
-		// console.log('实名认证判断==',isAuthenticationBank.value)
-		if (!isAuthenticationBank.value) {
-			authPopDom.value.open()
-			return
+	const clickWeiList = (index) => {
+		for (let i = 0; i < weiList.value.length; i++) {
+			if (index == i) {
+				weiList.value[i].ifSelect = true;
+				// tailNum.value = weiList.value[i].code;
+			} else {
+				weiList.value[i].ifSelect = false;
+			}
 		}
+		// paging.value.reload();
+	}
+
+	const clickJumpSale = () => {
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
-		deleteForm.value.numbers = [...deleteNumberList];
+		deleteForm.value.numbers = [...saleNumberList];
 		// console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
 			url: '/pages/information/MyPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
@@ -263,10 +293,20 @@
 	const clickClosePoupSc = () => {
 		popupDelete.value.close()
 	}
+	const clickOpenPoupSale = () => {
+		//是否绑定银行卡判断
+		// console.log('实名认证判断==', isAuthenticationBank.value)
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
+		popupSale.value.open()
+	}
+	const clickClosePoupSale = () => {
+		popupSale.value.close()
+	}
 
 	const queryList = (pageNo, pageSize) => {
-		// console.log('pageNo:' + (pageNo));
-		// console.log('pageSize:' + pageSize);
 		findNumberList({
 			pageNum: pageNo,
 			pageSize: pageSize
@@ -350,6 +390,7 @@
 				ifQUanxuan.value = !ifQUanxuan.value;
 				// console.log('ifQUanxuan.value:' + ifQUanxuan.value)
 				if (ifQUanxuan.value) {
+					let userSelectSaleCountTmmp = 0;
 					banknoteNumberGroupVoList.value.forEach((groupBai) => {
 						groupBai.ifSelectBai = true;
 						groupBai.userSelectCount = groupBai.banknoteQuantities;
@@ -360,11 +401,16 @@
 								if (groupGe.ifExist) {
 									groupGe.ifSelectGe = true;
 									deleteNumberList.add(groupGe.number);
+									if (!groupGe.ifOnsale) {
+										saleNumberList.add(groupGe.number);
+										userSelectSaleCountTemp++;
+									}
 								}
 							})
 						})
 					});
 					userSelectCount.value = existAllNumCount.value;
+					userSelectSaleCount.value = userSelectSaleCountTemp;
 				} else {
 					banknoteNumberGroupVoList.value.forEach((groupBai) => {
 						groupBai.ifSelectBai = false;
@@ -376,11 +422,15 @@
 								if (groupGe.ifExist) {
 									groupGe.ifSelectGe = false;
 									deleteNumberList.delete(groupGe.number);
+									if (!groupGe.ifOnsale) {
+										saleNumberList.delete(groupGe.number);
+									}
 								}
 							})
 						})
 					});
 					userSelectCount.value = 0;
+					userSelectSaleCount.value = 0;
 				}
 
 				break;
@@ -399,6 +449,10 @@
 								groupGe.ifSelectGe = true;
 								deleteNumberList.add(groupGe.number);
 								userSelectCount.value++;
+								if (!groupGe.ifOnsale) {
+									saleNumberList.add(groupGe.number);
+									userSelectSaleCount.value++;
+								}
 							}
 						})
 					})
@@ -413,6 +467,10 @@
 								groupGe.ifSelectGe = false;
 								deleteNumberList.delete(groupGe.number);
 								userSelectCount.value--;
+								if (!groupGe.ifOnsale) {
+									saleNumberList.delete(groupGe.number);
+									userSelectSaleCount.value--;
+								}
 							}
 						})
 					})
@@ -431,6 +489,10 @@
 							deleteNumberList.add(groupGe.number);
 							userSelectCount.value++;
 							baiVo.userSelectCount++;
+							if (!groupGe.ifOnsale) {
+								saleNumberList.add(groupGe.number);
+								userSelectSaleCount.value++;
+							}
 						}
 					})
 				} else {
@@ -442,6 +504,10 @@
 							deleteNumberList.delete(groupGe.number);
 							userSelectCount.value--;
 							baiVo.userSelectCount--;
+							if (!groupGe.ifOnsale) {
+								saleNumberList.delete(groupGe.number);
+								userSelectSaleCount.value--;
+							}
 						}
 					})
 				}
@@ -457,12 +523,20 @@
 					userSelectCount.value++;
 					baiVo.userSelectCount++;
 					shiVo.userSelectCount++;
+					if (!geVo.ifOnsale) {
+						saleNumberList.add(geVo.number);
+						userSelectSaleCount.value++;
+					}
 				} else {
 					geVo.ifSelectGe = false;
 					deleteNumberList.delete(geVo.number);
 					userSelectCount.value--;
 					baiVo.userSelectCount--;
 					shiVo.userSelectCount--;
+					if (!geVo.ifOnsale) {
+						saleNumberList.delete(geVo.number);
+						userSelectSaleCount.value--;
+					}
 				}
 				break;
 			default:
@@ -487,8 +561,6 @@
 	};
 
 	const clickDelete = () => {
-		// console.log('删除deleteNumberList:')
-		// console.log([...deleteNumberList]);
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
@@ -499,11 +571,11 @@
 					title: res.msg,
 					icon: 'none'
 				})
-				// ifEdit.value = false;
-				pagingNumber.value.reload();
-				popupDelete.value.close();
 				existAllNumCount.value = 0;
 				userSelectCount.value = 0;
+				userSelectSaleCount.value = 0;
+				popupDelete.value.close();
+				paging.value.reload();
 			}
 		})
 	};
@@ -686,6 +758,10 @@
 						userSelectCount.value++;
 						numberVo.ifSelectGe = true;
 						deleteNumberList.add(number);
+						if (!ifOnsale) {
+							saleNumberList.add(number);
+							userSelectSaleCount.value++;
+						}
 					}
 					banknoteNumberTen.numberList.push(numberVo);
 				}
@@ -1029,6 +1105,46 @@
 				text-align: center;
 				font-style: normal;
 
+			}
+		}
+
+		.view-wei-box {
+			width: 750rpx;
+			// height: 56rpx;
+			padding-top: 24rpx;
+			padding-bottom: 24rpx;
+			display: flex;
+			flex-direction: row;
+			overflow-x: scroll;
+			background: #FFFFFF;
+
+			.wei-tag {
+				flex-grow: 0;
+				flex-shrink: 0;
+				height: 54rpx;
+				margin-left: 28rpx;
+				padding-left: 20rpx;
+				padding-right: 20rpx;
+
+				border-radius: 28rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 26rpx;
+
+				line-height: 26rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.wei-tag-select {
+				background: #FFF0DC;
+				color: #BF7D2B;
+			}
+
+			.wei-tag-unselect {
+				background: #F8F8F8;
+				color: #2C2E3A;
 			}
 		}
 
@@ -1448,7 +1564,7 @@
 
 		.view-popup-sc {
 			width: 654rpx;
-			height: 292rpx;
+			height: 326rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			backdrop-filter: blur(10px);
@@ -1456,20 +1572,32 @@
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
-
-			.view-tishi-kuang {
-				flex: 0 0 654rpx;
-				height: 182rpx;
-				// border: 1rpx solid;
-				border-bottom: 1rpx solid #EAEAEA;
+			
+			.view-delete-title {
 				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
+				font-weight: 600;
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
+				margin-left: 260rpx;
+				margin-top: 36rpx;
+			}
+
+			.view-tishi-kuang {
+				flex: 0 0 654rpx;
+				height: 146rpx;
+				padding-left: 20rpx;
+				padding-right: 20rpx;
+				border-bottom: 1rpx solid #EAEAEA;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 46rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
+				// border: 1rpx solid;
 			}
 
 			.view-qx {

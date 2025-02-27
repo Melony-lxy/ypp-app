@@ -1,19 +1,8 @@
 import config from '@/config'
 import storage from '@/utils/storage'
 import constant from '@/utils/constant'
-import {
-	login,
-	logout,
-	getInfo,
-	getIOSInfo,
-	loginPhone,
-	destroyUser
-} from '@/api/login'
-import {
-	getToken,
-	setToken,
-	removeToken
-} from '@/utils/auth'
+import { login, logout, getInfo, getIOSInfo, loginPhone, destroyUser } from '@/api/login'
+import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const baseUrl = config.baseUrl
 

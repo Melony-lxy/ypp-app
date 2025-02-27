@@ -217,12 +217,11 @@
 			// console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
+			let tail8SameListStr = encodeURIComponent(JSON.stringify(res.data.tail8SameList || []));
 			if (res.code == 200) {
 				uni.reLaunch({
-					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg +
-						'&recordDetailId=' + res.data.id +
-						'&matchSuccessList=' + matchSuccessListStr +
-						'&tag100AddedList=' + tag100AddedListStr
+					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg + '&recordDetailId=' + res.data.id +
+						'&matchSuccessList=' + matchSuccessListStr + '&tag100AddedList=' + tag100AddedListStr + '&tail8SameList=' + tail8SameListStr
 				});
 			}
 		}).finally(() => {
@@ -269,52 +268,52 @@
 		bzOther.value = '';
 
 	};
-	
+
 	const clickAddImage = async () => {
-	    try {
-	        // 选择图片
-	        const chooseRes = await uni.chooseImage({
-	            count: 1,
-	            sourceType: ['album', 'camera'],
-	            sizeType: ['original']
-	        });
+		try {
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sourceType: ['album', 'camera'],
+				sizeType: ['original']
+			});
 			// console.log(JSON.stringify(chooseRes));
-	        // 显示加载提示
-	        uni.showLoading({ title: '上传中...' });
-	        // 根据平台判断是否需要压缩
-	        let finalImagePath;
-	        if (platform.value === 'ios') {
-	            // iOS 平台进行压缩
-	            const compressRes = await uni.compressImage({
-	                src: chooseRes.tempFilePaths[0],
-	                quality: 60
-	            });
-	            finalImagePath = compressRes.tempFilePath;
+			// 显示加载提示
+			uni.showLoading({ title: '上传中...' });
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: chooseRes.tempFilePaths[0],
+					quality: 60
+				});
+				finalImagePath = compressRes.tempFilePath;
 				// console.log(JSON.stringify(compressRes));
-	        } else {
-	            // 安卓平台使用原图
-	            finalImagePath = chooseRes.tempFilePaths[0];
-	        }
-	        // 更新界面显示
-	        addImage.value = finalImagePath;
-	        shibie_image.value = finalImagePath;
-	        isSHibie.value = true;
-	        
-	        // 上传图片
-	        const url = await uploadToCloud(finalImagePath);
-	        imageForm.value.url = url;
-	        addForm.value.imageUrls[0] = url;
-	        
-	        // 识别图片类型
-	        const classifyRes = await classify(imageForm.value.url);
-	        addForm.value.productCategoryId = classifyRes.data.level3Id;
-	        imageForm.value.banknoteType = classifyRes.data.level3Id;
-	        
-	    } catch (error) {
-	        console.error('处理图片失败：', error);
-	    } finally {
-	        uni.hideLoading();
-	    }
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = chooseRes.tempFilePaths[0];
+			}
+			// 更新界面显示
+			addImage.value = finalImagePath;
+			shibie_image.value = finalImagePath;
+			isSHibie.value = true;
+
+			// 上传图片
+			const url = await uploadToCloud(finalImagePath);
+			imageForm.value.url = url;
+			addForm.value.imageUrls[0] = url;
+
+			// 识别图片类型
+			const classifyRes = await classify(imageForm.value.url);
+			addForm.value.productCategoryId = classifyRes.data.level3Id;
+			imageForm.value.banknoteType = classifyRes.data.level3Id;
+
+		} catch (error) {
+			console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 	const closePopup = () => {
 		popup.value.close()

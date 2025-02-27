@@ -193,7 +193,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<!-- <view>
+		<view>
 			<uni-popup ref="popupPeihao" type="center">
 				<view class="view-popup-peihao view-popup-peihao_pt">
 					<view class="view-ph-list-box">
@@ -207,9 +207,9 @@
 				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view> -->
+		</view>
 
-		<!-- <view>
+		<view>
 			<uni-popup ref="popupPeihao100" type="center">
 				<view class="view-popup-peihao view-popup-peihao_100">
 					<view class="view-ph-list-box">
@@ -223,20 +223,20 @@
 				<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view> -->
+		</view>
 
 		<view>
-			<uni-popup ref="popupPeihao100" type="center">
+			<uni-popup ref="popupPeihao8t" type="center">
 				<view class="view-popup-peihao view-popup-peihao_8t">
-					<view class="view-ph-list-box" style=" margin-left: 65rpx; margin-top: 430rpx;">
-						<view class="view-ph-list" v-for="item in tag100AddedList">
-							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
-							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameList">
+							<text class="text-aa">{{item.type=='1'?'散钞':''}}{{item.type=='2'?'标十':''}}{{item.type=='3'?'标百':''}}</text>
+							<text class="text-bb">{{item.firstNumber}}{{item.lastNumber?'…':''}}{{item.lastNumber}}</text>
 						</view>
 					</view>
-					<view class="view-button" @click="jumpRecordetail"></view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="jumpRecordetail"></view>
 				</view>
-				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
 		</view>
@@ -292,9 +292,11 @@
 	const popup = ref(null);
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
+	const popupPeihao8t = ref(null);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
+	const tail8SameList = ref([]);
 	const recordDetailId = ref('');
 	const productName = ref('');
 
@@ -330,7 +332,6 @@
 						item.tagLittleList = item.jsonObject.san.countList;
 					})
 					pagingWarehouse.value.completeByNoMore(newItems, true);
-					tagLittleList.value = newItems[0].jsonObject.san.countList;
 				} else {
 					isRuku.value = 1;
 				}
@@ -482,6 +483,9 @@
 	const clickClosePeihao100 = () => {
 		popupPeihao100.value.close()
 	}
+	const clickClosePeihao8t = () => {
+		popupPeihao8t.value.close()
+	}
 	const clickMember = (e) => {
 		popupMember.value.open()
 	};
@@ -504,11 +508,8 @@
 
 	onMounted(() => {
 		// popupPeihao.value.open();
-		tag100AddedList.value = [{ type: 1, firstNumber: 'J012345678', lastNumber: 'J012345678' },
-			{ type: 2, firstNumber: 'J012345678', lastNumber: 'J012345678' },
-			{ type: 3, firstNumber: 'J012345678', lastNumber: 'J012345678' }
-		]
-		popupPeihao100.value.open();
+
+		// popupPeihao8t.value.open();
 	})
 
 	onShow(() => {
@@ -542,13 +543,16 @@
 		console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
-			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options
-				.matchSuccessList)) : [];
-			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options
-				.tag100AddedList)) : [];
+			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
+			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
+			tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
 			let msg = options.msg || '';
+			if (tail8SameList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihao8t.value.open();
+				}, 500);
 
-			if (tag100AddedList.value.length > 0) {
+			} else if (tag100AddedList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao100.value.open();
 				}, 500);
@@ -1526,7 +1530,7 @@
 			flex-direction: column;
 
 			.view-ph-list-box {
-				// border: 1rpx solid;
+				border: 1rpx solid;
 				margin-left: 100rpx;
 				margin-top: 350rpx;
 				width: 500rpx;
@@ -1538,8 +1542,10 @@
 					height: 40rpx;
 					display: flex;
 					align-items: center;
-					justify-content: center;
+					// justify-content: center;
+					padding-left: 25rpx;
 					margin-top: 20rpx;
+					overflow-y: scroll;
 
 					.text-aa {
 						background: rgba(196, 98, 0, 0.12);
