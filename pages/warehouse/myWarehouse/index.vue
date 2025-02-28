@@ -1,6 +1,7 @@
 <template>
 	<view class="normal-login-container">
 		<view class="view-my">
+			<image v-if="ifSpecial==1" class="image-pei-8t" @click="clickGoPei8t" src="../../../static/images/warehouse/pei_8t.png"></image>
 			<text class="text-my-title">我的仓库</text>
 			<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
 				<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
@@ -193,7 +194,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<!-- <view>
+		<view>
 			<uni-popup ref="popupPeihao" type="center">
 				<view class="view-popup-peihao view-popup-peihao_pt">
 					<view class="view-ph-list-box">
@@ -207,9 +208,9 @@
 				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view> -->
+		</view>
 
-		<!-- <view>
+		<view>
 			<uni-popup ref="popupPeihao100" type="center">
 				<view class="view-popup-peihao view-popup-peihao_100">
 					<view class="view-ph-list-box">
@@ -223,20 +224,36 @@
 				<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view> -->
+		</view>
 
 		<view>
-			<uni-popup ref="popupPeihao100" type="center">
+			<uni-popup ref="popupPeihao8t" type="center">
 				<view class="view-popup-peihao view-popup-peihao_8t">
-					<view class="view-ph-list-box" style=" margin-left: 65rpx; margin-top: 430rpx;">
-						<view class="view-ph-list" v-for="item in tag100AddedList">
-							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
-							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameList">
+							<text class="text-aa">{{item.type=='1'?'散钞':''}}{{item.type=='2'?'标十':''}}{{item.type=='3'?'标百':''}}</text>
+							<text class="text-bb">{{item.firstNumber}}{{item.lastNumber?'…':''}}{{item.lastNumber}}</text>
 						</view>
 					</view>
-					<view class="view-button" @click="jumpRecordetail"></view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="jumpRecordetail"></view>
 				</view>
-				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupPeihaoSelf8t" type="center">
+				<view class="view-popup-peihao view-popup-peihao_8t_self">
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameSelfList">
+							<text class="text-aa">散钞</text>
+							<text class="text-bb">{{item.firstNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="clickClosePeihaoSelf8t"></view>
+				</view>
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihaoSelf8t" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
 		</view>
@@ -282,6 +299,7 @@
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
+	const ifSpecial = computed(() => store.state.user.ifSpecial);
 	const ifMember = computed(() => store.state.user.ifMember);
 	const inviterCode = computed(() => store.state.user.inviterCode);
 	const memberNumber = computed(() => store.state.user.memberNumber);
@@ -292,9 +310,13 @@
 	const popup = ref(null);
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
+	const popupPeihao8t = ref(null);
+	const popupPeihaoSelf8t = ref(null);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
+	const tail8SameList = ref([]);
+	const tail8SameSelfList = ref([]);
 	const recordDetailId = ref('');
 	const productName = ref('');
 
@@ -330,7 +352,6 @@
 						item.tagLittleList = item.jsonObject.san.countList;
 					})
 					pagingWarehouse.value.completeByNoMore(newItems, true);
-					tagLittleList.value = newItems[0].jsonObject.san.countList;
 				} else {
 					isRuku.value = 1;
 				}
@@ -395,6 +416,11 @@
 	const jumpAdd = () => {
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
+		});
+	};
+	const clickGoPei8t = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/addWarehouse/queryNumber'
 		});
 	};
 	const clickText = () => {
@@ -482,6 +508,12 @@
 	const clickClosePeihao100 = () => {
 		popupPeihao100.value.close()
 	}
+	const clickClosePeihao8t = () => {
+		popupPeihao8t.value.close()
+	}
+	const clickClosePeihaoSelf8t = () => {
+		popupPeihaoSelf8t.value.close()
+	}
 	const clickMember = (e) => {
 		popupMember.value.open()
 	};
@@ -504,11 +536,8 @@
 
 	onMounted(() => {
 		// popupPeihao.value.open();
-		tag100AddedList.value = [{ type: 1, firstNumber: 'J012345678', lastNumber: 'J012345678' },
-			{ type: 2, firstNumber: 'J012345678', lastNumber: 'J012345678' },
-			{ type: 3, firstNumber: 'J012345678', lastNumber: 'J012345678' }
-		]
-		popupPeihao100.value.open();
+
+		// popupPeihao8t.value.open();
 	})
 
 	onShow(() => {
@@ -539,16 +568,20 @@
 	});
 
 	onLoad((options) => {
-		console.log('options:' + JSON.stringify(options))
+		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
-			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options
-				.matchSuccessList)) : [];
-			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options
-				.tag100AddedList)) : [];
+			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
+			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
+			tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
+			tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
 			let msg = options.msg || '';
+			if (tail8SameList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihao8t.value.open();
+				}, 500);
 
-			if (tag100AddedList.value.length > 0) {
+			} else if (tag100AddedList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao100.value.open();
 				}, 500);
@@ -556,6 +589,11 @@
 			} else if (matchSuccessList.value.length > 0) {
 				setTimeout(() => {
 					popupPeihao.value.open();
+				}, 500);
+
+			} else if (tail8SameSelfList.value.length > 0) {
+				setTimeout(() => {
+					popupPeihaoSelf8t.value.open();
 				}, 500);
 
 			} else if (msg) {
@@ -586,38 +624,39 @@
 			background: linear-gradient(217deg, #F1FCFF 0%, #FCEFD3 100%);
 			background-image: url('../../../static/images/warehouse/head_image.png');
 			background-size: cover;
-			display: flex;
-			flex-direction: row;
+			position: relative;
+
+			.image-pei-8t {
+				width: 84rpx;
+				height: 58rpx;
+				position: absolute;
+				left: 28rpx;
+				top: 112rpx;
+			}
 
 			.text-my-title {
 				display: inline-block;
 				padding: 0;
-				margin-top: 128rpx;
-				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
-				text-align: center;
-				font-style: normal;
-				margin-left: 308rpx;
+				position: absolute;
+				top: 126rpx;
+				left: 300rpx;
 			}
 
 			.label-my {
-				margin-top: 84rpx;
 				width: 100rpx;
 				height: 104rpx;
-				// background: #FFC400;
-				// border-radius: 26rpx;
 				display: flex;
 				flex-direction: column;
-				// justify-content: center;
 				align-items: center;
-				margin-left: 160rpx;
-				// border-width: 0;
-				// border: 1rpx solid;
+				position: absolute;
+				top: 84rpx;
+				right: 28rpx;
 
 				.image-my {
 					width: 84rpx;
@@ -1516,6 +1555,12 @@
 			height: 832rpx;
 		}
 
+		.view-popup-peihao_8t_self {
+			background: url('/static/images/warehouse/addWarehouse/peihao_pop_mixed_self.png');
+			width: 640rpx;
+			height: 832rpx;
+		}
+
 		.view-popup-peihao {
 
 			// border: 1rpx solid;
@@ -1538,8 +1583,10 @@
 					height: 40rpx;
 					display: flex;
 					align-items: center;
-					justify-content: center;
+					// justify-content: center;
+					padding-left: 25rpx;
 					margin-top: 20rpx;
+					overflow-y: scroll;
 
 					.text-aa {
 						background: rgba(196, 98, 0, 0.12);

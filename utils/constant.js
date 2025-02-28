@@ -15,7 +15,8 @@ const constant = {
 	verificationType: 'vuex_verification_type',
 	chatId: 'vuex_chat_id',
 	userSign: 'vuex_user_sign',
-	status: 'vuex_status'
+	status: 'vuex_status',
+	ifSpecial: 'vuex_if_special',
 }
 
 export default constant

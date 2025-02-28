@@ -1,19 +1,8 @@
 import config from '@/config'
 import storage from '@/utils/storage'
 import constant from '@/utils/constant'
-import {
-	login,
-	logout,
-	getInfo,
-	getIOSInfo,
-	loginPhone,
-	destroyUser
-} from '@/api/login'
-import {
-	getToken,
-	setToken,
-	removeToken
-} from '@/utils/auth'
+import { login, logout, getInfo, getIOSInfo, loginPhone, destroyUser } from '@/api/login'
+import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const baseUrl = config.baseUrl
 
@@ -53,7 +42,8 @@ const user = {
 		chatId: storage.get(constant.chatId),
 		// userSign
 		userSign: storage.get(constant.userSign),
-		status: storage.get(constant.status)
+		status: storage.get(constant.status),
+		ifSpecial: storage.get(constant.ifSpecial)
 	},
 
 	mutations: {
@@ -127,6 +117,10 @@ const user = {
 		SET_STATUS: (state, status) => {
 			state.status = status
 			storage.set(constant.status, status)
+		},
+		SET_IF_SPECIAL: (state, ifSpecial) => {
+			state.ifSpecial = ifSpecial
+			storage.set(constant.ifSpecial, ifSpecial)
 		}
 	},
 
@@ -179,6 +173,7 @@ const user = {
 					const chatId = (userIfNull || user.chatId == "") ? "" : user.chatId
 					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
 					const status = (userIfNull || user.userSign == "0") ? "" : user.status
+					const ifSpecial = (userIfNull || user.ifSpecial == "") ? "" : user.ifSpecial
 
 
 					commit('SET_USER_ID', userId)
@@ -197,6 +192,7 @@ const user = {
 					commit('SET_CHAT_ID', chatId)
 					commit('SET_USER_SIGN', userSign)
 					commit('SET_STATUS', status)
+					commit('SET_IF_SPECIAL', ifSpecial)
 
 
 					resolve(res)
@@ -231,6 +227,7 @@ const user = {
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
 					commit('SET_STATUS', "")
+					commit('SET_IF_SPECIAL', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -265,6 +262,7 @@ const user = {
 					commit('SET_CHAT_ID', "")
 					commit('SET_USER_SIGN', "")
 					commit('SET_STATUS', "")
+					commit('SET_IF_SPECIAL', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');

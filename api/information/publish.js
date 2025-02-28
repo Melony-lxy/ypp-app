@@ -97,3 +97,11 @@ export function hotspotQuery(data) {
 		data: data
 	})
 }
+//配8同号接口
+export function tail8SameNumbers(data) {
+	return request({
+		url: '/publish/agg/tail8SameNumbers',
+		method: 'post',
+		data: data
+	})
+}
