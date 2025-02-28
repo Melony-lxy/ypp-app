@@ -81,7 +81,7 @@
 										</view>
 										<view v-else class="view-text-margin" :class="ge.ifSelectGe?'view-text-margin4':'view-text-margin3'">
 											<text class="text-ge" :class="ge.ifSelectGe?'text-ge4':'text-ge3'">{{ge.twoLast}}</text>
-											<image v-if="ge.ifExist" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
+											<image v-if="ge.ifExist&&ge.ifOnsale" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
 										</view>
 									</view>
 								</view>
@@ -225,7 +225,7 @@
 	const clickClosePoupSc = () => {
 		popupDelete.value.close()
 	}
-	
+
 	const clickOpenPoupSale = () => {
 		//是否绑定银行卡判断
 		// console.log('实名认证判断==', isAuthenticationBank.value)
@@ -1092,7 +1092,7 @@
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
-			
+
 			.view-delete-title {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
