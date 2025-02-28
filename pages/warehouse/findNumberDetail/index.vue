@@ -34,7 +34,7 @@
 			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
 			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
 		</view>
-		
+
 		<view class="view-page-shi-bai" v-show="!ifFirst">
 			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
@@ -128,7 +128,7 @@
 											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text v-if="!ge.ifExist" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 												<text v-else class="text-ge" :class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
-												<image v-if="ge.ifExist" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
+												<image v-if="ge.ifExist&&ge.ifOnsale" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
 											</view>
 										</view>
 									</view>
