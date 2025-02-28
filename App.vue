@@ -8,9 +8,10 @@
 	import { getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
 	import publishView from '@/utils/publishView.js'
-	import forceUpdateView from '@/utils/forceUpdateView.js'
-	import disableUserView from '@/utils/disableUserView.js'
-	import config from '@/config.js'
+	import forceUpdateView from '@/utils/forceUpdateView.js';
+	import disableUserView from '@/utils/disableUserView.js';
+	import splashScreenView from '@/utils/splashScreenView.js';
+	import config from '@/config.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const chatId = computed(() => store.state.user.chatId);
@@ -85,6 +86,15 @@
 	// 页面显示时的操作
 	onLaunch(() => {
 		console.log('App Launch')
+
+		splashScreenView();
+
+		uni.addInterceptor('switchTab', {
+			invoke(e) {
+				console.log('switchTab 拦截器', e)
+				return false
+			}
+		})
 
 		// #ifdef APP-PLUS
 		openinstall.init();

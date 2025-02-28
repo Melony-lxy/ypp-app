@@ -146,7 +146,7 @@
 
 <script setup>
 	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
-	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
 	import { classify } from '@/api/file/file.js';
@@ -361,6 +361,9 @@
 		);
 
 	}
+	// onTabItemTap((e) => {
+	// 	console.log(e)
+	// })
 	onLoad(() => {
 		uni.getSystemInfo({
 			success: (res) => {

@@ -39,26 +39,15 @@
 </template>
 
 <script setup>
-	import {
-		getCodeImg,
-		getCodePhone
-	} from '@/api/login'
-	import {
-		ref,
-		computed
-	} from "vue";
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-
+	import { getCodeImg, getCodePhone } from '@/api/login'
+	import { ref, computed } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
 
 	import user from '@/store/modules/user';
 	import config from '@/config.js';
 	import store from '@/store';
 	// #ifdef APP-PLUS
-	import {
-		TUILogin
-	} from '@tencentcloud/tui-core';
+	import { TUILogin } from '@tencentcloud/tui-core';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	import publishView from '@/utils/publishView.js'
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
