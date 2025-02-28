@@ -11,7 +11,7 @@
 			</view>
 			<view class="view-search" v-if="!ifEdit">
 				<image class="image-search" src="/static/images/warehouse/numberDetail/search.png"></image>
-				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" confirm-type="search" @confirm="clickSearch" placeholder="输入搜索号码" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 500;font-size: 26rpx;color: #C2C2C2;line-height: 26rpx; margin-left: 15rpx;" />
+				<input v-model="fuzzyStr" type="text" maxlength="10" class="number-serach-input" confirm-type="search" @input="clearNoNum" @confirm="clickSearch" placeholder="输入搜索号码" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 500;font-size: 26rpx;color: #C2C2C2;line-height: 26rpx; margin-left: 15rpx;" />
 				<image v-if="fuzzyStr" @click="clickClearNum" class="image-clear" src="/static/images/warehouse/numberDetail/num-clear.png"></image>
 				<image class="image-split-line" src="/static/images/warehouse/numberDetail/split-line.png"></image>
 				<text class="text-search" @click="clickSearch">搜索</text>
@@ -646,6 +646,15 @@
 
 	const clickEdit = () => {
 		ifEdit.value = !ifEdit.value;
+	};
+
+	const clearNoNum = (e) => {
+		// 获取输入的值
+		let value = e.detail.value;
+		// 使用正则表达式替换所有非数字字符为空
+		value = value.replace(/[^\d]/g, '');
+		// 更新输入框的值
+		fuzzyStr.value = value;
 	};
 
 	const clickSearch = () => {
