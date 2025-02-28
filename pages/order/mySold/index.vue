@@ -275,7 +275,7 @@ const goDetailPage = (orderSource, infoVO) => {
   }
   //异常订单
   // [5,6,7,9]
-  if ([5,6,7].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+  if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
   //平台介入中
   if (orderStatus === 8) {
     url = `/pages/order/orderDetail/platformIntervention?${paramsUrl}`
