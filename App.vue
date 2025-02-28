@@ -89,12 +89,12 @@
 
 		splashScreenView();
 
-		uni.addInterceptor('switchTab', {
-			invoke(e) {
-				console.log('switchTab 拦截器', e)
-				return false
-			}
-		})
+		// uni.addInterceptor('switchTab', {
+		// 	invoke(e) {
+		// 		console.log('switchTab 拦截器', e)
+		// 		return false
+		// 	}
+		// })
 
 		// #ifdef APP-PLUS
 		openinstall.init();
