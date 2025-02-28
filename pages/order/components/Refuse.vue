@@ -113,6 +113,9 @@ const openPop = (_afterSaleDetailVO, _refuseType) => {
   afterSaleDetailVO.value = _afterSaleDetailVO
   afterSaleCode.value = _afterSaleDetailVO.afterSaleCode
   refuseDesc.value = (_refuseType === 2) ? '拒收' : '拒绝'
+  
+  // formData.value.reasonDesc = []
+  // formData.value.unAgreePictUrls = []
   popup.value.open()
 }
 

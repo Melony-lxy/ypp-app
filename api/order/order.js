@@ -167,7 +167,7 @@ export function submitAfterSales(data) {
 		data: data
 	})	
 }
-//拒绝 同意
+//拒绝 同意售后
 export function confirmAfterSales(data) {
 	return request({
 		url: '/order/orderSeller/confirmAfterSales',
@@ -222,6 +222,22 @@ export function closeOrder(data) {
 export function platformIntervention(data) {
 	return request({
 		url: '/order/orderBuyer/platformIntervention',
+		method: 'post',
+		data: data
+	})	
+}
+//上传举证
+export function uploadEvidence(data) {
+	return request({
+		url: '/order/order/noToken/uploadEvidence',
+		method: 'post',
+		data: data
+	})	
+}
+//历史举证
+export function queryPlatformAfterSaleEvidence(data) {
+	return request({
+		url: '/order/order/noToken/queryPlatformAfterSaleEvidence',
 		method: 'post',
 		data: data
 	})	

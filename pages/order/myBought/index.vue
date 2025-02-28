@@ -30,8 +30,10 @@
             <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
               {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
-              <!-- 卖家提供了新的举证 显示 -->
-             <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
+             <!-- 只有介入中-->
+             <block v-if="isShowNewEvidenceTip(item[idefOrderInfoVO(item.orderSource)])">
+               <view style="display: inline-block;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">卖家传了新的举证信息 <text class="link-btn">去查看</text></view>
+             </block>
             </text>
           </view>
           <view class="avatar-info">
@@ -108,7 +110,6 @@
             <view class="action-row">
               <!-- 等待卖家处理 -->
               <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-				<button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
                 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
               </block>
 			  <!-- 卖家已拒绝您的申请 -->
@@ -131,9 +132,12 @@
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
 			  	<button class="btn btn-confirm">提醒收货</button>
 			  </block>
+			  <!-- 卖家已拒收了您发的商品  -->
+			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99006)">
+			  	<button class="btn btn-confirm" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008)">
-				 <button class="btn">查看结果</button>
 				 <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button> 
 				 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button> 
 			  </block>
@@ -430,10 +434,15 @@ const platformInterventionHandle = async(_o) => {
 }
  
 //举证
-const goAdduceEvidence = () => {
-  uni.navigateTo({
-    url: '/pages/order/adduceEvidence/index'
-  })
+const goAdduceEvidence = (_o, isHistory = false) => {
+  const url = isHistory ? `/pages/order/adduceEvidence/history?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+						: `/pages/order/adduceEvidence/index?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+  uni.navigateTo({ url })
+}
+
+const isShowNewEvidenceTip = (dataItem) => {
+	const { orderStatus, afterSaleInfoVO } = dataItem
+	return (orderStatus === 99008) && (afterSaleInfoVO && afterSaleInfoVO.isNewSellerEvidence)
 }
 
 const setIsShowPop = (v) => {

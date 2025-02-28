@@ -318,7 +318,7 @@ const statisticsOrderCountAndAmountHandle = async(userId) => {
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
-  const res = await gePublishDetail(publishOrderId)
+  const res = await gePublishDetail(publishOrderId).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data

@@ -109,8 +109,8 @@ const submitHandle = () => {
   })
 }
 
-const openPop = (v) => {
-  afterSaleCode.value = v.afterSaleCode
+const openPop = (_afterSaleCode) => {
+  afterSaleCode.value = _afterSaleCode
   popup.value.open()
 }
 

@@ -4,7 +4,7 @@
 	<custom-nav-bar>
 		举证
 		<template #right>
-			<navigator class="link" url="/pages/order/adduceEvidence/history">历史举证</navigator>
+			<navigator class="link" :url="`/pages/order/adduceEvidence/history?platformAfterSalesCode=${platformAfterSalesCode}`">历史举证</navigator>
 		</template>
 	</custom-nav-bar>
     <!-- view-body -->
@@ -26,9 +26,12 @@
   </view>
 </template>
 <script setup>
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { computed, ref, reactive } from "vue"
+import { uploadEvidence } from '@/api/order/order.js'
 const popup = ref(null)
 const formDom = ref(null)
+const platformAfterSalesCode = ref('')
 const formData = reactive({
   reasonDesc: ''
 })
@@ -46,15 +49,33 @@ const rules = ref({
   }
 })
 
+const uploadEvidenceHandle = async () => {
+  const userId = uni.getStorageSync('storage_data').vuex_user_Id
+  const params = {
+	platformAfterSalesCode: platformAfterSalesCode.value,
+	userId,
+	evidenceDesc: formData.reasonDesc,
+	evidencePictUrls: imageList.value
+  }
+  const res = await uploadEvidence(params)
+  if(res.code !== 200) return
+  uni.navigateTo({
+  	url: `/pages/order/adduceEvidence/history?platformAfterSalesCode=${platformAfterSalesCode.value}`
+  })
+}
 const submitHandle = () => {
   formDom.value.validate().then(res => {
-    // console.log(res)
+    uploadEvidenceHandle()
   })
 }
 
 const getUploadImg = (list) => {
 	imageList.value = list
 }
+
+onLoad((e) => {
+  platformAfterSalesCode.value = e.platformAfterSalesCode
+})
 
 </script>
 <style scoped lang="scss">
