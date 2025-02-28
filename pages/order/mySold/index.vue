@@ -29,8 +29,10 @@
             <text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
               {{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
 
-              <!-- 卖家提供了新的举证 显示 -->
-             <!-- <text v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3" class="link-btn">去查看</text> -->
+              <!-- 只有介入中-->
+			 <block v-if="isShowNewEvidenceTip(item[idefOrderInfoVO(item.orderSource)])">
+               <view style="display: inline-block;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">买家传了新的举证信息 <text class="link-btn">去查看</text></view>
+			 </block>
             </text>
           </view>
           <view class="avatar-info">
@@ -189,36 +191,19 @@
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 2)">拒收</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
+			<!-- 退货已拒绝 -->
+			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99006)">
+			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+			</block>
 			<!-- 平台介入中 -->
 			<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008">
-				 <button class="btn" @click="goAdduceEvidence">去举证</button>
-				 <button class="btn btn-confirm">同意售后</button>
+				 <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
+				 <!-- platformScenario  002 同意售后  006确认收货同意退款 -->
+				 <block v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
+					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button> 
+					<button v-else class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+				 </block>
 			</block>
-			<!-- 已拒绝 -->
-	<!-- 		<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-			  <button class="btn btn-confirm">平台介入</button>
-			</block> -->
-
-              <!-- 待收货-->
-        <!--      <block v-else-if="item.afterSalesStatus === 8">
-                <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-                <button class="btn" @click="openRefusePop">拒收</button>
-                <button class="btn btn-confirm">确认收货同意退款</button>
-              </block> -->
-
-              <!-- 买家提供了新的举证、举证中-->
-   <!--           <block v-else-if="item.afterSalesStatus === 7 || item.afterSalesStatus === 2">
-                <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-                <button class="btn" @click="goAdduceEvidence">去举证</button>
-                <button class="btn btn-confirm" @click="openPop(afterSalesConfirmPop)">同意售后</button>
-              </block> -->
-
-              <!-- 举证中、拦截中-->
-      <!--        <block v-else>
-                <button class="btn" @click="openPlatformInterventionPop">平台介入</button>
-                <button class="btn" @click="goAdduceEvidence">去举证</button>
-                <button class="btn btn-confirm">确认收货同意退款</button>
-              </block> -->
             </view>
           </block>
 
@@ -231,10 +216,8 @@
     <!-- 选择售后类型pop -->
     <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)">
     </SelectAfterSalesTypePop>
-    <!-- 平台介入 -->
-    <PlatformIntervention ref="platformInterventionDom"></PlatformIntervention>
     <!-- 售后确认pop -->
-    <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="confirmCallBackHandle">
+    <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="submitReturnItem">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
     </custom-confirm>
 	<!-- 支付保证金 -->
@@ -254,7 +237,7 @@ import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-import PlatformIntervention from '../components/PlatformIntervention.vue'
+// import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -279,7 +262,7 @@ const payInfo = ref({
 	orderCode: '',
 	price: ''
 })
-
+const _afterSaleInfoVO = ref({})
 //跳转到订单详情
 const goDetailPage = (orderSource, infoVO) => {
   const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
@@ -291,7 +274,8 @@ const goDetailPage = (orderSource, infoVO) => {
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
   //异常订单
-  if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+  // [5,6,7,9]
+  if ([5,6,7].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
   //平台介入中
   if (orderStatus === 8) {
     url = `/pages/order/orderDetail/platformIntervention?${paramsUrl}`
@@ -372,14 +356,7 @@ const closeOrderHandle = async(orderCode) => {
   currentTabStatus.value = ''
   paging.value.reload()
 }
-//延长收货请求
-const confirmCallBackHandle = () => {
-  afterSalesConfirmPop.value.close()
-  toast.value.show({
-    message: "确认成功",
-    duration: 1500,
-  })
-}
+
 //支付保证金
 const payMarginHandle = async(item)=> {
   const { marginAmount, orderCode } = item
@@ -387,6 +364,7 @@ const payMarginHandle = async(item)=> {
   payInfo.value.price = marginAmount
   payInfo.value.payHave = true
 }
+
 
 //编辑价格
 const editPriceEvent = (row) => {
@@ -413,17 +391,17 @@ const applyAfterSales = () => {
   })
 }
 
-//平台介入
-const platformInterventionDom = ref(null)
-const openPlatformInterventionPop = () => {
-  platformInterventionDom.value.openPop()
-}
 
 //售后拒绝
 const refuseDom = ref(null)
  // refuseType 1: 拒绝  2: 拒收
 const openRefusePop = (afterSaleInfoVO, refuseType = 1) => {
   refuseDom.value.openPop(afterSaleInfoVO, refuseType)
+}
+
+const isShowNewEvidenceTip = (dataItem) => {
+	const { orderStatus, afterSaleInfoVO } = dataItem
+	return (orderStatus === 99008) && (afterSaleInfoVO && afterSaleInfoVO.isNewBuyerEvidence)
 }
 //售后同意
 const agreeRefundDom = ref(null)
@@ -457,10 +435,16 @@ const agreeSetting = async (_afterSaleVO) => {
 	   paging.value.reload()
 	}
 }
-
+//确认收货同意退款
 const confirmReturnItemHandle = async(_item) => {
+    _afterSaleInfoVO.value = _item
+	afterSalesConfirmPop.value.open()
+}
+//确认收货同意退款 提交
+const submitReturnItem = async() => {
+	const { afterSaleCode } = _afterSaleInfoVO.value
     const params = {
-	  afterSaleCode: _item.afterSaleCode,
+	  afterSaleCode,
 	  isAccept: 1,
 	}
   	const res = await confirmReturnItem(params)
@@ -470,8 +454,9 @@ const confirmReturnItemHandle = async(_item) => {
 		duration: 2000,
 		icon:"none"
 	})
-	paging.value.reload()
+	paging.value.reload()	
 }
+
 //提醒收货
 const remindHandle = async(orderCode) => {
   const res = await urgReceiptOrderItems({ orderCode })
@@ -485,10 +470,10 @@ const remindHandle = async(orderCode) => {
 }
 
 //举证
-const goAdduceEvidence = () => {
-  uni.navigateTo({
-    url: '/pages/order/adduceEvidence/index'
-  })
+const goAdduceEvidence = (_o, isHistory = false) => {
+  const url = isHistory ? `/pages/order/adduceEvidence/history?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+						: `/pages/order/adduceEvidence/index?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+  uni.navigateTo({ url })
 }
 
 const setIsShowPop = (v) => {

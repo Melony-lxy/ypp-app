@@ -5,7 +5,7 @@
       <view class="image-item">
         <uni-icons v-if="isNeedEdit" custom-prefix="custom-icon" @tap="deleteImage(index)" color="#fff" type="closeempty"
           size="10"></uni-icons>
-        <image class="uni-uploader__img" :src="image" @tap="previewImage" :data-src="image"></image>
+        <image class="uni-uploader__img" :src="image" @tap="previewImage" mode="aspectFit" :data-src="image"></image>
       </view>
     </block>
 
@@ -111,7 +111,7 @@ defineExpose({ uploadedImgUrlList })
     width: 134rpx;
     height: 134rpx;
     position: relative;
-    background: #fafafa;
+    background: #FFF8E3;
     border-radius: 16rpx;
 
     .uni-icons {

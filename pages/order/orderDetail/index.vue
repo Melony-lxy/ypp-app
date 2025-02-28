@@ -164,7 +164,6 @@
 					 <button class="btn btn-confirm" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
 				  </block>
 				  <block v-else>
-					 <!-- <button class="btn">申请售后</button> -->
 					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button> 
 				  </block>
 			    </view>
@@ -174,7 +173,6 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <!-- <button class="btn">申请售后</button> -->
 			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
 			  </view>
@@ -282,8 +280,6 @@ import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue
 import EditPrice from '../components/EditPrice.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
-import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
-import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList, deepCopy } from '@/utils/common.js'
 import { computed, reactive, ref, nextTick } from 'vue'
 const IS_SHOW_ALL = ref(false)

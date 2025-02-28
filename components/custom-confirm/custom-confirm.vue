@@ -8,7 +8,7 @@
 	  </view>
       <view class="confirm-group">
         <button class="confirm-button" @click="close">{{ props.cancelText }}</button>
-        <button class="confirm-button btn-ok" @click="emits('sumitEvent')">
+        <button class="confirm-button btn-ok" @click="submitHandle">
           {{ props.confirmText }}
         </button>
       </view>
@@ -53,7 +53,15 @@ const close = ()=> {
   if(emits('cancelEvent')) emits('cancelEvent')
   customConfirm.value.close()
 }
+const submitHandle = () => {
+  if(emits('sumitEvent')) emits('sumitEvent')
+}
 
+// const confirm = () => {
+// 	return new Promise((resolve, reject) => {
+// 	  resolve()
+// 	})	
+// }
 defineExpose({ open, close })
  </script>
  

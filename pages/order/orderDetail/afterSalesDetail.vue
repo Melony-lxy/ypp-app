@@ -28,7 +28,9 @@
                     color="#ABABAB" />
                 </view>
                 <view class="desc">{{ dataInfo.descriptionDetails }}</view>
-                <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text>
+                <view class="price ver-mid">
+					<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+					<view><button class="detail-btn" @click.stop="goOrderDetail">订单详情</button></view>
                 </view>
               </view>
             </view>
@@ -95,13 +97,12 @@
             <view class="btn-group">
               <!-- 等待卖家处理 -->
               <block v-if="(orderStatus === 99001)">
-                <button class="btn">平台介入</button>
                 <button class="btn" @tap="applyAfterSales(orderSource, dataInfo, true)">更新售后</button>
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
               <!-- 卖家已拒绝您的申请 -->
               <block v-if="orderStatus === 99002">
-                <button class="btn" style="margin-left: 0;">平台介入</button>
+                <button class="btn" style="margin-left: 0;" @click="platformInterventionHandle">平台介入</button>
                 <button class="btn" @tap="applyAfterSales(orderSource, dataInfo, true)">更新售后</button>
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
@@ -117,12 +118,16 @@
               </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
-				<button class="btn">去举证</button>
-				<button class="btn btn-confirm">撤销申请</button>
+				<button class="btn" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
+				<button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
 			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99005">
 			  	<button class="btn btn-confirm">提醒收货</button>
+			  </block>
+			  <!-- 卖家已拒收了您发的商品  -->
+			  <block v-if="(orderStatus === 99006)">
+			  	<button class="btn btn-confirm" @click="platformInterventionHandle">平台介入</button>
 			  </block>
             </view>
           </view>
@@ -141,21 +146,26 @@
               </block>
               <!-- 拦截中（仅退款） -->
               <block v-if="(orderStatus === 99003)">
-                <button class="btn btn-confirm">确认收货同意退款</button>
+                <button class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
               </block>
               <!-- 待收货(退货退款) -->
               <block v-if="(orderStatus === 99005)">
                 <button class="btn">拒收</button>
-                <button class="btn btn-confirm">确认收货同意退款</button>
+                <button class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
               </block>
               <!-- 待买家退货 -->
               <block v-if="(orderStatus === 99004)">
                 <button class="btn btn-confirm">提醒退货</button>
               </block>
+			  <!-- 退货已拒绝 -->
+			  <block v-if="(orderStatus === 99006)">
+			    <button class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
+			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
-			  	 <button class="btn">去举证</button>
-			  	 <button class="btn btn-confirm">同意售后</button>
+			  	 <button class="btn" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
+			  	 <button v-if="afterSaleDetailVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意售后</button>
+				 <button v-if="afterSaleDetailVO.platformScenario === '006'" class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
 			  </block>
             </view>
           </view>
@@ -177,12 +187,16 @@
     <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
     </custom-confirm>
+	<!-- 售后确认pop -->
+	<custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="submitReturnItem">
+	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
+	</custom-confirm>
   </view>
 </template>
 
 <script setup>
 import { getBuyerOrderDetail, getSellerOrderDetail } from '@/api/order/order.js'
-import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
+import { confirmAfterSales, cancelAfterSales, confirmReturnItem } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -200,6 +214,7 @@ const orderSource = ref('001') // 001 议价订单 002 发布订单
 const orderCode = ref('')
 const refuseDom = ref(null)
 const dataInfo = ref(null)
+const afterSalesConfirmPop = ref(null)
 const imageList = ref([])
 
 const afterSaleDetailVO = ref(null) //售后Obj
@@ -242,6 +257,12 @@ const copyClipboar = async (value) => {
   })
 }
 
+const goOrderDetail = () => {
+  uni.navigateTo({
+  	url: `/pages/order/orderDetail/index?orderStatus=${orderStatus.value}&orderCode=${orderCode.value}&pageType=${pageType.value}`
+  })
+}
+
 //售后同意
 const agreeRefundDom = ref(null)
 const showAgreePop = ref(false)
@@ -281,6 +302,40 @@ const confirmCallBackHandle = async () => {
     icon: "none"
   })
   goToList(1)
+}
+
+//确认收货同意退款 提交
+const submitReturnItem = async() => {
+    const params = {
+	  afterSaleCode: afterSaleDetailVO.value.afterSaleCode ,
+	  isAccept: 1,
+	}
+  	const res = await confirmReturnItem(params)
+	if(res.code !== 200) return
+	uni.showToast({
+		title: '操作成功',
+		duration: 2000,
+		icon:"none"
+	})
+	goToList(2)
+}
+//平台介入
+const platformInterventionHandle = async() => {
+  const res = await platformIntervention({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
+  if(res.code !== 200) return
+  uni.showToast({
+  	title: '操作成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+  goToList(1)
+}
+
+//举证
+const goAdduceEvidence = (_o, isHistory = false) => {
+  const url = isHistory ? `/pages/order/adduceEvidence/history?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+						: `/pages/order/adduceEvidence/index?platformAfterSalesCode=${_o.platformAfterSalesCode}`
+  uni.navigateTo({ url })
 }
 
 //预览
@@ -360,7 +415,18 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-
+  
+  .detail-btn {
+	width: 168rpx;
+	height: 56rpx;
+	line-height: 56rpx;
+	border-radius: 28rpx;
+	padding: 0;
+	border: 2rpx solid #D8D8D8;  
+	font-size: 28rpx;
+	color: #2C2E3A;
+	font-weight: normal;
+  }
   .tradingMargin-tip {
     color: #ABABAB;
     font-size: 26rpx;
