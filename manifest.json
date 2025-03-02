@@ -191,5 +191,16 @@
         "enable" : false
     },
     "vueVersion" : "3",
-    "locale" : "zh-Hans"
+    "locale" : "zh-Hans",
+    "app-harmony" : {
+        "distribute" : {
+            "icons" : {
+                "foreground" : "/static/logo/apple/1024@1x.png",
+                "background" : "/static/logo/apple/1024@1x.png"
+            },
+            "splashScreens" : {
+                "startWindowIcon" : "/static/logo/apple/1024@1x.png"
+            }
+        }
+    }
 }

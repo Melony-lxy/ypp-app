@@ -11,6 +11,7 @@
 	import forceUpdateView from '@/utils/forceUpdateView.js';
 	import disableUserView from '@/utils/disableUserView.js';
 	import splashScreenView from '@/utils/splashScreenView.js';
+	import loginView from '@/utils/loginView.js';
 	import config from '@/config.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -89,12 +90,13 @@
 
 		splashScreenView();
 
-		// uni.addInterceptor('switchTab', {
-		// 	invoke(e) {
-		// 		console.log('switchTab 拦截器', e)
-		// 		return false
-		// 	}
-		// })
+		uni.addInterceptor('switchTab', {
+			invoke(e) {
+				console.log('switchTab 拦截器', e)
+				loginView();
+				return false
+			}
+		})
 
 		// #ifdef APP-PLUS
 		openinstall.init();
