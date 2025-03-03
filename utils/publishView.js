@@ -143,9 +143,13 @@ function publishPopupTipView() {
 
 	let screenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
+	if (screenWidth > 500) {
+		screenWidth = 500;
+	}
 	const popupViewWidth = screenWidth
 	const rate = screenWidth / 750
-	const popupViewHeight = 1106 * rate
+	// const popupViewHeight = 1106 * rate
+	const popupViewHeight = screenHeight
 
 	let maskPublish = new plus.nativeObj.View('maskPublish', {
 		...imageZoom,

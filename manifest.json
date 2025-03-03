@@ -2,8 +2,8 @@
     "name" : "艺品品",
     "appid" : "__UNI__F957C85",
     "description" : "",
-    "versionName" : "1.2.3",
-    "versionCode" : 126,
+    "versionName" : "1.2.4",
+    "versionCode" : 131,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
@@ -27,7 +27,8 @@
         "modules" : {
             "Camera" : {},
             "Share" : {},
-            "Payment" : {}
+            "Payment" : {},
+            "VideoPlayer" : {}
         },
         /* 应用发布信息 */
         "distribute" : {
@@ -100,11 +101,11 @@
                 "push" : {}
             },
             "splashscreen" : {
-                "androidStyle" : "default",
+                "androidStyle" : "common",
                 "android" : {
-                    "hdpi" : "/static/logo/480-762@1x.png",
-                    "xhdpi" : "/static/logo/720-1242@1x.png",
-                    "xxhdpi" : "/static/logo/1080-1882@1x.png"
+                    "hdpi" : "",
+                    "xhdpi" : "",
+                    "xxhdpi" : ""
                 },
                 "useOriginalMsgbox" : true,
                 "iosStyle" : "common"
@@ -190,5 +191,16 @@
         "enable" : false
     },
     "vueVersion" : "3",
-    "locale" : "zh-Hans"
+    "locale" : "zh-Hans",
+    "app-harmony" : {
+        "distribute" : {
+            "icons" : {
+                "foreground" : "/static/logo/apple/1024@1x.png",
+                "background" : "/static/logo/apple/1024@1x.png"
+            },
+            "splashScreens" : {
+                "startWindowIcon" : "/static/logo/apple/1024@1x.png"
+            }
+        }
+    }
 }
