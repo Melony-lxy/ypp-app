@@ -40,6 +40,7 @@
                 <button class="btn btn-confirm" @tap="editPage(item)">编辑</button>
               </block>
               <block v-if="current === 1">
+				<button class="btn" @tap="deleteItem(item)">删除</button>
                 <button class="btn btn-confirm" @tap="editPage(item)">重新上架</button>
               </block>
           </view>
@@ -92,12 +93,16 @@
     <custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle">
       <view style="text-align: center;">是否确定下架该产品？</view>
     </custom-confirm>
+	<!-- 删除 确认-->
+	<custom-confirm ref="deletePopDom" title="删除" @sumitEvent="deleteShelfHandle">
+	  <view style="text-align: center;">是否确定删除该产品？</view>
+	</custom-confirm>
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish, offShelf, publishOrderMe } from '@/api/information/publish.js'
+import { myPublishList, republish, offShelf, publishOrderMe, deleteShelf } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { getUnitByNumType } from '@/utils/common.js'
@@ -108,6 +113,7 @@ const current = ref(0)
 const editPricePop = ref(null)
 const inputWidth = ref(200)
 const confirmPopDom = ref(null)
+const deletePopDom = ref(null)
 const dataList = ref([])
 const currentId = ref('')
 
@@ -122,6 +128,11 @@ const handleInput = (event) => {
 const confirmXJ = (id) => {
   currentId.value = id
   confirmPopDom.value.open()
+}
+
+const deleteItem = (item) => {
+	currentId.value = item.id
+	deletePopDom.value.open()
 }
 
 const tabClick = (i, item) => {
@@ -146,7 +157,23 @@ const offShelfHandle = async() => {
 	  title: '下架成功',
 	  duration: 2000
 	})
-	paging.value.reload()
+	setTimeout(() => {
+	  paging.value.reload()
+	}, 700)
+}
+
+//删除
+const deleteShelfHandle = async() => {
+  const res = await deleteShelf(currentId.value)
+  deletePopDom.value.close()
+  if(res.code !== 200) return
+  uni.showToast({
+    title: '删除成功',
+    duration: 2000
+  })
+  setTimeout(() => {
+	  paging.value.reload()
+  }, 700)
 }
 
 const queryList = (pageNo, pageSize) => {

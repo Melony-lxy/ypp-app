@@ -54,6 +54,13 @@ export function offShelf(publishOrderId) {
 		method: 'post',
 	})
 }
+//删除
+export function deleteShelf(publishOrderId) {
+	return request({
+		url: `/publish/publish-order/delete/${publishOrderId}`,
+		method: 'post',
+	})
+}
 //获取发布订单详情
 export function gePublishDetail(publishOrderId) {
 	return request({
