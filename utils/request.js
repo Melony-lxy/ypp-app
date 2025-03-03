@@ -63,7 +63,7 @@ const request = config => {
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
 				if (code === 401) {
 					uni.navigateTo({
-						url: '/pages/login'
+						url: `/pages/login?jumpType=request&jumpUrl=${config.url}`
 					});
 					reject('无效的会话，或者会话已过期，请重新登录。')
 				} else if (code === 500) {

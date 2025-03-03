@@ -1,45 +1,47 @@
 <template>
-	<view class="container">
-		<view class="header">
-			<view class="tabs-big">
-				<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,1)">龙钞</label>
-				<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,2)">蛇钞</label>
-				<image class="image-selected-heng" :style="{marginLeft: bigLeft}" src="/static/images/price/selected_heng.png"></image>
+	<view class="container-out">
+		<view class="container">
+			<view class="header">
+				<view class="tabs-big">
+					<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,1)">龙钞</label>
+					<label class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,2)">蛇钞</label>
+					<image class="image-selected-heng" :style="{marginLeft: bigLeft}" src="/static/images/price/selected_heng.png"></image>
+				</view>
+				<view class="tabs">
+					<label class="text-tab" @click="clickTab(1)">散钞</label>
+					<label class="text-tab" @click="clickTab(2)">标十</label>
+					<label class="text-tab" @click="clickTab(3)">标百</label>
+					<image class="image-selected-heng" :style="{marginLeft: hengLeft}" src="/static/images/price/selected_heng.png"></image>
+				</view>
 			</view>
-			<view class="tabs">
-				<label class="text-tab" @click="clickTab(1)">散钞</label>
-				<label class="text-tab" @click="clickTab(2)">标十</label>
-				<label class="text-tab" @click="clickTab(3)">标百</label>
-				<image class="image-selected-heng" :style="{marginLeft: hengLeft}" src="/static/images/price/selected_heng.png"></image>
+			<image class="image-selected-sanjiao" :style="{marginLeft: sanjiaoLeft}" src="/static/images/price/selected_sanjiao.png"></image>
+			<view class="middle-view">
+				<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'" @click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
+					{{ item.name }}
+				</label>
 			</view>
-		</view>
-		<image class="image-selected-sanjiao" :style="{marginLeft: sanjiaoLeft}" src="/static/images/price/selected_sanjiao.png"></image>
-		<view class="middle-view">
-			<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'" @click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
-				{{ item.name }}
-			</label>
-		</view>
 
-		<view class="table-container" :style="{width: 750+'rpx'}">
-			<!-- 表头行 -->
-			<view class="tr-title" :style="{width: bigWidth+'rpx'}">
-				<view class="th-title">名称/价格</view>
-				<view class="th-content" v-for="(row, index) in rowHeaderList" :key="index">{{row}}</view>
+			<view class="table-container" :style="{width: 750+'rpx'}">
+				<!-- 表头行 -->
+				<view class="tr-title" :style="{width: bigWidth+'rpx'}">
+					<view class="th-title">名称/价格</view>
+					<view class="th-content" v-for="(row, index) in rowHeaderList" :key="index">{{row}}</view>
 
-			</view>
-			<!-- 表格数据行 -->
-			<!-- <view class="view-heng-zw"></view> -->
-			<view v-for="(item, index) in rowList" :key="index">
-				<view class="tr-content" :style="{width: bigWidth+'rpx'}" :class="index%2==0?'row-white':'row-yellow'">
-					<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{item.columnName}}
-					</view>
-					<view class="td-content" v-for="(vo, indexVo) in item.prices" :key="indexVo" @click="jumpTrend(vo.id)">
-						{{ vo.price==0?'--':vo.price }}
+				</view>
+				<!-- 表格数据行 -->
+				<!-- <view class="view-heng-zw"></view> -->
+				<view v-for="(item, index) in rowList" :key="index">
+					<view class="tr-content" :style="{width: bigWidth+'rpx'}" :class="index%2==0?'row-white':'row-yellow'">
+						<view class="td-title" :class="index%2==0?'row-white':'row-yellow'">{{item.columnName}}
+						</view>
+						<view class="td-content" v-for="(vo, indexVo) in item.prices" :key="indexVo" @click="jumpTrend(vo.id)">
+							{{ vo.price==0?'--':vo.price }}
+						</view>
 					</view>
 				</view>
 			</view>
+			<sliderQRcode />
 		</view>
-		<sliderQRcode />
 	</view>
 </template>
 <script setup>
@@ -219,6 +221,15 @@
 		text-align: left;
 		font-style: normal;
 		height: 50rpx;
+	}
+
+	.container-out {
+		width: 100vw;
+		height: 100vh;
+		position: relative;
+		background: #FFFFFF;
+		display: flex;
+		justify-content: center;
 	}
 
 	.container {

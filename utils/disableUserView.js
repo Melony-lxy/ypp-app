@@ -3,13 +3,17 @@ export default disableUserView
 import config from '@/config'
 
 function disableUserView() {
-	
+
 	let screenWidth = plus.screen.resolutionWidth
+	let oldScreenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
+	if (screenHeight / screenWidth < 2) {
+		screenWidth = screenHeight / 2;
+	}
 	const rate = screenWidth / 750
 	const popupViewWidth = 516 * rate
 	const popupViewHeight = 670 * rate
-	const popupLeft = 116 * rate
+	const popupLeft = (oldScreenWidth - popupViewWidth) / 2
 	const popupTop = (screenHeight - popupViewHeight) / 2
 
 	let maskForce = new plus.nativeObj.View('maskForce', {
@@ -64,7 +68,7 @@ function disableUserView() {
 		size: 36 * rate + 'px',
 		weight: '600'
 	});
-	
+
 	popupView.drawText('您的账号已被停用，请联系管理员！', {
 		top: 332 * rate + 'px',
 		left: 40 * rate + 'px',
@@ -88,7 +92,7 @@ function disableUserView() {
 		weight: '400'
 	});
 
-	
+
 
 	maskForce.show()
 	popupView.show()

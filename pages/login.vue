@@ -45,7 +45,7 @@
 	import store from '@/store';
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
-	const codeUrl = ref("");
+	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
 	const isCodeClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
@@ -53,6 +53,8 @@
 	const globalConfig = ref(config);
 	const count = ref(60);
 	const counting = ref(false);
+	const jumpType = ref('');
+	const jumpUrl = ref('');
 	const loginForm = ref({
 		phone: "",
 		code: "",
@@ -64,8 +66,7 @@
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
-	const jumpType = ref('');
-	const jumpUrl = ref('');
+
 	const goToBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -177,6 +178,8 @@
 			});
 			// #endif
 
+			jumpToPage();
+
 		} catch (err) {
 			uni.showToast({
 				title: err || '登录失败',
@@ -188,9 +191,24 @@
 		}
 	};
 
+	const jumpToPage = () => {
+		if (['self', 'request', 'upload'].includes(jumpType.value)) {
+			goToBack();
+		} else if (['switchTab', 'navigateTo'].includes(jumpType.value)) {
+			uni.redirectTo({
+				url: jumpUrl.value
+			});
+		} else {
+			goToBack();
+		}
+	};
 
 
 	onLoad((options) => {
+
+		console.log(JSON.stringify(options))
+		jumpUrl.value = options.jumpUrl || '';
+		jumpType.value = jumpType.jumpUrl || '';
 
 		// #ifdef APP-PLUS
 		openinstall.getInstall(

@@ -2,7 +2,11 @@ export default splashScreenView
 
 function splashScreenView() {
 	let screenWidth = plus.screen.resolutionWidth
+	let oldScreenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
+	if (screenHeight / screenWidth < 2) {
+		screenWidth = screenHeight / 2;
+	}
 	const rate = screenWidth / 750
 
 	// 创建白色全屏页面
@@ -22,16 +26,16 @@ function splashScreenView() {
 		height: '100%'
 	}, {
 		top: 408 * rate + 'px', // 图片垂直居中偏上
-		left: (screenWidth - 324 * rate) / 2 + 'px', // 图片水平居中
+		left: (oldScreenWidth - 324 * rate) / 2 + 'px',
 		width: 324 * rate + 'px',
 		height: 108 * rate + 'px'
 	});
-	
-	
+
+
 	// 绘制文字（根据需要调整位置和样式）
 	mainView.drawText('每一次收藏都是传承的开始', {
 		top: 536 * rate + 'px', // 文字在图片下方
-		left: (screenWidth - 360 * rate) / 2 + 'px',
+		left: (oldScreenWidth - 360 * rate) / 2 + 'px',
 		width: 360 * rate + 'px',
 		height: 42 * rate + 'px'
 	}, {

@@ -87,16 +87,14 @@
 	onLaunch(() => {
 		console.log('App Launch')
 
-
-
 		uni.addInterceptor('switchTab', {
 			invoke(e) {
 				console.log('switchTab 拦截器', e)
-				if (e.url.includes('/pages/price/price/index') || e.url == ('/') || ifLogin.value) {
+				if (e.url.includes('/pages/price/price/index') || e.url.includes('/pages/index') || e.url == ('/') || ifLogin.value) {
 					return true;
 				} else {
 					uni.navigateTo({
-						url: '/pages/login'
+						url: `/pages/login?jumpType=switchTab&jumpUrl=${e.url}`
 					})
 					return false;
 				}
@@ -105,16 +103,19 @@
 		uni.addInterceptor('navigateTo', {
 			invoke(e) {
 				console.log('navigateTo 拦截器', e)
-				const interceptorList = ['/pages/hotTopic/hotTopicOperate/index', '/TUIKit/components/TUIChat/index']
+				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
+					'/pages/warehouse/findNumberDetail/index',
+					'/pages/information/MyPublish/detail'
+				]
 				let ifContain = false;
 				interceptorList.forEach(p => {
 					if (e.url.includes(p)) {
 						ifContain = true;
 					}
 				})
-				if (ifContain && !ifLogin.value) {
+				if (ifContain && !ifLogin.value && !e.url.includes('/pages/login')) {
 					uni.navigateTo({
-						url: '/pages/login'
+						url: `/pages/login?jumpType=navigateTo&jumpUrl=${e.url}`
 					})
 					return false;
 				} else {
@@ -156,6 +157,11 @@
 		// tabbar中间按钮点击事件
 		uni.onTabBarMidButtonTap((e) => {
 			publishView()
+			
+			// disableUserView();
+			
+			forceUpdateView(1)
+			
 		});
 
 	})

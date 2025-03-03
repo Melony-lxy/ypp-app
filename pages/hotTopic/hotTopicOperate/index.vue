@@ -123,13 +123,7 @@
 		// 	icon: 'none',
 		// 	title: '发布出售功能暂未开发，敬请期待'
 		// })
-		if (ifLogin.value) {
-			cilckNumberDetail();
-		} else {
-			uni.navigateTo({
-				url: '/pages/login?tabNum=3'
-			});
-		}
+		cilckNumberDetail();
 
 	};
 	const cilckNumberDetail = () => {
