@@ -11,7 +11,6 @@
 	import forceUpdateView from '@/utils/forceUpdateView.js';
 	import disableUserView from '@/utils/disableUserView.js';
 	import splashScreenView from '@/utils/splashScreenView.js';
-	import loginView from '@/utils/loginView.js';
 	import config from '@/config.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -88,17 +87,45 @@
 	onLaunch(() => {
 		console.log('App Launch')
 
-		splashScreenView();
+
 
 		uni.addInterceptor('switchTab', {
 			invoke(e) {
 				console.log('switchTab 拦截器', e)
-				loginView();
-				return false
+				if (e.url.includes('/pages/price/price/index') || e.url == ('/') || ifLogin.value) {
+					return true;
+				} else {
+					uni.navigateTo({
+						url: '/pages/login'
+					})
+					return false;
+				}
 			}
-		})
+		});
+		uni.addInterceptor('navigateTo', {
+			invoke(e) {
+				console.log('navigateTo 拦截器', e)
+				const interceptorList = ['/pages/hotTopic/hotTopicOperate/index', '/TUIKit/components/TUIChat/index']
+				let ifContain = false;
+				interceptorList.forEach(p => {
+					if (e.url.includes(p)) {
+						ifContain = true;
+					}
+				})
+				if (ifContain && !ifLogin.value) {
+					uni.navigateTo({
+						url: '/pages/login'
+					})
+					return false;
+				} else {
+					return true;
+				}
+			}
+		});
 
 		// #ifdef APP-PLUS
+		splashScreenView();
+
 		openinstall.init();
 
 		if (ifLogin.value) {

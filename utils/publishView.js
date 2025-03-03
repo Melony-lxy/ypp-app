@@ -143,13 +143,15 @@ function publishPopupTipView() {
 
 	let screenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
-	if (screenWidth > 500) {
-		screenWidth = 500;
+	console.log('宽：' + screenWidth)
+	console.log('高：' + screenHeight)
+	if (screenHeight / screenWidth < 2) {
+		screenWidth = screenHeight / 2;
 	}
 	const popupViewWidth = screenWidth
 	const rate = screenWidth / 750
-	// const popupViewHeight = 1106 * rate
-	const popupViewHeight = screenHeight
+	const popupViewHeight = 1106 * rate
+	// const popupViewHeight = screenHeight
 
 	let maskPublish = new plus.nativeObj.View('maskPublish', {
 		...imageZoom,
@@ -160,6 +162,7 @@ function publishPopupTipView() {
 	let popupView = new plus.nativeObj.View("popupView", {
 		tag: 'rect',
 		bottom: 240 * rate + 'px',
+		// bottom:  * rate + 'px',
 		height: popupViewHeight + 'px',
 		width: popupViewWidth + 'px'
 	})
