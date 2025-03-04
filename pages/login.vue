@@ -61,8 +61,8 @@
 		uuid: '',
 		inviteCode: '',
 	});
-	// #ifdef APP-PLUS
 	import { TUILogin } from '@tencentcloud/tui-core';
+	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// #endif
@@ -152,7 +152,6 @@
 			// 获取用户信息
 			await store.dispatch('GetIOSInfo');
 
-			// #ifdef APP-PLUS
 			// IM登录
 			await TUILogin.login({
 				SDKAppID: globalConfig.value.appInfo.SDKAppID,
@@ -162,6 +161,7 @@
 				framework: 'vue3'
 			});
 
+			// #ifdef APP-PLUS
 			// 推送注册
 			Push.setRegistrationID(chatId.value, () => {
 				Push.registerPush(

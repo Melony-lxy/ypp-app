@@ -46,6 +46,7 @@
 </template>
 <script setup>
 	import { ref, computed } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { getLoongBanknoteEvaluateMenus, getLoongBanknoteTagGroups } from '@/api/product/select.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import store from '@/store';
@@ -190,7 +191,7 @@
 
 	}
 
-	const onLoad = () => {
+	onLoad(() => {
 		uni.setStorageSync('productType', BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code);
 		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
 			// console.log('res:' + JSON.stringify(res));
@@ -198,10 +199,7 @@
 			menus.value = allMenus.value.sanchao;
 			dealPrice(menus.value[0].id);
 		})
-	};
-
-
-	onLoad();
+	});
 </script>
 <style lang="scss" scoped>
 	.label-common-big {
