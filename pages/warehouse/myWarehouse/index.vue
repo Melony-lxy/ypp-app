@@ -1,269 +1,267 @@
 <template>
-	<view class="page-out">
-		<view class="normal-login-container">
-			<view class="view-my">
-				<image v-if="ifSpecial==1" class="image-pei-8t" @click="clickGoPei8t" src="../../../static/images/warehouse/pei_8t.png"></image>
-				<text class="text-my-title">我的仓库</text>
-				<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
-					<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
-					<text class="text-my-add">添加宝贝</text>
-				</label>
+	<view class="normal-login-container">
+		<view class="view-my">
+			<image v-if="ifSpecial==1" class="image-pei-8t" @click="clickGoPei8t" src="../../../static/images/warehouse/pei_8t.png"></image>
+			<text class="text-my-title">我的仓库</text>
+			<label v-if="isRuku==2" class="label-my" @click="jumpAdd()">
+				<image class="image-my" src="../../../static/images/warehouse/baoxiang.png"></image>
+				<text class="text-my-add">添加宝贝</text>
+			</label>
+		</view>
+		<view class="view-member">
+			<view class="view-member-head">
+				<text class="text-gchy">共创会员</text>
+				<text class="text-gchy-why">什么是共创会员</text>
+				<image @click="clickMember" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
 			</view>
-			<view class="view-member">
-				<view class="view-member-head">
-					<text class="text-gchy">共创会员</text>
-					<text class="text-gchy-why">什么是共创会员</text>
-					<image @click="clickMember" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
+			<view v-if="ifMember==0" class="view-white">
+				<view class="view-white-line">
+					<image class="image-avatar" :src="avatar"></image>
+					<text class="text-nickname-pt">{{nickName}}</text>
+					<label @click="toMember" class="label-to-member">
+						<text class="text-to-member">成为共创会员</text>
+					</label>
 				</view>
-				<view v-if="ifMember==0" class="view-white">
-					<view class="view-white-line">
-						<image class="image-avatar" :src="avatar"></image>
-						<text class="text-nickname-pt">{{nickName}}</text>
-						<label @click="toMember" class="label-to-member">
-							<text class="text-to-member">成为共创会员</text>
-						</label>
-					</view>
-					<view class="view-invite-intro-div">
-						<text class="text-invite-intro">成为共创会员，邀请他人注册，分享发展红利</text>
-					</view>
-				</view>
-				<view v-if="ifMember==1" class="view-white">
-					<view class="view-white-line">
-						<image class="image-avatar" :src="avatar"></image>
-						<image class="image-v" src="../../../static/images/warehouse/member.png"></image>
-						<view class="view-member-div">
-							<text class="text-nickname-member">{{nickName}}</text>
-							<text class="text-member-code">会员码: {{memberNumber}}</text>
-						</view>
-						<label @click="clickInvite" class="label-invite"><text class="text-invite">立即邀请</text></label>
-					</view>
-					<view class="view-invite-count-div" @click="clickInviteList">
-						<text class="text-invite-count">已邀请人数：{{inviterCount}}</text>
-						<image class="image-shuru" src="/static/images/user/enter.png" />
-					</view>
+				<view class="view-invite-intro-div">
+					<text class="text-invite-intro">成为共创会员，邀请他人注册，分享发展红利</text>
 				</view>
 			</view>
-			<!-- <view class="view-weiyue">
+			<view v-if="ifMember==1" class="view-white">
+				<view class="view-white-line">
+					<image class="image-avatar" :src="avatar"></image>
+					<image class="image-v" src="../../../static/images/warehouse/member.png"></image>
+					<view class="view-member-div">
+						<text class="text-nickname-member">{{nickName}}</text>
+						<text class="text-member-code">会员码: {{memberNumber}}</text>
+					</view>
+					<label @click="clickInvite" class="label-invite"><text class="text-invite">立即邀请</text></label>
+				</view>
+				<view class="view-invite-count-div" @click="clickInviteList">
+					<text class="text-invite-count">已邀请人数：{{inviterCount}}</text>
+					<image class="image-shuru" src="/static/images/user/enter.png" />
+				</view>
+			</view>
+		</view>
+		<!-- <view class="view-weiyue">
 			<image class="image-hong-tan" src="/static/images/warehouse/hong_tanhao.png" />
 			<text class="text-b-wyts">您有一次违约记录</text>
 			<image class="image-ckxq" src="/static/images/warehouse/ckxq.png" />
 		</view> -->
-			<view class="view-wdjy">
-				<view class="view-wdjy-first">
-					<text class="text-wdjy">我的交易</text>
-					<view class="text-tixian" @tap="withdrawalHandle">提现
-						<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
-					</view>
-				</view>
-				<view class="view-wdjy-second">
-					<navigator url="/pages/order/myBought/index">
-						<view class="view-wdjy-little-box">
-							<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
-							<text class="text-tishi-weben">我买到的</text>
-							<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
-						</view>
-					</navigator>
-					<navigator url="/pages/order/mySold/index">
-						<view class="view-wdjy-little-box">
-							<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
-							<text class="text-tishi-weben">我卖出的</text>
-							<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
-						</view>
-					</navigator>
-					<navigator url="/pages/discussPrice/sellerPrice/index">
-						<view class="view-wdjy-little-box">
-							<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
-							<text class="text-tishi-weben">我的议价</text>
-							<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
-						</view>
-					</navigator>
-					<navigator url="/pages/information/MyPublish/index">
-						<view class="view-wdjy-little-box">
-							<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
-							<text class="text-tishi-weben">我的发布</text>
-							<!-- <text class="text-hong-shu">1</text> -->
-						</view>
-					</navigator>
+		<view class="view-wdjy">
+			<view class="view-wdjy-first">
+				<text class="text-wdjy">我的交易</text>
+				<view class="text-tixian" @tap="withdrawalHandle">提现
+					<image class="image-kuozhan-yellow" src="/static/images/discussPrice/yellow_kuozhan.png" />
 				</view>
 			</view>
-			<!-- <view class="view-dfk">
+			<view class="view-wdjy-second">
+				<navigator url="/pages/order/myBought/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/maidao.png" />
+						<text class="text-tishi-weben">我买到的</text>
+						<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/order/mySold/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/maichu.png" />
+						<text class="text-tishi-weben">我卖出的</text>
+						<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/discussPrice/sellerPrice/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/yijia.png" />
+						<text class="text-tishi-weben">我的议价</text>
+						<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
+					</view>
+				</navigator>
+				<navigator url="/pages/information/MyPublish/index">
+					<view class="view-wdjy-little-box">
+						<image class="image-cdtb" src="/static/images/warehouse/fabu.png" />
+						<text class="text-tishi-weben">我的发布</text>
+						<!-- <text class="text-hong-shu">1</text> -->
+					</view>
+				</navigator>
+			</view>
+		</view>
+		<!-- <view class="view-dfk">
 			<text class="text-dfk">待付款</text>
 			<text class="text-hml">J012345678 J01234567 J01234567</text>
 			<text class="text-syzf">剩余支付时间：23:34:08</text>
 			<label class="label-ljzf">立即支付</label>
 		</view> -->
-			<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
-			</image>
-			<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-			<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
-			<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
-				<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
-					<template #refresher="{refresherStatus}">
-						<customRefresher :status="refresherStatus" />
-					</template>
-					<template #loadingMoreNoMore>
-						<customNomore />
-					</template>
-					<view v-for="item in items" :key="item.id">
-						<view v-if="item.productCategoryId == BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code||item.productCategoryId == BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code" class="loong-view">
-							<view class="loong-big">
-								<image class="image-loong" :src="item.imageUrls[0]"></image>
-								<view class="loong-right">
-									<view class="view-right-first">
-										<text class="loong-taxt-category">{{item.productName}}</text>
-										<text class="loong-taxt-stock">总库存：{{item.stock}}</text>
-									</view>
-									<view class="view-right-second">
-										<text class="loong-taxt-stock">总计价格：</text>
-										<text class="loong-taxt-asset">¥{{item.asset}}</text>
-									</view>
-									<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
-									<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-									<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
+		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
+		</image>
+		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
+		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
+		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
+			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
+				<template #refresher="{refresherStatus}">
+					<customRefresher :status="refresherStatus" />
+				</template>
+				<template #loadingMoreNoMore>
+					<customNomore />
+				</template>
+				<view v-for="item in items" :key="item.id">
+					<view v-if="item.productCategoryId == BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code||item.productCategoryId == BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code" class="loong-view">
+						<view class="loong-big">
+							<image class="image-loong" :src="item.imageUrls[0]"></image>
+							<view class="loong-right">
+								<view class="view-right-first">
+									<text class="loong-taxt-category">{{item.productName}}</text>
+									<text class="loong-taxt-stock">总库存：{{item.stock}}</text>
 								</view>
+								<view class="view-right-second">
+									<text class="loong-taxt-stock">总计价格：</text>
+									<text class="loong-taxt-asset">¥{{item.asset}}</text>
+								</view>
+								<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
+								<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
+								<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
 							</view>
-							<view class="loong-little">
-								<text class="loong-type-num">类型/数量</text>
-								<view class="loong-bank-big">
-									<view class="view-san">
-										<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.san.name}}</label>
-										<view class="view-little-num-image" @click="check(1,item)">
-											<text class="text-san-num" :style="{ color: item.san }">x{{item.jsonObject.san.allCount}}</text>
-											<image class="image-san-driect" :src="item.pic1"></image>
-										</view>
-									</view>
-									<view class="view-san">
-										<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.shi.name}}</label>
-										<view class="view-little-num-image" @click="check(2,item)">
-											<text class="text-san-num" :style="{ color: item.shi }">x{{item.jsonObject.shi.allCount}}</text>
-											<image class="image-san-driect" :src="item.pic2">
-											</image>
-										</view>
-									</view>
-									<view class="view-san">
-										<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.bai.name}}</label>
-										<view class="view-little-num-image" @click="check(3,item)">
-											<text class="text-san-num" :style="{ color: item.bai }">x{{item.jsonObject.bai.allCount}}</text>
-											<image class="image-san-driect" :src="item.pic3">
-											</image>
-										</view>
+						</view>
+						<view class="loong-little">
+							<text class="loong-type-num">类型/数量</text>
+							<view class="loong-bank-big">
+								<view class="view-san">
+									<label class="label-san-name" @click="cilckNumberDetail('1',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.san.name}}</label>
+									<view class="view-little-num-image" @click="check(1,item)">
+										<text class="text-san-num" :style="{ color: item.san }">x{{item.jsonObject.san.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic1"></image>
 									</view>
 								</view>
-								<image class="image-driect" :style="{marginLeft:item.driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
-								<view class="loong-bank-little">
-									<label v-for="litleItem in (item.tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(item.crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name,item.productName)">
-										<text class="text-tag-name">{{litleItem.name}}</text>
-										<text class="text-tag-num">x{{litleItem.count}}</text>
-									</label>
+								<view class="view-san">
+									<label class="label-san-name" @click="cilckNumberDetail('2',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.shi.name}}</label>
+									<view class="view-little-num-image" @click="check(2,item)">
+										<text class="text-san-num" :style="{ color: item.shi }">x{{item.jsonObject.shi.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic2">
+										</image>
+									</view>
+								</view>
+								<view class="view-san">
+									<label class="label-san-name" @click="cilckNumberDetail('3',item.id,'',item.productCategoryId,'',item.productName)">{{item.jsonObject.bai.name}}</label>
+									<view class="view-little-num-image" @click="check(3,item)">
+										<text class="text-san-num" :style="{ color: item.bai }">x{{item.jsonObject.bai.allCount}}</text>
+										<image class="image-san-driect" :src="item.pic3">
+										</image>
+									</view>
 								</view>
 							</view>
-						</view>
-					</view>
-				</z-paging>
-			</view>
-
-
-			<view>
-				<uni-popup ref="popup" type="bottom" :safeArea="false">
-					<view class="view-popup">
-						<view class="popup-header">
-							<text class="text-title">删除</text>
-							<image @click="closePopup" class="image-cha" src="/static/images/head/close_grey.png"></image>
-						</view>
-						<text class="text-tishi">选择删除模式</text>
-						<view class="popup-content">
-							<image class="image-cha" @click="clickText" src="/static/images/warehouse/text_delete.png">
-							</image>
-							<image class="image-cha" @click="clickPhoto" src="/static/images/warehouse/photo_delete.png">
-							</image>
-						</view>
-					</view>
-				</uni-popup>
-			</view>
-			<view>
-				<uni-popup ref="popupMember" type="center">
-					<view class="view-popup-member">
-						<image class="image-laba" src="/static/images/head/laba.png"></image>
-						<text class="text-article-title">成为共创会员</text>
-						<text class="text-article-content">
-							注册成为会员后，用户将获得一个唯一的邀请码，分享给他人并成功邀请注册后，邀请人将获得积分奖励。 </text>
-						<text class="text-article-content">
-							积分可以用于兑换增值服务或参加活动，随着邀请的增加，会员将解锁更多特权。当被邀请者完成特定任务时，邀请人还可以获得额外的奖励。
-						</text>
-
-						<label @click="closePopupMember" class="lable-member-queding">确定</label>
-					</view>
-				</uni-popup>
-			</view>
-			<view>
-				<uni-popup ref="popupPeihao" type="center">
-					<view class="view-popup-peihao view-popup-peihao_pt">
-						<view class="view-ph-list-box">
-							<view class="view-ph-list" v-for="item in matchSuccessList">
-								<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
-								<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+							<image class="image-driect" :style="{marginLeft:item.driectMarginLeft}" src="../../../static/images/warehouse/direct.png"></image>
+							<view class="loong-bank-little">
+								<label v-for="litleItem in (item.tagLittleList)" :key="litleItem.id" class="label-tag" @click="cilckNumberDetail(item.crownType,item.id,litleItem.id,item.productCategoryId,litleItem.name,item.productName)">
+									<text class="text-tag-name">{{litleItem.name}}</text>
+									<text class="text-tag-num">x{{litleItem.count}}</text>
+								</label>
 							</view>
 						</view>
-						<view class="view-button" @click="jumpRecordetail"></view>
 					</view>
-					<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
-					</image>
-				</uni-popup>
-			</view>
-
-			<view>
-				<uni-popup ref="popupPeihao100" type="center">
-					<view class="view-popup-peihao view-popup-peihao_100">
-						<view class="view-ph-list-box">
-							<view class="view-ph-list" v-for="item in tag100AddedList">
-								<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
-								<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
-							</view>
-						</view>
-						<view class="view-button" @click="jumpRecordetail"></view>
-					</view>
-					<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
-					</image>
-				</uni-popup>
-			</view>
-
-			<view>
-				<uni-popup ref="popupPeihao8t" type="center">
-					<view class="view-popup-peihao view-popup-peihao_8t">
-						<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
-							<view class="view-ph-list" v-for="item in tail8SameList">
-								<text class="text-aa">{{item.type=='1'?'散钞':''}}{{item.type=='2'?'标十':''}}{{item.type=='3'?'标百':''}}</text>
-								<text class="text-bb">{{item.firstNumber}}{{item.lastNumber?'…':''}}{{item.lastNumber}}</text>
-							</view>
-						</view>
-						<view class="view-button" style="margin-left: 68rpx;" @click="jumpRecordetail"></view>
-					</view>
-					<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
-					</image>
-				</uni-popup>
-			</view>
-
-			<view>
-				<uni-popup ref="popupPeihaoSelf8t" type="center">
-					<view class="view-popup-peihao view-popup-peihao_8t_self">
-						<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
-							<view class="view-ph-list" v-for="item in tail8SameSelfList">
-								<text class="text-aa">散钞</text>
-								<text class="text-bb">{{item.firstNumber}}</text>
-							</view>
-						</view>
-						<view class="view-button" style="margin-left: 68rpx;" @click="clickClosePeihaoSelf8t"></view>
-					</view>
-					<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihaoSelf8t" src="/static/images/first/guanbi_white.png">
-					</image>
-				</uni-popup>
-			</view>
-
-			<!-- 实名认证pop -->
-			<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
-				<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
-			</custom-confirm>
+				</view>
+			</z-paging>
 		</view>
+
+
+		<view>
+			<uni-popup ref="popup" type="bottom" :safeArea="false">
+				<view class="view-popup">
+					<view class="popup-header">
+						<text class="text-title">删除</text>
+						<image @click="closePopup" class="image-cha" src="/static/images/head/close_grey.png"></image>
+					</view>
+					<text class="text-tishi">选择删除模式</text>
+					<view class="popup-content">
+						<image class="image-cha" @click="clickText" src="/static/images/warehouse/text_delete.png">
+						</image>
+						<image class="image-cha" @click="clickPhoto" src="/static/images/warehouse/photo_delete.png">
+						</image>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupMember" type="center">
+				<view class="view-popup-member">
+					<image class="image-laba" src="/static/images/head/laba.png"></image>
+					<text class="text-article-title">成为共创会员</text>
+					<text class="text-article-content">
+						注册成为会员后，用户将获得一个唯一的邀请码，分享给他人并成功邀请注册后，邀请人将获得积分奖励。 </text>
+					<text class="text-article-content">
+						积分可以用于兑换增值服务或参加活动，随着邀请的增加，会员将解锁更多特权。当被邀请者完成特定任务时，邀请人还可以获得额外的奖励。
+					</text>
+
+					<label @click="closePopupMember" class="lable-member-queding">确定</label>
+				</view>
+			</uni-popup>
+		</view>
+		<view>
+			<uni-popup ref="popupPeihao" type="center">
+				<view class="view-popup-peihao view-popup-peihao_pt">
+					<view class="view-ph-list-box">
+						<view class="view-ph-list" v-for="item in matchSuccessList">
+							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" @click="clickClosePeihao" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupPeihao100" type="center">
+				<view class="view-popup-peihao view-popup-peihao_100">
+					<view class="view-ph-list-box">
+						<view class="view-ph-list" v-for="item in tag100AddedList">
+							<text class="text-aa">{{item.type=='2'?'标十':'标百'}}</text>
+							<text class="text-bb">{{item.firstNumber}}…{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" @click="clickClosePeihao100" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupPeihao8t" type="center">
+				<view class="view-popup-peihao view-popup-peihao_8t">
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameList">
+							<text class="text-aa">{{item.type=='1'?'散钞':''}}{{item.type=='2'?'标十':''}}{{item.type=='3'?'标百':''}}</text>
+							<text class="text-bb">{{item.firstNumber}}{{item.lastNumber?'…':''}}{{item.lastNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="jumpRecordetail"></view>
+				</view>
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<view>
+			<uni-popup ref="popupPeihaoSelf8t" type="center">
+				<view class="view-popup-peihao view-popup-peihao_8t_self">
+					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
+						<view class="view-ph-list" v-for="item in tail8SameSelfList">
+							<text class="text-aa">散钞</text>
+							<text class="text-bb">{{item.firstNumber}}</text>
+						</view>
+					</view>
+					<view class="view-button" style="margin-left: 68rpx;" @click="clickClosePeihaoSelf8t"></view>
+				</view>
+				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihaoSelf8t" src="/static/images/first/guanbi_white.png">
+				</image>
+			</uni-popup>
+		</view>
+
+		<!-- 实名认证pop -->
+		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
+			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+		</custom-confirm>
 	</view>
 </template>
 
@@ -602,18 +600,10 @@
 </script>
 
 <style lang="scss" scoped>
-	.page-out {
-		width: 100vw;
-		height: 100vh;
-		position: relative;
-		background: #FFFFFF;
-		display: flex;
-		justify-content: center;
-	}
-
 	.normal-login-container {
 		width: 750rpx;
 		height: 100vh;
+		margin-left: calc((100vw - 750rpx)/2);
 		display: flex;
 		flex-direction: column;
 		align-items: center;

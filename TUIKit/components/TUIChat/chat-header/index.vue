@@ -13,7 +13,7 @@ import {
 import { TUIGlobal } from '@tencentcloud/universal-api';
 import { onLoad, onNavigationBarButtonTap } from '@dcloudio/uni-app';
 
-const emits = defineEmits(['openGroupManagement']);
+const emits = defineEmits(['openGroupManagement','openPersonManagement']);
 const props = defineProps(['isGroup']);
 
 const currentConversation = ref<IConversationModel>();
@@ -23,6 +23,8 @@ const typingStatus = ref(false);
 onNavigationBarButtonTap(() => {
   if (props.isGroup) {
     emits('openGroupManagement');
+  }else{
+	  emits('openPersonManagement');
   }
 });
 
@@ -33,12 +35,12 @@ const currentWebview = currentPage.$getAppWebview();
 if (!props.isGroup) {
   // hidden menu button in C2C chat
   // override current webview titleNView
-  currentWebview.setStyle({
-    titleNView: {
-      ...currentWebview.getStyle().titleNView,
-      buttons: [],
-    },
-  });
+  // currentWebview.setStyle({
+  //   titleNView: {
+  //     ...currentWebview.getStyle().titleNView,
+  //     buttons: [],
+  //   },
+  // });
 }
 // #endif
 
