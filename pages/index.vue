@@ -139,8 +139,6 @@
 				</view>
 			</uni-popup>
 		</view>
-
-
 	</view>
 </template>
 
@@ -339,7 +337,7 @@
 
 	const jmupToLogin = () => {
 		uni.navigateTo({
-			url: '/pages/login?tabNum=0'
+			url: '/pages/login?tabNum=0?jumpType=self'
 		});
 	};
 	const loginSuccess = () => {
@@ -597,6 +595,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 750rpx;
+		margin-left: calc((100vw - 750rpx)/2);
 		height: 100vh;
 		background: #F8F8F8 url('/static/images/home/home-bg.png') no-repeat left top;
 		background-size: 100% auto;

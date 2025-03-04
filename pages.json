@@ -479,7 +479,13 @@
 			}
 		},
 		{
-			"path" : "pages/first/searchNumber/searchNumber",
+			"path": "pages/first/searchNumber/searchNumber",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path" : "pages/user/oppositeUserInfo/oppositeUserInfo",
 			"style" : 
 			{
 				"navigationBarTitleText" : ""

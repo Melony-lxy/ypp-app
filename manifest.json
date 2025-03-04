@@ -2,8 +2,8 @@
     "name" : "艺品品",
     "appid" : "__UNI__F957C85",
     "description" : "",
-    "versionName" : "1.2.4",
-    "versionCode" : 131,
+    "versionName" : "1.2.5",
+    "versionCode" : 132,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
@@ -191,5 +191,16 @@
         "enable" : false
     },
     "vueVersion" : "3",
-    "locale" : "zh-Hans"
+    "locale" : "zh-Hans",
+    "app-harmony" : {
+        "distribute" : {
+            "icons" : {
+                "foreground" : "/static/logo/apple/1024@1x.png",
+                "background" : "/static/logo/apple/1024@1x.png"
+            },
+            "splashScreens" : {
+                "startWindowIcon" : "/static/logo/apple/1024@1x.png"
+            }
+        }
+    }
 }

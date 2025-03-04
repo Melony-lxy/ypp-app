@@ -43,7 +43,7 @@
 
 
 			<view @click="outUser" class="view-little">
-				<text class="text-name">退出登陆</text>
+				<text class="text-name">退出登录</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 			<view @click="cancleUser" class="view-little">
@@ -120,15 +120,11 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		onShow
-	} from "@dcloudio/uni-app";
+	import { ref, computed } from 'vue';
+	import { onShow } from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	import store from '@/store';
+	import { TUILogin } from '@tencentcloud/tui-core';
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const finishLevel = computed(() => store.state.user.finishLevel);
 	const verificationType = computed(() => store.state.user.verificationType);
@@ -221,18 +217,34 @@
 	const closePopupOut = () => {
 		popupOut.value.close()
 	}
-	const clickuserOut = () => {
-		uni.showLoading({
-			title: '加载中'
-		});
-		store.dispatch('LogOut').then(res => {
+	const clickuserOut = async () => {
+		try {
+			uni.showLoading({
+				title: '加载中'
+			});
+
+			// 等待登出操作完成
+			await store.dispatch('LogOut');
+
+			// 退出 TUI 登录
+			await TUILogin.logout();
+
+			// 返回上一页
 			uni.navigateBack({
 				delta: 1
 			});
-		}).finally(() => {
-			uni.hideLoading();
-		});
 
+		} catch (err) {
+			// 错误处理
+			uni.showToast({
+				title: '退出失败',
+				icon: 'none'
+			});
+			console.error('退出失败:', err);
+		} finally {
+			// 确保加载提示被关闭
+			uni.hideLoading();
+		}
 	};
 	const clickBack = () => {
 		uni.navigateBack({
@@ -247,14 +259,7 @@
 	};
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {
-			// console.log('获取用户res1:' + JSON.stringify(res))
-			// console.log('ifLogin.value:' + ifLogin.value)
-			// console.log('finishLevel.value:' + finishLevel.value)
-			// console.log('verificationType.value:' + verificationType.value)
-			// console.log('chatId.value:' + chatId.value)
-			// console.log('userSign.value:' + userSign.value)
-		}).finally(() => {
+		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {
 				// uni.hideLoading();
 			}
 

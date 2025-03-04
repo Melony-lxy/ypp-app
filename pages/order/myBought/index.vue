@@ -130,7 +130,7 @@
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-			  	<button class="btn btn-confirm">提醒收货</button>
+			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99006)">
@@ -138,8 +138,11 @@
 			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008)">
-				 <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button> 
-				 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button> 
+				<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'">
+				  <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
+				  <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button> 	
+				</template>
+				<button v-else class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">关闭申请</button>
 			  </block>
             </view>
           </block>
@@ -179,6 +182,13 @@
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 		 </view>
+		 <template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
+			 <view class="receipt-tip"
+			   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
+			   卖家催收了该订单，记得去退货哦～
+			   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+			 </view>
+		 </template>
           <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="label">快递单号:</view>
             <view class="number-info">
@@ -210,7 +220,7 @@
 <script setup>
 import { ref, nextTick } from "vue";
 import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
-import { platformIntervention } from '@/api/order/order.js'
+import { platformIntervention, urgShipAfterSaleItems } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -334,6 +344,16 @@ const toPay = (item) => {
 
 //判断是否为售后
 const isAfterSale = (orderStatus) => orderStatus.toString().includes(99)
+
+const urgShipAfterSaleItemsHandle = async (_VO) => {
+  const res = await urgShipAfterSaleItems({ afterSaleCode: _VO.afterSaleCode})
+  uni.showToast({
+  	title: '提醒成功',
+  	duration: 2000,
+  	icon:"none"
+  })
+}
+
 // 复制
 const copyClipboar = async(value) => {
 	uni.setClipboardData({

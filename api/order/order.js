@@ -242,3 +242,20 @@ export function queryPlatformAfterSaleEvidence(data) {
 		data: data
 	})	
 }
+
+//提醒售后退货
+export function urgAfterSaleSentItem(data) {
+	return request({
+		url: '/order/orderSeller/urgAfterSaleSentItem',
+		method: 'post',
+		data: data
+	})	
+}
+//提醒售后收货
+export function urgShipAfterSaleItems(data) {
+	return request({
+		url: '/order/orderBuyer/urgShipAfterSaleItems',
+		method: 'post',
+		data: data
+	})	
+}

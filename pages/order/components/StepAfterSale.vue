@@ -8,7 +8,8 @@
         <view class="step-info">{{ step.desc }}</view>
       </view>
     </view>
-    <block v-if="orderStatus === 99008">
+	<template v-if="orderStatus === 99008">
+    <block v-if="!data.dealWithResult">
       <view class="title ver-mid">
         <view>平台介入中</view>
         <view class="view-history">
@@ -21,6 +22,21 @@
         平台已介入，24小时后会给出结果，期间您可以继续上传举证
       </view>
     </block>
+	
+	<block v-else>
+	  <view class="title ver-mid" style="margin-bottom: 40rpx;">
+	    <view>平台介入已结束</view>
+	    <view class="view-history">
+	      <navigator url="/pages/order/adduceEvidence/history">
+	        历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
+	      </navigator>
+	    </view>
+	  </view>
+			<view class="paltform-tip">
+			   <view class="info">您好，根据您提供的举证不足以确定商品的真实性，请您关闭申请</view> 
+			</view>
+	</block>
+	</template>
     <!-- 买家 -->
     <block v-if="pageType === 1">
       <block v-if="orderStatus === 99001">
@@ -82,6 +98,7 @@
           </view>
         </block>
       </block>
+
       <block v-if="orderStatus === 99005">
         <view class="title font30">买家退货信息</view>
         <view class="order-item">
@@ -420,5 +437,31 @@ const previewImage = (i, list) => {
     color: #2C2E3A !important;
   }
 
+}
+.paltform-tip {
+	background: linear-gradient(#e3b87d 0%, #ffe8c4 25rpx);
+	font-weight: 600;
+	font-size: 30rpx;
+	color: #BF7D2B;
+	position: relative;
+	padding: 24rpx 24rpx 20rpx;
+	margin: 0 -24rpx 20rpx;
+		
+	&:after {
+		position: absolute;
+		bottom: -16rpx;
+		left: 0;
+		content: '';
+		width: 100%;
+		height:16rpx;
+		background: url('/static/images/order/dot-bg.png') no-repeat left bottom;
+		background-size: 100% 100%;
+	}
+		
+	.info {
+		padding-left: 56rpx;
+		background: url('/static/images/order/edit-1.png') no-repeat left 7rpx;
+		background-size: 44rpx 32rpx;
+	}
 }
 </style>

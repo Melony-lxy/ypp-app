@@ -543,18 +543,7 @@
 	onShow(() => {
 		authenticationPopDom.value && authenticationPopDom.value.close()
 		// console.log('ifLogin.value:' + ifLogin.value)
-		if (!ifLogin.value) {
-			uni.reLaunch({
-				url: '/pages/login?tabNum=1'
-			});
-		} else {
-			// isRuku.value = uni.getStorageSync('isRuku');
-			loginSuccess();
-			// setTimeout(() => {
-			// 	pagingWarehouse.value.reload();
-			// }, 500);
-
-		}
+		loginSuccess();
 
 		bargainingCount2().then(res => {
 			// console.log(JSON.stringify(res))
@@ -566,8 +555,12 @@
 			sellCount.value = res.data.sellerTotalCount;
 		})
 	});
-
+	const reloadMyWarehouse = () => {
+		// console.log('页面刷新000')
+		pagingWarehouse.value.reload();
+	}
 	onLoad((options) => {
+		uni.$on('reloadMyWarehouse', reloadMyWarehouse)
 		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
@@ -607,13 +600,10 @@
 </script>
 
 <style lang="scss" scoped>
-	// page {
-	// 	background: #F8F8F8;
-	// }
-
 	.normal-login-container {
 		width: 750rpx;
 		height: 100vh;
+		margin-left: calc((100vw - 750rpx)/2);
 		display: flex;
 		flex-direction: column;
 		align-items: center;

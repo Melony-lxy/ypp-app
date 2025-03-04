@@ -34,7 +34,7 @@
         <aside class="left">
           <Avatar
             useSkeletonAnimation
-            :url="conversation.getAvatar()"
+            :url="conversation?.userProfile?.avatar||''"
             size="30px"
           />
           <div

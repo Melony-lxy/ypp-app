@@ -169,6 +169,7 @@
 				  <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 				</view>
 			</view>
+
 		  </block>
           <!-- 售后中-->
            <block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
@@ -184,7 +185,7 @@
 			</block>
 			<!-- 等待买家退货-->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
-			  <button class="btn btn-confirm">提醒退货</button>
+			  <button class="btn btn-confirm" @click="urgAfterSaleSentItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒退货</button>
 			</block>
 			<!-- 待收货(退货退款) -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
@@ -195,18 +196,25 @@
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99006)">
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
-			<!-- 平台介入中 -->
+			<!-- 平台介入 -->
 			<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008">
-				 <button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
-				 <!-- platformScenario  002 同意售后  006确认收货同意退款 -->
-				 <block v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
-					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button> 
+				<block v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
+				    <!-- 平台介入结束 -->
+					<button v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'" class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
+						<!-- platformScenario  002 同意售后  006确认收货同意退款 -->
+					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button>
 					<button v-else class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 				 </block>
 			</block>
             </view>
           </block>
-
+			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
+				<view class="receipt-tip"
+					v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
+					卖家催收了该订单，记得去收货哦～
+					<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+				</view>
+			</template>
         </view>
       </z-paging>
     </view>
@@ -227,7 +235,7 @@
 	<!-- 拒绝 -->
 	<Refuse ref="refuseDom" @callBack="paging.reload()" />
 	<!-- 同意退货退款 -->
-	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="paging.reload()" />
+	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="showAgreePop=false,paging.reload()" />
 	<!-- 请选择当前物品状态 -->
 	<SelectGoodsStatus ref="selectGoodsStatusDom" @callBack="paging.reload()" />
   </view>
@@ -235,7 +243,7 @@
 <script setup>
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
+import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem } from '@/api/order/order.js'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 // import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
@@ -364,8 +372,16 @@ const payMarginHandle = async(item)=> {
   payInfo.value.price = marginAmount
   payInfo.value.payHave = true
 }
-
-
+//售后提醒退货
+const urgAfterSaleSentItemHandle = async(_VO) => {
+   const res = await urgAfterSaleSentItem({ afterSaleCode: _VO.afterSaleCode })
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
+}
 //编辑价格
 const editPriceEvent = (row) => {
 	const { totalPrice,  orderCode } = row
