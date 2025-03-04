@@ -1,7 +1,5 @@
 export default publishPopupView
-import store from '@/store'
 import { ref, computed } from "vue"
-const ifLogin = computed(() => store.state.user.ifLogin)
 // 是否绑定银行卡
 const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
@@ -13,20 +11,17 @@ const imageZoom = {
 }
 
 function publishPopupView() {
-	// 是否登录判断
-	if (!ifLogin.value) {
-		uni.reLaunch({
-			url: '/pages/login?tabNum=2'
-		})
-		return
-	}
 
 	//是否绑定银行卡判断
 	// console.log('实名认证判断==', isAuthenticationBank.value)
 
 	let screenWidth = plus.screen.resolutionWidth
+	let oldScreenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
 	const popupViewWidth = screenWidth
+	// if (screenHeight / screenWidth < 2) {
+	// 	screenWidth = screenHeight / 2;
+	// }
 	const rate = screenWidth / 750
 	const popupViewHeight = 400 * rate
 
@@ -142,14 +137,17 @@ function publishPopupView() {
 function publishPopupTipView() {
 
 	let screenWidth = plus.screen.resolutionWidth
+	let oldScreenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
-	if (screenWidth > 500) {
-		screenWidth = 500;
+	console.log('宽：' + screenWidth)
+	console.log('高：' + screenHeight)
+	if (screenHeight / screenWidth < 2) {
+		screenWidth = screenHeight / 2;
 	}
 	const popupViewWidth = screenWidth
 	const rate = screenWidth / 750
-	// const popupViewHeight = 1106 * rate
-	const popupViewHeight = screenHeight
+	const popupViewHeight = 1106 * rate
+	// const popupViewHeight = screenHeight
 
 	let maskPublish = new plus.nativeObj.View('maskPublish', {
 		...imageZoom,
@@ -160,6 +158,7 @@ function publishPopupTipView() {
 	let popupView = new plus.nativeObj.View("popupView", {
 		tag: 'rect',
 		bottom: 240 * rate + 'px',
+		left: (oldScreenWidth - popupViewWidth) / 2 + 'px',
 		height: popupViewHeight + 'px',
 		width: popupViewWidth + 'px'
 	})

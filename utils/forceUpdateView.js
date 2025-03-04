@@ -7,11 +7,15 @@ function forceUpdateView(updateFlag) {
 		return
 	}
 	let screenWidth = plus.screen.resolutionWidth
+	let oldScreenWidth = plus.screen.resolutionWidth
 	let screenHeight = plus.screen.resolutionHeight
+	if (screenHeight / screenWidth < 2) {
+		screenWidth = screenHeight / 2;
+	}
 	const rate = screenWidth / 750
 	const popupViewWidth = 516 * rate
 	const popupViewHeight = 670 * rate
-	const popupLeft = 116 * rate
+	const popupLeft = (oldScreenWidth - popupViewWidth) / 2
 	const popupTop = (screenHeight - popupViewHeight) / 2
 
 	let maskForce = new plus.nativeObj.View('maskForce', {

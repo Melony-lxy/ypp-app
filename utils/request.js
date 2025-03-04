@@ -4,7 +4,7 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 50000
+let timeout = 5000
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
@@ -57,11 +57,14 @@ const request = config => {
 				//    reject('后端接口连接异常')
 				//    return
 				//  }
-				
+
 				const res = response
 				const code = res.data.code || 200
 				const msg = errorCode[code] || res.data.msg || errorCode['default']
 				if (code === 401) {
+					uni.navigateTo({
+						url: `/pages/login?jumpType=request&jumpUrl=${config.url}`
+					});
 					reject('无效的会话，或者会话已过期，请重新登录。')
 				} else if (code === 500) {
 					toast(msg)
@@ -73,15 +76,16 @@ const request = config => {
 				resolve(res.data)
 			})
 			.catch(error => {
-				let { message } = error
-				if (message === 'Network Error') {
-					message = '后端接口连接异常'
-				} else if (message.includes('timeout')) {
-					message = '系统接口请求超时'
-				} else if (message.includes('Request failed with status code')) {
-					message = '系统接口' + message.substr(message.length - 3) + '异常'
-				}
-				toast(message)
+				// console.log(JSON.stringify(error))
+				// let { message } = error
+				// if (message === 'Network Error') {
+				// 	message = '后端接口连接异常'
+				// } else if (message.includes('timeout')) {
+				// 	message = '系统接口请求超时'
+				// } else if (message.includes('Request failed with status code')) {
+				// 	message = '系统接口' + message.substr(message.length - 3) + '异常'
+				// }
+				toast(JSON.stringify(error))
 				reject(error)
 			})
 	})
