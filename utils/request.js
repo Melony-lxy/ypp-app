@@ -85,6 +85,7 @@ const request = config => {
 				// } else if (message.includes('Request failed with status code')) {
 				// 	message = '系统接口' + message.substr(message.length - 3) + '异常'
 				// }
+				error.message='后端接口连接异常!'
 				toast(JSON.stringify(error))
 				reject(error)
 			})

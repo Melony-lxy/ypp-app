@@ -557,8 +557,12 @@
 			sellCount.value = res.data.sellerTotalCount;
 		})
 	});
-
+	const reloadMyWarehouse = () => {
+		// console.log('页面刷新000')
+		pagingWarehouse.value.reload();
+	}
 	onLoad((options) => {
+		uni.$on('reloadMyWarehouse', reloadMyWarehouse)
 		// console.log('options:' + JSON.stringify(options))
 		if (options) {
 			recordDetailId.value = options.recordDetailId || '';
