@@ -118,12 +118,15 @@
               </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
-				<button class="btn" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
-				<button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
+				<template v-if="!afterSaleDetailVO.dealWithResult">
+					<button class="btn" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
+					<button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
+				</template>
+				<template v-else><button class="btn btn-confirm" @click="cancelApplyPopDom.open()">关闭申请</button></template>
 			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99005">
-			  	<button class="btn btn-confirm">提醒收货</button>
+			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->
 			  <block v-if="(orderStatus === 99006)">
@@ -150,12 +153,12 @@
               </block>
               <!-- 待收货(退货退款) -->
               <block v-if="(orderStatus === 99005)">
-                <button class="btn">拒收</button>
+                <button class="btn" @click="refuseDom.openPop(afterSaleDetailVO, 1)">拒收</button>
                 <button class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
               </block>
               <!-- 待买家退货 -->
               <block v-if="(orderStatus === 99004)">
-                <button class="btn btn-confirm">提醒退货</button>
+                <button class="btn btn-confirm" @click="urgAfterSaleSentItemHandle(afterSaleDetailVO)">提醒退货</button>
               </block>
 			  <!-- 退货已拒绝 -->
 			  <block v-if="(orderStatus === 99006)">
@@ -163,7 +166,7 @@
 			  </block>
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
-			  	 <button class="btn" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
+			  	 <button class="btn" v-if="dataInfo.orderStatusDesc === '平台介入中'" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
 			  	 <button v-if="afterSaleDetailVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意售后</button>
 				 <button v-if="afterSaleDetailVO.platformScenario === '006'" class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
 			  </block>
@@ -196,7 +199,7 @@
 
 <script setup>
 import { getBuyerOrderDetail, getSellerOrderDetail } from '@/api/order/order.js'
-import { confirmAfterSales, cancelAfterSales, confirmReturnItem } from '@/api/order/order.js'
+import { confirmAfterSales, cancelAfterSales, confirmReturnItem, urgShipAfterSaleItems, urgAfterSaleSentItem } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -256,6 +259,21 @@ const copyClipboar = async (value) => {
     }
   })
 }
+//售后拒绝
+ // refuseType 1: 拒绝  2: 拒收
+const openRefusePop = (afterSaleInfoVO, refuseType = 1) => {
+  refuseDom.value.openPop(afterSaleInfoVO, refuseType)
+}
+//售后提醒退货
+const urgAfterSaleSentItemHandle = async(_VO) => {
+   const res = await urgAfterSaleSentItem({ afterSaleCode: _VO.afterSaleCode })
+   if(res.code !== 200) return
+   uni.showToast({
+   	title: '提醒成功',
+   	duration: 2000,
+   	icon:"none"
+   })
+}
 
 const goOrderDetail = () => {
   uni.navigateTo({
@@ -302,6 +320,16 @@ const confirmCallBackHandle = async () => {
     icon: "none"
   })
   goToList(1)
+}
+
+// 提醒售后收货
+const urgShipAfterSaleItemsHandle = async (_VO) => {
+  const res = await urgShipAfterSaleItems({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode})
+  uni.showToast({
+  	title: '提醒成功',
+  	duration: 2000,
+  	icon:"none"
+  })
 }
 
 //确认收货同意退款 提交
