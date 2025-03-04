@@ -137,6 +137,7 @@ const confirmAfterSalesHandle = async() => {
 	}
   const res = await confirmAfterSales(params)
   if(res.code !== 200) return
+  popup.value.close()
   emits('callBack')
 }
 
