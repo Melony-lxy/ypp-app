@@ -12,7 +12,7 @@
 		  <view class="store-section">
 		    <view class="header-info">
 		      <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
-		      <view class="title">他的店铺</view>
+		      <view class="title">{{ vuex_user_Id == otherUserId ? '我的店铺' : '他的店铺' }}</view>
 		      <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
 		        <image class="img" src="/static/images/information/contact-2.png"></image>
 		        私聊
@@ -36,7 +36,6 @@
 		    </view>
 		    <view class="titleH3">售卖中</view>
 		  </view>
-		  
 		  <imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" />
 		</z-paging>
 	 
@@ -49,13 +48,15 @@
   import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
-  import { myPublishList } from '@/api/information/publish.js'
+  import { myPublishList, getUserIdByChatId } from '@/api/information/publish.js'
   import { createChatEvent } from '@/utils/common.js'
   import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
   import customNomore from '@/components/custom-nomore/custom-nomore.vue'
   
+  const vuex_user_Id = ref('')
   const imageListDom = ref()
   const otherUserId = ref('')
+  
   const chatId = ref('')
   const statisticsInfo = ref({
   	verificationType: '',
@@ -67,15 +68,11 @@
   
   const queryList = async (pageNo, pageSize) => {
 	currentPageNo.value = pageNo
-  	let params = {
-  	  pageNum: pageNo,
-  	  pageSize,
+	let params = {
+	  pageNum: pageNo,
+	  pageSize,
 	  orderStatus: 0, 
 	  userId: otherUserId.value
-  	}
-  	if(chatId.value){
-	  params.chatId = chatId.value
-	  params.userId = 0
 	}
   	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })
   	if(res.code !== 200) return	
@@ -94,21 +91,25 @@
   
   const statisticsOrderCountAndAmountHandle = async(userId) => {
 	let params = { userId }
-	if(chatId.value){
-	  params.chatId = chatId.value
-	  params.userId = 0
-	}
   	const res = await statisticsOrderCountAndAmount(params)
   	if(res.code !== 200) return
   	statisticsInfo.value = res.data
   }
   
-  onLoad((e) => {
-	 const userId = e.userId
+  onLoad(async(e) => {
+	 const userId = e.userId || ''
 	 const _chatId = e.chatId || ''
 	 otherUserId.value = userId
 	 chatId.value = _chatId
-	 statisticsOrderCountAndAmountHandle(userId)
+	 
+	 if(!e.userId && e.chatId) {
+	   const res = await getUserIdByChatId({ chatId: e.chatId })
+	   console.log(res)
+	   otherUserId.value = res.data
+	   paging.value.reload()
+	 }
+	 statisticsOrderCountAndAmountHandle(otherUserId.value)
+	 vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
   })
 </script>
 <style scoped lang="scss">

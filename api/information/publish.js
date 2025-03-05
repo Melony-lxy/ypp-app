@@ -112,3 +112,12 @@ export function tail8SameNumbers(data) {
 		data: data
 	})
 }
+
+// 根据ChatId查找userId
+export function getUserIdByChatId(data) {
+	return request({
+		url: '/order/platform/noToken/getUserIdByChatId',
+		method: 'post',
+		data: data
+	})
+}
