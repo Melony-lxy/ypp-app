@@ -122,7 +122,7 @@ const closePop = () => {
 }
 
 const handleOptionSelected = (arg) => {
-  formData.value.refundUserCity = arg.areaAll
+  formData.value.refundUserCity = arg.areaAll.split(',').join('')
 }
 
 const confirmAfterSalesHandle = async() => {
@@ -131,7 +131,7 @@ const confirmAfterSalesHandle = async() => {
 	  isAgree: 1, //0表示拒绝 1表示同意
 	  afterSaleCode: afterSaleCode.value, 
 	  refundUserName,
-	  refundUserAddress,
+	  refundUserAddress: `${refundUserCity}${refundUserAddress}`,
 	  refundUserCity,
 	  refundUserPhone
 	}

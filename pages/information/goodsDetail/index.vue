@@ -150,7 +150,12 @@
 		
 		<button class="btn-submit" @click="buyHandle">立即购买</button>
       </view>
-	  <view v-else style="text-align: center;">
+	  <view v-else class="submit-info">
+		<view class="left">
+		  <view class="link">
+		    <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
+		  </view>
+		</view>
 		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
 		  <button class="btn-submit">编辑</button>
 		</navigator>

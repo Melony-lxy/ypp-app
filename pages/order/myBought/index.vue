@@ -130,6 +130,7 @@
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+				<!-- <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" class="btn">查看物流</button> -->
 			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->
@@ -171,6 +172,7 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
+			  <!-- <button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button> -->
               <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
@@ -184,12 +186,12 @@
 		 </view>
 		 <template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
 			 <view class="receipt-tip"
-			   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
+			   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgSentItem">
 			   卖家催收了该订单，记得去退货哦～
 			   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 			 </view>
 		 </template>
-          <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
+          <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].trackingNumber ">
             <view class="label">快递单号:</view>
             <view class="number-info">
               <text class="number">{{ item[idefOrderInfoVO(item.orderSource)].trackingNumber }}</text>
@@ -312,6 +314,20 @@ const getCrownNumbers = (arr = []) => {
 		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
 	})
 	return str.substr(1)
+}
+/**
+ * 查看无物流
+ * trackingType: 1- 订单快递查询 2-审批拒绝快递查询 3-退货快递查询
+ * trackingNumbers: 1-trackingNumber 2-rejectTrackingNumbers 3- refundTrackingNumbers
+ * trackingCompany: 1-trackingCompany 2-rejectTrackingCompany 3- refundTrackingCompany
+*/
+const viewLogisticsTrail = (item, keyName, trackingType) => {
+  const trackingNumbers = (trackingType == 1) ? item[`${keyName}Number`] : (item.afterSaleInfoVO[`${keyName}Number`] || item.afterSaleInfoVO[`${keyName}Numbers`])
+  const trackingCompany = (trackingType == 1) ? item[`${keyName}Company`] : item.afterSaleInfoVO[`${keyName}Company`]
+  const { orderCode } = item
+  uni.navigateTo({
+  	url: `/pages/order/orderDetail/logisticsTrail?orderCode=${orderCode}&trackingNumbers=${trackingNumbers}&trackingCompany=${trackingCompany}&trackingType=${trackingType}`
+  })
 }
 
 //跳转到订单详情

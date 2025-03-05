@@ -298,21 +298,10 @@
 			}
 		},
 		{
-			"path": "pages/order/orderDetail/afterSalesDetail_buyer",
+			"path": "pages/order/orderDetail/logisticsTrail",
 			"style": {
-				"navigationBarTitleText": "售后详情"
-			}
-		},
-		{
-			"path": "pages/order/orderDetail/afterSalesDetail_seller",
-			"style": {
-				"navigationBarTitleText": "处理售后"
-			}
-		},
-		{
-			"path": "pages/order/orderDetail/platformIntervention",
-			"style": {
-				"navigationBarTitleText": "售后详情"
+				"navigationBarTitleText": "查看物流",
+				"navigationStyle": "custom"
 			}
 		},
 		{
