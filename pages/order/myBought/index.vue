@@ -130,6 +130,7 @@
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+				<!-- <button class="btn">查看物流</button> -->
 			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->

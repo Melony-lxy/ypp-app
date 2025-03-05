@@ -122,6 +122,7 @@
           </block>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 			<view class="action-row">
+				<!-- <button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button> -->
 				<button class="btn btn-confirm" @click="remindHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒收货</button>
 			</view>
 		  </block>
@@ -189,6 +190,7 @@
 			</block>
 			<!-- 待收货(退货退款) -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+			  <!-- <button @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)])" class="btn">查看物流</button> -->
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 2)">拒收</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
@@ -382,6 +384,20 @@ const urgAfterSaleSentItemHandle = async(_VO) => {
    	icon:"none"
    })
 }
+/**
+ * 查看无物流
+ * trackingType: 1- 订单快递查询 2-审批拒绝快递查询 3-退货快递查询
+ * trackingNumbers: 1-trackingNumber 2-rejectTrackingNumbers 3- refundTrackingNumbers
+ * trackingCompany: 1-trackingCompany 2-rejectTrackingCompany 3- refundTrackingCompany
+*/
+const viewLogisticsTrail = (item, keyName, trackingType) => {
+  const trackingNumbers = item[`${keyName}Number`]
+  const trackingCompany = item[`${keyName}Company`]
+  const { orderCode } = item
+  uni.navigateTo({
+  	url: `/pages/order/orderDetail/logisticsTrail?orderCode=${orderCode}&trackingNumbers=${trackingNumbers}&trackingCompany=${trackingCompany}&trackingType=${trackingType}`
+  })
+}
 //编辑价格
 const editPriceEvent = (row) => {
 	const { totalPrice,  orderCode } = row
@@ -406,7 +422,6 @@ const applyAfterSales = () => {
     selectAfterSalesType.value.openPop()
   })
 }
-
 
 //售后拒绝
 const refuseDom = ref(null)

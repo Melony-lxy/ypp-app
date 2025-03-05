@@ -13,10 +13,11 @@
 		    <view class="header-info">
 		      <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
 		      <view class="title">他的店铺</view>
-		      <view class="contact" @click="createChatEvent(otherUserId)">
+		      <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
 		        <image class="img" src="/static/images/information/contact-2.png"></image>
 		        私聊
 		      </view>
+			  <view v-else>&nbsp;</view>
 		    </view>
 		    <view class="user-info">
 		      <view class="avatar-info">
@@ -55,6 +56,7 @@
   
   const imageListDom = ref()
   const otherUserId = ref('')
+  const chatId = ref('')
   const statisticsInfo = ref({
   	verificationType: '',
   	nickName: ''
@@ -65,13 +67,16 @@
   
   const queryList = async (pageNo, pageSize) => {
 	currentPageNo.value = pageNo
-  	const params = {
+  	let params = {
   	  pageNum: pageNo,
   	  pageSize,
 	  orderStatus: 0, 
 	  userId: otherUserId.value
   	}
-  	
+  	if(chatId.value){
+	  params.chatId = chatId.value
+	  params.userId = 0
+	}
   	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })
   	if(res.code !== 200) return	
   	const data = res.data
@@ -88,14 +93,21 @@
   }
   
   const statisticsOrderCountAndAmountHandle = async(userId) => {
-  	const res = await statisticsOrderCountAndAmount({ userId })
+	let params = { userId }
+	if(chatId.value){
+	  params.chatId = chatId.value
+	  params.userId = 0
+	}
+  	const res = await statisticsOrderCountAndAmount(params)
   	if(res.code !== 200) return
   	statisticsInfo.value = res.data
   }
   
   onLoad((e) => {
 	 const userId = e.userId
+	 const _chatId = e.chatId || ''
 	 otherUserId.value = userId
+	 chatId.value = _chatId
 	 statisticsOrderCountAndAmountHandle(userId)
   })
 </script>
