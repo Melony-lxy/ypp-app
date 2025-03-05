@@ -116,7 +116,6 @@ import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { initChat, logout } from './entry-chat-only.ts';
 
 onLoad((options) => {
-	console.log(JSON.stringify(options))
   initChat(options);
 });
 
@@ -308,6 +307,8 @@ function onCurrentConversationUpdate(conversation: IConversationModel) {
   }
   TUIStore.update(StoreName.CUSTOM, 'activeConversation', conversationID);
   currentConversationID.value = conversationID;
+  
+  // console.log('conversation是----------------'+JSON.stringify(conversation))
 }
 </script>
 
