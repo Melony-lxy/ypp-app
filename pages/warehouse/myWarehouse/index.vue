@@ -104,7 +104,7 @@
 					<customNomore />
 				</template>
 				<view v-for="item in items" :key="item.id">
-					<view v-if="item.productCategoryId == BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code||item.productCategoryId == BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code" class="loong-view">
+					<view v-if="[BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,BanknoteCaregoryEnum.LOONG_SNAKE_BANKNOTE.code].includes(item.productCategoryId)" class="loong-view">
 						<view class="loong-big">
 							<image class="image-loong" :src="item.imageUrls[0]"></image>
 							<view class="loong-right">
@@ -116,7 +116,7 @@
 								</view>
 								<view class="view-button-box">
 									<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
-									<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
+									<label v-if="[BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code].includes(item.productCategoryId)" class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
 									<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
 								</view>
 							</view>
