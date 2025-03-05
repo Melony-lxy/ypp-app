@@ -99,7 +99,6 @@
 				title: '获取验证码...'
 			});
 			const res = await getCodePhone({ phone: loginForm.value.phone });
-			console.log(JSON.stringify(res))
 			if (res.code === 200) {
 				console.log('验证码res:', JSON.stringify(res));
 				counting.value = true;
@@ -118,7 +117,7 @@
 		} catch (err) {
 			console.log(JSON.stringify(err))
 			uni.showToast({
-				title: err || '获取验证码失败',
+				title: err.message || '获取验证码失败',
 				icon: 'none'
 			});
 			counting.value = false;
@@ -178,11 +177,12 @@
 			});
 			// #endif
 
+			uni.$emit('reloadMyWarehouse');
 			jumpToPage();
 
 		} catch (err) {
 			uni.showToast({
-				title: err || '登录失败',
+				title: err.message || '登录失败',
 				icon: 'none'
 			});
 		} finally {
@@ -192,9 +192,19 @@
 	};
 
 	const jumpToPage = () => {
+		console.log(jumpType.value)
+		console.log(jumpUrl.value)
+
+
+
+
 		if (['self', 'request', 'upload'].includes(jumpType.value)) {
 			goToBack();
-		} else if (['switchTab', 'navigateTo'].includes(jumpType.value)) {
+		} else if (['switchTab'].includes(jumpType.value)) {
+			uni.switchTab({
+				url: jumpUrl.value
+			});
+		} else if (['navigateTo'].includes(jumpType.value)) {
 			uni.redirectTo({
 				url: jumpUrl.value
 			});
@@ -208,7 +218,7 @@
 
 		console.log(JSON.stringify(options))
 		jumpUrl.value = options.jumpUrl || '';
-		jumpType.value = jumpType.jumpUrl || '';
+		jumpType.value = options.jumpType || '';
 
 		// #ifdef APP-PLUS
 		openinstall.getInstall(

@@ -88,7 +88,7 @@
 
 		uni.addInterceptor('switchTab', {
 			invoke(e) {
-				console.log('switchTab 拦截器', e)
+				// console.log('switchTab 拦截器', e)
 				if (e.url.includes('/pages/price/price/index') || e.url.includes('/pages/index') || e.url == ('/') || ifLogin.value) {
 					return true;
 				} else {
@@ -101,7 +101,7 @@
 		});
 		uni.addInterceptor('navigateTo', {
 			invoke(e) {
-				console.log('navigateTo 拦截器', e)
+				// console.log('navigateTo 拦截器', e)
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/information/MyPublish/detail'
@@ -122,7 +122,6 @@
 				}
 			}
 		});
-
 		if (ifLogin.value) {
 			TUILogin.login({
 					SDKAppID: config.appInfo.SDKAppID,

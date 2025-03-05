@@ -43,7 +43,7 @@
 
 
 			<view @click="outUser" class="view-little">
-				<text class="text-name">退出登陆</text>
+				<text class="text-name">退出登录</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
 			<view @click="cancleUser" class="view-little">

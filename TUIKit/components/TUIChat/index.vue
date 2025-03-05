@@ -21,6 +21,7 @@
           :headerExtensionList="headerExtensionList"
           @closeChat="closeChat"
           @openGroupManagement="handleGroup"
+          @openPersonManagement="handlePerson"
         />
         <Forward @toggleMultipleSelectMode="toggleMultipleSelectMode" />
         <MessageList
@@ -115,6 +116,7 @@ import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { initChat, logout } from './entry-chat-only.ts';
 
 onLoad((options) => {
+	console.log(JSON.stringify(options))
   initChat(options);
 });
 
@@ -212,6 +214,13 @@ const handleEditor = (message: IMessageModel, type: string) => {
 
 const handleGroup = () => {
   headerExtensionList.value[0].listener.onClicked({ groupID: groupID.value });
+};
+const handlePerson = () => {
+ const userProfile = TUIStore.getData(StoreName.CONV, 'currentConversation').userProfile;
+ console.log('当前会话信息：', JSON.stringify(userProfile));
+  uni.navigateTo({
+  	url: `/pages/user/oppositeUserInfo/oppositeUserInfo?userProfileStr=${encodeURIComponent(JSON.stringify(userProfile))}`
+  })
 };
 
 function changeToolbarDisplayType(type: ToolbarDisplayType) {
