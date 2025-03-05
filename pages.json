@@ -517,25 +517,25 @@
 			{
 				"path": "components/TUIChat/video-play",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "视频"
 				}
 			},
 			{
 				"path": "components/TUIChat/web-view",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "浏览器"
 				}
 			},
 			{
 				"path": "components/TUIContact/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "联系人"
 				}
 			},
 			{
 				"path": "components/TUIGroup/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "群组"
 				}
 			},
 			{

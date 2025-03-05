@@ -98,7 +98,8 @@
                         "channelid_android" : ""
                     }
                 },
-                "push" : {}
+                "push" : {},
+                "oauth" : {}
             },
             "splashscreen" : {
                 "androidStyle" : "common",
