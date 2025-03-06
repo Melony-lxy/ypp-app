@@ -35,21 +35,10 @@
           @closeInputToolBar="() => changeToolbarDisplayType('none')"
           @toggleMultipleSelectMode="toggleMultipleSelectMode"
         />
-		<div class="product-box" >
-			<p class="text-black">2024龙年贺岁纪念钞</p>
-			<p class="text-grey1" style="margin-top: 8px;">J012345678、J01234567、J012345678、J01234567、J012345678、J01234567、J012345678、J01234567...</p>
-			<p style="display: flex;flex-direction: row; align-items: center; margin-top: 15px;"><span class="text-grey2">参考总价:</span><span class="text-red">¥2888</span></p>
-			<image class="image-close" src="/static/images/head/close_grey.png"></image>
-			<div class="div-button">发送议价</div>
-		</div>
-		<div class="product-box" style="padding-left: 94px;">
-			<image class="image-product" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/16/b61c761b-58cc-48e7-a030-ea8e7f793ad9.jpeg"></image>
-			<p class="text-black">2024龙年贺岁纪念钞</p>
-			<p class="text-grey1" style="margin-top: 10px;">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</p>
-			<p class="text-red" style="margin-top: 18px;">¥2888</p>
-			<image class="image-close" src="/static/images/head/close_grey.png"></image>
-			<div class="div-button">发送商品</div>
-		</div>
+		<!-- 产品组件 -->
+		<ProductBox/>
+		<!-- 议价组件 -->
+		<DiscussBox/>
         <div
           v-if="isNotInGroup"
           :class="{
@@ -121,6 +110,8 @@ import ChatHeader from './chat-header/index.vue';
 import MessageList from './message-list/index.vue';
 import MessageInput from './message-input/index.vue';
 import MultipleSelectPanel from './mulitple-select-panel/index.vue';
+import ProductBox from './product-box/index.vue';
+import DiscussBox from './discuss-box/index.vue';
 import Forward from './forward/index.vue';
 import MessageInputToolbar from './message-input-toolbar/index.vue';
 import { isPC, isWeChat, isUniFrameWork, isMobile, isApp } from '../../utils/env';
