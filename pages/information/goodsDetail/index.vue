@@ -124,7 +124,6 @@
 		   </view>
 		 </view>
 	  </view>
-
       <view class="section-box">
         <view class="title-h2">商品详情</view>
 		<view class="desc">{{ dataObj.descriptionDetails }}</view>
@@ -143,7 +142,7 @@
           <view class="link">
             <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
-          <view class="link" @click="createChatEvent(dataObj.userId)">
+          <view class="link" @click="createChatEvent(dataObj.userId, proInfo)">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
@@ -223,6 +222,7 @@ const sellerData = ref(null)
 const vuex_user_Id = ref('')
 const confirmPopDom = ref(null)
 const transactionModePopDom = ref(null)
+const proInfo = ref(null)
 // const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
@@ -334,7 +334,12 @@ const gePublishDetailHandle = async(publishOrderId) => {
 	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
   })
   bannerList.value = [...imageUrls, ..._pictureDetails]
-  
+  proInfo.value = {
+	productName: res.data.productName,
+	totalSellingPrice: res.data.totalSellingPrice,
+	img: bannerList.value[0],
+	descriptionDetails: res.data.descriptionDetails,
+  }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
   
 }

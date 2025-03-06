@@ -180,6 +180,10 @@
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 1)">拒绝</button>
 			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
 			</block>
+			<!-- 已拒绝 -->
+			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
+			 <!-- <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" class="btn btn-confirm">查看物流</button> -->
+			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
@@ -190,7 +194,7 @@
 			</block>
 			<!-- 待收货(退货退款) -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-			  <!-- <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" class="btn">查看物流</button> -->
+			  <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" class="btn">查看物流</button>
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 2)">拒收</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
@@ -210,21 +214,24 @@
 			</block>
             </view>
           </block>
+
+			<!-- <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3"> -->
+			<view class="ver-mid courier-number" v-if="isShowTracking(item[idefOrderInfoVO(item.orderSource)])">
+			  <view class="label">快递单号: </view>
+			  <view class="number-info">
+			    <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
+			    <text class="line">|</text>
+			    <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+			  </view>
+			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
 				<view class="receipt-tip"
+				    style="margin: 50rpx 0 -24rpx;"
 					v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
 					卖家催收了该订单，记得去收货哦～
 					<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 				</view>
 			</template>
-			<view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
-			  <view class="label">快递单号:</view>
-			  <view class="number-info">
-			    <text class="number">{{ item[idefOrderInfoVO(item.orderSource)].trackingNumber }}</text>
-			    <text class="line">|</text>
-			    <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)].trackingNumber)">复制</text>
-			  </view>
-			</view>
         </view>
       </z-paging>
     </view>
@@ -392,6 +399,15 @@ const urgAfterSaleSentItemHandle = async(_VO) => {
    	icon:"none"
    })
 }
+const isShowTracking = (item) => {
+  const _orderStatus = item.orderStatus
+  const _map = {
+	3: item.trackingNumber,
+	99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	99002: item.afterSaleInfoVO.rejectTrackingNumbers
+  }
+  return _map[_orderStatus]
+}
 /**
  * 查看无物流
  * trackingType: 1- 订单快递查询 2-审批拒绝快递查询 3-退货快递查询
@@ -399,7 +415,6 @@ const urgAfterSaleSentItemHandle = async(_VO) => {
  * trackingCompany: 1-trackingCompany 2-rejectTrackingCompany 3- refundTrackingCompany
 */
 const viewLogisticsTrail = (item, keyName, trackingType) => {
-  console.log(`${keyName}Number`, item.afterSaleInfoVO.refundTrackingNumber)
   const trackingNumbers = (trackingType === 1) ? item[`${keyName}Number`] : (item.afterSaleInfoVO[`${keyName}Number`] || item.afterSaleInfoVO[`${keyName}Numbers`])
   const trackingCompany = (trackingType === 1) ? item[`${keyName}Company`] : item.afterSaleInfoVO[`${keyName}Company`]
   const { orderCode } = item
