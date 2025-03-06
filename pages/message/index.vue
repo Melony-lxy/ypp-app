@@ -1,126 +1,177 @@
 <template>
-  <view class="container">
-    <custom-nav-bar>消息</custom-nav-bar>
-
-    <view class="view-body">
-      <view class="message-item">
-        <view class="avatar">
-          <image class="img" src="/static/images/common/message-icon.png"></image>
-        </view>
-        <view class="info">
-          <view class="title-name">系统通知</view>
-          <view class="desc">点击查看通知消息</view>
-        </view>
-        <view class="date-time">15:34</view>
-      </view>
-
-      <view class="message-item" v-for="(item, i) in 6" :key="`avatar-${i}`">
-        <view class="avatar">
-		  <text class="mark">10</text>
-          <image class="img" src="/static/images/profile.png"></image>
-        </view>
-        <view class="info">
-          <view class="title-name">教父</view>
-          <view class="desc">就是打开才能升级</view>
-        </view>
-        <view class="date-time">2023-02-15</view>
-      </view>
-	  
-	  
-	  <view class="message-item">
-	    <view class="avatar">
-	  		  <text class="mark">99+</text>
-	      <image class="img" src="/static/images/profile.png"></image>
-	    </view>
-	    <view class="info">
-	      <view class="title-name">教父</view>
-	      <view class="desc">就是打开才能升级</view>
-	    </view>
-	    <view class="date-time">2023-02-15</view>
-	  </view>
-
-    </view>
-  </view>
+	<view class="container-message">
+		<view class="view-head">
+			<view class="view-title">消息</view>
+		</view>
+		<view class="view-line"></view>
+		<view class="view-body">
+			<view class="view-message-box" @click="clickJumpNotification">
+				<image class="image-tou" src="/static/images/message/system-notification-list.png"></image>
+				<view class="text-big">系统通知</view>
+				<view class="text-little">点击查看通知消息</view>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
+			<view class="view-little-line"></view>
+			<view class="view-message-box" @click="clickJumpTUIConversation">
+				<image class="image-tou" src="/static/images/message/message-list.png"></image>
+				<view v-if="textMsg" class="view-hong">{{textMsg}}</view>
+				<view class="text-big">消息列表</view>
+				<view class="text-little">点击查看列表消息</view>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
+		</view>
+	</view>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from "vue"
+	import { computed, ref, reactive } from "vue";
+	import { onHide, onShow, onLoad, onUnload } from '@dcloudio/uni-app';
+	import TencentCloudChat from '@tencentcloud/chat';
+	const textMsg = ref('');
+	const clickJumpNotification = () => {
+		uni.showToast({
+			icon: 'none',
+			title: '正在开发中，敬请期待...'
+		})
+	}
+	const clickJumpTUIConversation = () => {
+		uni.navigateTo({
+			url: '/TUIKit/components/TUIConversation/index'
+		})
+	}
+	const reloadGeShuCount = (data) => {
+		// console.log(JSON.stringify(data))
+		textMsg.value = data.textMsg;
+	}
+
+	onShow(() => {
+		if (textMsg.value) {
+			uni.setTabBarBadge({
+				index: 2,
+				text: textMsg.value
+			});
+		} else {
+			uni.removeTabBarBadge({
+				index: 2
+			});
+		}
+	});
+	onLoad(() => {
+		uni.$on('reloadGeShuCountOn', reloadGeShuCount)
+	});
+	onUnload(() => {
+		uni.$off('reloadGeShuCountOn')
+	});
 </script>
 
 <style scoped lang="scss">
-.container {
-  width: 750rpx;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  font-family: PingFangSC, PingFang SC;
-  overflow: hidden;
-  background: #F8F8F8;
-}
+	.container-message {
+		width: 750rpx;
+		margin-left: calc(50vw - 375rpx);
+		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		font-family: PingFangSC, PingFang SC;
+		background: #F8F8F8;
 
-.view-body {
-  flex: 1;
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-  padding: 28rpx 28rpx 40rpx;
-  background: #fff;
+		.view-head {
+			width: 750rpx;
+			height: 206rpx;
+			background: #FFFFFF;
+			display: flex;
+			justify-content: center;
 
-  .message-item {
-    margin-bottom: 46rpx;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+			.view-title {
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+				margin-top: 130rpx;
+			}
+		}
 
-    .avatar {
-      width: 92rpx;
-      height: 92rpx;
-      margin-right: 20rpx;
-      position: relative;
+		.view-line {
+			width: 750rpx;
+			height: 2rpx;
+			border: 2rpx solid #F8F8F8;
+		}
 
-      .img {
-        width: 92rpx;
-        height: 92rpx;
-        border-radius: 50%;
-      }
-	  
-	  .mark {
-		min-width: 30rpx;
-		height: 30rpx;
-		padding: 0 6rpx;
-		line-height: 30rpx;
-		background: #EB4F3A;
-		border-radius: 30rpx;
-		text-align: center;
-		color: #fff;
-		font-size: 18rpx;
-		color: #FFFFFF;
-		position: absolute;
-		top: 0rpx;
-		right: -5rpx;
-		z-index: 10;
-		box-sizing: border-box;
-	  }
-    }
+		.view-body {
+			flex: 1;
+			width: 750rpx;
+			background: #FFFFFF;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
 
-    .info {
-      flex: 1;
+			.view-message-box {
+				width: 694rpx;
+				height: 98rpx;
+				// border: 1rpx solid;
+				margin: 28rpx 0;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				position: relative;
 
-      .title-name {
-        font-size: 32rpx;
-        color: #2C2E3A;
-      }
+				.image-tou {
+					width: 92rpx;
+					height: 92rpx;
+					position: absolute;
+					left: 0;
+				}
 
-      .desc {
-        font-size: 24rpx;
-        color: #ABABAB;
-      }
-    }
+				.view-hong {
+					width: 42rpx;
+					height: 32rpx;
+					background: #FF5500;
+					border-radius: 8rpx;
+					font-weight: 400;
+					font-size: 18rpx;
+					color: #FFFFFF;
+					line-height: 18rpx;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+					position: absolute;
+					top: 0;
+					left: 60rpx;
+				}
 
-    .date-time {
-      font-size: 24rpx;
-      color: #ABABAB;
-    }
-  }
+				.text-big {
+					font-weight: 400;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+					position: absolute;
+					top: 10rpx;
+					left: 112rpx;
+				}
 
-}
+				.text-little {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #ABABAB;
+					line-height: 28rpx;
+					position: absolute;
+					bottom: 12rpx;
+					left: 112rpx;
+				}
+
+				.image-enter {
+					width: 12rpx;
+					height: 20rpx;
+					position: absolute;
+					right: 0;
+				}
+			}
+
+			.view-little-line {
+				width: 654rpx;
+				height: 2rpx;
+				border: 1rpx solid #F3F3F3;
+			}
+
+		}
+	}
 </style>

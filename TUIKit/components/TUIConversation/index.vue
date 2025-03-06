@@ -28,8 +28,8 @@ import ConversationList from './conversation-list/index.vue';
 import ConversationHeader from './conversation-header/index.vue';
 import ConversationNetwork from './conversation-network/index.vue';
 import { onHide, onShow } from '@dcloudio/uni-app';
-import config from '@/config.js';
-import TencentCloudChat from '@tencentcloud/chat';
+
+
 // #ifdef MP-WEIXIN
 // uniapp packaged mini-programs are integrated by default, and the default initialization entry file is imported here
 // TUIChatKit init needs to be encapsulated because uni vue2 will report an error when compiling H5 directly through conditional compilation
@@ -45,9 +45,7 @@ const touchX = ref<number>(0);
 const touchY = ref<number>(0);
 const isShowConversationHeader = ref<boolean>(true);
 
-const chat = TencentCloudChat.create({
-	SDKAppID: config.appInfo.SDKAppID,
-});
+
 
 TUIStore.watch(StoreName.CONV, {
   totalUnreadCount: (count: number) => {
@@ -79,40 +77,7 @@ const handleClickConv = () => {
 
 onHide(closeChildren);
 
-onShow(()=>{
-	// console.log('进来onSHow');
-	// 获取单聊和群聊会话的未读总数
-	let totalUnreadCount = chat.getTotalUnreadMessageCount();
-	// console.log('totalUnreadCount: '+totalUnreadCount);
-	let count = totalUnreadCount ? totalUnreadCount : 0;
-	let textMsg = count > 99 ? '99+' : count + '';
-	
-	if (count > 0) {
-		// console.log('添加角标...');
-		uni.setTabBarBadge({
-			index: 2,
-			text: textMsg,
-			success: () => {
-				// console.log('角标添加成功');
-			},
-			fail: (err) => {
-				// console.error('角标添加失败', err);
-			}
-		});
-	} else {
-		// console.log('移除角标...');
-		uni.removeTabBarBadge({
-			index: 2,
-			success: () => {
-				// console.log('角标移除成功');
-			},
-			fail: (err) => {
-				// console.error('角标移除失败', err);
-			}
-		});
-	
-	}
-});
+
 
 const handleTouchStart = (e: any) => {
   touchX.value = e.changedTouches[0].clientX;

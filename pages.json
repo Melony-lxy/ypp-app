@@ -489,7 +489,7 @@
 		"pages": [{
 				"path": "components/TUIConversation/index",
 				"style": {
-					"navigationBarTitleText": "消息",
+					"navigationBarTitleText": "聊天消息",
 					"navigationStyle": "default"
 				}
 			},
@@ -517,25 +517,25 @@
 			{
 				"path": "components/TUIChat/video-play",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "视频"
 				}
 			},
 			{
 				"path": "components/TUIChat/web-view",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "浏览器"
 				}
 			},
 			{
 				"path": "components/TUIContact/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "联系人"
 				}
 			},
 			{
 				"path": "components/TUIGroup/index",
 				"style": {
-					"navigationBarTitleText": "腾讯云 IM"
+					"navigationBarTitleText": "群组"
 				}
 			},
 			{
@@ -576,7 +576,8 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "TUIKit/components/TUIConversation/index",
+				// "pagePath": "TUIKit/components/TUIConversation/index",
+				"pagePath": "pages/message/index",
 				"iconPath": "static/images/tabbar/news.png",
 				"selectedIconPath": "static/images/tabbar/news_.png",
 				"text": "消息"

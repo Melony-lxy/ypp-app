@@ -35,6 +35,21 @@
           @closeInputToolBar="() => changeToolbarDisplayType('none')"
           @toggleMultipleSelectMode="toggleMultipleSelectMode"
         />
+		<div class="product-box" >
+			<p class="text-black">2024龙年贺岁纪念钞</p>
+			<p class="text-grey1" style="margin-top: 8px;">J012345678、J01234567、J012345678、J01234567、J012345678、J01234567、J012345678、J01234567...</p>
+			<p style="display: flex;flex-direction: row; align-items: center; margin-top: 15px;"><span class="text-grey2">参考总价:</span><span class="text-red">¥2888</span></p>
+			<image class="image-close" src="/static/images/head/close_grey.png"></image>
+			<div class="div-button">发送议价</div>
+		</div>
+		<div class="product-box" style="padding-left: 94px;">
+			<image class="image-product" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/16/b61c761b-58cc-48e7-a030-ea8e7f793ad9.jpeg"></image>
+			<p class="text-black">2024龙年贺岁纪念钞</p>
+			<p class="text-grey1" style="margin-top: 10px;">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</p>
+			<p class="text-red" style="margin-top: 18px;">¥2888</p>
+			<image class="image-close" src="/static/images/head/close_grey.png"></image>
+			<div class="div-button">发送商品</div>
+		</div>
         <div
           v-if="isNotInGroup"
           :class="{
@@ -116,7 +131,6 @@ import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { initChat, logout } from './entry-chat-only.ts';
 
 onLoad((options) => {
-	console.log(JSON.stringify(options))
   initChat(options);
 });
 
@@ -308,6 +322,8 @@ function onCurrentConversationUpdate(conversation: IConversationModel) {
   }
   TUIStore.update(StoreName.CUSTOM, 'activeConversation', conversationID);
   currentConversationID.value = conversationID;
+  
+  // console.log('conversation是----------------'+JSON.stringify(conversation))
 }
 </script>
 
