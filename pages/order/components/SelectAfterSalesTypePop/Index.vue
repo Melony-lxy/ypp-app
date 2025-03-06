@@ -98,12 +98,12 @@
               <view class="label">保证金补偿</view>
               <view class="value">¥{{ data.marginAmount }}</view>
             </view>
-            <view class="ver-mid item-row">
+    <!--        <view class="ver-mid item-row">
               <view class="label">退款总金额</view>
               <view class="value">
                 <text class="refund-text">¥{{ data.totalPrice + data.marginAmount }}</text>
               </view>
-            </view>
+            </view> -->
           </block>
           <!-- 不想要了 -->
           <block v-if="formData.reason == 13">

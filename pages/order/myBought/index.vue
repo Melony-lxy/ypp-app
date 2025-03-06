@@ -114,9 +114,14 @@
               </block>
 			  <!-- 卖家已拒绝您的申请 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-			  	<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-				<button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
-			    <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+<!-- 				<button 
+				  style="margin-left: 0; padding: 0 16rpx;" 
+				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
+				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
+				  class="btn">查看物流</button> -->
+			  	<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+				<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
+			    <button class="btn btn-confirm" style="margin-left: 10rpx; padding: 0 16rpx;" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
 			  </block>
 			  <!-- 拦截中 -->
 			<!--  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
@@ -179,26 +184,26 @@
           </block>
           <!-- 待签收 -->
 		  <!-- 待收货 -->
+		 <view class="ver-mid courier-number" v-if="isShowTracking(item[idefOrderInfoVO(item.orderSource)])">
+		   <view class="label">快递单号: </view>
+		   <view class="number-info">
+			 <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
+			 <text class="line">|</text>
+			 <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+		   </view>
+		 </view>
 		 <view class="receipt-tip"
 		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 		 </view>
 		 <template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
-			 <view class="receipt-tip"
-			   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgSentItem">
-			   卖家催收了该订单，记得去退货哦～
-			   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
-			 </view>
+		 	<view class="receipt-tip"
+		 	v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgSentItem">
+		 		卖家催收了该订单，记得去退货哦～
+		 		<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
+		 	</view>
 		 </template>
-          <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].trackingNumber ">
-            <view class="label">快递单号:</view>
-            <view class="number-info">
-              <text class="number">{{ item[idefOrderInfoVO(item.orderSource)].trackingNumber }}</text>
-              <text class="line">|</text>
-              <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)].trackingNumber)">复制</text>
-            </view>
-          </view>
         </view>
       </z-paging>
     </view>
@@ -314,6 +319,15 @@ const getCrownNumbers = (arr = []) => {
 		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
 	})
 	return str.substr(1)
+}
+const isShowTracking = (item) => {
+  const _orderStatus = item.orderStatus
+  const _map = {
+	3: item.trackingNumber,
+	99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	99002: item.afterSaleInfoVO.rejectTrackingNumbers
+  }
+  return _map[_orderStatus]
 }
 /**
  * 查看无物流

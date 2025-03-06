@@ -105,7 +105,8 @@ export const diffTime = (nowTimeStamp, expireTimeStamp) => {
 }
 
 //聊天
-export const createChatEvent = (oppositeUserId) => {
+export const createChatEvent = (oppositeUserId, proInfo = null) => {
+  if(proInfo) uni.setStorageSync('publish_pro_info', proInfo)
   createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
     const conversationID = 'C2C' + res.data.oppositeChatId
     uni.navigateTo({
