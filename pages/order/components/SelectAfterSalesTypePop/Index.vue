@@ -98,6 +98,7 @@
               <view class="label">保证金补偿</view>
               <view class="value">¥{{ data.marginAmount }}</view>
             </view>
+			<view class="marginAmountTip" style="text-align: right;">{{ data.violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户'}}</view>
     <!--        <view class="ver-mid item-row">
               <view class="label">退款总金额</view>
               <view class="value">
