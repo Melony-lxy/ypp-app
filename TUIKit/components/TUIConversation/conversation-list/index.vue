@@ -272,6 +272,8 @@ function onCurrentConversationUpdated(conversation: IConversationModel) {
 
 function onConversationListUpdated(list: IConversationModel[]) {
   conversationList.value = list;
+  
+  console.log('conversationList:------------------------------'+JSON.stringify(list))
 }
 
 function onCurrentConversationIDUpdated(id: string) {

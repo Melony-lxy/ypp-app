@@ -9,10 +9,10 @@
 
 			<view class="view-input" style="margin-top: 134rpx;">
 				<view class="input-style" style="margin-left: 44rpx;">+86</view>
-				<input class="input-style" style="margin-left: 20rpx;" v-model="loginForm.phone" type="tel" placeholder="请输入你的手机号" placeholder-class="input-placeholder-style" maxlength="11" />
+				<input class="input-style" style="margin-left: 20rpx;  width: 520rpx;" v-model="loginForm.phone" type="tel" placeholder="请输入你的手机号" placeholder-class="input-placeholder-style" maxlength="11" />
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
-				<input class="input-style" style="padding-left: 44rpx;" v-model="loginForm.code" type="number" placeholder="请输入验证码" placeholder-class="input-placeholder-style" maxlength="6" />
+				<input class="input-style" style="padding-left: 44rpx; width: 410rpx;" v-model="loginForm.code" type="number" placeholder="请输入验证码" placeholder-class="input-placeholder-style" maxlength="6" />
 				<view v-if="isCodeClick" class="yzm-style">
 					{{!counting?'获取验证码': `${count}秒后重新获取`  }}
 				</view>
@@ -21,7 +21,7 @@
 				</view>
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
-				<input class="input-style" style="padding-left: 44rpx;" v-model="loginForm.inviteCode" type="input-style" placeholder="请输入邀请码（选填）" placeholder-class="input-placeholder-style" maxlength="6" />
+				<input class="input-style" style="padding-left: 44rpx; width: 650rpx; " v-model="loginForm.inviteCode" type="input-style" placeholder="请输入邀请码（选填）" placeholder-class="input-placeholder-style" maxlength="6" />
 			</view>
 			<label @click="handleLogin" class="login-button">登录</label>
 			<view class="view-xieyi" @click="handleSelectPrivacy">

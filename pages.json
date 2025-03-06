@@ -489,7 +489,7 @@
 		"pages": [{
 				"path": "components/TUIConversation/index",
 				"style": {
-					"navigationBarTitleText": "消息",
+					"navigationBarTitleText": "聊天消息",
 					"navigationStyle": "default"
 				}
 			},
@@ -576,7 +576,8 @@
 				"text": "价格"
 			},
 			{
-				"pagePath": "TUIKit/components/TUIConversation/index",
+				// "pagePath": "TUIKit/components/TUIConversation/index",
+				"pagePath": "pages/message/index",
 				"iconPath": "static/images/tabbar/news.png",
 				"selectedIconPath": "static/images/tabbar/news_.png",
 				"text": "消息"
