@@ -182,7 +182,10 @@
 			</block>
 			<!-- 已拒绝 -->
 			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-			 <!-- <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" class="btn btn-confirm">查看物流</button> -->
+			 <button 
+			   v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
+			   @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
+			   class="btn btn-confirm">查看物流</button>
 			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">

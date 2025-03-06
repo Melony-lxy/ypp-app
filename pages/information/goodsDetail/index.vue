@@ -142,7 +142,7 @@
           <view class="link">
             <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
-          <view class="link" @click="createChatEvent(dataObj.userId, proInfo)">
+          <view class="link" @click="createChatEvent(dataObj.userId, {...proInfo, payUrl: getPayUrl()})">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
@@ -256,8 +256,7 @@ const _orderStatusMap = {
 onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
-
-const buyHandle = () => {
+const getPayUrl = () => {
   if(dataObj.value.transactionMode === 0) {
 	transactionModePopDom.value.open()
 	return
@@ -265,6 +264,11 @@ const buyHandle = () => {
   const _publishOrderId = publishOrderId.value
   const { nickName, verificationType } = statisticsInfo.value
   const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  return url
+}
+
+const buyHandle = () => {
+  const url = getPayUrl()
   uni.navigateTo({ url })
 }
 const transactionHandle = async() => {
@@ -339,6 +343,8 @@ const gePublishDetailHandle = async(publishOrderId) => {
 	totalSellingPrice: res.data.totalSellingPrice,
 	img: bannerList.value[0],
 	descriptionDetails: res.data.descriptionDetails,
+	type: "product",
+	id: publishOrderId
   }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
   
