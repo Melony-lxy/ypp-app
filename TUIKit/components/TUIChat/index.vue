@@ -123,6 +123,9 @@ import { initChat, logout } from './entry-chat-only.ts';
 
 onLoad((options) => {
   initChat(options);
+  
+  let publishProInfo=uni.getStorageSync('publish_pro_info');
+  console.log(JSON.stringify(publishProInfo))
 });
 
 onUnload(() => {
