@@ -398,7 +398,7 @@
 				ifQUanxuan.value = !ifQUanxuan.value;
 				// console.log('ifQUanxuan.value:' + ifQUanxuan.value)
 				if (ifQUanxuan.value) {
-					let userSelectSaleCountTmmp = 0;
+					let userSelectSaleCountTemp = 0;
 					banknoteNumberGroupVoList.value.forEach((groupBai) => {
 						groupBai.ifSelectBai = true;
 						groupBai.userSelectCount = groupBai.banknoteQuantities;
