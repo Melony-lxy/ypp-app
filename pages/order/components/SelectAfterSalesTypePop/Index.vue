@@ -91,7 +91,7 @@
           <!-- 与描述不符，物品损坏 -->
           <block v-if="formData.reason == 11 || formData.reason == 12">
             <view class="ver-mid item-row">
-              <view class="label">总货款</view>
+              <view class="label">申请退款金额</view>
               <view class="value">¥{{ data.totalPrice }}</view>
             </view>
             <view class="ver-mid item-row">
@@ -99,28 +99,16 @@
               <view class="value">¥{{ data.marginAmount }}</view>
             </view>
 			<view class="marginAmountTip" style="text-align: right;">{{ data.violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户'}}</view>
-    <!--        <view class="ver-mid item-row">
-              <view class="label">退款总金额</view>
-              <view class="value">
-                <text class="refund-text">¥{{ data.totalPrice + data.marginAmount }}</text>
-              </view>
-            </view> -->
           </block>
           <!-- 不想要了 -->
           <block v-if="formData.reason == 13">
             <view class="ver-mid item-row">
-              <view class="label">总货款</view>
+              <view class="label">申请退款金额</view>
               <view class="value">¥{{ data.totalPrice }}</view>
             </view>
             <view class="ver-mid item-row">
               <view class="label">扣除保证金</view>
               <view class="value">-¥{{ data.marginAmount }}</view>
-            </view>
-            <view class="ver-mid item-row">
-              <view class="label">退款总金额</view>
-              <view class="value">
-                <text class="refund-text">¥{{ data.totalPrice - data.marginAmount }}</text>
-              </view>
             </view>
           </block>
           <!-- 与商家协商一致 -->
@@ -143,13 +131,13 @@
               <view class="value">{{ data.violationRecord ? `¥${data.marginAmount}` : `-¥${data.marginAmount}` }}</view>
             </view>
             <view v-if="data.violationRecord" style="color: #ABABAB; text-align: right;">由于卖家违约，此保证金已转账到您的账户</view>
-            <view class="ver-mid item-row">
+     <!--       <view class="ver-mid item-row">
               <view class="label">退款总金额</view>
               <view class="value">
                 <text class="refund-text">¥{{ data.violationRecord ? (data.totalPrice + data.marginAmount) :
                   (data.totalPrice - data.marginAmount) }}</text>
               </view>
-            </view>
+            </view> -->
           </block>
 		  </block>
 		  <block v-else>
@@ -292,7 +280,12 @@ const getUploadImg = (v) => {
 const reaonChange = (v) => {
   const _data = v.detail.data
   reasonTxt.value = _data.text
-  marginMsg.value = _data.msg
+  if((v == 11 || v == 12) && data.value.violationRecord == 1) {
+	 marginMsg.value = '' 
+  } else {
+	marginMsg.value = _data.msg  
+  }
+  
   if (_data.value == 21) {
     marginMsg.value = data.value.violationRecord === 0 ? '由于卖家发货时间还在有效期内，将扣除您的保证金' : '由于卖家超时未发货，您将获得保证金补偿'
   }

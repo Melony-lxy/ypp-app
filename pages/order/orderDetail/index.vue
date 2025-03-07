@@ -164,17 +164,17 @@
 					 <button class="btn btn-confirm" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
 				  </block>
 				  <block v-else>
-					 <!-- <button class="btn">申请售后</button> -->
+					 <!-- <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button> -->
 					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button> 
 				  </block>
 			    </view>
-			  </view>
+			  </view> 
 			</block>	
 			<!-- 待签收 -->
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-			      <!-- <button class="btn">申请售后</button> -->
+			      <!-- <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button> -->
 			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
 			  </view>
@@ -270,6 +270,8 @@
   </custom-confirm>
   <!-- 修改价格 -->
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
+  <!-- 选择售后类型pop -->
+  <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)" @closePop="isShowAfterSales=false" />
   </view>
 </template>
 
@@ -277,6 +279,7 @@
 import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
+import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import EditPrice from '../components/EditPrice.vue'
@@ -367,6 +370,18 @@ const confirmOrder = async(orderCode) => {
   uni.redirectTo({ url: '/pages/order/mySold/index' })
 }
 
+//申请售后
+const isShowAfterSales = ref(false)
+const selectAfterSalesDom = ref(null)
+//isUpdate是否更新售后，只显示退款
+const applyAfterSales = (orderSource, item, isUpdate = false) => {
+  isShowAfterSales.value = true
+  const obj = deepCopy(item)
+  obj.orderSource = orderSource
+  nextTick(() => {
+	 selectAfterSalesDom.value.openPop(obj, isUpdate)
+  })
+}
 //售后 跳回列表售后
 const goToList =(type) => {
   uni.showToast({

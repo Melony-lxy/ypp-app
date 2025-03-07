@@ -241,9 +241,6 @@
 
     <!-- toast提示 -->
     <custom-toast ref="toast" />
-    <!-- 选择售后类型pop -->
-    <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)">
-    </SelectAfterSalesTypePop>
     <!-- 售后确认pop -->
     <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="submitReturnItem">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
@@ -264,8 +261,6 @@
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem } from '@/api/order/order.js'
-import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-// import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -439,15 +434,6 @@ const getCrownNumbers = (arr = []) => {
 		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
 	})
 	return str.substr(1)
-}
-
-//申请售后
-const selectAfterSalesType = ref(null)
-const applyAfterSales = () => {
-  setIsShowPop(true)
-  nextTick(() => {
-    selectAfterSalesType.value.openPop()
-  })
 }
 
 //售后拒绝
