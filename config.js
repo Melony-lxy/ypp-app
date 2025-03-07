@@ -3,15 +3,15 @@ const config = {
 	//正式环境url地址
 	// baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
-	baseUrl: '/apibehind',
+	// baseUrl: '/apibehind',
 	//测试环境url地址1.2.0版本上线,议价个数问题修复
-	// baseUrl: 'http://1.15.232.172:8080',
+	baseUrl: 'http://1.15.232.172:8080',
 	//正式环境内网url地址
 	// baseUrl: 'http://175.24.135.178:8080',
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.2.5",
+		appVersion: "1.2.6",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",
