@@ -122,7 +122,7 @@
           </block>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 			<view class="action-row">
-				<!-- <button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button> -->
+				<button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
 				<button class="btn btn-confirm" @click="remindHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒收货</button>
 			</view>
 		  </block>
@@ -182,10 +182,10 @@
 			</block>
 			<!-- 已拒绝 -->
 			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-<!-- 			 <button 
+			 <button 
 			   v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
 			   @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
-			   class="btn btn-confirm">查看物流</button> -->
+			   class="btn btn-confirm">查看物流</button>
 			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">

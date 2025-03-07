@@ -234,15 +234,10 @@ const goToList = (type) => {
 }
 
 const makePhoneCall = async (phoneNumber) => {
-  // console.log(phoneNumber)
   uni.makePhoneCall({
     phoneNumber, // 电话号码
-    success: function () {
-      // console.log("拨打电话成功！")
-    },
-    fail: function () {
-      // console.log("拨打电话失败！")
-    }
+    success: function () {},
+    fail: function () {}
   })
 }
 
