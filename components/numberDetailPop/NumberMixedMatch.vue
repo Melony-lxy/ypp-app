@@ -390,6 +390,10 @@
 		ifBeizhu: {
 			type: Boolean,
 			default: false,
+		},
+		if8Tong: {
+			type: Boolean,
+			default: false,
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -761,6 +765,16 @@
 				yearType.value = '龙'
 			} else {
 
+			}
+		}
+		if (props.if8Tong) {
+			for (let i = 0; i < weiList.value.length; i++) {
+				if (weiList.value[i].name == '尾8同') {
+					weiList.value[i].ifSelect = true;
+					weiNum.value = weiList.value[i].code;
+				} else {
+					weiList.value[i].ifSelect = false;
+				}
 			}
 		}
 		getNumDetailMethod();

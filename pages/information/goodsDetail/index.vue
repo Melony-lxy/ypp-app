@@ -124,7 +124,6 @@
 		   </view>
 		 </view>
 	  </view>
-
       <view class="section-box">
         <view class="title-h2">商品详情</view>
 		<view class="desc">{{ dataObj.descriptionDetails }}</view>
@@ -143,14 +142,19 @@
           <view class="link">
             <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
           </view>
-          <view class="link" @click="createChatEvent(dataObj.userId)">
+          <view class="link" @click="createChatEvent(dataObj.userId, {...proInfo, payUrl: getPayUrl()})">
             <image class="icon" src="/static/images/information/contact-icon.png"></image>联系
           </view>
         </view>
 		
 		<button class="btn-submit" @click="buyHandle">立即购买</button>
       </view>
-	  <view v-else style="text-align: center;">
+	  <view v-else class="submit-info">
+		<view class="left">
+		  <view class="link">
+		    <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
+		  </view>
+		</view>
 		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
 		  <button class="btn-submit">编辑</button>
 		</navigator>
@@ -218,6 +222,7 @@ const sellerData = ref(null)
 const vuex_user_Id = ref('')
 const confirmPopDom = ref(null)
 const transactionModePopDom = ref(null)
+const proInfo = ref(null)
 // const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 
 const map_priceMode = ref({
@@ -251,15 +256,20 @@ const _orderStatusMap = {
 onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
+const getPayUrl = () => {
+  if(dataObj.value.transactionMode === 0) return ''
+  const _publishOrderId = publishOrderId.value
+  const { nickName, verificationType } = statisticsInfo.value
+  const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  return url
+}
 
 const buyHandle = () => {
   if(dataObj.value.transactionMode === 0) {
 	transactionModePopDom.value.open()
 	return
   }
-  const _publishOrderId = publishOrderId.value
-  const { nickName, verificationType } = statisticsInfo.value
-  const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  const url = getPayUrl()
   uni.navigateTo({ url })
 }
 const transactionHandle = async() => {
@@ -329,7 +339,14 @@ const gePublishDetailHandle = async(publishOrderId) => {
 	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
   })
   bannerList.value = [...imageUrls, ..._pictureDetails]
-  
+  proInfo.value = {
+	productName: res.data.productName,
+	totalSellingPrice: res.data.totalSellingPrice,
+	img: bannerList.value[0],
+	descriptionDetails: res.data.descriptionDetails,
+	type: "product",
+	id: publishOrderId
+  }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
   
 }

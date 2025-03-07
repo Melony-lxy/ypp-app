@@ -18,42 +18,37 @@
 	const userSign = computed(() => store.state.user.userSign);
 	const status = computed(() => store.state.user.status);
 	const flag = ref(0);
+	const textMsg = ref('');
 
 	TUIChatKit.init();
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
 	});
 	const onTotalUnreadMessageCountUpdated = (event) => {
-		// console.log('未读消息个数：' + event.data);
 		let count = event.data ? event.data : 0;
-		let textMsg = count > 99 ? '99+' : count + '';
-
-		if (count > 0) {
-			// console.log('添加角标...');
+		if (count == 0) {
+			textMsg.value = '';
+		} else if (count > 0 && count < 99) {
+			textMsg.value = count + '';
+		} else {
+			textMsg.value = '99+';
+		}
+		dealUnRead();
+	};
+	const dealUnRead = () => {
+		// console.log('执行dealUnRead--------------------')
+		uni.$emit('reloadGeShuCountOn', { textMsg: textMsg.value });
+		if (textMsg.value) {
 			uni.setTabBarBadge({
 				index: 2,
-				text: textMsg,
-				success: () => {
-					// console.log('角标添加成功');
-				},
-				fail: (err) => {
-					// console.error('角标添加失败', err);
-				}
+				text: textMsg.value
 			});
 		} else {
-			// console.log('移除角标...');
 			uni.removeTabBarBadge({
-				index: 2,
-				success: () => {
-					// console.log('角标移除成功');
-				},
-				fail: (err) => {
-					// console.error('角标移除失败', err);
-				}
+				index: 2
 			});
-
 		}
-	};
+	}
 	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
 	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
@@ -88,7 +83,6 @@
 
 		uni.addInterceptor('switchTab', {
 			invoke(e) {
-				// console.log('switchTab 拦截器', e)
 				if (e.url.includes('/pages/price/price/index') || e.url.includes('/pages/index') || e.url == ('/') || ifLogin.value) {
 					return true;
 				} else {
@@ -97,11 +91,18 @@
 					})
 					return false;
 				}
+			},
+			success(e) {
+				setTimeout(() => {
+					dealUnRead()
+				}, 500)
+			},
+			fail(err) {
+				console.log('切换失败:', err)
 			}
 		});
 		uni.addInterceptor('navigateTo', {
 			invoke(e) {
-				// console.log('navigateTo 拦截器', e)
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/information/MyPublish/detail'
@@ -127,8 +128,8 @@
 					SDKAppID: config.appInfo.SDKAppID,
 					userID: chatId.value,
 					userSig: userSign.value,
-					useUploadPlugin: true, // If you need to send rich media messages, please set to true.
-					framework: `vue3` 
+					useUploadPlugin: true,
+					framework: `vue3`
 				})
 				.catch(() => {});
 		}

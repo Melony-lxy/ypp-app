@@ -6,6 +6,7 @@
       height: avatarSize,
       borderRadius: avatarBorderRadius,
     }"
+	@click.stop="handleAvatarClick"
   >
     <template v-if="isUniFrameWork">
       <image
@@ -48,6 +49,7 @@ import { isUniFrameWork } from '../../../utils/env';
 interface IProps {
   url: string;
   size?: string;
+  fromID?: string; // 新增 fromID 属性
   borderRadius?: string;
   useSkeletonAnimation?: boolean;
 }
@@ -55,6 +57,7 @@ interface IProps {
 interface IEmits {
   (key: 'onLoad', e: Event): void;
   (key: 'onError', e: Event): void;
+  (key: 'onClick', fromID: string): void;
 }
 
 const defaultAvatarUrl = ref('/static/images/profile.png');
@@ -65,6 +68,7 @@ const props = withDefaults(defineProps<IProps>(), {
   size: '36px',
   borderRadius: '5px',
   useSkeletonAnimation: false,
+  fromID: '',
 });
 
 const {
@@ -94,6 +98,12 @@ function avatarLoadFailed(e: Event) {
     (e.currentTarget as HTMLImageElement).src = defaultAvatarUrl.value;
   }
   emits('onError', e);
+}
+function handleAvatarClick() {
+	console.log('props.fromID是：--------'+props.fromID)
+  if (props.fromID) {
+    emits('onClick', props.fromID);
+  }
 }
 </script>
 

@@ -104,21 +104,21 @@
 					<customNomore />
 				</template>
 				<view v-for="item in items" :key="item.id">
-					<view v-if="item.productCategoryId == BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code||item.productCategoryId == BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code" class="loong-view">
+					<view v-if="[BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,BanknoteCaregoryEnum.LOONG_SNAKE_BANKNOTE.code].includes(item.productCategoryId)" class="loong-view">
 						<view class="loong-big">
 							<image class="image-loong" :src="item.imageUrls[0]"></image>
 							<view class="loong-right">
-								<view class="view-right-first">
-									<text class="loong-taxt-category">{{item.productName}}</text>
-									<text class="loong-taxt-stock">总库存：{{item.stock}}</text>
+								<view class="loong-text-category">{{item.productName}}</view>
+								<view class="loong-text-stock">总库存:{{item.stock}}</view>
+								<view class="loong-text-price">
+									<text style="color: #ABABAB;">总计价格:</text>
+									<text style="color: #FF5500;">¥{{item.asset}}</text>
 								</view>
-								<view class="view-right-second">
-									<text class="loong-taxt-stock">总计价格：</text>
-									<text class="loong-taxt-asset">¥{{item.asset}}</text>
+								<view class="view-button-box">
+									<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
+									<label v-if="[BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code].includes(item.productCategoryId)" class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
+									<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
 								</view>
-								<label class="loong-label" @click="clickDelete(item.id,item.productCategoryId)">删除</label>
-								<label class="loong-label" @click="cilckRecord(item.productCategoryId)">记录</label>
-								<label class="loong-label" @click="cilckDetail(item.id,item.productCategoryId,item.productName)">详情</label>
 							</view>
 						</view>
 						<view class="loong-little">
@@ -226,7 +226,7 @@
 			</uni-popup>
 		</view>
 
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupPeihao8t" type="center">
 				<view class="view-popup-peihao view-popup-peihao_8t">
 					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
@@ -240,7 +240,8 @@
 				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view>
+		</view> -->
+		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
 
 		<view>
 			<uni-popup ref="popupPeihaoSelf8t" type="center">
@@ -273,9 +274,10 @@
 	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
 	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount } from '@/api/order/order.js';
-	import { ref, computed, onMounted, nextTick } from "vue";
+	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import Pei8Tong from '@/components/pei8Tong/Pei8Tong.vue';
 	//提现前实名认证
 	const authenticationPopDom = ref(null)
 	const withdrawalHandle = () => {
@@ -310,7 +312,7 @@
 	const popup = ref(null);
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
-	const popupPeihao8t = ref(null);
+	const popupPeihao8t = ref(false);
 	const popupPeihaoSelf8t = ref(null);
 
 	const matchSuccessList = ref([]);
@@ -497,10 +499,12 @@
 		productCategoryId.value = productCategoryIdCan;
 		productTempId.value = productTempIdCan;
 		uni.setStorageSync('productType', productCategoryId.value);
+		uni.hideTabBar();
 		popup.value.open();
 	};
 	const closePopup = () => {
 		popup.value.close()
+		uni.showTabBar()
 	}
 	const clickClosePeihao = () => {
 		popupPeihao.value.close()
@@ -509,7 +513,9 @@
 		popupPeihao100.value.close()
 	}
 	const clickClosePeihao8t = () => {
-		popupPeihao8t.value.close()
+		uni.showTabBar();
+		popupPeihao8t.value = false
+
 	}
 	const clickClosePeihaoSelf8t = () => {
 		popupPeihaoSelf8t.value.close()
@@ -535,9 +541,8 @@
 	}
 
 	onMounted(() => {
-		// popupPeihao.value.open();
-
-		// popupPeihao8t.value.open();
+		
+	
 	})
 
 	onShow(() => {
@@ -571,7 +576,8 @@
 			let msg = options.msg || '';
 			if (tail8SameList.value.length > 0) {
 				setTimeout(() => {
-					popupPeihao8t.value.open();
+					uni.hideTabBar();
+					popupPeihao8t.value = true;
 				}, 500);
 
 			} else if (tag100AddedList.value.length > 0) {
@@ -607,6 +613,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		font-family: PingFangSC, PingFang SC;
 
 		.view-my {
 			width: 750rpx;
@@ -628,7 +635,6 @@
 				display: inline-block;
 				padding: 0;
 				height: 34rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
@@ -654,7 +660,6 @@
 				}
 
 				.text-my-add {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 24rpx;
 					color: #BF7D2B;
@@ -681,7 +686,6 @@
 					margin-left: 46rpx;
 					width: 112rpx;
 					height: 28rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 28rpx;
 					color: #B76725;
@@ -693,7 +697,6 @@
 				.text-gchy-why {
 					width: 168rpx;
 					height: 24rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 24rpx;
 					color: #B76725;
@@ -742,7 +745,6 @@
 					.text-nickname-pt {
 						width: 282rpx;
 						height: 30rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 500;
 						font-size: 29rpx;
 						color: #2C2E3A;
@@ -767,7 +769,6 @@
 						.text-to-member {
 							width: 168rpx;
 							height: 28rpx;
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 600;
 							font-size: 25rpx;
 							color: #FFFFFF;
@@ -789,7 +790,6 @@
 							display: block;
 							// width: 282rpx;
 							// height: 30rpx;
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 500;
 							font-size: 29rpx;
 							color: #2C2E3A;
@@ -848,7 +848,6 @@
 					.text-invite-count {
 						// width: 172rpx;
 						height: 26rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 26rpx;
 						color: #ABABAB;
@@ -877,7 +876,6 @@
 					.text-invite-intro {
 						// width: 560rpx;
 						height: 28rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #B76725;
@@ -908,7 +906,6 @@
 			}
 
 			.text-b-wyts {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 28rpx;
 				color: #FF5500;
@@ -938,7 +935,6 @@
 				padding: 24rpx 20rpx;
 
 				.text-wdjy {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 28rpx;
 					color: #2C2E3A;
@@ -946,7 +942,6 @@
 				}
 
 				.text-tixian {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 28rpx;
 					color: #FFC400;
@@ -978,7 +973,6 @@
 					}
 
 					.text-tishi-weben {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 22rpx;
 						color: #656565;
@@ -1017,7 +1011,6 @@
 			position: relative;
 
 			.text-dfk {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 28rpx;
 				color: #2C2E3A;
@@ -1030,7 +1023,6 @@
 			.text-hml {
 				width: 306rpx;
 				height: 24rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 24rpx;
 				color: #ABABAB;
@@ -1048,7 +1040,6 @@
 			}
 
 			.text-syzf {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 24rpx;
 				color: #BF7D2B;
@@ -1064,7 +1055,6 @@
 				background: #FFC400;
 				border-radius: 28rpx;
 
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 28rpx;
 				color: #FFFFFF;
@@ -1085,7 +1075,6 @@
 		.text-shp {
 			width: 448rpx;
 			height: 28rpx;
-			font-family: PingFangSC, PingFang SC;
 			font-weight: 400;
 			font-size: 28rpx;
 			color: #2C2E3A;
@@ -1104,23 +1093,12 @@
 			display: flex;
 			justify-content: center;
 			align-items: center;
-			font-family: PingFangSC, PingFang SC;
 			font-weight: 600;
 			font-size: 30rpx;
 			color: #FFFFFF;
 			line-height: 30rpx;
 			text-align: center;
 			font-style: normal;
-
-			// .text-add-baby {
-			// 	font-family: PingFangSC, PingFang SC;
-			// 	font-weight: 600;
-			// 	font-size: 30rpx;
-			// 	color: #FFFFFF;
-			// 	line-height: 30rpx;
-			// 	text-align: center;
-			// 	font-style: normal;
-			// }
 		}
 
 		.view-page-warehouse {
@@ -1141,7 +1119,7 @@
 
 			.loong-big {
 				width: 694rpx;
-				height: 224rpx;
+				height: 284rpx;
 				background: #FFFFFF;
 				box-shadow: 0rpx 6rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
 				border-radius: 12rpx;
@@ -1159,99 +1137,51 @@
 				.loong-right {
 					margin-left: 16rpx;
 					margin-top: 32rpx;
-					width: 474rpx;
-					height: 160rpx;
+					width: 500rpx;
 
-					.view-right-first {
-						width: 474rpx;
-						// border-style: solid;
+					.loong-text-category {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #2C2E3A;
+						line-height: 30rpx;
+					}
+
+					.loong-text-stock {
+						margin-top: 20rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #C46200;
+						line-height: 24rpx;
+					}
+
+					.loong-text-price {
+						margin-top: 36rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						line-height: 28rpx;
+					}
+
+					.view-button-box {
+						margin-top: 34rpx;
 						display: flex;
 						flex-direction: row;
-
-						// justify-content: space-between;
-						.loong-taxt-category {
-							width: 474rpx;
-							height: 30rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 600;
-							font-size: 30rpx;
-							color: #2C2E3A;
-							line-height: 30rpx;
-							text-align: left;
-							font-style: normal;
-							display: block;
-						}
-
-						.loong-taxt-stock {
-							// margin-top: 24rpx;
-							margin-bottom: 26rpx;
-							width: 250rpx;
-							height: 24rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #C46200;
-							line-height: 24rpx;
-							text-align: right;
-							font-style: normal;
-							display: block;
-							// border-style: solid;
-						}
-
-					}
-
-					.view-right-second {
-						display: flex;
-
-						.loong-taxt-stock {
-							// margin-top: 24rpx;
-							margin-bottom: 26rpx;
-							// width: 200rpx;
-							height: 24rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #ABABAB;
-							line-height: 24rpx;
-							text-align: left;
-							font-style: normal;
-							// display: block;
-							// border-style: solid;
-						}
-
-						.loong-taxt-asset {
-							// margin-top: 24rpx;
-							margin-bottom: 26rpx;
-							width: 200rpx;
-							height: 24rpx;
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #EA3342;
-							line-height: 24rpx;
-							text-align: left;
-							font-style: normal;
-							display: block;
-						}
-					}
-
-
-
-					.loong-label {
-						width: 108rpx;
-						height: 56rpx;
-						border-radius: 12rpx;
-						border: 2rpx solid #D8D8D8;
-						display: inline-flex;
-						margin-left: 45rpx;
-						font-family: PingFangSC, PingFang SC;
+						justify-content: flex-end;
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #2C2E3A;
 						line-height: 28rpx;
-						justify-content: center;
-						align-items: center;
-						font-style: normal;
+
+						.loong-label {
+							width: 112rpx;
+							height: 56rpx;
+							border-radius: 12rpx;
+							border: 2rpx solid #D8D8D8;
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							margin-left: 20rpx;
+							margin-right: 20rpx;
+						}
 					}
 				}
 			}
@@ -1271,7 +1201,6 @@
 					margin-bottom: 16rpx;
 					// width: 108rpx;
 					height: 24rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 24rpx;
 					color: #ABABAB;
@@ -1300,7 +1229,6 @@
 							display: inline-flex;
 							justify-content: center;
 							align-items: center;
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 400;
 							font-size: 26rpx;
 							color: #2C2E3A;
@@ -1318,7 +1246,6 @@
 
 							.text-san-num {
 								height: 24rpx;
-								font-family: PingFangSC, PingFang SC;
 								font-weight: 500;
 								font-size: 24rpx;
 								// color: #B6802B;
@@ -1369,7 +1296,6 @@
 						text-align: center;
 
 						.text-tag-name {
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 400;
 							font-size: 26rpx;
 							color: #C8882F;
@@ -1379,7 +1305,6 @@
 						}
 
 						.text-tag-num {
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 400;
 							font-size: 26rpx;
 							color: #ABABAB;
@@ -1414,7 +1339,6 @@
 				margin-left: 348rpx;
 
 				.text-title {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 28rpx;
 					color: #656565;
@@ -1434,7 +1358,6 @@
 				display: block;
 				margin-top: 34rpx;
 				margin-left: 28rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 28rpx;
 				color: #ABABAB;
@@ -1476,7 +1399,6 @@
 
 			.text-article-title {
 				margin-bottom: 12rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 36rpx;
 				color: #3E3A3A;
@@ -1496,7 +1418,6 @@
 				margin-left: 38rpx;
 				display: block;
 				// margin-top: 12rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 30rpx;
 				color: #2C2E3B;
@@ -1516,7 +1437,6 @@
 				background: #FFC400;
 				border-radius: 20rpx;
 
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 36rpx;
 				color: #FFFFFF;
@@ -1583,7 +1503,6 @@
 						border-radius: 8rpx;
 						padding: 8rpx 16rpx;
 
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 24rpx;
 						color: #C46200;
@@ -1591,7 +1510,6 @@
 					}
 
 					.text-bb {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #2C2E3A;

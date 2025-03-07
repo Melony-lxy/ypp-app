@@ -99,7 +99,7 @@
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0">出售</label>
+			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0||ifEightEqual">出售</label>
 			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
 		</view>
 		<view>
@@ -144,6 +144,7 @@
 	import { findNumberList, deleteStock } from '@/api/product/productTemp.js';
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
@@ -155,6 +156,7 @@
 
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
+	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
 	const productTempId = ref('');
 	const productCategoryId = ref('');
@@ -480,6 +482,9 @@
 			fuzzyStr.value = options.fuzzyStr || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 			headTagStr.value = options.tagNames || "";
+			if (![BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code].includes(productCategoryId.value)) {
+				ifEightEqual.value = true;
+			}
 		}
 
 	});

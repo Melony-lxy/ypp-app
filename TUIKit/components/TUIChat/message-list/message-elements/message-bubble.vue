@@ -22,6 +22,8 @@
             useSkeletonAnimation
             :url="message.avatar || ''"
             :style="{flex: '0 0 auto'}"
+			:fromID="message.from"
+		    @onClick="handleAvatarClick"
           />
           <main
             class="message-body"
@@ -122,7 +124,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs } from '../../../../adapter-vue';
+import { computed, toRefs,onMounted } from '../../../../adapter-vue';
 import TUIChatEngine, { TUITranslateService, IMessageModel } from '@tencentcloud/chat-uikit-engine';
 import Icon from '../../../common/Icon.vue';
 import ReadStatus from './read-status/index.vue';
@@ -177,6 +179,10 @@ const needLoadingIconMessageType = [
 ];
 
 const { blinkMessageIDList, messageItem: message } = toRefs(props);
+
+onMounted(() => {
+  // console.log('Message Item from props:', JSON.stringify(props.messageItem));
+});
 
 const isMultipleSelected = computed<boolean>(() => {
   return props.multipleSelectedMessageIDList.includes(message.value.ID);
@@ -243,6 +249,15 @@ function scrollTo(scrollHeight: number) {
 
 function openReadUserPanel() {
   emits('setReadReceiptPanelVisible', true, message.value);
+}
+
+// 新增处理头像点击的方法
+function handleAvatarClick(fromID: string) {
+	// console.log('fromID是：-------------------'+fromID)
+  // emits('onAvatarClick', fromID);
+  uni.navigateTo({
+  	url: `/pages/information/store/index?chatId=${fromID}`
+  })
 }
 </script>
 

@@ -31,7 +31,7 @@
 
               <!-- 只有介入中-->
 			 <block v-if="isShowNewEvidenceTip(item[idefOrderInfoVO(item.orderSource)])">
-               <view style="display: inline-block;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">买家传了新的举证信息 <text class="link-btn">去查看</text></view>
+               <view style="display: inline-block; font-size: 26rpx;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">买家传了新的举证信息 <text class="link-btn">去查看</text></view>
 			 </block>
             </text>
           </view>
@@ -71,7 +71,7 @@
 			</view>
           </view>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
-		    <view class="time-row" style="padding-top: 10rpx;">
+		    <view class="time-row" style="padding-top: 0;">
 		  		<view class="time">
 		  			买家支付剩余时间:
 		  			<uni-countdown
@@ -122,6 +122,7 @@
           </block>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 			<view class="action-row">
+				<button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
 				<button class="btn btn-confirm" @click="remindHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒收货</button>
 			</view>
 		  </block>
@@ -179,6 +180,13 @@
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 1)">拒绝</button>
 			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
 			</block>
+			<!-- 已拒绝 -->
+			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
+			 <button 
+			   v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
+			   @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
+			   class="btn btn-confirm">查看物流</button>
+			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
@@ -189,6 +197,7 @@
 			</block>
 			<!-- 待收货(退货退款) -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+			  <button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" class="btn">查看物流</button>
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 2)">拒收</button>
 			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
@@ -208,8 +217,19 @@
 			</block>
             </view>
           </block>
+
+			<!-- <view class="ver-mid courier-number" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3"> -->
+			<view class="ver-mid courier-number" v-if="isShowTracking(item[idefOrderInfoVO(item.orderSource)])">
+			  <view class="label">快递单号: </view>
+			  <view class="number-info">
+			    <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
+			    <text class="line">|</text>
+			    <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+			  </view>
+			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
 				<view class="receipt-tip"
+				    style="margin: 20rpx 0 -24rpx;"
 					v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
 					卖家催收了该订单，记得去收货哦～
 					<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
@@ -221,9 +241,6 @@
 
     <!-- toast提示 -->
     <custom-toast ref="toast" />
-    <!-- 选择售后类型pop -->
-    <SelectAfterSalesTypePop v-if="isShowPop" ref="selectAfterSalesType" @closePop="setIsShowPop(false)">
-    </SelectAfterSalesTypePop>
     <!-- 售后确认pop -->
     <custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="submitReturnItem">
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
@@ -244,8 +261,6 @@
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem } from '@/api/order/order.js'
-import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-// import PlatformIntervention from '../components/PlatformIntervention.vue'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -382,6 +397,29 @@ const urgAfterSaleSentItemHandle = async(_VO) => {
    	icon:"none"
    })
 }
+const isShowTracking = (item) => {
+  const _orderStatus = item.orderStatus
+  const _map = {
+	3: item.trackingNumber,
+	// 99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	// 99002: item.afterSaleInfoVO.rejectTrackingNumbers
+  }
+  return _map[_orderStatus]
+}
+/**
+ * 查看无物流
+ * trackingType: 1- 订单快递查询 2-审批拒绝快递查询 3-退货快递查询
+ * trackingNumbers: 1-trackingNumber 2-rejectTrackingNumbers 3- refundTrackingNumbers
+ * trackingCompany: 1-trackingCompany 2-rejectTrackingCompany 3- refundTrackingCompany
+*/
+const viewLogisticsTrail = (item, keyName, trackingType) => {
+  const trackingNumbers = (trackingType === 1) ? item[`${keyName}Number`] : (item.afterSaleInfoVO[`${keyName}Number`] || item.afterSaleInfoVO[`${keyName}Numbers`])
+  const trackingCompany = (trackingType === 1) ? item[`${keyName}Company`] : item.afterSaleInfoVO[`${keyName}Company`]
+  const { orderCode } = item
+  uni.navigateTo({
+  	url: `/pages/order/orderDetail/logisticsTrail?orderCode=${orderCode}&trackingNumbers=${trackingNumbers}&trackingCompany=${trackingCompany}&trackingType=${trackingType}`
+  })
+}
 //编辑价格
 const editPriceEvent = (row) => {
 	const { totalPrice,  orderCode } = row
@@ -397,16 +435,6 @@ const getCrownNumbers = (arr = []) => {
 	})
 	return str.substr(1)
 }
-
-//申请售后
-const selectAfterSalesType = ref(null)
-const applyAfterSales = () => {
-  setIsShowPop(true)
-  nextTick(() => {
-    selectAfterSalesType.value.openPop()
-  })
-}
-
 
 //售后拒绝
 const refuseDom = ref(null)
@@ -544,7 +572,7 @@ defineExpose({ isShowPop })
 .tradingMargin-amount { color: #656565; }
 .courier-number {
   font-size: 28rpx;
-  margin-top: 22rpx;
+  margin-top: 16rpx;
   border-top: 2rpx dashed #F3F3F3;
   border-top: 2rpx dashed #f8f8f8;
   padding: 25rpx 0 5rpx;
@@ -775,7 +803,6 @@ defineExpose({ isShowPop })
 
   .action-row {
     text-align: right;
-    padding-top: 28rpx;
   }
 
   .btn {
@@ -784,7 +811,6 @@ defineExpose({ isShowPop })
   }
 
   .time-row {
-    padding-top: 28rpx;
     display: flex;
     justify-content: space-between;
     align-items: center;

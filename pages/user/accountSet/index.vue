@@ -227,7 +227,11 @@
 			await store.dispatch('LogOut');
 
 			// 退出 TUI 登录
-			await TUILogin.logout();
+			try {
+				await TUILogin.logout();
+			} catch (tuiErr) {
+				console.error('TUI 登出失败:', tuiErr);
+			}
 
 			// 返回上一页
 			uni.navigateBack({

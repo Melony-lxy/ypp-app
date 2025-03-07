@@ -1,0 +1,90 @@
+<template>
+	<div class="product-box" :style="{ height: props.flow=='in' ? '100px' : '75px' }">
+		<img class="image-product" :src="props.customData.img"></img>
+		<p class="text-black">{{ props.customData.productName }}</p>
+		<p class="text-grey1">{{ props.customData.descriptionDetails }}</p>
+		<p class="text-red">¥{{ props.customData.totalSellingPrice }}</p>
+		<div v-if="props.flow=='in'" class="div-button" @click="clickNowBuy">立即购买</div>
+	</div>
+</template>
+
+<script lang="ts" setup>
+	interface Props {
+		customData : any;
+		flow ?: string;
+	}
+	const props = defineProps<Props>();
+	const clickNowBuy = () => {
+		uni.navigateTo({
+			url: props.customData.payUrl
+		})
+	}
+</script>
+
+<style lang="scss" scoped>
+	.product-box {
+		// height: 80px;
+		border-radius: 6px;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		font-family: PingFangSC, PingFang SC;
+		overflow: hidden;
+		padding-left: 70px;
+		padding-top: 3px;
+
+	}
+
+	.image-product {
+		background: #FFF7DE;
+		width: 61px;
+		height: 78px;
+		object-fit: contain;
+		border-radius: 6px;
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
+
+	.div-button {
+		background: #FFC400;
+		border-radius: 14px;
+		padding: 7px 14px;
+		font-family: PingFangSC, PingFang SC;
+		font-weight: 600;
+		font-size: 13px;
+		color: #FFFFFF;
+		line-height: 13px;
+		position: absolute;
+		right: 0;
+		bottom: 0;
+	}
+
+	.text-black {
+		font-weight: 500;
+		font-size: 14px;
+		color: #2C2E3A;
+		line-height: 14px;
+	}
+
+	.text-grey1 {
+		margin-top: 10px;
+		font-weight: 400;
+		font-size: 13px;
+		color: #656565;
+		line-height: 13px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+	}
+
+	.text-red {
+		font-weight: 600;
+		font-size: 17px;
+		color: #FF5500;
+		line-height: 16px;
+		margin-top: 15px;
+	}
+</style>

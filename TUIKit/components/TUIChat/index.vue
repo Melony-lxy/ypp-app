@@ -35,6 +35,10 @@
           @closeInputToolBar="() => changeToolbarDisplayType('none')"
           @toggleMultipleSelectMode="toggleMultipleSelectMode"
         />
+		<!-- 产品组件 -->
+		<ProductBox v-if="floatType==='product'"/>
+		<!-- 议价组件 -->
+		<DiscussBox v-if="floatType==='discuss'"/>
         <div
           v-if="isNotInGroup"
           :class="{
@@ -106,6 +110,8 @@ import ChatHeader from './chat-header/index.vue';
 import MessageList from './message-list/index.vue';
 import MessageInput from './message-input/index.vue';
 import MultipleSelectPanel from './mulitple-select-panel/index.vue';
+import ProductBox from './product-box/index.vue';
+import DiscussBox from './discuss-box/index.vue';
 import Forward from './forward/index.vue';
 import MessageInputToolbar from './message-input-toolbar/index.vue';
 import { isPC, isWeChat, isUniFrameWork, isMobile, isApp } from '../../utils/env';
@@ -115,20 +121,7 @@ import TUIChatConfig from './config';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { initChat, logout } from './entry-chat-only.ts';
 
-onLoad((options) => {
-	console.log(JSON.stringify(options))
-  initChat(options);
-});
 
-onUnload(() => {
-  // Whether logout is decided by yourself  when the page is unloaded. The default is false.
-  logout(false).then(() => {
-    // Handle success result from promise.then when you set true.
-  }).catch(() => {
-    // handle error
-  });
-});
-// @End uniapp use Chat only
 
 const emits = defineEmits(['closeChat']);
 
@@ -143,6 +136,25 @@ const messageInputRef = ref();
 const messageListRef = ref<InstanceType<typeof MessageList>>();
 const headerExtensionList = ref<ExtensionInfo[]>([]);
 const featureConfig = TUIChatConfig.getFeatureConfig();
+const floatType = ref('');
+
+onLoad((options) => {
+  initChat(options);
+  
+  let publishProInfo=uni.getStorageSync('publish_pro_info');
+  floatType.value=publishProInfo.type;
+});
+
+onUnload(() => {
+  // Whether logout is decided by yourself  when the page is unloaded. The default is false.
+  logout(false).then(() => {
+    // Handle success result from promise.then when you set true.
+  }).catch(() => {
+    // handle error
+  });
+  uni.removeStorageSync('publish_pro_info');
+});
+// @End uniapp use Chat only
 
 onMounted(() => {
   TUIStore.watch(StoreName.CONV, {
@@ -308,6 +320,8 @@ function onCurrentConversationUpdate(conversation: IConversationModel) {
   }
   TUIStore.update(StoreName.CUSTOM, 'activeConversation', conversationID);
   currentConversationID.value = conversationID;
+  
+  // console.log('conversation是----------------'+JSON.stringify(conversation))
 }
 </script>
 

@@ -278,6 +278,12 @@
 				sizeType: ['original']
 			});
 			// console.log(JSON.stringify(chooseRes));
+			let tempChoosePic = chooseRes.tempFilePaths[0];
+			if (tempChoosePic.startsWith('_doc/')) {
+				uni.saveImageToPhotosAlbum({
+					filePath: tempChoosePic
+				});
+			}
 			// 显示加载提示
 			uni.showLoading({ title: '上传中...' });
 			// 根据平台判断是否需要压缩
@@ -285,14 +291,14 @@
 			if (platform.value === 'ios') {
 				// iOS 平台进行压缩
 				const compressRes = await uni.compressImage({
-					src: chooseRes.tempFilePaths[0],
+					src: tempChoosePic,
 					quality: 60
 				});
 				finalImagePath = compressRes.tempFilePath;
 				// console.log(JSON.stringify(compressRes));
 			} else {
 				// 安卓平台使用原图
-				finalImagePath = chooseRes.tempFilePaths[0];
+				finalImagePath = tempChoosePic;
 			}
 			// 更新界面显示
 			addImage.value = finalImagePath;

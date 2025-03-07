@@ -18,6 +18,8 @@ export const CHAT_MSG_CUSTOM_TYPE = {
   LINK: "text_link",
   CALL: 1,
   ORDER: "order",
+  PRODUCT: "product",
+  DISCUSS: "discuss",
 };
 
 export const DIALOG_CONTENT = {

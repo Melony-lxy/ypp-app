@@ -49,7 +49,7 @@
 					<view class="view-touxiang">
 						<image class="image-avatar" :src="(ifmyYijia?item.sellUserAvatar:item.buyUserAvatar)||'/static/images/profile.png'"></image>
 						<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
-						<text class="text-lxmj" @click="clickLxmj(ifmyYijia?item.sellUserId:item.buyUserId)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
+						<text class="text-lxmj" @click="clickLxmj(item)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
 						<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 					</view>
 					<text class="text-spmc">商品名称：{{item.productName}}</text>
@@ -144,6 +144,10 @@
 						<image class="image-hong-cha" src="/static/images/head/red_cha.png"></image>
 					</view>
 					<view class="view-button">
+						<view class="view-phone" @click="makePhoneCall(ifmyYijia ? item.sellUserPhone : item.buyUserPhone)">
+							<image class="image-phone" src="/static/images/order/phone-gray.png" />
+							<text class="text-phone">电话</text>
+						</view>
 						<label v-if="!ifmyYijia&&item.status==0" class="label-yellow" @click="clickBeginYJ(item.bargainId,item.sumReferencePrice)">开始议价</label>
 						<label v-if="ifmyYijia&&item.status==0" class="label-yellow" @click="clickRemindNegotiate(item.bargainId)">提醒对方议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&item.sellQuotedType!=2)||(!ifmyYijia&&item.lastQuotingParty==2&&item.buyQuotedType!=2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
@@ -311,7 +315,18 @@
 	const rateName = ref('');
 	const rateId = ref('');
 
-	const clickLxmj = (oppositeUserId) => {
+	const clickLxmj = (item) => {
+		let oppositeUserId = ifmyYijia ? item.sellUserId : item.buyUserId
+		url: '/pages/order/confirmOrder/index?bargainId=' + bargainId.value
+		let publishProInfo = {
+			"productName": item.productName,
+			"totalSellingPrice": item.sumReferencePrice,
+			"numStrs": item.bargainDetailVOList?.map(detail => detail.firstNumber).join('、') || '',
+			"type": "discuss",
+			"bargainId": item.bargainId,
+			"payUrl": `/pages/order/confirmOrder/index?bargainId=${item.bargainId}`
+		};
+		uni.setStorageSync('publish_pro_info', publishProInfo)
 		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
 			// console.log(JSON.stringify(res))
 			const conversationID = 'C2C' + res.data.oppositeChatId;
@@ -325,6 +340,11 @@
 	const closePopNumberDetail = () => {
 		numberDetailPop.value = false;
 	};
+
+	const makePhoneCall = (phoneNumber) => {
+		// console.log(phoneNumber)
+		uni.makePhoneCall({ phoneNumber })
+	}
 
 	const openPopNumberDetail = (crownTypeParam, firstNumberParam, item) => {
 		crownType.value = crownTypeParam + '';
@@ -1207,7 +1227,7 @@
 
 				.view-button {
 					width: 654rpx;
-					// height: 60rpx;
+					height: 70rpx;
 					// border: 1rpx solid;
 					padding-top: 10rpx;
 					margin-left: 20rpx;
@@ -1215,6 +1235,27 @@
 					display: flex;
 					flex-direction: row-reverse;
 					align-items: center;
+					position: relative;
+
+					.view-phone {
+						display: flex;
+						flex-direction: column;
+						position: absolute;
+						left: 0;
+
+						.image-phone {
+							width: 44rpx;
+							height: 44rpx;
+							margin-bottom: 2rpx;
+						}
+
+						.text-phone {
+							font-weight: 400;
+							font-size: 22rpx;
+							color: #656565;
+							line-height: 22rpx;
+						}
+					}
 
 					.label-white {
 						min-width: 168rpx;

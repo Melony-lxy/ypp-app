@@ -18,7 +18,7 @@
 			</view>
 			<view class="view-neck">
 				<label v-if="!ifFirst" @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
-				<view class="view-pp" @click="clickPipei" v-show="!ifEdit">
+				<view class="view-pp" @click="clickPipei" v-show="!ifEdit&&!ifEightEqual">
 					<view class="text-kpp">{{matchSelectList[selectIndex]}}
 						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
 					</view>
@@ -153,7 +153,7 @@
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0">出售</label>
+			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0||ifEightEqual">出售</label>
 			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
 
 		</view>
@@ -222,6 +222,7 @@
 	const popupBottom = ref(null);
 	const popChaxun = ref(null);
 	const ifEdit = ref(false);
+	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
 
 	const ifFirst = ref(false);
@@ -740,6 +741,7 @@
 				matchSelectList.value = ['全部', '蛇钞匹配', '蛇钞龙钞匹配']
 			} else {
 				// console.log('其他钞进来了')
+				ifEightEqual.value = true;
 			}
 		}
 

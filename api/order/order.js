@@ -259,3 +259,12 @@ export function urgShipAfterSaleItems(data) {
 		data: data
 	})	
 }
+
+//查询物流信息
+export function queryMapView(data) {
+	return request({
+		url: '/order/kd100/noToken/queryMapView',
+		method: 'post',
+		data: data
+	})	
+}

@@ -147,7 +147,7 @@
 			</view>
 			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0">出售</label>
+			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0||ifEightEqual">出售</label>
 			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
 		</view>
 		<view>
@@ -192,6 +192,7 @@
 	import { findNumberList, deleteStock } from '@/api/product/productTemp.js';
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
 
@@ -203,6 +204,7 @@
 	const ifFirst = ref(false);
 	const popupBottom = ref(null);
 	const ifEdit = ref(false);
+	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
 	const productTempId = ref('');
 	const productCategoryId = ref('');
@@ -398,7 +400,7 @@
 				ifQUanxuan.value = !ifQUanxuan.value;
 				// console.log('ifQUanxuan.value:' + ifQUanxuan.value)
 				if (ifQUanxuan.value) {
-					let userSelectSaleCountTmmp = 0;
+					let userSelectSaleCountTemp = 0;
 					banknoteNumberGroupVoList.value.forEach((groupBai) => {
 						groupBai.ifSelectBai = true;
 						groupBai.userSelectCount = groupBai.banknoteQuantities;
@@ -629,6 +631,10 @@
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 			headTagStr.value = options.tagNames || "";
 			// console.log('tagIds.value:' + tagIds.value.length)
+			if (![BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code].includes(productCategoryId.value)) {
+				ifEightEqual.value = true;
+			}
+
 		}
 	});
 	onShow(() => {

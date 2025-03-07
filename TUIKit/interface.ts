@@ -63,6 +63,19 @@ export interface ICustomMessagePayload {
   price?: string;
   // Hyperlink custom message related fields
   text?: string;
+  
+  //商品
+  productName?: string;
+  id?: string;
+  descriptionDetails?: string;
+  img?: string;
+  payUrl?: string;
+  totalSellingPrice?: number;
+  
+  
+  numStrs?: string;
+  bargainId?: string;
+  
 }
 
 export interface IGroupApplication {

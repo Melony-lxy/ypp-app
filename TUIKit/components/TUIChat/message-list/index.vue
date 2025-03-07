@@ -404,6 +404,7 @@ function getGlobalAudioContext(
 
 async function onMessageListUpdated(list: IMessageModel[]) {
   observer?.disconnect();
+  // console.log('messageList---------------------------:', JSON.stringify(list));
   messageList.value = list
     .filter(message => !message.isDeleted)
     .map((message) => {
