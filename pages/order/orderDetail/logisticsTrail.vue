@@ -1,12 +1,13 @@
 <!-- 物流 -->
 <template>
   <view class="logistics-page">
-	  <custom-nav-bar>查看物流</custom-nav-bar>
-<!--    <view class="nav-row">
-      <view class="nav-back" :class="isFixed && 'spe'" @click.stop.prevent="navBack">
-        <uni-icons custom-prefix="custom-icon" :color="isFixed ? '#333' : '#fff'" type="back" size="24"></uni-icons>
+	  <!-- <custom-nav-bar>查看物流</custom-nav-bar> -->
+   <view class="nav-row" @click.stop.prevent="navBack">
+      <view class="nav-back">
+        <uni-icons custom-prefix="custom-icon" color="#333" type="back" size="24"></uni-icons>
       </view>
-    </view> -->
+	  <view style="padding-top: 10rpx;">查看物流</view>
+    </view>
 	<view class="map-wrap">
 	  <web-view :webview-styles="webviewStyles" style="height: 490rpx; width: 100%;" :fullscreen="false"
 	    :src="mapTrailUrl"></web-view>
@@ -55,8 +56,8 @@ const mapTrailUrl = ref('')
 const logisticsList = ref([])
 const logisticsNumber = ref('')
 const webviewStyles = ref({
-  top: 100,
-  height: 250,
+  top: 90,
+  height: 240,
   // hardwareAccelerated: true,
   // useDefaultIndicator: true,
   // supportMultipleWindows: true,
@@ -206,27 +207,30 @@ onLoad((e) => {
 
   .map-wrap {
     background: #fff;
-    height: 440rpx;
+    height: 480rpx;
 	margin: -4rpx;
     overflow: hidden;
   }
 
   .nav-row {
-    position: fixed;
-    left: 0;
-    top: 108rpx;
+    // position: fixed;
+    // left: 0;
+    // top: 0;
+	height: 80rpx;
+	padding-top: 80rpx;
     width: 100%;
-	width: 60rpx;
-	height: 60rpx;
+	font-weight: 500;
+	font-size: 34rpx;
+	color: #2C2E3A;
     z-index: 999999999999999 !important;
-	background: red;
+	background: #fff;
     // display: flex;
     // justify-content: space-between;
     // align-items: center;
-    padding: 0 28rpx;
+	text-align: center;
 
     .nav-back {
-      background: rgba(0, 0, 0, 0.5);
+      // background: rgba(0, 0, 0, 0.5);
       width: 60rpx;
       height: 60rpx;
       border-radius: 50%;
@@ -234,6 +238,8 @@ onLoad((e) => {
       z-index: 100;
       text-align: center;
       line-height: 60rpx;
+	  position: absolute;
+	  left: 30rpx;
 
       &.spe {
         background: none;
@@ -291,7 +297,7 @@ onLoad((e) => {
     height: 56rpx;
     margin-bottom: 30rpx;
     padding: 24rpx;
-    margin-top: 40rpx;
+    margin-top: 70rpx;
 
     .left-cell {
       .img {
@@ -377,7 +383,6 @@ onLoad((e) => {
     }
 
     .l-context {
-      font-weight: 400;
       font-size: 27rpx;
       color: #666;
       line-height: 42rpx;
