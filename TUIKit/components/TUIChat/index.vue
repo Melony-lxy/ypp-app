@@ -36,9 +36,9 @@
           @toggleMultipleSelectMode="toggleMultipleSelectMode"
         />
 		<!-- 产品组件 -->
-		<ProductBox/>
+		<ProductBox v-if="floatType==='product'"/>
 		<!-- 议价组件 -->
-		<DiscussBox/>
+		<DiscussBox v-if="floatType==='discuss'"/>
         <div
           v-if="isNotInGroup"
           :class="{
@@ -121,19 +121,7 @@ import TUIChatConfig from './config';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { initChat, logout } from './entry-chat-only.ts';
 
-onLoad((options) => {
-  initChat(options);
-});
 
-onUnload(() => {
-  // Whether logout is decided by yourself  when the page is unloaded. The default is false.
-  logout(false).then(() => {
-    // Handle success result from promise.then when you set true.
-  }).catch(() => {
-    // handle error
-  });
-});
-// @End uniapp use Chat only
 
 const emits = defineEmits(['closeChat']);
 
@@ -148,6 +136,26 @@ const messageInputRef = ref();
 const messageListRef = ref<InstanceType<typeof MessageList>>();
 const headerExtensionList = ref<ExtensionInfo[]>([]);
 const featureConfig = TUIChatConfig.getFeatureConfig();
+const floatType = ref('');
+
+onLoad((options) => {
+  initChat(options);
+  
+  let publishProInfo=uni.getStorageSync('publish_pro_info');
+  console.log(JSON.stringify(publishProInfo))
+  console.log(JSON.stringify(publishProInfo.type))
+  floatType.value=publishProInfo.type;
+});
+
+onUnload(() => {
+  // Whether logout is decided by yourself  when the page is unloaded. The default is false.
+  logout(false).then(() => {
+    // Handle success result from promise.then when you set true.
+  }).catch(() => {
+    // handle error
+  });
+});
+// @End uniapp use Chat only
 
 onMounted(() => {
   TUIStore.watch(StoreName.CONV, {

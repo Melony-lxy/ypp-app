@@ -49,7 +49,7 @@
 					<view class="view-touxiang">
 						<image class="image-avatar" :src="(ifmyYijia?item.sellUserAvatar:item.buyUserAvatar)||'/static/images/profile.png'"></image>
 						<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
-						<text class="text-lxmj" @click="clickLxmj(ifmyYijia?item.sellUserId:item.buyUserId)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
+						<text class="text-lxmj" @click="clickLxmj(item)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
 						<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 					</view>
 					<text class="text-spmc">商品名称：{{item.productName}}</text>
@@ -311,7 +311,18 @@
 	const rateName = ref('');
 	const rateId = ref('');
 
-	const clickLxmj = (oppositeUserId) => {
+	const clickLxmj = (item) => {
+		let oppositeUserId=ifmyYijia?item.sellUserId:item.buyUserId
+		url: '/pages/order/confirmOrder/index?bargainId=' + bargainId.value
+		let publishProInfo = {
+			"productName": item.productName,
+			"totalSellingPrice": item.sumReferencePrice,
+			"numStrs": item.bargainDetailVOList?.map(detail => detail.firstNumber).join('、') || '',
+			"type": "discuss",
+			"bargainId": item.bargainId,
+			"payUrl": `/pages/order/confirmOrder/index?bargainId=${item.bargainId}`
+		};
+		uni.setStorageSync('publish_pro_info', publishProInfo)
 		createChatChannel({ oppositeUserId: oppositeUserId }).then(res => {
 			// console.log(JSON.stringify(res))
 			const conversationID = 'C2C' + res.data.oppositeChatId;

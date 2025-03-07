@@ -1,23 +1,81 @@
 <template>
-	<div class="product-box">
-		<image class="image-product" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/16/b61c761b-58cc-48e7-a030-ea8e7f793ad9.jpeg"></image>
-		<p class="text-black">2024龙年贺岁纪念钞</p>
-		<p class="text-grey1">详细描述信息吧啦吧啦吧啦显示一行详细描述信息吧啦吧啦吧啦显示一行</p>
-		<p class="text-red">¥2888</p>
-		<image class="image-close" src="/static/images/head/close_grey.png"></image>
-		<div class="div-button">发送商品</div>
+	<div class="product-box" v-if="isShow">
+		<image class="image-product" :src="productInfo.img"></image>
+		<p class="text-black">{{ productInfo.productName }}</p>
+		<p class="text-grey1">{{ productInfo.descriptionDetails }}</p>
+		<p class="text-red">¥{{ productInfo.totalSellingPrice }}</p>
+		<image class="image-close" src="/static/images/head/close_grey.png" @click="handleClose"></image>
+		<div class="div-button" @click="sendProduct">发送商品</div>
 	</div>
 </template>
 
 <script lang="ts" setup>
+	import TUIChatEngine, {
+		TUIStore,
+		StoreName,
+		IConversationModel,
+		TUIChatService,
+		SendMessageParams,
+		SendMessageOptions,
+	} from '@tencentcloud/chat-uikit-engine';
+	import { ref } from '../../../adapter-vue';
+	import { CHAT_MSG_CUSTOM_TYPE } from '../../../constant';
+	import { isEnabledMessageReadReceiptGlobal } from '../utils/utils';
+	import OfflinePushInfoManager, { IOfflinePushInfoCreateParams } from '../offlinePushInfoManager/index';
 
+	const currentConversation = ref<IConversationModel>();
+	const isShow = ref(true);
+	const productInfo = ref(uni.getStorageSync('publish_pro_info'));
+
+	TUIStore.watch(StoreName.CONV, {
+		currentConversation: (conversation : IConversationModel) => {
+			currentConversation.value = conversation;
+		},
+	});
+
+	const handleClose = () => {
+		isShow.value = false;
+	};
+
+	const sendProduct = () => {
+		const payload = {
+			data: JSON.stringify({
+				businessID: CHAT_MSG_CUSTOM_TYPE.PRODUCT,
+				version: 1,
+				...productInfo.value
+			}),
+			description: '商品信息',
+			extension: '商品信息',
+		};
+
+		const options = {
+			to: currentConversation?.value?.groupProfile?.groupID
+				|| currentConversation?.value?.userProfile?.userID,
+			conversationType: currentConversation?.value?.type,
+			payload,
+			needReadReceipt: isEnabledMessageReadReceiptGlobal(),
+		};
+
+		const offlinePushInfoCreateParams : IOfflinePushInfoCreateParams = {
+			conversation: currentConversation.value,
+			payload: options.payload,
+			messageType: TUIChatEngine.TYPES.MSG_CUSTOM,
+		};
+
+		const sendMessageOptions : SendMessageOptions = {
+			offlinePushInfo: OfflinePushInfoManager.create(offlinePushInfoCreateParams),
+		};
+
+		TUIChatService.sendCustomMessage(options as SendMessageParams, sendMessageOptions);
+		isShow.value = false;
+	}
 </script>
 
 <style lang="scss" scoped>
 	.product-box {
 		height: 106px;
 		background: #FFFFFF;
-		border: 1rpx solid;
+		// border: 1rpx solid;
 		border-radius: 6px;
 		margin: 0 16px 10px;
 		padding: 14px 10px;
