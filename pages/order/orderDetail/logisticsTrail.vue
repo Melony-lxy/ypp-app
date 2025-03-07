@@ -1,17 +1,17 @@
 <!-- 物流 -->
 <template>
   <view class="logistics-page">
-
-    <view class="nav-row">
+	  <custom-nav-bar>查看物流</custom-nav-bar>
+<!--    <view class="nav-row">
       <view class="nav-back" :class="isFixed && 'spe'" @click.stop.prevent="navBack">
         <uni-icons custom-prefix="custom-icon" :color="isFixed ? '#333' : '#fff'" type="back" size="24"></uni-icons>
       </view>
-    </view>
-
-    <view class="map-wrap" v-if="isShow">
-      <web-view :webview-styles="webviewStyles" style="height: 490rpx; width: 102vw;" :fullscreen="false" :src="mapTrailUrl" />
-    </view>
-    <view class="logistics-content" v-if="isShow">
+    </view> -->
+	<view class="map-wrap">
+	  <web-view :webview-styles="webviewStyles" style="height: 490rpx; width: 100%;" :fullscreen="false"
+	    :src="mapTrailUrl"></web-view>
+	</view>
+    <view class="view-body">
       <view class="logistics-info">
         <view class="left-cell">
           <!-- <image class="img" src="/static/images/profile.png"></image> -->
@@ -29,12 +29,13 @@
           </view>
         </view>
       </view>
-    </view>
-    <view class="recipient-info" v-if="isShow">
-      <text class="icon">收</text>
-      <view class="addresse-info">
-        <view class="address">{{ recevierInfo.address }}</view>
-        <view class="nick-name">{{ recevierInfo.nickName }} {{ recevierInfo.phone }}</view>
+
+      <view class="recipient-info">
+        <text class="icon">收</text>
+        <view class="addresse-info">
+          <view class="address">{{ recevierInfo.address }}</view>
+          <view class="nick-name">{{ recevierInfo.nickName }} {{ recevierInfo.phone }}</view>
+        </view>
       </view>
     </view>
   </view>
@@ -54,7 +55,8 @@ const mapTrailUrl = ref('')
 const logisticsList = ref([])
 const logisticsNumber = ref('')
 const webviewStyles = ref({
-  height: 270,
+  top: 100,
+  height: 250,
   // hardwareAccelerated: true,
   // useDefaultIndicator: true,
   // supportMultipleWindows: true,
@@ -187,18 +189,26 @@ onLoad((e) => {
 
 <style scoped lang="scss">
 .logistics-page {
-  overflow-x: hidden;
-  background: #fff;
-  min-height: 100vh;
-  overflow: auto;
+  width: 750rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: PingFangSC, PingFang SC;
+  overflow: hidden;
+
+  .view-body {
+    flex: 1;
+    padding: 0 0 90rpx;
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+  }
 
   .map-wrap {
-    // position: relative;
-    margin: -4rpx;
-    // background: #999;
-    // height: 485rpx;
-    // z-index: 10;
-    // overflow: hidden;
+    background: #fff;
+    height: 440rpx;
+	margin: -4rpx;
+    overflow: hidden;
   }
 
   .nav-row {
@@ -206,10 +216,13 @@ onLoad((e) => {
     left: 0;
     top: 108rpx;
     width: 100%;
-    z-index: 999999;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+	width: 60rpx;
+	height: 60rpx;
+    z-index: 999999999999999 !important;
+	background: red;
+    // display: flex;
+    // justify-content: space-between;
+    // align-items: center;
     padding: 0 28rpx;
 
     .nav-back {
@@ -277,6 +290,8 @@ onLoad((e) => {
     font-size: 28rpx;
     height: 56rpx;
     margin-bottom: 30rpx;
+    padding: 24rpx;
+    margin-top: 40rpx;
 
     .left-cell {
       .img {
@@ -300,7 +315,7 @@ onLoad((e) => {
   }
 
   .list-wrap {
-    padding-left: 10rpx;
+    padding: 10rpx 24rpx 10rpx 32rpx;
   }
 
   .item-row {
@@ -346,10 +361,10 @@ onLoad((e) => {
       color: #ABABAB;
       margin-bottom: 12rpx;
       line-height: 1;
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      // position: -webkit-sticky;
+      // position: sticky;
+      // top: 0;
+      // z-index: 10;
 
       .status {
         font-weight: 600;

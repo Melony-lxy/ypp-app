@@ -114,11 +114,11 @@
               </block>
 			  <!-- 卖家已拒绝您的申请 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-		<!-- 		<button 
+				<button 
 				  style="margin-left: 0; padding: 0 16rpx;" 
 				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
 				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
-				  class="btn">查看物流</button> -->
+				  class="btn">查看物流</button>
 			  	<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
 				<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
 			    <button class="btn btn-confirm" style="margin-left: 10rpx; padding: 0 16rpx;" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
@@ -135,10 +135,10 @@
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-		<!-- 		<button 
+				<button 
 				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" 
 				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" 
-				  class="btn">查看物流</button> -->
+				  class="btn">查看物流</button>
 			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->
@@ -180,11 +180,11 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-<!-- 			 <button 
+			 <button 
 			    class="btn" 
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-              <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+              <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -465,7 +465,7 @@ const selectAfterSalesDom = ref(null)
 //isUpdate是否更新售后，只显示退款
 const applyAfterSales = (orderSource, item, isUpdate = false) => {
   isShowAfterSales.value = true
-  const obj = deepCopy(item)
+  let obj = deepCopy(item)
   obj.orderSource = orderSource
   nextTick(() => {
 	 selectAfterSalesDom.value.openPop(obj, isUpdate)
