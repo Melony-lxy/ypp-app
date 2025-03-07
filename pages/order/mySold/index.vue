@@ -182,10 +182,10 @@
 			</block>
 			<!-- 已拒绝 -->
 			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-			 <button 
+<!-- 			 <button 
 			   v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
 			   @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
-			   class="btn btn-confirm">查看物流</button>
+			   class="btn btn-confirm">查看物流</button> -->
 			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
@@ -401,8 +401,8 @@ const isShowTracking = (item) => {
   const _orderStatus = item.orderStatus
   const _map = {
 	3: item.trackingNumber,
-	99005: item.afterSaleInfoVO.refundTrackingNumbers,
-	99002: item.afterSaleInfoVO.rejectTrackingNumbers
+	// 99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	// 99002: item.afterSaleInfoVO.rejectTrackingNumbers
   }
   return _map[_orderStatus]
 }

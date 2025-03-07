@@ -135,10 +135,10 @@
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-				<button 
+		<!-- 		<button 
 				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" 
 				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" 
-				  class="btn">查看物流</button>
+				  class="btn">查看物流</button> -->
 			  	<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
 			  </block>
 			  <!-- 卖家已拒收了您发的商品  -->
@@ -180,7 +180,7 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-			 <!-- <button 
+<!-- 			 <button 
 			    class="btn" 
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
@@ -330,8 +330,8 @@ const isShowTracking = (item) => {
   const _orderStatus = item.orderStatus
   const _map = {
 	3: item.trackingNumber,
-	99005: item.afterSaleInfoVO.refundTrackingNumbers,
-	99002: item.afterSaleInfoVO.rejectTrackingNumbers
+	// 99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	// 99002: item.afterSaleInfoVO.rejectTrackingNumbers
   }
   return _map[_orderStatus]
 }
