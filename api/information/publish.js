@@ -116,7 +116,7 @@ export function tail8SameNumbers(data) {
 // 根据ChatId查找userId
 export function getUserIdByChatId(data) {
 	return request({
-		url: '/order/platform/noToken/getUserIdByChatId',
+		url: '/ruoyi-chat/platform/noToken/getUserIdByChatId',
 		method: 'post',
 		data: data
 	})
