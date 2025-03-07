@@ -257,10 +257,7 @@ onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
 const getPayUrl = () => {
-  if(dataObj.value.transactionMode === 0) {
-	transactionModePopDom.value.open()
-	return
-  }
+  if(dataObj.value.transactionMode === 0) return ''
   const _publishOrderId = publishOrderId.value
   const { nickName, verificationType } = statisticsInfo.value
   const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
@@ -268,6 +265,10 @@ const getPayUrl = () => {
 }
 
 const buyHandle = () => {
+  if(dataObj.value.transactionMode === 0) {
+	transactionModePopDom.value.open()
+	return
+  }
   const url = getPayUrl()
   uni.navigateTo({ url })
 }
