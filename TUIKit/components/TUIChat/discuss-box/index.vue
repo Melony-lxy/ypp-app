@@ -1,8 +1,8 @@
 <template>
 	<div class="product-box">
-		<p class="text-black">2024龙年贺岁纪念钞</p>
-		<p class="text-grey1">J012345678、J01234567、J012345678、J01234567、J012345678、J01234567、J012345678、J01234567...</p>
-		<p class="div-price-box"><span class="text-grey2">参考总价:</span><span class="text-red">¥2888</span></p>
+		<p class="text-black">{{productInfo.productName}}</p>
+		<p class="text-grey1">{{productInfo.numStrs}}</p>
+		<p class="div-price-box"><span class="text-grey2">参考总价:</span><span class="text-red">¥{{ productInfo.totalSellingPrice }}</span></p>
 		<image class="image-close" src="/static/images/head/close_grey.png" @click="handleClose"></image>
 		<div class="div-button" @click="sendProduct">发送议价</div>
 	</div>
@@ -43,8 +43,8 @@
 				version: 1,
 				...productInfo.value
 			}),
-			description: '议价信息',
-			extension: '议价信息',
+			description: '[议价信息]',
+			extension: '[议价信息]',
 		};
 
 		const options = {
