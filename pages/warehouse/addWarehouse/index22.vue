@@ -261,30 +261,6 @@
 		addForm.value.productCategoryId = productCategoryId.value;
 		imageForm.value.banknoteType = productCategoryId.value;
 	};
-	// const clickAddImage = () => {
-	// 	uni.chooseImage({
-	// 		count: 1, //默认9
-	// 		sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
-	// 		sourceType: ['album', 'camera'], //从相册选择
-	// 		success: function(res) {
-
-	// 			addImage.value = res.tempFilePaths[0];
-	// 			shibie_image.value = res.tempFilePaths[0];
-	// 			isSHibie.value = true;
-
-	// 			console.log('开始上传-----------------------------------------------')
-	// 			uni.showLoading({ title: '上传中...' })
-	// 			uploadToCloud(res.tempFilePaths[0])
-	// 				.then(url => {
-	// 					imageForm.value.url = url
-	// 					addForm.value.imageUrls[0] = url;
-	// 				}).finally(() => {
-	// 					uni.hideLoading()
-	// 				})
-	// 		}
-	// 	});
-
-	// };
 	const clickAddImage = async () => {
 	    try {
 	        // 选择图片
@@ -294,6 +270,12 @@
 	            sizeType: ['original']
 	        });
 			// console.log(JSON.stringify(chooseRes));
+			let tempChoosePic = chooseRes.tempFilePaths[0];
+			if (tempChoosePic.startsWith('_doc/')) {
+				uni.saveImageToPhotosAlbum({
+					filePath: tempChoosePic
+				});
+			}
 	        // 显示加载提示
 	        uni.showLoading({ title: '上传中...' });
 	        // 根据平台判断是否需要压缩
@@ -301,14 +283,14 @@
 	        if (platform.value === 'ios') {
 	            // iOS 平台进行压缩
 	            const compressRes = await uni.compressImage({
-	                src: chooseRes.tempFilePaths[0],
+	                src: tempChoosePic,
 	                quality: 60
 	            });
 	            finalImagePath = compressRes.tempFilePath;
 				// console.log(JSON.stringify(compressRes));
 	        } else {
 	            // 安卓平台使用原图
-	            finalImagePath = chooseRes.tempFilePaths[0];
+	            finalImagePath = tempChoosePic;
 	        }
 	        // 更新界面显示
 	        addImage.value = finalImagePath;
