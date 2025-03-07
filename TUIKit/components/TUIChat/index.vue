@@ -142,8 +142,6 @@ onLoad((options) => {
   initChat(options);
   
   let publishProInfo=uni.getStorageSync('publish_pro_info');
-  console.log(JSON.stringify(publishProInfo))
-  console.log(JSON.stringify(publishProInfo.type))
   floatType.value=publishProInfo.type;
 });
 
@@ -154,6 +152,7 @@ onUnload(() => {
   }).catch(() => {
     // handle error
   });
+  uni.removeStorageSync('publish_pro_info');
 });
 // @End uniapp use Chat only
 

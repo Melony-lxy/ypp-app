@@ -1,6 +1,6 @@
 <template>
 	<div class="product-box" :style="{ height: props.flow=='in' ? '100px' : '75px' }">
-		<image class="image-product" :src="props.customData.img"></image>
+		<img class="image-product" :src="props.customData.img"></img>
 		<p class="text-black">{{ props.customData.productName }}</p>
 		<p class="text-grey1">{{ props.customData.descriptionDetails }}</p>
 		<p class="text-red">¥{{ props.customData.totalSellingPrice }}</p>
@@ -30,14 +30,16 @@
 		position: relative;
 		font-family: PingFangSC, PingFang SC;
 		overflow: hidden;
-		padding-left: 85px;
+		padding-left: 70px;
 		padding-top: 3px;
 
 	}
 
 	.image-product {
-		width: 78px;
+		background: #FFF7DE;
+		width: 61px;
 		height: 78px;
+		object-fit: contain;
 		border-radius: 6px;
 		position: absolute;
 		top: 0;

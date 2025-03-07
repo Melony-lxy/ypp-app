@@ -44,8 +44,8 @@
 				version: 1,
 				...productInfo.value
 			}),
-			description: '商品信息',
-			extension: '商品信息',
+			description: '[商品信息]',
+			extension: '[商品信息]',
 		};
 
 		const options = {
@@ -84,11 +84,11 @@
 		position: relative;
 		font-family: PingFangSC, PingFang SC;
 		overflow: hidden;
-		padding-left: 94px;
+		padding-left: 80px;
 	}
 
 	.image-product {
-		width: 78px;
+		width:61px;
 		height: 78px;
 		border-radius: 6px;
 		position: absolute;

@@ -83,7 +83,7 @@
                 class="middle-box-at"
               >{{ conversation.getGroupAtInfo() }}</span>
               <div class="middle-box-content">
-                {{ conversation.getLastMessage("text") }}
+                {{ conversation.lastMessage.type===TUIChatEngine.TYPES.MSG_CUSTOM?conversation.lastMessage.payload.description:conversation.getLastMessage("time") }}
               </div>
             </div>
           </div>
