@@ -31,7 +31,7 @@
 
               <!-- 只有介入中-->
 			 <block v-if="isShowNewEvidenceTip(item[idefOrderInfoVO(item.orderSource)])">
-               <view style="display: inline-block;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">买家传了新的举证信息 <text class="link-btn">去查看</text></view>
+               <view style="display: inline-block; font-size: 26rpx;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">买家传了新的举证信息 <text class="link-btn">去查看</text></view>
 			 </block>
             </text>
           </view>
@@ -71,7 +71,7 @@
 			</view>
           </view>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
-		    <view class="time-row" style="padding-top: 10rpx;">
+		    <view class="time-row" style="padding-top: 0;">
 		  		<view class="time">
 		  			买家支付剩余时间:
 		  			<uni-countdown
@@ -229,7 +229,7 @@
 			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
 				<view class="receipt-tip"
-				    style="margin: 50rpx 0 -24rpx;"
+				    style="margin: 20rpx 0 -24rpx;"
 					v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgShipItems">
 					卖家催收了该订单，记得去收货哦～
 					<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
@@ -572,7 +572,7 @@ defineExpose({ isShowPop })
 .tradingMargin-amount { color: #656565; }
 .courier-number {
   font-size: 28rpx;
-  margin-top: 22rpx;
+  margin-top: 16rpx;
   border-top: 2rpx dashed #F3F3F3;
   border-top: 2rpx dashed #f8f8f8;
   padding: 25rpx 0 5rpx;
@@ -803,7 +803,6 @@ defineExpose({ isShowPop })
 
   .action-row {
     text-align: right;
-    padding-top: 28rpx;
   }
 
   .btn {
@@ -812,7 +811,6 @@ defineExpose({ isShowPop })
   }
 
   .time-row {
-    padding-top: 28rpx;
     display: flex;
     justify-content: space-between;
     align-items: center;

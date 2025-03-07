@@ -199,6 +199,7 @@
 		   </view>
 		 </view>
 		 <view class="receipt-tip"
+		  style="margin-top: 40rpx;"
 		   v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
 		   卖家催收了该订单，记得确认收货哦～
 		   <image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
