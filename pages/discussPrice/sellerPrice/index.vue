@@ -316,8 +316,7 @@
 	const rateId = ref('');
 
 	const clickLxmj = (item) => {
-		let oppositeUserId = ifmyYijia ? item.sellUserId : item.buyUserId
-		url: '/pages/order/confirmOrder/index?bargainId=' + bargainId.value
+		let oppositeUserId = ifmyYijia.value ? item.sellUserId : item.buyUserId
 		let publishProInfo = {
 			"productName": item.productName,
 			"totalSellingPrice": item.sumReferencePrice,

@@ -1,7 +1,4 @@
 export default publishPopupView
-import { ref, computed } from "vue"
-// 是否绑定银行卡
-const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
 const imageZoom = {
 	top: '0px',
@@ -11,9 +8,6 @@ const imageZoom = {
 }
 
 function publishPopupView() {
-
-	//是否绑定银行卡判断
-	// console.log('实名认证判断==', isAuthenticationBank.value)
 
 	let screenWidth = plus.screen.resolutionWidth
 	let oldScreenWidth = plus.screen.resolutionWidth
