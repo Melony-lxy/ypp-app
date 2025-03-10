@@ -139,7 +139,7 @@ export default function publishPopupViewH5() {
 	// 判断是否显示提示视图
 	let ifSelect = uni.getStorageSync('open_tip') || 0;
 	if (ifSelect == 0) {
-		// publishPopupTipViewH5();
+		publishPopupTipViewH5();
 	}
 }
 

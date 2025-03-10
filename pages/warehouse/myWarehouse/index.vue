@@ -226,21 +226,6 @@
 			</uni-popup>
 		</view>
 
-		<!-- <view>
-			<uni-popup ref="popupPeihao8t" type="center">
-				<view class="view-popup-peihao view-popup-peihao_8t">
-					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
-						<view class="view-ph-list" v-for="item in tail8SameList">
-							<text class="text-aa">{{item.type=='1'?'散钞':''}}{{item.type=='2'?'标十':''}}{{item.type=='3'?'标百':''}}</text>
-							<text class="text-bb">{{item.firstNumber}}{{item.lastNumber?'…':''}}{{item.lastNumber}}</text>
-						</view>
-					</view>
-					<view class="view-button" style="margin-left: 68rpx;" @click="jumpRecordetail"></view>
-				</view>
-				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
-				</image>
-			</uni-popup>
-		</view> -->
 		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
 
 		<view>
@@ -263,6 +248,17 @@
 		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
+		
+		<view>
+			<uni-popup ref="popXuanRuku" type="right" mask-background-color="rgba(248, 248, 248, 0)">
+				<view class="pop-chaxun">
+					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
+					<view class="view-box">
+						<text class="text-xuanze-zi" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item.productName}}</text>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
@@ -416,8 +412,14 @@
 		});
 	};
 	const jumpAdd = () => {
+		
+	};const jumpAddIamge = () => {
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
+		});
+	};const jumpAddExcel = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/addWarehouseExcel/addExcel'
 		});
 	};
 	const clickGoPei8t = () => {
@@ -1293,7 +1295,9 @@
 						margin-bottom: 10rpx;
 						/* 控制上下间距 */
 						padding: 12rpx 28rpx;
-						text-align: center;
+						// text-align: center;
+						display: flex;
+						align-items: center;
 
 						.text-tag-name {
 							font-weight: 400;
@@ -1457,12 +1461,6 @@
 			background: url('/static/images/warehouse/addWarehouse/peihao_pop_100.png');
 			width: 712rpx;
 			height: 754rpx;
-		}
-
-		.view-popup-peihao_8t {
-			background: url('/static/images/warehouse/addWarehouse/peihao_pop_mixed.png');
-			width: 640rpx;
-			height: 832rpx;
 		}
 
 		.view-popup-peihao_8t_self {
