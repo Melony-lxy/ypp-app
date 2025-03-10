@@ -1,11 +1,13 @@
 export const BanknoteCaregoryEnum = {
 	LOONG_2024_BANKNOTE: {
 		code: 'dc2456b4c0c246eeadfa8161e394f93a',
-		info: '2024年贺岁纪念钞'
+		info: '2024年贺岁纪念钞',
+		xunhaoName: '2024龙钞'
 	},
 	SNAKE_2025_BANKNOTE: {
 		code: 'dc2456b4c0c246eeadfa8161e394f94a',
-		info: '2025年贺岁纪念钞'
+		info: '2025年贺岁纪念钞',
+		xunhaoName: '2025蛇钞'
 	},
 	LOONG_SNAKE_BANKNOTE: {
 		code: 'dc2456b4c0c246eeadfa8161e394f95a',

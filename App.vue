@@ -106,6 +106,7 @@
 			invoke(e) {
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
+					'/pages/warehouse/numberDefaultDetail/index',
 					'/pages/information/MyPublish/detail'
 				]
 				let ifContain = false;
