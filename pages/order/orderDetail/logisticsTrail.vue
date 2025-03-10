@@ -224,6 +224,7 @@ onLoad((e) => {
 	color: #2C2E3A;
     z-index: 999999999999999 !important;
 	background: #fff;
+	box-sizing: content-box;
     // display: flex;
     // justify-content: space-between;
     // align-items: center;
@@ -333,8 +334,8 @@ onLoad((e) => {
     &:before {
       position: absolute;
       content: '';
-      left: -7rpx;
-      top: 1rpx;
+      left: -8rpx;
+      top: 0;
       width: 12rpx;
       height: 12rpx;
       background: #FFFFFF;
