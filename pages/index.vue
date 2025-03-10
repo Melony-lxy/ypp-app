@@ -36,34 +36,34 @@
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 				</view>
-			  <view class="search-match-panel">
-				<view class="left-search" @tap="oneTouchSearchPop.open()">
-				  <view class="times"><text class="cell">今日剩余{{ searchTimes }}次</text></view>
-				  <view class="head-title">
-					<image src="/static/images/home/cj-icon.png"></image>一键查价
-				  </view>
-				  <view class="sub-desc">识别号码/精准报价</view>
-				</view>
-
-				<view class="right-match">
-				  <view class="match-top" @tap="oneTouchMatchPop.open()">
-					<view class="head-title">
-					  <image src="/static/images/home/ph-icon.png"></image>一键配号
+				<view class="search-match-panel">
+					<view class="left-search" @tap="oneTouchSearchPop.open()">
+						<view class="times"><text class="cell">今日剩余{{ searchTimes }}次</text></view>
+						<view class="head-title">
+							<image src="/static/images/home/cj-icon.png"></image>一键查价
+						</view>
+						<view class="sub-desc">识别号码/精准报价</view>
 					</view>
-					<view class="sub-desc">生肖钞配号/价值翻倍</view>
-				  </view>
 
-				  <view class="findNumber-bottom">
-					<view class="times"><text class="cell">今日剩余100次</text></view>
-					<view class="head-title">
-					  <image src="/static/images/home/xh-icon.png"></image>一键寻号
+					<view class="right-match">
+						<view class="match-top" @tap="oneTouchMatchPop.open()">
+							<view class="head-title">
+								<image src="/static/images/home/ph-icon.png"></image>一键配号
+							</view>
+							<view class="sub-desc">生肖钞配号/价值翻倍</view>
+						</view>
+
+						<view class="findNumber-bottom" @tap="oneTouchFindJump">
+							<view class="times"><text class="cell">今日剩余100次</text></view>
+							<view class="head-title">
+								<image src="/static/images/home/xh-icon.png"></image>一键寻号
+							</view>
+							<view class="sub-desc">心仪号码/快速匹配</view>
+						</view>
 					</view>
-					<view class="sub-desc">心仪号码/快速匹配</view>
-				  </view>
 				</view>
-			  </view>
 				<!-- 一键查价配号 -->
-		<!-- 		<view class="one-touch-panel">
+				<!-- 		<view class="one-touch-panel">
 					<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
 						<view class="left-times">今日剩余{{ searchTimes }}次</view>
 						<image class="image-pic" src="/static/images/home/input.png"></image>
@@ -276,10 +276,15 @@
 		uni.navigateTo({
 			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
 		});
-		// uni.showToast({
-		// 	icon: 'none',
-		// 	title: '热点功能即将开放，敬请期待'
-		// })
+	}
+	const oneTouchFindJump = () => {
+		// uni.navigateTo({
+		// 	url: '/pages/warehouse/addWarehouseExcel/addExcel'
+		// });
+		uni.showToast({
+			icon: 'none',
+			title: '一键寻号功能即将开放，敬请期待'
+		})
 	}
 
 
@@ -445,140 +450,141 @@
 </script>
 
 <style scoped lang="scss">
-    .search-match-panel {
-      display: flex;
-      justify-content: space-between;
-      margin: 0 28rpx;
-      padding-top: 20rpx;
-    
-      .left-search {
-        width: 336rpx;
-        height: 299rpx;
-        background: url('/static/images/home/yjcj-bg.png') no-repeat;
-        background-size: 100% 100%;
-        margin-right: 22rpx;
-    
-        &:active {
-          opacity: 0.9;
-        }
-      }
-    
-      .times {
-        text-align: right;
-    
-        .cell {
-          width: 176rpx;
-          height: 40rpx;
-          background: url('/static/images/home/times-bg1.png') no-repeat;
-          background-size: 100 100%;
-          display: inline-block;
-          font-weight: 600;
-          font-size: 20rpx;
-          color: #FFF300;
-          text-align: center;
-          line-height: 40rpx;
-          vertical-align: top;
-          padding-left: 16rpx;
-          box-sizing: border-box;
-        }
-      }
-    
-      .head-title {
-        font-weight: 600;
-        font-size: 30rpx;
-        color: #FFFFFF;
-        line-height: 40rpx;
-        margin-left: 16rpx;
-        margin-bottom: 12rpx;
-    
-        image {
-          width: 30rpx;
-          height: 32rpx;
-          display: inline-block;
-          margin-right: 6rpx;
-          vertical-align: middle;
-          margin-top: -6rpx;
-        }
-      }
-    
-      .sub-desc {
-        background: rgba(255, 171, 0, 0.21);
-        border-radius: 4rpx;
-        width: 232rpx;
-        height: 36rpx;
-        padding-left: 8rpx;
-        font-weight: 400;
-        font-size: 24rpx;
-        color: #FFFFFF;
-        line-height: 36rpx;
-        margin-left: 12rpx;
-      }
-    
-      .right-match {
-        flex: 1;
-    
-        .head-title {
-          margin: 0;
-        }
-    
-        .sub-desc {
-          padding: 0;
-          background: none;
-          margin: 0;
-          font-size: 22rpx;
-        }
-    
-        .match-top,
-        .findNumber-bottom {
-          height: 140rpx;
-          box-sizing: border-box;
-          padding-left: 18rpx;
-    
-          &:active {
-            opacity: 0.9;
-          }
-        }
-    
-        .match-top {
-          background: url('/static/images/home/yjph-bg.png') no-repeat;
-          background-size: 100% 100%;
-          margin-bottom: 20rpx;
-          padding-top: 24rpx;
-    
-          .head-title image {
-            width: 32rpx;
-            height: 30rpx;
-          }
-        }
-    
-        .findNumber-bottom {
-          background: url('/static/images/home/yjxh-bg.png') no-repeat;
-          background-size: 100% 100%;
-    
-          .times {
-            .cell {
-              color: #FF5500;
-              background: url('/static/images/home/times-bg2.png') no-repeat;
-              background-size: 100% 100%;
-            }
-          }
-    
-          .head-title {
-            color: #2C2E3A;
-            margin-top: -12rpx;
-    
-            image {
-              width: 38rpx;
-              height: 26rpx;
-            }
-          }
-    
-          .sub-desc {
-            color: #2C2E3A;
-          }
-        }
-      }
-    }
+	.search-match-panel {
+		display: flex;
+		justify-content: space-between;
+		margin: 0 28rpx;
+		padding-top: 20rpx;
+
+		.left-search {
+			width: 336rpx;
+			height: 299rpx;
+			background: url('/static/images/home/yjcj-bg.png') no-repeat;
+			background-size: 100% 100%;
+			margin-right: 22rpx;
+
+			&:active {
+				opacity: 0.9;
+			}
+		}
+
+		.times {
+			text-align: right;
+
+			.cell {
+				width: 176rpx;
+				height: 40rpx;
+				background: url('/static/images/home/times-bg1.png') no-repeat;
+				background-size: 100 100%;
+				display: inline-block;
+				font-weight: 600;
+				font-size: 20rpx;
+				color: #FFF300;
+				text-align: center;
+				line-height: 40rpx;
+				vertical-align: top;
+				padding-left: 16rpx;
+				box-sizing: border-box;
+			}
+		}
+
+		.head-title {
+			font-weight: 600;
+			font-size: 30rpx;
+			color: #FFFFFF;
+			line-height: 40rpx;
+			margin-left: 16rpx;
+			margin-bottom: 12rpx;
+
+			image {
+				width: 30rpx;
+				height: 32rpx;
+				display: inline-block;
+				margin-right: 6rpx;
+				vertical-align: middle;
+				margin-top: -6rpx;
+			}
+		}
+
+		.sub-desc {
+			background: rgba(255, 171, 0, 0.21);
+			border-radius: 4rpx;
+			width: 232rpx;
+			height: 36rpx;
+			padding-left: 8rpx;
+			font-weight: 400;
+			font-size: 24rpx;
+			color: #FFFFFF;
+			line-height: 36rpx;
+			margin-left: 12rpx;
+		}
+
+		.right-match {
+			flex: 1;
+
+			.head-title {
+				margin: 0;
+			}
+
+			.sub-desc {
+				padding: 0;
+				background: none;
+				margin: 0;
+				font-size: 22rpx;
+			}
+
+			.match-top,
+			.findNumber-bottom {
+				height: 140rpx;
+				box-sizing: border-box;
+				padding-left: 18rpx;
+
+				&:active {
+					opacity: 0.9;
+				}
+			}
+
+			.match-top {
+				background: url('/static/images/home/yjph-bg.png') no-repeat;
+				background-size: 100% 100%;
+				margin-bottom: 20rpx;
+				padding-top: 24rpx;
+
+				.head-title image {
+					width: 32rpx;
+					height: 30rpx;
+				}
+			}
+
+			.findNumber-bottom {
+				background: url('/static/images/home/yjxh-bg.png') no-repeat;
+				background-size: 100% 100%;
+
+				.times {
+					.cell {
+						color: #FF5500;
+						background: url('/static/images/home/times-bg2.png') no-repeat;
+						background-size: 100% 100%;
+					}
+				}
+
+				.head-title {
+					color: #2C2E3A;
+					margin-top: -12rpx;
+
+					image {
+						width: 38rpx;
+						height: 26rpx;
+					}
+				}
+
+				.sub-desc {
+					color: #2C2E3A;
+				}
+			}
+		}
+	}
+
 	.hot-info {
 		padding: 0 !important;
 		display: flex;
