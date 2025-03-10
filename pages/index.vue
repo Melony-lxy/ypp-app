@@ -53,7 +53,7 @@
 					<view class="sub-desc">生肖钞配号/价值翻倍</view>
 				  </view>
 
-				  <view class="findNumber-bottom">
+				  <view class="findNumber-bottom" @tap="showOpenMsg">
 					<view class="times"><text class="cell">今日剩余100次</text></view>
 					<view class="head-title">
 					  <image src="/static/images/home/xh-icon.png"></image>一键寻号
@@ -197,6 +197,13 @@
 	const platform = ref('');
 	const paging = ref(null)
 	const dataList = ref([])
+	const showOpenMsg = () => {
+	  uni.showToast({
+	  	title: '该功能暂未开放,敬请期待',
+	  	duration: 2000,
+	  	icon:"none"
+	  })
+	}
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
