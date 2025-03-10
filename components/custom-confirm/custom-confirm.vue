@@ -55,6 +55,7 @@ const close = ()=> {
 }
 const submitHandle = () => {
   if(emits('sumitEvent')) emits('sumitEvent')
+  customConfirm.value.close()
 }
 
 // const confirm = () => {

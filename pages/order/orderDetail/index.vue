@@ -285,7 +285,7 @@ import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue
 import EditPrice from '../components/EditPrice.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList, deepCopy } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
 import { computed, reactive, ref, nextTick } from 'vue'
 const IS_SHOW_ALL = ref(false)
 const orderStatus = ref('')
@@ -376,10 +376,8 @@ const selectAfterSalesDom = ref(null)
 //isUpdate是否更新售后，只显示退款
 const applyAfterSales = (orderSource, item, isUpdate = false) => {
   isShowAfterSales.value = true
-  const obj = deepCopy(item)
-  obj.orderSource = orderSource
   nextTick(() => {
-	 selectAfterSalesDom.value.openPop(obj, isUpdate)
+	 selectAfterSalesDom.value.openPop({...item, orderSource}, isUpdate)
   })
 }
 //售后 跳回列表售后

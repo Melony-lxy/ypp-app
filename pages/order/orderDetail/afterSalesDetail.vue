@@ -91,13 +91,13 @@
           电话
         </button>
         <!-- 买家 -->
+		
         <block v-if="pageType == 1">
           <!-- 买家售后 -->
-          <view class="right-info">
+          <view class="right-info" v-if="orderStatus !== 99010">
             <view class="btn-group">
               <!-- 等待卖家处理 -->
               <block v-if="(orderStatus === 99001)">
-                <button class="btn" @tap="applyAfterSales(orderSource, dataInfo, true)">更新售后</button>
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
               <!-- 卖家已拒绝您的申请 -->
@@ -116,6 +116,7 @@
                   <button class="btn btn-confirm">去退货</button>
                 </navigator>
               </block>
+			  
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
 				<template v-if="!afterSaleDetailVO.dealWithResult">
@@ -199,7 +200,7 @@
 
 <script setup>
 import { getBuyerOrderDetail, getSellerOrderDetail } from '@/api/order/order.js'
-import { confirmAfterSales, cancelAfterSales, confirmReturnItem, urgShipAfterSaleItems, urgAfterSaleSentItem } from '@/api/order/order.js'
+import { confirmAfterSales, cancelAfterSales, confirmReturnItem, urgShipAfterSaleItems, urgAfterSaleSentItem, platformIntervention } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
@@ -347,7 +348,7 @@ const platformInterventionHandle = async() => {
   const res = await platformIntervention({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
   if(res.code !== 200) return
   uni.showToast({
-  	title: '操作成功',
+  	title: '平台介入成功',
   	duration: 2000,
   	icon:"none"
   })
@@ -404,10 +405,8 @@ const selectAfterSalesDom = ref(null)
 //isUpdate是否更新售后，只显示退款
 const applyAfterSales = (orderSource, item, isUpdate = false) => {
   isShowAfterSales.value = true
-  const obj = deepCopy(item)
-  obj.orderSource = orderSource
   nextTick(() => {
-    selectAfterSalesDom.value.openPop(obj, isUpdate)
+    selectAfterSalesDom.value.openPop({...item, orderSource}, isUpdate)
   })
 }
 
@@ -449,6 +448,8 @@ onLoad((e) => {
 	font-size: 28rpx;
 	color: #2C2E3A;
 	font-weight: normal;
+	
+	&:after { display: none;}
   }
   .tradingMargin-tip {
     color: #ABABAB;

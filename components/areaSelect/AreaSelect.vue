@@ -118,7 +118,7 @@
 			quIndex.value = index;
 			areaAll.value = '';
 			areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
-			popupArea.value.close();
+			
 			areaTab.value = 0;
 			let obj = {
 				shengCode: shengCode.value,
@@ -130,6 +130,7 @@
 				areaAll: areaAll.value
 			}
 			emit('optionSelected', obj);
+			popupArea.value.close();
 		} else {}
 	};
 

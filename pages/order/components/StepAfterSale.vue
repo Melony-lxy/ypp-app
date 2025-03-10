@@ -13,7 +13,7 @@
       <view class="title ver-mid">
         <view>平台介入中</view>
         <view class="view-history">
-          <navigator url="/pages/order/adduceEvidence/history">
+          <navigator :url="`/pages/order/adduceEvidence/history?platformAfterSalesCode=${data.platformAfterSalesCode}`">
             历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
           </navigator>
         </view>
@@ -27,7 +27,7 @@
 	  <view class="title ver-mid" style="margin-bottom: 40rpx;">
 	    <view>平台介入已结束</view>
 	    <view class="view-history">
-	      <navigator url="/pages/order/adduceEvidence/history">
+	      <navigator :url="`/pages/order/adduceEvidence/history?platformAfterSalesCode=${data.platformAfterSalesCode}`">
 	        历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
 	      </navigator>
 	    </view>
@@ -50,13 +50,14 @@
           <view>
             <image class="info-icon" src="/static/images/order/info.png"></image>卖家已拒绝
           </view>
-          <view class="view-history">
+    <!--      <view class="view-history">
             <navigator url="/pages/order/adduceEvidence/history">
               历史举证<image class="arrow-icon" src="/static/images/order/arr-right.png"></image>
             </navigator>
-          </view>
+          </view> -->
         </view>
         <view class="desc-orange">{{ data.reason }}</view>
+		<view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.unAgreePictUrls.length">上传图片</view>
         <view class="image-list">
           <view class="image-cell" v-for="img in data.unAgreePictUrls">
             <image :data-src="img" mode="aspectFit" :src="img" @tap="previewImage(img, data.unAgreePictUrls)"></image>
@@ -84,13 +85,41 @@
 	      商品已寄回，请您耐心等待卖家处理
 	    </view>
 	  </block>
+	  <!-- 退货拒绝 -->
+	  <block v-if="orderStatus === 99006">
+	   <view class="title ver-mid">
+	     <view>
+	       <uni-icons style="vertical-align: middle; display: inline-block; margin: -8rpx 8rpx 0 0;" class="refuse-icon" type="clear" size="24" color="#FFC400"></uni-icons>卖家已拒绝此售后
+	     </view>
+	   </view>
+	  <view style="margin-top: 12rpx;" class="desc-orange">{{ data.rejectAcceptReason }}</view>
+	  <view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.rejectAcceptUrls.length">上传图片/视频：</view>
+	  <view class="image-list">
+	    <view class="image-cell" v-for="img in data.rejectAcceptUrls">
+	      <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.rejectAcceptUrls)">
+	      </image>
+	    </view>
+	  </view>
+	  </block>
+	  <block v-if="orderStatus === 99010">
+	    <view class="title ver-mid">
+	      <view>
+	        <image class="info-icon" src="/static/images/order/success.png"></image>退款成功 ¥{{ data.refundAmt }}
+	      </view>
+	    </view>
+	    <view class="order-item">
+	      <label>退款时间:</label>
+	      <view class="value">{{ data.refundTime }}</view>
+	    </view>
+	  </block>
     </block>
     <!-- 卖家 -->
     <block v-if="pageType == 2">
       <block v-if="orderStatus === 99002">
         <block v-if="data.reason">
-          <view class="title font30">您已拒绝此售后</view>
+          <view class="title font30"><uni-icons style="vertical-align: middle; display: inline-block; margin: -8rpx 8rpx 0 0;" class="refuse-icon" type="clear" size="24" color="#FFC400"></uni-icons>您已拒绝此售后</view>
           <view class="desc-orange">{{ data.reason }}</view>
+		  <view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.unAgreePictUrls.length">上传图片</view>
           <view class="image-list">
             <view class="image-cell" v-for="img in data.unAgreePictUrls">
               <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.unAgreePictUrls)"></image>
@@ -114,6 +143,22 @@
           </view>
         </view>
       </block>
+	  <!-- 退货拒绝 -->
+	  <block v-if="orderStatus === 99006">
+	   <view class="title ver-mid">
+	     <view>
+	       <uni-icons style="vertical-align: middle; display: inline-block; margin: -8rpx 8rpx 0 0;" class="refuse-icon" type="clear" size="24" color="#FFC400"></uni-icons>您已拒绝此售后
+	     </view>
+	   </view>
+	  <view style="margin-top: 12rpx;" class="desc-orange">{{ data.rejectAcceptReason }}</view>
+	  <view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.rejectAcceptUrls.length">举证上传图片/视频：</view>
+	  <view class="image-list">
+	    <view class="image-cell" v-for="img in data.rejectAcceptUrls">
+	      <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.rejectAcceptUrls)">
+	      </image>
+	    </view>
+	  </view>
+	  </block>
       <!-- 退款完毕 -->
       <block v-if="orderStatus === 99010">
         <view class="title ver-mid">
@@ -131,7 +176,7 @@
         </view>
         <view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
         <view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
-        <view style="color: #ABABAB; padding: 22rpx 0 6rpx;">退款上传图片</view>
+        <view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.submitAfterReasonPictUrls.length">退款上传图片</view>
         <view class="image-list">
           <view class="image-cell" v-for="img in data.submitAfterReasonPictUrls">
             <image :data-src="img" mode="aspectFit" :src="img" @tap="previewImage(img, data.submitAfterReasonPictUrls)">
@@ -195,7 +240,6 @@ const previewImage = (i, list) => {
 <style scoped lang="scss">
 .step-section {
   display: flex;
-
   .step-cell {
     flex: 1;
     position: relative;

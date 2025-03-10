@@ -80,12 +80,16 @@
             :uploadUrl="formData.submitAfterReasonPictUrls.join(',')" />
           <!-- 仅退款可以修改金额 -->
           <view class="ver-mid item-row" v-if="formData.reason == 23">
-            <view class="label">退款金额</view>
+            <view class="label">申请退款金额</view>
             <view class="value">
               <input class="input" v-model="refundPrice" placeholder="请输入" />
               <image class="edit" src="/static/images/order/edit-icon.png"></image>
             </view>
           </view>
+		  <view class="ver-mid item-row" v-if="formData.reason == 22">
+		    <view class="label">申请退款金额</view>
+		    <view class="value">¥{{ data.totalPrice }}</view>
+		  </view>
 
 		  <block v-if="data.needMargin">
           <!-- 与描述不符，物品损坏 -->
@@ -172,6 +176,14 @@ const isUpdate = ref(false)
 const afterSaleCode = ref('')
 const marginMsg = ref('')
 const violationRecord = ref('') //1 - 表示有违规记录
+const formDom = ref(null)
+const formData = reactive({
+  type: 1,
+  reason: '',
+  // otherReasonDesc: '',
+  submitAfterReasonPictUrls: []
+})
+
 const typeList = ref([
   { value: 1, name: '退货退款', des: '已收到物品' },
   { value: 2, name: '仅退款', des: '未收到物品' }
@@ -205,7 +217,7 @@ const imageList = computed(() => {
   return [..._itemImageUrl, ..._pictureDetails]
 })
 const openPop = (v, _isUpdate) => {
-  data.value = deepCopy(v)
+  data.value = v
   isUpdate.value = _isUpdate
   if (_isUpdate) {
     formData.type = 2
@@ -216,12 +228,12 @@ const openPop = (v, _isUpdate) => {
   if (v.trackingNumber) {
     reBackReason2List.value = [
       { text: '未收到货', value: 22 },
-      { text: '与商家协商一致', value: 23 }
+      { text: '与商家协商一致', value: 23, msg: '将各自退回双方保证金' }
     ]
   } else {
     reBackReason2List.value = [
       { text: '未发货', value: 21 },
-      { text: '与商家协商一致', value: 23 }
+      { text: '与商家协商一致', value: 23, msg: '将各自退回双方保证金' }
     ]
   }
   refundPrice.value = v.totalPrice
@@ -234,19 +246,7 @@ const closePop = () => {
 
 const closeHandle = () => {
   closePop()
-  setTimeout(() => {
-    emit('closePop', false)
-  }, 500)
 }
-const formDom = ref(null)
-
-
-const formData = reactive({
-  type: 1,
-  reason: '',
-  // otherReasonDesc: '',
-  submitAfterReasonPictUrls: []
-})
 
 const goToPublishDetail = () => {
   const { publishId, buyerUserId, sellerUserId, orderStatus } = data.value
@@ -309,14 +309,16 @@ const submitApplyHandle = async () => {
     afterSaleTypeId: type,
     afterSaleReasonId: reason,
     // otherReasonDesc,
-    submitAfterReasonPictUrls: deepCopy(submitAfterReasonPictUrls),
+    submitAfterReasonPictUrls:submitAfterReasonPictUrls,
     refundAmt: refundPrice.value
   }
+  
   if (isUpdate.value) { params.afterSaleCode = afterSaleCode.value || '' }
   const res = isUpdate.value ? await updateAfterSales(params) : await submitAfterSales(params)
   if (res.code !== 200) return
-  emit('callBack')
   closeHandle()
+  emit('callBack')
+  // closeHandle()
 }
 
 defineExpose({ openPop })

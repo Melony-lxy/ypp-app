@@ -206,10 +206,10 @@ onLoad((e) => {
   }
 
   .map-wrap {
-    background: #fff;
-    height: 480rpx;
+    height: 440rpx;
 	margin: -4rpx;
     overflow: hidden;
+	background: #fff;
   }
 
   .nav-row {
@@ -217,7 +217,7 @@ onLoad((e) => {
     // left: 0;
     // top: 0;
 	height: 80rpx;
-	padding-top: 80rpx;
+	padding-top: 90rpx;
     width: 100%;
 	font-weight: 500;
 	font-size: 34rpx;
@@ -298,7 +298,7 @@ onLoad((e) => {
     height: 56rpx;
     margin-bottom: 30rpx;
     padding: 24rpx;
-    margin-top: 70rpx;
+    margin-top: 20rpx;
 
     .left-cell {
       .img {

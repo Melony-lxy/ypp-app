@@ -184,7 +184,7 @@
 			    class="btn" 
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-              <!-- <button class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+              <!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -228,7 +228,7 @@
 	<!-- 支付 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 选择售后类型pop -->
-	<SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
+	<SelectAfterSalesTypePop ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
   </view>
 </template>
 <script setup>
@@ -465,10 +465,8 @@ const selectAfterSalesDom = ref(null)
 //isUpdate是否更新售后，只显示退款
 const applyAfterSales = (orderSource, item, isUpdate = false) => {
   isShowAfterSales.value = true
-  let obj = deepCopy(item)
-  obj.orderSource = orderSource
   nextTick(() => {
-	 selectAfterSalesDom.value.openPop(obj, isUpdate)
+	 selectAfterSalesDom.value.openPop({...item, orderSource}, isUpdate)
   })
 }
 
@@ -479,6 +477,7 @@ const afterSalesCallBack = (title = '操作成功', tabValue = 99) => {
 		icon:"none"
 	})
 	currentTabStatus.value = tabValue
+	isShowAfterSales.value = false
 	paging.value.reload()
 }
 
@@ -487,7 +486,7 @@ const platformInterventionHandle = async(_o) => {
   const afterSaleCode = _o.afterSaleCode
   const res = await platformIntervention({ afterSaleCode })
   if(res.code !== 200) return
-  afterSalesCallBack()
+  afterSalesCallBack('平台介入成功')
 }
  
 //举证
@@ -805,6 +804,7 @@ defineExpose({ isShowPop })
 
   .action-row {
     text-align: right;
+	margin-bottom: 6rpx;
   }
 
   .btn {

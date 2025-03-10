@@ -59,7 +59,9 @@ const uploadEvidenceHandle = async () => {
   }
   const res = await uploadEvidence(params)
   if(res.code !== 200) return
-  uni.navigateTo({
+  
+
+  uni.redirectTo({
   	url: `/pages/order/adduceEvidence/history?platformAfterSalesCode=${platformAfterSalesCode.value}`
   })
 }
