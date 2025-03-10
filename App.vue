@@ -7,7 +7,8 @@
 	import { ref, computed } from 'vue';
 	import { getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
-	import publishView from '@/utils/publishView.js'
+	import publishView from '@/utils/publishView.js';
+	import publishViewH5 from '@/utils/publishViewH5.js';
 	import forceUpdateView from '@/utils/forceUpdateView.js';
 	import disableUserView from '@/utils/disableUserView.js';
 	import splashScreenView from '@/utils/splashScreenView.js';
@@ -155,7 +156,15 @@
 
 		// tabbar中间按钮点击事件
 		uni.onTabBarMidButtonTap((e) => {
+			// #ifdef APP-PLUS
 			publishView()
+			// #endif
+
+			// #ifdef H5
+			uni.hideTabBar()
+			publishViewH5()
+			// #endif
+
 		});
 
 	})

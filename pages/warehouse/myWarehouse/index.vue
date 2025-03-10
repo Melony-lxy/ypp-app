@@ -226,7 +226,7 @@
 			</uni-popup>
 		</view>
 
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupPeihao8t" type="center">
 				<view class="view-popup-peihao view-popup-peihao_8t">
 					<view class="view-ph-list-box" style="margin-left: 68rpx; margin-top: 430rpx;">
@@ -240,7 +240,8 @@
 				<image class="image-guanbi" style="margin-left: 280rpx;" @click="clickClosePeihao8t" src="/static/images/first/guanbi_white.png">
 				</image>
 			</uni-popup>
-		</view>
+		</view> -->
+		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
 
 		<view>
 			<uni-popup ref="popupPeihaoSelf8t" type="center">
@@ -273,9 +274,10 @@
 	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
 	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount } from '@/api/order/order.js';
-	import { ref, computed, onMounted, nextTick } from "vue";
+	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import Pei8Tong from '@/components/pei8Tong/Pei8Tong.vue';
 	//提现前实名认证
 	const authenticationPopDom = ref(null)
 	const withdrawalHandle = () => {
@@ -310,7 +312,7 @@
 	const popup = ref(null);
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
-	const popupPeihao8t = ref(null);
+	const popupPeihao8t = ref(false);
 	const popupPeihaoSelf8t = ref(null);
 
 	const matchSuccessList = ref([]);
@@ -497,10 +499,12 @@
 		productCategoryId.value = productCategoryIdCan;
 		productTempId.value = productTempIdCan;
 		uni.setStorageSync('productType', productCategoryId.value);
+		uni.hideTabBar();
 		popup.value.open();
 	};
 	const closePopup = () => {
 		popup.value.close()
+		uni.showTabBar()
 	}
 	const clickClosePeihao = () => {
 		popupPeihao.value.close()
@@ -509,7 +513,9 @@
 		popupPeihao100.value.close()
 	}
 	const clickClosePeihao8t = () => {
-		popupPeihao8t.value.close()
+		uni.showTabBar();
+		popupPeihao8t.value = false
+
 	}
 	const clickClosePeihaoSelf8t = () => {
 		popupPeihaoSelf8t.value.close()
@@ -535,9 +541,8 @@
 	}
 
 	onMounted(() => {
-		// popupPeihao.value.open();
-
-		// popupPeihao8t.value.open();
+		
+	
 	})
 
 	onShow(() => {
@@ -571,7 +576,8 @@
 			let msg = options.msg || '';
 			if (tail8SameList.value.length > 0) {
 				setTimeout(() => {
-					popupPeihao8t.value.open();
+					uni.hideTabBar();
+					popupPeihao8t.value = true;
 				}, 500);
 
 			} else if (tag100AddedList.value.length > 0) {

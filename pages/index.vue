@@ -337,7 +337,7 @@
 
 	const jmupToLogin = () => {
 		uni.navigateTo({
-			url: '/pages/login?tabNum=0?jumpType=self'
+			url: '/pages/login?jumpType=self'
 		});
 	};
 	const loginSuccess = () => {
