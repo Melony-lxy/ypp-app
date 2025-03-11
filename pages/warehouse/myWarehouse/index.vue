@@ -179,7 +179,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		
+
 		<view>
 			<uni-popup ref="popupPeihao" type="center">
 				<view class="view-popup-peihao view-popup-peihao_pt">
@@ -212,7 +212,7 @@
 			</uni-popup>
 		</view>
 
-		
+
 
 		<view>
 			<uni-popup ref="popupPeihaoSelf8t" type="center">
@@ -240,7 +240,13 @@
 				<view class="pop-chaxun">
 					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
 					<view class="view-box">
-						<text class="text-xuanze-zi" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item.productName}}</text>
+						<view class="text-xuanze-zi" @click="jumpAddIamge">
+							<image class="image-qian1" src="/static/images/warehouse/addWarehouseExcel/photo_import.png"></image>
+							拍照录入
+						</view>
+						<view class="text-xuanze-zi" @click="jumpAddExcel">
+							<image class="image-qian2" src="/static/images/warehouse/addWarehouseExcel/excel_import.png"></image>表格录入
+						</view>
 					</view>
 				</view>
 			</uni-popup>
@@ -296,6 +302,7 @@
 	const popupPeihao100 = ref(null);
 	const popupPeihao8t = ref(false);
 	const popupPeihaoSelf8t = ref(null);
+	const popXuanRuku = ref(null);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
@@ -315,6 +322,8 @@
 
 	const productCategoryId = ref('');
 	const productTempId = ref('');
+
+	const addSelectList = ref([])
 
 	const queryList = (pageNo, pageSize) => {
 
@@ -398,14 +407,16 @@
 		});
 	};
 	const jumpAdd = () => {
-		jumpAddIamge();
+		popXuanRuku.value.open();
 	};
 	const jumpAddIamge = () => {
+		popXuanRuku.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
 		});
 	};
 	const jumpAddExcel = () => {
+		popXuanRuku.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouseExcel/addExcel'
 		});
@@ -679,7 +690,7 @@
 
 				.text-gchy {
 					margin-left: 46rpx;
-					width: 112rpx;
+					// width: 112rpx;
 					height: 28rpx;
 					font-weight: 500;
 					font-size: 28rpx;
@@ -688,7 +699,7 @@
 				}
 
 				.text-gchy-why {
-					width: 168rpx;
+					// width: 168rpx;
 					height: 24rpx;
 					font-weight: 400;
 					font-size: 24rpx;
@@ -1460,6 +1471,63 @@
 			margin-left: 330rpx;
 		}
 
+		.pop-chaxun {
+			width: 220rpx;
+			display: flex;
+			flex-direction: column;
+
+			margin-right: 30rpx;
+			margin-top: 190rpx;
+
+			.view-box {
+				background: #F8F8F8;
+				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: column;
+				padding-top: 5rpx;
+				padding-bottom: 5rpx;
+				margin-top: -2rpx;
+				// border: 1rpx solid;
+
+			}
+
+			.image-heijian {
+				width: 20rpx;
+				height: 14rpx;
+				margin-left: 150rpx;
+			}
+
+			.text-xuanze-zi {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				height: 76rpx;
+				padding-left: 28rpx;
+				// margin-top: 5rpx;
+				display: flex;
+				align-items: center;
+				// border: 1rpx solid;
+
+				// 点击时的样式
+				&:active {
+					background: #EEEEEE;
+				}
+
+				.image-qian1 {
+					width: 28rpx;
+					height: 28rpx;
+					margin-right: 14rpx;
+				}
+
+				.image-qian2 {
+					width: 26rpx;
+					height: 30rpx;
+					margin-right: 18rpx;
+				}
+			}
+		}
 
 	}
 </style>

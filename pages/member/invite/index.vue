@@ -82,7 +82,7 @@
 			ctx.drawImage(headBackground, 3, 0, 327, 177); // 654rpx -> 327px, 354rpx -> 177px
 
 			// 3. 绘制头像
-			// ctx.drawImage('/static/images/profile.png', 20, 26, 58, 58);
+			ctx.drawImage('/static/images/profile.png', 20, 26, 58, 58);
 			ctx.drawImage(avatar.value, 20, 26, 58, 58);
 
 			// 4. 绘制名称
@@ -138,6 +138,7 @@
 				uni.canvasToTempFilePath({
 					canvasId: 'myCanvas',
 					success: (res) => {
+						console.log(JSON.stringify(res))
 						imagePath.value = res.tempFilePath;
 						resolve(res.tempFilePath);
 					},
@@ -183,7 +184,9 @@
 
 		try {
 			await uni.shareWithSystem({
-				summary: '',
+				type: 'image',
+				summary: '邀请码分享',
+				href: '',
 				imageUrl: imagePath.value,
 			});
 		} catch (error) {

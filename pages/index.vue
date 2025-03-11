@@ -278,13 +278,13 @@
 		});
 	}
 	const oneTouchFindJump = () => {
-		// uni.navigateTo({
-		// 	url: '/pages/warehouse/addWarehouseExcel/addExcel'
-		// });
-		uni.showToast({
-			icon: 'none',
-			title: '一键寻号功能即将开放，敬请期待'
-		})
+		uni.navigateTo({
+			url: '/pages/first/searchNumber/searchNumber'
+		});
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '一键寻号功能即将开放，敬请期待'
+		// })
 	}
 
 

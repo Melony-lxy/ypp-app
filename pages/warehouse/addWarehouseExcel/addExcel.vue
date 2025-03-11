@@ -58,8 +58,8 @@
 		</view>
 		<view class="view-bottom">
 			<view class="view-tishi">*数据录入规则：1000张以内自动导入成功，超量需审核通过后方可录入。</view>
-			<label class="button-white">点击下载表格</label>
-			<label class="button-yellow">点击导入表格</label>
+			<label class="button-white" @click="clickDownload">点击下载表格</label>
+			<label class="button-yellow" @click="clickImport">点击导入表格</label>
 		</view>
 	</view>
 </template>
@@ -70,6 +70,75 @@
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
+		});
+	};
+	const clickDownload = () => {
+		// Excel模板文件的URL
+		const excelUrl = 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/yppImportTemplate.xlsx';
+
+		downloadAndSaveFile(excelUrl, 'aaa.xlsx')
+	};
+
+	/**
+	 * 下载并保存文件到指定目录
+	 * @param {string} url - 下载地址
+	 * @param {string} fileName - 文件名
+	 */
+	const downloadAndSaveFile = (url, fileName) => {
+		// #ifdef APP-PLUS
+		uni.showLoading({ title: '下载中...' });
+
+		uni.downloadFile({
+			url: url,
+			success: (res) => {
+				if (res.statusCode === 200) {
+					// 指定保存目录（这里以下载目录为例）
+					const targetDir = '_downloads/';
+
+					plus.io.resolveLocalFileSystemURL(res.tempFilePath, (entry) => {
+						entry.copyTo(plus.io.directoryDownloads, fileName, () => {
+							uni.hideLoading();
+							uni.showToast({
+								title: '保存成功',
+								icon: 'success'
+							});
+						}, (err) => {
+							uni.hideLoading();
+							uni.showToast({
+								title: '保存失败',
+								icon: 'none'
+							});
+							console.error('保存失败：', err);
+						});
+					});
+				}
+			},
+			fail: (err) => {
+				uni.hideLoading();
+				uni.showToast({
+					title: '下载失败',
+					icon: 'none'
+				});
+			}
+		});
+		// #endif
+	};
+
+	const clickImport = () => {
+		uni.chooseFile({
+			extension: '.xlsx,.xls',
+			success: (res) => {
+
+				console.log(JSON.stringify(res))
+				const filePath = res.tempFilePaths[0];
+				// 显示加载提示
+				uni.showLoading({
+					title: '正在导入...'
+				});
+
+
+
+			}
 		});
 	};
 	onLoad(() => {
@@ -206,18 +275,21 @@
 				}
 			}
 		}
-		.view-bottom{
+
+		.view-bottom {
 			flex: 1;
 			background: #FFFFFF;
 			width: 694rpx;
 			padding: 16rpx;
-			.view-tishi{
+
+			.view-tishi {
 				font-weight: 400;
 				font-size: 24rpx;
 				color: #FF5500;
 				line-height: 36rpx;
 			}
-			.button-white{
+
+			.button-white {
 				width: 316rpx;
 				height: 90rpx;
 				border-radius: 46rpx;
@@ -232,7 +304,8 @@
 				margin-top: 40rpx;
 				margin-right: 30rpx;
 			}
-			.button-yellow{
+
+			.button-yellow {
 				width: 316rpx;
 				height: 90rpx;
 				background: #FFC400;
