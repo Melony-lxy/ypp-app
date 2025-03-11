@@ -436,6 +436,14 @@ const getCrownNumbers = (arr = []) => {
 	return str.substr(1)
 }
 
+// 复制
+const copyClipboar = async(value) => {
+	uni.setClipboardData({
+		data: value,
+		success: function () {}
+	})
+}
+
 //售后拒绝
 const refuseDom = ref(null)
  // refuseType 1: 拒绝  2: 拒收
