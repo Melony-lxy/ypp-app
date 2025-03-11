@@ -33,6 +33,7 @@
 						<view v-if="!ifMember" class="view-button" @click="toMember">立即加入</view>
 						<view v-else class="view-button" @click="clickInvite">立即邀请</view>
 					</view>
+					<image @click="closePopup" class="image-close" src="/static/images/first/guanbi_white.png"></image>
 		</uni-popup>
 	</view>
 
@@ -205,5 +206,11 @@
 			left: 90rpx;
 			bottom: 36rpx;
 		}
+	}
+	.image-close{
+		width: 56rpx;
+		height: 56rpx;
+		margin-left: 282rpx;
+		margin-top: 40rpx;
 	}
 </style>

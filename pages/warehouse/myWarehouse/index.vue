@@ -12,7 +12,7 @@
 			<view class="view-member-head">
 				<text class="text-gchy">共创会员</text>
 				<text class="text-gchy-why">什么是共创会员</text>
-				<image @click="clickMember" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
+				<image @click="clickMemberJieshi" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
 			</view>
 			<view v-if="!ifMember" class="view-white">
 				<view class="view-white-line">
@@ -398,7 +398,7 @@
 		});
 	};
 	const jumpAdd = () => {
-
+		jumpAddIamge();
 	};
 	const jumpAddIamge = () => {
 		uni.navigateTo({
@@ -510,11 +510,13 @@
 	const clickClosePeihaoSelf8t = () => {
 		popupPeihaoSelf8t.value.close()
 	}
-	const clickMember = (e) => {
+	const clickMemberJieshi = (e) => {
+		uni.hideTabBar();
 		showMemberInvite.value = true;
 	};
 	const closePopupMember = () => {
 		showMemberInvite.value = false;
+		uni.showTabBar();
 	}
 
 	const loginSuccess = () => {
