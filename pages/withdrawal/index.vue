@@ -19,7 +19,7 @@
     <view class="card-section account-style ver-mid" v-if="settlementCard">
       <view class="label">到账方式</view>
       <view class="card-info">
-        <image class="bank-logo" :src="settlementCard.logo" mode="heightFix"></image>
+        <image class="bank-logo" :src="settlementCard.logo" mode="aspectFit"></image>
         <text>{{ settlementCard.cardName }}</text>
         <navigator url="/pages/information/personalBankCard/index" style="display: inline-block;">
 			<text style="color:#00B0F9; margin-left: 12rpx;">更改</text>
@@ -265,10 +265,11 @@ onShow(() => {
       font-weight: 500;
 
       .bank-logo {
-        height: 35rpx;
+        max-height: 35rpx;
+		max-width: 175rpx;
         vertical-align: middle;
         margin-right: 6rpx;
-        margin-top: -8rpx;
+        // margin-top: -8rpx;
       }
     }
 

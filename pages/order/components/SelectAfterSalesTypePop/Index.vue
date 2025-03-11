@@ -135,13 +135,6 @@
               <view class="value">{{ data.violationRecord ? `¥${data.marginAmount}` : `-¥${data.marginAmount}` }}</view>
             </view>
             <view v-if="data.violationRecord" style="color: #ABABAB; text-align: right;">由于卖家违约，此保证金已转账到您的账户</view>
-     <!--       <view class="ver-mid item-row">
-              <view class="label">退款总金额</view>
-              <view class="value">
-                <text class="refund-text">¥{{ data.violationRecord ? (data.totalPrice + data.marginAmount) :
-                  (data.totalPrice - data.marginAmount) }}</text>
-              </view>
-            </view> -->
           </block>
 		  </block>
 		  <block v-else>
@@ -163,8 +156,6 @@
 import { computed, ref, reactive, nextTick } from "vue"
 import { submitAfterSales, updateAfterSales } from '@/api/order/order.js'
 import SelectedCrownNumberList from '../SelectedCrownNumberList.vue'
-import BankNotes from "@/pages/information/goodsDetail/components/BankNotes.vue"
-import { deepCopy } from "@/utils/common"
 const emit = defineEmits(['closePop', 'callBack'])
 const popup = ref(null)
 const showType = ref(1) //2=>下一步: 确认退款信息
@@ -180,7 +171,6 @@ const formDom = ref(null)
 const formData = reactive({
   type: 1,
   reason: '',
-  // otherReasonDesc: '',
   submitAfterReasonPictUrls: []
 })
 
@@ -219,6 +209,9 @@ const imageList = computed(() => {
 const openPop = (v, _isUpdate) => {
   data.value = v
   isUpdate.value = _isUpdate
+  formData.type = 1
+  formData.submitAfterReasonPictUrls = []
+  formData.reason = ''
   if (_isUpdate) {
     formData.type = 2
     typeList.value = [{ value: 2, name: '仅退款', des: '未收到物品' }]
@@ -263,15 +256,7 @@ const rules = ref({
         errorMessage: '请选择退货原因',
       }
     ]
-  },
-  // otherReasonDesc: {
-  //   rules: [
-  //     {
-  //       required: true,
-  //       errorMessage: '请输入您的退货原因',
-  //     }
-  //   ]
-  // }
+  }
 })
 
 const getUploadImg = (v) => {
@@ -308,7 +293,6 @@ const submitApplyHandle = async () => {
     orderCode,
     afterSaleTypeId: type,
     afterSaleReasonId: reason,
-    // otherReasonDesc,
     submitAfterReasonPictUrls:submitAfterReasonPictUrls,
     refundAmt: refundPrice.value
   }
