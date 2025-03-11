@@ -92,8 +92,8 @@
 		if (payload.data === CHAT_MSG_CUSTOM_TYPE.SERVICE) {
 			extension.value = JSONToObject(payload.extension);
 		}
-		console.log('消息 messageItem:', JSON.stringify(props.messageItem));
-		console.log('消息 content:', JSON.stringify(props.content));
+		// console.log('消息 messageItem:', JSON.stringify(props.messageItem));
+		// console.log('消息 content:', JSON.stringify(props.content));
 	});
 	const openLink = (url : any) => {
 		window.open(url);

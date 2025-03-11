@@ -12,7 +12,7 @@
 				<view class="view-content-head-box">
 					<image class="avatar-image" :src="avatar"></image>
 					<view class="text-name">{{nickName}}</view>
-					<view class="text-member-code">会员码{{memberNumber}}</view>
+					<view class="text-member-code">会员码:{{memberNumber}}</view>
 				</view>
 				<image class="image-yinhao" style="margin-left: 46rpx; margin-top: 48rpx;" src="/static/images/member/up_yinhao.png"></image>
 				<view class="view-ljnw"> 每一次收藏都是传承的开始，连接财富，连接你我……</view>
@@ -25,13 +25,13 @@
 					<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png" />
 				</view>
 			</view>
-			<!-- <view class="view-button" style="margin-left: 100rpx;">
-				<image class="image-button" :src="qrCodeUrl"></image>
-				扫一扫
-			</view> -->
 			<view class="view-button" style="margin-left: 100rpx;" @click="saveToAlbum">
 				<image class="image-button" src="/static/images/member/download.png"></image>
 				下载到相册
+			</view>
+			<view class="view-button" style="margin-left: 270rpx;" @click="clickShare">
+				<image class="image-button" src="/static/images/member/share_big.png"></image>
+				分享
 			</view>
 		</view>
 		<!-- <image style="width: 670rpx; height: 888rpx; z-index: 9999;" v-if="imagePath" :src="imagePath"></image> -->
@@ -355,7 +355,7 @@
 				}
 
 				.view-yqm {
-					font-weight: 500;
+					font-weight: 400;
 					font-size: 36rpx;
 					color: #323440;
 					line-height: 28rpx;
