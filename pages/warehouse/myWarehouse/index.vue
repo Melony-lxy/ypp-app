@@ -12,9 +12,9 @@
 			<view class="view-member-head">
 				<text class="text-gchy">共创会员</text>
 				<text class="text-gchy-why">什么是共创会员</text>
-				<image @click="clickMember" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
+				<image @click="clickMemberJieshi" class="image-wenhao" src="../../../static/images/warehouse/question_mark.png"></image>
 			</view>
-			<view v-if="ifMember==0" class="view-white">
+			<view v-if="!ifMember" class="view-white">
 				<view class="view-white-line">
 					<image class="image-avatar" :src="avatar"></image>
 					<text class="text-nickname-pt">{{nickName}}</text>
@@ -179,21 +179,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<view>
-			<uni-popup ref="popupMember" type="center">
-				<view class="view-popup-member">
-					<image class="image-laba" src="/static/images/head/laba.png"></image>
-					<text class="text-article-title">成为共创会员</text>
-					<text class="text-article-content">
-						注册成为会员后，用户将获得一个唯一的邀请码，分享给他人并成功邀请注册后，邀请人将获得积分奖励。 </text>
-					<text class="text-article-content">
-						积分可以用于兑换增值服务或参加活动，随着邀请的增加，会员将解锁更多特权。当被邀请者完成特定任务时，邀请人还可以获得额外的奖励。
-					</text>
 
-					<label @click="closePopupMember" class="lable-member-queding">确定</label>
-				</view>
-			</uni-popup>
-		</view>
 		<view>
 			<uni-popup ref="popupPeihao" type="center">
 				<view class="view-popup-peihao view-popup-peihao_pt">
@@ -226,7 +212,7 @@
 			</uni-popup>
 		</view>
 
-		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
+
 
 		<view>
 			<uni-popup ref="popupPeihaoSelf8t" type="center">
@@ -243,18 +229,24 @@
 				</image>
 			</uni-popup>
 		</view>
-
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
-		
+		<MemberInvite v-if="showMemberInvite" @close="closePopupMember" />
+		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
 		<view>
 			<uni-popup ref="popXuanRuku" type="right" mask-background-color="rgba(248, 248, 248, 0)">
 				<view class="pop-chaxun">
 					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
 					<view class="view-box">
-						<text class="text-xuanze-zi" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item.productName}}</text>
+						<view class="text-xuanze-zi" @click="jumpAddIamge">
+							<image class="image-qian1" src="/static/images/warehouse/addWarehouseExcel/photo_import.png"></image>
+							拍照录入
+						</view>
+						<view class="text-xuanze-zi" @click="jumpAddExcel">
+							<image class="image-qian2" src="/static/images/warehouse/addWarehouseExcel/excel_import.png"></image>表格录入
+						</view>
 					</view>
 				</view>
 			</uni-popup>
@@ -274,6 +266,7 @@
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import Pei8Tong from '@/components/pei8Tong/Pei8Tong.vue';
+	import MemberInvite from '@/components/memberInvite/MemberInvite.vue'
 	//提现前实名认证
 	const authenticationPopDom = ref(null)
 	const withdrawalHandle = () => {
@@ -299,17 +292,17 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifSpecial = computed(() => store.state.user.ifSpecial);
 	const ifMember = computed(() => store.state.user.ifMember);
-	const inviterCode = computed(() => store.state.user.inviterCode);
 	const memberNumber = computed(() => store.state.user.memberNumber);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 
 	const isRuku = ref(0);
-	const popupMember = ref(null);
+	const showMemberInvite = ref(false)
 	const popup = ref(null);
 	const popupPeihao = ref(null);
 	const popupPeihao100 = ref(null);
 	const popupPeihao8t = ref(false);
 	const popupPeihaoSelf8t = ref(null);
+	const popXuanRuku = ref(null);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
@@ -329,6 +322,8 @@
 
 	const productCategoryId = ref('');
 	const productTempId = ref('');
+
+	const addSelectList = ref([])
 
 	const queryList = (pageNo, pageSize) => {
 
@@ -412,12 +407,16 @@
 		});
 	};
 	const jumpAdd = () => {
-		
-	};const jumpAddIamge = () => {
+		popXuanRuku.value.open();
+	};
+	const jumpAddIamge = () => {
+		popXuanRuku.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouse/index'
 		});
-	};const jumpAddExcel = () => {
+	};
+	const jumpAddExcel = () => {
+		popXuanRuku.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/addWarehouseExcel/addExcel'
 		});
@@ -522,11 +521,13 @@
 	const clickClosePeihaoSelf8t = () => {
 		popupPeihaoSelf8t.value.close()
 	}
-	const clickMember = (e) => {
-		popupMember.value.open()
+	const clickMemberJieshi = (e) => {
+		uni.hideTabBar();
+		showMemberInvite.value = true;
 	};
 	const closePopupMember = () => {
-		popupMember.value.close()
+		showMemberInvite.value = false;
+		uni.showTabBar();
 	}
 
 	const loginSuccess = () => {
@@ -543,8 +544,8 @@
 	}
 
 	onMounted(() => {
-		
-	
+
+
 	})
 
 	onShow(() => {
@@ -683,28 +684,27 @@
 
 			.view-member-head {
 				margin-top: 30rpx;
+				display: flex;
+				align-items: center;
+				// border: 1rpx solid;
 
 				.text-gchy {
 					margin-left: 46rpx;
-					width: 112rpx;
+					// width: 112rpx;
 					height: 28rpx;
 					font-weight: 500;
 					font-size: 28rpx;
 					color: #B76725;
 					line-height: 28rpx;
-					text-align: left;
-					font-style: normal;
 				}
 
 				.text-gchy-why {
-					width: 168rpx;
+					// width: 168rpx;
 					height: 24rpx;
 					font-weight: 400;
 					font-size: 24rpx;
 					color: #B76725;
 					line-height: 24rpx;
-					text-align: left;
-					font-style: normal;
 					margin-left: 10rpx;
 					margin-right: 6rpx;
 				}
@@ -1386,70 +1386,7 @@
 
 		}
 
-		.view-popup-member {
-			width: 620rpx;
-			height: 794rpx;
-			background: #FFFFFF;
-			border-radius: 24rpx;
-			display: flex;
-			flex-direction: column;
 
-			.image-laba {
-				width: 234rpx;
-				height: 188rpx;
-				margin-top: 8rpx;
-				margin-left: 196rpx;
-			}
-
-			.text-article-title {
-				margin-bottom: 12rpx;
-				font-weight: 600;
-				font-size: 36rpx;
-				color: #3E3A3A;
-				line-height: 36rpx;
-				text-align: center;
-				font-style: normal;
-			}
-
-			.text-article-content {
-				text-indent: 2em;
-				/* 设置首行缩进，调整值以满足需求 */
-				white-space: pre-wrap;
-				/* 允许换行 */
-
-				width: 544rpx;
-				// height: 350rpx;
-				margin-left: 38rpx;
-				display: block;
-				// margin-top: 12rpx;
-				font-weight: 400;
-				font-size: 30rpx;
-				color: #2C2E3B;
-				line-height: 50rpx;
-				text-align: left;
-				font-style: normal;
-			}
-
-			.lable-member-queding {
-				margin-top: 60rpx;
-				margin-left: 28rpx;
-				width: 564rpx;
-				height: 104rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				background: #FFC400;
-				border-radius: 20rpx;
-
-				font-weight: 600;
-				font-size: 36rpx;
-				color: #FFFFFF;
-				line-height: 36rpx;
-				text-align: left;
-				font-style: normal;
-			}
-
-		}
 
 		.view-popup-peihao_pt {
 			background: url('/static/images/warehouse/addWarehouse/peihao_pop.png');
@@ -1534,6 +1471,63 @@
 			margin-left: 330rpx;
 		}
 
+		.pop-chaxun {
+			width: 220rpx;
+			display: flex;
+			flex-direction: column;
+
+			margin-right: 30rpx;
+			margin-top: 190rpx;
+
+			.view-box {
+				background: #F8F8F8;
+				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: column;
+				padding-top: 5rpx;
+				padding-bottom: 5rpx;
+				margin-top: -2rpx;
+				// border: 1rpx solid;
+
+			}
+
+			.image-heijian {
+				width: 20rpx;
+				height: 14rpx;
+				margin-left: 150rpx;
+			}
+
+			.text-xuanze-zi {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				height: 76rpx;
+				padding-left: 28rpx;
+				// margin-top: 5rpx;
+				display: flex;
+				align-items: center;
+				// border: 1rpx solid;
+
+				// 点击时的样式
+				&:active {
+					background: #EEEEEE;
+				}
+
+				.image-qian1 {
+					width: 28rpx;
+					height: 28rpx;
+					margin-right: 14rpx;
+				}
+
+				.image-qian2 {
+					width: 26rpx;
+					height: 30rpx;
+					margin-right: 18rpx;
+				}
+			}
+		}
 
 	}
 </style>

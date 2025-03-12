@@ -229,7 +229,7 @@ const handleGroup = () => {
 };
 const handlePerson = () => {
  const userProfile = TUIStore.getData(StoreName.CONV, 'currentConversation').userProfile;
- console.log('当前会话信息：', JSON.stringify(userProfile));
+ // console.log('当前会话信息：', JSON.stringify(userProfile));
   uni.navigateTo({
   	url: `/pages/user/oppositeUserInfo/oppositeUserInfo?userProfileStr=${encodeURIComponent(JSON.stringify(userProfile))}`
   })
