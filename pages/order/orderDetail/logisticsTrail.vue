@@ -275,7 +275,7 @@ onLoad((e) => {
 
       .address {
         font-weight: 600;
-        font-size: 28rpx;
+        font-size: 30rpx;
         color: #2C2E3A;
         line-height: 40rpx;
         margin-bottom: 12rpx;
@@ -326,7 +326,7 @@ onLoad((e) => {
   }
 
   .item-row {
-    padding-bottom: 36rpx;
+    padding-bottom: 42rpx;
     padding-left: 28rpx;
     border-left: 1rpx dashed #ccc;
     position: relative;

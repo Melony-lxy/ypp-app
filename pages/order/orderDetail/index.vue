@@ -174,6 +174,11 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
+				  <button
+				    style="margin-left: 0;" 
+				    v-if="dataInfo.trackingCompany" 
+				    @click="viewLogisticsTrail()" 
+				    class="btn">查看物流</button>
 			      <!-- <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button> -->
 			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
@@ -250,6 +255,11 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
+					<button
+					  style="margin-left: 0;" 
+					  v-if="dataInfo.trackingCompany" 
+					  @click="viewLogisticsTrail()" 
+					  class="btn">查看物流</button>
 			      <button class="btn btn-confirm" @click="remindHandle">提醒收货</button>
 			    </view>
 			  </view>
@@ -322,6 +332,19 @@ const remindDeliverGoods = async(orderCode) => {
    	duration: 2000,
    	icon:"none"
    })
+}
+
+/**
+ * 查看无物流
+ * trackingType: 1- 订单快递查询 2-审批拒绝快递查询 3-退货快递查询
+ * trackingNumbers: 1-trackingNumber 2-rejectTrackingNumbers 3- refundTrackingNumbers
+ * trackingCompany: 1-trackingCompany 2-rejectTrackingCompany 3- refundTrackingCompany
+*/
+const viewLogisticsTrail = () => {
+  const { orderCode, trackingNumber, trackingCompany } = dataInfo.value
+  uni.navigateTo({
+  	url: `/pages/order/orderDetail/logisticsTrail?orderCode=${orderCode}&trackingNumbers=${trackingNumber}&trackingCompany=${trackingCompany}&trackingType=1`
+  })
 }
 
 //取消订单
