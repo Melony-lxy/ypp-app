@@ -209,6 +209,7 @@ const imageList = computed(() => {
 const openPop = (v, _isUpdate) => {
   data.value = v
   isUpdate.value = _isUpdate
+  showType.value = 1
   formData.type = 1
   formData.submitAfterReasonPictUrls = []
   formData.reason = ''

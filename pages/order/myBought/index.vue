@@ -184,7 +184,7 @@
 			    class="btn" 
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-              <!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+             <!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -195,7 +195,7 @@
 		   <view class="number-info">
 			 <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
 			 <text class="line">|</text>
-			 <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+			 <text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
 		   </view>
 		 </view>
 		 <view class="receipt-tip"

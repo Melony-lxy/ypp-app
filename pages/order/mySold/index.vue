@@ -224,7 +224,7 @@
 			  <view class="number-info">
 			    <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
 			    <text class="line">|</text>
-			    <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+			    <text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
 			  </view>
 			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
