@@ -5,10 +5,11 @@
 			<image class="image-image" :src="imageSrc" />
 		</view>
 		<view class="middle">
-			<text class="middle-text-name">{{recordObj.productName}}</text>
+			<view class="middle-text-name">{{recordObj.productName}}</view>
+			<text v-if="opType==2" class="middle-shz">审核中…</text>
 			<text class="middle-text-num">实际入库数量 {{recordObj.count}}</text>
 			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
-			<text class="middle-text-bz">备注：{{recordObj.remark}}</text>
+			<view v-if="opType!=2" class="middle-text-bz">备注：{{recordObj.remark}}</view>
 		</view>
 		<view class="view-ppcg" v-if="recordObj.matchSuccessList&&recordObj.matchSuccessList.length>0">
 			<text class="text-ppcg-mc">匹配成功冠号</text>
@@ -29,10 +30,9 @@
 				<text class="repeat-text-number" v-for="item in displayedNumbers">{{item}}</text>
 			</view>
 		</view>
-		<view class="foot1">
+		<view class="foot1" v-if="banknoteNumberGroupVoList&&banknoteNumberGroupVoList.length>0">
 			<view class="bai-box" v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-				<view class="view-bai-group" :class="bai.viewBaiGroup"
-					@click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,true)">
+				<view class="view-bai-group" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,true)">
 					<text class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</text>
 					<text class="text-bai-num">{{bai.banknoteQuantities}}张</text>
 					<view class="view-select-box">
@@ -43,44 +43,47 @@
 					<text class="text-bai-num">总计价格</text> -->
 				</view>
 				<view class="shi-scroll">
-					<view class="shi-box" 
-						v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
+					<view class="shi-box" v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
 						<view class="view-shi-group" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.banknoteQuantities>0)">
 							<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 						</view>
 						<view class="ge-box" :class="shi.geBox">
-							<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifExist)"
-								v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
-								<text  class="text-ge"
-									:class="ge.textGe">{{ge.twoLast}}</text>
+							<view class="view-ge" @click="jumpDetailPop('1',ge.number,'',ge.ifExist)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+								<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 							</view>
 						</view>
 					</view>
 				</view>
 			</view>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType"
-			:numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
+		<view class="view-lie-real" v-if="templateDataList&&templateDataList.length>0">
+			<view class="view-bg" style="background: #F8F8F8;position: sticky;top:0;font-weight: 400;font-size: 24rpx;color: #ABABAB;line-height: 24rpx;">
+				<view class="view-flex">行号</view>
+				<view class="view-flex">龙钞/蛇钞</view>
+				<view class="view-flex">起始号</view>
+				<view class="view-flex">数量</view>
+				<view class="view-flex">购买价格(可不填)</view>
+			</view>
+			<view class="view-bg" :style="{ background: index % 2 === 0 ? '#FFFFFF' : '#FFFBE9' }" v-for="(item, index) in templateDataList" :key="index">
+				<view class="view-flex">{{ index + 1 }}</view>
+				<view class="view-flex">{{item.productName}}</view>
+				<view class="view-flex">{{item.startNo}}</view>
+				<view class="view-flex">{{item.count}}</view>
+				<view class="view-flex"></view>
+			</view>
+		</view>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
 	</view>
 	<view class="container-huabu">
-		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"
-			@touchstart="handleCanvasTouchStart"></canvas>
-		<image v-if="imagePath" :src="imagePath"
-			style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
+		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;" @touchstart="handleCanvasTouchStart"></canvas>
+		<!-- <image v-if="imagePath" :src="imagePath" style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" /> -->
 	</view>
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		productWarehousingRecordDetailById
-	} from '@/api/product/productTemp.js';
+	import { ref, computed } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { productWarehousingRecordDetailById } from '@/api/product/productTemp.js';
 	import Pagination from '@/components/page/Pagination.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	const recordDetailId = ref('');
@@ -112,6 +115,9 @@
 		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
+	const handleCanvasTouchStart = () => {
+
+	};
 
 	// 计算显示的数字数量
 	const displayedNumbers = computed(() => {
@@ -119,6 +125,7 @@
 		return showAllFlag.value ? numbers : numbers.slice(0, 9);
 	});
 	const banknoteNumberGroupVoList = ref([]);
+	const templateDataList = ref([]);
 	// 格式化函数：固定位数，补0
 	const formatNumber = (wei, num) => {
 		return num.toString().padStart(wei, '0');
@@ -204,19 +211,15 @@
 			recordDetailId.value = options.id || "";
 			opType.value = options.opType || "";
 		}
-		if (recordDetailId.value == "") {
-			recordDetailId.value = "c1c24ef232b045c79386403d1e01604f";
-		}
-		if (opType.value == "") {
-			opType.value = 0;
-		}
 
 		productWarehousingRecordDetailById(recordDetailId.value, opType.value).then(res => {
 			if (res.code == 200) {
 				dealObj(res);
 				numTemList.value = res.data.numbers.slice(0, 100);
+				templateDataList.value = res.data.templateData;
+				console.log("templateDataList.value: " + JSON.stringify(templateDataList.value));
 				if (res.data.imageUrls && res.data.imageUrls.length > 0) {
-					imageSrc.value = res.data.imageUrls[0];
+					imageSrc.value = res.data.imageUrls[0] || '';
 				} else {
 
 					generateImage();
@@ -248,7 +251,7 @@
 		// 	lastNumber: 'J012345610'
 		// },
 		// ];
-		let banknoteNumberGroupList = res.data.banknoteNumberGroupList;
+		let banknoteNumberGroupList = res.data.banknoteNumberGroupList || [];
 		const selectSet = new Set(res.data.numbers);
 		banknoteNumberGroupList.forEach((group) => {
 			let firstNumber = group.firstNumber;
@@ -423,8 +426,11 @@
 
 		.middle {
 			width: 750rpx;
-			height: 200rpx;
+			// height: 200rpx;
 			background: #FFFFFF;
+			// border: 1rpx solid;
+			position: relative;
+			padding-bottom: 28rpx;
 
 			.middle-text-name {
 				display: block;
@@ -439,6 +445,17 @@
 				line-height: 44rpx;
 				text-align: left;
 				font-style: normal;
+			}
+
+			.middle-shz {
+				ont-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #FFC400;
+				line-height: 44rpx;
+				position: absolute;
+				right: 28rpx;
+				top: 28rpx;
 			}
 
 			.middle-text-num {
@@ -458,7 +475,7 @@
 				color: #656565;
 				line-height: 28rpx;
 				display: block;
-				margin: 28rpx;
+				margin: 28rpx 0 0 28rpx;
 			}
 		}
 
@@ -615,8 +632,11 @@
 
 		.foot1 {
 			width: 750rpx;
-			padding-bottom: 50rpx;
+			// padding-bottom: 50rpx;
 			border-top: 1rpx solid #D8D8D8;
+			margin-bottom: 200rpx;
+
+			// border: 1rpx solid;
 
 			.bai-box {
 				width: 750rpx;
@@ -852,6 +872,62 @@
 			}
 		}
 
+		.view-lie-real {
+			width: 750rpx;
+			display: flex;
+			flex-direction: column;
+			border-radius: 12rpx 12rpx 0 0;
+			// overflow-x: hidden;
+			background: #FFFFFF;
+			position: relative;
+			border-top: 1rpx solid #D8D8D8;
+			margin-bottom: 100rpx;
+			// border: 1rpx solid red;
+
+			.view-bg {
+				width: 750rpx;
+				height: 92rpx;
+				border-bottom: 1rpx solid #D8D8D8;
+				display: flex;
+				flex-direction: row;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #2C2E3A;
+				line-height: 26rpx;
+				flex-shrink: 0;
+				flex-grow: 0;
+			}
+
+			.view-flex {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+
+				&:nth-child(1) {
+					width: 80rpx;
+					border-right: 1rpx solid #D8D8D8;
+				}
+
+				&:nth-child(2) {
+					width: 132rpx;
+					border-right: 1rpx solid #D8D8D8;
+				}
+
+				&:nth-child(3) {
+					width: 198rpx;
+					border-right: 1rpx solid #D8D8D8;
+				}
+
+				&:nth-child(4) {
+					width: 108rpx;
+					border-right: 1rpx solid #D8D8D8;
+				}
+
+				&:nth-child(5) {
+					width: 224rpx;
+				}
+			}
+		}
 	}
 
 	.container-huabu {

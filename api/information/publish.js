@@ -121,3 +121,19 @@ export function getUserIdByChatId(data) {
 		data: data
 	})
 }
+
+export function batchImport(params) {
+	return request({
+		url: '/publish/batch/import',
+		method: 'post',
+		params
+	})
+}
+
+export function uploadDraft(params) {
+	return request({
+		url: '/publish/batch/uploadDraft',
+		method: 'post',
+		params
+	})
+}

@@ -94,7 +94,7 @@
 		<image v-if="isRuku==1" class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 		</image>
 		<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-		<label @click="jumpAdd()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
+		<label @click="jumpAdd2()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
 		<view class="view-page-warehouse" v-show="isRuku==0||isRuku==2">
 			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 				<template #refresher="{refresherStatus}">
@@ -235,6 +235,7 @@
 		</custom-confirm>
 		<MemberInvite v-if="showMemberInvite" @close="closePopupMember" />
 		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
+		<AddBaby v-if="showAddBabyPop" @close="clickCloseAddBabyPop" />
 		<view>
 			<uni-popup ref="popXuanRuku" type="right" mask-background-color="rgba(248, 248, 248, 0)">
 				<view class="pop-chaxun">
@@ -266,7 +267,8 @@
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import Pei8Tong from '@/components/pei8Tong/Pei8Tong.vue';
-	import MemberInvite from '@/components/memberInvite/MemberInvite.vue'
+	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
+	import AddBaby from '@/components/addBaby/AddBaby.vue';
 	//提现前实名认证
 	const authenticationPopDom = ref(null)
 	const withdrawalHandle = () => {
@@ -303,6 +305,7 @@
 	const popupPeihao8t = ref(false);
 	const popupPeihaoSelf8t = ref(null);
 	const popXuanRuku = ref(null);
+	const showAddBabyPop = ref(false);
 
 	const matchSuccessList = ref([]);
 	const tag100AddedList = ref([]);
@@ -408,6 +411,14 @@
 	};
 	const jumpAdd = () => {
 		popXuanRuku.value.open();
+	};
+	const jumpAdd2 = () => {
+		uni.hideTabBar();
+		showAddBabyPop.value = true;
+	};
+	const clickCloseAddBabyPop = () => {
+		uni.showTabBar();
+		showAddBabyPop.value = false;
 	};
 	const jumpAddIamge = () => {
 		popXuanRuku.value.close();

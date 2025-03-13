@@ -23,7 +23,7 @@
 			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 			</image>
 			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
-			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
+			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-loose" v-show="!ifFirst">
 			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
@@ -126,6 +126,7 @@
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
 		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
+		<AddBaby v-if="showAddBabyPop" :productCategoryId="productCategoryId" :productName="productName" @close="clickCloseAddBabyPop" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			您还未实名认证，请先去实名哦～
@@ -141,6 +142,7 @@
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import NumberMixedMatch from '@/components/numberDetailPop/NumberMixedMatch.vue';
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
+	import AddBaby from '@/components/addBaby/AddBaby.vue';
 	import { findNumberList, deleteStock } from '@/api/product/productTemp.js';
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
@@ -187,6 +189,7 @@
 	const numberLast = ref('');
 	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
+	const showAddBabyPop = ref(false);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -272,10 +275,19 @@
 		})
 	};
 
-	const jumpAdd = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
-		});
+	// const jumpAdd = () => {
+	// 	uni.navigateTo({
+	// 		url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
+	// 	});
+	// };
+
+	const jumpAdd2 = () => {
+		// uni.hideTabBar();
+		showAddBabyPop.value = true;
+	};
+	const clickCloseAddBabyPop = () => {
+		// uni.showTabBar();
+		showAddBabyPop.value = false;
 	};
 
 	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz) => {

@@ -65,7 +65,9 @@
 </template>
 <script setup>
 	import { ref } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onBackPress } from "@dcloudio/uni-app";
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	import { batchImport } from '@/api/information/publish.js';
 	const lemonjkFileSelect = uni.requireNativePlugin('lemonjk-FileSelect');
 	const FileShare = uni.requireNativePlugin('life-FileShare');
 
@@ -78,20 +80,16 @@
 		// Excel模板文件的URL
 		const excelUrl = 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/yppImportTemplate.xlsx';
 
-		// downloadAndSaveFile(excelUrl, 'aaa.xlsx')
 		// 下面使用这个下载方式， 亲测， 如果用uniapp自身的ios中文乱码， 下面可以重命名不会乱码， 分享就是FileShare调用
 		var dtask = plus.downloader.createDownload(excelUrl, { filename: "_doc/excel/" + "yppImportTemplate.xlsx" }, function(d, status) {
-			console.log("d: " + JSON.stringify(d));
-			console.log("status: " + JSON.stringify(status));
+			// console.log("d: " + JSON.stringify(d));
+			// console.log("status: " + JSON.stringify(status));
 			// 下载完成
 			if (status == 200) {
-				console.log('111');
 				FileShare.render({
 					type: "SYSTEM",
 					filePath: plus.io.convertLocalFileSystemURL(d.filename),
-				}, result => {
-					console.log('222');
-				});
+				}, result => {});
 			} else {
 				console.log("Download failed: " + status);
 			}
@@ -101,151 +99,62 @@
 
 
 
+	const clickImport = async () => {
+		try {
+			const platform = uni.getSystemInfoSync().platform;
+			let result;
 
-
-
-
-
-
-
-
-
-	const downloadAndSaveFile = (url, fileName) => {
-		// #ifdef APP-PLUS
-		console.log('开始下载，URL:', url);
-		console.log('文件名:', fileName);
-
-		// 打印下载目录的完整路径
-		console.log('下载目录完整路径:', plus.io.convertLocalFileSystemURL('_downloads/'));
-
-		uni.showLoading({ title: '下载中...' });
-
-		// 直接使用plus.downloader
-		var dtask = plus.downloader.createDownload(url, {
-			filename: "_downloads/" + fileName // 这是永久存储路径
-		}, function(d, status) {
-			console.log('下载完成状态:', status);
-			console.log('下载文件完整路径:', d.filename); // 这里会显示完整的永久存储路径
-
-			uni.hideLoading();
-			if (status == 200) {
-				console.log('文件已保存到永久路径:', d.filename);
-				uni.showToast({
-					title: '保存成功',
-					icon: 'success'
+			if (platform === 'android') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showNativePicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
+					});
 				});
-				// 打开文件
-				plus.runtime.openFile(d.filename);
-			} else {
-				console.error('下载失败，状态码:', status);
-				uni.showToast({
-					title: '保存失败',
-					icon: 'none'
+			} else if (platform === 'ios') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showPicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
+					});
 				});
 			}
-		});
+			uni.showLoading({
+				title: '导入中...'
+			});
+			// console.log(result);
+			const url = await uploadToCloud(result.files[0].filePath);
+			// console.log('url: ', url);
+			const res = await batchImport({ url });
+			// console.log("res: " + JSON.stringify(res));
+			uni.showToast({
+				title: res.data.message,
+				icon: 'none'
+			});
+			if (res.data.templateData && res.data.templateData.length > 0) {
 
-		dtask.start();
-		// #endif
-	};
-
-
-
-
-
-
-
-
-
-
-	const clickImport = () => {
-		console.log('111');
-		// chooseFile();
-
-		if (uni.getSystemInfoSync().platform === 'android') {
-			lemonjkFileSelect.showNativePicker({
-				//各属性配置见下方【showPicker可配置参数说明】
-				pathScope: "/Download",
-				mimeType: "*/*",
-				utisType: ["public.data"],
-			}, result => {
-				// 返回值说明见下方【showPicker返回值说明】
-				console.log(result);
-			})
-		} else if (uni.getSystemInfoSync().platform === 'ios') {
-			lemonjkFileSelect.showPicker({
-				//各属性配置见下方【showPicker可配置参数说明】
-				pathScope: "/Download",
-				mimeType: "*/*",
-				utisType: ["public.data"],
-			}, result => {
-				// 返回值说明见下方【showPicker返回值说明】
-				console.log(result);
-			})
+				let objStr = encodeURIComponent(JSON.stringify(res.data));
+				uni.navigateTo({
+					url: `/pages/warehouse/addWarehouseExcel/addExcelList?objStr=${objStr}`
+				});
+			}
+		} catch (error) {
+			uni.showToast({
+				title: '文件导入失败',
+				icon: 'none'
+			});
+		} finally {
+			uni.hideLoading();
 		}
-
-
-		//showPicker在苹果端唤起的是原生文件选择器
-		//showPicker在安卓端唤起的是自定义文件选择器,如需唤起原生选择器请调用showNativePicker
 	};
 
-	// 判断平台并调用相应的文件选择器
-	const chooseFile = () => {
-
-
-
-
-		console.log('222');
-		plus.io.requestFileSystem(plus.io.PUBLIC_DOWNLOADS, function(fs) {
-			// fs.root是根目录操作对象DirectoryEntry
-			// 创建读取目录信息对象 
-			console.log('333');
-			var directoryReader = fs.root.createReader();
-			console.log('444');
-			directoryReader.readEntries(function(entries) {
-				console.log('555');
-				console.log('aaa---' + JSON.stringify(entries));
-				var i;
-				for (i = 0; i < entries.length; i++) {
-
-				}
-			}, function(e) {
-				console.log("Read entries failed: " + e.message);
-			});
-		});
-
-		console.log('222----------');
-		plus.io.resolveLocalFileSystemURL("file:///storage/emulated/0/DCIM", function(fs) {
-			// fs.root是根目录操作对象DirectoryEntry
-			// 创建读取目录信息对象 
-			console.log('333--------');
-			var directoryReader = fs.root.createReader();
-			console.log('444-------');
-			directoryReader.readEntries(function(entries) {
-				console.log('555--------');
-				console.log('bbb---' + JSON.stringify(entries));
-			}, function(e) {
-				console.log("Read entries failed: " + e.message);
-			});
-
-		}, function(e) {
-			console.log("Resolve file URL failed: " + e.message);
-		});
-
-
-
-
-
-	}
-
-
-
-
-
-
-
-
-
+	
 	onLoad(() => {
 
 	})

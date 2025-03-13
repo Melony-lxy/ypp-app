@@ -3,7 +3,7 @@
 		<p class="text-black">{{ props.customData.productName }}</p>
 		<p class="text-grey1">{{ props.customData.numStrs }}</p>
 		<p class="div-price-box"><span class="text-grey2">参考总价:</span><span class="text-red">¥{{ props.customData.totalSellingPrice }}</span></p>
-		<div v-if="props.flow=='in'" @click="clickNowBuy" class="div-button">立即购买</div>
+		<!-- <div v-if="props.flow=='in'" @click="clickNowBuy" class="div-button">立即购买</div> -->
 	</div>
 </template>
 

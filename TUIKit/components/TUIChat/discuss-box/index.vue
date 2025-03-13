@@ -1,5 +1,5 @@
 <template>
-	<div class="product-box">
+	<div class="product-box" v-if="isShow">
 		<p class="text-black">{{productInfo.productName}}</p>
 		<p class="text-grey1">{{productInfo.numStrs}}</p>
 		<p class="div-price-box"><span class="text-grey2">参考总价:</span><span class="text-red">¥{{ productInfo.totalSellingPrice }}</span></p>
