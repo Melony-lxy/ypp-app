@@ -1,9 +1,8 @@
 <template>
   <view class="container withdrawal-record-page">
     <custom-nav-bar>记录</custom-nav-bar>
-
-    <view class="scroll-tab-menu">
-      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
+    <view class="scroll-tab-menu" style="display: flex;">
+      <view class="menu-item" style="flex: 1;" v-for="(item, i) in tabMenuList" :class="current === i && 'active'"
         @click="tabClick(i, item)" :key='`menu-${i}`'>
         <text class="name">{{ item.name }}</text>
       </view>
@@ -33,13 +32,13 @@
 			</view>
           </block>
           <!-- 交易记录 -->
-          <block v-if="current === 1">
+          <block v-if="current === 1 || current === 2">
             <view class="title-row ver-mid">
               <view class="bank-info">
                 <image class="avatar" :src="item.userAvatar" mode="aspectFill"></image>
                 <text>{{ item.userNickName }}</text>
               </view>
-              <view class="price_t" :class="(item.transactionAmt > 0) && 'orangered'">{{ item.transactionAmt && (item.transactionAmt > 0 ? '+' : '-')}}¥{{ Math.abs(item.transactionAmt) }}</view>
+              <view class="price_t" :class="(item.transactionAmt > 0) && 'orangered'">{{ item.transactionAmt ? ((item.transactionAmt > 0) ? '+' : '-') : '' }}¥{{ Math.abs(item.transactionAmt) }}</view>
             </view>
             <view class="date">{{ item.createTime }}</view>
           </block>
@@ -57,7 +56,8 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 const tabMenuList = ref([
   { name: '提现记录', value: 2 },
-  { name: '交易记录', value: 1 }
+  { name: '交易记录', value: 1 },
+  { name: '保证金记录', value: 4 }
 ])
 const current = ref(0)
 const dataList = ref([])

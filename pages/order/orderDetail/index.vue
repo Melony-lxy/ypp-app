@@ -164,7 +164,7 @@
 					 <button class="btn btn-confirm" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
 				  </block>
 				  <block v-else>
-					 <!-- <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button> -->
+					 <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
 					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button> 
 				  </block>
 			    </view>
@@ -179,7 +179,7 @@
 				    v-if="dataInfo.trackingCompany" 
 				    @click="viewLogisticsTrail()" 
 				    class="btn">查看物流</button>
-			      <!-- <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button> -->
+			      <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
 			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
 			    </view>
 			  </view>

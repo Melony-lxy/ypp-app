@@ -135,7 +135,9 @@ const confirmAfterSalesHandle = async() => {
 	  refundUserCity,
 	  refundUserPhone
 	}
+   uni.showLoading({ title: '' })
   const res = await confirmAfterSales(params)
+   uni.hideLoading()
   if(res.code !== 200) return
   popup.value.close()
   emits('callBack')
