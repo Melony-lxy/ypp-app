@@ -54,7 +54,7 @@
 						</view>
 
 						<view class="findNumber-bottom" @tap="oneTouchFindJump">
-							<view class="times"><text class="cell">今日剩余100次</text></view>
+							<view class="times"><text class="cell">今日剩余{{oneKeyTimes}}次</text></view>
 							<view class="head-title">
 								<image src="/static/images/home/xh-icon.png"></image>一键寻号
 							</view>
@@ -188,6 +188,7 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
+	const oneKeyTimes = ref(0);
 	const subTabMenu = ref(['出售', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
@@ -407,6 +408,7 @@
 					} else {
 						searchTimes.value = res.data.loginTimes;
 					}
+					oneKeyTimes.value = res.data.oneKeyTimes;
 				})
 			},
 		});
@@ -441,6 +443,7 @@
 					} else {
 						searchTimes.value = res.data.loginTimes;
 					}
+					oneKeyTimes.value = res.data.oneKeyTimes;
 				})
 			},
 		});

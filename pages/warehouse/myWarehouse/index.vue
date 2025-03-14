@@ -260,7 +260,7 @@
 	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getWarehouseProductList, warehouseStatistic } from '@/api/product/productTemp.js';
+	import { warehouseStatistic } from '@/api/product/productTemp.js';
 	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount } from '@/api/order/order.js';
 	import { ref, computed, onMounted } from "vue";
@@ -438,12 +438,16 @@
 		});
 	};
 	const clickText = () => {
+		uni.showTabBar();
+		popup.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/deleteText/index?productCategoryId=' + productCategoryId.value +
 				'&productTempId=' + productTempId.value
 		});
 	};
 	const clickPhoto = () => {
+		uni.showTabBar();
+		popup.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/deletePhoto/index?productCategoryId=' + productCategoryId.value +
 				'&productTempId=' + productTempId.value

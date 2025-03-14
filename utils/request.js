@@ -32,6 +32,16 @@ const request = config => {
 	if (productType) {
 		config.header['productType'] = productType
 	}
+	
+	if (config.productType !== undefined) {
+		if (config.productType === null) {
+			// 如果显式传入 null，则删除该 header
+			delete config.header['productType']
+		} else {
+			// 否则使用传入的值覆盖
+			config.header['productType'] = config.productType
+		}
+	}
 
 	// get请求映射params参数
 	if (config.params) {
@@ -86,7 +96,7 @@ const request = config => {
 				// } else if (message.includes('Request failed with status code')) {
 				// 	message = '系统接口' + message.substr(message.length - 3) + '异常'
 				// }
-				error.message='后端接口连接异常!'
+				error.message = '后端接口连接异常!'
 				toast(JSON.stringify(error))
 				reject(error)
 			})

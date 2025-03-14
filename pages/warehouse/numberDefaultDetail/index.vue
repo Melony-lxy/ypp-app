@@ -33,7 +33,8 @@
 		<view class="view-no-baby" v-if="ifFirst">
 			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 			</image>
-			<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧~</text>
+			<text class="text-shp" v-if="!selectIndex||selectIndex==0">仓库里还没宝贝呢，立马上新好品吧~</text>
+			<text class="text-shp" v-else>暂时没有匹配到呢，立马添加更多宝贝吧~</text>
 			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-class" v-show="!ifFirst">
