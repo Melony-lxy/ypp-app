@@ -79,6 +79,10 @@
 		price: {
 			type: Number,
 			default: 0,
+		},
+		orderPageStatus: { // 1: 我买到了 2:我卖出的
+			type: Number,
+			default: 1
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -101,9 +105,8 @@
 		popConfirmZhifu.value.close();
 	};
 	const clickWyzf = () => {
-		uni.redirectTo({
-			url: '/pages/order/myBought/index'
-		})
+		const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
+		uni.redirectTo({ url })
 	};
 	const goPay = () => {
 		console.log('进来支付了')

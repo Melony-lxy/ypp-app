@@ -5,6 +5,7 @@ import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
 let timeout = 50000
+
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 

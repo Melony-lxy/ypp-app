@@ -108,6 +108,7 @@
           <!-- 售后中 -->
           <block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
             <view class="action-row">
+				
               <!-- 等待卖家处理 -->
               <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
                 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
@@ -119,9 +120,9 @@
 				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" 
 				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" 
 				  class="btn">查看物流</button>
-			  	<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-				<button class="btn" style="margin-left: 10rpx; padding: 0 16rpx;" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
-			    <button class="btn btn-confirm" style="margin-left: 10rpx; padding: 0 16rpx;" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+			  	<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+				<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleReasonId === 23" class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
+			    <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
 			  </block>
 			  <!-- 拦截中 -->
 			<!--  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
@@ -172,7 +173,7 @@
 				  <button class="btn btn-confirm" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>	
 				</block>
 				<block v-else>
-					<!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+					<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
 					<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
 				</block>
 		    </view>
@@ -184,7 +185,7 @@
 			    class="btn" 
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-             <!-- <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button> -->
+             <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
 			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
             </view>
           </block>
@@ -228,7 +229,7 @@
 	<!-- 支付 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 选择售后类型pop -->
-	<SelectAfterSalesTypePop ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
+	<SelectAfterSalesTypePop v-if="isShowAfterSales" ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
   </view>
 </template>
 <script setup>
@@ -241,10 +242,10 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, deepCopy } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 import { getCurrentInstance } from 'vue'
 const { proxy } = getCurrentInstance()
-
+const isShowLoaing = ref(true)
 const dataList = ref([])
 const paging = ref(null)
 /**
@@ -331,8 +332,8 @@ const isShowTracking = (item) => {
   const _orderStatus = item.orderStatus
   const _map = {
 	3: item.trackingNumber,
-	// 99005: item.afterSaleInfoVO.refundTrackingNumbers,
-	// 99002: item.afterSaleInfoVO.rejectTrackingNumbers
+	99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	99002: item.afterSaleInfoVO.rejectTrackingNumbers
   }
   return _map[_orderStatus]
 }
@@ -363,10 +364,6 @@ const goDetailPage = (orderSource, infoVO) => {
   }
   //异常订单
   if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
-  //平台介入中
-  if (orderStatus === 8) {
-    url = `/pages/order/orderDetail/platformIntervention?${paramsUrl}`
-  }
   uni.navigateTo({ url })
 }
 
@@ -386,8 +383,7 @@ const urgShipAfterSaleItemsHandle = async (_VO) => {
   const res = await urgShipAfterSaleItems({ afterSaleCode: _VO.afterSaleCode})
   uni.showToast({
   	title: '提醒成功',
-  	duration: 2000,
-  	icon:"none"
+  	duration: 2000
   })
 }
 
@@ -405,15 +401,19 @@ const queryList = (pageNo, pageSize) => {
     pageSize: pageSize,
     orderStatus: currentTabStatus.value || ''
   }
-
+  
+  if(isShowLoaing.value) { uni.showLoading({ title: '' }) }
   getOrderBuyerList(params).then(res => {
 	const { rows = [], otherData } = res.data
     paging.value.complete(rows)
 	tabMenuList.value = [{ name: '全部订单', count: '', code: '' },...otherData.jsonArray]
+	
+	if(isShowLoaing.value) uni.hideLoading()
     // paging.value.complete(mockData)
   }).catch(res => {
     // paging.value.complete(false)
 	paging.value.complete([])
+	if(isShowLoaing.value) uni.hideLoading()
   })
 }
 const tabClick = (i, item) => {
@@ -421,6 +421,7 @@ const tabClick = (i, item) => {
     current.value = i
   }
   currentTabStatus.value = item.code
+  isShowLoaing.value = true
   paging.value.reload()
 }
 //打开延长收货pop
@@ -433,9 +434,9 @@ const closeOrderHandle = async(orderCode) => {
   const res = await closeOrder({ orderCode })
   uni.showToast({
   	title: '关闭成功',
-  	duration: 2000,
-  	icon:"none"
+  	duration: 2000
   })
+  isShowLoaing.value = false
   currentTabStatus.value = ''
   paging.value.reload()
 }
@@ -447,10 +448,11 @@ const confirmCallBackHandle = async() => {
   const res = await cancelAfterSales({ afterSaleCode: currentAfterSaleCode.value })
   if(res.code !== 200) return
   cancelApplyPopDom.value.close()
-  toast.value.show({
-    message: "已撤销申请",
-    duration: 1500,
+  uni.showToast({
+  	title: '已撤销申请',
+  	duration: 2000
   })
+  isShowLoaing.value = false
   paging.value.reload()
 }
 
@@ -462,7 +464,7 @@ const openCancelAfterPop = (item) => {
 //申请售后
 const isShowAfterSales = ref(false)
 const selectAfterSalesDom = ref(null)
-//isUpdate是否更新售后，只显示退款
+//isUpdate是否更新售后，只显示仅退款，仅退款中与商家协商一致有更新售后
 const applyAfterSales = (orderSource, item, isUpdate = false) => {
   isShowAfterSales.value = true
   nextTick(() => {
@@ -471,11 +473,11 @@ const applyAfterSales = (orderSource, item, isUpdate = false) => {
 }
 
 const afterSalesCallBack = (title = '操作成功', tabValue = 99) => {
-	uni.showToast({
+	 uni.showToast({
 		title,
-		duration: 2000,
-		icon:"none"
+		duration: 2000
 	})
+	isShowLoaing.value = false
 	currentTabStatus.value = tabValue
 	isShowAfterSales.value = false
 	paging.value.reload()
@@ -512,8 +514,8 @@ const receiveOrderItemsHandle = async(orderCode) => {
 	uni.showToast({
 		title: '操作成功',
 		duration: 2000,
-		icon:"none"
 	})
+	isShowLoaing.value = false
 	// paging.value.reload()
 	reLoadPage()
 }
@@ -538,9 +540,9 @@ const canclOrderCallBack = async () => {
   cancelOrderPopDom.value.close()
   uni.showToast({
   	title: '订单已取消',
-  	duration: 2000,
-  	icon:"none"
+  	duration: 2000
   })
+  isShowLoaing.value = false
   reLoadPage()	
 }
 
@@ -551,7 +553,6 @@ const remidMarginPay = async(orderCode) => {
   uni.showToast({
   	title: '提醒成功',
   	duration: 2000,
-  	icon:"none"
   })	
 }
 //提醒发货
@@ -560,14 +561,14 @@ const remindDeliverGoods = async(orderCode) => {
    if(res.code !== 200) return
    uni.showToast({
    	title: '提醒成功',
-   	duration: 2000,
-   	icon:"none"
+   	duration: 2000
    })
 }
 
 onLoad((e) => {
   const _currentTabStatus = e.currentTabStatus * 1 || ''
   currentTabStatus.value = _currentTabStatus
+  
 })
 defineExpose({ isShowPop })
 </script>
@@ -759,6 +760,11 @@ defineExpose({ isShowPop })
 	    background: url('/static/images/order/abnormal.png') no-repeat center -4rpx;
 	    background-size: 32rpx 30rpx;
 	  }
+	  
+	  &.status-8 .icon {
+	    background: url('/static/images/order/refund.png') no-repeat center center;
+	    background-size: 32rpx 30rpx;
+	  }
 
       //平台介入中、售后中
       // &.status-1 .icon,
@@ -810,6 +816,7 @@ defineExpose({ isShowPop })
   .btn {
     height: 56rpx;
     line-height: 56rpx;
+	background: #fff;
 	
 	&.disabled {
 		background: #C2C2C2;

@@ -258,11 +258,12 @@ onLoad((e) => {
     padding: 0 24rpx 60rpx;
 
     .icon {
-      width: 39rpx;
-      height: 47rpx;
+      width: 41rpx;
+      height: 48rpx;
       display: inline-block;
       color: #fff;
       text-align: center;
+	  font-weight: bold;
       line-height: 40rpx;
       background: url('/static/images/order/step_bg.png') no-repeat;
       background-size: 100% 100%;
@@ -297,8 +298,7 @@ onLoad((e) => {
     font-size: 28rpx;
     height: 56rpx;
     margin-bottom: 30rpx;
-    padding: 24rpx;
-    margin-top: 20rpx;
+    padding: 65rpx 24rpx 24rpx;
 
     .left-cell {
       .img {
@@ -322,13 +322,13 @@ onLoad((e) => {
   }
 
   .list-wrap {
-    padding: 10rpx 24rpx 10rpx 32rpx;
+    padding: 10rpx 24rpx 10rpx 42rpx;
   }
 
   .item-row {
     padding-bottom: 42rpx;
     padding-left: 28rpx;
-    border-left: 1rpx dashed #ccc;
+    // border-left: 1rpx dotted #ccc;
     position: relative;
 
     &:before {
@@ -342,7 +342,18 @@ onLoad((e) => {
       border: 2rpx solid #ABABAB;
       display: inline-block;
       border-radius: 50%;
+	  z-index: 10;
     }
+	&:after {
+	  position: absolute;
+	  content: '';
+	  left: -1rpx;
+	  top: 0;
+	  width: 2rpx;
+	  height: 100%;
+	  border-left: 2rpx dashed #ccc;
+	  display: inline-block;
+	}
 
     &:first-child {
       &:before {

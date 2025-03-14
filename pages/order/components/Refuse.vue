@@ -101,9 +101,11 @@ const confirmAfterSalesHandle = async() => {
 	  rejectAcceptReason: reasonDesc,
 	  rejectAcceptUrls: unAgreePictUrls
 	}
+  uni.showLoading({ title: '' })
   const res = (refuseType.value === 1) ? await confirmAfterSales(params)
 									   : await confirmReturnItem(params1)
   if(res.code !== 200) return
+  uni.hideLoading()
   emit('callBack')
   closePop()
 }
@@ -114,8 +116,8 @@ const openPop = (_afterSaleDetailVO, _refuseType) => {
   afterSaleCode.value = _afterSaleDetailVO.afterSaleCode
   refuseDesc.value = (_refuseType === 2) ? '拒收' : '拒绝'
   
-  // formData.value.reasonDesc = []
-  // formData.value.unAgreePictUrls = []
+  formData.value.reasonDesc = ''
+  formData.value.unAgreePictUrls = []
   popup.value.open()
 }
 

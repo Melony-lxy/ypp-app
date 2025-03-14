@@ -223,7 +223,8 @@ export function platformIntervention(data) {
 	return request({
 		url: '/order/orderBuyer/platformIntervention',
 		method: 'post',
-		data: data
+		data: data,
+		timeout: 1000 * 60
 	})	
 }
 //上传举证
@@ -257,6 +258,15 @@ export function urgShipAfterSaleItems(data) {
 		url: '/order/orderBuyer/urgShipAfterSaleItems',
 		method: 'post',
 		data: data
+	})	
+}
+// 对于仅退款，进行发货拦截
+export function interceptionShipment(data) {
+	return request({
+		url: '/order/orderSeller/interceptionShipment',
+		method: 'post',
+		data: data,
+		timeout: 1000 * 60
 	})	
 }
 

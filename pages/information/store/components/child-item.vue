@@ -138,7 +138,7 @@
 		  font-weight: 500;
 		  font-size: 30rpx;
 		  color: #2C2E3A;
-		  margin-bottom: 16rpx;
+		  margin-bottom: 6rpx;
 		}
 		
 		.desc {
@@ -185,7 +185,7 @@
 		.price-row {
 		  color: #FF5500;
 		  font-weight: 600;
-		  padding: 8rpx 0 0;
+		  padding: 4rpx 0 0;
 		  display: flex;
 		  justify-content: space-between;
 		  align-items: center;
@@ -206,7 +206,6 @@
 	}
 	
 	.guarantee-row {
-	  margin-bottom: 8rpx;
 	  display: flex;
 	  align-items: center;
 

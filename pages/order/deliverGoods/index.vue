@@ -111,15 +111,22 @@ const submitHandle = async () => {
     })
     return
   }
-
+   uni.showLoading({ title: '' })
   const res = (dataInfo.value.orderStatus == 99004) ? await returnShipment({
 	 refundTrackingNumbers: formData.value.trackingNumber,
 	 returnShipmentUrls: sentPictUrls,
 	 afterSaleCode: dataInfo.value.afterSaleDetailVO.afterSaleCode
   })  :  await shipOrderItems(params)
+
   if (res.code === 200) {
+	uni.showToast({
+	    title: '操作成功',
+	    duration: 2000
+	})
 	let url = (dataInfo.value.orderStatus == 99004) ? '/pages/order/myBought/index' : '/pages/order/mySold/index'
-    uni.navigateTo({ url })
+    setTimeout(() => {
+		uni.navigateTo({ url })
+	}, 300)
   }
 }
 
@@ -278,6 +285,7 @@ onLoad((e) => {
           padding: 0 12rpx;
           border: 1rpx solid #dfe0e3;
           width: calc(100% - 28rpx);
+		  box-shadow: none;
 
           &:focus {
             border: 1px solid #2979ff;
