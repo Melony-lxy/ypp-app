@@ -224,7 +224,7 @@
 
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
-	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload, onBackPress } from "@dcloudio/uni-app";
 	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
 	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
@@ -585,6 +585,16 @@
 
 	onMounted(() => {
 
+	});
+	onBackPress(() => {
+		const pages = getCurrentPages()
+		if (pages.length === 1) {
+			uni.switchTab({
+				url: '/pages/warehouse/myWarehouse/index'
+			})
+			return true // 返回 true 阻止默认返回行为
+		}
+		return false // 返回 false 使用默认返回行为
 	});
 	onLoad(() => {
 		// console.log('调用onLoad方法')

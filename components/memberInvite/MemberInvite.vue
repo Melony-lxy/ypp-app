@@ -5,7 +5,7 @@
 				<image class="image-up-background" src="/static/images/member/up_background.png"></image>
 				<view class="view-text-1">
 					共创会员<br />
-					是艺品品为用户打造的专属权益计
+					是艺品品为用户打造的专属权益计划
 				</view>
 				<view class="view-text-2">
 					助您轻松获取专属奖励！

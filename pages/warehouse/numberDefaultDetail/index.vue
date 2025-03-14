@@ -34,7 +34,7 @@
 			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
 			</image>
 			<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧~</text>
-			<label @click="jumpAdd()" class="label-add-baby">添加宝贝</label>
+			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
 		</view>
 		<view class="view-page-class" v-show="!ifFirst">
 			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
@@ -196,6 +196,7 @@
 			您还未实名认证，请先去实名哦～
 		</custom-confirm>
 		<FilterTag v-if="ifFilterTag" @close="clickCloseTag" @updateTag="clickUpdateTag" />
+		<AddBaby v-if="showAddBabyPop" :productCategoryId="productCategoryId" :productName="productName" @close="clickCloseAddBabyPop" />
 		<sliderQRcode />
 	</view>
 </template>
@@ -207,6 +208,7 @@
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import NumberMixedMatch from '@/components/numberDetailPop/NumberMixedMatch.vue';
+	import AddBaby from '@/components/addBaby/AddBaby.vue';
 	import FilterTag from '@/components/filterTag/FilterTag.vue';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 	import { findDefaultNumberList, deleteStock } from '@/api/product/productTemp.js';
@@ -224,6 +226,7 @@
 	const ifEdit = ref(false);
 	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
+	const showAddBabyPop = ref(false);
 
 	const ifFirst = ref(false);
 	const weiList = ref([{ name: '尾3至8同号', code: 3, ifSelect: false }, { name: '尾4至8同号', code: 4, ifSelect: false }, { name: '尾5至8同号', code: 5, ifSelect: false }, { name: '尾6至8同号', code: 6, ifSelect: false }, { name: '尾7至8同号', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
@@ -330,10 +333,16 @@
 		popupSale.value.close()
 	}
 
-	const jumpAdd = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
-		});
+	// const jumpAdd = () => {
+	// 	uni.navigateTo({
+	// 		url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
+	// 	});
+	// };
+	const jumpAdd2 = () => {
+		showAddBabyPop.value = true;
+	};
+	const clickCloseAddBabyPop = () => {
+		showAddBabyPop.value = false;
 	};
 
 	const clickPipei = () => {

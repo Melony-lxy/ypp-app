@@ -65,7 +65,11 @@
 </template>
 <script setup>
 	import { ref } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onBackPress } from "@dcloudio/uni-app";
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	import { batchImport } from '@/api/information/publish.js';
+	const lemonjkFileSelect = uni.requireNativePlugin('lemonjk-FileSelect');
+	const FileShare = uni.requireNativePlugin('life-FileShare');
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -76,71 +80,81 @@
 		// Excel模板文件的URL
 		const excelUrl = 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/yppImportTemplate.xlsx';
 
-		downloadAndSaveFile(excelUrl, 'aaa.xlsx')
+		// 下面使用这个下载方式， 亲测， 如果用uniapp自身的ios中文乱码， 下面可以重命名不会乱码， 分享就是FileShare调用
+		var dtask = plus.downloader.createDownload(excelUrl, { filename: "_doc/excel/" + "yppImportTemplate.xlsx" }, function(d, status) {
+			// console.log("d: " + JSON.stringify(d));
+			// console.log("status: " + JSON.stringify(status));
+			// 下载完成
+			if (status == 200) {
+				FileShare.render({
+					type: "SYSTEM",
+					filePath: plus.io.convertLocalFileSystemURL(d.filename),
+				}, result => {});
+			} else {
+				console.log("Download failed: " + status);
+			}
+		});
+		dtask.start();
 	};
 
-	/**
-	 * 下载并保存文件到指定目录
-	 * @param {string} url - 下载地址
-	 * @param {string} fileName - 文件名
-	 */
-	const downloadAndSaveFile = (url, fileName) => {
-		// #ifdef APP-PLUS
-		uni.showLoading({ title: '下载中...' });
 
-		uni.downloadFile({
-			url: url,
-			success: (res) => {
-				if (res.statusCode === 200) {
-					// 指定保存目录（这里以下载目录为例）
-					const targetDir = '_downloads/';
 
-					plus.io.resolveLocalFileSystemURL(res.tempFilePath, (entry) => {
-						entry.copyTo(plus.io.directoryDownloads, fileName, () => {
-							uni.hideLoading();
-							uni.showToast({
-								title: '保存成功',
-								icon: 'success'
-							});
-						}, (err) => {
-							uni.hideLoading();
-							uni.showToast({
-								title: '保存失败',
-								icon: 'none'
-							});
-							console.error('保存失败：', err);
-						});
+	const clickImport = async () => {
+		try {
+			const platform = uni.getSystemInfoSync().platform;
+			let result;
+
+			if (platform === 'android') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showNativePicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
 					});
-				}
-			},
-			fail: (err) => {
-				uni.hideLoading();
-				uni.showToast({
-					title: '下载失败',
-					icon: 'none'
+				});
+			} else if (platform === 'ios') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showPicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
+					});
 				});
 			}
-		});
-		// #endif
-	};
+			uni.showLoading({
+				title: '导入中...'
+			});
+			// console.log(result);
+			const url = await uploadToCloud(result.files[0].filePath);
+			// console.log('url: ', url);
+			const res = await batchImport({ url });
+			// console.log("res: " + JSON.stringify(res));
+			uni.showToast({
+				title: res.data.message,
+				icon: 'none'
+			});
+			if (res.data.templateData && res.data.templateData.length > 0) {
 
-	const clickImport = () => {
-		uni.chooseFile({
-			extension: '.xlsx,.xls',
-			success: (res) => {
-
-				console.log(JSON.stringify(res))
-				const filePath = res.tempFilePaths[0];
-				// 显示加载提示
-				uni.showLoading({
-					title: '正在导入...'
+				let objStr = encodeURIComponent(JSON.stringify(res.data));
+				uni.navigateTo({
+					url: `/pages/warehouse/addWarehouseExcel/addExcelList?objStr=${objStr}`
 				});
-
-
-
 			}
-		});
+		} catch (error) {
+			uni.showToast({
+				title: '文件导入失败',
+				icon: 'none'
+			});
+		} finally {
+			uni.hideLoading();
+		}
 	};
+
+	
 	onLoad(() => {
 
 	})
