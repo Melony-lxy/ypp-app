@@ -410,7 +410,12 @@
 		ifBeizhu.value = ifbz;
 
 		if (selectIndex.value == 0) {
-			numberDetailPop.value = true;
+			// numberDetailPop.value = true;
+			if (ifbz) {
+				numberMixedMatchPop.value = true;
+			} else {
+				numberDetailPop.value = true;
+			}
 		} else if (selectIndex.value == 1) {
 			if (ghpp) {
 				numberDiscussDetailPop.value = true;
