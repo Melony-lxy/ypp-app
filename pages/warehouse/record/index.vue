@@ -26,11 +26,13 @@
 						<view class="view-text">
 							<text class="text1">{{item.productName}}</text>
 							<text class="text-beizhu">备注：{{item.remark?item.remark:'暂无备注'}}</text>
-							<text class="text2">实际入库数量{{item.count}}</text>
+							<text class="text2" v-if="item.opType==0||item.opType==2">实际入库数量{{item.count}}</text>
+							<text class="text2" v-if="item.opType==1">实际删除数量{{item.count}}</text>
 							<text class="text2">{{item.opDateTime}}</text>
 						</view>
 						<image v-if="item.opType==1" class="delete-image" src="/static/images/warehouse/record/delete.png">
 						</image>
+						<label class="label-shenhe" v-if="item.opType==2">审核中…</label>
 						<image v-if="item.matchSuccessList&&item.matchSuccessList.length>0" class="delete-image" src="/static/images/warehouse/record/ppcg.png">
 						</image>
 						<image v-if="item.newlyAddedTag100List&&item.newlyAddedTag100List.length>0" class="delete-image" style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/bbzxz.png">
@@ -56,16 +58,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
-	import {
-		productWarehousingRecordPageList
-	} from '@/api/product/productTemp.js';
+	import { ref, onMounted } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
+	import { productWarehousingRecordPageList } from '@/api/product/productTemp.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	const productCategoryId = ref('');
@@ -253,6 +248,7 @@
 				// justify-content: center;
 				align-items: center;
 				flex-direction: row;
+				position: relative;
 
 				.record-image {
 					width: 160rpx;
@@ -308,8 +304,28 @@
 				.delete-image {
 					width: 136rpx;
 					height: 118rpx;
-					display: block;
-					margin-left: -150rpx;
+					// display: block;
+					// margin-left: -150rpx;
+					position: absolute;
+					right: 28rpx;
+				}
+
+				.label-shenhe {
+					width: 164rpx;
+					height: 56rpx;
+					background: #FFC400;
+					border-radius: 0rpx 12rpx 0rpx 12rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					position: absolute;
+					top: 0;
+					right: 0rpx;
 				}
 			}
 		}

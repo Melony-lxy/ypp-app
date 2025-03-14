@@ -135,7 +135,7 @@
           <view class="value">{{ data.refundTrackingNumbers }} | <text class="color_deep"
               @click="copyClipboar(data.refundTrackingNumbers)">复制</text></view>
         </view>
-        <view style="color: #ABABAB; padding: 22rpx 0 6rpx;">上传照片：</view>
+        <view style="color: #ABABAB; padding: 22rpx 0 6rpx;">上传照片</view>
         <view class="image-list">
           <view class="image-cell" v-for="img in data.returnShipmentUrls">
             <image :data-src="img" :src="img" mode="aspectFit" @tap="previewImage(img, data.returnShipmentUrls)">
@@ -172,7 +172,7 @@
         </view>
       </block>
       <block v-if="orderStatus !== 99010 && orderStatus !== 99008">
-        <view class="title font30" style="padding-top: 20rpx;">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因
+        <view class="title font30">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因
         </view>
         <view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
         <view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
@@ -443,7 +443,7 @@ const previewImage = (i, list) => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10rpx;
-  padding: 10rpx;
+  padding: 10rpx 0;
 
   .image-cell {
     image {

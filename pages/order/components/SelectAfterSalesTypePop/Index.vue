@@ -209,9 +209,7 @@ const imageList = computed(() => {
 const openPop = (v, _isUpdate) => {
   data.value = v
   isUpdate.value = _isUpdate
-  formData.type = 1
-  formData.submitAfterReasonPictUrls = []
-  formData.reason = ''
+
   if (_isUpdate) {
     formData.type = 2
     typeList.value = [{ value: 2, name: '仅退款', des: '未收到物品' }]
@@ -233,12 +231,11 @@ const openPop = (v, _isUpdate) => {
   popup.value.open()
 }
 
-const closePop = () => {
-  popup.value.close()
-}
-
 const closeHandle = () => {
-  closePop()
+  popup.value.close()
+  setTimeout(() => {
+	emit('closePop')
+  }, 300)
 }
 
 const goToPublishDetail = () => {
@@ -298,11 +295,11 @@ const submitApplyHandle = async () => {
   }
   
   if (isUpdate.value) { params.afterSaleCode = afterSaleCode.value || '' }
+  uni.showLoading({ title: '' })
   const res = isUpdate.value ? await updateAfterSales(params) : await submitAfterSales(params)
   if (res.code !== 200) return
-  closeHandle()
   emit('callBack')
-  // closeHandle()
+  closeHandle()
 }
 
 defineExpose({ openPop })

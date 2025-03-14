@@ -113,7 +113,7 @@ onLoad((e) => {
   .item-row {
     padding-bottom: 36rpx;
     padding-left: 28rpx;
-    border-left: 1rpx dashed #ccc;
+    // border-left: 1rpx dashed #ccc;
     position: relative;
 
     &:before {
@@ -127,8 +127,18 @@ onLoad((e) => {
       border: 2rpx solid #ABABAB;
       display: inline-block;
       border-radius: 50%;
+	  z-index: 10;
     }
-
+	&:after {
+	  position: absolute;
+	  content: '';
+	  left: -1rpx;
+	  top: 0;
+	  width: 2rpx;
+	  height: 100%;
+	  border-left: 2rpx dashed #ccc;
+	  display: inline-block;
+	}
     &:first-child {
       &:before {
         background: #FFC400;

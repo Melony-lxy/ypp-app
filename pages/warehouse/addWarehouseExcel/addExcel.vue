@@ -58,20 +58,103 @@
 		</view>
 		<view class="view-bottom">
 			<view class="view-tishi">*数据录入规则：1000张以内自动导入成功，超量需审核通过后方可录入。</view>
-			<label class="button-white">点击下载表格</label>
-			<label class="button-yellow">点击导入表格</label>
+			<label class="button-white" @click="clickDownload">点击下载表格</label>
+			<label class="button-yellow" @click="clickImport">点击导入表格</label>
 		</view>
 	</view>
 </template>
 <script setup>
 	import { ref } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onBackPress } from "@dcloudio/uni-app";
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	import { batchImport } from '@/api/information/publish.js';
+	const lemonjkFileSelect = uni.requireNativePlugin('lemonjk-FileSelect');
+	const FileShare = uni.requireNativePlugin('life-FileShare');
 
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
 	};
+	const clickDownload = () => {
+		// Excel模板文件的URL
+		const excelUrl = 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/yppImportTemplate.xlsx';
+
+		// 下面使用这个下载方式， 亲测， 如果用uniapp自身的ios中文乱码， 下面可以重命名不会乱码， 分享就是FileShare调用
+		var dtask = plus.downloader.createDownload(excelUrl, { filename: "_doc/excel/" + "yppImportTemplate.xlsx" }, function(d, status) {
+			// console.log("d: " + JSON.stringify(d));
+			// console.log("status: " + JSON.stringify(status));
+			// 下载完成
+			if (status == 200) {
+				FileShare.render({
+					type: "SYSTEM",
+					filePath: plus.io.convertLocalFileSystemURL(d.filename),
+				}, result => {});
+			} else {
+				console.log("Download failed: " + status);
+			}
+		});
+		dtask.start();
+	};
+
+
+
+	const clickImport = async () => {
+		try {
+			const platform = uni.getSystemInfoSync().platform;
+			let result;
+
+			if (platform === 'android') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showNativePicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
+					});
+				});
+			} else if (platform === 'ios') {
+				result = await new Promise((resolve, reject) => {
+					lemonjkFileSelect.showPicker({
+						pathScope: "/Download",
+						mimeType: "*/*",
+						utisType: ["public.data"],
+					}, res => {
+						resolve(res);
+					});
+				});
+			}
+			uni.showLoading({
+				title: '导入中...'
+			});
+			// console.log(result);
+			const url = await uploadToCloud(result.files[0].filePath);
+			// console.log('url: ', url);
+			const res = await batchImport({ url });
+			// console.log("res: " + JSON.stringify(res));
+			uni.showToast({
+				title: res.data.message,
+				icon: 'none'
+			});
+			if (res.data.templateData && res.data.templateData.length > 0) {
+
+				let objStr = encodeURIComponent(JSON.stringify(res.data));
+				uni.navigateTo({
+					url: `/pages/warehouse/addWarehouseExcel/addExcelList?objStr=${objStr}`
+				});
+			}
+		} catch (error) {
+			uni.showToast({
+				title: '文件导入失败',
+				icon: 'none'
+			});
+		} finally {
+			uni.hideLoading();
+		}
+	};
+
+	
 	onLoad(() => {
 
 	})
@@ -206,18 +289,21 @@
 				}
 			}
 		}
-		.view-bottom{
+
+		.view-bottom {
 			flex: 1;
 			background: #FFFFFF;
 			width: 694rpx;
 			padding: 16rpx;
-			.view-tishi{
+
+			.view-tishi {
 				font-weight: 400;
 				font-size: 24rpx;
 				color: #FF5500;
 				line-height: 36rpx;
 			}
-			.button-white{
+
+			.button-white {
 				width: 316rpx;
 				height: 90rpx;
 				border-radius: 46rpx;
@@ -232,7 +318,8 @@
 				margin-top: 40rpx;
 				margin-right: 30rpx;
 			}
-			.button-yellow{
+
+			.button-yellow {
 				width: 316rpx;
 				height: 90rpx;
 				background: #FFC400;

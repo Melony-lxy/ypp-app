@@ -1,10 +1,14 @@
 <template>
-	<div class="product-box" :style="{ height: props.flow=='in' ? '100px' : '75px' }">
+	<div class="product-box">
 		<img class="image-product" :src="props.customData.img"></img>
 		<p class="text-black">{{ props.customData.productName }}</p>
 		<p class="text-grey1">{{ props.customData.descriptionDetails }}</p>
 		<p class="text-red">¥{{ props.customData.totalSellingPrice }}</p>
-		<div v-if="props.flow=='in'" class="div-button" @click="clickNowBuy">立即购买</div>
+		<view class="view-button-box">
+			<div v-if="props.flow=='out'" class="div-button" @click="clickNowBuy">立即购买</div>
+			<div v-if="props.flow=='in'||props.flow=='out'" class="div-button" @click="clickNowDetail">立即查看</div>
+		</view>
+		
 	</div>
 </template>
 
@@ -19,18 +23,23 @@
 			url: props.customData.payUrl
 		})
 	}
+	const clickNowDetail = () => {
+		uni.navigateTo({
+			url: `/pages/information/goodsDetail/index?id=${props.customData.id}`
+		})
+	}
 </script>
 
 <style lang="scss" scoped>
 	.product-box {
-		// height: 80px;
+		height: 110px;
 		border-radius: 6px;
 		display: flex;
 		flex-direction: column;
 		position: relative;
 		font-family: PingFangSC, PingFang SC;
 		overflow: hidden;
-		padding-left: 70px;
+		// padding-left: 70px;
 		padding-top: 3px;
 
 	}
@@ -45,19 +54,34 @@
 		top: 0;
 		left: 0;
 	}
-
+	.view-button-box{
+		// border: 1rpx solid;
+		display: flex;
+		flex-direction: row-reverse;
+		align-items: center;
+		// justify-content: space-between;
+		margin-top: 10px;
+		height: 27px;
+	}
 	.div-button {
 		background: #FFC400;
+		height: 27px;
+		width: 80px;
 		border-radius: 14px;
-		padding: 7px 14px;
+		// padding: 7px 14px;
 		font-family: PingFangSC, PingFang SC;
 		font-weight: 600;
 		font-size: 13px;
 		color: #FFFFFF;
 		line-height: 13px;
-		position: absolute;
-		right: 0;
-		bottom: 0;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		margin-left: 15px;
+		
+		// position: absolute;
+		// right: 0;
+		// bottom: 0;
 	}
 
 	.text-black {
@@ -65,6 +89,7 @@
 		font-size: 14px;
 		color: #2C2E3A;
 		line-height: 14px;
+		margin-left: 70px;
 	}
 
 	.text-grey1 {
@@ -78,6 +103,7 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 1;
 		-webkit-box-orient: vertical;
+		margin-left: 70px;
 	}
 
 	.text-red {
@@ -86,5 +112,6 @@
 		color: #FF5500;
 		line-height: 16px;
 		margin-top: 15px;
+		margin-left: 70px;
 	}
 </style>

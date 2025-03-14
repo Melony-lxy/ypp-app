@@ -17,7 +17,7 @@
 
 <script setup>
 import { ref, watchEffect } from 'vue'
-import { uploadPost } from '@/api/product/productTemp.js'
+import { uploadPost } from '@/api/file/file.js';
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 const props = defineProps({
   isNeedEdit: {

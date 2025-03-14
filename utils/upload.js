@@ -28,10 +28,10 @@ const upload = config => {
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
-	const productType = uni.getStorageSync('productType')
-	if (productType) {
-		config.header['productType'] = productType
-	}
+	// const productType = uni.getStorageSync('productType')
+	// if (productType) {
+	// 	config.header['productType'] = productType
+	// }
 
 	// get请求映射params参数
 	if (config.params) {

@@ -49,7 +49,7 @@
 	} from '@/api/system/user.js';
 	import {
 		uploadPost
-	} from '@/api/product/productTemp.js';
+	} from '@/api/file/file.js';
 	import store from '@/store';
 
 	const windowHeight = ref(0);

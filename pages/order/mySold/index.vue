@@ -189,7 +189,7 @@
 			</template>
 			<!-- 拦截中（仅退款） -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
-			  <button class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+			  <button class="btn btn-confirm" @click="interceptionShipmentConfirm(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 			</block>
 			<!-- 等待买家退货-->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
@@ -212,7 +212,7 @@
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'" class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
 						<!-- platformScenario  002 同意售后  006确认收货同意退款 -->
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button>
-					<button v-else class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
+					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '006'" class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 				 </block>
 			</block>
             </view>
@@ -224,7 +224,7 @@
 			  <view class="number-info">
 			    <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
 			    <text class="line">|</text>
-			    <text class="copy" @click="copyClipboar(item[idefOrderInfoVO(item.orderSource)])">复制</text>
+			    <text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
 			  </view>
 			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
@@ -246,21 +246,30 @@
       请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
     </custom-confirm>
 	<!-- 支付保证金 -->
-	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
+	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :orderPageStatus="2" :price="payInfo.price" />
 	<!-- 修改价格 -->
 	<EditPrice ref="editPriceDom" @callBack="paging.reload()" />
 	<!-- 拒绝 -->
-	<Refuse ref="refuseDom" @callBack="paging.reload()" />
+	<Refuse ref="refuseDom" @callBack="afterSalesCallBack()" />
 	<!-- 同意退货退款 -->
-	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="showAgreePop=false,paging.reload()" />
+	<AgreeRefundPop v-if="showAgreePop" @closePop="showAgreePop=false" ref="agreeRefundDom" @callBack="afterSalesCallBack()" />
 	<!-- 请选择当前物品状态 -->
-	<SelectGoodsStatus ref="selectGoodsStatusDom" @callBack="paging.reload()" />
+	<SelectGoodsStatus ref="selectGoodsStatusDom" @callBack="afterSalesCallBack()" />
+	
+	<custom-confirm ref="interceptionShipmentPop" title="售后确认" @sumitEvent="interceptionShipmentHanle">
+	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
+	</custom-confirm>
+	
+	<!-- 同意pop -->
+	<custom-confirm ref="agreeConfirmPop" title="售后确认" @sumitEvent="confirmAfterSalesHandle">
+	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
+	</custom-confirm>
   </view>
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem } from '@/api/order/order.js'
+import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment } from '@/api/order/order.js'
 import EditPrice from '../components/EditPrice.vue'
 import Refuse from '../components/Refuse.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -269,14 +278,16 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
-
+const isShowLoaing = ref(true)
 const tabMenuList = ref([])
 const paging = ref(null)
 const current = ref(0)
 const afterSalesConfirmPop = ref(null)
 const cancelApplyPop = ref(null)
+const interceptionShipmentPop = ref(null)
 const toast = ref(null)
 const isShowPop = ref(false)
+const agreeConfirmPop = ref(null)
 const editPriceDom = ref(null)
 const currentTabStatus = ref('')
 const dataList = ref([])
@@ -299,10 +310,6 @@ const goDetailPage = (orderSource, infoVO) => {
   //异常订单
   // [5,6,7,9]
   if ([5,6,7,9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
-  //平台介入中
-  if (orderStatus === 8) {
-    url = `/pages/order/orderDetail/platformIntervention?${paramsUrl}`
-  }
   uni.navigateTo({ url })
 }
 
@@ -327,6 +334,18 @@ const timeup = () => {
 	  clearTimeout(time)
   },1500)
 }
+
+const afterSalesCallBack = (title = '操作成功', tabValue = 99) => {
+	 uni.showToast({
+		title,
+		duration: 2000
+	})
+	isShowLoaing.value = false
+	showAgreePop.value = false
+	currentTabStatus.value = tabValue
+	paging.value.reload()
+}
+
 const confirmOrder = async(orderCode) => {
   const params = {
     sentPictUrls: [],
@@ -337,9 +356,9 @@ const confirmOrder = async(orderCode) => {
   if(res.code !== 200) return
   uni.showToast({
   	title: '确认成功',
-  	duration: 2000,
-  	icon:"none"
+  	duration: 2000
   })
+  isShowLoaing.value = false
   currentTabStatus.value = ''
   paging.value.reload()
 }
@@ -351,20 +370,23 @@ const queryList = (pageNo, pageSize) => {
     // beginTime: "",
     // endTime: ""
   }
-
+  if(isShowLoaing.value) uni.showLoading({ title: '' })
   getOrderSellerList(params).then(res => {
     const { rows, otherData } = res.data
     paging.value.complete(rows)
     tabMenuList.value = [{ name: '全部订单', count: '', code: '' }, ...otherData.jsonArray]
+	if(isShowLoaing.value) uni.hideLoading()
     // paging.value.complete(mockData)
   }).catch(res => {
     paging.value.complete([])
+	if(isShowLoaing.value) uni.hideLoading()
   })
 }
 const tabClick = (i, item) => {
   if (current.value != i) {
     current.value = i
   }
+  isShowLoaing.value = true
   currentTabStatus.value = item.code
   paging.value.reload()
 }
@@ -373,9 +395,9 @@ const closeOrderHandle = async(orderCode) => {
   const res = await closeOrder({ orderCode })
   uni.showToast({
   	title: '关闭成功',
-  	duration: 2000,
-  	icon:"none"
+  	duration: 2000
   })
+  isShowLoaing.value = false
   currentTabStatus.value = ''
   paging.value.reload()
 }
@@ -393,16 +415,27 @@ const urgAfterSaleSentItemHandle = async(_VO) => {
    if(res.code !== 200) return
    uni.showToast({
    	title: '提醒成功',
-   	duration: 2000,
-   	icon:"none"
+   	duration: 2000
    })
 }
+// 仅退款中->未发货->已发货 ->确认收货同意退款
+const interceptionShipmentConfirm = (_VO) => {
+  _afterSaleInfoVO.value = _VO
+  interceptionShipmentPop.value.open()
+}
+const interceptionShipmentHanle = async() => {
+  uni.showLoading({ title: '' })
+  const res = await interceptionShipment({ afterSaleCode: _afterSaleInfoVO.value.afterSaleCode })
+  if(res.code !== 200) return
+  afterSalesCallBack('操作成功', 4)
+}
+
 const isShowTracking = (item) => {
   const _orderStatus = item.orderStatus
   const _map = {
 	3: item.trackingNumber,
-	// 99005: item.afterSaleInfoVO.refundTrackingNumbers,
-	// 99002: item.afterSaleInfoVO.rejectTrackingNumbers
+	99005: item.afterSaleInfoVO.refundTrackingNumbers,
+	99002: item.afterSaleInfoVO.rejectTrackingNumbers
   }
   return _map[_orderStatus]
 }
@@ -473,19 +506,26 @@ const agreeSetting = async (_afterSaleVO) => {
 	if(afterSaleReasonId === 21) { //未收到货
 		selectGoodsStatusDom.value.openPop(afterSaleCode) 
 	} else { // 直接同意[仅退款和商家协商一致]
-		const params = {
-		  isAgree: 1, //0表示拒绝 1表示同意
-		  afterSaleCode: afterSaleCode
-		}
-	   const res = await confirmAfterSales(params)
-	   if(res.code !== 200) return
-	   uni.showToast({
-	   	title: '操作成功',
-	   	duration: 2000,
-	   	icon:"none"
-	   })
-	   paging.value.reload()
+	   _afterSaleInfoVO.value = _afterSaleVO
+	   agreeConfirmPop.value.open()
 	}
+}
+// 直接同意[仅退款和商家协商一致]
+const confirmAfterSalesHandle = async() => {
+	const { afterSaleCode } = _afterSaleInfoVO.value
+    const params = {
+      isAgree: 1, //0表示拒绝 1表示同意
+      afterSaleCode
+    }
+	uni.showLoading({ title: '' })
+    const res = await confirmAfterSales(params)
+    if (res.code !== 200) return
+    uni.showToast({
+    	title: '操作成功',
+    	duration: 2000
+    })
+    isShowLoaing.value = false
+    paging.value.reload()	
 }
 //确认收货同意退款
 const confirmReturnItemHandle = async(_item) => {
@@ -499,13 +539,15 @@ const submitReturnItem = async() => {
 	  afterSaleCode,
 	  isAccept: 1,
 	}
+	 uni.showLoading({ title: '' })
   	const res = await confirmReturnItem(params)
+	uni.hideLoading()
 	if(res.code !== 200) return
 	uni.showToast({
 		title: '操作成功',
-		duration: 2000,
-		icon:"none"
+		duration: 2000
 	})
+	isShowLoaing.value = false
 	paging.value.reload()	
 }
 
@@ -515,8 +557,7 @@ const remindHandle = async(orderCode) => {
   if(res.code === 200 ) {
 	  uni.showToast({
 	  	title: '操作成功',
-	  	duration: 2000,
-		icon:"none"
+	  	duration: 2000
 	  })
   }
 }
@@ -754,15 +795,14 @@ defineExpose({ isShowPop })
         background-size: 32rpx 32rpx;
       }
 
-      //售后中、平台介入中
-      &.status-1 .icon,
-      &.status-8 .icon {
+      //售后中
+      &.status-1 .icon {
         background: url('/static/images/order/afterSale.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }
 
       //退款
-      &.status-2 .icon {
+      &.status-2 .icon, &.status-8 .icon {
         background: url('/static/images/order/refund.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }

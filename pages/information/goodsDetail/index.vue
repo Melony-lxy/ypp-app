@@ -713,7 +713,7 @@ onLoad(async(e) => {
 }
 
 .pro-header {
-  padding: 28rpx;
+  padding: 10rpx 28rpx 18rpx;
   
   &.fixed {
 	position: fixed;
@@ -753,7 +753,6 @@ onLoad(async(e) => {
   }
 
   .price-row {
-    margin-bottom: 10rpx;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;

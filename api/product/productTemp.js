@@ -2,18 +2,30 @@ import request from '@/utils/request'
 import upload from '@/utils/upload'
 
 // 查询商品列表
-export function getWarehouseProductList(pageNum, pageSize) {
-	return request({
-		url: '/product/productTemp/warehouseProductList' + '?pageNum=' + pageNum + '&pageSize=' + pageSize,
-		method: 'get'
-	})
-}
+// export function getWarehouseProductList(pageNum, pageSize) {
+// 	return request({
+// 		url: '/product/productTemp/warehouseProductList' + '?pageNum=' + pageNum + '&pageSize=' + pageSize,
+// 		method: 'get'
+// 	})
+// }
 
-// 查询商品列表
+// 查询商品列表   
 export function warehouseStatistic() {
 	return request({
 		url: '/agg/warehouseStatistic',
-		method: 'get'
+		method: 'get',
+		productType: null
+	})
+}
+
+// 一键寻号   
+export function oneKeySearchNumber(params, data) {
+	return request({
+		url: '/product/match/oneKeySearchNumber',
+		method: 'post',
+		params,
+		data,
+		productType: null
 	})
 }
 
@@ -52,22 +64,6 @@ export function findDefaultNumberList(params) {
 	})
 }
 
-// 修改评级
-export function updateRate(data) {
-	return request({
-		url: '/product/loongBanknote/updateRate',
-		method: 'post',
-		data: data
-	})
-}
-// 添加备注
-export function addRemark(data) {
-	return request({
-		url: '/product/loongBanknote/addRemark',
-		method: 'post',
-		data: data
-	})
-}
 
 // 号码检索
 export function findNumberList(params, data) {
@@ -112,20 +108,6 @@ export function getNumDetail(data, ifLogin) {
 	})
 }
 
-// 次数获取
-export function getSearchTimes(params, ifLogin) {
-	let url = '';
-	if (!ifLogin) {
-		url = '/product/userNum/noToken/getSearchTimes';
-	} else {
-		url = '/product/userNum/getSearchTimes';
-	}
-	return request({
-		url: url,
-		method: 'get',
-		params: params
-	})
-}
 
 // 入库接口
 export function warehousing(data) {
@@ -179,15 +161,6 @@ export function mixLoongSnake100(params) {
 }
 
 
-// 图像上传
-export function uploadPost(data) {
-	return upload({
-		url: '/file/upload',
-		name: data.name,
-		filePath: data.filePath
-	})
-}
-
 // 入库图像识别
 export function imageRecognitionText(params) {
 	return request({
@@ -204,3 +177,45 @@ export function imageRecognitionTextSearch(params) {
 		params
 	})
 }
+
+// 次数获取
+export function getSearchTimes(params, ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/userNum/noToken/getSearchTimes';
+	} else {
+		url = '/product/userNum/getSearchTimes';
+	}
+	return request({
+		url: url,
+		method: 'get',
+		params: params
+	})
+}
+
+// 修改评级
+export function updateRate(data) {
+	return request({
+		url: '/product/loongBanknote/updateRate',
+		method: 'post',
+		data: data
+	})
+}
+// 添加备注
+export function addRemark(data) {
+	return request({
+		url: '/product/loongBanknote/addRemark',
+		method: 'post',
+		data: data
+	})
+}
+
+
+// 图像上传
+// export function uploadPost(data) {
+// 	return upload({
+// 		url: '/file/upload',
+// 		name: data.name,
+// 		filePath: data.filePath
+// 	})
+// }

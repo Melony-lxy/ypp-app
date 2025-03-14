@@ -4,7 +4,8 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 5000
+let timeout = 50000
+
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
@@ -30,6 +31,16 @@ const request = config => {
 	const productType = uni.getStorageSync('productType')
 	if (productType) {
 		config.header['productType'] = productType
+	}
+	
+	if (config.productType !== undefined) {
+		if (config.productType === null) {
+			// 如果显式传入 null，则删除该 header
+			delete config.header['productType']
+		} else {
+			// 否则使用传入的值覆盖
+			config.header['productType'] = config.productType
+		}
 	}
 
 	// get请求映射params参数
@@ -85,7 +96,7 @@ const request = config => {
 				// } else if (message.includes('Request failed with status code')) {
 				// 	message = '系统接口' + message.substr(message.length - 3) + '异常'
 				// }
-				error.message='后端接口连接异常!'
+				error.message = '后端接口连接异常!'
 				toast(JSON.stringify(error))
 				reject(error)
 			})
