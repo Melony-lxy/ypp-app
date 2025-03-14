@@ -7,7 +7,7 @@
 			</view>
 			<view class="view-header2">
 				<view class="view-pp" @click="clickPipei">
-					<view class="text-kpp">{{matchSelectList[selectIndex].productName}}
+					<view class="text-kpp">{{productName}}
 						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
 					</view>
 				</view>
@@ -26,7 +26,7 @@
 			</view>
 		</view>
 		<view class="view-body-box">
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
+			<z-paging ref="paging" v-model="dataList" :default-page-no="2" :default-page-size="10" :auto="false" :fixed="false" @query="queryList">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -36,32 +36,32 @@
 				<view class="view-num-box" v-for="(item,index) in dataList" :key="index">
 					<!-- 第一行：号码和价格 -->
 					<view class="num-price-row">
-						<view class="number">J012345678</view>
+						<view class="number">{{item.number}}</view>
 						<view class="price-box">
 							<text class="price-label">参考价</text>
-							<text class="price-value">¥600000</text>
+							<text class="price-value">¥{{item.referencePrice}}</text>
 						</view>
 					</view>
 
 					<!-- 第二行：品相 -->
-					<view class="quality-row">无评级全品</view>
+					<view class="quality-row">{{item.rateName}}</view>
 
 					<!-- 第三行：标签标题 -->
 					<view class="label-title">冠号标签</view>
 
 					<!-- 第四行：标签列表 -->
 					<view class="label-list">
-						<view class="label-item" v-for="i in 10" :key="i">带4</view>
+						<view class="label-item" v-for="(tag,tagIndex) in item.tagNames" :key="tagIndex">{{tag}}</view>
 					</view>
 
 					<!-- 第五行：操作区域 -->
 					<view class="operation-row">
-						<view class="operation-buttons">
-							<image class="operation-avatar" src="/static/images/profile.png"></image>
-							<text class="operation-text">无坚不摧的连长82</text>
+						<view class="operation-buttons" @click="clickLxmj(item)">
+							<image class="operation-avatar" :src="item?.userInfo?.avatar||'/static/images/profile.png'"></image>
+							<text class="operation-text">{{item?.userInfo?.userName}}</text>
 							<image class="operation-enter" src="/static/images/user/enter.png"></image>
 						</view>
-						<label class="operation-label">去确认商品信息</label>
+						<label class="operation-label" @click="openPopDiscussNumberDetail(item)">去确认商品信息</label>
 					</view>
 				</view>
 			</z-paging>
@@ -76,22 +76,37 @@
 				</view>
 			</uni-popup>
 		</view>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
 		<sliderQRcode />
 	</view>
 </template>
 
 <script setup>
 	import { ref, reactive, computed } from 'vue';
+	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import { oneKeySearchNumber } from '@/api/product/productTemp.js';
+	import { createChatChannel } from '/api/chat/chat.js';
 
+	const userId = computed(() => store.state.user.userId);
+
+	const productName = ref('');
+	const numberFirst = ref('');
+	const productCategoryId = ref('');
 	const fuzzyStr = ref('');
+	const fuzzyLocation = ref('');
+	const keyStr = ref('');
+	const ifFirst = ref('');
+	const numberDiscussDetailPop = ref(false);
+
 	const matchSelectList = ref([{ productCategoryId: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code, productName: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.xunhaoName },
 		{ productCategoryId: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, productName: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.xunhaoName }
 	]);
-	const weiList = ref([{ name: '全部', code: 0, ifSelect: true }, { name: '头号', code: 1, ifSelect: false }, { name: '尾号', code: 2, ifSelect: false }]);
+	const weiList = ref([{ name: '全部', code: 0, ifSelect: false }, { name: '头号', code: 1, ifSelect: false }, { name: '尾号', code: 2, ifSelect: false }]);
 	const selectIndex = ref(0);
 	const popChaxun = ref(null);
 
@@ -103,6 +118,22 @@
 			delta: 1
 		});
 	};
+	const closePopDiscussNumberDetail = () => {
+		numberDiscussDetailPop.value = false;
+	};
+	const openPopDiscussNumberDetail = (item) => {
+		let oppositeUserId = item.userInfo.userId;
+		if (oppositeUserId == userId.value) {
+			uni.showToast({
+				icon: 'none',
+				title: '不能向自己发起议价'
+			})
+
+			return;
+		}
+		numberFirst.value = item.number;
+		numberDiscussDetailPop.value = true;
+	};
 	const clickSearch = () => {
 		if (fuzzyStr.value.length < 3) {
 			uni.showToast({
@@ -111,11 +142,14 @@
 			})
 			return;
 		}
+		ifFirst.value = '1';
+		paging.value.reload();
 	};
 	const clickWeiList = (index) => {
 		for (let i = 0; i < weiList.value.length; i++) {
 			if (index == i) {
 				weiList.value[i].ifSelect = true;
+				fuzzyLocation.value = weiList.value[i].code;
 			} else {
 				weiList.value[i].ifSelect = false;
 			}
@@ -129,35 +163,82 @@
 		popChaxun.value.open();
 	}
 	const clickXuanze = (index) => {
-		selectIndex.value = index;
+		dealXuanze(index);
 		popChaxun.value.close();
+	}
+	const dealXuanze = (index) => {
+		console.log('222');
+		selectIndex.value = index;
+		productCategoryId.value = matchSelectList.value[index].productCategoryId;
+		uni.setStorageSync('productType', productCategoryId.value);
+		productName.value = matchSelectList.value[index].productName;
+		dataList.value = [];
 	}
 
 	const queryList = async (pageNo, pageSize) => {
-
-		// let objData = {
-		// 	productCategoryId: productCategoryId.value,
-		// 	type: selectTab.value,
-		// 	crownType: crownType.value,
-		// 	tagCategoryList: tagMapList.value,
-		// 	priceSort: selectSortIndex.value,
-		// 	pageNo: pageNo,
-		// 	pageSize: pageSize
-		// }
-		// // console.log(JSON.stringify(objData))
-		// hotspotQuery(objData).then(res => {
-		// 	// console.log(JSON.stringify(res))
-		// 	if (res.data.hasNext) {
-		// 		paging.value.completeByNoMore(res.data.rows, false);
-		// 	} else {
-		// 		paging.value.completeByNoMore(res.data.rows, true);
-		// 	}
-		// }).catch(res => {
-		// 	paging.value.complete(false);
-		// })
-		paging.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], false);
-
+		console.log('333');
+		oneKeySearchNumber({
+			pageNum: pageNo,
+			pageSize: pageSize
+		}, {
+			productCategoryId: productCategoryId.value,
+			fuzzyStr: fuzzyStr.value,
+			fuzzyLocation: fuzzyLocation.value,
+			keyStr: keyStr.value,
+			ifFirst: ifFirst.value
+		}).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			ifFirst.value = '0';
+			if (res.data.hasNext) {
+				paging.value.completeByNoMore(res.data.rows, false);
+			} else {
+				paging.value.completeByNoMore(res.data.rows, true);
+			}
+		}).catch(res => {
+			paging.value.complete(false);
+		})
 	}
+
+	const clickLxmj = (item) => {
+		let oppositeUserId = item.userInfo.userId;
+		if (oppositeUserId == userId.value) {
+			uni.showToast({
+				icon: 'none',
+				title: '不能向自己发起聊天'
+			})
+
+			return;
+		}
+		let publishProInfo = {
+			"productName": item.productName,
+			"totalSellingPrice": item.referencePrice,
+			"numStrs": item.number,
+			"type": "discuss",
+			// "bargainId": item.bargainId,
+			// "payUrl": `/pages/order/confirmOrder/index?bargainId=${item.bargainId}`
+		};
+		uni.setStorageSync('publish_pro_info', publishProInfo)
+		createChatChannel({ oppositeUserId: item.userInfo.userId }).then(res => {
+			// console.log(JSON.stringify(res))
+			const conversationID = 'C2C' + res.data.oppositeChatId;
+			// const conversationID = 'C2C' + '463680222';
+			uni.navigateTo({
+				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
+			});
+		})
+
+	};
+
+	onLoad(() => {
+		uni.getSystemInfo({
+			success: (res) => {
+				keyStr.value = res.deviceId;
+			}
+		});
+		console.log('111');
+		dealXuanze(0);
+		clickWeiList(0);
+	})
 </script>
 
 <style scoped lang="scss">
@@ -433,10 +514,10 @@
 						line-height: 26rpx;
 					}
 				}
-				
-				
-				
-				
+
+
+
+
 				// 操作区域
 				.operation-row {
 					margin-top: 16rpx;
@@ -448,31 +529,35 @@
 
 					width: 694rpx;
 					height: 76rpx;
-					background:rgba(255, 196, 0, 0.08);
+					background: rgba(255, 196, 0, 0.08);
 					border-radius: 0rpx 0rpx 12rpx 12rpx;
 
 					.operation-buttons {
 						display: flex;
 						align-items: center;
 
-						.operation-avatar{
+						.operation-avatar {
 							width: 44rpx;
 							height: 44rpx;
+							border-radius: 100%;
 						}
-						.operation-text{
+
+						.operation-text {
 							font-weight: 400;
 							font-size: 24rpx;
 							color: #2C2E3A;
 							line-height: 24rpx;
 							margin-left: 12rpx;
 						}
-						.operation-enter{
+
+						.operation-enter {
 							width: 16rpx;
 							height: 24rpx;
 							margin-left: 6rpx;
 						}
 					}
-					.operation-label{
+
+					.operation-label {
 						width: 228rpx;
 						height: 52rpx;
 						background: #FFC400;
