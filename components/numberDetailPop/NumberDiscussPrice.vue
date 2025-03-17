@@ -112,7 +112,7 @@
 					<view v-if="!ifAllSelect" @click="clickAllSelect(true)" class="view-unselect"></view>
 					<image v-if="ifAllSelect" @click="clickAllSelect(false)" src="/static/images/first/selected.png" class="image-dui-select" style="margin-left: 48rpx;" />
 					<text class="text-quanxuan">全选用户</text>
-					<label class="label-qqrspxx" @click="goYJList">去确认商品信息</label>
+					<label class="label-qqrspxx" @click="clickOpenPopupConfirm">去确认商品信息</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -128,6 +128,30 @@
 			<image @click="closePopupTag" class="image-guanbi-white" src="/static/images/first/guanbi_white.png">
 			</image>
 		</uni-popup>
+		<uni-popup ref="popupConfirm" type="center">
+			<view class="view-popup-confirm">
+				<view class="view-title">议价信息确认</view>
+				<view class="view-middle">
+					<view v-for="(item,index) in yijiaBodyList">
+						<view class="view-middle-first">
+							<text class="text-sell">卖家:</text>
+							<image :src="item.avatar" class="image-avatar"></image>
+							<text class="text-nickname">{{item.userName}}</text>
+						</view>
+						<view class="view-middle-last">
+							<view class="text-gh">冠号:</view>
+							<view class="text-number">
+								<view class="text-content" v-for="numStr in item.confirmProductDetailDTOList">{{numStr.firstNumber}}{{numStr.lastNumber?'...'+numStr.lastNumber:''}}</view>
+							</view>
+						</view>
+					</view>
+				</view>
+				<view class="view-button">
+					<view class="view-button-text" @click="clickClosePopupConfirm">取消</view>
+					<view class="view-button-text" @click="goYJList">确定发送</view>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -138,6 +162,7 @@
 	import { confirmProduct } from '/api/trade/trade.js';
 
 	const popNumberDetail = ref(null);
+	const popupConfirm = ref(null);
 	const ifDan = ref(false);
 	const ifAllSelect = ref(false);
 	const yijiaDetail = ref(null);
@@ -191,25 +216,21 @@
 	const closePopNumberDetail = () => {
 		popNumberDetail.value.close()
 	}
-	const changePop = (e) => {
-		if (!e.show) {
-			emit('close');
-		}
-	}
-	const goYJList = () => {
-
+	const clickOpenPopupConfirm = () => {
+		yijiaBodyList.value = [];
 		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
 			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
 			let userVo = {};
 			userVo.sellUserId = userCrownNumberVo.userId;
+			userVo.avatar = userCrownNumberVo.avatar ? userCrownNumberVo.avatar : '/static/images/profile.png';
+			userVo.userName = userCrownNumberVo.userName;
 			userVo.productType = productType.value;
 			userVo.productTempId = crownNumberInfo.value.productTempId;
 			// userVo.productName = crownNumberInfo.value.productName;
 			userVo.crownNumber = crownNumberInfo.value.crownNumber;
 			userVo.confirmProductDetailDTOList = [];
 			let ifPush = false;
-			for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList
-				.length; columnIndex++) {
+			for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList.length; columnIndex++) {
 				let confirmProductDetailDTO = {};
 				let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
 				if (!userCrownNumberDetail.ifSelect) {
@@ -229,11 +250,27 @@
 			if (ifPush) {
 				yijiaBodyList.value.push(userVo);
 			}
+			// console.log(JSON.stringify({ confirmProductDTOList: yijiaBodyList.value }))
 		}
-
-		console.log(JSON.stringify({
-			confirmProductDTOList: yijiaBodyList.value
-		}))
+		if(yijiaBodyList.value.length==0){
+			uni.showToast({
+				icon:'none',
+				title:'请至少选择一个号码'
+			})
+		}else{
+			popupConfirm.value.open();
+		}
+		
+	};
+	const clickClosePopupConfirm = () => {
+		popupConfirm.value.close()
+	}
+	const changePop = (e) => {
+		if (!e.show) {
+			emit('close');
+		}
+	}
+	const goYJList = () => {
 		confirmProduct({
 			confirmProductDTOList: yijiaBodyList.value
 		}).then(res => {
@@ -296,7 +333,6 @@
 	});
 	onMounted(() => {
 		openPopNumberDetail();
-		// openRemark();
 	});
 </script>
 
@@ -918,4 +954,134 @@
 		}
 
 	}
+
+	.view-popup-confirm {
+		width: 654rpx;
+		min-height: 366rpx;
+		max-height: 938rpx;
+		background: #FFFFFF;
+		border-radius: 12rpx;
+		font-family: PingFangSC, PingFang SC;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+
+		.view-title {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 654rpx;
+			height: 92rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+		}
+
+		.view-middle {
+			flex: 1;
+			display: flex;
+			// border: 1rpx solid;
+			flex-direction: column;
+			padding-left: 16rpx;
+			// row-gap: 12rpx;
+			overflow-y: auto;
+
+			.view-middle-first {
+				height: 45rpx;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				margin-bottom: 12rpx;
+
+				.text-sell {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 26rpx;
+				}
+
+				.image-avatar {
+					width: 44rpx;
+					height: 44rpx;
+					border-radius: 100%;
+					margin-left: 8rpx;
+				}
+
+				.text-nickname {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+					margin-left: 10rpx;
+				}
+			}
+
+			.view-middle-last {
+				display: flex;
+				flex-direction: row;
+				margin-bottom: 12rpx;
+				align-items: flex-start;
+
+				.text-gh {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 40rpx;
+					flex-grow: 0;
+					flex-shrink: 0;
+					// border: 1rpx solid;
+				}
+
+				.text-number {
+					margin-left: 8rpx;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 40rpx;
+					display: flex;
+					flex-direction: row;
+					flex-wrap: wrap;
+					// border: 1rpx solid red;
+
+					.text-content:not(:last-child):after {
+						content: '、';
+					}
+
+				}
+			}
+		}
+
+		.view-button {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 654rpx;
+			height: 106rpx;
+			border-top: 1rpx solid #EAEAEA;
+			font-weight: 600;
+			font-size: 34rpx;
+			line-height: 48rpx;
+			display: flex;
+			flex-direction: row;
+
+			.view-button-text {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 326rpx;
+
+				&:nth-child(1) {
+					color: #2C2E3A;
+					border-right: 1rpx solid #EAEAEA;
+				}
+
+				&:nth-child(2) {
+					color: #FFC400;
+				}
+			}
+		}
+	}
+
 </style>

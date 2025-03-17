@@ -922,7 +922,7 @@
 
 				.view-num-box {
 					width: 654rpx;
-					height: 396rpx;
+					max-height: 396rpx;
 					margin-left: 20rpx;
 					margin-top: 12rpx;
 					overflow-y: scroll;
@@ -932,7 +932,10 @@
 					.view-num-little-box {
 						width: 614rpx;
 						height: 118rpx;
-						border-bottom: 2rpx solid #D8D8D8;
+						border-bottom: 1rpx solid #D8D8D8;
+						&:last-child {
+						    border-bottom: none;
+						}
 
 						.view-num-little-first {
 							width: 614rpx;

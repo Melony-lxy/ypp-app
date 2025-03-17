@@ -1031,7 +1031,7 @@
 			width: 750rpx;
 			// height: 302rpx;
 			background: #FFFFFF;
-			padding-bottom: 28rpx;
+			padding-bottom: 10rpx;
 
 
 			.header-little {
@@ -1176,7 +1176,7 @@
 						line-height: 28rpx;
 						display: flex;
 						flex-direction: column;
-						justify-content: center;
+						justify-content: space-between;
 						align-items: center;
 						position: relative;
 						margin: 0 15rpx;
@@ -1194,8 +1194,8 @@
 						&::after {
 							content: '';
 							position: absolute;
-							top: 0;
-							right: 0;
+							top: -5rpx;
+							right: -5rpx;
 							width: 8rpx;
 							height: 8rpx;
 							border-radius: 100%;

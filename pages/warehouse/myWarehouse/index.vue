@@ -1487,7 +1487,7 @@
 		}
 
 		.pop-chaxun {
-			width: 220rpx;
+			width: 232rpx;
 			display: flex;
 			flex-direction: column;
 
@@ -1510,7 +1510,7 @@
 			.image-heijian {
 				width: 20rpx;
 				height: 14rpx;
-				margin-left: 150rpx;
+				margin-left: 180rpx;
 			}
 
 			.text-xuanze-zi {
@@ -1519,11 +1519,10 @@
 				color: #2C2E3A;
 				line-height: 28rpx;
 				height: 76rpx;
-				padding-left: 28rpx;
-				// margin-top: 5rpx;
+				// padding-left: 28rpx;
 				display: flex;
 				align-items: center;
-				// border: 1rpx solid;
+				justify-content: center;
 
 				// 点击时的样式
 				&:active {

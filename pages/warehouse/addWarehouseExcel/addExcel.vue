@@ -255,7 +255,7 @@
 			.view-bg {
 				width: 694rpx;
 				height: 92rpx;
-				border-bottom: 2rpx solid #D8D8D8;
+				border-bottom: 1rpx solid #D8D8D8;
 				display: flex;
 				flex-direction: row;
 				font-weight: 400;
@@ -271,17 +271,17 @@
 
 				&:nth-child(1) {
 					width: 130rpx;
-					border-right: 2rpx solid #D8D8D8;
+					border-right: 1rpx solid #D8D8D8;
 				}
 
 				&:nth-child(2) {
 					width: 214rpx;
-					border-right: 2rpx solid #D8D8D8;
+					border-right: 1rpx solid #D8D8D8;
 				}
 
 				&:nth-child(3) {
 					width: 126rpx;
-					border-right: 2rpx solid #D8D8D8;
+					border-right: 1rpx solid #D8D8D8;
 				}
 
 				&:nth-child(4) {

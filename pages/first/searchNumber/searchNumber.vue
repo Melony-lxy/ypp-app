@@ -20,7 +20,7 @@
 				</view>
 			</view>
 			<view class="view-header3">
-				<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+				<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiListOpera(index)">
 					{{item.name}}
 				</view>
 			</view>
@@ -61,7 +61,7 @@
 							<text class="operation-text">{{item?.userInfo?.userName}}</text>
 							<image class="operation-enter" src="/static/images/user/enter.png"></image>
 						</view>
-						<label class="operation-label" @click="openPopDiscussNumberDetail(item)">去确认商品信息</label>
+						<label class="operation-label" @click="openPopDiscussNumberDetail(item)">去议价</label>
 					</view>
 				</view>
 			</z-paging>
@@ -155,6 +155,13 @@
 			}
 		}
 	}
+	const clickWeiListOpera = (index) => {
+		if (weiList.value[index].ifSelect) {
+			return;
+		}
+		clickWeiList(index);
+		paging.value.reload();
+	}
 
 	const clickClearNum = () => {
 		fuzzyStr.value = '';
@@ -167,7 +174,7 @@
 		popChaxun.value.close();
 	}
 	const dealXuanze = (index) => {
-		console.log('222');
+		// console.log('222');
 		selectIndex.value = index;
 		productCategoryId.value = matchSelectList.value[index].productCategoryId;
 		uni.setStorageSync('productType', productCategoryId.value);
@@ -176,7 +183,7 @@
 	}
 
 	const queryList = async (pageNo, pageSize) => {
-		console.log('333');
+		// console.log('333');
 		oneKeySearchNumber({
 			pageNum: pageNo,
 			pageSize: pageSize
@@ -187,7 +194,7 @@
 			keyStr: keyStr.value,
 			ifFirst: ifFirst.value
 		}).then(res => {
-			console.log("res: " + JSON.stringify(res));
+			// console.log("res: " + JSON.stringify(res));
 			ifFirst.value = '0';
 			if (res.data.hasNext) {
 				paging.value.completeByNoMore(res.data.rows, false);
@@ -235,7 +242,7 @@
 				keyStr.value = res.deviceId;
 			}
 		});
-		console.log('111');
+		// console.log('111');
 		dealXuanze(0);
 		clickWeiList(0);
 	})
@@ -494,13 +501,12 @@
 					display: flex;
 					flex-direction: row;
 					flex-wrap: wrap;
-					// gap: 8rpx;
+					column-gap: 20rpx;
+					row-gap: 12rpx;
 
 					.label-item {
 						padding: 12rpx 14rpx;
 						border-radius: 12rpx;
-						margin-left: 20rpx;
-						margin-top: 12rpx;
 
 						height: 50rpx;
 						background: #F8F8F8;
@@ -509,9 +515,9 @@
 						justify-content: center;
 						align-items: center;
 						font-weight: 400;
-						font-size: 26rpx;
-						color: #2C2E3A;
-						line-height: 26rpx;
+						font-size: 24rpx;
+						color: #656565;
+						line-height: 24rpx;
 					}
 				}
 
@@ -558,7 +564,7 @@
 					}
 
 					.operation-label {
-						width: 228rpx;
+						width: 164rpx;
 						height: 52rpx;
 						background: #FFC400;
 						border-radius: 28rpx;
