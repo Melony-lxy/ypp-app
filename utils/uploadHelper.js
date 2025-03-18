@@ -41,7 +41,7 @@ export const uploadToCloud = async (filePath) => {
 		}
 		// console.log('formData： ' + JSON.stringify(formData))
 		// 直接使用uni.uploadFile上传到第三方服务器
-		console.log('开始上传图片--------------------------------------------')
+		// console.log('开始上传图片--------------------------------------------')
 		return new Promise((resolve, reject) => {
 			uni.uploadFile({
 				url: info.webUrl,
@@ -52,7 +52,7 @@ export const uploadToCloud = async (filePath) => {
 					// console.log('返回图片响应：'+JSON.stringify(uploadRes))
 					if (uploadRes.statusCode === 200) {
 						const fileUrl = info.webUrl + camSafeUrlEncode(info.key).replace(/%2F/g, '/')
-						console.log(fileUrl)
+						// console.log(fileUrl)
 						console.log('结束上传图片--------------------------------------------')
 						resolve(fileUrl)
 					} else {
