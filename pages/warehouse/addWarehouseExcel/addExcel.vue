@@ -206,6 +206,7 @@
 				position: absolute;
 				left: 28rpx;
 				top: 214rpx;
+				font-weight: 600;
 			}
 
 			.text-3 {

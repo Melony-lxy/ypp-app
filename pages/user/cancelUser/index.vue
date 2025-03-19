@@ -11,7 +11,7 @@
 		<text class="text-fasong">发送验证短信</text>
 		<view class="view-yzm">
 			<input v-model="deleteForm.code" class="input-yzm" placeholder="输入验证码" />
-			<view class="text-hqyzm" @click="getCode" :disabled="counting">
+			<view class="text-hqyzm" @click="getCode">
 				{{ counting ? `${count}秒后重新获取` : '获取验证码' }}
 			</view>
 		</view>
@@ -24,18 +24,16 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		destroyUserCode
-	} from '@/api/login'
-	import Pagination from '@/components/page/Pagination.vue';
+	import { ref, computed } from 'vue';
+	import { onUnload } from "@dcloudio/uni-app";
+	import { destroyUserCode } from '@/api/login'
 	import store from '@/store';
+	import { toast } from '@/utils/common';
 	const phonenumber = ref(store.state.user.phonenumber);
-	const count = ref(60); // 倒计时时长，单位为秒
+	const count = ref(120); // 倒计时时长，单位为秒
 	const counting = ref(false); // 是否正在倒计时
+	const isClick = ref(false); // 防止重复点击的状态
+	const timer = ref(null);
 	const deleteForm = ref({
 		code: ""
 	});
@@ -56,45 +54,66 @@
 		});
 	};
 
-	const deleteUserClick = () => {
-		if(deleteForm.value.code==null||deleteForm.value.code==""){
-			uni.showToast({
-				title: '验证码不能为空',
-				icon: 'none'
+	const deleteUserClick = async () => {
+		try {
+			if (isClick.value) return;
+
+			if (!deleteForm.value.code) {
+				toast('验证码不能为空');
+				return;
+			}
+
+			isClick.value = true;
+			uni.showLoading({
+				title: '注销中...'
 			});
-			return;
-		}
-		uni.showLoading({
-			title: '加载中'
-		});
-		store.dispatch('DeleteUser', deleteForm.value).then(res => {
+
+			await store.dispatch('DeleteUser', deleteForm.value);
+
 			uni.switchTab({
 				url: '/pages/index'
 			});
-		}).finally(() => {
-				uni.hideLoading();
-			}
-
-		);
-
+		} catch (err) {
+			// 错误处理
+		} finally {
+			isClick.value = false;
+			uni.hideLoading();
+		}
 	};
-	// 获取图形验证码
-	const getCode = () => {
+
+	const getCode = async () => {
 		if (counting.value) return;
-		counting.value = true;
-		const timer = setInterval(() => {
-			count.value--;
-			if (count.value <= 0) {
-				clearInterval(timer);
-				counting.value = false;
-				count.value = 60; // 重置倒计时时长
-			}
-		}, 1000);
-		destroyUserCode().then(res => {
-			// console.log('res' + JSON.stringify(res))
-		})
 
+		try {
+			counting.value = true;
+			uni.showLoading({
+				title: '获取验证码...'
+			});
+
+			await destroyUserCode();
+
+			timer.value = setInterval(() => {
+				count.value--;
+				if (count.value <= 0) {
+					clearInterval(timer.value);
+					counting.value = false;
+					count.value = 60;
+				}
+			}, 1000);
+		} catch (err) {
+			counting.value = false;
+			count.value = 60;
+			uni.hideLoading();
+		} finally {
+			uni.hideLoading();
+		}
 	};
+
+	onUnload(() => {
+		if (timer.value) {
+			clearInterval(timer.value);
+		}
+	});
 </script>
 
 <style scoped lang="scss">
@@ -104,6 +123,7 @@
 		background: #FFFFFF;
 		display: flex;
 		flex-direction: column;
+		font-family: PingFangSC, PingFang SC;
 
 		.header {
 			width: 750rpx;
@@ -127,12 +147,10 @@
 				.title-text {
 					width: 204rpx;
 					height: 34rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					text-align: left;
 					margin-left: 211rpx;
 				}
 			}
@@ -143,13 +161,10 @@
 			height: 54rpx;
 			margin-left: 40rpx;
 			margin-top: 50rpx;
-			font-family: PingFangSC, PingFang SC;
 			font-weight: 400;
 			font-size: 34rpx;
 			color: #2C2E3B;
 			line-height: 54rpx;
-			text-align: left;
-			font-style: normal;
 		}
 
 		.text-fasong {
@@ -157,22 +172,17 @@
 			margin-top: 28rpx;
 			width: 204rpx;
 			height: 34rpx;
-			font-family: PingFangSC, PingFang SC;
 			font-weight: 400;
 			font-size: 34rpx;
 			color: #17171A;
 			line-height: 34rpx;
-			text-align: left;
-			font-style: normal;
 		}
 
 		.view-yzm {
 			width: 670rpx;
 			display: flex;
 			align-items: center;
-			// flex-wrap: nowrap;
 			height: 104rpx;
-			// border-style: dotted;
 			margin-left: 40rpx;
 			margin-top: 60rpx;
 
@@ -183,17 +193,12 @@
 				background: #F8F8F8;
 				border-radius: 20rpx;
 
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
-				// color: #C2C2C2;
 				line-height: 40rpx;
-				text-align: left;
-				font-style: normal;
 			}
 
 			.text-hqyzm {
-				// border-style: solid;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -201,13 +206,10 @@
 				right: 50rpx;
 				width: 250rpx;
 				height: 40rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3B;
 				line-height: 40rpx;
-				text-align: left;
-				font-style: normal;
 			}
 		}
 
@@ -222,13 +224,10 @@
 			align-items: center;
 			justify-content: center;
 
-			font-family: PingFangSC, PingFang SC;
 			font-weight: 600;
 			font-size: 36rpx;
 			color: #FFFFFF;
 			line-height: 36rpx;
-			text-align: left;
-			font-style: normal;
 		}
 
 

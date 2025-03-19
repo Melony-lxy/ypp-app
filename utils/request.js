@@ -32,7 +32,7 @@ const request = config => {
 	if (productType) {
 		config.header['productType'] = productType
 	}
-	
+
 	if (config.productType !== undefined) {
 		if (config.productType === null) {
 			// 如果显式传入 null，则删除该 header
@@ -88,17 +88,18 @@ const request = config => {
 				resolve(res.data)
 			})
 			.catch(error => {
-				// console.log(JSON.stringify(error))
-				// let { message } = error
-				// if (message === 'Network Error') {
-				// 	message = '后端接口连接异常'
-				// } else if (message.includes('timeout')) {
-				// 	message = '系统接口请求超时'
-				// } else if (message.includes('Request failed with status code')) {
-				// 	message = '系统接口' + message.substr(message.length - 3) + '异常'
-				// }
-				error.message = '后端接口连接异常!'
-				toast(JSON.stringify(error))
+				console.log(JSON.stringify(error))
+				let { message } = error
+				if (!message) {
+					message = '连接url异常，未知错误！'
+				} else if (message === 'Network Error') {
+					message = '后端接口连接异常'
+				} else if (message.includes('timeout')) {
+					message = '系统接口请求超时'
+				} else if (message.includes('Request failed with status code')) {
+					message = '系统接口' + message.substr(message.length - 3) + '异常'
+				}
+				toast(message)
 				reject(error)
 			})
 	})
