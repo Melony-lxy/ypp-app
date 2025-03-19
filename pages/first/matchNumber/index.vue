@@ -30,7 +30,7 @@
 
 				<view class="foot1">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
-						<view class="view-little-box" :class="bai.numberType=='1'?'view-little-box1':'view-little-box2'">
+						<view class="view-little-box">
 							<view class="view-title-box">
 								<text class="text-hao1">{{bai.firstNumberWai}}</text>
 								<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
@@ -509,14 +509,6 @@
 			// border-top: 1rpx solid #D8D8D8;
 			overflow-x: hidden;
 
-			.view-little-box1 {
-				height: 266rpx;
-			}
-
-			.view-little-box2 {
-				height: 332rpx;
-			}
-
 			.view-little-box {
 				width: 750rpx;
 				background: #FFFFFF;
@@ -525,11 +517,12 @@
 				flex-direction: row;
 
 				.view-title-box {
-					width: 203rpx;
-					// flex: 0 0 203rpx;
-					height: 100%;
+					width: 202rpx;
 					padding-left: 24rpx;
-					border-right: 1rpx solid #D8D8D8;
+					padding-top: 40rpx;
+					padding-bottom: 40rpx;
+					// border: 1rpx solid;
+
 					display: flex;
 					flex-direction: column;
 					align-items: flex-start;
@@ -542,8 +535,6 @@
 						color: #2C2E3A;
 						line-height: 28rpx;
 						display: flex;
-						// border: 1rpx solid green;
-						// height: 40rpx;
 						justify-content: center;
 						align-items: center;
 					}
@@ -584,28 +575,22 @@
 				}
 
 				.view-tag-box {
-					// flex: 0 0 546rpx;
 					width: 546rpx;
-					height: 100%;
-					// border: 1rpx solid green;
 					display: flex;
 					flex-wrap: wrap;
 					align-content: flex-start;
-					// justify-content: flex-start;
-					// padding: 50rpx 36rpx;
+					border-left: 1rpx solid #D8D8D8;
+					gap: 20rpx;
+					padding: 20rpx;
 
 					.text-tag-aa {
-						// margin-left: 32rpx;
-						height: 50rpx;
 						display: flex;
 						flex-wrap: nowrap;
 						align-items: center;
 						justify-content: center;
 						background: #F8F8F8;
 						border-radius: 12rpx;
-						padding: 5rpx 20rpx;
-						margin-top: 10rpx;
-						margin-left: 28rpx;
+						padding: 12rpx 28rpx;
 						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 26rpx;

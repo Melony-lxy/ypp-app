@@ -107,7 +107,8 @@
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/warehouse/numberDefaultDetail/index',
-					'/pages/information/MyPublish/detail'
+					'/pages/information/MyPublish/detail',
+					'/pages/first/searchNumber/searchNumber'
 				]
 				let ifContain = false;
 				interceptorList.forEach(p => {

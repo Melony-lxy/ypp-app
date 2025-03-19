@@ -13,11 +13,8 @@
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
 				<input class="input-style" style="padding-left: 44rpx; width: 410rpx;" v-model="loginForm.code" type="number" placeholder="请输入验证码" placeholder-class="input-placeholder-style" maxlength="6" />
-				<view v-if="isCodeClick" class="yzm-style">
+				<view @click="getCode" class="yzm-style">
 					{{!counting?'获取验证码': `${count}秒后重新获取`  }}
-				</view>
-				<view v-if="!isCodeClick" class="yzm-style" @click="getCode">
-					获取验证码
 				</view>
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
@@ -40,14 +37,15 @@
 <script setup>
 	import { getCodePhone } from '@/api/login'
 	import { ref, computed } from "vue";
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	import store from '@/store';
+	import { toast } from '@/utils/common';
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
 	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
-	const isCodeClick = ref(false); // 防止重复点击的状态
+	// const isCodeClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
 	const selectImg = ref("/static/images/login/xieyi_unselect.png");
 	const globalConfig = ref(config);
@@ -61,6 +59,7 @@
 		uuid: '',
 		inviteCode: '',
 	});
+	const timer = ref(null);
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
@@ -85,43 +84,42 @@
 	};
 
 	const getCode = async () => {
+		if (counting.value) return;
+
 		try {
 			if (!loginForm.value.phone) {
-				throw new Error('请输入您的手机号');
+				toast('请输入您的手机号');
+				return;
 			}
 			const phoneReg = /^1[3456789]\d{9}$/;
 			if (!phoneReg.test(loginForm.value.phone)) {
-				throw new Error('请输入正确的手机格式');
+				toast('请输入正确的手机格式');
+				return;
 			}
-			if (counting.value) return;
-			isCodeClick.value = true;
+
+			counting.value = true;
 			uni.showLoading({
 				title: '获取验证码...'
 			});
+
 			const res = await getCodePhone({ phone: loginForm.value.phone });
+
 			if (res.code === 200) {
 				console.log('验证码res:', JSON.stringify(res));
-				counting.value = true;
-				const timer = setInterval(() => {
+				// 请求成功后启动定时器
+				timer.value = setInterval(() => {
 					count.value--;
 					if (count.value <= 0) {
-						clearInterval(timer);
+						clearInterval(timer.value);
 						counting.value = false;
-						isCodeClick.value = false;
 						count.value = 60;
 					}
 				}, 1000);
-			} else {
-				throw new Error(res.msg || '获取验证码失败');
 			}
 		} catch (err) {
-			console.log(JSON.stringify(err))
-			uni.showToast({
-				title: err.message || '获取验证码失败',
-				icon: 'none'
-			});
+			// 请求失败时重置状态
 			counting.value = false;
-			isCodeClick.value = false;
+			count.value = 60;
 		} finally {
 			uni.hideLoading();
 		}
@@ -130,13 +128,16 @@
 	const handleLogin = async () => {
 		try {
 			if (!loginForm.value.phone) {
-				throw new Error('请输入您的账号');
+				toast('请输入您的账号');
+				return;
 			}
 			if (!loginForm.value.code) {
-				throw new Error('请输入验证码');
+				toast('请输入验证码');
+				return;
 			}
 			if (!selectEnabled.value) {
-				throw new Error('请勾选协议');
+				toast('请勾选协议');
+				return;
 			}
 
 			// 防止重复点击
@@ -181,10 +182,8 @@
 			jumpToPage();
 
 		} catch (err) {
-			uni.showToast({
-				title: err.message || '登录失败',
-				icon: 'none'
-			});
+			isClick.value = false;
+			uni.hideLoading();
 		} finally {
 			isClick.value = false;
 			uni.hideLoading();
@@ -194,10 +193,6 @@
 	const jumpToPage = () => {
 		console.log(jumpType.value)
 		console.log(jumpUrl.value)
-
-
-
-
 		if (['self', 'request', 'upload'].includes(jumpType.value)) {
 			goToBack();
 		} else if (['switchTab'].includes(jumpType.value)) {
@@ -230,7 +225,11 @@
 			}
 		);
 		// #endif
-
+	});
+	onUnload(() => {
+		if (timer.value) {
+			clearInterval(timer.value);
+		}
 	});
 </script>
 

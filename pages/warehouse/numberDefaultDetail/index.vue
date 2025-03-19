@@ -18,9 +18,10 @@
 			</view>
 			<view class="view-neck">
 				<label v-if="!ifFirst" @click="clickEdit" class="label-glhm">{{ifEdit?'退出管理':'管理'}}</label>
-				<view class="view-pp" @click="clickPipei" v-show="!ifEdit&&!ifEightEqual">
-					<view class="text-kpp">{{matchSelectList[selectIndex]}}
-						<image class="image-kpp" src="/static/images/warehouse/numberDetail/up_down_blue.png"></image>
+				<view class="view-pp-hang" v-show="!ifEdit&&!ifEightEqual">
+					<view class="text-xuanze-zi" :class="selectIndex==index?'text-xuanze-zi-select':''" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">
+						{{item}}
+						<view class="view-heng-bottom" v-if="selectIndex==index"></view>
 					</view>
 				</view>
 			</view>
@@ -169,6 +170,11 @@
 			</uni-popup>
 		</view>
 		<view>
+			<uni-popup ref="popupZhiyin" type="top" @change="changeZhiyinPop">
+				<image @click="clickCloseZhiyin" class="view-ppts" src="/static/images/warehouse/numberDetail/pipei_tishi.png"></image>
+			</uni-popup>
+		</view>
+		<view>
 			<uni-popup ref="popupSale" type="center">
 				<view class="view-popup-sc">
 					<view class="view-delete-title">确认出售</view>
@@ -176,16 +182,6 @@
 					<view v-else class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，其中有{{userSelectCount-userSelectSaleCount}}张在售，确定要出售剩余的{{userSelectSaleCount}}张号码吗？</view>
 					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
 					<view class="view-qd" @click="clickJumpSale">确定</view>
-				</view>
-			</uni-popup>
-		</view>
-		<view>
-			<uni-popup ref="popChaxun" type="left" mask-background-color="rgba(248, 248, 248, 0)">
-				<view class="pop-chaxun">
-					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
-					<view class="view-box">
-						<text class="text-xuanze-zi" :class="selectIndex==index?'text-xuanze-zi-select':''" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item}}</text>
-					</view>
 				</view>
 			</uni-popup>
 		</view>
@@ -223,7 +219,7 @@
 	const popupDelete = ref(null);
 	const popupSale = ref(null);
 	const popupBottom = ref(null);
-	const popChaxun = ref(null);
+	const popupZhiyin = ref(null);
 	const ifEdit = ref(false);
 	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
@@ -334,11 +330,6 @@
 		popupSale.value.close()
 	}
 
-	// const jumpAdd = () => {
-	// 	uni.navigateTo({
-	// 		url: '/pages/warehouse/addWarehouse/index22?productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
-	// 	});
-	// };
 	const jumpAdd2 = () => {
 		showAddBabyPop.value = true;
 	};
@@ -346,9 +337,6 @@
 		showAddBabyPop.value = false;
 	};
 
-	const clickPipei = () => {
-		popChaxun.value.open();
-	}
 	const clickXuanze = (index) => {
 		if (tailNum.value) {
 			tailNum.value = null;
@@ -369,7 +357,6 @@
 		} else {}
 		selectIndex.value = index;
 		paging.value.reload();
-		popChaxun.value.close();
 	}
 
 	const clickWeiList = (index) => {
@@ -423,7 +410,12 @@
 		ifBeizhu.value = ifbz;
 
 		if (selectIndex.value == 0) {
-			numberDetailPop.value = true;
+			// numberDetailPop.value = true;
+			if (ifbz) {
+				numberMixedMatchPop.value = true;
+			} else {
+				numberDetailPop.value = true;
+			}
 		} else if (selectIndex.value == 1) {
 			if (ghpp) {
 				numberDiscussDetailPop.value = true;
@@ -762,6 +754,21 @@
 			paging.value.reload();
 		}
 	});
+	onMounted(() => {
+		let tishiFlag = uni.getStorageSync('open_long_tishi');
+		if (!tishiFlag && !ifEightEqual.value) {
+			popupZhiyin.value.open();
+		}
+
+	});
+	const clickCloseZhiyin = () => {
+		popupZhiyin.value.close();
+	}
+	const changeZhiyinPop = (e) => {
+		if (!e.show) {
+			uni.setStorageSync('open_long_tishi', 1)
+		}
+	}
 
 
 	const dealObj = (obj) => {
@@ -1024,7 +1031,7 @@
 			width: 750rpx;
 			// height: 302rpx;
 			background: #FFFFFF;
-			padding-bottom: 28rpx;
+			padding-bottom: 10rpx;
 
 
 			.header-little {
@@ -1156,11 +1163,65 @@
 				align-items: center;
 				position: relative;
 
-				.view-pp {
+				.view-pp-hang {
+					height: 52rpx;
 					display: flex;
-					align-items: center;
-					position: absolute;
-					left: 28rpx;
+					flex-direction: row;
+					flex-wrap: nowrap;
+
+					.text-xuanze-zi {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #656565;
+						line-height: 28rpx;
+						display: flex;
+						flex-direction: column;
+						justify-content: space-between;
+						align-items: center;
+						position: relative;
+						margin: 0 15rpx;
+
+						// border: 1rpx solid;
+						.view-heng-bottom {
+							width: 60rpx;
+							height: 8rpx;
+							margin-top: 8rpx;
+							background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+							border-radius: 4rpx;
+						}
+
+						// 右上角的点
+						&::after {
+							content: '';
+							position: absolute;
+							top: -5rpx;
+							right: -5rpx;
+							width: 8rpx;
+							height: 8rpx;
+							border-radius: 100%;
+						}
+
+						&:nth-child(1) {
+							margin-left: 30rpx;
+						}
+
+						&:nth-child(2)::after {
+							background: #FFC400; // 第二个点的颜色
+						}
+
+						// 如果需要不同颜色的点
+						&:nth-child(3)::after {
+							background: #FF5500; // 第三个点的颜色
+						}
+					}
+
+					.text-xuanze-zi-select {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #2C2E3A;
+						line-height: 30rpx;
+					}
+
 				}
 
 				.image-kpp {
@@ -1757,51 +1818,13 @@
 			}
 		}
 
-		.pop-chaxun {
-			width: 220rpx;
-			display: flex;
-			flex-direction: column;
 
-			margin-left: 28rpx;
-			margin-top: 380rpx;
-
-			.view-box {
-				background: #F8F8F8;
-				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
-				border-radius: 8rpx;
-				display: flex;
-				flex-direction: column;
-				padding-top: 20rpx;
-				padding-bottom: 30rpx;
-				margin-top: -2rpx;
-
-			}
-
-			.image-heijian {
-				width: 20rpx;
-				height: 14rpx;
-				margin-left: 50rpx;
-				// margin-right: 28rpx;
-				// margin-top: 176rpx;
-			}
-
-			.text-xuanze-zi-select {
-				background: #EFEEEE;
-			}
-
-			.text-xuanze-zi {
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				// width: 180rpx;
-				height: 50rpx;
-				padding-left: 20rpx;
-				margin-top: 5rpx;
-				display: flex;
-				align-items: center;
-			}
+		.view-ppts {
+			width: 480rpx;
+			height: 384rpx;
+			margin-left: 48rpx;
+			margin-top: 290rpx;
 		}
+
 	}
 </style>

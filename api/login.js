@@ -108,3 +108,19 @@ export function destroyUserCode() {
     data: {}
   })
 }
+// 换绑|绑定 手机号获取验证码
+export function phoneCaptcha(data) {
+  return request({
+    url: '/system/user/phoneCaptcha',
+    method: 'post',
+    data
+  })
+}
+// 换绑绑|绑定 手机号确认
+export function confirmPhoneCaptcha(data) {
+  return request({
+    url: '/system/user/confirmPhoneCaptcha',
+    method: 'post',
+    data
+  })
+}

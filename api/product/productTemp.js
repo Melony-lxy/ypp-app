@@ -189,7 +189,8 @@ export function getSearchTimes(params, ifLogin) {
 	return request({
 		url: url,
 		method: 'get',
-		params: params
+		params: params,
+		productType: null
 	})
 }
 

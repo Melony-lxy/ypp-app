@@ -375,7 +375,7 @@
 	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			console.log('获取用户res1:' + JSON.stringify(res))
+			// console.log('获取用户res1:' + JSON.stringify(res))
 			// 登录成功或失败后的操作
 			// isClick.value = false; // 重置状态，允许再次点击
 			// uni.switchTab({
@@ -403,6 +403,7 @@
 				getSearchTimes({
 					keyStr: keyStr
 				}, ifLogin.value).then(res => {
+					console.log("res: " + JSON.stringify(res));
 					if (!ifLogin.value) {
 						searchTimes.value = res.data.times;
 					} else {
@@ -438,6 +439,7 @@
 				getSearchTimes({
 					keyStr: keyStr
 				}, ifLogin.value).then(res => {
+					console.log("res: " + JSON.stringify(res));
 					if (!ifLogin.value) {
 						searchTimes.value = res.data.times;
 					} else {

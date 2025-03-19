@@ -7,7 +7,8 @@
 		<view class="middle">
 			<view class="middle-text-name">{{recordObj.productName}}</view>
 			<text v-if="opType==2" class="middle-shz">审核中…</text>
-			<text class="middle-text-num">实际入库数量 {{recordObj.count}}</text>
+			<text v-if="opType==0||opType==2" class="middle-text-num">实际入库数量 {{recordObj.count}}</text>
+			<text v-if="opType==1" class="middle-text-num">实际删除数量 {{recordObj.count}}</text>
 			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
 			<view v-if="opType!=2" class="middle-text-bz">备注：{{recordObj.remark}}</view>
 		</view>
@@ -448,7 +449,7 @@
 			}
 
 			.middle-shz {
-				ont-family: PingFangSC, PingFang SC;
+				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 32rpx;
 				color: #FFC400;
