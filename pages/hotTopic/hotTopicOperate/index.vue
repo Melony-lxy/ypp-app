@@ -54,7 +54,7 @@
 			<image class="image-button" @click="clickBuy" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag v-if="ifFilterTag" @close="clickCloseTag" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" @updateTag="clickUpdateTag" />
 	</view>
 </template>
 
@@ -65,7 +65,7 @@
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import FilterTag from '@/components/filterTag/FilterTag.vue';
+	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import { hotspotQuery } from '@/api/information/publish.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -92,7 +92,7 @@
 
 	const paging = ref(null);
 	const dataList = ref([]);
-	const ifFilterTag = ref(false);
+	const filterTagRef = ref(null);
 
 	const goToDetail = (item) => {
 		// selectTab 1: 卖盘 3: 已成交
@@ -150,11 +150,9 @@
 
 	};
 	const clickOpenTag = () => {
-		ifFilterTag.value = true;
+		filterTagRef.value.openFilter();
 	};
-	const clickCloseTag = () => {
-		ifFilterTag.value = false;
-	};
+
 	const clickUpdateTag = (objVo) => {
 		tagIds.value = objVo.tagIds;
 		tagNames.value = objVo.tagNames;

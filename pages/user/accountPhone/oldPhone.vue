@@ -5,10 +5,10 @@
 		<view class="view-tishiyu">请输入该账号绑定的原手机号{{maskedPhone}}，完成手机验证</view>
 		<view class="view-input-box">
 			<text class="text-qianzhui">+86</text>
-			<input class="input-input" v-model="oldPhone" placeholder="请输入原手机号" maxlength="11" type="number" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 400;font-size: 28rpx;color: #C2C2C2;line-height: 40rpx;" />
+			<input class="input-input-aa" v-model="oldPhone" placeholder="请输入原手机号" maxlength="11" type="number" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 400;font-size: 28rpx;color: #C2C2C2;line-height: 40rpx;" />
 		</view>
 		<view class="view-input-box" style="margin-top: 50rpx;">
-			<input class="input-input" v-model="code" placeholder="输入验证码" maxlength="6" type="number" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 400;font-size: 28rpx;color: #C2C2C2;line-height: 40rpx; margin-left:16rpx" />
+			<input class="input-input-aa" v-model="code" placeholder="输入验证码" maxlength="6" type="number" placeholder-style="font-family: PingFangSC, PingFang SC;font-weight: 400;font-size: 28rpx;color: #C2C2C2;line-height: 40rpx; margin-left:16rpx" />
 			<view class="text-hqyzm" @click="getCode">
 				{{!counting?'获取验证码': `${count}秒后重新获取`  }}
 			</view>
@@ -179,14 +179,17 @@
 			flex-direction: row;
 			align-items: center;
 
-			font-weight: 400;
 			font-size: 28rpx;
 			color: #2C2E3A;
-			line-height: 40rpx;
+			line-height: 28rpx;
+			font-weight: 400;
 
-			.input-input {
+			.input-input-aa {
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				font-weight: 400;
 				flex: 1;
-				// border: 1rpx solid;
 				padding-left: 28rpx;
 			}
 

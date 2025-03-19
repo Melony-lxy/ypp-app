@@ -163,12 +163,15 @@
 			font-weight: 400;
 			font-size: 28rpx;
 			color: #2C2E3A;
-			line-height: 40rpx;
+			line-height: 28rpx;
 
 			.input-input {
 				flex: 1;
-				// border: 1rpx solid;
 				padding-left: 28rpx;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				font-weight: 400;
 			}
 
 			.text-qianzhui {
