@@ -137,3 +137,12 @@ export function uploadDraft(params) {
 		params
 	})
 }
+
+//发布求购
+export function savePurchaseOrder(data) {
+	return request({
+		url: '/publish/purchase-order/save',
+		method: 'post',
+		data: data
+	})
+}

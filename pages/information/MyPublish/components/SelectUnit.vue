@@ -51,6 +51,7 @@ defineExpose({ openPop })
 	  border-radius: 12rpx;
 	  padding: 0 24rpx;
 	   ::v-deep {
+		 .checklist-text { font-size: 28rpx !important; color: #333 !important;}
 		 .is-checked {
 			 .radio__inner  {
 			 	background: url('/static/images/information/checked-w.png') no-repeat;
@@ -66,7 +67,7 @@ defineExpose({ openPop })
 		 	display: block !important;
 		 }
 		 .checklist-box {
-			 padding: 26rpx 0;
+			 padding: 24rpx 0;
 			 margin: 0;
 			 border-bottom: 1rpx solid #F3F3F3;
 		 }

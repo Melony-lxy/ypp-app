@@ -1,0 +1,430 @@
+<template>
+  <view class="container">
+    <custom-nav-bar>确认出售</custom-nav-bar>
+
+    <view class="view-body" v-if="dataObj">
+      <view class="card-section goods-panel price-detail">
+		  <view class="header-title" v-if="_params">
+		     <image class="icon-type" :src="(_params.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		     {{ _params.nickName }}
+		  </view>
+		  <view class="goods-box">
+		    <view class="img-panel">
+		      <image class="img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.png`" mode="heightFix"></image>
+		    </view>
+		    <view class="right-info">
+		      <view class="title">{{ dataObj.productName }}</view>
+		      <view class="sub-info">散钞、全偶数(02468)、国门头(08
+		  	</view>
+		    </view>
+		  </view>
+		<view class="item-row">
+		  <view class="label">出售数量</view>
+		  <view class="value">
+			<view class="number-change-cell">
+				<view class="minus-cell" @click="numberChange(-1)">--</view>
+				<view class="input-cell">
+					{{ identifyQuantity }}
+					<!-- <input class="input" type="number" v-model="dataObj.identifyQuantity"> -->
+					<!-- <uni-icons type="plusempty" size="18"></uni-icons> -->
+				</view>
+				<view class="plus-cell" @click="numberChange(1)">+</view>
+			</view>  
+		  </view>
+		</view>  
+		<view class="item-row">
+		  <view class="label">交易单价</view>
+		  <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text></view>
+		</view>  
+		
+        <view class="item-row">
+          <view class="label">藏品总价</view>
+          <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+        </view>
+        <view class="item-row">
+          <view class="label">保证金</view>
+          <view class="value orange">
+			  <block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+			  <block v-else>无</block>
+		  </view>
+        </view>
+		<view>
+			<label class="check-box" :class="agreeMarginRules && 'active'"  @click="agreeMarginRules = !agreeMarginRules">
+				<text class="check-icon"></text>
+				<text  style="color: #00B0F9;">同意保证金规则</text>
+			</label>
+			<view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block; vertical-align: middle; margin-left: 20rpx;">
+				<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#ccc" type="help" size="22"></uni-icons></text>
+			</view> 
+		</view>
+        <view class="item-row">
+          <view class="label">邮费</view>
+          <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view>
+        </view>
+      </view>
+
+    </view>
+	<!-- 实名认证pop -->
+	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
+	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+	 </custom-confirm>
+    <view class="fixed-bottom" v-if="dataObj">
+      <button class="btn-submit" @click="submitHandle">提交订单</button>
+    </view>
+
+  </view>
+</template>
+
+<script setup>
+import { computed, ref, reactive } from "vue"
+import { gePublishDetail } from '@/api/information/publish.js'
+import { savePublishOrder } from '/api/order/order.js'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import config from '@/config.js'
+import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
+import store from '@/store'
+const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+const addressId = ref('')
+const globalConfig = ref(config)
+
+const dataObj = ref(null)
+const payHave = ref(false)
+const orderCode = ref('')
+const id = ref('')
+const addressInfo = ref(null)
+const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的 6求购
+const _params = ref(null)
+const authPopDom = ref(null)
+const agreeMarginRules = ref(false)
+
+const moneyImgType = ref({
+	'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
+	'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
+})
+
+const identifyQuantity = ref(1)
+
+const gePublishDetailHandle = async(publishOrderId) => {
+  uni.showLoading({ title: '' })
+  const res = await gePublishDetail(publishOrderId)
+  uni.hideLoading()
+  if(res.code !== 200) return
+  dataObj.value = res.data
+}
+
+const numberChange = (arg) => {
+	const _v = identifyQuantity.value
+	identifyQuantity.value = _v + arg
+}
+const submitHandle = () => {
+  alert(1)
+}
+const handlePrivacy = (index, title)=> {
+	let site = globalConfig.value.appInfo.agreements[index]
+	uni.navigateTo({
+		url: `/pages/common/webview/index?title=${title}&url=${site.url}`
+	})
+}
+
+onLoad((e) => {
+  _params.value = e
+  id.value = e.id
+  gePublishDetailHandle(e.id)
+})
+</script>
+
+<style scoped lang="scss">
+.container {
+  width: 750rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: PingFangSC, PingFang SC;
+  overflow: hidden;
+  background: #F8F8F8;
+}
+
+.view-body {
+  flex: 1;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
+  padding: 28rpx 28rpx 40rpx;
+  .new-address {
+	  text-align: center;
+	  .plusempty {
+		  vertical-align: middle;
+		  display: inline-block;
+		  margin-top: -10rpx;
+	  }
+  }
+}
+	// <view class="number-change-cell">
+	// 			<view class="minus-cell">--</view>
+	// 			<view class="input-cell"><input class="input" type="number" v-model="dataObj.identifyQuantity"></view>
+	// 			<view class="plus-cell"><uni-icons type="plusempty" size="20"></uni-icons></view>
+	// 		</view> 
+  .number-change-cell {
+	height: 60rpx;
+	width: 214rpx;
+	background: #F3F3F3;
+	border-radius: 12rpx;
+	display: flex;
+	align-items: center;
+	padding: 10rpx 8rpx;
+	
+	.minus-cell, .plus-cell {
+	  display: inline-block;
+	  width: 40rpx;
+	  height: 40rpx;
+	  background: #fff;
+	  border-radius: 10rpx;
+	  text-align: center;
+	  line-height: 40rpx;
+	}
+	.minus-cell {
+		letter-spacing: -10rpx;
+		text-align: left;
+		padding-left: 8rpx;
+	}
+	.plus-cell {
+		font-size: 36rpx;
+		line-height: 35rpx;
+	}
+	.input-cell {
+		flex: 1;
+		text-align: center;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		line-height: 28rpx;
+		text-align: center;
+	}
+  }
+  .check-box {
+	.check-icon {
+	  width: 26rpx;
+	  height: 26rpx;
+	  border: 2rpx solid #2C2E3A;
+	  display: inline-block;
+	  border-radius: 50%;
+	  box-sizing: border-box;
+	  vertical-align: middle;
+	  margin: -6rpx 12rpx 0 0;
+	  position: relative;
+	}
+	&.active {
+		.check-icon {
+			background: url('/static/images/information/checked-w.png') no-repeat center center;
+			background-size: 26rpx 26rpx;
+			border: none;
+			border: 2rpx solid #FFC400;
+		}
+	 }
+  }
+.card-section {
+  background: #fff;
+  box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+  border-radius: 12rpx;
+  padding: 24rpx 20rpx;
+  margin-bottom: 20rpx;
+  
+
+  .address {
+    font-weight: 400;
+    font-size: 28rpx;
+    color: #2c2e3a;
+    padding-left: 32rpx;
+    background: url('/static/images/order/address.png') no-repeat left 6rpx;
+    background-size: 26rpx 32rpx;
+    margin-bottom: 16rpx;
+    line-height: 44rpx;
+  }
+
+  .user-info {
+    color: #ababab;
+    font-size: 28rpx;
+
+    .nickName {
+      margin-right: 20rpx;
+    }
+  }
+}
+
+.address-panel {
+  position: relative;
+  padding-right: 50rpx;
+
+  &:after {
+    position: absolute;
+    right: 20rpx;
+    top: 50%;
+    margin-top: -10rpx;
+    content: '';
+    width: 12rpx;
+    height: 24rpx;
+    background: url('/static/images/information/arrow-right.png') no-repeat;
+    background-size: 12rpx 24rpx;
+  }
+}
+
+.goods-panel {
+  .header-title {
+    font-weight: 400;
+    font-size: 28rpx;
+    color: #2C2E3A;
+    margin-bottom: 30rpx;
+
+    .icon-type {
+      display: inline-block;
+      width: 68rpx;
+      height: 30rpx;
+      vertical-align: middle;
+      margin: -6rpx 6rpx 0 0;
+    }
+  }
+
+  .goods-box {
+    display: flex;
+	margin-bottom: 20rpx;
+
+    .img-panel {
+      width: 168rpx;
+      height: 168rpx;
+      border-radius: 12rpx;
+      overflow: hidden;
+      margin-right: 16rpx;
+	  text-align: center;
+	  background: #FFF7DE;
+
+      image {
+        width: 100%;
+        height: 100%;
+		margin: 0 auto;
+      }
+    }
+
+    .right-info {
+      .title {
+        font-weight: 600;
+        font-size: 30rpx;
+        color: #2C2E3A;
+        margin-bottom: 10rpx;
+      }
+
+      .sub-info {
+        font-size: 26rpx;
+        color: #ABABAB;
+        margin-bottom: 10rpx;
+		font-weight: 400;
+      }
+
+      .price {
+        font-weight: bold;
+
+        .unit {
+          font-size: 24rpx;
+        }
+
+        .value {
+          font-size: 30rpx;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+.sub-desc {
+  color: #ABABAB;
+
+  line-height: 36rpx;
+  margin-bottom: 18rpx;
+
+  .title {
+    margin-bottom: 6rpx;
+    font-size: 26rpx;
+  }
+
+  .content {
+    margin-bottom: 20rpx;
+    font-size: 24rpx;
+  }
+}
+
+.post-info {
+  display: flex;
+  font-size: 26rpx;
+  justify-content: space-between;
+
+  .label {
+    color: #ABABAB;
+  }
+}
+
+.price-detail {
+  .orange {
+    color: #FF5500 !important;
+    font-weight: bold;
+  }
+
+  .tip {
+    font-size: 26rpx;
+    color: #ABABAB;
+  }
+
+  .title {
+    font-weight: 600;
+    font-size: 28rpx;
+    color: #2C2E3A;
+    margin-bottom: 10rpx;
+  }
+
+  .item-row {
+    display: flex;
+    padding: 19rpx 0;
+    justify-content: space-between;
+    font-weight: 500;
+
+    .label {
+      font-size: 28rpx;
+      color: #2C2E3A;
+    }
+
+    .value {
+      .unit {
+        font-size: 24rpx;
+      }
+
+      .value {
+        font-size: 30rpx;
+      }
+
+    }
+  }
+}
+
+.fixed-bottom {
+  height: 172rpx;
+  background: #fff;
+  box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+  padding: 28rpx;
+
+  .btn-submit {
+    height: 90rpx;
+    line-height: 90rpx;
+    background: #FF5500;
+    border-radius: 200rpx;
+    font-weight: 600;
+    font-size: 30rpx;
+    color: #FFFFFF;
+
+    &:active {
+      opacity: 0.9;
+    }
+
+    &:after {
+      display: none;
+    }
+  }
+}
+</style>

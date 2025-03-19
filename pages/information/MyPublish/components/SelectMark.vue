@@ -6,19 +6,20 @@
     <view class="pop-body">
 	  <view class="pop-content">
 		  <view class="tab-menu">
-		  	 <view class="tab-item" :class="(tabValue == i) && 'active'" @click="tabValue=i" v-for="(item, i) in tabMenu">{{ item }}</view>
+		  	 <view class="tab-item" v-for="(item, index) in tabMenu" :class="(tabValue == index) && 'active'" @click="tabValue=index">{{ item }}</view>
 		  </view>
+		 {{ tabValue }}{{ isSetNew }} {{ selectTagsList }} 
 		  <view class="content-body">
 			<!-- 号码 -->
 			<template v-if="tabValue==0">
 			<view class="h3-title">类型</view>
 			<view class="mark-list">
-			  <view v-for="item in typeList" class="mark-cell" :class="(currentTagType == item.value) && 'active'" @tap="currentTagType = item.value">{{ item.name }}</view>
+			  <view v-for="item in typeList" class="mark-cell" :class="(currentTagType == item.value) && 'active'" @tap="isSetNew = true, currentTagType = item.value">{{ item.name }}</view>
 			</view>
 			<view v-if="noteTagsMap" v-for="(item, i) in noteTagsMap[currentTagType]" :key="`${item.type}-${i}`">
 				<view class="h3-title">{{ item.name }}</view>
 				<view class="mark-list">
-				  <view v-for="tag in item.list" :key="item.id" :class="((selectTagsList[i] && selectTagsList[i].id) == tag.id) && 'active'" class="mark-cell" @click="setTags(tag, i)">{{ tag.name }}</view>
+				  <view v-for="tag in item.list" :key="item.id" :class="selectTagsId.includes(tag.id) && 'active'" class="mark-cell" @click="setTags(tag, i)">{{ tag.name }}</view>
 				</view>
 			</view>
 			</template>
@@ -27,7 +28,7 @@
 				<view v-if="noteTagsMap" v-for="(item, i) in noteTagsMap['more']" :key="`${item.type}-${i}`">
 					<view class="h3-title">{{ item.name }}</view>
 					<view class="mark-list">
-					  <view v-for="tag in item.list" :key="item.id" :class="((selectTagsList[i] && selectTagsList[i].id) == tag.id) && 'active'" class="mark-cell" @click="setTags(tag, i)">{{ tag.name }}</view>
+					  <view v-for="tag in item.list" :key="item.id" :class="selectTagsId.includes(tag.id) && 'active'" class="mark-cell" @click="setTags(tag, i)">{{ tag.name }}</view>
 					</view>
 				</view>
 			</template>
@@ -54,6 +55,7 @@ const data = ref(null)
 const tabValue = ref(0)
 const tabMenu = ref(['号码', '更多'])
 const noteTagsMap = ref(null)
+const isSetNew = ref(false)
 const typeList = ref([
 	{ name: '散钞', value: 'san' },
 	{ name: '标十', value: 'shi' },
@@ -66,9 +68,18 @@ const selectTagsList = ref([])
 const selectTagsId = ref([])
 
 const setTags = (tag, i) => {
+  
   const { id, name } = tag
-  selectTagsList.value[i] = { id, name }
-  selectTagsId.value[i] = id
+  if(tabValue.value == 1) { //更多只有一个
+	selectTagsList.value = [{ id, name }] 
+	selectTagsId.value  = [id]
+  } else {
+	if(isSetNew.value) selectTagsList.value= []
+	selectTagsList.value[i] = { id, name }
+	selectTagsId.value[i] = id
+	isSetNew.value = false
+  }
+  
 }
 
 const init = () => {
@@ -78,6 +89,7 @@ const init = () => {
 const openPop = (v) => {
   tabValue.value = 0
   selectTagsList.value = v
+  selectTagsId.value = v.map(item => item.id)
   popup.value.open()
   if(data.value) return
   getLoongBanknoteTagsHandle()
@@ -96,8 +108,13 @@ const getLoongBanknoteTagsHandle = async() => {
 }
 
 const submitHandle = (parent) => {
-	const params = tabValue.value == 0 ? [...selectTagsList.value] : [selectTagsList.value[0]]
-	emits('callBack', deepCopy(params))
+	let params = []
+	if(tabValue.value == 0) {
+		params = selectTagsList.value.filter(item => !!item)
+	} else {
+		params = [selectTagsList.value[0]]
+	}
+	emits('callBack', params)
 	closePop()
 }
 defineExpose({ openPop })
@@ -156,7 +173,7 @@ defineExpose({ openPop })
 			border-radius: 12rpx;
 			height: 50rpx;
 			line-height: 50rpx;
-			margin: 0 36rpx 24rpx 0;
+			margin: 0 24rpx 18rpx 0;
 			
 			&.active {
 			  color: #BF7D00;

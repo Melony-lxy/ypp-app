@@ -438,6 +438,12 @@
 			}
 		},
 		{
+			"path": "pages/information/goodsDetail/saleConfirm",
+			"style": {
+				"navigationBarTitleText": "确认出售"
+			}
+		},
+		{
 			"path": "pages/information/store/index",
 			"style": {
 				"navigationBarTitleText": "他的店铺",
