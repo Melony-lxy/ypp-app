@@ -21,10 +21,10 @@
 				<view class="view-line-box" @click="clickSmrz">
 					<text class="text-name">实名认证</text>
 					<view class="view-bian">
-						<!-- <image class="image-dun-dui" v-if="finishLevel==2||finishLevel==3" src="/static/images/user/dun_dui.png"></image>
-						<view class="text-ysm" v-if="finishLevel==2||finishLevel==3">已实名认证</view> -->
-						<image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-						<view class="text-ysm">已实名认证</view>
+						<image class="image-dun-dui" v-if="finishLevel==2||finishLevel==3" src="/static/images/user/dun_dui.png"></image>
+						<view class="text-ysm" v-if="finishLevel==2||finishLevel==3">已实名认证</view>
+						<!-- <image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
+						<view class="text-ysm">已实名认证</view> -->
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 
@@ -32,8 +32,8 @@
 				<view class="view-line-box" @click="clickBdyhk">
 					<text class="text-name">绑定银行卡</text>
 					<view class="view-bian">
-						<!-- <view class="text-ysm" v-if="finishLevel==3">已绑定</view> -->
-						<view class="text-ysm">已绑定</view>
+						<view class="text-ysm" v-if="finishLevel==3">已绑定</view>
+						<!-- <view class="text-ysm">已绑定</view> -->
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 				</view>
