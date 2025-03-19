@@ -22,13 +22,7 @@
 		  <view class="label">出售数量</view>
 		  <view class="value">
 			<view class="number-change-cell">
-				<view class="minus-cell" @click="numberChange(-1)">--</view>
-				<view class="input-cell">
-					{{ identifyQuantity }}
-					<!-- <input class="input" type="number" v-model="dataObj.identifyQuantity"> -->
-					<!-- <uni-icons type="plusempty" size="18"></uni-icons> -->
-				</view>
-				<view class="plus-cell" @click="numberChange(1)">+</view>
+				<uni-number-box :min="1" v-model="identifyQuantity" />
 			</view>  
 		  </view>
 		</view>  
@@ -114,6 +108,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
 
 const numberChange = (arg) => {
 	const _v = identifyQuantity.value
+	if(_v <=1 && (arg === -1)) return
 	identifyQuantity.value = _v + arg
 }
 const submitHandle = () => {
@@ -143,7 +138,9 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
 }
-
+::v-deep {
+ .uni-numbox-btns { background: #fff !important; border-radius: 8rpx;}
+}
 .view-body {
   flex: 1;
   overflow-y: scroll;
@@ -185,6 +182,8 @@ onLoad((e) => {
 		letter-spacing: -10rpx;
 		text-align: left;
 		padding-left: 8rpx;
+		
+		&.gray { color: #ccc;}
 	}
 	.plus-cell {
 		font-size: 36rpx;
@@ -383,6 +382,7 @@ onLoad((e) => {
     display: flex;
     padding: 19rpx 0;
     justify-content: space-between;
+	align-items: center;
     font-weight: 500;
 
     .label {

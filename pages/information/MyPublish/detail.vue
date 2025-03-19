@@ -304,7 +304,7 @@
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
 	  <!-- 选择标签 -->
 	  <SelectMark ref="markDom" @callBack="getMark" />
-	  
+	
 	  <uni-popup ref="unTransactionPop" type="center">
 	    <view class="tip-body">
 		  <view class="tip-h1">非担保交易</view>

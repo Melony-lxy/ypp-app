@@ -2,7 +2,8 @@
 	<view class="navi-space"></view>
 	<view class="custom-nav-bar" @touchmove.prevent>
 		<view class="header-info">
-			<view class="back-navi"><image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image></view>
+			<slot name="left"></slot>
+			<view class="back-navi" v-if="isShowBack"><image @click="navBack" class="back-button" src="/static/images/head/back_image.png"></image></view>
 			<view class="title"><slot></slot></view>
 			<view class="right"><slot name="right"></slot></view>
 		</view>
@@ -10,6 +11,12 @@
 </template>
 
 <script setup>
+const props = defineProps({
+  isShowBack: {
+	type: Boolean,
+	default: true
+  }
+})
 const navBack = () => {
   uni.navigateBack({ delta: 1 })
 }
