@@ -1,9 +1,11 @@
 <template>
-	<view >
+	<view>
+		<view @click="selectSouvenir">选择纪念币</view>
 		<label class="label-text">一个按钮</label>
 		<view v-for="item in 100" style="background: pink; margin-bottom: 20rpx;" @click="test">{{ item }}</view>
-		<sliderQRcode />
+		<!-- <sliderQRcode /> -->
 		
+		 <souvenir-coin ref="souvenirCoinDom"></souvenir-coin>
 	</view>
 </template>
 
@@ -15,6 +17,12 @@
 	import {
 		getToken
 	} from '@/utils/auth'
+	
+	
+	const souvenirCoinDom = ref(null)
+	const selectSouvenir = () => {
+		souvenirCoinDom.value.openPop()
+	}
 	
 	const test = () => {
 		alert()
