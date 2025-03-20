@@ -26,7 +26,7 @@
 		</view>
 		<view>
 			<uni-popup ref="popAddDizhi" type="bottom" :safeArea="false">
-				<view class="view-pop-address">
+				<view class="view-pop-address" :style="{ marginBottom: marginBottomChange + 'px' }">
 					<view class="view-pop-head">
 						<text class="text-tjshdz">添加收货地址</text>
 						<image class="image-close" src="/static/images/head/close_grey.png" @click="clickCloseUpdate"></image>
@@ -38,7 +38,7 @@
 							<text class="text-zdm">收货人姓名</text>
 						</view>
 						<view class="view-little-input-box">
-							<input placeholder="请输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.receiverName" />
+							<input placeholder="请输入姓名" :adjust-position="false" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.receiverName" />
 						</view>
 					</view>
 
@@ -48,7 +48,7 @@
 							<text class="text-zdm">手机号</text>
 						</view>
 						<view class="view-little-input-box">
-							<input placeholder="输入手机号" type="number" maxlength="11" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.receiverPhone" />
+							<input placeholder="输入手机号" :adjust-position="false" type="number" maxlength="11" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.receiverPhone" />
 						</view>
 					</view>
 
@@ -67,10 +67,10 @@
 					<view class="view-input-box">
 						<view class="view-little-input-box">
 							<text class="text-xing">*</text>
-							<text class="text-zdm">注册地址</text>
+							<text class="text-zdm">详细地址</text>
 						</view>
 						<view class="view-little-input-box">
-							<input placeholder="请输入详细地址" type="nickname" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.detailAddress" />
+							<input placeholder="请输入详细地址" :adjust-position="false" type="nickname" placeholder-style="color: #ABABAB;" class="text-zhi" v-model="addressVo.detailAddress" />
 						</view>
 					</view>
 					<view class="view-input-box">
@@ -100,18 +100,10 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
+	import { ref } from 'vue';
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
-	import {
-		saveAddress,
-		addressList,
-		deleteAddress
-	} from '/api/trade/trade.js';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
+	import { saveAddress, addressList, deleteAddress } from '/api/trade/trade.js';
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	const addressVo = ref({
 		"id": null,
 		"receiverName": '',
@@ -139,6 +131,11 @@
 	const popupDelete = ref(null);
 
 	const deleteId = ref('');
+
+	const marginBottomChange = ref(0);
+	const keyboardListener = ref((res) => {
+		console.log(JSON.stringify(res));
+	});
 
 	const closeAreaSelectPop = () => {
 		areaSelectPop.value = false;
@@ -262,9 +259,23 @@
 	};
 	onLoad(() => {
 		addressList().then(res => {
-			// console.log(JSON.stringify(res))
 			addresssList.value = res.data;
-		})
+		});
+		uni.onKeyboardHeightChange((res) => {
+			console.log(JSON.stringify(res));
+			let height = res.height;
+			if (height > 0) {
+				marginBottomChange.value = height - 30;
+			} else {
+				marginBottomChange.value = height;
+			}
+		});
+	})
+	onUnload(() => {
+		uni.offKeyboardHeightChange((res) => {
+			console.log(JSON.stringify(res));
+			marginBottomChange.value = res.height;
+		});
 	})
 </script>
 

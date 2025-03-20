@@ -106,7 +106,6 @@
 			success: (res) => {
 				windowHeight.value = res.windowHeight;
 				windowWidth.value = res.windowWidth;
-				topZFX.value = (windowHeight.value - windowWidth.value) / 2;
 			},
 		});
 
