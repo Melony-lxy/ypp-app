@@ -4,82 +4,37 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">编辑资料</text>
 		</view>
-		<image @click="clickAddImage" class="image-avatar" :src="touxiang"></image>
+		<image @click="clickAddImage" class="image-avatar" :src="avatar"></image>
 		<image class="image-xiangji" src="/static/images/head/xiangji.png"></image>
 
 		<view class="view-nickname" @click="updateNc">
 			<text class="text-nc">昵称</text>
-			<text class="text-nc-tx">{{name}}</text>
+			<text class="text-nc-tx">{{nickName}}</text>
 			<image class="image-zk" src="/static/images/user/enter.png"></image>
 		</view>
-
-
-		<view class="view-popup" v-if="ifCaijian" :style="{height: windowHeight+'px'}">
-			<scroll-view scroll-y="true" class="scroll-class" :style="{height: windowHeight+'px'}"
-				@scroll="scrollMethod">
-				<image class="image-old" :src="imageSrc" mode="widthFix"
-					:style="{marginTop: topZFX+'px',marginBottom: topZFX+'px'}"></image>
-			</scroll-view>
-			<view class="view-1" :style="{height: topZFX+'px'}">
-				<image @click="closePopup" class="back-close-pop" src="/static/images/head/back_image.png"></image>
-			</view>
-			<view class="view-fk" :style="{top: topZFX+'px'}"></view>
-			<view class="view-2" :style="{height: topZFX+'px'}">
-				<text class="text-wc" @click="captureImage">完成</text>
-			</view>
-		</view>
-
-		<canvas canvas-id="captureCanvas" class="hidden-canvas"></canvas>
 
 	</view>
 
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		onShow,
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		updateUser
-	} from '@/api/system/user.js';
-	import {
-		uploadPost
-	} from '@/api/file/file.js';
+	import { ref, computed } from 'vue';
+	import { onShow, onLoad } from "@dcloudio/uni-app";
+	import { updateUser } from '@/api/system/user.js';
+	import { uploadPost } from '@/api/file/file.js';
 	import store from '@/store';
 
 	const windowHeight = ref(0);
 	const windowWidth = ref(0);
-	const topZFX = ref(0);
-	const x = ref(0);
-	const y = ref(0);
 
-	const ifCaijian = ref(false);
 
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
-
-	const name = ref('');
-	const touxiang = ref('');
-	const imageSrc = ref('');
 
 	const ifLoading = ref(false);
 
 
 
-
-	const scrollMethod = (e) => {
-		// console.log('e:'+JSON.stringify(e))
-		// console.log('scrollTop:' + e.detail.scrollTop)
-		y.value = e.detail.scrollTop;
-	};
-	const closePopup = () => {
-		ifCaijian.value = false;
-	};
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -90,123 +45,65 @@
 			url: '/pages/user/updateNickName/index'
 		});
 	};
-	const jumpTest = () => {
-		uni.navigateTo({
-			url: '/pages/user/test/test'
-		});
-	};
-	const clickAddImage = () => {
-		uni.chooseImage({
-			count: 1, //默认9
-			sizeType: ['compressed'], //可以指定是原图还是压缩图，默认二者都有
-			sourceType: ['album', 'camera'], //从相册选择
-			success: function(res) {
-				// console.log(JSON.stringify(res));
-				imageSrc.value = res.tempFilePaths[0];
-				ifCaijian.value = true;
 
 
+	const clickAddImage = async () => {
+		try {
+			const imageRes = await uni.chooseImage({
+				count: 1,
+				sizeType: ['compressed'],
+				sourceType: ['album', 'camera'],
+				crop: {
+					quality: 50,
+					width: windowWidth.value,
+					height: windowWidth.value
+				}
+			});
 
+			console.log(JSON.stringify(imageRes));
 
+			uni.showLoading({
+				title: '上传中...',
+				mask: true
+			});
 
-			}
-		});
+			const uploadRes = await uploadPost({
+				name: 'file',
+				filePath: imageRes.tempFilePaths[0]
+			});
 
-	};
+			console.log(JSON.stringify(uploadRes));
+			const imageTemp = uploadRes.data.url;
 
-	// 截取图片
-	const captureImage = () => {
-		const ctx = uni.createCanvasContext('captureCanvas');
-		if (ifLoading.value) {
-			return;
+			await updateUser({
+				"avatar": imageTemp,
+				"nickName": nickName.value
+			});
+
+			await store.dispatch('GetIOSInfo');
+
+			uni.showToast({
+				title: '上传成功',
+				icon: 'success',
+				duration: 2000
+			});
+
+		} catch (error) {
+			console.error('上传图片失败:', error);
+			uni.showToast({
+				title: '上传失败',
+				icon: 'error',
+				duration: 2000
+			});
+		} finally {
+			uni.hideLoading();
 		}
-		ifLoading.value = true;
-		uni.showLoading({
-			title: '上传中'
-		})
-		uni.getImageInfo({
-			src: imageSrc.value,
-			success: (imageInfo) => {
-				// console.log('imageInfo:' + JSON.stringify(imageInfo));
-				const scale = imageInfo.width / uni.upx2px(750); // 计算图片实际宽度比例
-				const juliTop = uni.upx2px(y.value) * scale
-				ctx.drawImage(imageSrc.value,
-					0,
-					-juliTop,
-					imageInfo.width / scale,
-					imageInfo.height / scale);
-
-				// 截取区域位置计算
-				const cropX = x.value * scale;
-				const cropY = uni.upx2px(y.value) * scale;
-
-				const cropWidth = imageInfo.width;
-				const cropHeight = imageInfo.width;
-
-				// 绘制并截取
-				ctx.draw(true, () => {
-					uni.canvasToTempFilePath({
-						x: 0,
-						y: 0,
-						width: cropWidth,
-						height: cropHeight,
-						destWidth: cropWidth,
-						destHeight: cropHeight,
-						fileType: 'jpg',
-						quality: 0.5,
-						canvasId: 'captureCanvas',
-						success: (res) => {
-							// console.log('截取成功：', res.tempFilePath);
-							uploadPost({
-								name: 'file',
-								filePath: res.tempFilePath
-							}).then(res => {
-								// console.log(JSON.stringify(res));
-								let imageTemp = res.data.url;
-								updateUser({
-									"avatar": imageTemp,
-									"nickName": nickName.value
-								}).then(res => {
-
-
-
-									store.dispatch('GetIOSInfo').then(
-										res => {
-
-										}).finally(() => {
-											uni.hideLoading();
-											ifLoading.value =
-											false;
-											touxiang.value =
-												imageTemp;
-											ifCaijian.value =
-											false;
-										}
-
-									);
-								})
-							})
-						},
-						fail: (err) => {
-							// console.error('截取失败：', err);
-						},
-					});
-				});
-			},
-		});
 	};
 
 
-	onShow(() => {
-		name.value = nickName.value;
-		touxiang.value = avatar.value;
-	});
 	onLoad(() => {
 		uni.getSystemInfo({
 			success: (res) => {
-				// const windowHeight = res.windowHeight * (750 / res.windowWidth);
-				// pageHeight.value = windowHeight - 206;
-				// console.log('res:' + JSON.stringify(res))
 				windowHeight.value = res.windowHeight;
 				windowWidth.value = res.windowWidth;
 				topZFX.value = (windowHeight.value - windowWidth.value) / 2;
@@ -241,7 +138,7 @@
 			}
 
 			.title-text {
-				width: 136rpx;
+				// width: 136rpx;
 				height: 34rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;

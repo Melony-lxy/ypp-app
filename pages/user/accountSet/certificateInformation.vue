@@ -3,19 +3,31 @@
 		<view class="header">
 			<view class="header-little">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-				<text class="title-text">证照信息</text>
 			</view>
 		</view>
 		<image class="image-background" src="/static/images/information/certificate-background.png"></image>
 		<view class="view-body">
-			<view>统一社会信用代码：<text class="text-blue">91310101MADNDP2P8J </text></view>
-			<view>App服务备案号：<text class="text-blue">沪ICP备2024081529号-3A </text></view>
-			<view>增值电信业务经营许可证：<text class="text-blue">沪B2-20241533</text></view>
+			<view>统一社会信用代码：<text class="text-blue" @click="clickLicense">91310101MADNDP2P8J </text></view>
+			<view>App服务备案号：<text class="text-blue" @click="jumpGxb">沪ICP备2024081529号-3A </text></view>
+			<view>增值电信业务经营许可证：<text class="text-blue" @click="jumpGxb">沪B2-20241533</text></view>
 			<view>沪ICP备2024081529号</view>
 			<view>上海易品品信息科技有限公司</view>
 			<view>地址：上海市黄浦区龙华东路818号海外滩金融A座</view>
 			<view>电话：400-6080-660</view>
 		</view>
+		<view class="view-image-box" v-if="ifLicense">
+			<view class="view-head">
+				<image @click="clickClose" class="image-cha" src="/static/images/head/close.png">
+				</image>
+			</view>
+			<movable-area class="view-license-box">
+				<movable-view class="view-move" :scale="true" direction="all" :out-of-bounds="true">
+					<image class="image-license" src="/static/images/business_license.jpg"></image>
+				</movable-view>
+			</movable-area>
+		</view>
+
+
 	</view>
 
 </template>
@@ -23,11 +35,23 @@
 <script setup>
 	import { ref, computed } from 'vue';
 	import { onShow } from "@dcloudio/uni-app";
+	const ifLicense = ref(false);
 
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
 		});
+	};
+	const jumpGxb = () => {
+		uni.navigateTo({
+			url: '/pages/common/webview/index?title=工信部备案查询&url=https://beian.miit.gov.cn/'
+		})
+	};
+	const clickLicense = () => {
+		ifLicense.value = true;
+	};
+	const clickClose = () => {
+		ifLicense.value = false;
 	};
 </script>
 
@@ -103,7 +127,46 @@
 
 		}
 
+		.view-image-box {
+			width: 100vw;
+			height: 100vh;
+			z-index: 2222;
+			background: #FFFFFF;
+			position: fixed;
+			display: flex;
+			flex-direction: column;
 
+			.view-head {
+				width: 750rpx;
+				height: 228rpx;
+				background: #FFFFFF;
+				display: flex;
+
+				.image-cha {
+					width: 36rpx;
+					height: 36rpx;
+					margin-top: 152rpx;
+					margin-left: 28rpx;
+				}
+
+			}
+
+			.view-license-box {
+				flex: 1;
+				background: rgba(44, 46, 58, 0.5);
+				width: 750rpx;
+
+				.view-move {
+					width: 750rpx;
+					height: 530rpx;
+
+					.image-license {
+						width: 750rpx;
+						height: 530rpx;
+					}
+				}
+			}
+		}
 
 
 

@@ -7,30 +7,19 @@
 				<text class="text-bc" @click="clickBc">保存</text>
 			</view>
 		</view>
-
 		<view class="view-hezi">
 			<input v-model="ncName" class="input-name" type="nickname" maxlength="16" />
 			<image class="image-heicha" src="/static/images/head/quan_cha.png" @click="clickQk"></image>
 		</view>
-
 		<text class="text-tishi">4-16个字符，可由中英文、数字组成</text>
-
-
 	</view>
 
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		updateUser
-	} from '@/api/system/user.js';
+	import { ref, computed } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { updateUser } from '@/api/system/user.js';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
 
@@ -44,23 +33,28 @@
 	const clickQk = () => {
 		ncName.value = '';
 	};
-	const clickBc = () => {
-		updateUser({
-			"nickName": ncName.value
-		}).then(res => {
-			// 设置用户信息
-			store.dispatch('GetIOSInfo').then(res => {
-				uni.navigateBack({
-					delta: 1
-				});
-			}).finally(() => {
-					// uni.hideLoading();
-				}
+	const clickBc = async () => {
+		try {
+			uni.showLoading({
+				title: '更新中...',
+				mask: true
+			});
 
-			);
+			await updateUser({
+				"nickName": ncName.value
+			});
 
+			await store.dispatch('GetIOSInfo');
 
-		})
+			uni.navigateBack({
+				delta: 1
+			});
+
+		} catch (error) {
+			console.error('更新失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 	onLoad(() => {
 		ncName.value = nickName.value;
@@ -94,7 +88,7 @@
 				}
 
 				.title-text {
-					width: 136rpx;
+					// width: 136rpx;
 					height: 34rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;

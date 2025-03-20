@@ -449,7 +449,7 @@
 				userSelectCount.value = 0;
 				userSelectSaleCount.value = 0;
 				popupDelete.value.close();
-				paging.value.reload();
+				pagingLoose.value.reload();
 			}
 		})
 	};

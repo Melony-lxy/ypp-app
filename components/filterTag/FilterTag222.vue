@@ -99,14 +99,6 @@
 			tagMapList: tagMapList.value,
 			more: more.value
 		}
-		// 根据 crownType 在 tagNames 开头添加对应文字
-		if (crownType.value === '1') {
-			objVo.tagNames.unshift('散钞');
-		} else if (crownType.value === '2') {
-			objVo.tagNames.unshift('标十');
-		} else if (crownType.value === '3') {
-			objVo.tagNames.unshift('标百');
-		}
 		emit('updateTag', objVo);
 	};
 	const clickHMXZ = (tagId, index) => {
@@ -135,6 +127,7 @@
 		if (num == 1) {
 			selectCPTag.value = null;
 			crownType.value = '';
+			more.value = '0';
 		} else {
 			hmTagList.value = tagObj.value.more;
 			selectCPTag.value = null;
@@ -197,6 +190,9 @@
 	});
 	const openFilter = () => {
 		clickCZ();
+		if (selectTab.value == 2) {
+			hmTagList.value = tagObj.value.more;
+		}
 		popup.value.open();
 	}
 
