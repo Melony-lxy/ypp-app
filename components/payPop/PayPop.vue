@@ -26,7 +26,8 @@
 					<image v-if="payType==1" class="image-select" src="/static/images/pay/dui_select.png"></image>
 					<image v-else class="image-select" src="/static/images/pay/yuan_unselect.png"></image>
 				</view>
-				<label class="label-zhifu" @click="goPay">立即支付</label>
+				<label class="label-zhifu">立即支付11</label>
+				<button class="btn-submit" :loading="isLoading" :disabled="isLoading" @click="goPay">立即支付</button>
 			</view>
 		</uni-popup>
 
@@ -66,6 +67,7 @@
 	const payType = ref(null);
 	const supportWechat = ref('N');
 	const supportAliPay = ref('N');
+	const isLoading = ref(false)
 
 	const props = defineProps({
 		type: {
@@ -149,9 +151,13 @@
 			"orderCode": props.orderCode,
 			"payType": "ALIPAY"
 		};
-		const res = (props.type === 1) ? await accessMarginPaymentPage(objData)
-									   : await payScan(objData)
+		isLoading.value = true
+		const res = (props.type === 1) ? await accessMarginPaymentPage(objData).catch(() => { isLoading.value = false })
+									   : await payScan(objData).catch(() => { isLoading.value = false })
 		
+		setTimeout(() => {
+			isLoading.value = false
+		}, 200)
 		// console.log(JSON.stringify(res))
 		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
@@ -229,6 +235,9 @@
 </script>
 
 <style scoped lang="scss">
+	.btn-submit {
+		
+	}
 	.pop-zhifu-class {
 		width: 750rpx;
 		height: 894rpx;
@@ -313,7 +322,7 @@
 			}
 		}
 
-		.label-zhifu {
+		.label-zhifu, .btn-submit {
 			width: 694rpx;
 			height: 90rpx;
 			background: #FF5500;

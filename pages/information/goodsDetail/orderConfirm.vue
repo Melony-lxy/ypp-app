@@ -80,7 +80,7 @@
 	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 	 </custom-confirm>
     <view class="fixed-bottom" v-if="dataObj">
-      <button class="btn-submit" @click="openPayPop">立即支付</button>
+      <button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
     </view>
 	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price=" dataObj.totalSellingPrice" />
 	 <AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
@@ -111,6 +111,7 @@ const showBtn = ref(true)
 const bannerList = ref([])
 const _params = ref(null)
 const authPopDom = ref(null)
+const isLoading = ref(false)
 
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
@@ -151,10 +152,16 @@ const openPayPop = async() => {
 		});
 	  return
 	}
+	isLoading.value = true
 	const res = await savePublishOrder({
 		publishId: id.value,
 		userAddressId: addressInfo.value.id
+	}).catch(() => {
+		isLoading.value = false
 	})
+	setTimeout(() => {
+	  isLoading.value = false
+	}, 200)
 	orderCode.value = res.data.orderCode
 	// payTotal.value=res.data.amount;
 	payHave.value = true

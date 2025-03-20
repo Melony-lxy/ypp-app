@@ -42,7 +42,7 @@
       <block v-if="orderStatus === 99001">
         <view class="title">等待卖家处理</view>
         <view class="desc">
-          卖家将在48小时内为您处理，请您耐心等待
+          卖家正在为您处理，请您耐心等待
         </view>
       </block>
       <block v-if="orderStatus === 99002">
@@ -75,7 +75,8 @@
       <block v-if="orderStatus === 99004">
         <view class="title">卖家已同意</view>
         <view class="desc">
-          请您在48小时内退回商品，超时订单将自动关闭
+		  请您在48小时内退回商品
+          <!-- 请您在48小时内退回商品，超时订单将自动关闭 -->
         </view>
       </block>
 	  <!-- 卖家待收货处理中 -->

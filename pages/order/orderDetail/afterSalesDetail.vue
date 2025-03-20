@@ -219,7 +219,7 @@
     <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)"
       @closePop="isShowAfterSales = false" />
     <!-- 请选择当前物品状态 -->
-    <SelectGoodsStatus ref="selectGoodsStatusDom" />
+    <SelectGoodsStatus ref="selectGoodsStatusDom" @callBack="goToList(2)" />
     <!-- 撤销申请pop -->
     <custom-confirm ref="cancelApplyPopDom" title="撤销申请" @sumitEvent="confirmCallBackHandle">
       请确保您的货品已收到或与对方协商一致，您确定要撤销本次操作吗？
