@@ -117,6 +117,7 @@
 	const isFirstClick = ref(true);
 	const addImage = ref('/static/images/warehouse/addWarehouse/add_image.png');
 	const shibie_image = ref('/static/images/warehouse/loonge_example.png');
+	const addImageLoading = ref(false);
 	const platform = ref('');
 	const isPaused = ref(true);
 	const popupShow = ref(true);
@@ -263,6 +264,8 @@
 	};
 	const clickAddImage = async () => {
 	    try {
+			if (addImageLoading.value) return
+			addImageLoading.value = true;
 	        // 选择图片
 	        const chooseRes = await uni.chooseImage({
 	            count: 1,
@@ -306,6 +309,7 @@
 	        console.error('处理图片失败：', error);
 	    } finally {
 	        uni.hideLoading();
+			addImageLoading.value = false;
 	    }
 	};
 	const closePopup = () => {
@@ -316,6 +320,7 @@
 		popup.value.close()
 	}
 	const clickOpenPoupRk = () => {
+		if (addImageLoading.value) return;
 		popupRk.value.open()
 		// console.log(JSON.stringify(addForm.value))
 	}
@@ -324,6 +329,7 @@
 		popupRk.value.close()
 	}
 	const shibieClick = () => {
+		if (addImageLoading.value) return;
 		if (!isPaused.value) return;
 		popup.value.open();
 	};
