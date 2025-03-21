@@ -63,10 +63,9 @@
 		    <view class="content">
 			   <view class="specification-box">
 				  <view class="left-menu">
-					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(spe.id === currentObj.id) && 'active'" @click="setSpecification(spe)">{{ spe.name }}</view>
+					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(currentMenuIndex === i) && 'active'" @click="setSpecification(spe)">{{ spe.name }}</view>
 				  </view>
 				  <view class="spe-con" ref="scrollBody">
-					 currentMenuIndex  {{ currentMenuIndex }}
 					<scroll-view style="height: 600px;" scroll-y="true" @scroll="handleScroll">
 						<view class="specification-row" v-for="(spe, i) in specificationList" ref="boxItem" :key="`spe1-${i}`">
 						  	<view class="h-title">{{ spe.name }}</view>
@@ -164,36 +163,36 @@ const specificationList = ref([
   		  img: '/static/images/information/jnb.png',
 		  id: 'B002'
   		},
-		{
-		  name: '我是套币',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B003'
-		},
-		{
-		  name: '我是套币120',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B004'
-		},
-		{
-		  name: '我是套币',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B005'
-		},
-		{
-		  name: '我是套币120',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B006'
-		},
-		{
-		  name: '我是套币',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B007'
-		},
-		{
-		  name: '我是套币120',
-		  img: '/static/images/information/jnb.png',
-		  id: 'B008'
-		},
+		// {
+		//   name: '我是套币',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B003'
+		// },
+		// {
+		//   name: '我是套币120',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B004'
+		// },
+		// {
+		//   name: '我是套币',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B005'
+		// },
+		// {
+		//   name: '我是套币120',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B006'
+		// },
+		// {
+		//   name: '我是套币',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B007'
+		// },
+		// {
+		//   name: '我是套币120',
+		//   img: '/static/images/information/jnb.png',
+		//   id: 'B008'
+		// },
   	]
   },
   {
@@ -279,7 +278,7 @@ const imageTotal = computed(() => {
 })
 
 const setSpecification = (obj) => {
-	currentObj.value = obj
+	// currentObj.value = obj
 }
 
 function debounce(func, wait) {
@@ -295,22 +294,24 @@ function debounce(func, wait) {
 }
 
 const handleScroll = debounce((e) => {
-    console.log(e.detail.scrollTop)
 	const _scrollTop = e.detail.scrollTop
 	let h = 0
     $('.specification-row', proxy).then((columItems) => {
+		if(_scrollTop === 0) {
+			currentMenuIndex.value = 0
+			return
+		}
         columItems.forEach((item, index) => {
 		   h += item.height
 		   item.offTop = h
-		   console.log(item)
-		   console.log(_scrollTop, item.offTop, index)
-		   if(_scrollTop > item.offTop) {
+		   // console.log(item)
+		   // console.log(_scrollTop, item.offTop, index)
+		   if(_scrollTop > item.offTop - item.height) {
 			  currentMenuIndex.value = index
-			  return
 		   }
         })
     })
-}, 120)
+}, 50)
 
 const accordionChange = (v) => {}
 const openPop = (v) => {
@@ -320,7 +321,6 @@ const openPop = (v) => {
 const yearChange = (_v) => {
 	yearValue.value = _v
 	accordionVal.value = '1'
-	// console.log(collapse.value.childrens[0])
 	collapse.value.childrens[0].isOpen = false
 }
 

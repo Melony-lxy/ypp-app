@@ -8,7 +8,7 @@
 
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
-      <StepAfterSale :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :orderStatus="orderStatus" />
+      <StepAfterSale :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :reBackMapMReason="reBackMapMReason" :orderStatus="orderStatus" />
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName }}</view>
@@ -43,6 +43,9 @@
                 <label>退款原因:</label>
                 <view class="value"><text class="color_deep">{{ afterSaleDetailVO.afterSaleReasonDesc }}</text></view>
               </view>
+			  <view v-if="reBackMapMReason" style="text-align: right; color: #BF7D2B; font-size: 26rpx;">
+				{{ reBackMapMReason.msg1 }}
+			  </view>
               <view v-if="afterSaleDetailVO.otherReasonDesc" style="text-align: right; color: #ABABAB;">{{
                 afterSaleDetailVO.otherReasonDesc }}</view>
               <view class="order-item" style="padding-bottom: 0;" v-if="afterSaleDetailVO.submitAfterReasonPictUrls.length">
@@ -56,17 +59,7 @@
                   </image>
                 </view>
               </view>
-              <view class="order-item">
-                <label>退款金额:</label>
-                <view class="value price">¥{{ afterSaleDetailVO.refundAmt }}</view>
-              </view>
-			  <block v-if="dataInfo.needMargin">
-				  <view class="order-item">
-					<label>保证金:</label>
-					<view class="value price">¥{{ dataInfo.marginAmount }}</view>
-				  </view>
-				  <view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
-			   </block>
+       
             </block>
             <view class="order-item">
               <label>订单编号:</label>
@@ -84,6 +77,24 @@
               <label>申请时间:</label>
               <view class="value">{{ afterSaleDetailVO.createTime }}</view>
             </view>
+			<block v-if="pageType == 1 || orderStatus === 99008">
+				<view class="order-item">
+				    <label>申请退款金额:</label>
+				    <view class="value price">¥{{ afterSaleDetailVO.refundAmt }}</view>
+				  </view>
+				  <template v-if="reBackMapMReason">
+					  <view class="order-item">
+						<label>{{ reBackMapMReason.marginTitle }}</label>
+						<view class="value price">{{ reBackMapMReason.marginAmount }}</view>
+					  </view>
+					  <view style="text-align: right; color: #ABABAB; font-size: 26rpx;">{{ reBackMapMReason.msg2 || '' }}</view>
+					  <view class="tradingMargin-tip" v-if="afterSaleDetailVO.afterSaleReasonId == 14 || afterSaleDetailVO.afterSaleDetailVO == 23">
+						  *当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ dataInfo.marginAmount
+						      }}元）</text>为商品交易的保证金，也将原路返还至您的账户。
+					  </view>
+				  </template>
+			</block>
+
           </view>
         </view>
         <!-- order-info-box END -->
@@ -201,7 +212,7 @@
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
 			  	 <button class="btn" v-if="dataInfo.orderStatusDesc === '平台介入中'" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
-			  	 <button v-if="afterSaleDetailVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意售后</button>
+			  	 <button v-if="afterSaleDetailVO.platformScenario === '002' || afterSaleDetailVO.platformScenario === '001'" class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意售后</button>
 				 <button v-if="afterSaleDetailVO.platformScenario === '006'" class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
 			  </block>
             </view>
@@ -263,6 +274,7 @@ const dataInfo = ref(null)
 const interceptionShipmentPop = ref(null)
 const afterSalesConfirmPop = ref(null)
 const imageList = ref([])
+const reBackMapMReason = ref(null)
 
 const afterSaleDetailVO = ref(null) //售后Obj
 
@@ -447,6 +459,87 @@ const getOrderDetailHandle = async (orderCode) => {
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
+  const  { marginAmount, violationRecord, needMargin } =  dataInfo.value
+  const { afterSaleReasonId } =  afterSaleDetailVO.value
+  const reBackReasonMapBuyer = {
+    11: { 
+          text: '与描述不符',
+          marginTitle: '保证金补偿',
+          marginAmount: `¥${marginAmount}`,
+          msg1: violationRecord == 1 ? '' : '若此原因属实，您将获得保证金补偿', 
+          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
+        },
+    12: { 
+          text: '物品损坏',
+          marginTitle: '保证金补偿',
+          marginAmount: `¥${marginAmount}`,
+          msg1: '若此原因属实，您将获得保证金补偿', 
+          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
+        },
+    13: { 
+          text: '不想要了',
+          marginTitle: '扣除保证金',
+          marginAmount: `-¥${marginAmount}`,
+          msg1: '由于您是违约方，将扣除您的保证金', 
+          msg2: '' 
+        },
+    14: { 
+          text: '与商家协商一致',
+          msg1: '将各自退回双方保证金', 
+          msg2: '' 
+        },
+    21: { text: '未发货',
+          marginTitle: violationRecord ? '保证金补偿' : '扣除保证金',
+          marginAmount: violationRecord ? `¥${marginAmount}` : `-¥${marginAmount}`,
+          msg1: (violationRecord === 0) ? '由于卖家发货时间还在有效期内，将扣除您的保证金' : '由于卖家超时未发货，您将获得保证金补偿', 
+          msg2: violationRecord ? '由于卖家违约，此保证金已转账到您的账户' : '' 
+        },
+    22: { text: '未收到货', msg1: '', msg2: '' },
+    23: { text: '与商家协商一致', msg1: '将各自退回双方保证金', msg2: '' }
+  }
+  
+  const reBackReasonMapSeller = {
+    11: { 
+          text: '与描述不符',
+		  marginTitle: '保证金扣除',
+          marginAmount: `-¥${marginAmount}`,
+          msg1:  '若此原因属实，您将扣除保证金补偿', 
+          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
+        },
+    12: { 
+          text: '物品损坏',
+		  marginTitle: '保证金扣除',
+          marginAmount: `-¥${marginAmount}`,
+          msg1: violationRecord == 1 ? '' : '若此原因属实，您将扣除保证金补偿', 
+          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
+        },
+    13: { 
+          text: '不想要了',
+          marginTitle: '保证金补偿',
+          marginAmount: `¥${marginAmount}`,
+          msg1: '由于买家是违约方，您将收到保证金补偿', 
+          msg2: '' 
+        },
+    14: { 
+          text: '与商家协商一致',
+		  marginAmount: marginAmount,
+          msg1: '将各自退回双方保证金', 
+          msg2: '' 
+        },
+    21: { text: '未发货',
+          marginTitle: violationRecord ? '扣除保证金' : '保证金补偿',
+          marginAmount: violationRecord ? `-¥${marginAmount}` : `¥${marginAmount}`,
+          msg1: (violationRecord === 0) ? '由于您发货时间还在有效期内，将扣除买家的保证金' : '由于您超时未发货，买家将获得保证金补偿', 
+          msg2: violationRecord ? '由于您违约，此保证金已转账到买家的账户' : '' 
+        },
+    22: { text: '未收到货', msg1: '', msg2: '' },
+    23: { text: '与商家协商一致', marginAmount: marginAmount, msg1: '将各自退回双方保证金', msg2: '' }
+  }
+  
+  if(needMargin) { 
+	 reBackMapMReason.value =  (pageType.value == 1) ? reBackReasonMapBuyer[afterSaleReasonId]
+												   : reBackReasonMapSeller[afterSaleReasonId]
+  }
 }
 
 const goToPublishDetail = () => {

@@ -175,7 +175,10 @@
       <block v-if="orderStatus !== 99010 && orderStatus !== 99008">
         <view class="title font30">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因
         </view>
-        <view class="desc-orange">{{ data.afterSaleReasonDesc }}</view>
+        <view style="padding: 12rpx 0;">{{ data.afterSaleReasonDesc }}</view>
+		<view v-if="reBackMapMReason" style="text-align: right; color: #BF7D2B; font-size: 26rpx;">
+			{{ reBackMapMReason.msg1 }}
+		</view>
         <view class="desc-orange" v-if="data.otherReasonDesc">{{ data.otherReasonDesc }}</view>
         <view style="color: #ABABAB; padding: 22rpx 0 6rpx;" v-if="data.submitAfterReasonPictUrls.length">退款上传图片</view>
         <view class="image-list">
@@ -184,10 +187,26 @@
             </image>
           </view>
         </view>
-        <view class="ver-mid spe-row">
+			<view class="order-item">
+			    <label>退款金额:</label>
+			    <view class="value price">¥{{ data.refundAmt }}</view>
+			  </view>
+			  <template v-if="reBackMapMReason">
+				  <view class="order-item" v-if="reBackMapMReason.marginTitle">
+					<label>{{ reBackMapMReason.marginTitle }}</label>
+					<view class="value price">{{ reBackMapMReason.marginAmount }}</view>
+				  </view>
+				  <view style="text-align: right; color: #ABABAB; font-size: 26rpx;">{{ reBackMapMReason.msg2 || '' }}</view>
+				  <view class="tradingMargin-tip" v-if="data.afterSaleReasonId == 14 || data.afterSaleDetailVO == 23">
+					  *当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ reBackMapMReason.marginAmount
+					      }}元）</text>为商品交易的保证金，也将原路返还至您的账户。
+				  </view>
+			  </template>
+
+<!--        <view class="ver-mid spe-row">
           <view class="label">退款金额</view>
           <view class="value">¥{{ data.refundAmt }}</view>
-        </view>
+        </view> -->
       </block>
     </block>
   </view>
@@ -205,6 +224,12 @@ const props = defineProps({
   pageType: {
     type: Number,
     default: 1
+  },
+  reBackMapMReason: {
+	 type: Object,
+	 default: function () {
+	   return null
+	 } 
   },
   orderStatus: ''
 })
