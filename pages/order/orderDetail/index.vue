@@ -325,6 +325,7 @@ const uploadImageList = computed(() => {
 
 //提醒发货
 const remindDeliverGoods = async(orderCode) => {
+   uni.showLoading({ title: '', mask: true })
    const res = await urgSentItem({ orderCode })	
    if(res.code !== 200) return
    uni.showToast({
@@ -351,6 +352,7 @@ const viewLogisticsTrail = () => {
 const cancelOrderPopDom = ref(null)
 const currentOrderCode = ref('')
 const canclOrderCallBack = async () => {
+  uni.showLoading({ title: '', mask: true })
   const res = await cancelOrder({ orderCode: orderCode.value })
   cancelOrderPopDom.value.close()
   uni.showToast({
@@ -365,6 +367,7 @@ const canclOrderCallBack = async () => {
 
 //非担保交易关闭订单
 const closeOrderHandle = async(orderCode) => {
+  uni.showLoading({ title: '', mask: true })
   const res = await closeOrder({ orderCode })
   uni.showToast({
   	title: '关闭成功',
@@ -467,6 +470,7 @@ const copyClipboar = async(value) => {
 }
 //提醒卖家付款
 const remidMarginPay = async(orderCode) => {
+  uni.showLoading({ title: '', mask: true })
   const res = await urgMarginPay({ orderCode })
   if(res.code !== 200) return
   uni.showToast({
@@ -501,7 +505,9 @@ const timeup = () => {
 
 //提醒收货
 const remindHandle = async() => {
+  uni.showLoading({ title: '', mask: true })
   const res = await urgReceiptOrderItems({ orderCode: orderCode.value })
+  uni.hideLoading()
   if(res.code === 200 ) {
 	  uni.showToast({
 	  	title: '催促成功',
@@ -542,7 +548,7 @@ const receiveOrderItemsHandle = async(orderCode) => {
 
 const orderTimeoutPopDom = ref(null)
 const getOrderDetailHandle = async(orderCode) => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = (pageType.value == 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if(res.code !== 200) return

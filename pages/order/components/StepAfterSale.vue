@@ -197,7 +197,7 @@
 					<view class="value price">{{ reBackMapMReason.marginAmount }}</view>
 				  </view>
 				  <view style="text-align: right; color: #ABABAB; font-size: 26rpx;">{{ reBackMapMReason.msg2 || '' }}</view>
-				  <view class="tradingMargin-tip" v-if="data.afterSaleReasonId == 14 || data.afterSaleDetailVO == 23">
+				  <view class="tradingMargin-tip" style="color:#ABABAB; font-size: 26rpx;"  v-if="data.afterSaleReasonId == 14 || data.afterSaleReasonId == 23">
 					  *当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ reBackMapMReason.marginAmount
 					      }}元）</text>为商品交易的保证金，也将原路返还至您的账户。
 				  </view>

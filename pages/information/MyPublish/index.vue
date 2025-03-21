@@ -150,6 +150,7 @@ const editPage = (item) => {
 }
 //下架
 const offShelfHandle = async() => {
+	uni.showLoading({ title: '', mask: true })
 	const res = await offShelf(currentId.value)
 	confirmPopDom.value.close()
 	if(res.code !== 200) return
@@ -164,6 +165,7 @@ const offShelfHandle = async() => {
 
 //删除
 const deleteShelfHandle = async() => {
+  uni.showLoading({ title: '', mask: true })
   const res = await deleteShelf(currentId.value)
   deletePopDom.value.close()
   if(res.code !== 200) return

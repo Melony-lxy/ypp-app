@@ -57,6 +57,7 @@ const uploadEvidenceHandle = async () => {
 	evidenceDesc: formData.reasonDesc,
 	evidencePictUrls: imageList.value
   }
+  uni.showLoading({ title: '', mask: true })
   const res = await uploadEvidence(params)
   if(res.code !== 200) return
   

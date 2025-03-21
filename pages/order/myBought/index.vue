@@ -111,6 +111,7 @@
 				
               <!-- 等待卖家处理 -->
               <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
+				<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
                 <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
               </block>
 			  <!-- 卖家已拒绝您的申请 -->
@@ -125,17 +126,19 @@
 			    <button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
 			  </block>
 			  <!-- 拦截中 -->
-			<!--  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
-			  	<button class="btn btn-confirm">平台介入</button>
-			  </block> -->
+			 <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
+				<button class="btn btn-confirm" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+			  </block>
 			  <!-- 待退货 -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
-				  <navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}&pageType=1`">
+				  <button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+				  <navigator style="display: inline-block;" :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}&pageType=1`">
 				  	<button class="btn btn-confirm">去退货</button>
 				  </navigator>
 			  </block>
 			  <!-- 退货待处理  -->
 			  <block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
+				<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
 				<button 
 				  v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" 
 				  @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" 
@@ -319,7 +322,9 @@ const orderInfo_map = {
 }
 
 const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
-
+const testA = () => {
+  uni.showLoading({ title: '', mask: true })
+}
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -402,7 +407,7 @@ const queryList = (pageNo, pageSize) => {
     orderStatus: currentTabStatus.value || ''
   }
   
-  if(isShowLoaing.value) { uni.showLoading({ title: '' }) }
+  if(isShowLoaing.value) { uni.showLoading({ title: '', mask: true }) }
   getOrderBuyerList(params).then(res => {
 	const { rows = [], otherData } = res.data
     paging.value.complete(rows)
@@ -536,8 +541,10 @@ const dateFun = (item) => {
 const cancelOrderPopDom = ref(null)
 const currentOrderCode = ref('')
 const canclOrderCallBack = async () => {
+  uni.showLoading({ title: '', mask: true })
   const res = await cancelOrder({ orderCode: currentOrderCode.value })
   cancelOrderPopDom.value.close()
+  uni.hideLoading()
   uni.showToast({
   	title: '订单已取消',
   	duration: 2000

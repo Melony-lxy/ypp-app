@@ -305,6 +305,7 @@ const saleConfirm = () => {
 }
 
 const transactionHandle = async() => {
+	uni.showLoading({ title: '', mask: true })
 	const res = await savePublishOrder({
 		publishId: publishOrderId.value,
 		userAddressId: ''
@@ -317,6 +318,7 @@ const transactionHandle = async() => {
 }
 //下架
 const offShelfHandle = async(id) => {
+    uni.showLoading({ title: '', mask: true })
 	const res = await offShelf(id)
 	confirmPopDom.value.close()
 	if(res.code !== 200) return

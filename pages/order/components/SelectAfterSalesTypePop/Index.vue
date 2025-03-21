@@ -295,7 +295,7 @@ const submitApplyHandle = async () => {
   }
   
   if (isUpdate.value) { params.afterSaleCode = afterSaleCode.value || '' }
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = isUpdate.value ? await updateAfterSales(params) : await submitAfterSales(params)
   if (res.code !== 200) return
   emit('callBack')

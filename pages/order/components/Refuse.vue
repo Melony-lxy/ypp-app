@@ -101,7 +101,7 @@ const confirmAfterSalesHandle = async() => {
 	  rejectAcceptReason: reasonDesc,
 	  rejectAcceptUrls: unAgreePictUrls
 	}
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = (refuseType.value === 1) ? await confirmAfterSales(params)
 									   : await confirmReturnItem(params1)
   if(res.code !== 200) return

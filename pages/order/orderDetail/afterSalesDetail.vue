@@ -8,7 +8,7 @@
 
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
-      <StepAfterSale :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :reBackMapMReason="reBackMapMReason" :orderStatus="orderStatus" />
+      <StepAfterSale v-if="dataInfo.afterSaleDetailVO.afterSaleCode" :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :reBackMapMReason="reBackMapMReason" :orderStatus="orderStatus" />
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName }}</view>
@@ -87,8 +87,8 @@
 						<label>{{ reBackMapMReason.marginTitle }}</label>
 						<view class="value price">{{ reBackMapMReason.marginAmount }}</view>
 					  </view>
-					  <view style="text-align: right; color: #ABABAB; font-size: 26rpx;">{{ reBackMapMReason.msg2 || '' }}</view>
-					  <view class="tradingMargin-tip" v-if="afterSaleDetailVO.afterSaleReasonId == 14 || afterSaleDetailVO.afterSaleDetailVO == 23">
+					  <view v-if="reBackMapMReason.msg2 " style="text-align: right; color: #ABABAB; font-size: 26rpx;">{{ reBackMapMReason.msg2 || '' }}</view>
+					  <view style="color:#ABABAB; font-size: 26rpx;" v-if="afterSaleDetailVO.afterSaleReasonId == 23 || afterSaleDetailVO.afterSaleReasonId == 14">
 						  *当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ dataInfo.marginAmount
 						      }}元）</text>为商品交易的保证金，也将原路返还至您的账户。
 					  </view>
@@ -123,6 +123,7 @@
             <view class="btn-group">
               <!-- 等待卖家处理 -->
               <block v-if="(orderStatus === 99001)">
+				<button class="btn" @click="platformInterventionHandle">平台介入</button>
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
               <!-- 卖家已拒绝您的申请 -->
@@ -136,12 +137,13 @@
                 <button class="btn btn-confirm" @click="cancelApplyPopDom.open()">撤销申请</button>
               </block>
               <!-- 拦截中 -->
-         <!--     <block v-if="orderStatus === 99003">
-                <button class="btn btn-confirm">平台介入</button>
-              </block> -->
+             <block v-if="orderStatus === 99003">
+                <button class="btn btn-confirm" @click="platformInterventionHandle">平台介入</button>
+              </block>
               <!-- 商家已同意您的售后申请 -->
               <block v-if="orderStatus === 99004">
-                <navigator :url="`/pages/order/deliverGoods/index?orderCode=${dataInfo.orderCode}&pageType=1`">
+				<button class="btn" @click="platformInterventionHandle">平台介入</button>
+                <navigator style="display: inline-block;" :url="`/pages/order/deliverGoods/index?orderCode=${dataInfo.orderCode}&pageType=1`">
                   <button class="btn btn-confirm">去退货</button>
                 </navigator>
               </block>
@@ -154,9 +156,10 @@
 				</template>
 				<template v-else><button class="btn btn-confirm" @click="cancelApplyPopDom.open()">关闭申请</button></template>
 			  </block>
-			  <!-- 平台介入中 -->
+			  <!-- 退货待处理 -->
 			  <block v-if="orderStatus === 99005">
-				  <button
+				<button class="btn" @click="platformInterventionHandle">平台介入</button>
+				<button
 				    v-if="afterSaleDetailVO.refundTrackingCompany" 
 				    @click="viewLogisticsTrail(afterSaleDetailVO.refundTrackingNumbers, afterSaleDetailVO.refundTrackingCompany, 3)" 
 				    class="btn">查看物流</button>
@@ -324,7 +327,7 @@ const openRefusePop = (afterSaleInfoVO, refuseType = 1) => {
 }
 //售后提醒退货
 const urgAfterSaleSentItemHandle = async(_VO) => {
-   uni.showLoading({ title: '' })
+   uni.showLoading({ title: '', mask: true })
    const res = await urgAfterSaleSentItem({ afterSaleCode: _VO.afterSaleCode })
    if(res.code !== 200) return
    uni.showToast({
@@ -369,7 +372,7 @@ const confirmAfterSalesHandle = async() => {
       isAgree: 1, //0表示拒绝 1表示同意
       afterSaleCode
     }
-	uni.showLoading({ title: '' })
+	uni.showLoading({ title: '', mask: true })
     const res = await confirmAfterSales(params)
     if (res.code !== 200) return
     goToList(2)	
@@ -377,7 +380,7 @@ const confirmAfterSalesHandle = async() => {
 //售后撤销申请
 const cancelApplyPopDom = ref(null)
 const confirmCallBackHandle = async () => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await cancelAfterSales({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
   if (res.code !== 200) return
   cancelApplyPopDom.value.close()
@@ -386,7 +389,7 @@ const confirmCallBackHandle = async () => {
 
 // 提醒售后收货
 const urgShipAfterSaleItemsHandle = async (_VO) => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await urgShipAfterSaleItems({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode})
   uni.showToast({
   	title: '提醒成功',
@@ -400,7 +403,7 @@ const submitReturnItem = async() => {
 	  afterSaleCode: afterSaleDetailVO.value.afterSaleCode,
 	  isAccept: 1,
 	}
-	uni.showLoading({ title: '' })
+	uni.showLoading({ title: '', mask: true })
   	const res = await confirmReturnItem(params)
 	if(res.code !== 200) return
 	uni.hideLoading()
@@ -409,7 +412,7 @@ const submitReturnItem = async() => {
 
 // 仅退款中->未发货->已发货 ->确认收货同意退款
 const interceptionShipmentHanle = async(_VO) => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await interceptionShipment({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
   if(res.code !== 200) return
   goToList(2)
@@ -417,7 +420,7 @@ const interceptionShipmentHanle = async(_VO) => {
 
 //平台介入
 const platformInterventionHandle = async() => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await platformIntervention({ afterSaleCode: afterSaleDetailVO.value.afterSaleCode })
   if(res.code !== 200) return
   goToList(1, '平台介入成功')
@@ -440,7 +443,7 @@ const previewImage = (i, list) => {
 }
 
 const getOrderDetailHandle = async (orderCode) => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = (pageType.value == 1) ? await getBuyerOrderDetail({ orderCode }) : await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if (res.code !== 200) return
@@ -485,6 +488,8 @@ const getOrderDetailHandle = async (orderCode) => {
         },
     14: { 
           text: '与商家协商一致',
+		  marginTitle: '保证金',
+		  marginAmount: `¥${marginAmount}`,
           msg1: '将各自退回双方保证金', 
           msg2: '' 
         },
@@ -495,7 +500,7 @@ const getOrderDetailHandle = async (orderCode) => {
           msg2: violationRecord ? '由于卖家违约，此保证金已转账到您的账户' : '' 
         },
     22: { text: '未收到货', msg1: '', msg2: '' },
-    23: { text: '与商家协商一致', msg1: '将各自退回双方保证金', msg2: '' }
+    23: { text: '与商家协商一致', msg1: '将各自退回双方保证金', msg2: '',marginTitle: '保证金', marginAmount: `¥${marginAmount}`}
   }
   
   const reBackReasonMapSeller = {
@@ -522,7 +527,8 @@ const getOrderDetailHandle = async (orderCode) => {
         },
     14: { 
           text: '与商家协商一致',
-		  marginAmount: marginAmount,
+		  marginTitle: '保证金', 
+		  marginAmount: `¥${marginAmount}`,
           msg1: '将各自退回双方保证金', 
           msg2: '' 
         },
@@ -533,7 +539,7 @@ const getOrderDetailHandle = async (orderCode) => {
           msg2: violationRecord ? '由于您违约，此保证金已转账到买家的账户' : '' 
         },
     22: { text: '未收到货', msg1: '', msg2: '' },
-    23: { text: '与商家协商一致', marginAmount: marginAmount, msg1: '将各自退回双方保证金', msg2: '' }
+    23: { text: '与商家协商一致', marginAmount: marginAmount, msg1: '将各自退回双方保证金', msg2: '',  marginTitle: '保证金', marginAmount: `¥${marginAmount}` }
   }
   
   if(needMargin) { 

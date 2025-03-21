@@ -370,7 +370,7 @@ const queryList = (pageNo, pageSize) => {
     // beginTime: "",
     // endTime: ""
   }
-  if(isShowLoaing.value) uni.showLoading({ title: '' })
+  if(isShowLoaing.value) uni.showLoading({ title: '', mask: true })
   getOrderSellerList(params).then(res => {
     const { rows, otherData } = res.data
     paging.value.complete(rows)
@@ -424,7 +424,7 @@ const interceptionShipmentConfirm = (_VO) => {
   interceptionShipmentPop.value.open()
 }
 const interceptionShipmentHanle = async() => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await interceptionShipment({ afterSaleCode: _afterSaleInfoVO.value.afterSaleCode })
   if(res.code !== 200) return
   afterSalesCallBack('操作成功', 4)
@@ -517,7 +517,7 @@ const confirmAfterSalesHandle = async() => {
       isAgree: 1, //0表示拒绝 1表示同意
       afterSaleCode
     }
-	uni.showLoading({ title: '' })
+	uni.showLoading({ title: '', mask: true })
     const res = await confirmAfterSales(params)
     if (res.code !== 200) return
     uni.showToast({
@@ -539,7 +539,7 @@ const submitReturnItem = async() => {
 	  afterSaleCode,
 	  isAccept: 1,
 	}
-	 uni.showLoading({ title: '' })
+	 uni.showLoading({ title: '', mask: true })
   	const res = await confirmReturnItem(params)
 	uni.hideLoading()
 	if(res.code !== 200) return
