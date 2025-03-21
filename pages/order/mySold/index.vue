@@ -211,7 +211,7 @@
 				    <!-- 平台介入结束 -->
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'" class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
 						<!-- platformScenario  002 同意售后  006确认收货同意退款 -->
-					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '002'" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button>
+					<button v-if="['001', '002'].includes(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario)" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button>
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '006'" class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 				 </block>
 			</block>
@@ -370,7 +370,7 @@ const queryList = (pageNo, pageSize) => {
     // beginTime: "",
     // endTime: ""
   }
-  if(isShowLoaing.value) uni.showLoading({ title: '' })
+  if(isShowLoaing.value) uni.showLoading({ title: '', mask: true })
   getOrderSellerList(params).then(res => {
     const { rows, otherData } = res.data
     paging.value.complete(rows)
@@ -424,7 +424,7 @@ const interceptionShipmentConfirm = (_VO) => {
   interceptionShipmentPop.value.open()
 }
 const interceptionShipmentHanle = async() => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await interceptionShipment({ afterSaleCode: _afterSaleInfoVO.value.afterSaleCode })
   if(res.code !== 200) return
   afterSalesCallBack('操作成功', 4)
@@ -517,7 +517,7 @@ const confirmAfterSalesHandle = async() => {
       isAgree: 1, //0表示拒绝 1表示同意
       afterSaleCode
     }
-	uni.showLoading({ title: '' })
+	uni.showLoading({ title: '', mask: true })
     const res = await confirmAfterSales(params)
     if (res.code !== 200) return
     uni.showToast({
@@ -539,7 +539,7 @@ const submitReturnItem = async() => {
 	  afterSaleCode,
 	  isAccept: 1,
 	}
-	 uni.showLoading({ title: '' })
+	 uni.showLoading({ title: '', mask: true })
   	const res = await confirmReturnItem(params)
 	uni.hideLoading()
 	if(res.code !== 200) return

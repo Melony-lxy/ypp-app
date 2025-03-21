@@ -49,7 +49,7 @@ const confirmAfterSalesHandle = async() => {
 		afterSaleCode: afterSaleCode.value,
 		isSentItem: selectId.value
 	}
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = await confirmAfterSales(params)
   uni.hideLoading()
   if(res.code !== 200) return

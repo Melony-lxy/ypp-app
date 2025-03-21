@@ -111,7 +111,7 @@ const submitHandle = async () => {
     })
     return
   }
-   uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = (dataInfo.value.orderStatus == 99004) ? await returnShipment({
 	 refundTrackingNumbers: formData.value.trackingNumber,
 	 returnShipmentUrls: sentPictUrls,
@@ -159,7 +159,7 @@ const getUploadImg = (imgList) => {
 }
 
 const getSellerOrderDetailHandle = async (orderCode, pageType) => {
-  uni.showLoading({ title: '' })
+  uni.showLoading({ title: '', mask: true })
   const res = pageType == 1 ? await getBuyerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
 							: await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
   uni.hideLoading()

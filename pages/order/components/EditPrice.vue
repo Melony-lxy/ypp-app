@@ -63,6 +63,7 @@ const editPriceHandle = async() => {
 	  orderCode: _orderCode.value,
 	  orderAmt: price.value
 	}
+	uni.showLoading({ title: '', mask: true })
 	const res = await updateOrderAmount(params)
 	
 	uni.showToast({
