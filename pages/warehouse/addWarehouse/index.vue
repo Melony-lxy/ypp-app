@@ -214,7 +214,7 @@
 		})
 		isRukuLoading.value = true;
 		warehousing(addForm.value).then(res => {
-			// console.log('res: ' + JSON.stringify(res));
+			console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			let tail8SameListStr = encodeURIComponent(JSON.stringify(res.data.tail8SameList || []));

@@ -26,8 +26,9 @@
 						<view class="view-text">
 							<text class="text1">{{item.productName}}</text>
 							<text class="text-beizhu">备注：{{item.remark?item.remark:'暂无备注'}}</text>
-							<text class="text2" v-if="item.opType==0||item.opType==2">实际入库数量{{item.count}}</text>
-							<text class="text2" v-if="item.opType==1">实际删除数量{{item.count}}</text>
+							<text class="text2" v-if="item.opType==0">实际入库数量{{item.count}}/重复数量{{item.repeatNumbers && item.repeatNumbers.length > 0 ? item.repeatNumbers.length : 0}}</text>
+							<text class="text2" v-if="item.opType==2">待入库数量{{item.count}}</text>
+							<text class="text2" v-if="item.opType==1">实际删除数量{{item.count}}/重复数量{{item.repeatNumbers && item.repeatNumbers.length > 0 ? item.repeatNumbers.length : 0}}</text>
 							<text class="text2">{{item.opDateTime}}</text>
 						</view>
 						<image v-if="item.opType==1" class="delete-image" src="/static/images/warehouse/record/delete.png">
