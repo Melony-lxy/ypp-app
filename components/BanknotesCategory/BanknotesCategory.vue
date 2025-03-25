@@ -25,7 +25,7 @@
             </view>
 			<view class="coin-right">
 				<view class="coin-name">{{ _item.specificationsName }}</view>
-				<view class="select-link">请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" /></view>
+				<view class="select-link" @click="openBindingCertificatePop">请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" /></view>
 			</view>
            
           </view>
@@ -46,14 +46,17 @@
       </view>
     </template>
 
-    <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @callBack="updateCoinList"></souvenir-coin>
+    <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @callBack="updateCoinList" />
+	<BindingCertificate ref="BindingCertificateDom" />
   </view>
 </template>
 
 <script setup>
 import { ref, watch, onMounted, nextTick } from 'vue'
 import { getMoneyItemList } from '@/api/product/select.js'
+import BindingCertificate from '../souvenir-coin/BindingCertificate.vue'
 const list = ref([])
+const BindingCertificateDom = ref(null)
 const secondList = ref([])
 const thirdList = ref([])
 const value_F = ref('')
@@ -79,6 +82,10 @@ const selectSouvenir = () => {
   nextTick(() => {
     souvenirCoinDom.value.openPop()
   })
+}
+
+const openBindingCertificatePop = () => {
+	BindingCertificateDom.value.openPop()
 }
 
 const updateCoinList = (obj) => {
