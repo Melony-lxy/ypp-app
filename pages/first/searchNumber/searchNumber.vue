@@ -26,7 +26,7 @@
 			</view>
 		</view>
 		<view class="view-body-box">
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :default-page-size="10" :auto="false" :fixed="false" @query="queryList">
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :default-page-size="10" :auto="false" :fixed="false" @query="queryList" :refresher-enabled="Boolean(ifFirst)">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -128,7 +128,6 @@
 				icon: 'none',
 				title: '不能向自己发起议价'
 			})
-
 			return;
 		}
 		numberFirst.value = item.number;
@@ -160,7 +159,9 @@
 			return;
 		}
 		clickWeiList(index);
-		paging.value.reload();
+		if (ifFirst.value == '0') {
+			paging.value.reload();
+		}
 	}
 
 	const clickClearNum = () => {
@@ -183,7 +184,6 @@
 	}
 
 	const queryList = async (pageNo, pageSize) => {
-		// console.log('333');
 		oneKeySearchNumber({
 			pageNum: pageNo,
 			pageSize: pageSize

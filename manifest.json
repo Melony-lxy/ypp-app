@@ -210,6 +210,9 @@
                     "parameters" : {}
                 }
             }
+        },
+        "uniStatistics" : {
+            "enable" : false
         }
     },
     /* 快应用特有相关 */
@@ -233,7 +236,9 @@
         "usingComponents" : true
     },
     "uniStatistics" : {
-        "enable" : false
+        "enable" : false,
+        "version" : "1",
+        "debug" : true
     },
     "vueVersion" : "3",
     "locale" : "zh-Hans",

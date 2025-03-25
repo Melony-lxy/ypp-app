@@ -170,7 +170,6 @@
 		// console.log('objStr:' + JSON.stringify(imageForm.value));
 		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 		// console.log('objStr:' + objStr);
-
 		uni.navigateTo({
 			url: '/pages/first/matchNumber/index?objStr=' + objStr
 		});
