@@ -505,7 +505,7 @@
 
 	const jumpRecordetail = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/recordDetail/index?id=' + recordDetailId.value
+			url: `/pages/warehouse/recordDetail/index?id=${recordDetailId.value}&opType=0`
 		});
 	};
 

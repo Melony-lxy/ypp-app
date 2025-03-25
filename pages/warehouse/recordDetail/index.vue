@@ -73,7 +73,7 @@
 				<view class="view-flex"></view>
 			</view>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="recordObj.productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;" @touchstart="handleCanvasTouchStart"></canvas>
@@ -218,7 +218,7 @@
 				dealObj(res);
 				numTemList.value = res.data.numbers.slice(0, 100);
 				templateDataList.value = res.data.templateData;
-				console.log("templateDataList.value: " + JSON.stringify(templateDataList.value));
+				// console.log("templateDataList.value: " + JSON.stringify(templateDataList.value));
 				if (res.data.imageUrls && res.data.imageUrls.length > 0) {
 					imageSrc.value = res.data.imageUrls[0] || '';
 				} else {
@@ -235,23 +235,6 @@
 
 	const dealObj = (res) => {
 		recordObj.value = res.data;
-		// recordObj.value.matchSuccessList = [
-		// 	{
-		// 	type: '2',
-		// 	firstNumber: 'J012345601',
-		// 	lastNumber: 'J012345610'
-		// },
-		// {
-		// 	type: '2',
-		// 	firstNumber: 'J012345601',
-		// 	lastNumber: 'J012345610'
-		// },
-		// {
-		// 	type: '3',
-		// 	firstNumber: 'J012345601',
-		// 	lastNumber: 'J012345610'
-		// },
-		// ];
 		let banknoteNumberGroupList = res.data.banknoteNumberGroupList || [];
 		const selectSet = new Set(res.data.numbers);
 		banknoteNumberGroupList.forEach((group) => {
