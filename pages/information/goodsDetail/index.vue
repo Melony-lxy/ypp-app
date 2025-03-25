@@ -23,7 +23,7 @@
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 		</view>
-        <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
+        <!-- <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view> -->
         <view class="guarantee-row" v-if="!isFixedBanner">
          <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>

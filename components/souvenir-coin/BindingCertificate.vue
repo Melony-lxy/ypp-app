@@ -43,7 +43,7 @@ defineExpose({ openPop })
 .custom-popup {
   ::v-deep {
 	.uni-popup__wrapper {
-	  background: #fff !important;
+	  background: #F8F8F8 !important;
 	  border-radius: 20rpx 20rpx 0rpx 0rpx;	
 	}
   }
@@ -71,7 +71,7 @@ defineExpose({ openPop })
 	  height: 65vh;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
-	  background: #fff;
+	  // background: #F8F8F8;
 	  border-radius: 0 0 20rpx 20rpx;
   }
 }
