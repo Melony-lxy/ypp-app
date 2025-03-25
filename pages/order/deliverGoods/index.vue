@@ -96,6 +96,10 @@ const formData = ref({
   sentPictUrls: ''
 })
 
+const isEnglishOrLetterOrNumber = (str) => {
+   return /^[A-Za-z0-9]+$/.test(str)
+}
+
 const submitHandle = async () => {
   const sentPictUrls = formData.value.sentPictUrls.split(',')
   const params = {
@@ -103,13 +107,17 @@ const submitHandle = async () => {
     trackingNumber: formData.value.trackingNumber,
     orderCode: orderCode.value,
   }
-  if (!formData.value.trackingNumber) {
-    uni.showToast({
-      title: '请输入物流单号',
-      duration: 2000,
-      icon: "none"
-    })
-    return
+  
+  let errMsg = ''
+  if (!formData.value.trackingNumber) errMsg = '请输入物流单号'
+  if(!isEnglishOrLetterOrNumber(formData.value.trackingNumber)) errMsg = '请输入正确的物流单号'
+  if(errMsg) {
+	uni.showToast({
+	  title: errMsg,
+	  duration: 2000,
+	  icon: "none"
+	})
+	return  
   }
   uni.showLoading({ title: '', mask: true })
   const res = (dataInfo.value.orderStatus == 99004) ? await returnShipment({
@@ -129,6 +137,7 @@ const submitHandle = async () => {
 	}, 300)
   }
 }
+
 
 const copyClipboar = async(value) => {
     let _value = ''
