@@ -6,7 +6,22 @@
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>
 	</view>
     <view class="pop-body">
-		123
+		{{ formData }}
+	  <view class="section-panel">
+		  <view class="coin-name">北京师范大学建校120周年金银纪念币30</view>
+	  </view>
+	  <view class="section-panel">
+		<view class="title-h3">装帧类型</view>
+		<CoinPackageType ref="CoinPackageTypeDom" @callBack="updateLevel" />
+		<view class="title-h3">
+			证书情况
+			<view class="certificate-tab">
+				<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="formData.hasCertificate = cf.value">{{ cf.name }}</view>
+			</view>
+		</view>
+		<view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.sameCertificate && 'active'" @click="formData.sameCertificate = !formData.sameCertificate"><text class="check-icon"></text>套内各币同号</label></view>
+		<input class="input" v-model.number="formData.certificateNo" placeholder="请输入证书编号">
+	  </view>
     </view>
   </uni-popup>
 </template>
@@ -14,9 +29,12 @@
 
 <script setup>
 import { computed, ref } from "vue"
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { goldCoinPackageType } from '@/api/information/publish.js'
 
 const emits = defineEmits(['callBack'])
 const popup = ref(null)
+const CoinPackageTypeDom = ref(null)
 const props = defineProps({
   value: {
     type: Object,
@@ -26,15 +44,50 @@ const props = defineProps({
   }
 })
 
+const packageTypeList = ref([
+  { name: '无封装', value: 0 },
+  { name: '封装', value: 1 },
+  { name: '评级', value: 2 }
+])
+
+const sameCertificateList = ref([
+  { name: '有证书', value: true },
+  { name: '无证书', value: false }
+])
+
+const formData = ref({
+  packageType: '', // 封装类型：0=无封装；1=封装；2=评级
+  packageCompanyId: '', // 封装公司Id
+  packageCompany: '', //封装公司
+  packageRatingCode: '', // 封装评级code
+  packageRating: '', // 封装评级
+  hasCertificate: true, //有无证书
+  sameCertificate: false, //套内各币同号
+  certificateNo: '', //证书编号
+})
+
 
 const openPop = (v) => {
   popup.value.open()
   // const [p, c] = props.value
 }
 
+const updateLevel = (obj) => {
+  console.log(updateLevel)	
+}
+
 const closePop = () => {
   popup.value.close()
 }
+
+const goldCoinPackageTypeHandle = async() => {
+	const res = await goldCoinPackageType()
+	console.log(res)
+}
+
+onLoad(() => {
+	goldCoinPackageTypeHandle()
+})
 	
 defineExpose({ openPop })
 </script>
@@ -48,6 +101,103 @@ defineExpose({ openPop })
 	}
   }
   
+  .input {
+	background-color: #F8F8F8;
+	border-radius: 12rpx;
+	height: 82rpx;
+	padding: 6rpx 24rpx;
+	
+	::v-deep {
+	  .input-placeholder {
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #ABABAB;  
+	  }
+	}
+  }
+  .check-box {
+  	.check-icon {
+  	  width: 26rpx;
+  	  height: 26rpx;
+  	  border: 2rpx solid #2C2E3A;
+  	  display: inline-block;
+  	  border-radius: 50%;
+  	  box-sizing: border-box;
+  	  vertical-align: middle;
+  	  margin: -2rpx 6rpx 0 0;
+  	  position: relative;
+  	}
+  	&.active {
+  		.check-icon {
+  			background: url('/static/images/information/checked-w.png') no-repeat center center;
+  			background-size: 26rpx 26rpx;
+  			border: none;
+  			border: 2rpx solid #FFC400;
+  		}
+  	 }
+  }
+  .section-panel {
+	background: #fff;
+	border-radius: 12rpx; 
+	padding: 24rpx;
+	margin-bottom: 20rpx;
+	
+	.coin-name {
+	  font-size: 26rpx;
+	  color: #ABABAB;	
+	}
+	
+	.title-h3 {
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		margin-bottom: 24rpx;
+	}
+  }
+  .certificate-tab {
+	  display: inline-block;
+	  margin-left: 30rpx;
+    // white-space: nowrap;
+    // overflow-x: scroll !important;
+    // overflow-y: hidden;
+    // scroll-behavior: smooth;
+    // height: 70rpx;
+  
+    .radio-cell {
+      height: 50rpx;
+      line-height: 50rpx;
+      background: #F8F8F8;
+      border-radius: 12rpx;
+      display: inline-block;
+      padding: 0 18rpx;
+      font-weight: 400;
+      font-size: 26rpx;
+      color: #2C2E3B;
+      margin-right: 24rpx;
+      margin-bottom: 12rpx;
+      position: relative;
+
+  
+      &.active {
+        background: #FDF1DE;
+        color: #B6803C;
+  
+        &:after {
+          content: '';
+          width: 0;
+          height: 0;
+          border-left: 18rpx solid transparent;
+          border-right: 18rpx solid transparent;
+          border-bottom: 16rpx solid #F8F8F8;
+          display: inline-block;
+          position: absolute;
+          bottom: -20rpx;
+          left: 50%;
+          margin-left: -9rpx;
+        }
+      }
+    }
+  }
   .pop-header {
 	height: 88rpx;
 	line-height: 88rpx;
