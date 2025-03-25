@@ -225,6 +225,9 @@
 			    <text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
 			    <text class="line">|</text>
 			    <text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
+				<text @click="editLogisticsNumber(item[idefOrderInfoVO(item.orderSource)])" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
+				  <image class="editNumber" src="/static/images/order/editNumber.png"></image>
+				</text>
 			  </view>
 			</view>
 			<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
@@ -264,6 +267,17 @@
 	<custom-confirm ref="agreeConfirmPop" title="售后确认" @sumitEvent="confirmAfterSalesHandle">
 	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
 	</custom-confirm>
+	
+	<uni-popup ref="inputDialog" type="dialog">
+	  <uni-popup-dialog 
+	     ref="inputClose"  
+		 mode="input" 
+		 title="修改物流单号" 
+		 value=""
+		 placeholder="请输入物流单号" 
+		 @confirm="dialogInputConfirm" />
+	</uni-popup>
+	
   </view>
 </template>
 <script setup>
@@ -278,6 +292,7 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+const inputDialog = ref(null)
 const isShowLoaing = ref(true)
 const tabMenuList = ref([])
 const paging = ref(null)
@@ -333,6 +348,39 @@ const timeup = () => {
 	  paging.value.reload()
 	  clearTimeout(time)
   },1500)
+}
+
+const currentClickOrderCode = ref('')
+const editLogisticsNumber = (obj) => {
+  const { orderCode } = obj
+  currentClickOrderCode.value = orderCode
+  inputDialog.value.open()
+}
+
+const isEnglishOrLetterOrNumber = (str) => {
+   return /^[A-Za-z0-9]+$/.test(str)
+}
+
+const dialogInputConfirm = async (v) => {
+  if(!isEnglishOrLetterOrNumber(v)) {
+	uni.showToast({
+	  title: '请输入正确的物流单号',
+	  duration: 2000,
+	  icon: "none"
+	})
+	return   
+  }
+
+  const res = await shipOrderItems({ orderCode: currentClickOrderCode.value, trackingNumber: v })
+  
+  if(res.code === 200) {
+	  uni.showToast({
+	  	title: '修改成功',
+	  	duration: 2000
+	  })
+	  isShowLoaing.value = false
+	  paging.value.reload()
+  }
 }
 
 const afterSalesCallBack = (title = '操作成功', tabValue = 99) => {
@@ -626,6 +674,15 @@ defineExpose({ isShowPop })
   border-top: 2rpx dashed #f8f8f8;
   padding: 25rpx 0 5rpx;
   position: relative;
+  
+  .editNumber { 
+	  width: 24rpx; 
+	  height: 26rpx; 
+	  padding: 4rpx;
+	  box-sizing: content-box;
+	  vertical-align: middle; 
+	  margin: -4rpx 0 0 26rpx;
+  }
 
   &:before {
     content: '';
