@@ -11,11 +11,10 @@
 						<image class="image-shibie-iamge" :src="shibie_image"></image>
 						<image class="image-scan" :class="{ 'paused': isPaused }" src="/static/images/warehouse/addWarehouse/scan.png"></image>
 					</view>
+					<view class="classification-view-name">{{props.productName}}</view>
 					<view class="view-biaoti" v-if="props.recognitionType == '2'">输入号码识别</view>
 					<view class="view-jieshi" v-if="props.recognitionType == '2'">*冠号之间支持空格、逗号、顿号区分号码</view>
-					<textarea v-if="props.recognitionType == '2'" class="textarea-shuru" maxlength="-1" placeholder="请输入要识别的冠号" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;"></textarea>
-					<view class="view-biaoti">选择纪念钞类别</view>
-					<ClassificationSelect :classificationId="classificationId" @updateClassification="updateClassificationId" class="classification-view" />
+					<textarea v-if="props.recognitionType == '2'" v-model="textNt" @input="onInputChange" class="textarea-shuru" maxlength="-1" placeholder="请输入要识别的冠号" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;"></textarea>
 					<view class="view-biaoti">选择号码规格</view>
 					<view class="view-banknote-type">
 						<view class="view-tag">
@@ -75,7 +74,6 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 
 	const addPopRef = ref(null);
 	const listPopRef = ref(null);
@@ -86,12 +84,17 @@
 	const isPaused = ref(false);
 
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货']);
-	const classificationId = ref('');
 	const selectIndex = ref(0);
 	const joinNum = ref('');
 
+	const textNt = ref('');
+
 	const props = defineProps({
 		classificationId: {
+			type: String,
+			default: '',
+		},
+		productName: {
 			type: String,
 			default: '',
 		},
@@ -101,10 +104,25 @@
 			default: '',
 		},
 	});
-	const updateClassificationId = (objVo) => {
-		classificationId.value = objVo.classificationId;
+	const emit = defineEmits(['updateNumbers', 'close']);
+
+	// 输入框内容变化时的处理函数
+	const onInputChange = (event) => {
+		let input = event.detail.value;
+		// 移除已有的顿号（如果存在）
+		input = input.replace(/、/g, '');
+		// inputValue.value = input; // 更新原始输入值
+		textNt.value = addComma(input); // 更新格式化后的值
 	};
-	const emit = defineEmits(['updateClassification', 'close']);
+
+	// 添加顿号的函数，每10个字符插入一个顿号
+	const addComma = (input) => {
+		let result = '';
+		for (let i = 0; i < input.length; i += 10) {
+			result += input.slice(i, i + 10) + '、';
+		}
+		return result.slice(0, -1); // 去掉最后一个多余的顿号
+	};
 
 	const clickSelect = (index) => {
 		selectIndex.value = index;
@@ -142,9 +160,12 @@
 	};
 	const clickMergeNum = () => {
 		emit('close');
+		let objVo = {};
+		emit('updateNumbers', objVo);
 	};
 
 	onLoad(() => {
+		uni.setStorageSync('productType', props.classificationId);
 		if (props.recognitionType == '1') {
 			titleName.value = '添加图片识别号码';
 			buttonName.value = '重新上传';
@@ -155,7 +176,6 @@
 			titleName.value = '未知';
 			buttonName.value = '未知';
 		}
-		classificationId.value = props.classificationId;
 	});
 
 	onMounted(() => {
@@ -240,6 +260,7 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
+				margin-bottom: 20rpx;
 
 				.image-shibie-iamge {
 					width: 114rpx;
@@ -282,11 +303,18 @@
 				text-justify: center;
 			}
 
-			.classification-view {
+			.classification-view-name {
+				width: 694rpx;
+				height: 100rpx;
+				padding-left: 20rpx;
 				background: #FFFFFF;
 				border-radius: 12rpx;
-				margin-top: 20rpx;
-				padding: 28rpx 20rpx;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
 			}
 
 			.view-banknote-type {
