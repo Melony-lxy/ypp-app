@@ -49,7 +49,8 @@
 	  <block v-if="orderType == 6">
 		  <view class="section-card">
 			<view class="title-h2">分类</view>
-			<ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" />
+			<BanknotesCategory @callBack="updateCategory"></BanknotesCategory>
+			<!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
 		  </view>
 		  <view class="section-card">
 			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
@@ -562,6 +563,11 @@ const updateClassificationId = (objVo) => {
   formData.value.productCategoryId = objVo.classificationId
   formData.value.productName = objVo.classificationName
 }
+const updateCategory = (obj) => {
+	formData.value.productCategoryId = obj.id
+	formData.value.productName = obj.name
+	formData.value.productCategoryType = obj.type || ''
+}
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
 	const MAX_HOUR = 72
@@ -695,12 +701,13 @@ const submitPurchaseHanle = async () => {
 	isLoading.value = true
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
 	   currentCargoStatus, shippingProvince, shippingCity, delivery, tradingMarginRatio, agreeDeal } = formData.value
-	const  { productCategoryId, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
+	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
 	const { transactionUnitPrice, unit, identifyQuantity, minimumConfirmationQuantity} = purchaseOtherData.value
 
 	const purchaseOrderItemVOSList = [
 	  {
 		productCategoryId,
+		productCategoryType,
 		productName,
 		productCondition,
 		descriptionDetails,
@@ -729,6 +736,8 @@ const submitPurchaseHanle = async () => {
 	  agreeDeal: true,
 	  purchaseOrderItemVOS:purchaseOrderItemVOSList
 	}
+	console.log(purParms)
+	return
 	const res = await savePurchaseOrder(purParms).catch(() => { isLoading.value = false }) 
 	if(res.code !== 200) return
 	submitAfter()

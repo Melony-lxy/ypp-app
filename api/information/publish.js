@@ -146,3 +146,19 @@ export function savePurchaseOrder(data) {
 		data: data
 	})
 }
+
+export function goldcoinYears(data) {
+	return request({
+		url: '/publish/publish/goldcoin/years',
+		method: 'post',
+		data
+	})
+}
+
+export function goldCoinCategory(data) {
+	return request({
+		url: `/publish/publish/goldcoin/goldCoinCategory?year=${data.year}`,
+		method: 'post',
+		data
+	})
+}
