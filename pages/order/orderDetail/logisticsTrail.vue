@@ -9,7 +9,7 @@
 	  <view style="padding-top: 10rpx;">查看物流</view>
     </view>
 	<view class="map-wrap">
-	  <web-view :webview-styles="webviewStyles" style="height: 490rpx; width: 100%;" :fullscreen="false"
+	  <web-view :webview-styles="webviewStyles" style="width: 100%; height: 240px;" :fullscreen="false"
 	    :src="mapTrailUrl"></web-view>
 	</view>
     <view class="view-body">
@@ -199,14 +199,14 @@ onLoad((e) => {
 
   .view-body {
     flex: 1;
-    padding: 0 0 90rpx;
+    padding: 50rpx 0 90rpx;
     overflow-y: scroll;
     -webkit-overflow-scrolling: touch;
     background: #fff;
   }
 
   .map-wrap {
-    height: 440rpx;
+    height: 240px;
 	margin: -4rpx;
     overflow: hidden;
 	background: #fff;
@@ -298,7 +298,7 @@ onLoad((e) => {
     font-size: 28rpx;
     height: 56rpx;
     margin-bottom: 30rpx;
-    padding: 65rpx 24rpx 24rpx;
+    padding: 0 24rpx 14rpx;
 
     .left-cell {
       .img {
