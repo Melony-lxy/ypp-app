@@ -162,3 +162,11 @@ export function goldCoinCategory(data) {
 		data
 	})
 }
+//封装类型
+export function goldCoinPackageType(data) {
+	return request({
+		url: `/publish/publish/goldcoin/goldCoinPackageType`,
+		method: 'post',
+		data
+	})
+}
