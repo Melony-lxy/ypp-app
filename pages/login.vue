@@ -178,7 +178,10 @@
 			});
 			// #endif
 
-			uni.$emit('reloadMyWarehouse');
+			try {
+				uni.$emit('reloadMyWarehouse');
+			} catch () {};
+
 			jumpToPage();
 
 		} catch (err) {

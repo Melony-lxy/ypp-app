@@ -251,7 +251,7 @@
 	}
 	const handleInput = () => {
 		uni.navigateTo({
-			url: '/pages/first/input/index'
+			url: '/pages/first/input/index?aaa=99'
 		});
 	}
 	//一键查询
