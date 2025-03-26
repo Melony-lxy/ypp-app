@@ -31,7 +31,7 @@
 								<image v-if="8 == selectIndex" class="image-selected" src="/static/images/first/selected.png"></image>
 								<text class="text-type">连号</text>
 							</view>
-							<input v-model="joinNum" placeholder="输入数量" type="number" class="input-text" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;" />
+							<input v-model="joinNum" :disabled="selectIndex!==8" placeholder="输入数量" type="number" class="input-text" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;" />
 						</view>
 					</view>
 				</view>
@@ -49,15 +49,15 @@
 				</view>
 				<view class="view-body">
 					<view class="view-biaoti">已识别冠号</view>
-					<view class="view-list-box" v-for="item in 20">
-						<image v-if="props.recognitionType == '1'" class="image-haoma" :src="shibie_image"></image>
-						<view class="view-zhang">共识别到25张</view>
-						<view class="view-delete">
+					<view class="view-list-box" v-for="(item,index) in resultList">
+						<image v-if="props.recognitionType == '1'" class="image-haoma" :src="item.url"></image>
+						<view class="view-zhang">共识别到{{item.count}}张</view>
+						<view class="view-delete" @click="closeOpenDelete(index,item.count)">
 							<image class="image-delete" src="/static/images/head/yellow_delete.png"></image>
 							<text class="text-delete">删除</text>
 						</view>
 						<view class="view-num-box">
-							<text v-for="num in 100">J088888888</text>
+							<text v-for="(num,numIndex) in item.list">{{num}}</text>
 						</view>
 					</view>
 				</view>
@@ -67,27 +67,72 @@
 				</view>
 			</view>
 		</uni-popup>
+		<uni-popup ref="popupDeleteNum" type="center">
+			<view class="view-popup-out">
+				<text class="view-title">确认要删除这{{deleteCount}}张号码吗？</text>
+				<view class="view-button">
+					<label @click="closeCloseDelete()" class="view-button-text">取消</label>
+					<label @click="clickDelete()" class="view-button-text">确定</label>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 
 </template>
 
 <script setup>
-	import { ref, onMounted } from 'vue';
+	import { ref, onMounted, watch } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { textRecognitionText, imageRecognitionText } from '@/api/product/productTemp.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 
 	const addPopRef = ref(null);
 	const listPopRef = ref(null);
 	const stageNum = ref(1);
 	const titleName = ref('');
 	const buttonName = ref('');
-	const shibie_image = ref('/static/images/warehouse/loonge_example.png');
-	const isPaused = ref(false);
+	const shibie_image = ref('');
+	const isPaused = ref(true);
+	const platform = ref('');
+	const addImageLoading = ref(false);
+
+	const imageUrl = ref('');
+	const resultList = ref([]);
 
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货']);
 	const selectIndex = ref(0);
 	const joinNum = ref('');
+	const crownType = ref('1');
+	const apiJoinNum = ref('');
+
+	const popupDeleteNum = ref(null);
+	const deleteIndex = ref(null);
+	const deleteCount = ref(null);
 
 	const textNt = ref('');
+	const BANKNOTE_TYPE_MAP = {
+		0: { type: ConsecutiveNumTypeEnum.LOOSE.code, apiNum: '' },
+		1: { type: ConsecutiveNumTypeEnum.SHI_LIAN.code, apiNum: '' },
+		2: { type: ConsecutiveNumTypeEnum.ER_SHI_LIAN.code, apiNum: '' },
+		3: { type: ConsecutiveNumTypeEnum.BAI_LIAN.code, apiNum: '' },
+		4: { type: ConsecutiveNumTypeEnum.CUSTOM.code, apiNum: '10' },
+		5: { type: ConsecutiveNumTypeEnum.CUSTOM.code, apiNum: '20' },
+		6: { type: ConsecutiveNumTypeEnum.CUSTOM.code, apiNum: '100' },
+		7: { type: ConsecutiveNumTypeEnum.BUNDLE.code, apiNum: '' },
+		8: { type: ConsecutiveNumTypeEnum.CUSTOM.code, apiNum: '' }
+	};
+	watch(selectIndex, (newIndex) => {
+		crownType.value = BANKNOTE_TYPE_MAP[newIndex].type;
+		joinNum.value = '';
+		apiJoinNum.value = BANKNOTE_TYPE_MAP[selectIndex.value].apiNum;
+	});
+
+	watch(joinNum, (newJoinNum) => {
+		if (selectIndex.value === 8) {
+			apiJoinNum.value = joinNum.value;
+		}
+	});
 
 	const props = defineProps({
 		classificationId: {
@@ -106,37 +151,101 @@
 	});
 	const emit = defineEmits(['updateNumbers', 'close']);
 
-	// 输入框内容变化时的处理函数
 	const onInputChange = (event) => {
 		let input = event.detail.value;
-		// 移除已有的顿号（如果存在）
 		input = input.replace(/、/g, '');
-		// inputValue.value = input; // 更新原始输入值
 		textNt.value = addComma(input); // 更新格式化后的值
 	};
 
-	// 添加顿号的函数，每10个字符插入一个顿号
 	const addComma = (input) => {
 		let result = '';
 		for (let i = 0; i < input.length; i += 10) {
 			result += input.slice(i, i + 10) + '、';
 		}
-		return result.slice(0, -1); // 去掉最后一个多余的顿号
+		return result.slice(0, -1);
 	};
 
+
 	const clickSelect = (index) => {
+		if (selectIndex.value == index) return;
 		selectIndex.value = index;
+	};
+	const closeOpenDelete = (index, count) => {
+		deleteIndex.value = index;
+		deleteCount.value = count;
+		popupDeleteNum.value.open();
+	};
+	const closeCloseDelete = () => {
+		popupDeleteNum.value.close();
+	};
+	const clickDelete = () => {
+		resultList.value.splice(deleteIndex.value, 1);
+		popupDeleteNum.value.close();
 	};
 	const clickRecognition = () => {
 		stageNum.value = 2;
-		addPopRef.value.close();
-		listPopRef.value.open();
+		if (!isPaused.value) return;
+		if (props.recognitionType == '1') {
+			recognitionImage();
+		} else if (props.recognitionType == '2') {
+			recognitionText();
+		} else {
+
+		}
+	};
+	const recognitionText = () => {
+		isPaused.value = false;
+		let imageForm = {
+			crownNumbers: textNt.value,
+			crownType: crownType.value,
+			banknoteType: props.classificationId,
+			joinNum: apiJoinNum.value
+		};
+		textRecognitionText(imageForm).then(res => {
+			// console.log("res: " + JSON.stringify(res));
+			const mergedList = res.data.numberGroupList.flatMap(group => group.numberList);
+			let objImageVo = { url: '', list: mergedList, count: mergedList.length };
+			resultList.value.push(objImageVo);
+			addPopRef.value.close();
+			listPopRef.value.open();
+		}).catch(error => {
+			console.log("error: " + JSON.stringify(error));
+		}).finally(() => {
+			isPaused.value = true;
+		})
+	};
+	const recognitionImage = () => {
+		isPaused.value = false;
+		let imageForm = {
+			url: imageUrl.value,
+			crownType: crownType.value,
+			banknoteType: props.classificationId,
+			joinNum: apiJoinNum.value
+		};
+		imageRecognitionText(imageForm).then(res => {
+			const mergedList = res.data.numberGroupList.flatMap(group => group.numberList);
+			let upUrl = imageUrl.value;
+			let objImageVo = { url: upUrl, list: mergedList, count: mergedList.length };
+			resultList.value.push(objImageVo);
+			addPopRef.value.close();
+			listPopRef.value.open();
+		}).catch(error => {
+			console.log("error: " + JSON.stringify(error));
+		}).finally(() => {
+			isPaused.value = true;
+		})
+
 	};
 	const clickResetNum = () => {
+		selectIndex.value = 0;
+		joinNum.value = '';
+		crownType.value = '1';
+		apiJoinNum.value = '';
 		if (props.recognitionType == '1') {
-
+			imageUrl.value = '';
+			clickAddImage();
 		} else if (props.recognitionType == '2') {
-
+			textNt.value = '';
 		} else {
 
 		}
@@ -155,20 +264,95 @@
 		emit('close');
 	};
 	const clickGoonAdd = () => {
-		addPopRef.value.open();
-		listPopRef.value.close();
+		selectIndex.value = 0;
+		joinNum.value = '';
+		crownType.value = '1';
+		apiJoinNum.value = '';
+		if (props.recognitionType == '1') {
+			clickAddImage();
+		} else if (props.recognitionType == '2') {
+			addPopRef.value.open();
+			listPopRef.value.close();
+		} else {
+
+		}
 	};
 	const clickMergeNum = () => {
+		const mergedNumList = resultList.value.flatMap(group => group.list);
+		emit('updateNumbers', mergedNumList);
 		emit('close');
-		let objVo = {};
-		emit('updateNumbers', objVo);
+	};
+	const clickAddImage = async () => {
+		try {
+			if (addImageLoading.value) return
+			addImageLoading.value = true;
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sourceType: ['album', 'camera'],
+				sizeType: ['original']
+			});
+			console.log(JSON.stringify(chooseRes));
+			let tempChoosePic = chooseRes.tempFilePaths[0];
+			if (tempChoosePic.startsWith('_doc/')) {
+				uni.saveImageToPhotosAlbum({
+					filePath: tempChoosePic
+				});
+			}
+			// 显示加载提示
+			uni.showLoading({ title: '上传中...' });
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: tempChoosePic,
+					quality: 60
+				});
+				finalImagePath = compressRes.tempFilePath;
+				// console.log(JSON.stringify(compressRes));
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = tempChoosePic;
+			}
+			// 更新界面显示
+			shibie_image.value = finalImagePath;
+
+			// 上传图片
+			const url = await uploadToCloud(finalImagePath);
+			imageUrl.value = url;
+			console.log('url: ', url);
+
+			if (stageNum.value == 1) {
+				addPopRef.value.open();
+			} else if (stageNum.value == 2) {
+				addPopRef.value.open();
+				listPopRef.value.close();
+			}
+
+
+		} catch (error) {
+			console.error('处理图片失败：', error);
+			if (stageNum.value == 1) {
+				emit('close');
+			}
+		} finally {
+			uni.hideLoading();
+			addImageLoading.value = false;
+		}
 	};
 
 	onLoad(() => {
-		uni.setStorageSync('productType', props.classificationId);
+		uni.getSystemInfo({
+			success: function(res) {
+				platform.value = res.platform; // 平台（iOS 或 Android）
+			}
+		});
 		if (props.recognitionType == '1') {
+			uni.setStorageSync('productType', props.classificationId);
 			titleName.value = '添加图片识别号码';
 			buttonName.value = '重新上传';
+			clickAddImage();
 		} else if (props.recognitionType == '2') {
 			titleName.value = '号码输入识别';
 			buttonName.value = '重置号码';
@@ -179,8 +363,9 @@
 	});
 
 	onMounted(() => {
-		addPopRef.value.open();
-		// listPopRef.value.open();
+		if (props.recognitionType == '2') {
+			addPopRef.value.open();
+		}
 	});
 </script>
 
@@ -268,8 +453,8 @@
 				}
 
 				.image-scan {
-					width: 188rpx;
-					height: 70rpx;
+					width: 140rpx;
+					height: 48rpx;
 					position: absolute;
 					animation: scan-animation 1s infinite alternate;
 					left: 0;
@@ -518,6 +703,59 @@
 					background: #FFC400;
 					border-radius: 42rpx;
 					color: #FFFFFF;
+				}
+			}
+		}
+	}
+
+	.view-popup-out {
+		width: 654rpx;
+		background: #FFFFFF;
+		font-family: PingFangSC, PingFang SC;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		border-radius: 24rpx;
+
+		.view-title {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 654rpx;
+			height: 200rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+		}
+
+		.view-button {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 654rpx;
+			height: 106rpx;
+			border-top: 1rpx solid #EAEAEA;
+			font-weight: 600;
+			font-size: 34rpx;
+			line-height: 48rpx;
+			display: flex;
+			flex-direction: row;
+
+			.view-button-text {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 326rpx;
+
+				&:nth-child(1) {
+					color: #2C2E3A;
+					border-right: 1rpx solid #EAEAEA;
+				}
+
+				&:nth-child(2) {
+					color: #FFC400;
 				}
 			}
 		}

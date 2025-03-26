@@ -401,14 +401,6 @@
 				break;
 		}
 
-
-		// let imageData = {
-		// 	name: 'file',
-		// 	filePath: addImage.value,
-		// 	formData: imageForm.value
-		// };
-		// console.log('imageData: ' + JSON.stringify(imageData))
-		// console.log('开始号码识别-----------------------------------------------')
 		imageRecognitionText(imageForm.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;

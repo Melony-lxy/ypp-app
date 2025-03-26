@@ -211,12 +211,12 @@ export function addRemark(data) {
 	})
 }
 
-
-// 图像上传
-// export function uploadPost(data) {
-// 	return upload({
-// 		url: '/file/upload',
-// 		name: data.name,
-// 		filePath: data.filePath
-// 	})
-// }
+// 一键寻号   
+export function textRecognitionText(data) {
+	return request({
+		url: '/product/productTemp/recognitionText',
+		method: 'post',
+		data,
+		productType: null
+	})
+}
