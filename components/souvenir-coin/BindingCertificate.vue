@@ -6,22 +6,26 @@
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>
 	</view>
     <view class="pop-body">
-		{{ formData }}
+		<!-- {{ formData }} -->
 	  <view class="section-panel">
 		  <view class="coin-name">北京师范大学建校120周年金银纪念币30</view>
 	  </view>
 	  <view class="section-panel">
 		<view class="title-h3">装帧类型</view>
-		<CoinPackageType ref="CoinPackageTypeDom" @callBack="updateLevel" />
-		<view class="title-h3">
+		<CoinPackageType ref="CoinPackageTypeDom" @callBack="updatePackageType" />
+		<view class="title-h3" style="margin-bottom: 8rpx;">
 			证书情况
 			<view class="certificate-tab">
 				<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="formData.hasCertificate = cf.value">{{ cf.name }}</view>
 			</view>
 		</view>
-		<view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.sameCertificate && 'active'" @click="formData.sameCertificate = !formData.sameCertificate"><text class="check-icon"></text>套内各币同号</label></view>
-		<input class="input" v-model.number="formData.certificateNo" placeholder="请输入证书编号">
+	    <template v-if="formData.hasCertificate" style="margin-top: 10rpx;">
+			<view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.sameCertificate && 'active'" @click="formData.sameCertificate = !formData.sameCertificate"><text class="check-icon"></text>套内各币同号</label></view>
+			<input class="input" v-model.number="formData.certificateNo" placeholder="请输入证书编号">
+		</template>
 	  </view>
+	  <view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="isMatchAll && 'active'" @click="isMatchAll = !isMatchAll"><text class="check-icon"></text>选项匹配到所有纪念币选择</label></view>
+	  <button class="submit-btn" @click="submitArg">确定</button>
     </view>
   </uni-popup>
 </template>
@@ -44,17 +48,12 @@ const props = defineProps({
   }
 })
 
-const packageTypeList = ref([
-  { name: '无封装', value: 0 },
-  { name: '封装', value: 1 },
-  { name: '评级', value: 2 }
-])
-
 const sameCertificateList = ref([
   { name: '有证书', value: true },
   { name: '无证书', value: false }
 ])
 
+const isMatchAll = ref(false)
 const formData = ref({
   packageType: '', // 封装类型：0=无封装；1=封装；2=评级
   packageCompanyId: '', // 封装公司Id
@@ -69,25 +68,21 @@ const formData = ref({
 
 const openPop = (v) => {
   popup.value.open()
-  // const [p, c] = props.value
 }
 
-const updateLevel = (obj) => {
-  console.log(updateLevel)	
+const updatePackageType = (objString) => {
+  formData.value = Object.assign(formData.value, JSON.parse(objString))
+}
+
+const submitArg = () => {
+	emits('callBack', JSON.stringify(formData.value))
+	popup.value.close()
 }
 
 const closePop = () => {
   popup.value.close()
 }
 
-const goldCoinPackageTypeHandle = async() => {
-	const res = await goldCoinPackageType()
-	console.log(res)
-}
-
-onLoad(() => {
-	goldCoinPackageTypeHandle()
-})
 	
 defineExpose({ openPop })
 </script>
@@ -100,7 +95,27 @@ defineExpose({ openPop })
 	  border-radius: 20rpx 20rpx 0rpx 0rpx;	
 	}
   }
-  
+  .submit-btn {
+    height: 90rpx;
+    line-height: 90rpx;
+    background: #ffc400;
+    border-radius: 52rpx;
+    text-align: center;
+    font-weight: 600;
+    font-size: 32rpx;
+    color: #fff;
+    display: block;
+    letter-spacing: 3rpx;
+    margin:50rpx 0 66rpx;
+
+    &:after {
+      display: none;
+    }
+
+    &:active {
+      opacity: 0.9;
+    }
+  }
   .input {
 	background-color: #F8F8F8;
 	border-radius: 12rpx;
@@ -116,6 +131,7 @@ defineExpose({ openPop })
 	}
   }
   .check-box {
+	font-size: 24rpx;
   	.check-icon {
   	  width: 26rpx;
   	  height: 26rpx;
@@ -217,8 +233,7 @@ defineExpose({ openPop })
   
   .pop-body {
 	  overflow-y: auto;
-	  padding: 0 28rpx 30rpx 28rpx;
-	  height: 65vh;
+	  padding: 0 28rpx 80rpx 28rpx;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
 	  // background: #F8F8F8;

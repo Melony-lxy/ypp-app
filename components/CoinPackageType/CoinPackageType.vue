@@ -2,80 +2,99 @@
 <template>
   <view class="evaluate-panel">
     <view class="radio-box">
-      <view class="radio-cell" v-for="(item, i) in list" :class="(value_F === item.code) && 'active'"
-        @click="setCurrent(item, 1), value_F = item.code" :key="`${item.code}-${i}`">
+      <view class="radio-cell" v-for="(item, i) in packageTypeList" :class="(formData.packageType === item.value) && 'active'"
+        @click="setFirstCurrent(item, i)" :key="`${item.value}-${i}`">
         {{ item.name }}
       </view>
     </view>
 
-    <view class="radio-box second-level" v-if="secondList.length">
-      <view class="radio-cell" v-for="(item, i) in secondList" :class="(value_S === item.id) && 'active'"
-        @click="setCurrent(item, 2), value_S = item.id" :key="`${item.id}`">
+   <view class="radio-box second-level" v-if="SecondPackageList && SecondPackageList.length">
+      <view class="radio-cell" v-for="(item, i) in SecondPackageList" :class="(formData.packageCompanyId === item.id) && 'active'"
+        @click="setSecondCurrent(item, i)" :key="`${item.id}`">
         {{ item.name }}
       </view>
+	  
+	  <view class="radio-box third-level" v-if="packageRatingList && packageRatingList.length">
+	    <view class="radio-cell" v-for="rating in packageRatingList" :class="(formData.packageRatingCode === rating.code) && 'active'"
+	      @click="setThirdItem(rating)" :key="`${rating.code}`">{{ rating.name }}</view>
+	  </view>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref, watch, onMounted } from 'vue'
-import { getBanknoteRateList } from '@/api/product/select.js'
-const list = ref([])
-const secondList = ref([])
-const value_F = ref('')
-const value_S = ref('')
+import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { goldCoinPackageType } from '@/api/information/publish.js'
 const emits = defineEmits(['callBack'])
 const props = defineProps({
   id: ''
 })
-
+const formData = ref({
+	packageType: '',
+	packageCompanyId: '', // 封装公司Id
+	packageCompany: '', //封装公司
+	packageRatingCode: '', // 封装评级code
+	packageRating: '', // 封装评级
+})
 const packageTypeList = ref([
-  { name: '无封装', value: 0 },
-  { name: '封装', value: 1 },
-  { name: '评级', value: 2 }
+  { name: '无封装', value: 0, list: null },
+  { name: '封装', value: 1, list: null },
+  { name: '评级', value: 2, list: null }
 ])
 
-const WPJ = {
-  name: '无评级',
-  code: 'WPJ',
-  list: [
-    { name: '全品', id: '0', parentName: 'WPJ' },
-    { name: '上品 ', id: '1', parentName: 'WPJ' },
-    { name: '中品 ', id: '2', parentName: 'WPJ' },
-    { name: '差品 ', id: '3', parentName: 'WPJ' },
-    { name: '个别瑕疵 ', id: '4', parentName: 'WPJ' },
-    { name: '部分瑕疵 ', id: '5', parentName: 'WPJ' },
-  ]
+const SecondPackageList = ref(null) //第二级
+const packageRatingList = ref(null) //第三级
+
+const goldCoinPackageTypeHandle = async() => {
+	const res = await goldCoinPackageType()
+	const dataList = res.data
+	packageTypeList.value[1].list = dataList
+	packageTypeList.value[2].list = dataList
 }
 
-const setCurrent = (item, type) => {
-  if (type === 1) secondList.value = item.list
-  if (type === 2) {
-    emits('callBack', item)
+const setFirstCurrent = (item, i) => {
+  const { name, value, list } = item
+  formData.value.packageType = value
+  packageRatingList.value = null
+  SecondPackageList.value = list
+  formData.value.packageCompanyId = ''
+  formData.value.packageCompany = ''
+  formData.value.packageRatingCode = ''
+  formData.value.packageRating = ''
+  if(formData.value.packageType === 2) {
+	formData.value.packageCompanyId = list[0].id
+	formData.value.packageCompany = list[0].name
+  	packageRatingList.value = list[0].list1
+  } else {
+  	packageRatingList.value = null  
   }
+  emits('callBack', JSON.stringify(formData.value))
 }
-const getBanknoteRateListHandle = async () => {
-  const res = await getBanknoteRateList()
-  if (res.code !== 200) return
-  const _dataList = [WPJ, ...res.data]
-  list.value = _dataList
-  if (props.id !== '') {
-    value_S.value = props.id + ''
-    _dataList.forEach(item => {
-      const _list = item.list
-      _list.forEach(_subItem => {
-        if (_subItem.id === value_S.value) {
-          secondList.value = _list
-          value_F.value = item.code
-		  emits('callBack', _subItem)
-        }
-      })
-    })
+
+const setSecondCurrent = (item, i) => {
+  const { name, id, list1 } = item
+  formData.value.packageCompanyId = id
+  formData.value.packageCompany = name
+  if(formData.value.packageType === 2) {
+  	 packageRatingList.value = list1
+  } else {
+  	packageRatingList.value = null  
   }
+  emits('callBack', JSON.stringify(formData.value))
 }
-onMounted(() => {
-  getBanknoteRateListHandle()
+
+const setThirdItem = (item) => {
+  const { name, code } = item
+  formData.value.packageRatingCode = code
+  formData.value.packageRating = name
+  emits('callBack', JSON.stringify(formData.value))
+}
+
+onLoad(() => {
+  goldCoinPackageTypeHandle()
 })
+
 </script>
 
 <style scoped lang="scss">
@@ -129,11 +148,12 @@ onMounted(() => {
 
     &.second-level {
       background: #F8F8F8;
-      height: 133rpx !important;
+      height: auto !important;
       border-radius: 12rpx;
       // background: #F8F8F8;
-      padding: 42rpx 12rpx 0;
+      padding: 34rpx 12rpx 16rpx;
       position: relative;
+	  margin-bottom: 30rpx;
 
       .radio-cell {
         background: #fff;
@@ -143,6 +163,10 @@ onMounted(() => {
           color: #B6803C;
         }
       }
+    }
+
+    &.third-level {
+      margin: 18rpx 0 2rpx;
     }
   }
 }

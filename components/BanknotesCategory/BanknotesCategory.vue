@@ -25,7 +25,25 @@
             </view>
 			<view class="coin-right">
 				<view class="coin-name">{{ _item.specificationsName }}</view>
-				<view class="select-link" @click="openBindingCertificatePop">请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" /></view>
+				<view v-if="!_item.packageType &&  _item.packageType !== 0" class="select-link" @click="openBindingCertificatePop(_item, _i)">请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" /></view>
+				<view class="arg" v-else @click="openBindingCertificatePop(_item, _i)">
+					<view class="col col-1">
+						<view class="label">装帧类型</view>
+						<view class="value">评级</view>
+					</view>
+					<view class="col col-2">
+						<view class="label">评级级别</view>
+						<view class="value">中国金币66</view>
+					</view>
+					<view class="col col-3">
+						<view class="label">证书编号</view>
+						<view class="value">123456789000</view>
+					</view>
+					<view style="margin-top: -5rpx;">
+						<uni-icons color="#ABABAB" type="right" size="13" />
+					</view>
+				</view>
+				
 			</view>
            
           </view>
@@ -47,7 +65,7 @@
     </template>
 
     <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @callBack="updateCoinList" />
-	<BindingCertificate ref="BindingCertificateDom" />
+	<BindingCertificate ref="BindingCertificateDom" @callBack="updateCertificate" />
   </view>
 </template>
 
@@ -65,9 +83,26 @@ const selectedId = ref('')
 const selectedName = ref('')
 const emits = defineEmits(['callBack'])
 const coinList = ref([])
+
+
+const _SELECT_ITEM = ref(null) //当前选中的item
+const _SELECT_INDEX = ref(0) //当前选中的index
+
 const props = defineProps({
   id: ''
 })
+
+
+const getPackageType = (packageType, ) => {
+  let result = ''
+  if(packageType === 0) {}
+  // {
+  // 	0: '无封装',
+  // 	1: '封装',
+  // 	2: '评级'
+  // }
+}
+
 
 const COIN_OBJ = {
   name: '贵金属纪念币',
@@ -84,8 +119,9 @@ const selectSouvenir = () => {
   })
 }
 
-const openBindingCertificatePop = () => {
-	BindingCertificateDom.value.openPop()
+const openBindingCertificatePop = (_item, _i) => {
+	_SELECT_INDEX.value = _i
+	BindingCertificateDom.value.openPop({..._item})
 }
 
 const updateCoinList = (obj) => {
@@ -93,6 +129,11 @@ const updateCoinList = (obj) => {
   const { specItemList, year, categoryId, category } = obj
   coinList.value = specItemList
   emits('callBack', {...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' })
+}
+
+const updateCertificate = (arg) => {
+  const _item = coinList.value[_SELECT_INDEX.value]
+  coinList.value[_SELECT_INDEX.value] = Object.assign(_item, JSON.parse(arg))
 }
 
 const setItem = (item) => {
@@ -153,6 +194,19 @@ onMounted(() => {
 	
 	.coin-right {
 		flex: 1;
+		
+		.arg {
+		  display: flex;
+		  
+		  .col {
+			font-size: 22rpx;
+			margin-right: 20rpx;
+			
+			.label { color: #ABABAB; }
+			.value { color: #2C2E3A; }
+		  }
+		  .col-3 { flex: 1;}
+		}
 	}
     .coin-name {
       font-weight: 400;
