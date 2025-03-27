@@ -12,7 +12,7 @@
 	  </view>
 	  <view class="section-panel">
 		<view class="title-h3">装帧类型</view>
-		<CoinPackageType ref="CoinPackageTypeDom" @callBack="updatePackageType" />
+		<CoinPackageType ref="CoinPackageTypeDom" v-model.sync="coinPackageParams"  @callBack="updatePackageType" />
 		<view class="title-h3" style="margin-bottom: 8rpx;">
 			证书情况
 			<view class="certificate-tab">
@@ -24,7 +24,7 @@
 			<input class="input" v-model.number="formData.certificateNo" placeholder="请输入证书编号">
 		</template>
 	  </view>
-	  <view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="isMatchAll && 'active'" @click="isMatchAll = !isMatchAll"><text class="check-icon"></text>选项匹配到所有纪念币选择</label></view>
+	  <view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.isMatchAll && 'active'" @click="formData.isMatchAll = !formData.isMatchAll"><text class="check-icon"></text>选项匹配到所有纪念币选择</label></view>
 	  <button class="submit-btn" @click="submitArg">确定</button>
     </view>
   </uni-popup>
@@ -53,20 +53,32 @@ const sameCertificateList = ref([
   { name: '无证书', value: false }
 ])
 
-const isMatchAll = ref(false)
 const formData = ref({
   packageType: '', // 封装类型：0=无封装；1=封装；2=评级
   packageCompanyId: '', // 封装公司Id
   packageCompany: '', //封装公司
   packageRatingCode: '', // 封装评级code
   packageRating: '', // 封装评级
-  hasCertificate: true, //有无证书
+  hasCertificate: false, //有无证书
   sameCertificate: false, //套内各币同号
   certificateNo: '', //证书编号
+  isMatchAll: false //选项匹配到所有纪念币选择
 })
 
+const coinPackageParams = computed(() => {
+  const { packageType, packageCompanyId, packageCompany, packageRatingCode,  packageRating} = formData.value
+  return {
+	packageType,
+	packageCompanyId,
+	packageCompany,
+	packageRatingCode,
+	packageRating
+  }
+})
 
 const openPop = (v) => {
+  formData.value = Object.assign(formData.value, v)
+  formData.value.isMatchAll = false
   popup.value.open()
 }
 

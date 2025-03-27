@@ -1,6 +1,7 @@
 <!-- 分类 -->
 <template>
   <view class="evaluate-panel">
+	  value_F {{ value_F }}
     <view class="radio-box">
       <view class="radio-cell" v-for="(item, i) in list" :class="(value_F === item.id) && 'active'"
         @click="setCurrent(item, 1), value_F = item.id" :key="`${item.id}-${i}`">
@@ -29,15 +30,15 @@
 				<view class="arg" v-else @click="openBindingCertificatePop(_item, _i)">
 					<view class="col col-1">
 						<view class="label">装帧类型</view>
-						<view class="value">评级</view>
+						<view class="value">{{ MAP_TYPE[_item.packageType]}}</view>
 					</view>
-					<view class="col col-2">
+					<view class="col col-2" v-if="_item.packageType">
 						<view class="label">评级级别</view>
-						<view class="value">中国金币66</view>
+						<view class="value">{{ _item.packageType == 1 ? _item.packageCompany :  _item.packageRating }}</view>
 					</view>
 					<view class="col col-3">
 						<view class="label">证书编号</view>
-						<view class="value">123456789000</view>
+						<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
 					</view>
 					<view style="margin-top: -5rpx;">
 						<uni-icons color="#ABABAB" type="right" size="13" />
@@ -63,16 +64,31 @@
         </view>
       </view>
     </template>
-
+	
+	<!-- 选择纪念币 -->
     <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @callBack="updateCoinList" />
+	<!-- 选择装帧证书 -->
 	<BindingCertificate ref="BindingCertificateDom" @callBack="updateCertificate" />
   </view>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, nextTick } from 'vue'
+import { ref, watch, onMounted, nextTick, watchEffect } from 'vue'
+import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getMoneyItemList } from '@/api/product/select.js'
 import BindingCertificate from '../souvenir-coin/BindingCertificate.vue'
+const props = defineProps({
+  id: {
+    type: String,
+    default:'',
+  },
+  publishGoldCoinObj: {
+	type: Object,
+	default: function() {
+	  return null
+	}
+  }
+})
 const list = ref([])
 const BindingCertificateDom = ref(null)
 const secondList = ref([])
@@ -81,28 +97,16 @@ const value_F = ref('')
 const value_S = ref('')
 const selectedId = ref('')
 const selectedName = ref('')
-const emits = defineEmits(['callBack'])
+const emits = defineEmits(['callBack', 'tabChange'])
 const coinList = ref([])
 
-
-const _SELECT_ITEM = ref(null) //当前选中的item
 const _SELECT_INDEX = ref(0) //当前选中的index
 
-const props = defineProps({
-  id: ''
+const MAP_TYPE= ref({
+  0: '无封装',
+  1: '封装',
+  2: '评级'
 })
-
-
-const getPackageType = (packageType, ) => {
-  let result = ''
-  if(packageType === 0) {}
-  // {
-  // 	0: '无封装',
-  // 	1: '封装',
-  // 	2: '评级'
-  // }
-}
-
 
 const COIN_OBJ = {
   name: '贵金属纪念币',
@@ -110,6 +114,7 @@ const COIN_OBJ = {
   type: 'gold_coin'
 }
 
+const _params = ref(null)
 const souvenirCoinVisible = ref(false)
 const souvenirCoinDom = ref(null)
 const selectSouvenir = () => {
@@ -119,21 +124,47 @@ const selectSouvenir = () => {
   })
 }
 
+watchEffect(() => {
+  if(props.publishGoldCoinObj) { // 金币
+	coinList.value = props.publishGoldCoinObj.specItemList
+	value_F.value = props.id
+  }
+})
+
 const openBindingCertificatePop = (_item, _i) => {
 	_SELECT_INDEX.value = _i
 	BindingCertificateDom.value.openPop({..._item})
 }
 
 const updateCoinList = (obj) => {
-  console.log(obj)
   const { specItemList, year, categoryId, category } = obj
   coinList.value = specItemList
-  emits('callBack', {...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' })
+  // console.log('=====start=')
+  // console.log(obj)
+  // console.log('==end====')
+  _params.value = {...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' }
+  emits('callBack', _params.value)
 }
 
 const updateCertificate = (arg) => {
-  const _item = coinList.value[_SELECT_INDEX.value]
-  coinList.value[_SELECT_INDEX.value] = Object.assign(_item, JSON.parse(arg))
+  const _ARG = JSON.parse(arg)
+  const { isMatchAll } = _ARG
+  if(isMatchAll) { // 匹配所有
+    coinList.value.forEach((item) => {
+      item = Object.assign(item, _ARG)
+    })
+  } else {
+    const _item = coinList.value[_SELECT_INDEX.value]
+    coinList.value[_SELECT_INDEX.value] = Object.assign(_item, _ARG)
+  }
+  // const MAP_COIN_LIST = coinList.value.map(row => {
+	 //  delete row.selected
+	 //  delete row.isMatchAll
+	 //  return row
+  // })
+  _params.value.specItemList = coinList.value
+  emits('callBack', _params.value)
+  // console.log({...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' })
 }
 
 const setItem = (item) => {
@@ -143,16 +174,31 @@ const setItem = (item) => {
 }
 
 const setCurrent = (item, type) => {
-  if (type === 1) secondList.value = item.childList
+  if (type === 1) {
+	  secondList.value = item.childList
+	  value_S.value = ''
+	  selectedId.value = ''
+	  selectedName.value = ''
+	  emits('tabChange', item.type)
+  }
   if (type === 2) thirdList.value = item.childList
 }
 const getMoneyItemListHandle = async () => {
   const res = await getMoneyItemList()
   if (res.code !== 200) return
-  const _dataList = [...res.data, COIN_OBJ]
+  const _data = res.data
+  const _dataList = [..._data, COIN_OBJ]
   list.value = _dataList
+  const _f0 = _data[0]
+  if(props.id !== 'dc2456b4c0c246eeadfa8161e394f96a') { //纸币
+	secondList.value = _f0.childList
+	thirdList.value = _f0.childList[0].childList
+	value_F.value =  _f0.id
+	value_S.value = _f0.childList[0].id
+	selectedId.value = props.id
+  }
 }
-onMounted(() => {
+onLoad(() => {
   getMoneyItemListHandle()
 })
 </script>
@@ -213,6 +259,7 @@ onMounted(() => {
       font-size: 26rpx;
       color: #2C2E3A;
       line-height: 38rpx;
+      margin-bottom: 8rpx;
     }
 	.select-link {
 		font-size: 24rpx;

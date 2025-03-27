@@ -27,9 +27,8 @@ import { ref, watch, onMounted } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { goldCoinPackageType } from '@/api/information/publish.js'
 const emits = defineEmits(['callBack'])
-const props = defineProps({
-  id: ''
-})
+const props = defineProps(['modelValue'])
+
 const formData = ref({
 	packageType: '',
 	packageCompanyId: '', // 封装公司Id
@@ -51,6 +50,14 @@ const goldCoinPackageTypeHandle = async() => {
 	const dataList = res.data
 	packageTypeList.value[1].list = dataList
 	packageTypeList.value[2].list = dataList
+  
+  if(props.modelValue.packageType) {
+    SecondPackageList.value = dataList
+
+    if(props.modelValue.packageType == 2) { //3级
+      packageRatingList.value = dataList.filter(item => item.id === props.modelValue.packageCompanyId)[0].list1 || []
+    }
+  }
 }
 
 const setFirstCurrent = (item, i) => {
@@ -92,6 +99,7 @@ const setThirdItem = (item) => {
 }
 
 onLoad(() => {
+  formData.value = props.modelValue
   goldCoinPackageTypeHandle()
 })
 

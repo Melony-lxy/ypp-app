@@ -9,7 +9,7 @@
       </template>
       <text>纪念币选择</text>
       <template #right>
-        <view @click="submitCoin" class="btn-ok">确定</view>
+        <view @click="submitCoin"  class="btn-ok">确定</view>
       </template>
     </custom-nav-bar>
 
