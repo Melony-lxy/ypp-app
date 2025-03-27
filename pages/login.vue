@@ -180,7 +180,7 @@
 
 			try {
 				uni.$emit('reloadMyWarehouse');
-			} catch () {};
+			} catch(err) {};
 
 			jumpToPage();
 
