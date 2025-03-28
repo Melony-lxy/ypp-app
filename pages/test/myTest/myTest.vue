@@ -5,7 +5,7 @@
 		<view v-for="item in 100" style="background: pink; margin-bottom: 20rpx;" @click="test">{{ item }}</view>
 		<!-- <sliderQRcode /> -->
 		
-		 <souvenir-coin ref="souvenirCoinDom"></souvenir-coin>
+		 <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom"></souvenir-coin>
 	</view>
 </template>
 
@@ -18,10 +18,13 @@
 		getToken
 	} from '@/utils/auth'
 	
-	
+	const souvenirCoinVisible = ref(false)
 	const souvenirCoinDom = ref(null)
 	const selectSouvenir = () => {
-		souvenirCoinDom.value.openPop()
+		souvenirCoinVisible.value = true
+		nextTick(() => {
+		  souvenirCoinDom.value.openPop()
+		})
 	}
 	
 	const test = () => {

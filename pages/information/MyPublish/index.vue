@@ -117,7 +117,7 @@ const deletePopDom = ref(null)
 const dataList = ref([])
 const currentId = ref('')
 
-
+// orderType 0 打包 1:纸币普通发布 4:金币的普通发布
 const editPrice = () => {
   editPricePop.value.open()
 }

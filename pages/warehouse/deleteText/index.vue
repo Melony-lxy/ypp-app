@@ -12,7 +12,7 @@
 			<label class="label-niantie" @click="clickNt">粘贴</label>
 		</view>
 		<textarea v-model="textNt" @input="onInputChange" class="textarea-input" placeholder="请输入要删除的冠号" />
-		<text class="text-tishi">*冠号之间支持空格、逗号、顿号区分号码</text>
+		<text class="text-tishi">*冠号之间支持顿号区分号码</text>
 		<label class="label-button" @click="clickOpenPoupSc">确定删除</label>
 		
 		<view>

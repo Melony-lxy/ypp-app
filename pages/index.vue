@@ -37,8 +37,8 @@
 					</view>
 				</view>
 				<view class="search-match-panel">
-					<view class="left-search" @tap="oneTouchSearchPop.open()">
-						<view class="times"><text class="cell">今日剩余{{ searchTimes }}次</text></view>
+					<view class="left-search" @tap="clickOpenOneTouchSearch">
+						<view class="times"><text class="cell">今日剩余{{ ifLogin?searchLoginTimes:searchTimes }}次</text></view>
 						<view class="head-title">
 							<image src="/static/images/home/cj-icon.png"></image>一键查价
 						</view>
@@ -62,18 +62,6 @@
 						</view>
 					</view>
 				</view>
-				<!-- 一键查价配号 -->
-				<!-- 		<view class="one-touch-panel">
-					<view class="common-box search-panel" @tap="oneTouchSearchPop.open()">
-						<view class="left-times">今日剩余{{ searchTimes }}次</view>
-						<image class="image-pic" src="/static/images/home/input.png"></image>
-						<button class="subimt-btn">靓号识别</button>
-					</view>
-					<view class="common-box match-panel" @tap="oneTouchMatchPop.open()">
-						<image class="image-pic" src="/static/images/home/match-icon.png"></image>
-						<button class="subimt-btn">立即匹配</button>
-					</view>
-				</view> -->
 				<!-- 仓库管理 -->
 				<view class="warehouse-title">
 					<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
@@ -164,6 +152,13 @@
 					<view class="link" @tap="goToMatchDetail(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
 				</view>
 			</uni-popup>
+			<uni-popup ref="loginPopRef" type="center" @change="searchPopChange">
+				<view class="view-login-pop">
+					<image class="image-login" src="/static/images/first/goon_shibie.png"></image>
+					<image @click="closeLoginPop" class="image-cha-white" src="/static/images/first/guanbi_white.png"></image>
+					<view class="view-button-login" @click="jmupPopToLogin"></view>
+				</view>
+			</uni-popup>
 		</view>
 	</view>
 </template>
@@ -172,6 +167,7 @@
 	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
 	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
+	import { toast } from '@/utils/common';
 	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
 	import { classify } from '@/api/file/file.js';
 	import { uploadToCloud } from '@/utils/uploadHelper';
@@ -188,6 +184,7 @@
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const searchTimes = ref(0);
+	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
 	const subTabMenu = ref(['出售', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
@@ -232,13 +229,20 @@
 		currentSecondTab.value = i
 		paging.value.reload()
 	}
-	// watch([currentTabIndex, currentSecondTab], (newValue, oldValue) => {
-	//     if(newValue[0] == 0) {
-	//   		showImageList.value = false
-	//   		showImageList.value = true
-	//   	}
-	//   paging.value.reload() 
-	// })
+
+	const loginPopRef = ref(null)
+	const openLoginPop = () => {
+		loginPopRef.value.open();
+	}
+	const closeLoginPop = () => {
+		loginPopRef.value.close();
+	}
+	const jmupPopToLogin = () => {
+		loginPopRef.value.close();
+		uni.navigateTo({
+			url: '/pages/login?jumpType=self'
+		});
+	};
 
 	// 资讯数据
 	const newsList = ref([]);
@@ -250,6 +254,7 @@
 		});
 	}
 	const handleInput = () => {
+		oneTouchSearchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/first/input/index'
 		});
@@ -257,8 +262,27 @@
 	//一键查询
 	const oneTouchSearchPop = ref(null)
 	const searchPopChange = (v) => {
+		console.log('进来了！！！')
+		console.log("v: " + JSON.stringify(v));
 		v.show ? uni.hideTabBar({ animation: false }) :
 			uni.showTabBar({ animation: true })
+	}
+	const clickOpenOneTouchSearch = () => {
+		if (ifLogin.value) {
+			if (searchLoginTimes.value > 0) {
+				oneTouchSearchPop.value.open();
+			} else {
+				toast('今日次数用尽，请明日再来');
+			}
+		} else {
+			if (searchTimes.value > 0) {
+				oneTouchSearchPop.value.open();
+			} else if (searchTimes.value === 0 && searchLoginTimes.value > 0) {
+				openLoginPop();
+			} else {
+				toast('今日次数用尽，请明日再来');
+			}
+		}
 	}
 
 	//一键配号
@@ -266,11 +290,14 @@
 	const goToMatchDetail = (paramVo) => {
 		// console.log(JSON.stringify(paramVo))
 		uni.setStorageSync('productType', paramVo.code);
+		oneTouchMatchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
 				'&productCategoryId=' + paramVo.code + '&productName=' + paramVo.info
 		});
 	}
+
+
 	const goToHot = (paramVo) => {
 		// console.log(JSON.stringify(paramVo))
 		uni.setStorageSync('productType', paramVo.code);
@@ -291,6 +318,7 @@
 
 	const handlePhoto = async () => {
 		try {
+			oneTouchSearchPop.value.close();
 			// 选择图片
 			const chooseRes = await uni.chooseImage({
 				count: 1,
@@ -374,83 +402,38 @@
 	};
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {
-			// console.log('获取用户res1:' + JSON.stringify(res))
-			// 登录成功或失败后的操作
-			// isClick.value = false; // 重置状态，允许再次点击
-			// uni.switchTab({
-			// 	url: '/pages/warehouse/myWarehouse/index'
-			// });
-			// uni.navigateBack({
-			// 	delta: 1
-			// });
-		}).finally(() => {
-				// uni.hideLoading();
-			}
-
-		);
-
+		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {});
 	}
 	// onTabItemTap((e) => {
 	// 	console.log(e)
 	// })
-	onLoad(() => {
+	const initData = () => {
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
 				platform.value = res.platform;
-				// console.log('res:' + JSON.stringify(res))
 				getSearchTimes({
 					keyStr: keyStr
 				}, ifLogin.value).then(res => {
-					console.log("res: " + JSON.stringify(res));
-					if (!ifLogin.value) {
-						searchTimes.value = res.data.times;
-					} else {
-						searchTimes.value = res.data.loginTimes;
-					}
+					// console.log("res: " + JSON.stringify(res));
+					searchTimes.value = res.data.times;
+					searchLoginTimes.value = res.data.loginTimes;
 					oneKeyTimes.value = res.data.oneKeyTimes;
 				})
 			},
 		});
-
 		getNoticeTop().then(res => {
-			// console.log(JSON.stringify(res))
 			newsList.value = res.data;
 		});
+	}
+	onLoad(() => {
+		initData();
 	});
-	// onHide(() => {
-	// 	currentTabIndex.value = ''
-	// })
 	onShow(() => {
-		// currentTabIndex.value = 0
-		getNoticeTop().then(res => {
-			// console.log(JSON.stringify(res))
-			newsList.value = res.data;
-		});
 		if (ifLogin.value) {
 			loginSuccess();
 		}
-
-		uni.getSystemInfo({
-			success: (res) => {
-				let keyStr = res.deviceId;
-				// console.log('res:' + JSON.stringify(res))
-				getSearchTimes({
-					keyStr: keyStr
-				}, ifLogin.value).then(res => {
-					console.log("res: " + JSON.stringify(res));
-					if (!ifLogin.value) {
-						searchTimes.value = res.data.times;
-					} else {
-						searchTimes.value = res.data.loginTimes;
-					}
-					oneKeyTimes.value = res.data.oneKeyTimes;
-				})
-			},
-		});
-
-
+		initData();
 	});
 </script>
 
@@ -1119,5 +1102,33 @@
 			align-items: center;
 			justify-content: center;
 		}
+
+		.view-login-pop {
+			width: 750rpx;
+			height: 899rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			position: relative;
+
+			.image-login {
+				width: 750rpx;
+				height: 899rpx;
+			}
+
+			.image-cha-white {
+				width: 56rpx;
+				height: 56rpx;
+				margin-top: -56rpx;
+			}
+
+			.view-button-login {
+				width: 442rpx;
+				height: 94rpx;
+				position: absolute;
+				top: 655rpx;
+			}
+		}
+
 	}
 </style>

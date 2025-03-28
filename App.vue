@@ -126,6 +126,19 @@
 				}
 			}
 		});
+		uni.addInterceptor('request', {
+			invoke(e) {
+				// #ifdef APP-PLUS
+				if (e.url.includes('/product/loongBanknote/matchNumber')) {
+					openinstall.reportEffectPoint("matchNumber", 1);
+				}
+				if (e.url.includes('/product/match/oneKeySearchNumber')) {
+					openinstall.reportEffectPoint("oneKeySearchNumber", 1);
+				}
+				// #endif
+			}
+		});
+
 		if (ifLogin.value) {
 			TUILogin.login({
 					SDKAppID: config.appInfo.SDKAppID,
