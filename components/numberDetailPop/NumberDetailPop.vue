@@ -540,61 +540,6 @@
 							margin-left: 20rpx;
 						}
 
-						// .view-classification-big {
-						// 	margin-top: 24rpx;
-						// 	display: flex;
-						// 	flex-wrap: nowrap;
-						// 	overflow-x: auto;
-						// 	white-space: nowrap;
-						// 	padding: 10rpx;
-						// 	margin-left: 15rpx;
-
-
-						// 	.label-rate {
-						// 		@extend .label-common-big;
-						// 		background: #F8F8F8;
-						// 		color: #2C2E3A;
-						// 	}
-
-
-						// 	.label-rate-selected {
-						// 		@extend .label-common-big;
-						// 		background: #FDF1DE;
-						// 		color: #B6802B;
-						// 	}
-						// }
-
-						// .image-select {
-						// 	width: 38rpx;
-						// 	height: 16rpx;
-						// 	// margin-left: 100rpx;
-						// }
-
-						// .view-rate-little {
-						// 	width: 646rpx;
-						// 	height: 137rpx;
-						// 	background: #F8F8F8;
-						// 	margin-left: 20rpx;
-
-						// 	display: flex;
-						// 	flex-wrap: nowrap;
-						// 	overflow-x: auto;
-						// 	white-space: nowrap;
-						// 	padding: 45rpx 30rpx;
-
-						// 	.label-rate-little {
-						// 		@extend .label-common;
-						// 		background: #FFFFFF;
-						// 		color: #2C2E3A;
-						// 	}
-
-						// 	.label-rate-little-selected {
-						// 		@extend .label-common;
-						// 		background: #FDF1DE;
-						// 		color: #B6802B;
-						// 	}
-						// }
-
 						.label-rate-qd {
 							width: 156rpx;
 							height: 62rpx;
