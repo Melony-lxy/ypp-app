@@ -8,7 +8,7 @@
     <view class="pop-body">
 		<!-- {{ formData }} -->
 	  <view class="section-panel">
-		  <view class="coin-name">北京师范大学建校120周年金银纪念币30</view>
+		  <view class="coin-name">{{ formData.specificationsName }}</view>
 	  </view>
 	  <view class="section-panel">
 		<view class="title-h3">装帧类型</view>
@@ -16,7 +16,7 @@
 		<view class="title-h3" style="margin-bottom: 8rpx;">
 			证书情况
 			<view class="certificate-tab">
-				<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="formData.hasCertificate = cf.value">{{ cf.name }}</view>
+				<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="hasCertificateChange(cf)">{{ cf.name }}</view>
 			</view>
 		</view>
 	    <template v-if="formData.hasCertificate" style="margin-top: 10rpx;">
@@ -75,7 +75,11 @@ const coinPackageParams = computed(() => {
 	packageRating
   }
 })
-
+const hasCertificateChange = (_cf) => {
+  console.log(_cf)
+  formData.value.hasCertificate = _cf.value
+  if(!_cf.value) formData.value.certificateNo = ''
+}
 const openPop = (v) => {
   formData.value = Object.assign(formData.value, v)
   formData.value.isMatchAll = false

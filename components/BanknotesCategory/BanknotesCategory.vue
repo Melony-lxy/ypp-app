@@ -1,7 +1,6 @@
 <!-- 分类 -->
 <template>
   <view class="evaluate-panel">
-	  value_F {{ value_F }}
     <view class="radio-box">
       <view class="radio-cell" v-for="(item, i) in list" :class="(value_F === item.id) && 'active'"
         @click="setCurrent(item, 1), value_F = item.id" :key="`${item.id}-${i}`">
@@ -13,10 +12,10 @@
       <view class="radio-box second-level" style="padding: 20rpx">
 		<view class="coin-tit" style="margin-bottom: 16rpx;">
 			<view>贵金属纪念币选择</view>
-			<view class="link" @click="selectSouvenir">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
+			<view class="link" @click="selectSouvenir($parent)">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
 		</view>
-        <template v-if="!coinList.length">
-          <view class="btn-add" @click="selectSouvenir">添加商品 <uni-icons color="#BF7D00" type="right"
+        <template v-if="!coinList || !coinList.length">
+          <view class="btn-add" @click="selectSouvenir($parent)">添加商品 <uni-icons color="#BF7D00" type="right"
               size="14"></uni-icons></view>
         </template>
         <template v-else>
@@ -44,9 +43,7 @@
 						<uni-icons color="#ABABAB" type="right" size="13" />
 					</view>
 				</view>
-				
 			</view>
-           
           </view>
         </template>
 
@@ -60,15 +57,15 @@
         </view>
         <view class="radio-box third-level" v-if="thirdList.length">
           <view class="radio-cell" v-for="coin in thirdList" :class="(selectedId === coin.id) && 'active'"
-            @click="setItem(coin)" :key="`${coin.id}`">{{ coin.name }}</view>
+            @click="setPaperItem(coin)" :key="`${coin.id}`">{{ coin.name }}</view>
         </view>
       </view>
     </template>
 	
 	<!-- 选择纪念币 -->
-    <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @callBack="updateCoinList" />
+    <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom" @updateTopNavi="emits('changeNavi', true)" @callBack="updateCoinList" />
 	<!-- 选择装帧证书 -->
-	<BindingCertificate ref="BindingCertificateDom" @callBack="updateCertificate" />
+	<BindingCertificate ref="BindingCertificateDom" @callBack="updateCoinArgList" />
   </view>
 </template>
 
@@ -78,9 +75,18 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getMoneyItemList } from '@/api/product/select.js'
 import BindingCertificate from '../souvenir-coin/BindingCertificate.vue'
 const props = defineProps({
-  id: {
-    type: String,
-    default:'',
+/**
+ * otherArg: Object
+ * isEdit： 是否编辑状态 编辑状态纸币和金币只显示一个不能编辑
+ * orderType: 1纸币  4金币
+ * productCategoryId 
+ * 
+*/
+  otherArg: {
+	type: Object,
+	default: function() {
+	  return null
+	}
   },
   publishGoldCoinObj: {
 	type: Object,
@@ -97,7 +103,7 @@ const value_F = ref('')
 const value_S = ref('')
 const selectedId = ref('')
 const selectedName = ref('')
-const emits = defineEmits(['callBack', 'tabChange'])
+const emits = defineEmits(['callBack', 'tabChange', 'paperCallBack', 'updateCoinArgList', 'changeNavi'])
 const coinList = ref([])
 
 const _SELECT_INDEX = ref(0) //当前选中的index
@@ -114,10 +120,11 @@ const COIN_OBJ = {
   type: 'gold_coin'
 }
 
-const _params = ref(null)
+const _params = ref({ specItemList: null })
 const souvenirCoinVisible = ref(false)
 const souvenirCoinDom = ref(null)
-const selectSouvenir = () => {
+const selectSouvenir = (parent) => {
+  emits('changeNavi', false)
   souvenirCoinVisible.value = true
   nextTick(() => {
     souvenirCoinDom.value.openPop()
@@ -125,9 +132,11 @@ const selectSouvenir = () => {
 }
 
 watchEffect(() => {
-  if(props.publishGoldCoinObj) { // 金币
+  const { isEdit } = props.otherArg
+  if(isEdit && props.publishGoldCoinObj) { // 金币
 	coinList.value = props.publishGoldCoinObj.specItemList
-	value_F.value = props.id
+	const _productCategoryId = props.otherArg.productCategoryId
+	if(_productCategoryId) { value_F.value = _productCategoryId}
   }
 })
 
@@ -137,21 +146,24 @@ const openBindingCertificatePop = (_item, _i) => {
 }
 
 const updateCoinList = (obj) => {
+  emits('changeNavi', true)
   const { specItemList, year, categoryId, category } = obj
   coinList.value = specItemList
-  // console.log('=====start=')
-  // console.log(obj)
-  // console.log('==end====')
   _params.value = {...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' }
   emits('callBack', _params.value)
 }
 
-const updateCertificate = (arg) => {
+//选择装帧类型
+const updateCoinArgList = (arg) => {
   const _ARG = JSON.parse(arg)
   const { isMatchAll } = _ARG
+  console.log(_ARG)
   if(isMatchAll) { // 匹配所有
+    
     coinList.value.forEach((item) => {
-      item = Object.assign(item, _ARG)
+	  const _imageUrl = item.imageUrl
+	  const _specificationsName = item.specificationsName
+      item = Object.assign(item, _ARG, { imageUrl: _imageUrl, specificationsName: _specificationsName})
     })
   } else {
     const _item = coinList.value[_SELECT_INDEX.value]
@@ -163,14 +175,13 @@ const updateCertificate = (arg) => {
 	 //  return row
   // })
   _params.value.specItemList = coinList.value
-  emits('callBack', _params.value)
-  // console.log({...obj, name: `${year}年${category}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin' })
+  emits('updateCoinArgList', coinList.value)
 }
 
-const setItem = (item) => {
+const setPaperItem = (item) => {
   selectedId.value = item.id
   selectedName.value = item.name
-  emits('callBack', item)
+  emits('paperCallBack', item)
 }
 
 const setCurrent = (item, type) => {
@@ -188,15 +199,23 @@ const getMoneyItemListHandle = async () => {
   if (res.code !== 200) return
   const _data = res.data
   const _dataList = [..._data, COIN_OBJ]
-  list.value = _dataList
-  const _f0 = _data[0]
-  if(props.id !== 'dc2456b4c0c246eeadfa8161e394f96a') { //纸币
-	secondList.value = _f0.childList
-	thirdList.value = _f0.childList[0].childList
-	value_F.value =  _f0.id
-	value_S.value = _f0.childList[0].id
-	selectedId.value = props.id
+  // console.log(props.otherArg)
+  const { isEdit, orderType } = props.otherArg
+  if(isEdit) {
+	list.value =  (orderType == 1) ? _data : [COIN_OBJ]
+	const _f0 = _data[0]
+	const _productCategoryId = props.otherArg.productCategoryId
+	if(orderType == 1) { //纸币
+		secondList.value = _f0.childList
+		thirdList.value = _f0.childList[0].childList
+		value_F.value =  _f0.id
+		value_S.value = _f0.childList[0].id
+		selectedId.value = _productCategoryId
+	}
+  } else {
+	list.value = _dataList 
   }
+  
 }
 onLoad(() => {
   getMoneyItemListHandle()

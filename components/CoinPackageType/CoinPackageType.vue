@@ -2,20 +2,20 @@
 <template>
   <view class="evaluate-panel">
     <view class="radio-box">
-      <view class="radio-cell" v-for="(item, i) in packageTypeList" :class="(formData.packageType === item.value) && 'active'"
+      <view class="radio-cell" v-for="(item, i) in packageTypeList" :class="(formData.packageType == item.value) && 'active'"
         @click="setFirstCurrent(item, i)" :key="`${item.value}-${i}`">
         {{ item.name }}
       </view>
     </view>
 
    <view class="radio-box second-level" v-if="SecondPackageList && SecondPackageList.length">
-      <view class="radio-cell" v-for="(item, i) in SecondPackageList" :class="(formData.packageCompanyId === item.id) && 'active'"
+      <view class="radio-cell" v-for="(item, i) in SecondPackageList" :class="(formData.packageCompanyId == item.id) && 'active'"
         @click="setSecondCurrent(item, i)" :key="`${item.id}`">
         {{ item.name }}
       </view>
 	  
 	  <view class="radio-box third-level" v-if="packageRatingList && packageRatingList.length">
-	    <view class="radio-cell" v-for="rating in packageRatingList" :class="(formData.packageRatingCode === rating.code) && 'active'"
+	    <view class="radio-cell" v-for="rating in packageRatingList" :class="(formData.packageRatingCode == rating.code) && 'active'"
 	      @click="setThirdItem(rating)" :key="`${rating.code}`">{{ rating.name }}</view>
 	  </view>
     </view>
