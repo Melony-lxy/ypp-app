@@ -983,19 +983,31 @@ defineExpose({ isShowNavi  })
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  
 
   .numbers-box {
-	padding-top: 18rpx;
+	background: #F8F8F8;
+	border-radius: 12rpx;
+	padding: 20rpx;
+	margin-top: 20rpx;
+	
+	::v-deep {
+		.uni-collapse, .uni-collapse-item__wrap {
+		  background: none;	
+		} 
+	}
+	
 	.merge-title {
-		font-weight: 400;
-		font-size: 26rpx;
-		color: #BF7D00;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
 	}
 	.numbers-info {
 		padding-top: 15rpx;
 		font-weight: 400;
 		font-size: 28rpx;
-		color: #2C2E3A;
+		color: #BF7D2B;
+		line-height: 38rpx;
 		word-break: break-all;
 		.cell-numbers { display: inline-block;}
 	}

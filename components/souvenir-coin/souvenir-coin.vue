@@ -63,7 +63,7 @@
 		    <view class="content">
 			   <view class="specification-box">
 				  <view class="left-menu">
-					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(currentMenuIndex === i) && 'active'" @click="setSpecification(spe, i)">
+					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(currentMenuIndex === i) && `active${i}`" @click="setSpecification(spe, i)">
 					 {{ spe.name }} 
 					 </view>
 				  </view>
@@ -362,7 +362,7 @@ defineExpose({ openPop })
 		  color: #ABABAB;
 		  position: relative;
 		  
-		  &.active {
+		  &.active0, &.active1 {
 			color: #FFC400;
 			background: #fff;
 			border-radius: 0;
@@ -380,6 +380,11 @@ defineExpose({ openPop })
 			  background: linear-gradient(to bottom, #FFC400, #fff);
 			  border-radius: 8rpx;
 			}
+		  }
+		  
+		  &.active0 {
+			background: url('/static/images/information/select1.png') no-repeat right center;
+			background-size: 100% 100%;
 		  }
 		}
 	}
