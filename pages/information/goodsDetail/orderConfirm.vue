@@ -119,11 +119,15 @@ const gePublishDetailHandle = async(publishOrderId) => {
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId } = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [] } = res.data
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   let imageUrls = []
   itemDTOList.forEach(item => {
   	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
+  })
+  const _specItemList = publishGoldCoinItemDTOList[0] ? publishGoldCoinItemDTOList[0].specItemList : []
+  _specItemList.forEach(item => {
+  	 if(item.imageUrl) imageUrls.push(item.imageUrl)
   })
   bannerList.value = [...imageUrls, ..._pictureDetails]
 }

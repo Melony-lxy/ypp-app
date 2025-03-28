@@ -55,7 +55,30 @@
 				<BankNotes :data="item" />
 			  </view>
 		  </block>
-		  
+		  <view v-for="(_item, _i) in specItemList" :key="`pro-${_i}`" class="coin-panel">
+		  	<view class="coin-item">
+		  	  <view class="img-box">
+		  		<image :src="_item.imageUrl"></image>
+		  	  </view>
+		  	  <view class="coin-right">
+		  		<view class="coin-name">{{ _item.specificationsName }}</view>
+		  	  </view>
+		  	</view>
+		  	<view class="arg-row">
+		  	  <view class="col col-1">
+		  		<view class="label">装帧类型</view>
+		  		<view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
+		  	  </view>
+		  	  <view class="col col-2">
+		  		<view class="label">评级级别</view>
+		  		<view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}</view>
+		  	  </view>
+		  	  <view class="col col-3">
+		  		<view class="label">证书编号</view>
+		  		<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
+		  	  </view>
+		  	</view>
+		  </view>
           <!-- order-info-box start -->
           <view class="order-info-box">
             <view class="order-item" v-if="dataInfo.referencePrice">
@@ -314,6 +337,13 @@ const payInfo = ref({
 	price: ''
 })
 
+const specItemList = ref([])
+
+const MAP_TYPE= ref({
+  0: '无封装',
+  1: '封装',
+  2: '评级',
+})
 
 const toggleEvent = () => {
   IS_SHOW_ALL.value = !IS_SHOW_ALL.value
@@ -560,12 +590,17 @@ const getOrderDetailHandle = async(orderCode) => {
   	  '002': packageDetailOrderInfoVO,
   	  '003': commonDetailOrderInfoVO
   }
-  dataInfo.value = map[_orderSource]
+  const _dataInfo = map[_orderSource]
+  dataInfo.value = _dataInfo
   const { itemImageUrl, pictureDetails } = dataInfo.value
   const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
   const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
+  // specItemList
+  if(_dataInfo.goldCoinVOList.length) {
+	specItemList.value =  _dataInfo.goldCoinVOList[0].specItemList
+  }
   //我卖出的待发货发货超时
   if((dataInfo.value.transactionMode === 1) && pageType.value == 2 && dataInfo.value.orderStatus == 2) {
 	  const { nowTimeStamp, sentExpireTimeStamp } = dataInfo.value
@@ -607,6 +642,69 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  .arg-row {
+    display: flex;
+  	background: #FFFFFF;
+  	border-radius: 12rpx;
+  	margin: 4rpx;
+  	padding: 24rpx 16rpx;
+    
+    .col {
+  	font-size: 22rpx;
+  	margin-right: 40rpx;
+  	
+  	.label { color: #ABABAB; }
+  	.value { color: #2C2E3A; }
+    }
+    .col-3 { flex: 1;}
+  }
+  .coin-panel {
+  	background: #FFF8EE;
+  	border-radius: 24rpx;
+  	overflow: hidden;
+  	margin-bottom: 20rpx;
+  }
+  .coin-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20rpx;
+  
+  
+    .img-box {
+      width: 76rpx;
+      height: 76rpx;
+      border-radius: 12rpx;
+      margin-right: 16rpx;
+  
+      image {
+        margin: 0 auto;
+        max-height: 100%;
+        max-width: 100%;
+      }
+    }
+  	
+  	.coin-right {
+  		flex: 1;
+  	}
+  
+    .coin-name {
+      font-weight: 400;
+      font-size: 26rpx;
+      color: #2C2E3A;
+      line-height: 38rpx;
+    }
+  	.select-link {
+  		font-size: 24rpx;
+  		color: #BF7D00;
+  		padding: 5rpx 0;
+  		
+  		.uniui-right {
+  		  vertical-align: middle;
+  		  margin-top: -5rpx;
+  		}
+  	}
+  }
 
   .tradingMargin-tip {
 	 color: #ABABAB;

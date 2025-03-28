@@ -9,10 +9,10 @@
       </template>
       <text>纪念币选择</text>
       <template #right>
-        <view @click="submitCoin"  class="btn-ok">确定</view>
+        <view @click="submitCoin" class="btn-ok">确定</view>
       </template>
     </custom-nav-bar>
-
+	
     <view class="pop-body">
       <uni-section>
         <uni-collapse ref="collapse" accordion v-model="accordionVal" @change="accordionChange" title-border="none" :border="false">
@@ -63,16 +63,22 @@
 		    <view class="content">
 			   <view class="specification-box">
 				  <view class="left-menu">
-					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(currentMenuIndex === i) && 'active'" @click="setSpecification(spe, i)">{{ spe.name }}</view>
+					 <view v-for="(spe, i) in specificationList" :key="`spe0-${i}`" class="menu" :class="(currentMenuIndex === i) && 'active'" @click="setSpecification(spe, i)">
+					 {{ spe.name }} 
+					 </view>
 				  </view>
 				  <view class="spe-con" ref="scrollBody">
 					<scroll-view style="height: 100%" scroll-y="true" @scroll="handleScroll" :scroll-into-view="toView" scroll-with-animation>
 						<view class="specification-row" v-for="(spe, i) in specificationList" ref="boxItem" :id="`specification${i}`" :key="`spe1-${i}`">
-						  	<view class="h-title">{{ spe.name }}</view>
-						  	<view class="coin-item" v-for="(_item, _i) in spe.chilren" :key="`spe2-${_i}`" @click="setCurrent(_item, i)"  :class="_item.selected && 'active'" >
+						  	<view class="h-title">{{ spe.name }}<text v-if="spe.id == 1">（可多选）</text></view>
+						  	<view class="coin-item" v-for="(_item, _i) in spe.chilren" :key="`spe2-${_i}`" @click="setCurrent(_item, i)"  :class="_item.selected && 'active'">
 						  		<view class="img-box"><image :src="_item.imageUrl"></image></view>
 						  		<view class="coin-name">{{ _item.specificationsName }}</view>
 						  	</view>
+							<view v-if="!spe.chilren || spe.chilren.length === 0" class="no-coin">
+								<image class="img-pic" src="/static/images/information/noCoin.png"></image>
+								<view class="desc">没有找到想卖的套币？可通过多选单币卖出商品哟～</view>
+							</view>
 						</view>
 					</scroll-view>
 				  </view>
@@ -90,7 +96,7 @@
 import { computed, ref, reactive, getCurrentInstance, nextTick } from "vue"
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { goldcoinYears, goldCoinCategory } from '@/api/information/publish.js'
-const emits = defineEmits(['callBack'])
+const emits = defineEmits(['callBack', '_changeNavi'])
 const { proxy } = getCurrentInstance()
 const popup = ref(null)
 const data = ref(null)
@@ -269,6 +275,7 @@ const varietyChange = (item) => {
 }
 const closePop = () => {
   popup.value.close()
+  emits('updateTopNavi', true)
 }
 
 const goldcoinYearsHandle = async() => {
@@ -299,7 +306,7 @@ defineExpose({ openPop })
 
 <style scoped lang="scss">
 .souvenir-coin-popup {
-  .btn-ok {
+  ::v-deep .btn-ok {
 	 width: 112rpx;
 	 height: 52rpx;
 	 line-height: 52rpx;
@@ -309,6 +316,31 @@ defineExpose({ openPop })
 	 font-weight: 600;
 	 font-size: 28rpx;
 	 color: #fff;
+  }
+  // <view v-if="!spe.chilren || spe.chilren.length === 0" class="no-coin">
+  // 	<image class="img-pic" src="/static/images/information/noCoin.png"></image>
+  // 	<view class="desc">没有找到想卖的套币？可通过多选单币卖出商品哟～</view>
+  // </view>
+  .no-coin {
+	border-radius: 12rpx;
+	border: 2rpx dashed #D8D8D8;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20rpx 10rpx;
+	
+	.img-pic {
+		width: 116rpx;
+		height: 116rpx;
+		display: block;
+		margin-right: 20rpx;
+	}
+	.desc { 
+		flex: 1;
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #ABABAB;
+	}
   }
   .specification-box {
 	border-top: 2rpx solid #F8F8F8;
@@ -365,7 +397,7 @@ defineExpose({ openPop })
 			font-size: 26rpx;
 			color: #ABABAB;
 			padding-top: 20rpx;
-			margin: 0 28rpx 16rpx;
+			margin: 0 28rpx 16rpx 0;
 		}
 		.coin-item {
 			display: flex;

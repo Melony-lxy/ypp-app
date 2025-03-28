@@ -2,9 +2,8 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar> {{ (orderType == 6 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
+    <custom-nav-bar v-if="isShowNavi"> {{ (orderType == 6 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
     <view class="view-body">
-		<!-- {{ formData }} -->
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
       </view>
@@ -44,7 +43,7 @@
 	  <block v-if="orderType == 6">
 		  <view class="section-card">
 			<view class="title-h2">分类</view>
-			<BanknotesCategory @callBack="updateCategory" @tabChange="categoryChange"></BanknotesCategory>
+			<BanknotesCategory @callBack="updateCoinList" @tabChange="categoryChange"></BanknotesCategory>
 			<!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
 		  </view>
 		  <view class="section-card">
@@ -103,7 +102,14 @@
 		 <block v-if="orderType == 1 ||orderType == 4">
 		   <view class="title-h1">分类/鉴定机构</view>
 		   <view class="title-h2">分类</view>
-		   <BanknotesCategory :publishGoldCoinObj="publishGoldCoinItemDTOList ? publishGoldCoinItemDTOList[0] : null" :id="formData.productCategoryId"  @callBack="updateCategory" @tabChange="categoryChange"></BanknotesCategory>
+		   <BanknotesCategory 
+			 :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
+		     :publishGoldCoinObj="publishGoldCoinItemDTOList ? publishGoldCoinItemDTOList : null" 
+			 @callBack="updateCoinList" 
+			 @paperCallBack="paperCallBack"
+			 @changeNavi="changeNavi"
+			 @updateCoinArgList="updateCoinArgList"
+			 @tabChange="categoryChange" />
 		   <!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
 		 </block>
 		
@@ -127,15 +133,32 @@
 			   <view class="radio-cell" :class="recognitionType == 1 && 'active'" @click="openRecognition('1')">添加图片识别</view>
 			   <view class="radio-cell" :class="recognitionType == 2 && 'active'" @click="openRecognition('2')">号码输入识别</view>
 			</view>
+			<view class="numbers-box" v-if="recognitionTotalNums">
+				<uni-collapse>
+					<uni-collapse-item title-border="none" :border="false" :open="true">
+						<template v-slot:title>
+						  <view class="merge-title">合并号码数量：{{ recognitionTotalNums }}张</view>
+						</template>
+						<view class="numbers-info">
+						   <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
+							 {{ cell }}<template v-if="_i !== recognitionNumbersList.length-1">、</template>
+						   </text>
+						</view>
+					</uni-collapse-item>
+				</uni-collapse>
+			</view>
 		  </view>
 		  <view class="section-card">
 			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 		  </view>
 		  
 		  <!-- 普通发布 只有纸币有 -->
-		  <view v-if="tabCategoryType === 'paper_money'"  class="section-card" style="padding-bottom: 4rpx;">
-			<view class="title-h1">添加图片详情 </view>
+		  <view  class="section-card" style="padding-bottom: 4rpx;">
+			<template v-if="tabCategoryType === 'paper_money'">
+				<view class="title-h1">添加图片详情</view>
 				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
+			</template>
+		
 			<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
 			  placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
 		  </view>
@@ -328,6 +351,7 @@
 	     :classificationId="formData.productCategoryId" 
 		 :productName="formData.productName" 
 		 :recognitionType="recognitionType" 
+		 @updateNumbers="updateNumbersMethod"
 		 @close="closeRecognition()" />
 	
 	  <uni-popup ref="unTransactionPop" type="center">
@@ -379,6 +403,7 @@ import Recognition from '@/components/recognition/Recognition.vue'
 import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+const isShowNavi = ref(true)
 const isLoading = ref(false)
 const isRemind = ref(false)
 const isShowRemind = ref(true)
@@ -462,9 +487,11 @@ const purchaseOtherData = ref({
 	unit: '',
 	minimumConfirmationQuantity: 0
 })
-
-//识别类型 1图片识别  2号码识别
-const recognitionType = ref('');
+ /****** 图片识别 start 识别类型 1图片识别  2号码识别 ******/
+const recognitionType = ref('')
+const recognitionTotalNums = ref(0)
+const recognitionNumbersList = ref([])
+const recognitionNumbers = ref('')
 const ifRecognition = ref(false)
 const openRecognition = (type) => {
 	recognitionType.value = type
@@ -478,6 +505,13 @@ const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
 }
 
+const updateNumbersMethod = (mergedNumList) => {
+	recognitionTotalNums.value = mergedNumList.length
+	recognitionNumbers.value = mergedNumList.join('、')
+	recognitionNumbersList.value = mergedNumList
+	// console.log("mergedNumList: " + JSON.stringify(mergedNumList));
+}
+ /****** END ******/
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
 	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
@@ -600,20 +634,33 @@ const updateClassificationId = (objVo) => {
   formData.value.productCategoryId = objVo.classificationId
   formData.value.productName = objVo.classificationName
 }
-const updateCategory = (obj) => {
-	console.log(obj)
+const paperCallBack = (obj) => {
 	formData.value.productCategoryId = obj.id
 	formData.value.productName = obj.name
 	formData.value.productCategoryType = obj.type || ''
-
+}
+const updateCoinList = (obj) => {
+	formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+	formData.value.productName = obj.name
+	formData.value.productCategoryType = obj.type || ''
 	publishGoldCoinItemDTOList.value = JSON.parse(JSON.stringify(obj))
 	delete publishGoldCoinItemDTOList.value.id
 }
+const updateCoinArgList = (list) => {
+	publishGoldCoinItemDTOList.value.specItemList = JSON.parse(JSON.stringify(list))
+}
+const changeNavi = (v) => {
+	isShowNavi.value = v
+}
 const categoryChange = (type) => {
 	tabCategoryType.value = type
-	formData.value.productCategoryId = ''
-	formData.value.productName = ''
-	formData.value.productCategoryType = ''
+	if(type === 'paper_money') {
+	  formData.value.productCategoryId = ''
+	  // formData.value.productName = ''
+	  formData.value.productCategoryType = ''
+	} else {
+		formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+	}
 }
 //<!-- <view>最长 {{ 3*30*24}}小时，{{ 3*30 }} 天</view> -->
 const validityPeriodInput = (v) => {
@@ -687,7 +734,9 @@ const formDataVerificationA = () => {
   if (orderType.value == 1 || orderType.value == 4) {
     // 普通发布订单
     _MUST_MAP_list = [
-	  { value: productCategoryId, msg: (tabCategoryType.value === 'paper_money') ? '请选择分类' : '请添加商品' },
+	  { value: productCategoryId, msg: '请选择分类' },
+	  //tabCategoryType.value === 'paper_money'
+	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinItemDTOList.value , msg: '请添加纪念币商品' },
       { value: (tabCategoryType.value === 'paper_money') ? pictureDetails : true, msg: '请上传图片' },
       { value: productName, msg: '请输入商品名称' },
       { value: unit, msg: '请选择单位' },
@@ -806,15 +855,20 @@ const submitHandle = async() => {
     params.transactionUnitPrice = transactionUnitPrice
 	params.identifyQuantity = identifyQuantity
 	params.unit = unit
-	params.publishGoldCoinItemDTOList = [publishGoldCoinItemDTOList.value]
 	
+	if(tabCategoryType.value === 'paper_money') {
+		params.numbers = recognitionNumbers.value
+	}
+	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
+		params.publishGoldCoinItemDTOList = [publishGoldCoinItemDTOList.value]
+	}
 	isLoading.value = true
 	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	                     : await saveNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	
 	if(res.code !== 200) return
 	submitAfter()
-  }  else { //发布订单
+  }  else { //打包发布
     isLoading.value = true
 	const res = id.value ? await updatePublishPackage(params).catch(() => { isLoading.value = false }) 
 	                      : await savePublishPackage({ ...params, ...initParams.value }).catch(() => { isLoading.value = false })
@@ -824,7 +878,6 @@ const submitHandle = async() => {
 }
 
 const submitAfter = ()=> {
-  
   if(id.value){
 	uni.showToast({
 	  title: '操作成功',
@@ -832,7 +885,6 @@ const submitAfter = ()=> {
 	})  
   }
   isLoading.value = false
-  // const pageUrl = id.value ? `/pages/information/MyPublish/index` : `/pages/information/MyPublish/publishSuccess`
   if(id.value) {
 	  uni.navigateBack({ delta: 1 })
   } else {
@@ -872,8 +924,16 @@ const gePublishDetailHandle = async(id) => {
   }
   if(orderType.value == 1) { 
 	tabCategoryType.value = 'paper_money'
+	if(data.numbers) {
+	  recognitionNumbers.value = data.numbers
+	  recognitionTotalNums.value = data.numbers.split('、').length
+	  recognitionNumbersList.value = data.numbers.split('、')
+	}
   }
-  if(orderType.value == 4) publishGoldCoinItemDTOList.value = data.publishGoldCoinItemDTOList
+  if(orderType.value == 4) {
+	  tabCategoryType.value = 'gold_coin'
+	  publishGoldCoinItemDTOList.value = data.publishGoldCoinItemDTOList[0]
+  }
   formData.value.agreeDeal = true
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
@@ -911,6 +971,7 @@ onLoad((e) => {
 	}
 })
 
+defineExpose({ isShowNavi  })
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
@@ -922,7 +983,23 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  
+
+  .numbers-box {
+	padding-top: 18rpx;
+	.merge-title {
+		font-weight: 400;
+		font-size: 26rpx;
+		color: #BF7D00;
+	}
+	.numbers-info {
+		padding-top: 15rpx;
+		font-weight: 400;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		word-break: break-all;
+		.cell-numbers { display: inline-block;}
+	}
+  }
   .pcn-cell {
     height: 50rpx;
     line-height: 50rpx;
