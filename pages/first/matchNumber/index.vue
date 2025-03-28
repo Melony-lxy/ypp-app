@@ -91,6 +91,7 @@
 			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+		<sliderQRcode />
 	</view>
 </template>
 

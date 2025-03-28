@@ -24,7 +24,7 @@
 			<view class="view-xieyi" @click="handleSelectPrivacy">
 				<image class="image-duihao" :src="selectImg" mode="widthFix"></image>
 				<view class="xieyi-text">
-					<text>新用户将自动注册艺品会平台，并同意</text>
+					<text>新用户将自动注册艺品品平台，并同意</text>
 					<text @click.stop="jumpToXieyi(0)" style="color: #FFC400;">《用户协议》</text>
 					<text>和</text>
 					<text @click.stop="jumpToXieyi(1)" style="color: #FFC400;">《隐私协议》</text>

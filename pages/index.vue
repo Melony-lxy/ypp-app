@@ -238,10 +238,10 @@
 		loginPopRef.value.close();
 	}
 	const jmupPopToLogin = () => {
+		loginPopRef.value.close();
 		uni.navigateTo({
 			url: '/pages/login?jumpType=self'
 		});
-		loginPopRef.value.close();
 	};
 
 	// 资讯数据
@@ -254,14 +254,16 @@
 		});
 	}
 	const handleInput = () => {
+		oneTouchSearchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/first/input/index'
 		});
-		oneTouchSearchPop.value.close();
 	}
 	//一键查询
 	const oneTouchSearchPop = ref(null)
 	const searchPopChange = (v) => {
+		console.log('进来了！！！')
+		console.log("v: " + JSON.stringify(v));
 		v.show ? uni.hideTabBar({ animation: false }) :
 			uni.showTabBar({ animation: true })
 	}
@@ -288,11 +290,11 @@
 	const goToMatchDetail = (paramVo) => {
 		// console.log(JSON.stringify(paramVo))
 		uni.setStorageSync('productType', paramVo.code);
+		oneTouchMatchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
 				'&productCategoryId=' + paramVo.code + '&productName=' + paramVo.info
 		});
-		oneTouchMatchPop.value.close();
 	}
 
 
