@@ -282,7 +282,7 @@ const goldcoinYearsHandle = async() => {
   uni.showLoading({ title: ''})
   const res = await goldcoinYears()
   uni.hideLoading()
-  _YEAR_LIST.value = res.data
+  if(res.data.length) _YEAR_LIST.value = res.data
 }
 
 const goldCoinCategoryHandle = async(year) => {
