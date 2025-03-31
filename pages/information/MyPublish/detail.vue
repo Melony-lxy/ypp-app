@@ -321,7 +321,7 @@
 			<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 		  </view>
         </view>
-		<view class="errValid">最长{{(formData.validityPeriodUnit == 1) ? '90天' : '72小数' }}</view>
+		<view class="errValid">最长{{(formData.validityPeriodUnit == 1) ? '90天' : '72小时' }}</view>
       </view>
 
       <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
