@@ -2,7 +2,7 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar v-if="isShowNavi"> {{ (orderType == 6 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
+    <custom-nav-bar v-if="isShowNavi"> {{ (orderType == 2 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
@@ -40,66 +40,9 @@
         </view>
       </view>
 
-	  <block v-if="orderType == 6">
-		  <view class="section-card">
-			<view class="title-h2">分类</view>
-			<BanknotesCategory @callBack="updateCoinList" @tabChange="categoryChange"></BanknotesCategory>
-			<!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
-		  </view>
-		  <view class="section-card">
-			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
-		  </view>
-		  <view class="section-card">
-			 <view  class="mark-header">
-				 <view>标签</view>
-				 <view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
-			 </view>
-			 <view class="no-data" v-if="!selectTagsList.length">
-				 <image src="/static/images/information/noData.png" />
-				 <view>暂无信息</view>
-			 </view>
-			 <view v-else class="mark-desc">{{ markInfo }}</view>
-		  </view>
-			<view class="section-card" v-if="markInfo">
-			  <view class="title-h1">发布求购冠号详情</view>
-			  <view class="pack-cell">
-			    <view class="pro-info">
-			      <view class="img-box">
-			        <image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
-			      </view>
-			      <view class="right-info">
-			        <view class="title ver-mid line1">{{ markInfo }}</view>
-			        <view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
-						<text style="margin-right: 10rpx;">数量:{{ purchaseOtherData.identifyQuantity }}{{ purchaseOtherData.unit }}</text>
-						<text>最小确认数量:{{ purchaseOtherData.minimumConfirmationQuantity }}{{ purchaseOtherData.unit }}</text>
-					</view>
-			        <view class="action-row">
-					  
-			          <view class="price" style="line-height: 1;">
-						<view style="font-size:22rpx; color: #ABABBB; font-weight: normal;">交易单价</view>
-						<view>¥{{ purchaseOtherData.transactionUnitPrice }}</view>
-					  </view>
-			          <view class="btn-group" style="margin: 0; line-height: 1;">
-			            <button class="btn" @click="selectTagsList = []">删除</button>
-			            <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
-			          </view>
-			        </view>
-			      </view>
-			    </view>
-			  </view>
-			  <view class="bottom-summary">
-			    <view class="summary-title ver-mid" style="justify-content: right;">
-			      <view>求购总价</view>
-			    </view>
-			    <view class="summary-value ver-mid" style="justify-content: right;">
-			      <view class="value">¥{{ summary.totalSellingPrice }}</view>
-			    </view>
-			  </view>
-			</view>
-	  </block>
 	  
 	  <view class="section-card">
-		 <block v-if="orderType == 1 ||orderType == 4">
+		 <block v-if="[1,4, 2].includes(orderType)">
 		   <view class="title-h1">分类/鉴定机构</view>
 		   <view class="title-h2">分类</view>
 		   <BanknotesCategory 
@@ -112,11 +55,6 @@
 			 @tabChange="categoryChange" />
 		   <!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
 		 </block>
-		
-		 <block v-if="tabCategoryType === 'paper_money'">
-			<view class="title-h2" style="margin-top: 26rpx;">鉴定机构</view>
-			<BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
-		 </block>
 	
 		 <block v-if="isProductConditionSelected">
 			 <view><text class="arr-up"></text></view>
@@ -126,9 +64,25 @@
 		 </block>
 	  </view>
 	 
-	  <template v-if="orderType == 1 || orderType == 4">
+	  <template v-if="[1,4, 2].includes(orderType)">
 		  <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
-			<view class="title-h1">添加纪念钞号码 <text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
+			<view class="title-h1">添加纪念钞号码<text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
+			
+	<!-- 		<view class="title-h1">添加纪念钞属性<text class="tip">详细的属性更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
+			<view class="idefy-panel">
+				<view class="left-add-numbers">
+					<view class="title-row">添加号码</view>
+					<view class="idefy-row">
+						<view class="idefy-cell" @click="openRecognition('1')">图片识别<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
+						<view class="idefy-cell" @click="openRecognition('2')">输入识别<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
+					</view>
+				</view>
+				<view class="middle-or"><image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image></view>
+				<view class="add-label-panel">
+					<view class="title-row">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
+				</view>
+			</view> -->
+			
 			<view class="idefy-box">
 			   <view class="radio-cell" :class="recognitionType == 1 && 'active'" @click="openRecognition('1')">添加图片识别</view>
 			   <view class="radio-cell" :class="recognitionType == 2 && 'active'" @click="openRecognition('2')">号码输入识别</view>
@@ -152,8 +106,64 @@
 			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 		  </view>
 		  
+		  <view class="section-card" v-if="tabCategoryType === 'paper_money' && [1,4,2].includes(orderType)">
+		  	  <view class="title-h2" style="margin-top: 26rpx;">鉴定机构</view>
+		  	  <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
+		  </view>
+		  
+		  <block v-if="orderType == 2">
+		  		  <view class="section-card">
+		  			 <view  class="mark-header">
+		  				 <view>标签</view>
+		  				 <view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
+		  			 </view>
+		  			 <view class="no-data" v-if="!selectTagsList.length">
+		  				 <image src="/static/images/information/noData.png" />
+		  				 <view>暂无信息</view>
+		  			 </view>
+		  			 <view v-else class="mark-desc">{{ markInfo }}</view>
+		  		  </view>
+		  			<view class="section-card" v-if="markInfo">
+		  			  <view class="title-h1">发布求购冠号详情</view>
+		  			  <view class="pack-cell">
+		  			    <view class="pro-info">
+		  			      <view class="img-box">
+		  			        <image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
+		  			      </view>
+		  			      <view class="right-info">
+		  			        <view class="title ver-mid line1">{{ markInfo }}</view>
+		  			        <view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
+		  						<text style="margin-right: 10rpx;">数量:{{ purchaseOtherData.identifyQuantity }}{{ purchaseOtherData.unit }}</text>
+		  						<text>最小确认数量:{{ purchaseOtherData.minimumConfirmationQuantity }}{{ purchaseOtherData.unit }}</text>
+		  					</view>
+		  			        <view class="action-row">
+		  					  
+		  			          <view class="price" style="line-height: 1;">
+		  						<view style="font-size:22rpx; color: #ABABBB; font-weight: normal;">交易单价</view>
+		  						<view>¥{{ purchaseOtherData.transactionUnitPrice }}</view>
+		  					  </view>
+		  			          <view class="btn-group" style="margin: 0; line-height: 1;">
+		  			            <button class="btn" @click="selectTagsList = []">删除</button>
+		  			            <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
+		  			          </view>
+		  			        </view>
+		  			      </view>
+		  			    </view>
+		  			  </view>
+		  			  <view class="bottom-summary">
+		  			    <view class="summary-title ver-mid" style="justify-content: right;">
+		  			      <view>求购总价</view>
+		  			    </view>
+		  			    <view class="summary-value ver-mid" style="justify-content: right;">
+		  			      <view class="value">¥{{ summary.totalSellingPrice }}</view>
+		  			    </view>
+		  			  </view>
+		  			</view>
+		  </block>
+		  
+		  
 		  <!-- 普通发布 只有纸币有 -->
-		  <view  class="section-card" style="padding-bottom: 4rpx;">
+		  <view class="section-card" v-if="orderType*1 !== 2" style="padding-bottom: 4rpx;">
 			<template v-if="tabCategoryType === 'paper_money'">
 				<view class="title-h1">添加图片详情</view>
 				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
@@ -260,7 +270,7 @@
 	  </view>
 	
       <view class="section-card" style="padding-bottom: 4rpx;">
-        <view class="title-h1" style="margin-bottom: 0;">{{ orderType == 6 ? '求购详情' : '发货详情'}}</view>
+        <view class="title-h1" style="margin-bottom: 0;">{{ orderType == 2 ? '求购详情' : '发货详情'}}</view>
 
         <view class="fh-item">
           <view class="left">当前货物状态<text class="goods-state">现货</text></view>
@@ -272,11 +282,11 @@
 		 </view>
         </view>
         <view class="fh-item">
-          <view class="left">发货地区</view>
+          <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
           <view class="right">
             <view class="select-btn" @click="clickAreaOpen">
 				<text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{ formData.shippingCity }}</text>
-				<text v-else>选择发货地区</text>
+				<text v-else>选择{{ orderType == 2 ? '收货地址' : '发货地区' }}</text>
 				<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 			</view>
           </view>
@@ -293,7 +303,7 @@
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
         <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
-	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 6">
+	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 2">
 	    <view class="title-h1">添加详情</view>
 	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
 	      placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
@@ -326,7 +336,7 @@
 
       <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
 	
-      <button class="subimt-btn" :loading="isLoading" :disabled="isLoading" @click="(orderType == 6) ? submitPurchaseHanle() : submitHandle()">发布</button>
+      <button class="subimt-btn" :loading="isLoading" :disabled="isLoading" @click="(orderType == 2) ? submitPurchaseHanle() : submitHandle()">发布</button>
 	  <!-- (orderType == 6 ) -->
     </view>
 	</block>
@@ -412,7 +422,7 @@ const areaSelectPop = ref(false)
 const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
-const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布 4:金币的普通发布  6:发布求购 
+const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布  2:求购  4:金币的普通发布  
 const _tradingMarginRatio = ref(5)
 const initParams = ref(null)
 const authPopDom = ref(null)
@@ -749,7 +759,7 @@ const formDataVerificationA = () => {
       { value: validityPeriod, msg: '请输入有效期时间' },
       { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
     ]
-  } else if(orderType.value == 6) { //求购
+  } else if(orderType.value == 2) { //求购
 	const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = purchaseOtherData.value
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
 	_MUST_MAP_list = [
@@ -832,8 +842,6 @@ const submitPurchaseHanle = async () => {
 	  agreeDeal: true,
 	  purchaseOrderItemVOS:purchaseOrderItemVOSList
 	}
-	console.log(purParms)
-	return
 	const res = await savePurchaseOrder(purParms).catch(() => { isLoading.value = false }) 
 	if(res.code !== 200) return
 	submitAfter()
@@ -1577,7 +1585,70 @@ defineExpose({ isShowNavi  })
   .collection-name {
     color: #ABABAB;
   }
- 
+
+  .idefy-panel  {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: #fff;
+	
+	.title-row {
+		font-weight: 600;
+		font-size: 26rpx;
+		margin-bottom: 10rpx;
+		
+		.uni-icons {
+			vertical-align: middle;
+			margin-top: -6rpx;
+		}
+	}
+	.left-add-numbers {
+		padding: 16rpx 0 16rpx 16rpx;
+		background: url('/static/images/information/blue-bg.png') no-repeat;
+		background-size: 100% 100%;
+		width: 356rpx;
+		height: 190rpx;
+		.idefy-row {
+			display: flex;
+			
+			.idefy-cell {
+				flex: 1;
+				text-align: center;
+				font-weight: 500;
+				font-size: 20rpx;
+				color: #fff;
+				height: 120rpx;
+				padding-top: 86rpx;
+				
+				.uni-icons {
+					vertical-align: middle;
+					margin-top: -6rpx;
+				}
+			}
+		}
+	}
+	.middle-or {
+		flex: 1;
+		text-align: center;
+		
+		.or-icon {
+			width: 36rpx;
+			height: 36rpx;
+			display: block;
+			margin: 0 auto;
+		}
+	}
+	.add-label-panel {
+		padding: 16rpx;
+		background: url('/static/images/information/yellow-bg.png') no-repeat;
+		background-size: 100% 100%;
+		width: 238rpx;
+		height: 190rpx;
+	}
+  }
+  
+  
+  
   .idefy-box {
 	.radio-cell {
 	  height: 52rpx;
