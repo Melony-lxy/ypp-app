@@ -72,12 +72,12 @@
 						<view class="specification-row" v-for="(spe, i) in specificationList" ref="boxItem" :id="`specification${i}`" :key="`spe1-${i}`">
 						  	<view class="h-title">{{ spe.name }}<text v-if="spe.id == 1">（可多选）</text></view>
 						  	<view class="coin-item" v-for="(_item, _i) in spe.chilren" :key="`spe2-${_i}`" @click="setCurrent(_item, i)"  :class="_item.selected && 'active'">
-						  		<view class="img-box"><image :src="_item.imageUrl"></image></view>
+						  		<view class="img-box"><image :src="_item.imageUrl" @click="previewImage(_item.imageUrl, spe.id == 1 ? [_item.imageUrl] : _item.specificationsImageUrls)"></image></view>
 						  		<view class="coin-name">{{ _item.specificationsName }}</view>
 						  	</view>
 							<view v-if="!spe.chilren || spe.chilren.length === 0" class="no-coin">
 								<image class="img-pic" src="/static/images/information/noCoin.png"></image>
-								<view class="desc">没有找到想卖的套币？可通过多选单币卖出商品哟～</view>
+								<view class="desc">{{ spe.id == 1 ? '没有找到想卖的单币' : '没有找到想卖的套币？可通过多选单币卖出商品哟～'}}</view>
 							</view>
 						</view>
 					</scroll-view>
@@ -143,6 +143,15 @@ function $(selecter, proxy) {
           resolve(res[0])
         })
     })
+}
+
+//预览
+const previewImage = (current, urls = null) => {
+  console.log(urls)
+  uni.previewImage({
+  	current,
+  	urls: urls ? urls : [current]
+  })
 }
 
 const submitCoin = () => {
