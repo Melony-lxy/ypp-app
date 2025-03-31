@@ -598,7 +598,7 @@ const getOrderDetailHandle = async(orderCode) => {
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
   orderStatus.value = dataInfo.value.orderStatus
   // specItemList
-  if(_dataInfo.goldCoinVOList.length) {
+  if(_dataInfo.goldCoinVOList && _dataInfo.goldCoinVOList.length) {
 	specItemList.value =  _dataInfo.goldCoinVOList[0].specItemList
   }
   //我卖出的待发货发货超时

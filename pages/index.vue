@@ -114,7 +114,7 @@
 					</view>
 				</view>
 				<!-- 出售 -->
-				<imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
+				<imageList ref="imageListDom" pageFrom="index" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
 				<!-- 成交 -->
 				<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 					<DealList :dataList="dataList" :tabValue="currentSecondTab" />
