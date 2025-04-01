@@ -73,7 +73,7 @@
 						<view class="specification-row" v-for="(spe, i) in specificationList" ref="boxItem" :id="`specification${i}`" :key="`spe1-${i}`">
 						  	<view class="h-title">{{ spe.name }}<text v-if="spe.id == 1">（可多选）</text></view>
 						  	<view class="coin-item" v-for="(_item, _i) in spe.chilren" :key="`spe2-${_i}`" @click="setCurrent(_item, i)"  :class="_item.selected && 'active'">
-						  		<view class="img-box"><image :src="_item.imageUrl" @click="previewImage(_item.imageUrl, spe.id == 1 ? [_item.imageUrl] : _item.specificationsImageUrls)"></image></view>
+						  		<view class="img-box"><image :src="_item.imageUrl" mode="aspectFit" @click="previewImage(_item.imageUrl, spe.id == 1 ? [_item.imageUrl] : _item.specificationsImageUrls)"></image></view>
 						  		<view class="coin-name">{{ _item.specificationsName }}</view>
 						  	</view>
 							<view v-if="!spe.chilren || spe.chilren.length === 0" class="no-coin">
