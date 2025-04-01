@@ -1,9 +1,10 @@
 <!-- 纪念币 -->
 <template>
-  <uni-popup ref="popup" class="souvenir-coin-popup" type="right">
+  <!-- <uni-popup ref="popup" class="souvenir-coin-popup" type="right"> -->
+  <view class="souvenir-coin-popup">
     <custom-nav-bar :isShowBack="false">
       <template #left>
-        <view class="back-navi" @click="closePop">
+        <view class="back-navi" @click="reBack">
           <image class="back-button" src="/static/images/head/back_image.png"></image>
         </view>
       </template>
@@ -88,12 +89,14 @@
         </uni-collapse>
       </uni-section>
     </view>
-  </uni-popup>
+ </view>
+  <!-- </uni-popup> -->
 </template>
 
 
 <script setup>
 import { computed, ref, reactive, getCurrentInstance, nextTick } from "vue"
+import emitter from '@/utils/emitter'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { goldcoinYears, goldCoinCategory } from '@/api/information/publish.js'
 const emits = defineEmits(['callBack', '_changeNavi'])
@@ -154,15 +157,24 @@ const previewImage = (current, urls = null) => {
   })
 }
 
+const reBack = () => {
+  uni.navigateBack({ delta: 0 }) 
+}
+
 const submitCoin = () => {
   const params = {
 	year: yearValue.value,
 	categoryId: varietyValue.value,
 	category: varietyName.value,
-	specItemList: [...selectedList.value]
+	specItemList: [...selectedList.value],
+	name: `${yearValue.value}年${varietyName.value}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin'
   }
-  emits('callBack', params)
-  popup.value.close()	
+
+  
+  emitter.emit('getCoinInfo', params)
+  uni.navigateBack({ delta: 0 })
+  // emits('callBack', params)
+  // popup.value.close()
 }
 const getYear = () => {
   const myDate = new Date()

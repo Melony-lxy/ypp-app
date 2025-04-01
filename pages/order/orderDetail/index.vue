@@ -203,7 +203,7 @@
 				    @click="viewLogisticsTrail()" 
 				    class="btn">查看物流</button>
 			      <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
-			      <button class="btn btn-confirm" @click="receiveOrderItemsHandle(orderCode)">确认收货</button>
+			      <button class="btn btn-confirm" @click="receiveOrderConfirm.open()">确认收货</button>
 			    </view>
 			  </view>
 			</block>
@@ -301,6 +301,10 @@
  <custom-confirm ref="orderTimeoutPopDom" title="订单超时" @sumitEvent="orderTimeout">
     该订单已超时，请您尽快发货
   </custom-confirm>
+  <!-- 确认收货 -->
+  <custom-confirm ref="receiveOrderConfirm" title="确认收货" @sumitEvent="receiveOrderItemsHandle">
+    <view style="text-align: center;">是否确定您的货品已收到？</view>
+  </custom-confirm>
   <!-- 修改价格 -->
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
   <!-- 选择售后类型pop -->
@@ -353,6 +357,17 @@ const uploadImageList = computed(() => {
 	return  dataInfo.value.pictureDetails ? dataInfo.value.pictureDetails.split(',') : []
 })
 
+//跳回列表 非售后
+const goListPage = (type, msg = '操作成功', currentTabStatus = 0) => {
+  uni.showToast({
+    title: msg,
+    duration: 2000
+  })
+  const url = (type == 1) ? `/pages/order/myBought/index?currentTabStatus=${currentTabStatus}` : `/pages/order/mySold/index?currentTabStatus=${currentTabStatus}`
+  setTimeout(() => {
+	uni.redirectTo({ url })
+  }, 300)
+}
 //提醒发货
 const remindDeliverGoods = async(orderCode) => {
    uni.showLoading({ title: '', mask: true })
@@ -385,28 +400,15 @@ const canclOrderCallBack = async () => {
   uni.showLoading({ title: '', mask: true })
   const res = await cancelOrder({ orderCode: orderCode.value })
   cancelOrderPopDom.value.close()
-  uni.showToast({
-  	title: '订单已取消',
-  	duration: 2000,
-  	icon:"none"
-  })
-  uni.navigateTo({
-    url: '/pages/order/myBought/index'
-  })
+  
+  goListPage(1, '订单已取消')
 }
 
 //非担保交易关闭订单
 const closeOrderHandle = async(orderCode) => {
   uni.showLoading({ title: '', mask: true })
   const res = await closeOrder({ orderCode })
-  uni.showToast({
-  	title: '关闭成功',
-  	duration: 2000,
-  	icon:"none"
-  })
-  uni.navigateTo({
-    url:  pageType.value == 1 ? '/pages/order/myBought/index' : '/pages/order/mySold/index'
-  })
+  goListPage(pageType.value, '关闭成功')
 }
 
 //确认订单
@@ -416,14 +418,10 @@ const confirmOrder = async(orderCode) => {
     trackingNumber: '',
     orderCode,
   }
+  uni.showLoading({ title: '', mask: true })
   const res = await shipOrderItems(params)
   if(res.code !== 200) return
-  uni.showToast({
-  	title: '确认成功',
-  	duration: 2000,
-  	icon:"none"
-  })
-  uni.redirectTo({ url: '/pages/order/mySold/index' })
+  goListPage(2, '确认成功')
 }
 
 //申请售后
@@ -562,18 +560,12 @@ const previewImage = (i, list) => {
 }
 
 //确认收货
-const receiveOrderItemsHandle = async(orderCode) => {
-	const res = await receiveOrderItems({ orderCode })
-	if(res.code === 200) {
-		uni.showToast({
-			title: '操作成功',
-			duration: 2000,
-		    icon:"none"
-		})
-		uni.navigateTo({
-		  url: '/pages/order/myBought/index'
-		})
-	}
+const receiveOrderConfirm = ref(null)
+const receiveOrderItemsHandle = async() => {
+	uni.showLoading({ title: '', mask: true })
+	const res = await receiveOrderItems({ orderCode: orderCode.value })
+	receiveOrderConfirm.value.close()
+	if(res.code === 200) goListPage(1, '操作成功')
 }
 
 const orderTimeoutPopDom = ref(null)
