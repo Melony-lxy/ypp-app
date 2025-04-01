@@ -2,7 +2,7 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar v-if="isShowNavi"> {{ (orderType == 2 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
+    <custom-nav-bar> {{ (orderType == 2 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
@@ -47,13 +47,15 @@
 		   <view class="title-h2">分类</view>
 		   <BanknotesCategory 
 			 :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
-		     :publishGoldCoinObj="publishGoldCoinItemDTOList ? publishGoldCoinItemDTOList : null" 
-			 @callBack="updateCoinList" 
 			 @paperCallBack="paperCallBack"
-			 @changeNavi="changeNavi"
-			 @updateCoinArgList="updateCoinArgList"
-			 @tabChange="categoryChange" />
-		   <!-- <ClassificationSelect2 style="margin-bottom: 20rpx;" :classificationId="formData.productCategoryId" @updateClassification="updateClassificationId" /> -->
+			 @tabChange="categoryChange">
+			 </BanknotesCategory>
+			 
+			 <view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
+				 <CoinList
+				   ref="coinListDom" 
+				   @updateParentCoinList="updateCoinArgList"></CoinList>
+			 </view>
 		 </block>
 	
 		 <block v-if="isProductConditionSelected">
@@ -66,7 +68,7 @@
 	 
 	  <template v-if="[1,4, 2].includes(orderType)">
 		  <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
-			<view class="title-h1">添加纪念钞号码<text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
+			<view class="title-h1">添加纪念钞号码 <text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
 			
 	<!-- 		<view class="title-h1">添加纪念钞属性<text class="tip">详细的属性更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
 			<view class="idefy-panel">
@@ -392,15 +394,18 @@
 		 <view v-if="isShowRemind" class="remind-row"  @click="isRemind = !isRemind"><text class="radio-icon" :class="isRemind && 'active'"></text>下次打开不再提醒</view>
 	    </view>
 	  </uni-popup>
+	 
   </view>
 </template>
 
 <script setup>
 import { ref, reactive, computed, nextTick } from 'vue'
-import { onLoad, onUnload } from "@dcloudio/uni-app"
+import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
+import emitter from '@/utils/emitter'
 import Edit from './components/Edit.vue'
 import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
+import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
 // import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
@@ -413,7 +418,6 @@ import Recognition from '@/components/recognition/Recognition.vue'
 import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
-const isShowNavi = ref(true)
 const isLoading = ref(false)
 const isRemind = ref(false)
 const isShowRemind = ref(true)
@@ -427,6 +431,7 @@ const _tradingMarginRatio = ref(5)
 const initParams = ref(null)
 const authPopDom = ref(null)
 const selectAreaDom = ref(null)
+const coinListDom = ref()
 const markDom = ref(null)
 const purchaseEditDom = ref(null)
 const isShowPurchaseEdit = ref(null)
@@ -441,7 +446,7 @@ const priceModelList = ref([
 	{name: '一口价', value: 0 }, 
 	// {name: '议价 ', value: 1 },
 ])
-const publishGoldCoinItemDTOList = ref(null) //纪念币
+const publishGoldCoinObj = ref(null) //纪念币
 const moneyImgType = ref({
 	'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
 	'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
@@ -653,20 +658,28 @@ const updateCoinList = (obj) => {
 	formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
 	formData.value.productName = obj.name
 	formData.value.productCategoryType = obj.type || ''
-	publishGoldCoinItemDTOList.value = JSON.parse(JSON.stringify(obj))
-	delete publishGoldCoinItemDTOList.value.id
+	publishGoldCoinObj.value = JSON.parse(JSON.stringify(obj))
+	delete publishGoldCoinObj.value.id
 }
+//修改conin list参数
 const updateCoinArgList = (list) => {
-	publishGoldCoinItemDTOList.value.specItemList = JSON.parse(JSON.stringify(list))
+	publishGoldCoinObj.value.specItemList = JSON.parse(JSON.stringify(list))
 }
-const changeNavi = (v) => {
-	isShowNavi.value = v
-}
+
+// 获取coinlist
+emitter.on('getCoinInfo', (obj) => {
+  // console.log(obj)
+  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+  formData.value.productName = obj.name
+  formData.value.productCategoryType = obj.type || ''
+  publishGoldCoinObj.value = JSON.parse(JSON.stringify(obj))
+  delete publishGoldCoinObj.value.id
+})
+
 const categoryChange = (type) => {
 	tabCategoryType.value = type
 	if(type === 'paper_money') {
 	  formData.value.productCategoryId = ''
-	  // formData.value.productName = ''
 	  formData.value.productCategoryType = ''
 	} else {
 		formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
@@ -746,7 +759,7 @@ const formDataVerificationA = () => {
     _MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
 	  //tabCategoryType.value === 'paper_money'
-	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinItemDTOList.value , msg: '请添加纪念币商品' },
+	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
       { value: (tabCategoryType.value === 'paper_money') ? pictureDetails : true, msg: '请上传图片' },
       { value: productName, msg: '请输入商品名称' },
       { value: unit, msg: '请选择单位' },
@@ -868,7 +881,7 @@ const submitHandle = async() => {
 		params.numbers = recognitionNumbers.value
 	}
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
-		params.publishGoldCoinItemDTOList = [publishGoldCoinItemDTOList.value]
+		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
 	isLoading.value = true
 	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
@@ -940,7 +953,11 @@ const gePublishDetailHandle = async(id) => {
   }
   if(orderType.value == 4) {
 	  tabCategoryType.value = 'gold_coin'
-	  publishGoldCoinItemDTOList.value = data.publishGoldCoinItemDTOList[0]
+	  const _publishGoldCoinObj = data.publishGoldCoinItemDTOList[0]
+	  publishGoldCoinObj.value = _publishGoldCoinObj
+	  if (coinListDom.value) {
+	    coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+	  }
   }
   formData.value.agreeDeal = true
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
@@ -978,8 +995,6 @@ onLoad((e) => {
 	  getPublishPackageDetailsHandle()
 	}
 })
-
-defineExpose({ isShowNavi  })
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
@@ -992,7 +1007,6 @@ defineExpose({ isShowNavi  })
   overflow: hidden;
   background: #F8F8F8;
   
-
   .numbers-box {
 	background: #F8F8F8;
 	border-radius: 12rpx;

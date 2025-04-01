@@ -1,9 +1,10 @@
 <!-- 纪念币 -->
 <template>
-  <uni-popup ref="popup" class="souvenir-coin-popup" type="right">
+  <!-- <uni-popup ref="popup" class="souvenir-coin-popup" type="right"> -->
+  <view class="souvenir-coin-popup">
     <custom-nav-bar :isShowBack="false">
       <template #left>
-        <view class="back-navi" @click="closePop">
+        <view class="back-navi" @click="reBack">
           <image class="back-button" src="/static/images/head/back_image.png"></image>
         </view>
       </template>
@@ -72,7 +73,7 @@
 						<view class="specification-row" v-for="(spe, i) in specificationList" ref="boxItem" :id="`specification${i}`" :key="`spe1-${i}`">
 						  	<view class="h-title">{{ spe.name }}<text v-if="spe.id == 1">（可多选）</text></view>
 						  	<view class="coin-item" v-for="(_item, _i) in spe.chilren" :key="`spe2-${_i}`" @click="setCurrent(_item, i)"  :class="_item.selected && 'active'">
-						  		<view class="img-box"><image :src="_item.imageUrl" @click="previewImage(_item.imageUrl, spe.id == 1 ? [_item.imageUrl] : _item.specificationsImageUrls)"></image></view>
+						  		<view class="img-box"><image :src="_item.imageUrl" mode="aspectFit" @click="previewImage(_item.imageUrl, spe.id == 1 ? [_item.imageUrl] : _item.specificationsImageUrls)"></image></view>
 						  		<view class="coin-name">{{ _item.specificationsName }}</view>
 						  	</view>
 							<view v-if="!spe.chilren || spe.chilren.length === 0" class="no-coin">
@@ -88,12 +89,14 @@
         </uni-collapse>
       </uni-section>
     </view>
-  </uni-popup>
+ </view>
+  <!-- </uni-popup> -->
 </template>
 
 
 <script setup>
 import { computed, ref, reactive, getCurrentInstance, nextTick } from "vue"
+import emitter from '@/utils/emitter'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { goldcoinYears, goldCoinCategory } from '@/api/information/publish.js'
 const emits = defineEmits(['callBack', '_changeNavi'])
@@ -154,15 +157,24 @@ const previewImage = (current, urls = null) => {
   })
 }
 
+const reBack = () => {
+  uni.navigateBack({ delta: 0 }) 
+}
+
 const submitCoin = () => {
   const params = {
 	year: yearValue.value,
 	categoryId: varietyValue.value,
 	category: varietyName.value,
-	specItemList: [...selectedList.value]
+	specItemList: [...selectedList.value],
+	name: `${yearValue.value}年${varietyName.value}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin'
   }
-  emits('callBack', params)
-  popup.value.close()	
+
+  
+  emitter.emit('getCoinInfo', params)
+  uni.navigateBack({ delta: 0 })
+  // emits('callBack', params)
+  // popup.value.close()
 }
 const getYear = () => {
   const myDate = new Date()
