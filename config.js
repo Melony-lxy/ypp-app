@@ -5,10 +5,9 @@ const config = {
 	//本地url地址
 	baseUrl: '/apibehind',
 	//测试环境url地址1.2.8版本上线,222
+	// baseUrl: 'http://1.15.232.172:8080', 
 	//正式环境内网url地址
 	// baseUrl: 'http://175.24.135.178:8080',
-	//测试环境
-	// baseUrl: 'http://1.15.232.172:8080',
 	// 应用信息
 	appInfo: {
 		name: "艺品品",

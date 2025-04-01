@@ -1,69 +1,66 @@
 <template>
 	<view>
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
-			<view class="pop-number-detail">
-				<view class="view-pop-head">
-					<text class="text-title">{{props.productName}}/{{title}}</text>
-					<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
-				</view>
-				<view class="view-yellow">
-					<view class="view-yellow1">
-						<text class="text-guanhao">{{guanhao}}</text>
-						<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
-						<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
+			<view class="pop-number-detail-big-box">
+				<view class="pop-number-detail">
+					<view class="view-pop-head">
+						<view class="view-tishi-heng"></view>
+						<text class="text-title">{{props.productName}}/{{title}}</text>
+						<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
 					</view>
-					<view class="view-white">
-						<view class="view-yellow-a">
-							<view class="view-yellow-a1">
-								<text class="text-yelow-jg">¥{{userPrice}}</text>
-								<text class="text-yelow-cktm">参考价格</text>
-							</view>
-							<view class="view-yellow-a2" v-if="!rateEdit">
-								<text class="text-ghbq">冠号标签</text>
-								<view class="view-tag-zs">
-									<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
+					<view class="view-yellow">
+						<view class="view-yellow1">
+							<text class="text-guanhao">{{guanhao}}</text>
+							<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
+							<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
+						</view>
+						<view class="view-white">
+							<view class="view-yellow-a">
+								<view class="view-yellow-a1">
+									<text class="text-yelow-jg">¥{{userPrice}}</text>
+									<text class="text-yelow-cktm">参考价格</text>
+								</view>
+								<view class="view-yellow-a2" v-if="!rateEdit">
+									<text class="text-ghbq">冠号标签</text>
+									<view class="view-tag-zs">
+										<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
+									</view>
+								</view>
+								<view class="view-yellow-a2" v-if="rateEdit">
+									<text class="text-xgpj">修改评级</text>
+									<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id" />
+									<label class="label-rate-qd" @click="clickRateQD">确定</label>
 								</view>
 							</view>
-							<view class="view-yellow-a2" v-if="rateEdit">
-								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id" />
-								<label class="label-rate-qd" @click="clickRateQD">确定</label>
+						</view>
+					</view>
+					<view class="view-remark" v-if="ifBeizhu">
+						<image class="image-edit" src="/static/images/first/edit.png" />
+						<text class="text-beizhu">备注</text>
+						<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
+						<text class="text-bianji">编辑</text>
+						<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
+					</view>
+					<view class="view-number-title" v-if="numberDetailList.length>1">
+						<text class="text-title-base text-title1">序号</text>
+						<text class="text-title-base text-title2">冠号</text>
+						<text class="text-title-base text-title3">标签</text>
+						<text class="text-title-base  text-title4">参考价格(元)</text>
+					</view>
+					<view class="view-number-list" v-if="numberDetailList.length>1">
+						<view v-for="(item,index) in numberDetailList">
+							<view class="view-number-list-ds" :class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
+								<text class="text-list-base text-title1">{{index+1}}</text>
+								<text class="text-list-base text-title2">{{item.number}}</text>
+								<view class="view-text-list-base">
+									<text class="tag-text-style" v-for="tagVo in item.loongBanknoteTagList">{{tagVo.name}}
+									</text>
+								</view>
+								<text class="text-list-base text-title4">{{formatLittleNumber(item.price)}}</text>
 							</view>
 						</view>
 					</view>
 				</view>
-				<view class="view-remark" v-if="ifBeizhu">
-					<image class="image-edit" src="/static/images/first/edit.png" />
-					<text class="text-beizhu">备注</text>
-					<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
-					<text class="text-bianji">编辑</text>
-					<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
-				</view>
-				<view class="view-number-title" v-if="numberDetailList.length>1">
-					<text class="text-title-base text-title1">序号</text>
-					<text class="text-title-base text-title2">冠号</text>
-					<text class="text-title-base text-title3">标签</text>
-					<text class="text-title-base  text-title4">参考价格(元)</text>
-				</view>
-				<view class="view-number-list" v-if="numberDetailList.length>1">
-					<view v-for="(item,index) in numberDetailList">
-						<view class="view-number-list-ds" :class="index%2==0?'view-number-list-shuang':'view-number-list-dan'">
-							<text class="text-list-base text-title1">{{index+1}}</text>
-							<text class="text-list-base text-title2">{{item.number}}</text>
-							<view class="view-text-list-base">
-								<text class="tag-text-style" v-for="tagVo in item.loongBanknoteTagList">{{tagVo.name}}
-								</text>
-							</view>
-							<text class="text-list-base text-title4">{{formatLittleNumber(item.price)}}</text>
-						</view>
-					</view>
-				</view>
-				<!-- <view v-if="ifYijia" class="view-yijia">
-					<image class="image-yijia" src="/static/images/warehouse/numberDetail/yjgnjqqd.png"></image>
-					<view class="view-yijia-little">
-						<label class="yijia-label">去议价</label>
-					</view>
-				</view> -->
 			</view>
 		</uni-popup>
 
@@ -361,22 +358,46 @@
 		font-style: normal;
 	}
 
+	.pop-number-detail-big-box {
+		width: 750rpx;
+		height: 100vh;
+		overflow-y: auto;
+	}
+
 	.pop-number-detail {
 		width: 750rpx;
-		height: 1246rpx;
+		min-height: 50vh;
 		background: #FFFFFF;
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
 		display: flex;
 		flex-direction: column;
 		position: relative;
+		margin-top: 50vh;
+		
+
 
 		.view-pop-head {
 			width: 750rpx;
-			height: 96rpx;
+			height: 150rpx;
+			padding-top: 60rpx;
 			display: flex;
 			align-items: center;
 			position: relative;
-
+			position: sticky;
+			top: 0;
+			z-index: 99;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			
+			.view-tishi-heng{
+				width: 72rpx;
+				height: 10rpx;
+				border-radius: 5rpx;
+				background: #d8d8d8;
+				position: absolute;
+				top: 16rpx;
+				left: 339rpx;
+			}
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
@@ -626,6 +647,9 @@
 			margin-top: 20rpx;
 			display: flex;
 			flex-direction: row;
+			position: sticky;
+			top: 150rpx;
+			z-index: 99;
 
 			.text-title-base {
 				font-family: PingFangSC, PingFang SC;
@@ -641,7 +665,7 @@
 		}
 
 		.view-number-list {
-			flex: 1;
+			// flex: 1;
 			overflow-y: scroll;
 
 			// background: #EA3752;
@@ -711,47 +735,6 @@
 
 		.text-title4 {
 			width: 168rpx;
-		}
-
-		.view-yijia {
-			width: 750rpx;
-			height: 242rpx;
-			display: flex;
-			position: relative;
-
-			.image-yijia {
-				width: 432rpx;
-				height: 96rpx;
-				margin-left: 96rpx;
-				position: absolute;
-			}
-
-			.view-yijia-little {
-				width: 750rpx;
-				height: 188rpx;
-				margin-top: 54rpx;
-				background: #FFFFFF;
-				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-
-				// border-style: solid;
-				.yijia-label {
-					width: 574rpx;
-					height: 90rpx;
-					margin-left: 96rpx;
-					margin-top: 40rpx;
-					background: #ABABAB;
-					border-radius: 52rpx;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 600;
-					font-size: 30rpx;
-					color: #FFFFFF;
-					line-height: 30rpx;
-
-					display: flex;
-					align-items: center;
-					justify-content: center;
-				}
-			}
 		}
 	}
 
