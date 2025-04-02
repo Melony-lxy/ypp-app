@@ -841,6 +841,7 @@ const submitPurchaseHanle = async () => {
 	]
 	const purParms = {
 	  id: id.value,
+	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
 	  priceModel,
 	  transactionMode,
 	  needTradeMargin,

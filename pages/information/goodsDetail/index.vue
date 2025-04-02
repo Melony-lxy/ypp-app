@@ -48,7 +48,7 @@
 			<image :src="`/static/images/information/salesOver.png`" mode="widthFix"></image>
 		</view>
 		<view class="finished-mark" v-if="dataObj.orderStatus === 1">
-			<image src="`/static/images/information/offShelf.png`" mode="widthFix"></image>
+			<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
 		</view>
         <view class="row">
           <view class="label">有效期</view>

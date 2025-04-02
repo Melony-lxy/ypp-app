@@ -3,9 +3,9 @@
     <!-- custom-nav-bar -->
     <custom-nav-bar>我的发布</custom-nav-bar>
     <view class="scroll-tab-menu">
-      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === i && 'active'" @click="tabClick(i)"
+      <view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === item.id  && 'active'" @click="tabClick(item.id)"
         :key='`menu-${i}`'>
-        <text class="name">{{ item }}</text>
+        <text class="name">{{ item.name }}</text>
       </view>
     </view>
     <view class="view-body">
@@ -102,13 +102,17 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish, offShelf, publishOrderMe, deleteShelf } from '@/api/information/publish.js'
+import { myPublishList, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { getUnitByNumType } from '@/utils/common.js'
 
 const paging = ref(null)
-const tabMenuList = ref(['在售', '已下架'])
+const tabMenuList = ref([
+	{ name: '在售', id: 0 },
+	// { name: '求购', id: 2 },
+	{ name: '已下架', id: 1 }
+])
 const current = ref(0)
 const editPricePop = ref(null)
 const inputWidth = ref(200)
@@ -135,9 +139,9 @@ const deleteItem = (item) => {
 	deletePopDom.value.open()
 }
 
-const tabClick = (i, item) => {
-  if (current.value != i) {
-    current.value = i
+const tabClick = (id) => {
+  if (current.value != id) {
+    current.value = id
   }
   paging.value.reload()
 }
@@ -207,9 +211,11 @@ const queryList = (pageNo, pageSize) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-
+  
+  .scroll-tab-menu { display: flex; }
   .menu-item {
-    width: 50% !important;
+    // width: 50% !important;
+	flex: 1;
     text-align: center;
   }
 
