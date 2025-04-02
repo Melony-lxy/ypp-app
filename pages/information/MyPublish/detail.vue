@@ -777,6 +777,7 @@ const formDataVerificationA = () => {
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
 	_MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
+	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
 	  { value: selectTagsList.value.length, msg: '请选择标签' },
 	  { value: purchaseArg, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
@@ -841,6 +842,7 @@ const submitPurchaseHanle = async () => {
 	]
 	const purParms = {
 	  id: id.value,
+	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
 	  priceModel,
 	  transactionMode,
 	  needTradeMargin,
@@ -854,6 +856,13 @@ const submitPurchaseHanle = async () => {
 	  tradingMarginRatio: _tradingMarginRatio.value/100,
 	  agreeDeal: true,
 	  purchaseOrderItemVOS:purchaseOrderItemVOSList
+	}
+	
+	if(tabCategoryType.value === 'paper_money') {
+		purParms.numbers = recognitionNumbers.value
+	}
+	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
+		purParms.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
 	const res = await savePurchaseOrder(purParms).catch(() => { isLoading.value = false }) 
 	if(res.code !== 200) return
