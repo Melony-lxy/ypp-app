@@ -17,6 +17,7 @@ const constant = {
 	userSign: 'vuex_user_sign',
 	status: 'vuex_status',
 	ifSpecial: 'vuex_if_special',
+	rewardPoint: 'vuex_reward_point',
 }
 
 export default constant

@@ -474,10 +474,11 @@ const getOrderDetailHandle = async (orderCode) => {
         },
     12: { 
           text: '物品损坏',
-          marginTitle: '保证金补偿',
+          marginTitle: '保证金',
           marginAmount: `¥${marginAmount}`,
-          msg1: '若此原因属实，您将获得保证金补偿', 
-          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
+          msg1: '将各自退回双方保证金', 
+		  msg2: ''
+          //msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
         },
     13: { 
           text: '不想要了',
@@ -513,10 +514,12 @@ const getOrderDetailHandle = async (orderCode) => {
         },
     12: { 
           text: '物品损坏',
-		  marginTitle: '保证金扣除',
-          marginAmount: `-¥${marginAmount}`,
-          msg1: violationRecord == 1 ? '' : '若此原因属实，您将扣除保证金补偿', 
-          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
+		  marginTitle: '保证金',
+          marginAmount: `¥${marginAmount}`,
+         // msg1: violationRecord == 1 ? '' : '将各自退回双方保证金',
+		  msg1: '将各自退回双方保证金', 
+		  msg2: ''
+         // msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
         },
     13: { 
           text: '不想要了',

@@ -43,7 +43,8 @@ const user = {
 		// userSign
 		userSign: storage.get(constant.userSign),
 		status: storage.get(constant.status),
-		ifSpecial: storage.get(constant.ifSpecial)
+		ifSpecial: storage.get(constant.ifSpecial),
+		rewardPoint: storage.get(constant.rewardPoint)
 	},
 
 	mutations: {
@@ -121,6 +122,10 @@ const user = {
 		SET_IF_SPECIAL: (state, ifSpecial) => {
 			state.ifSpecial = ifSpecial
 			storage.set(constant.ifSpecial, ifSpecial)
+		},
+		SET_REWARD_POINT: (state, rewardPoint) => {
+			state.rewardPoint = rewardPoint
+			storage.set(constant.rewardPoint, rewardPoint)
 		}
 	},
 
@@ -174,6 +179,7 @@ const user = {
 					const userSign = (userIfNull || user.userSign == "") ? "" : user.userSign
 					const status = (userIfNull || user.userSign == "0") ? "" : user.status
 					const ifSpecial = (userIfNull || user.ifSpecial == "") ? "" : user.ifSpecial
+					const rewardPoint = (userIfNull || user.rewardPoint == null) ? 0 : user.rewardPoint
 
 
 					commit('SET_USER_ID', userId)
@@ -193,6 +199,7 @@ const user = {
 					commit('SET_USER_SIGN', userSign)
 					commit('SET_STATUS', status)
 					commit('SET_IF_SPECIAL', ifSpecial)
+					commit('SET_REWARD_POINT', rewardPoint)
 
 
 					resolve(res)
@@ -228,6 +235,7 @@ const user = {
 					commit('SET_USER_SIGN', "")
 					commit('SET_STATUS', "")
 					commit('SET_IF_SPECIAL', "")
+					commit('SET_REWARD_POINT', 0)
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -263,6 +271,7 @@ const user = {
 					commit('SET_USER_SIGN', "")
 					commit('SET_STATUS', "")
 					commit('SET_IF_SPECIAL', "")
+					commit('SET_REWARD_POINT', 0)
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');

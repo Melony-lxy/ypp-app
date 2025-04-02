@@ -45,7 +45,7 @@
 		      <text class="nick">{{ dataInfo.afterSaleDetailVO.refundUserName }}</text>
 		      <text class="tel">{{ dataInfo.afterSaleDetailVO.refundUserPhone }}</text>
 		    </view>
-		    <view class="address-row">{{ dataInfo.afterSaleDetailVO.refundUserCity }} {{ dataInfo.afterSaleDetailVO.refundUserAddress }}</view>
+		    <view class="address-row">{{ dataInfo.afterSaleDetailVO.refundUserAddress }}</view>
 		  </view>
 		  <!-- 卖家发货 -->
           <view class="addressee-info" v-else>
@@ -142,8 +142,8 @@ const submitHandle = async () => {
 const copyClipboar = async(value) => {
     let _value = ''
 	if(dataInfo.value.orderStatus == 99004) {
-	  const { refundUserName, refundUserPhone, refundUserCity, refundUserAddress} = dataInfo.afterSaleDetailVO
-	  _value = `${refundUserName}, \n${refundUserPhone}, \n${refundUserCity}${refundUserAddress}`
+	  const { refundUserName, refundUserPhone, refundUserCity, refundUserAddress} = dataInfo.value.afterSaleDetailVO
+	  _value = `${refundUserName}, \n${refundUserPhone}, \n${refundUserAddress}`
 	} else {
 	 const { addressUserName, addressUserPhone, address } = dataInfo.value
 	 _value = `${addressUserName}, \n${addressUserPhone}, \n${address}`	

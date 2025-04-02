@@ -45,7 +45,7 @@
 			<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
 		</view>
 		<view class="finished-mark" v-if="isFromIndex && dataObj.orderStatus !== 0">
-			<image :src="`/static/images/information/salesOver.png`" mode="widthFix"></image>
+			<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
 		</view>
 		<view class="finished-mark" v-if="dataObj.orderStatus === 1">
 			<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
