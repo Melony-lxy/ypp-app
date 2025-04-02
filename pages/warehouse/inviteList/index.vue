@@ -16,16 +16,9 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-	import {
-		getInvitedList
-	} from '@/api/member/member.js'
+	import { ref } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { getInvitedList } from '@/api/member/member.js'
 	const invitedVOs = ref([]);
 	const clickBack = () => {
 		uni.navigateBack({
@@ -39,7 +32,7 @@
 	onLoad(() => {
 		getInvitedList().then(res => {
 			// console.log('res1:' + JSON.stringify(res))
-			if(res.code==200){
+			if (res.code == 200) {
 				invitedVOs.value = res.data;
 			}
 		})

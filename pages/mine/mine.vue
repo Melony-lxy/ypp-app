@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="5" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
+		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="5" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -33,20 +33,20 @@
 					{{ifMember?'立即邀请':'成为共创会员'}}
 					<image class="image-extend-yellow" src="/static/images/mine/extend-dark-yellow.png"></image>
 				</view>
-				<view v-if="!ifMember" class="view-member-3">
+				<view v-if="ifMember" class="view-member-3">
 					<image class="image-member-dui" src="/static/images/mine/gouxuan.png"></image>
 					成为共创会员，邀请他人注册，分享发展红利
 				</view>
-				<view v-if="ifMember" class="view-member-4">
+				<view v-if="!ifMember" class="view-member-4">
 					<view class="view-member-4-little">
-						<view class="view-yyqrs-text">
+						<view class="view-yyqrs-text" @click="clickInviteList">
 							已邀请人数
 							<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
 						</view>
 						<view class="view-yyqrs-count">{{inviterCount}}</view>
 					</view>
 					<view class="view-member-4-little" style="margin-left: 14px;">
-						<view class="view-yyqrs-text">
+						<view class="view-yyqrs-text" @click="clickPoints">
 							积分
 							<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
 						</view>
@@ -68,7 +68,7 @@
 						<view @click="ifWalletLook=!ifWalletLook" class="text-zhye">账户余额(元)
 							<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
 						</view>
-						<view class="view-go-tixian">
+						<view class="view-go-tixian" @click="withdrawalHandle">
 							去提现
 							<image class="image-grey-extend" src="/static/images/mine/extend-light-grey.png"></image>
 						</view>
@@ -89,22 +89,22 @@
 			<view class="view-wdjy">
 				<view class="text-wdjy">我的交易</view>
 				<view class="view-box-list">
-					<view class="view-jiayi-little-box">
+					<view class="view-jiayi-little-box" @click="clickJump('/pages/order/myBought/index')">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
 						我买到的
 						<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
 					</view>
-					<view class="view-jiayi-little-box">
+					<view class="view-jiayi-little-box" @click="clickJump('/pages/order/mySold/index')">
 						<image class="image-maidao" src="/static/images/mine/maichu.png"></image>
 						我卖出的
 						<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
 					</view>
-					<view class="view-jiayi-little-box">
+					<view class="view-jiayi-little-box" @click="clickJump('/pages/discussPrice/sellerPrice/index')">
 						<image class="image-maidao" src="/static/images/mine/yijia.png"></image>
 						我的议价
 						<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
 					</view>
-					<view class="view-jiayi-little-box">
+					<view class="view-jiayi-little-box" @click="clickJump('/pages/information/MyPublish/index')">
 						<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
 						我的发布
 					</view>
@@ -122,7 +122,7 @@
 			</view>
 			<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="dataList">
 				<template v-slot:default="item">
-					<view class="view-sp-box">
+					<view class="view-sp-box" @click="goToProductDetail(item.id)">
 						<image class="image-sp-ge" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png'" mode="widthFix" />
 						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
 						<view class="text-box">
@@ -146,6 +146,10 @@
 			</custom-waterfalls-flow>
 		</z-paging>
 		<MemberInvite v-if="showMemberInvite" @close="closePopupMember" />
+		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
+			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+		</custom-confirm>
+		<image v-if="ifShowTop" @click="clickUpTop" class="image-up" src="/static/images/mine/up-to-top.png"></image>
 	</view>
 </template>
 
@@ -183,6 +187,7 @@
 	//分页相关参数
 	const dataList = ref([]);
 	const pagingMine = ref(null);
+	const ifShowTop = ref(false);
 
 	//瀑布流
 	const waterfallsFlowRef = ref(null);
@@ -197,6 +202,30 @@
 	//会员
 	const showMemberInvite = ref(false);
 
+	//提现前实名认证
+	const authenticationPopDom = ref(null);
+	const withdrawalHandle = () => {
+		const isAuthentication = store.state.user.finishLevel >= 2
+		if (!isAuthentication) {
+			authenticationPopDom.value.open()
+			return
+		}
+		uni.navigateTo({
+			url: '/pages/withdrawal/account'
+		})
+	};
+	const goToAuth = () => {
+		uni.navigateTo({
+			url: '/pages/information/personalNmaeAuth/index'
+		})
+	};
+	const clickJump = (url) => {
+		uni.navigateTo({
+			url
+		})
+	};
+
+
 	//接口调用
 	const queryList = (pageNo, pageSize) => {
 		const params = {
@@ -204,24 +233,29 @@
 			pageNum: pageNo,
 			pageSize: pageSize
 		}
-		publishOrderMe(params).then((res) => {
-			console.log("res: " + JSON.stringify(res));
-			// pagingMine.value.complete(res.data.rows || [])
-			const newItems = res.data.rows;
-			newItems.forEach(item => {
-				item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]);
-				//关闭默认图片展示，使用自己的图片样式
-				item.hide = true;
-				item.identifyType = 4;
-			});
-			if (res.data.hasNext) {
-				pagingMine.value.completeByNoMore(newItems, false);
-			} else {
-				pagingMine.value.completeByNoMore(newItems, true);
-			}
-		}).catch(res => {
-			pagingMine.value.complete(false)
-		})
+		if (tabType.value === 1) {
+			publishOrderMe(params).then((res) => {
+				// console.log("res: " + JSON.stringify(res));
+				const newItems = res.data.rows;
+				newItems.forEach(item => {
+					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]);
+					//关闭默认图片展示，使用自己的图片样式
+					item.hide = true;
+				});
+				if (res.data.hasNext) {
+					pagingMine.value.completeByNoMore(newItems, false);
+				} else {
+					pagingMine.value.completeByNoMore(newItems, true);
+				}
+			}).catch(res => {
+				pagingMine.value.complete(false)
+			}).finally(() => {
+
+			})
+		} else {
+			pagingMine.value.completeByNoMore([], true);
+		}
+
 	};
 
 	//伸缩头部
@@ -237,15 +271,29 @@
 	const clickTab = (type) => {
 		if (tabType.value === type) return
 		tabType.value = type;
-	}
+		pagingMine.value.reload().then(res => {
+			console.log('reload执行完毕！！！')
+			waterfallsFlowRef.value.refresh();
+		});
+
+	};
 
 	const scrollMethod = (e) => {
 		const scrollTop = e.detail.scrollTop;
 		if (scrollTop <= 41) {
 			ifLittleHead.value = false;
+			ifShowTop.value = false;
 		} else {
 			ifLittleHead.value = true;
+			ifShowTop.value = true;
 		}
+	};
+	const pullMethod = () => {
+		console.log('加来刷新了');
+		waterfallsFlowRef.value.refresh();
+	};
+	const clickUpTop = () => {
+		pagingMine.value.scrollToTop();
 	};
 
 	const clickInvite = () => {
@@ -264,6 +312,17 @@
 			});
 		}
 	};
+	const clickInviteList = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/inviteList/index'
+		});
+	};
+	const clickPoints = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/inviteList/points'
+		});
+	};
+
 
 	const clickMemberJieshi = (e) => {
 		uni.hideTabBar();
@@ -272,22 +331,23 @@
 	const closePopupMember = () => {
 		showMemberInvite.value = false;
 		uni.showTabBar();
-	}
+	};
 	const gotoWarehouse = () => {
 		uni.navigateTo({
 			url: '/pages/warehouse/myWarehouse/index'
 		});
-	}
+	};
 
-
-
-
-
-
-
+	const goToProductDetail = (id) => {
+		uni.navigateTo({
+			url: `/pages/information/goodsDetail/index?id=${id}`
+		})
+	};
 
 	const initData = () => {
-		store.dispatch('GetIOSInfo');
+		store.dispatch('GetIOSInfo').then(res => {
+			console.log("res: " + JSON.stringify(res));
+		});
 		bargainingCount2().then(res => {
 			discussCount.value = res.data[0];
 		});
@@ -449,9 +509,18 @@
 			background-size: 100% 100%;
 			margin: 0 14px;
 			position: relative;
-			padding: 14px 10px;
+			padding: 14px 10px 0;
 			border-radius: 6px;
 			overflow: hidden;
+
+			.image-medal {
+				width: 122px;
+				height: 84px;
+				position: absolute;
+				right: 0;
+				top: 0;
+				z-index: 1;
+			}
 
 			.view-member-1 {
 				height: 24px;
@@ -499,14 +568,7 @@
 				}
 			}
 
-			.image-medal {
-				width: 122px;
-				height: 84px;
-				position: absolute;
-				right: 0;
-				top: 0;
-				z-index: 1;
-			}
+
 
 			.view-member-3 {
 				font-weight: 400;
@@ -515,7 +577,10 @@
 				line-height: 12px;
 				display: flex;
 				align-items: center;
-				margin-top: 10px;
+				margin-top: 13px;
+				position: relative;
+				z-index: 9;
+				margin-bottom: 13px;
 
 				.image-member-dui {
 					width: 14px;
@@ -526,7 +591,8 @@
 
 			.view-member-4 {
 				display: flex;
-				margin-top: 9px;
+				margin-top: 7px;
+				margin-bottom: 8px;
 
 				.view-member-4-little {
 					font-weight: 400;
@@ -887,5 +953,13 @@
 				}
 			}
 		}
+	}
+
+	.image-up {
+		width: 32px;
+		height: 32px;
+		position: fixed;
+		right: 13px;
+		bottom: 120px;
 	}
 </style>
