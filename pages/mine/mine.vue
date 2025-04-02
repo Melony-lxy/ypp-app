@@ -33,11 +33,11 @@
 					{{ifMember?'立即邀请':'成为共创会员'}}
 					<image class="image-extend-yellow" src="/static/images/mine/extend-dark-yellow.png"></image>
 				</view>
-				<view v-if="ifMember" class="view-member-3">
+				<view v-if="!ifMember" class="view-member-3">
 					<image class="image-member-dui" src="/static/images/mine/gouxuan.png"></image>
 					成为共创会员，邀请他人注册，分享发展红利
 				</view>
-				<view v-if="!ifMember" class="view-member-4">
+				<view v-if="ifMember" class="view-member-4">
 					<view class="view-member-4-little">
 						<view class="view-yyqrs-text" @click="clickInviteList">
 							已邀请人数
