@@ -107,6 +107,7 @@
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/warehouse/numberDefaultDetail/index',
+					'/pages/warehouse/myWarehouse/index',
 					'/pages/information/MyPublish/detail',
 					'/pages/first/searchNumber/searchNumber'
 				]

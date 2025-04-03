@@ -206,10 +206,16 @@
 		deleteStock(addForm.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
-				uni.reLaunch({
-					url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg
+				// uni.reLaunch({
+				// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg
+				// });
+				uni.navigateBack({
+					delta: 1
 				});
-	
+				const obj = {
+					msg: res.msg
+				};
+				uni.$emit('reloadMyWarehouse', obj);
 			}
 		})
 	};

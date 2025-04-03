@@ -34,10 +34,9 @@
 						<image v-if="item.opType==1" class="delete-image" src="/static/images/warehouse/record/delete.png">
 						</image>
 						<label class="label-shenhe" v-if="item.opType==2">审核中…</label>
-						<image v-if="item.matchSuccessList&&item.matchSuccessList.length>0" class="delete-image" src="/static/images/warehouse/record/ppcg.png">
-						</image>
-						<image v-if="item.newlyAddedTag100List&&item.newlyAddedTag100List.length>0" class="delete-image" style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/bbzxz.png">
-						</image>
+						<image v-if="item.newlyAddedTail8SameList&&item.newlyAddedTail8SameList.length>0" class="delete-image" style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/pei8tong.png" />
+						<image v-else-if="item.newlyAddedTag100List&&item.newlyAddedTag100List.length>0" class="delete-image" style="width: 160rpx; margin-left: -194rpx;" src="/static/images/warehouse/record/bbzxz.png" />
+						<image v-else-if="item.matchSuccessList&&item.matchSuccessList.length>0" class="delete-image" src="/static/images/warehouse/record/ppcg.png" />
 					</view>
 				</view>
 			</z-paging>

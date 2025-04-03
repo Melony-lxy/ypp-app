@@ -7,7 +7,7 @@
 		<view class="view-body">
 			<view class="view-list-box" v-for="item in invitedVOs">
 				<image class="image-touxiang" :src="item.avatar||'/static/images/profile.png'" />
-				<text class="text-nicheng">收藏玩家9533</text>
+				<text class="text-nicheng">{{item.nickName||'未知'}}</text>
 				<text class="text-phone">注册时间：{{item.createTime}}</text>
 				<text class="text-shijian">+{{item.reward}}</text>
 			</view>

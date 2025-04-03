@@ -177,7 +177,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { warehouseStatistic } from '@/api/product/productTemp.js';
 	import { ref, computed, onMounted } from "vue";
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import Pei8Tong from '@/components/pei8Tong/Pei8Tong.vue';
 	import AddBaby from '@/components/addBaby/AddBaby.vue';
@@ -359,42 +359,41 @@
 		popupPeihaoSelf8t.value.close()
 	}
 
-	onLoad((options) => {
-		if (options) {
-			recordDetailId.value = options.recordDetailId || '';
-			matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
-			tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
-			tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
-			tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
-			let msg = options.msg || '';
-			if (tail8SameList.value.length > 0) {
-				setTimeout(() => {
-					popupPeihao8t.value = true;
-				}, 500);
+	const reloadMyWarehouse = (options) => {
+		// console.log('页面刷新000')
+		// console.log("options: " + JSON.stringify(options));
+		pagingWarehouse.value.reload();
 
-			} else if (tag100AddedList.value.length > 0) {
-				setTimeout(() => {
-					popupPeihao100.value.open();
-				}, 500);
+		recordDetailId.value = options.recordDetailId || '';
+		matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
+		tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
+		tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
+		tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
+		let msg = options.msg || '';
+		if (tail8SameList.value.length > 0) {
+			popupPeihao8t.value = true;
+		} else if (tag100AddedList.value.length > 0) {
+			popupPeihao100.value.open();
+		} else if (matchSuccessList.value.length > 0) {
+			popupPeihao.value.open();
+		} else if (tail8SameSelfList.value.length > 0) {
+			popupPeihaoSelf8t.value.open();
+		} else if (msg) {
+			uni.showToast({
+				title: msg,
+				icon: 'none'
+			})
+		} else {}
+	}
 
-			} else if (matchSuccessList.value.length > 0) {
-				setTimeout(() => {
-					popupPeihao.value.open();
-				}, 500);
 
-			} else if (tail8SameSelfList.value.length > 0) {
-				setTimeout(() => {
-					popupPeihaoSelf8t.value.open();
-				}, 500);
-
-			} else if (msg) {
-				uni.showToast({
-					title: msg,
-					icon: 'none'
-				})
-			} else {}
-		}
+	onLoad(() => {
+		uni.$on('reloadMyWarehouse', reloadMyWarehouse);
 	});
+
+	onUnload(() => {
+		uni.$off('reloadMyWarehouse', reloadMyWarehouse)
+	})
 </script>
 
 <style lang="scss" scoped>
