@@ -10,7 +10,7 @@
 		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 		        <view class="swiper-item" :class="'swiper-item' + index">
 				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.jpg`" mode="heightFix"></image></template>
-		          <image v-else class="banner-img" :src="item" mode="heightFix"></image>
+		          <image v-else class="banner-img" :src="item" mode="aspectFit"></image>
 		        </view>
 		      </swiper-item>
 		    </swiper>
