@@ -377,7 +377,7 @@
 		}
 	};
 	const clickManage = () => {
-		uni.switchTab({
+		uni.navigateTo({
 			url: '/pages/warehouse/myWarehouse/index'
 		});
 

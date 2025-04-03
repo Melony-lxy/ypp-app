@@ -590,7 +590,7 @@
 		const pages = getCurrentPages()
 		if (pages.length === 1) {
 			uni.switchTab({
-				url: '/pages/warehouse/myWarehouse/index'
+				url: '/pages/mine/mine'
 			})
 			return true // 返回 true 阻止默认返回行为
 		}

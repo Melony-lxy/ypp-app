@@ -19,7 +19,7 @@ function splashScreenView() {
 	})
 
 	// 绘制图片（根据需要调整位置和大小）
-	mainView.drawBitmap('/static/logo/069678c2ea998991187e717ec0509007.gif', {
+	mainView.drawBitmap('/static/logo/kpy-ypp.gif', {
 		top: '0px',
 		left: '0px',
 		width: '100%',

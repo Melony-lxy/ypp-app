@@ -16,6 +16,14 @@ export function getInvitedList() {
 	})
 }
 
+// 查看会员积分列表
+export function getPoints() {
+	return request({
+		url: '/member/record/points',
+		method: 'get'
+	})
+}
+
 // 注册会员
 export function registryMember(data) {
 	return request({

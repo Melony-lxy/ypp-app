@@ -45,7 +45,7 @@
 
 
 <script setup>
-import { computed, ref, reactive, defineExpose } from "vue"
+import { computed, ref, reactive } from "vue"
 import BindingCertificate from './BindingCertificate.vue'
 import emitter from '@/utils/emitter'
 const emits = defineEmits(['updateParentCoinList'])

@@ -178,9 +178,9 @@
 			});
 			// #endif
 
-			try {
-				uni.$emit('reloadMyWarehouse');
-			} catch(err) {};
+			// try {
+			// 	uni.$emit('reloadMyWarehouse');
+			// } catch(err) {};
 
 			jumpToPage();
 
