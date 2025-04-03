@@ -8,7 +8,7 @@
 				<customNomore />
 			</template>
 			<view class=" mine-header-big">
-				<image class="image-setting" src="/static/images/mine/gear.png"></image>
+				<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
 				<image class="image-avatar" :src="avatar"></image>
 				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
 				<view class="view-nickname">{{nickName}}</view>
@@ -65,7 +65,7 @@
 					<view class="view-wallet-warehouse view-wallet">
 						<view class="text-wdqb">我的钱包</view>
 						<view class="text-wsjs">{{ifWalletLook?totalAmount:'*****'}}</view>
-						<view @click="ifWalletLook=!ifWalletLook" class="text-zhye">账户余额(元)
+						<view @click="clickViewBalance" class="text-zhye">账户余额(元)
 							<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
 						</view>
 						<view class="view-go-tixian" @click="withdrawalHandle">
@@ -75,7 +75,7 @@
 					</view>
 					<view class="view-wallet-warehouse view-warehouse">
 						<view class="text-wdqb">我的仓库</view>
-						<view class="text-wsjs">{{ifWarehouseLook?'1234567.00':'*****'}}</view>
+						<view class="text-wsjs">{{ifWarehouseLook?warehouseAssets:'*****'}}</view>
 						<view @click="ifWarehouseLook=!ifWarehouseLook" class="text-zhye">总库存估值(元)
 							<image class="image-eye" :src="ifWarehouseLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
 						</view>
@@ -150,11 +150,33 @@
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
 		<image v-if="ifShowTop" @click="clickUpTop" class="image-up" src="/static/images/mine/up-to-top.png"></image>
+		<view>
+			<uni-popup ref="popupCkZhiyin" type="right" @change="changeZhiyinPop">
+				<view class="view-tishi-box" @click="clickCloseCkZhiyin"k>
+					<view class="view-wdck">
+						<view class="text-wdqb">我的仓库</view>
+						<view class="text-wsjs">*****</view>
+						<view @click="ifWarehouseLook=!ifWarehouseLook" class="text-zhye">总库存估值(元)
+							<image class="image-eye" src="/static/images/mine/close-eye.png"></image>
+						</view>
+						<view class="view-go-tixian">
+							查看宝贝
+							<image class="image-grey-extend" src="/static/images/mine/extend-light-grey.png"></image>
+						</view>
+					</view>
+					<image class="image-shou" src="/static/images/mine/shou.png"></image>
+					<view class="view-white-zi">我的仓库移动到这里了，</view>
+					<view class="view-white-zi">来这里添加宝贝哟～</view>
+					<label class="label-zdl" >我知道了</label>
+				</view>
+
+			</uni-popup>
+		</view>
 	</view>
 </template>
 
 <script setup>
-	import { ref, computed } from 'vue';
+	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
@@ -163,6 +185,7 @@
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
 	import { publishOrderMe } from '@/api/information/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
+	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
 
 	//用户参数
@@ -183,6 +206,7 @@
 	const totalAmount = ref(0);
 	const totalCount = ref(0);
 	const balanceAmt = ref(0);
+	const warehouseAssets = ref(0);
 
 	//分页相关参数
 	const dataList = ref([]);
@@ -204,6 +228,10 @@
 
 	//提现前实名认证
 	const authenticationPopDom = ref(null);
+
+	//仓库指引
+	const popupCkZhiyin = ref(null);
+
 	const withdrawalHandle = () => {
 		const isAuthentication = store.state.user.finishLevel >= 2
 		if (!isAuthentication) {
@@ -213,6 +241,14 @@
 		uni.navigateTo({
 			url: '/pages/withdrawal/account'
 		})
+	};
+	const clickViewBalance = () => {
+		const isAuthentication = store.state.user.finishLevel >= 2
+		if (!isAuthentication) {
+			authenticationPopDom.value.open()
+			return
+		}
+		ifWalletLook.value = !ifWalletLook.value;
 	};
 	const goToAuth = () => {
 		uni.navigateTo({
@@ -224,6 +260,21 @@
 			url
 		})
 	};
+	const clickSetting = () => {
+		uni.showToast({
+			icon: 'none',
+			title: '火速开发中，敬请期待'
+		})
+	}
+	const clickCloseCkZhiyin = () => {
+		popupCkZhiyin.value.close();
+	}
+	const changeZhiyinPop = (e) => {
+		if (!e.show) {
+			uni.setStorageSync('open_warehouse_tishi', 1);
+			uni.showTabBar();
+		}
+	}
 
 
 	//接口调用
@@ -289,7 +340,6 @@
 		}
 	};
 	const pullMethod = () => {
-		console.log('加来刷新了');
 		waterfallsFlowRef.value.refresh();
 	};
 	const clickUpTop = () => {
@@ -356,15 +406,24 @@
 			sellCount.value = res.data.sellerTotalCount;
 		});
 		statisticsOrderCountAndAmount({ userId: userId.value }).then(res => {
-			// console.log("statisticsOrderCountAndAmount res: " + JSON.stringify(res));
 			totalAmount.value = res.data.totalAmount;
 			totalCount.value = res.data.totalCount;
 		});
 		balanceQuery({ userId: userId.value }).then(res => {
-			// console.log("balanceQuery res: " + JSON.stringify(res));
 			balanceAmt.value = res.data.accountVOS.balanceAmt;
 		});
+		getWarehouseAssets().then(res => {
+			warehouseAssets.value = res.data || 0;
+		});
 	};
+
+	onMounted(() => {
+		let tishiFlag = uni.getStorageSync('open_warehouse_tishi');
+		if (!tishiFlag) {
+			popupCkZhiyin.value.open();
+			uni.hideTabBar();
+		}
+	});
 	onShow(() => {
 		initData();
 	});
@@ -961,5 +1020,111 @@
 		position: fixed;
 		right: 13px;
 		bottom: 120px;
+	}
+
+	.view-tishi-box {
+		// border: 1px solid red;
+		height: 250px;
+		width: calc(100vw - 20px);
+		margin: 256px 10px 0;
+		padding-top: 162px;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		font-family: PingFangSC, PingFang SC;
+
+		.view-wdck {
+			// border: 1px solid green;
+			height: 98px;
+			width: calc((100vw - 36px) * 0.5);
+			position: absolute;
+			top: 0;
+			right: 8px;
+			background: url('/static/images/mine/white_juxing.png');
+			background-size: 100% 100%;
+			background-repeat: no-repeat;
+			padding: 25px 20px;
+
+			.text-wdqb {
+				font-weight: 600;
+				font-size: 12px;
+				color: #2C2E3A;
+				line-height: 12px;
+			}
+
+			.text-wsjs {
+				font-weight: bold;
+				font-size: 13px;
+				color: #2C2E3A;
+				line-height: 13px;
+				margin-top: 8px;
+			}
+
+			.text-zhye {
+				font-weight: 400;
+				font-size: 10px;
+				color: #ABABAB;
+				line-height: 10px;
+				margin-top: 4px;
+				display: inline-flex;
+				align-items: center;
+
+				.image-eye {
+					width: 12px;
+					height: 8px;
+					margin-left: 2px;
+				}
+			}
+
+			.view-go-tixian {
+				font-weight: 400;
+				font-size: 11px;
+				color: #ABABAB;
+				line-height: 11px;
+				display: flex;
+				align-items: center;
+				position: absolute;
+				top: 25px;
+				right: 25px;
+
+				.image-grey-extend {
+					width: 6px;
+					height: 10px;
+					margin-left: 2px;
+				}
+			}
+		}
+
+		.image-shou {
+			width: 51px;
+			height: 89px;
+			position: absolute;
+			top: 75px;
+			left: calc(50vw - 20px);
+		}
+
+		.view-white-zi {
+			font-weight: 400;
+			font-size: 15px;
+			color: #FFFFFF;
+			line-height: 21px;
+		}
+
+		.label-zdl {
+			width: 106px;
+			height: 36px;
+			border-radius: 6px;
+			border: 1px solid #FFC400;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			font-weight: 600;
+			font-size: 14px;
+			color: #FFC400;
+			line-height: 20px;
+			margin-top: 8px;
+		}
 	}
 </style>

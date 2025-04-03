@@ -220,3 +220,11 @@ export function textRecognitionText(data) {
 		productType: null
 	})
 }
+// 查询仓库总资产  
+export function getWarehouseAssets() {
+	return request({
+		url: '/product/productTemp/assets',
+		method: 'get',
+		productType: null
+	})
+}
