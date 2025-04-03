@@ -182,7 +182,7 @@
               <block v-if="(orderStatus === 99001)">
                 <!-- <button class="btn btn-confirm">处理售后</button> -->
                 <button class="btn" @click="refuseDom.openPop(afterSaleDetailVO)">拒绝</button>
-                <button class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意</button>
+                <button class="btn btn-confirm" @click="afterSalesSecond(afterSaleDetailVO)">同意</button>
               </block>
 			  
 			  <block v-if="orderStatus === 99002">
@@ -215,7 +215,7 @@
 			  <!-- 平台介入中 -->
 			  <block v-if="orderStatus === 99008">
 			  	 <button class="btn" v-if="dataInfo.orderStatusDesc === '平台介入中'" @click="goAdduceEvidence(afterSaleDetailVO)">去举证</button>
-			  	 <button v-if="afterSaleDetailVO.platformScenario === '002' || afterSaleDetailVO.platformScenario === '001'" class="btn btn-confirm" @click="agreeSetting(afterSaleDetailVO)">同意售后</button>
+			  	 <button v-if="afterSaleDetailVO.platformScenario === '002' || afterSaleDetailVO.platformScenario === '001'" class="btn btn-confirm" @click="afterSalesSecond(afterSaleDetailVO)">同意售后</button>
 				 <button v-if="afterSaleDetailVO.platformScenario === '006'" class="btn btn-confirm" @click="afterSalesConfirmPop.open()">确认收货同意退款</button>
 			  </block>
             </view>
@@ -248,8 +248,29 @@
 	</custom-confirm>
 	
 	<!-- 同意pop -->
-	<custom-confirm ref="agreeConfirmPop" title="售后确认" @sumitEvent="confirmAfterSalesHandle">
+<!-- 	<custom-confirm ref="agreeConfirmPop" title="售后确认" @sumitEvent="confirmAfterSalesHandle">
 	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
+	</custom-confirm> -->
+	
+	<!-- 同意pop -->
+	<custom-confirm ref="agreeConfirmPop" title="同意售后" @sumitEvent="agreeSetting">
+	  <view class="reason-box">
+		  <view class="cell-row">
+			 <view class="label-left">售后原因</view>
+			 <view class="value-right">{{ afterSaleDetailVO.afterSaleReasonDesc }}</view>
+		  </view>
+		  <view class="cell-row" v-if="reBackMapMReason">
+		  	  <view class="label-left">{{ reBackMapMReason.marginTitle }}</view>
+		  	  <view class="value-right">{{ reBackMapMReason.marginAmount }}</view>
+		  </view>
+		  <view class="cell-row">
+		  	  <view class="label-left">退款金额:</view>
+		  	  <view class="value-right"><text class="org-color">¥{{ afterSaleDetailVO.refundAmt }}</text></view>
+		  </view>
+		  <view class="margin-tip" v-if="reBackMapMReason">{{ reBackMapMReason.msg1 }}</view>
+	  </view>
+	  <view class="second-confirm">是否确定同意该订单售后？</view>
+	  <!-- 请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？ -->
 	</custom-confirm>
   </view>
 </template>
@@ -267,6 +288,7 @@ import PayPop from '@/components/payPop/PayPop.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import { createChatEvent, getPublishPackageItemDTOList, deepCopy } from '@/utils/common.js'
+import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 import { computed, reactive, ref, nextTick } from 'vue'
 const orderStatus = ref('')
 const pageType = ref(1) //1：我买到的 2:我卖出的
@@ -342,14 +364,24 @@ const goOrderDetail = () => {
   	url: `/pages/order/orderDetail/index?orderStatus=${orderStatus.value}&orderCode=${orderCode.value}&pageType=${pageType.value}`
   })
 }
-
+//售后同意二次确认pop 
+const afterSalesSecond = () => {
+	agreeConfirmPop.value.open()
+	// clickItemObj.value = itemRow
+	// const _afterSaleVO = itemRow.afterSaleInfoVO
+	// _afterSaleInfoVO.value = _afterSaleVO
+	// if(itemRow.needMargin) {
+	//   const reBackReasonMapSeller = getReasonMapSeller(itemRow.marginAmount, itemRow.violationRecord)
+	//   reBackMapMReason.value =  reBackReasonMapSeller[_afterSaleVO.afterSaleReasonId]
+	// }	
+}
 //售后同意
 const agreeRefundDom = ref(null)
 const agreeConfirmPop = ref(null)
 const showAgreePop = ref(false)
 const selectGoodsStatusDom = ref(false)
-const agreeSetting = async (_afterSaleVO) => {
-  const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleVO
+const agreeSetting = async () => {
+  const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = afterSaleDetailVO.value
   // 退货退款
   if (afterSaleTypeId === 1) {
     showAgreePop.value = true
@@ -362,7 +394,8 @@ const agreeSetting = async (_afterSaleVO) => {
   if (afterSaleReasonId === 21) { //仅退款[未收到货]
     selectGoodsStatusDom.value.openPop(afterSaleCode)
   } else { // 直接同意[仅退款和商家协商一致]
-    agreeConfirmPop.value.open()
+    // agreeConfirmPop.value.open()
+	confirmAfterSalesHandle()
   }
 }
 // 直接同意[仅退款和商家协商一致]
@@ -464,86 +497,8 @@ const getOrderDetailHandle = async (orderCode) => {
   orderStatus.value = dataInfo.value.orderStatus
   const  { marginAmount, violationRecord, needMargin } =  dataInfo.value
   const { afterSaleReasonId } =  afterSaleDetailVO.value
-  const reBackReasonMapBuyer = {
-    11: { 
-          text: '与描述不符',
-          marginTitle: '保证金补偿',
-          marginAmount: `¥${marginAmount}`,
-          msg1: violationRecord == 1 ? '' : '若此原因属实，您将获得保证金补偿', 
-          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
-        },
-    12: { 
-          text: '物品损坏',
-          marginTitle: '保证金',
-          marginAmount: `¥${marginAmount}`,
-          msg1: '将各自退回双方保证金', 
-		  msg2: ''
-          //msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到您的账户' : '售后完成后此保证金将转账到您的账户' 
-        },
-    13: { 
-          text: '不想要了',
-          marginTitle: '扣除保证金',
-          marginAmount: `-¥${marginAmount}`,
-          msg1: '由于您是违约方，将扣除您的保证金', 
-          msg2: '' 
-        },
-    14: { 
-          text: '与商家协商一致',
-		  marginTitle: '保证金',
-		  marginAmount: `¥${marginAmount}`,
-          msg1: '将各自退回双方保证金', 
-          msg2: '' 
-        },
-    21: { text: '未发货',
-          marginTitle: violationRecord ? '保证金补偿' : '扣除保证金',
-          marginAmount: violationRecord ? `¥${marginAmount}` : `-¥${marginAmount}`,
-          msg1: (violationRecord === 0) ? '由于卖家发货时间还在有效期内，将扣除您的保证金' : '由于卖家超时未发货，您将获得保证金补偿', 
-          msg2: violationRecord ? '由于卖家违约，此保证金已转账到您的账户' : '' 
-        },
-    22: { text: '未收到货', msg1: '', msg2: '' },
-    23: { text: '与商家协商一致', msg1: '将各自退回双方保证金', msg2: '',marginTitle: '保证金', marginAmount: `¥${marginAmount}`}
-  }
-  
-  const reBackReasonMapSeller = {
-    11: { 
-          text: '与描述不符',
-		  marginTitle: '保证金扣除',
-          marginAmount: `-¥${marginAmount}`,
-          msg1:  '若此原因属实，您将扣除保证金补偿', 
-          msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
-        },
-    12: { 
-          text: '物品损坏',
-		  marginTitle: '保证金',
-          marginAmount: `¥${marginAmount}`,
-         // msg1: violationRecord == 1 ? '' : '将各自退回双方保证金',
-		  msg1: '将各自退回双方保证金', 
-		  msg2: ''
-         // msg2: violationRecord ? '由于卖家超时发货违约，此保证金已转账到买家的账户' : '售后完成后此保证金将转账到买家的账户' 
-        },
-    13: { 
-          text: '不想要了',
-          marginTitle: '保证金补偿',
-          marginAmount: `¥${marginAmount}`,
-          msg1: '由于买家是违约方，您将收到保证金补偿', 
-          msg2: '' 
-        },
-    14: { 
-          text: '与商家协商一致',
-		  marginTitle: '保证金', 
-		  marginAmount: `¥${marginAmount}`,
-          msg1: '将各自退回双方保证金', 
-          msg2: '' 
-        },
-    21: { text: '未发货',
-          marginTitle: violationRecord ? '扣除保证金' : '保证金补偿',
-          marginAmount: violationRecord ? `-¥${marginAmount}` : `¥${marginAmount}`,
-          msg1: (violationRecord === 0) ? '由于您发货时间还在有效期内，将扣除买家的保证金' : '由于您超时未发货，买家将获得保证金补偿', 
-          msg2: violationRecord ? '由于您违约，此保证金已转账到买家的账户' : '' 
-        },
-    22: { text: '未收到货', msg1: '', msg2: '' },
-    23: { text: '与商家协商一致', marginAmount: marginAmount, msg1: '将各自退回双方保证金', msg2: '',  marginTitle: '保证金', marginAmount: `¥${marginAmount}` }
-  }
+  const reBackReasonMapBuyer = getReasonMapBuyer(marginAmount, violationRecord)
+  const reBackReasonMapSeller = getReasonMapSeller(marginAmount, violationRecord)
   
   if(needMargin) { 
 	 reBackMapMReason.value =  (pageType.value == 1) ? reBackReasonMapBuyer[afterSaleReasonId]
@@ -580,7 +535,6 @@ onLoad((e) => {
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-
 .disabled {
   background: #C2C2C2;
   color: #fff;
@@ -596,6 +550,40 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
   
+  .reason-box {
+    background: #F8F8F8;
+    border-radius: 12rpx;
+    padding: 24rpx 16rpx;
+    margin-bottom: 20rpx;
+    .margin-tip {
+  	font-weight: 400;
+  	font-size: 26rpx;
+  	color: #BF7D2B;
+  	text-align: right;
+  	margin-top: -12rpx;
+    }
+  
+    .cell-row {
+  	  display: flex;
+  	  justify-content: space-between;
+  	  margin-bottom: 12rpx;
+  	  
+  	  .label-left {
+  		font-size: 28rpx;
+  		color: #2C2E3A;  
+  	  }
+  	  
+  	  .value-right {
+  		 font-weight: 600;
+  		 font-size: 28rpx;
+  		 color: #2C2E3A; 
+  		 
+  		 .org-color {
+  			color: #FF5500; 
+  		 }
+  	  }
+    }
+  }
   .detail-btn {
 	width: 168rpx;
 	height: 56rpx;

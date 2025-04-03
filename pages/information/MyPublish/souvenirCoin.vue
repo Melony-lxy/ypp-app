@@ -150,7 +150,7 @@ function $(selecter, proxy) {
 
 //预览
 const previewImage = (current, urls = null) => {
-  console.log(urls)
+  // console.log(urls)
   uni.previewImage({
   	current,
   	urls: urls ? urls : [current]
@@ -162,15 +162,25 @@ const reBack = () => {
 }
 
 const submitCoin = () => {
+  const _specItemList = selectedList.value.map(item => {
+	const { coinSet, imageUrl, selected, specificationsName} = item
+	 return {
+		coinSet,
+		imageUrl,
+		selected,
+		specificationsName
+	 } 
+  })
   const params = {
 	year: yearValue.value,
 	categoryId: varietyValue.value,
 	category: varietyName.value,
-	specItemList: [...selectedList.value],
+	specItemList: [..._specItemList],
 	name: `${yearValue.value}年${varietyName.value}`, id: 'dc2456b4c0c246eeadfa8161e394f96a', type: 'gold_coin'
   }
 
-  
+  // console.log(params)
+  // return
   emitter.emit('getCoinInfo', params)
   uni.navigateBack({ delta: 0 })
   // emits('callBack', params)

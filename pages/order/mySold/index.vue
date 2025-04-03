@@ -178,7 +178,7 @@
               <!-- 待处理 -->
 			<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
 			  <button class="btn" @click="openRefusePop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, 1)">拒绝</button>
-			  <button class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意</button>
+			  <button class="btn btn-confirm" @click="afterSalesSecond(item[idefOrderInfoVO(item.orderSource)])">同意</button>
 			</block>
 			<!-- 已拒绝 -->
 			<template v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
@@ -211,7 +211,7 @@
 				    <!-- 平台介入结束 -->
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'" class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
 						<!-- platformScenario  002 同意售后  006确认收货同意退款 -->
-					<button v-if="['001', '002'].includes(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario)" class="btn btn-confirm" @click="agreeSetting(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">同意售后</button>
+					<button v-if="['001', '002'].includes(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario)" class="btn btn-confirm" @click="afterSalesSecond(item[idefOrderInfoVO(item.orderSource)])">同意售后</button>
 					<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.platformScenario === '006'" class="btn btn-confirm" @click="confirmReturnItemHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">确认收货同意退款</button>
 				 </block>
 			</block>
@@ -262,10 +262,25 @@
 	<custom-confirm ref="interceptionShipmentPop" title="售后确认" @sumitEvent="interceptionShipmentHanle">
 	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
 	</custom-confirm>
-	
 	<!-- 同意pop -->
-	<custom-confirm ref="agreeConfirmPop" title="售后确认" @sumitEvent="confirmAfterSalesHandle">
-	  请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
+	<custom-confirm ref="agreeConfirmPop" title="同意售后" @sumitEvent="agreeSetting">
+	  <view class="reason-box">
+		  <view class="cell-row">
+			 <view class="label-left">售后原因</view>
+			 <view class="value-right">{{ _afterSaleInfoVO.afterSaleReasonDesc }}</view>
+		  </view>
+		  <view class="cell-row" v-if="reBackMapMReason">
+		  	  <view class="label-left">{{ reBackMapMReason.marginTitle }}</view>
+		  	  <view class="value-right">{{ reBackMapMReason.marginAmount }}</view>
+		  </view>
+		  <view class="cell-row">
+		  	  <view class="label-left">退款金额:</view>
+		  	  <view class="value-right"><text class="org-color">¥{{ clickItemObj.totalPrice }}</text></view>
+		  </view>
+		  <view class="margin-tip" v-if="reBackMapMReason">{{ reBackMapMReason.msg1 }}</view>
+	  </view>
+	  <view class="second-confirm">是否确定同意该订单售后？</view>
+	  <!-- 请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？ -->
 	</custom-confirm>
 	
 	<uni-popup ref="inputDialog" type="dialog">
@@ -292,6 +307,7 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { getReasonMapSeller } from '@/utils/reason.js'
 const inputDialog = ref(null)
 const isShowLoaing = ref(true)
 const tabMenuList = ref([])
@@ -536,12 +552,26 @@ const isShowNewEvidenceTip = (dataItem) => {
 	const { orderStatus, afterSaleInfoVO } = dataItem
 	return (orderStatus === 99008) && (afterSaleInfoVO && afterSaleInfoVO.isNewBuyerEvidence)
 }
+//售后同意二次确认pop 
+const afterSalesSecond = (itemRow) => {
+	agreeConfirmPop.value.open()
+	clickItemObj.value = itemRow
+	const _afterSaleVO = itemRow.afterSaleInfoVO
+	_afterSaleInfoVO.value = _afterSaleVO
+	if(itemRow.needMargin) {
+	  const reBackReasonMapSeller = getReasonMapSeller(itemRow.marginAmount, itemRow.violationRecord)
+	  reBackMapMReason.value =  reBackReasonMapSeller[_afterSaleVO.afterSaleReasonId]
+	}	
+}
+
 //售后同意
+const clickItemObj = ref(null)
 const agreeRefundDom = ref(null)
 const showAgreePop = ref(false)
+const reBackMapMReason = ref(null)
 const selectGoodsStatusDom = ref(false)
-const agreeSetting = async (_afterSaleVO) => {
-	const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleVO
+const agreeSetting = async () => {
+	const { afterSaleCode, afterSaleTypeId, afterSaleReasonId } = _afterSaleInfoVO.value
 	// 退货退款
 	if(afterSaleTypeId === 1) {
 	  showAgreePop.value = true
@@ -554,8 +584,8 @@ const agreeSetting = async (_afterSaleVO) => {
 	if(afterSaleReasonId === 21) { //未收到货
 		selectGoodsStatusDom.value.openPop(afterSaleCode) 
 	} else { // 直接同意[仅退款和商家协商一致]
-	   _afterSaleInfoVO.value = _afterSaleVO
-	   agreeConfirmPop.value.open()
+	   //agreeConfirmPop.value.open()
+	   confirmAfterSalesHandle()
 	}
 }
 // 直接同意[仅退款和商家协商一致]
@@ -638,7 +668,6 @@ defineExpose({ isShowPop })
 
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";
-
 .container {
   width: 750rpx;
   height: 100vh;
@@ -649,6 +678,45 @@ defineExpose({ isShowPop })
   background: #f8f8f8;
 }
 
+  .second-confirm {
+	 font-weight: 600;
+	 font-size: 30rpx;
+	 color: #2C2E3A; 
+  }
+.reason-box {
+  background: #F8F8F8;
+  border-radius: 12rpx;
+  padding: 24rpx 16rpx;
+  margin-bottom: 20rpx;
+  .margin-tip {
+	font-weight: 400;
+	font-size: 26rpx;
+	color: #BF7D2B;
+	text-align: right;
+	margin-top: -12rpx;
+  }
+
+  .cell-row {
+	  display: flex;
+	  justify-content: space-between;
+	  margin-bottom: 12rpx;
+	  
+	  .label-left {
+		font-size: 28rpx;
+		color: #2C2E3A;  
+	  }
+	  
+	  .value-right {
+		 font-weight: 600;
+		 font-size: 28rpx;
+		 color: #2C2E3A; 
+		 
+		 .org-color {
+			color: #FF5500; 
+		 }
+	  }
+  }
+}
 ::v-deep {
 	.uni-countdown__splitor,
 	.uni-countdown__number { color: #bf7d2b !important;}
