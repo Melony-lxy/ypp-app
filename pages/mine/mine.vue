@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="5" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
+		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -152,7 +152,7 @@
 		<image v-if="ifShowTop" @click="clickUpTop" class="image-up" src="/static/images/mine/up-to-top.png"></image>
 		<view>
 			<uni-popup ref="popupCkZhiyin" type="right" @change="changeZhiyinPop">
-				<view class="view-tishi-box" @click="clickCloseCkZhiyin"k>
+				<view class="view-tishi-box" @click="clickCloseCkZhiyin" k>
 					<view class="view-wdck">
 						<view class="text-wdqb">我的仓库</view>
 						<view class="text-wsjs">*****</view>
@@ -167,7 +167,7 @@
 					<image class="image-shou" src="/static/images/mine/shou.png"></image>
 					<view class="view-white-zi">我的仓库移动到这里了，</view>
 					<view class="view-white-zi">来这里添加宝贝哟～</view>
-					<label class="label-zdl" >我知道了</label>
+					<label class="label-zdl">我知道了</label>
 				</view>
 
 			</uni-popup>
@@ -177,7 +177,7 @@
 
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
@@ -323,7 +323,7 @@
 		if (tabType.value === type) return
 		tabType.value = type;
 		pagingMine.value.reload().then(res => {
-			console.log('reload执行完毕！！！')
+			// console.log('reload执行完毕！！！')
 			waterfallsFlowRef.value.refresh();
 		});
 
@@ -427,6 +427,7 @@
 	onShow(() => {
 		initData();
 	});
+
 	onLoad(() => {
 		uni.getSystemInfo({
 			success: (res) => {

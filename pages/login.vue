@@ -178,10 +178,6 @@
 			});
 			// #endif
 
-			// try {
-			// 	uni.$emit('reloadMyWarehouse');
-			// } catch(err) {};
-
 			jumpToPage();
 
 		} catch (err) {
