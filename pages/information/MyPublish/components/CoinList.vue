@@ -11,7 +11,7 @@
     <template v-else>
       <view class="coin-item" v-for="(_item, _i) in coinList" :key="`pro-${_i}`">
         <view class="img-box">
-          <image :src="_item.imageUrl"></image>
+          <image :src="_item.imageUrl" mode="aspectFit"></image>
         </view>
         <view class="coin-right">
           <view class="coin-name">{{ _item.specificationsName }}</view>

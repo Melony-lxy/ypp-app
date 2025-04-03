@@ -18,10 +18,19 @@ const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const unit = ref('')
 const unitList = ref([])
-const UNIT_ARR = ['张','组','刀','捆','版','本','套','枚','包','盒','箱','卷','件','条','封','个']
-unitList.value = UNIT_ARR.map((text, i) => ({ text, value: i }))
+const UNIT_ARR = ref([])
+// const UNIT_ARR = ['张','组','刀','捆','版','本','套','枚','包','盒','箱','卷','件','条','封','个']
+// unitList.value = UNIT_ARR.map((text, i) => ({ text, value: text }))
+
 
 const openPop = (v) => {
+  console.log(v)
+  const _unitList = (v.tabCategoryType === 'gold_coin') ? ['枚', '板','套']  
+														: ['张','组','刀','捆']
+														
+  unitList.value = _unitList.map((text, i) => ({ text, value: text }))
+
+  unit.value = v.unit
   popup.value.open()
 }
 
@@ -32,15 +41,7 @@ const checkboxChange = (e)=> {
 	emits('callBack', e.detail.data.text)
 	closePop()
 }
-// const submitHandle = (parent) => {
-// 	const { transactionUnitPrice} = data.value
-// 	const params = {
-// 		transactionUnitPrice,
-// 	}
 
-// 	emits('callBack', params)
-// 	closePop()
-// }
 defineExpose({ openPop })
 </script>
 

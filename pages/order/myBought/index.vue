@@ -244,7 +244,7 @@
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
              <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-			  <button class="btn btn-confirm" @click="openPop(receiveOrderConfirm), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">确认收货</button>
+			 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
             </view>
           </block>
           <!-- 待签收 -->
@@ -284,8 +284,39 @@
 	<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
 	  卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
 	</custom-confirm>
-	<custom-confirm ref="receiveOrderConfirm" title="确认收货" @sumitEvent="receiveOrderItemsHandle">
-	  <view style="text-align: center;">是否确定您的货品已收到？</view>
+	<custom-confirm ref="receiveOrderConfirm" title="确认收到货了吗" @sumitEvent="receiveOrderItemsHandle">
+	  <view>
+		<view class="avatar-info">
+		  <image class="avatar" :src="clickItemRow.sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
+		  <view class="user-name">{{ clickItemRow.sellerNickName }}</view>
+		</view>
+		<!-- 议价订单 -->
+		<view v-if="clickOrderSource === '001'">
+		  <view class="pro-info">商品名称：{{ clickItemRow.productName }}</view>
+		  <view class="selected-info" style="margin: 10rpx 0 -25rpx;">
+		    <view class="selected-title">成交冠号(共{{ clickItemRow.totalCount }} {{ getUnitByNumType(1) }})</view>
+		    <view class="selected-main">
+		      {{ getCrownNumbers(clickItemRow.crownNumbers) }}
+		    </view>
+		    <view class="total-price">
+		        <text class="t1">成交总价:</text>
+		        <text class="t2">¥{{ clickItemRow.totalPrice }}</text>
+		    </view>
+		  </view>
+		</view>
+		<!-- 发布订单 -->
+		<view class="publish-pro-info" v-if="['002', '003'].includes(clickOrderSource)" style="margin-bottom: -35rpx;">
+		  <view class="img-box">
+		    <image class="img" :src="clickItemRow.itemImageUrl || clickItemRow.pictureDetails.split(',')[0]" mode="aspectFit"></image>
+		  </view>
+		  <view class="right-info">
+		    <view class="title">{{ clickItemRow.productName }}</view>
+		    <view class="desc" v-if="clickItemRow.descriptionDetails">{{ clickItemRow.descriptionDetails }}</view>
+		    <view class="price"><text class="unit">¥</text><text class="value">{{ clickItemRow.totalPrice}}</text>
+		    </view>
+		  </view>
+		</view>
+	  </view>
 	</custom-confirm>
 	<!-- 支付 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
@@ -577,6 +608,13 @@ const setIsShowPop = (v) => {
   isShowPop.value = v
 }
 
+const clickItemRow = ref(null)
+const clickOrderSource = ref('')
+const confirmReceiver = (itemRow, _orderSource) => {
+	clickItemRow.value = itemRow
+	clickOrderSource.value = _orderSource
+	receiveOrderConfirm.value.open()
+}
 //确认收货
 const receiveOrderConfirm = ref(null)
 const receiveOrderItemsHandle = async() => {

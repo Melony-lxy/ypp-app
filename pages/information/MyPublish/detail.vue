@@ -163,14 +163,10 @@
 		  			</view>
 		  </block>
 		  
-		  
-		  <!-- 普通发布 只有纸币有 -->
+		  <!-- 普通发布 -->
 		  <view class="section-card" v-if="orderType*1 !== 2" style="padding-bottom: 4rpx;">
-			<template v-if="tabCategoryType === 'paper_money'">
-				<view class="title-h1">添加图片详情</view>
-				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
-			</template>
-		
+			<view class="title-h1">添加图片详情</view>
+			<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 			<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
 			  placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
 		  </view>
@@ -182,7 +178,7 @@
 			<view class="cell-row">
 			  <view class="label">单位</view>
 			  <view class="value ver-mid">
-				<view class="choose-unit" @tap="selectUnitDom.openPop()">
+				<view class="choose-unit" @tap="selectUnitDom.openPop({ tabCategoryType, unit: normalOtherData.unit })">
 					<text v-if="normalOtherData.unit" style="color:#2C2E3A">{{ normalOtherData.unit }}</text>
 					<text v-else>请选择</text>
 					<uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
@@ -237,14 +233,14 @@
           <view class="label">交易方式</view>
           <view class="value">
             <view class="radio-box">
-              <view class="radio-cell" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-              <view class="radio-cell" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
+              <view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
+              <view class="radio-cell" style="margin-bottom: 0;"  :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
 			  <text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
             </view>
           </view>
         </view>
 		
-       <view class="cell-row-spe">
+       <view class="cell-row-spe" v-if="formData.transactionMode">
           <view class="label">
 			  交易保证金 
 			 <view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block;">
@@ -258,7 +254,7 @@
             </view>
           </view>
         </view>
-		<block v-if="formData.needTradeMargin == 1">
+		<block v-if="formData.transactionMode && formData.needTradeMargin == 1">
         <view class="progress-box">
           <view class="progress-value">
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
@@ -268,7 +264,7 @@
         </view>
         <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
         </block>
-		<view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
+		<view v-if="formData.transactionMode"><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
 	  </view>
 	
       <view class="section-card" style="padding-bottom: 4rpx;">
@@ -407,10 +403,8 @@ import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
-// import SelectArea from './components/SelectArea.vue'
 import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
-// import RateSelect from '@/components/rateSelect/RateSelect.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
@@ -654,13 +648,7 @@ const paperCallBack = (obj) => {
 	formData.value.productName = obj.name
 	formData.value.productCategoryType = obj.type || ''
 }
-const updateCoinList = (obj) => {
-	formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
-	formData.value.productName = obj.name
-	formData.value.productCategoryType = obj.type || ''
-	publishGoldCoinObj.value = JSON.parse(JSON.stringify(obj))
-	delete publishGoldCoinObj.value.id
-}
+
 //修改conin list参数
 const updateCoinArgList = (list) => {
 	publishGoldCoinObj.value.specItemList = JSON.parse(JSON.stringify(list))
@@ -669,6 +657,11 @@ const updateCoinArgList = (list) => {
 // 获取coinlist
 emitter.on('getCoinInfo', (obj) => {
   // console.log(obj)
+  if(obj.specItemList && obj.specItemList.length) {
+	const { specItemList } = obj
+	const isCoinSet = specItemList[0].coinSet
+	normalOtherData.value.unit = (isCoinSet || specItemList.length > 1) ? '套' : '枚'
+  }
   formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
   formData.value.productName = obj.name
   formData.value.productCategoryType = obj.type || ''
@@ -714,9 +707,7 @@ const handleOptionSelected = (arg) => {
 
 const checkChange = (props, value) => {
 	formData.value[props] = value
-	if(props === 'validityPeriodUnit') {
-		formData.value.validityPeriod = ''
-	}
+	if(props === 'validityPeriodUnit') formData.value.validityPeriod = ''
 }
 
 //编辑
@@ -893,6 +884,7 @@ const submitHandle = async() => {
 		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
 	isLoading.value = true
+	console.log(params)
 	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	                     : await saveNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	
