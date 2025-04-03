@@ -203,6 +203,28 @@
 		  </block>
 		   <!-- 待收货 2-->
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
+			<view class="time-row" style="margin-bottom: 10rpx;">
+				<view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">&nbsp;</view>
+			    <block v-else>
+					<view class="time" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
+	
+							卖家发货剩余时间:
+							<uni-countdown
+							style="display: inline-block;"
+							:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+							:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+							:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
+							:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
+							:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+					</view>
+					<template v-else>
+						<view class="wy-tip" v-if="item[idefOrderInfoVO(item.orderSource)].needMargin">
+							<uni-icons type="info" color="#ABABAB" size="16" />
+							<view style="flex: 1;">卖家可能因“发货超时”违约，平台将在24小时内进行核实，并赔付违约金至您的账户。</view>
+						</view>
+					</template>
+				</block>
+			</view>
 		    <view class="action-row">
 				<!-- 非担保交易 -->
 				<block v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
@@ -222,7 +244,7 @@
 				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
 				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
              <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-			  <button class="btn btn-confirm" @click="receiveOrderItemsHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认收货</button>
+			 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
             </view>
           </block>
           <!-- 待签收 -->
@@ -261,6 +283,40 @@
 	<!-- 取消订单pop -->
 	<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
 	  卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
+	</custom-confirm>
+	<custom-confirm ref="receiveOrderConfirm" title="确认收到货了吗" @sumitEvent="receiveOrderItemsHandle">
+	  <view>
+		<view class="avatar-info">
+		  <image class="avatar" :src="clickItemRow.sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
+		  <view class="user-name">{{ clickItemRow.sellerNickName }}</view>
+		</view>
+		<!-- 议价订单 -->
+		<view v-if="clickOrderSource === '001'">
+		  <view class="pro-info">商品名称：{{ clickItemRow.productName }}</view>
+		  <view class="selected-info" style="margin: 10rpx 0 -25rpx;">
+		    <view class="selected-title">成交冠号(共{{ clickItemRow.totalCount }} {{ getUnitByNumType(1) }})</view>
+		    <view class="selected-main">
+		      {{ getCrownNumbers(clickItemRow.crownNumbers) }}
+		    </view>
+		    <view class="total-price">
+		        <text class="t1">成交总价:</text>
+		        <text class="t2">¥{{ clickItemRow.totalPrice }}</text>
+		    </view>
+		  </view>
+		</view>
+		<!-- 发布订单 -->
+		<view class="publish-pro-info" v-if="['002', '003'].includes(clickOrderSource)" style="margin-bottom: -35rpx;">
+		  <view class="img-box">
+		    <image class="img" :src="clickItemRow.itemImageUrl || clickItemRow.pictureDetails.split(',')[0]" mode="aspectFit"></image>
+		  </view>
+		  <view class="right-info">
+		    <view class="title">{{ clickItemRow.productName }}</view>
+		    <view class="desc" v-if="clickItemRow.descriptionDetails">{{ clickItemRow.descriptionDetails }}</view>
+		    <view class="price"><text class="unit">¥</text><text class="value">{{ clickItemRow.totalPrice}}</text>
+		    </view>
+		  </view>
+		</view>
+	  </view>
 	</custom-confirm>
 	<!-- 支付 -->
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
@@ -352,6 +408,13 @@ const orderInfo_map = {
 	'001': 'bargainOrderInfoVO',
 	'002': 'packageOrderInfoVO',
 	'003': 'commonOrderInfoVO'
+}
+
+const timeup = () => {
+  let time = setTimeout(()=> {
+	  paging.value.reload()
+	  clearTimeout(time)
+  },1500)
 }
 
 const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
@@ -545,16 +608,25 @@ const setIsShowPop = (v) => {
   isShowPop.value = v
 }
 
+const clickItemRow = ref(null)
+const clickOrderSource = ref('')
+const confirmReceiver = (itemRow, _orderSource) => {
+	clickItemRow.value = itemRow
+	clickOrderSource.value = _orderSource
+	receiveOrderConfirm.value.open()
+}
 //确认收货
-const receiveOrderItemsHandle = async(orderCode) => {
-	const res = await receiveOrderItems({ orderCode })
+const receiveOrderConfirm = ref(null)
+const receiveOrderItemsHandle = async() => {
+	uni.showLoading({ title: '', mask: true })
+	const res = await receiveOrderItems({ orderCode: currentOrderCode.value })
 	if(res.code !== 200) return
+	cancelOrderPopDom.value.close()
 	uni.showToast({
 		title: '操作成功',
 		duration: 2000,
 	})
 	isShowLoaing.value = false
-	// paging.value.reload()
 	reLoadPage()
 }
 //倒计时
@@ -633,7 +705,16 @@ defineExpose({ isShowPop })
   -webkit-overflow-scrolling: touch;
   background: #f8f8f8;
 }
-
+.wy-tip {
+	color: #ABABAB; 
+	font-size: 24rpx; 
+	margin-bottom: 10rpx;
+	display: flex;
+	
+	.uni-icons {
+	  margin: 1rpx 4rpx 0 0;
+	}
+}
 .tradingMargin-info, .tradingMargin-amount {
 	font-size: 24rpx;
 	margin-bottom: 10rpx;

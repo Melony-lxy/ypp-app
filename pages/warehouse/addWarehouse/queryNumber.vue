@@ -155,9 +155,18 @@
 						title: '暂未配到8同号'
 					})
 				} else {
-					uni.reLaunch({
-						url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg + '&tail8SameSelfList=' + tail8SameSelfListStr
+					// uni.reLaunch({
+					// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg + '&tail8SameSelfList=' + tail8SameSelfListStr
+					// });
+					uni.navigateBack({
+						delta: 1
 					});
+					const obj = {
+						mag: res.mag,
+						tail8SameSelfList: tail8SameSelfList
+					};
+					// console.log("obj: " + JSON.stringify(obj));
+					uni.$emit('reloadMyWarehouse', obj);
 				}
 
 			}

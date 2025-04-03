@@ -55,11 +55,15 @@
 	 4: '多规格'
   })
   
-  defineProps({
+  const props = defineProps({
     item: {
       type: Object,
       default: () => ({})
-    }
+    },
+	pageFrom: {
+		type: String,
+		default: ''
+	}
   })
 
   const isShow = ref(false)
@@ -72,8 +76,10 @@
   }
   
   const goToDetail = (item)=> {
-	  uni.navigateTo({
-	  	url: `/pages/information/goodsDetail/index?id=${item.id}`
+	  //从首页出售中点击如果不是 0 其他都是 “售完了”标
+	  const isFromIndex = (props.pageFrom === 'index') ? 1 : 0
+ 	  uni.navigateTo({
+	  	url: `/pages/information/goodsDetail/index?id=${item.id}&isFromIndex=${isFromIndex}`
 	  })
   }
 </script>

@@ -220,10 +220,22 @@
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			let tail8SameListStr = encodeURIComponent(JSON.stringify(res.data.tail8SameList || []));
 			if (res.code == 200) {
-				uni.reLaunch({
-					url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg + '&recordDetailId=' + res.data.id +
-						'&matchSuccessList=' + matchSuccessListStr + '&tag100AddedList=' + tag100AddedListStr + '&tail8SameList=' + tail8SameListStr
+				// uni.reLaunch({
+				// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.data.msg + '&recordDetailId=' + res.data.id +
+				// 		'&matchSuccessList=' + matchSuccessListStr + '&tag100AddedList=' + tag100AddedListStr + '&tail8SameList=' + tail8SameListStr
+				// });
+				uni.navigateBack({
+					delta: 1
 				});
+				const obj = {
+					msg: res.data.msg,
+					recordDetailId: res.data.id,
+					matchSuccessList: matchSuccessListStr,
+					tag100AddedList: tag100AddedListStr,
+					tail8SameList: tail8SameListStr
+				};
+				// console.log("obj: " + JSON.stringify(obj));
+				uni.$emit('reloadMyWarehouse', obj);
 			}
 		}).finally(() => {
 			isRukuLoading.value = false;

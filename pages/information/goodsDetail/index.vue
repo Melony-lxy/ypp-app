@@ -44,6 +44,12 @@
 		<view class="finished-mark" v-if="_orderStatus">
 			<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
 		</view>
+		<view class="finished-mark" v-if="isFromIndex && dataObj.orderStatus !== 0">
+			<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
+		</view>
+		<view class="finished-mark" v-if="dataObj.orderStatus === 1">
+			<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
+		</view>
         <view class="row">
           <view class="label">有效期</view>
           <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
@@ -257,7 +263,11 @@ import { gePublishDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent } from '@/utils/common.js'
-//orderStatus 0：在售  1:已下架
+/**
+ * 黄俊定义的
+ * orderStatus
+ * 0：在售 1:已下架 2 锁定 3交易成功
+*/
 const current = ref(0)
 const swiperDotIndex = ref(0)
 const showAll = ref(false)
@@ -283,6 +293,7 @@ const _pageType = ref('') //6:求购
 const coinList = ref(null)
 const recognitionNumbers = ref('')
 const recognitionNumbersList = ref([])
+const isFromIndex = ref(false)
 const recognitionTotalNums = ref('')
 const MAP_TYPE= ref({
   0: '无封装',
@@ -450,6 +461,7 @@ onLoad(async(e) => {
   _orderStatus.value = e.orderStatus
   _pageType.value = e.pageType*1 || 0
   publishOrderId.value = e.id
+  isFromIndex.value =  !!(e.isFromIndex ==='1') 
   gePublishDetailHandle(e.id)
   isFinishedOrder.value = !!e.finished
   if(e.finished) {

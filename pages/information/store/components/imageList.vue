@@ -6,6 +6,7 @@
 	        v-for="(item, i) in state.columnData[colNum]"
 	        :key="`str${item.id}`"
 	        :item="item"
+			:pageFrom="pageFrom"
 	        @load="imageLoad"
 	      />
 	    </view>
@@ -37,6 +38,10 @@
 	  show: {
 		type: Boolean,
 		default: true
+	  },
+	  pageFrom: { 
+		type: String,
+		default: ''  
 	  }
   })
   const state = reactive({

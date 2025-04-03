@@ -181,7 +181,7 @@ const typeList = ref([
 //退货退款
 const reBackReasonList = ref([
   { text: '与描述不符', value: 11, msg: '若此原因属实，您将获得保证金补偿' },
-  { text: '物品损坏', value: 12, msg: '若此原因属实，您将获得保证金补偿' },
+  { text: '物品损坏', value: 12, msg: '将各自退回双方保证金' },
   { text: '不想要了', value: 13, msg: '由于您是违约方，将扣除您的保证金' },
   { text: '与商家协商一致', value: 14, msg: '将各自退回双方保证金' }
 ])

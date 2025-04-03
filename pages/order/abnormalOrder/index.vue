@@ -1,12 +1,13 @@
 <template>
   <view class="container">
     <!-- custom-nav-bar -->
-    <custom-nav-bar>异常订单</custom-nav-bar>
+    <custom-nav-bar>{{ dataInfo && dataInfo.orderStatusDesc }}订单</custom-nav-bar>
+	<!-- v-if="dataInfo.orderStatusDesc === '异常'" -->
     <view class="view-body" v-if="dataInfo">
       <view class="section-box bg">
-        <view class="title">异常订单</view>
+        <view class="title">{{ dataInfo.orderStatusDesc }}订单</view>
         <view class="desc">
-          此订单显示异常，如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
+          此订单显示{{ dataInfo.orderStatusDesc }}，{{ getMarginInfo }}如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
         </view>
         <view class="phone-row" @click="makePhoneCall">
           <image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660
@@ -48,6 +49,12 @@
             <label>成交总价:</label>
             <view class="value price">¥{{ dataInfo.totalPrice }}</view>
           </view>
+		  <view class="order-item" v-if="dataInfo.needMargin">
+		    <label>保证金:</label>
+		    <view class="value price">
+				¥{{ dataInfo.marginAmount }}
+			</view>
+		  </view>
           <view class="order-item">
             <label>订单编号:</label>
             <view class="value">{{ orderCode }} | <text class="color_deep" @click="copyClipboar(orderCode)">复制</text>
@@ -68,16 +75,18 @@
 </template>
 
 <script setup>
-import { ref, watchEffect } from 'vue'
+import { ref, watchEffect, computed } from 'vue'
 import { getSellerOrderDetail, getBuyerOrderDetail } from '@/api/order/order.js'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { getPublishPackageItemDTOList, makePhoneCall } from '@/utils/common.js'
+import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 const dataInfo = ref(null)
 const orderSource = ref('001')
 const orderCode = ref('')
 const imageList = ref([])
+const _pageType = ref('')
 
 const getOrderDetail = async (orderCode, pageType) => {
   uni.showLoading({ title: '' })
@@ -101,6 +110,22 @@ const getOrderDetail = async (orderCode, pageType) => {
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
 }
 
+const getMarginInfo = computed(() => {
+	//matchSpecialCare true 保证金归买家
+	// 当前订单由于卖家违约，已将违约金(XX元)赔付至您的账户 。  买家 
+	// 当前订单由于您违约，已将违约金(XX元)赔付至买家账户 。  卖家
+    const { orderStatusDesc, needMargin, matchSpecialCare, marginAmount } = dataInfo.value
+	if(!needMargin) return ''
+	let msg = ''
+	if(_pageType.value == 1) {
+		msg = matchSpecialCare ? `当前订单由于卖家违约，已将违约金(${marginAmount}元)赔付至您的账户` : `当前订单由于您违约，已将违约金(${marginAmount}元)赔付至卖家账户`
+	}
+	if(_pageType.value == 2) {
+		msg = matchSpecialCare ? `当前订单由于您违约，已将违约金(¥${marginAmount}元)赔付至买家账户` : `当前订单由于买家违约，已将违约金(${marginAmount}元)赔付至您的账户`
+	}
+	
+	return msg
+})
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -136,6 +161,7 @@ const goToPublishDetail = () => {
 
 onLoad((e) => {
   getOrderDetail(e.orderCode, e.pageType)
+  _pageType.value = e.pageType
   orderCode.value = e.orderCode
 })
 

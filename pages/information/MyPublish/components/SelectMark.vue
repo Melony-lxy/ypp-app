@@ -8,7 +8,7 @@
 		  <view class="tab-menu">
 		  	 <view class="tab-item" v-for="(item, index) in tabMenu" :class="(tabValue == index) && 'active'" @click="tabValue=index">{{ item }}</view>
 		  </view>
-		 {{ tabValue }}{{ isSetNew }} {{ selectTagsList }} 
+		 <!-- {{ tabValue }}{{ isSetNew }} {{ selectTagsList }} -->
 		  <view class="content-body">
 			<!-- 号码 -->
 			<template v-if="tabValue==0">

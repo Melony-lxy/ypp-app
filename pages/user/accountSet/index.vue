@@ -84,10 +84,10 @@
 				console.error('TUI 登出失败:', tuiErr);
 			}
 
-			// 返回上一页
-			uni.navigateBack({
-				delta: 1
-			});
+			//退出登录需要杀死所有tab页，否则会有页面展示老数据，不能及时更新
+			uni.reLaunch({
+				url: '/pages/index'
+			})
 
 		} catch (err) {
 			// 错误处理
@@ -189,6 +189,7 @@
 					align-items: center;
 					justify-content: space-between;
 					border-bottom: 1rpx solid #F3F3F3;
+
 					&:last-child {
 						border-bottom: none;
 					}

@@ -98,10 +98,16 @@
 			.then(res => {
 				// console.log("res: " + JSON.stringify(res));
 				if (res.code == 200) {
-					uni.reLaunch({
-						url: '/pages/warehouse/myWarehouse/index?msg=' + res.data
+					// uni.reLaunch({
+					// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.data
+					// });
+					uni.navigateBack({
+						delta: 2
 					});
-
+					const obj = {
+						msg: res.data
+					};
+					uni.$emit('reloadMyWarehouse', obj);
 				}
 			})
 			.catch(err => {
