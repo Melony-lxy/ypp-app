@@ -7,7 +7,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class=" mine-header-big">
+			<view class="mine-header-big">
 				<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
 				<image class="image-avatar" :src="avatar"></image>
 				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
@@ -16,7 +16,7 @@
 					<image class="image-extend-grey" src="/static/images/mine/extend-dark-grey.png"></image>
 				</view>
 			</view>
-			<view class=" mine-header-little" v-if="ifLittleHead">
+			<view class="mine-header-little" v-show="ifLittleHead">
 				<image class="image-setting" src="/static/images/mine/gear.png"></image>
 				<image class="image-avatar" :src="avatar"></image>
 				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
@@ -45,7 +45,7 @@
 						</view>
 						<view class="view-yyqrs-count">{{inviterCount}}</view>
 					</view>
-					<view class="view-member-4-little" style="margin-left: 14px;">
+					<view class="view-member-4-little" style="margin-left: 28rpx;">
 						<view class="view-yyqrs-text" @click="clickPoints">
 							积分
 							<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
@@ -56,7 +56,7 @@
 			</view>
 			<view class="view-count">
 				<view class="view-count-row1">
-					<view class="view-black">{{totalAmount}}</view>
+					<view class="view-black">{{balanceAmt}}</view>
 					<view class="view-grey">交易金额(元)</view>
 					<view class="view-black" style="margin-left: 20px;">{{totalCount}}</view>
 					<view class="view-grey">交易次数</view>
@@ -70,7 +70,7 @@
 						</view>
 						<view class="view-go-tixian" @click="withdrawalHandle">
 							去提现
-							<image class="image-grey-extend" src="/static/images/mine/extend-light-grey.png"></image>
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 						</view>
 					</view>
 					<view class="view-wallet-warehouse view-warehouse">
@@ -81,7 +81,7 @@
 						</view>
 						<view class="view-go-tixian" @click="gotoWarehouse">
 							查看宝贝
-							<image class="image-grey-extend" src="/static/images/mine/extend-light-grey.png"></image>
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 						</view>
 					</view>
 				</view>
@@ -120,6 +120,9 @@
 					<view v-if="tabType===2" class="view-select-line"></view>
 				</view>
 			</view>
+			<!-- <view style="height: 5000px;">
+				<view style="height: 100rpx; width: 100rpx; border: 1rpx solid; margin-top: 50rpx; margin-left: 100rpx;" v-for="i in 100"></view>
+			</view> -->
 			<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="dataList">
 				<template v-slot:default="item">
 					<view class="view-sp-box" @click="goToProductDetail(item.id)">
@@ -161,7 +164,7 @@
 						</view>
 						<view class="view-go-tixian">
 							查看宝贝
-							<image class="image-grey-extend" src="/static/images/mine/extend-light-grey.png"></image>
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 						</view>
 					</view>
 					<image class="image-shou" src="/static/images/mine/shou.png"></image>
@@ -187,6 +190,7 @@
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
+	import { getCalculateRatio } from '@/utils/common';
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -198,6 +202,8 @@
 	const rewardPoint = computed(() => store.state.user.rewardPoint);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 	const userId = computed(() => store.state.user.userId);
+
+	const topVo = ref(0);
 
 	//交易个数统计
 	const buyCount = ref(0);
@@ -261,10 +267,10 @@
 		})
 	};
 	const clickSetting = () => {
-		uni.showToast({
-			icon: 'none',
-			title: '火速开发中，敬请期待'
-		})
+		uni.navigateTo({
+			url: '/pages/user/accountSet/index'
+		});
+
 	}
 	const clickCloseCkZhiyin = () => {
 		popupCkZhiyin.value.close();
@@ -292,6 +298,7 @@
 					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]);
 					//关闭默认图片展示，使用自己的图片样式
 					item.hide = true;
+					// item.identifyType = 4;
 				});
 				if (res.data.hasNext) {
 					pagingMine.value.completeByNoMore(newItems, false);
@@ -331,7 +338,7 @@
 
 	const scrollMethod = (e) => {
 		const scrollTop = e.detail.scrollTop;
-		if (scrollTop <= 41) {
+		if (scrollTop <= topVo.value) {
 			ifLittleHead.value = false;
 			ifShowTop.value = false;
 		} else {
@@ -410,7 +417,7 @@
 			totalCount.value = res.data.totalCount;
 		});
 		balanceQuery({ userId: userId.value }).then(res => {
-			balanceAmt.value = res.data.accountVOS.balanceAmt;
+			balanceAmt.value = res.data.accountVOS[0].balanceAmt;
 		});
 		getWarehouseAssets().then(res => {
 			warehouseAssets.value = res.data || 0;
@@ -429,11 +436,9 @@
 	});
 
 	onLoad(() => {
-		uni.getSystemInfo({
-			success: (res) => {
-				console.log("res: " + JSON.stringify(res));
-			},
-		});
+		getCalculateRatio().then(res => {
+			topVo.value = 88 * res;
+		})
 	});
 </script>
 
@@ -457,66 +462,66 @@
 		}
 
 		.mine-header-big {
-			height: 138px;
+			height: 276rpx;
 			width: 100vw;
 			overflow: hidden;
 
 			.image-setting {
-				width: 22px;
-				height: 22px;
+				width: 44rpx;
+				height: 44rpx;
 				position: absolute;
-				top: 49px;
-				right: 13px;
+				top: 98rpx;
+				right: 26rpx;
 			}
 
 			.image-avatar {
-				width: 49px;
-				height: 49px;
+				width: 98rpx;
+				height: 98rpx;
 				border-radius: 100%;
 				position: absolute;
-				top: 76px;
-				left: 20px;
+				top: 152rpx;
+				left: 40rpx;
 			}
 
 			.image-vip-box {
-				width: 60px;
-				height: 60px;
+				width: 120rpx;
+				height: 120rpx;
 				position: absolute;
-				top: 70px;
-				left: 14px;
+				top: 140rpx;
+				left: 28rpx;
 			}
 
 			.view-nickname {
 				font-weight: 600;
-				font-size: 16px;
+				font-size: 32rpx;
 				color: #2C2E3A;
-				line-height: 16px;
+				line-height: 32rpx;
 				position: absolute;
-				top: 83px;
-				left: 79px;
+				top: 166rpx;
+				left: 158rpx;
 			}
 
 			.view-zshy {
 				font-weight: 400;
-				font-size: 12px;
+				font-size: 24rpx;
 				color: #656565;
-				line-height: 12px;
+				line-height: 24rpx;
 				position: absolute;
-				top: 107px;
-				left: 79px;
+				top: 214rpx;
+				left: 158rpx;
 				display: flex;
 				align-items: center;
 
 				.image-extend-grey {
-					width: 5px;
-					height: 8px;
-					margin-left: 6px;
+					width: 10rpx;
+					height: 16rpx;
+					margin-left: 12rpx;
 				}
 			}
 		}
 
 		.mine-header-little {
-			height: 97px;
+			height: 194rpx;
 			width: 100vw;
 			position: fixed;
 			top: 0;
@@ -526,40 +531,39 @@
 			background-size: 100% auto;
 			overflow-y: hidden;
 
-
 			.image-setting {
-				width: 22px;
-				height: 22px;
+				width: 44rpx;
+				height: 44rpx;
 				position: absolute;
-				top: 61px;
-				right: 13px;
+				top: 122rpx;
+				right: 26rpx;
 			}
 
 			.image-avatar {
-				width: 30px;
-				height: 30px;
+				width: 60rpx;
+				height: 60rpx;
 				border-radius: 100%;
 				position: absolute;
-				top: 58px;
-				left: 17px;
+				top: 116rpx;
+				left: 34rpx;
 			}
 
 			.image-vip-box {
-				width: 37px;
-				height: 37px;
+				width: 74rpx;
+				height: 74rpx;
 				position: absolute;
-				top: 54px;
-				left: 14px;
+				top: 108rpx;
+				left: 28rpx;
 			}
 
 			.view-nickname {
 				font-weight: 600;
-				font-size: 16px;
+				font-size: 32rpx;
 				color: #2C2E3A;
-				line-height: 16px;
+				line-height: 32rpx;
 				position: absolute;
-				top: 64px;
-				left: 55px;
+				top: 128rpx;
+				left: 110rpx;
 			}
 		}
 
@@ -567,15 +571,15 @@
 			background-image: url('/static/images/mine/member-background.png');
 			background-repeat: no-repeat;
 			background-size: 100% 100%;
-			margin: 0 14px;
+			margin: 0 28rpx;
 			position: relative;
-			padding: 14px 10px 0;
-			border-radius: 6px;
+			padding: 28rpx 20rpx 0;
+			border-radius: 12rpx;
 			overflow: hidden;
 
 			.image-medal {
-				width: 122px;
-				height: 84px;
+				width: 244rpx;
+				height: 168rpx;
 				position: absolute;
 				right: 0;
 				top: 0;
@@ -583,108 +587,107 @@
 			}
 
 			.view-member-1 {
-				height: 24px;
+				height: 48rpx;
 				background: linear-gradient(180deg, #FEEED7 0%, #FCD1A5 100%);
-				border-radius: 3px;
+				border-radius: 6rpx;
 				display: inline-flex;
 				align-items: center;
 
 				.image-big-v {
-					width: 27px;
-					height: 24px;
+					width: 54rpx;
+					height: 48rpx;
 				}
 
 				.text-cwhy {
 					font-weight: 500;
-					font-size: 12px;
+					font-size: 24rpx;
 					color: #67310D;
-					line-height: 12px;
+					line-height: 24rpx;
 				}
 
 				.image-question {
-					width: 14px;
-					height: 14px;
-					margin-left: 3px;
-					margin-right: 3px;
+					width: 28rpx;
+					height: 28rpx;
+					margin-left: 6rpx;
+					margin-right: 6rpx;
 				}
 			}
 
 			.view-member-2 {
 				font-weight: 600;
-				font-size: 14px;
+				font-size: 28rpx;
 				color: #FFC400;
-				line-height: 14px;
+				line-height: 28rpx;
 				display: inline-flex;
 				align-items: center;
 				position: absolute;
-				top: 19px;
-				right: 10px;
+				top: 38rpx;
+				right: 20rpx;
 				z-index: 1;
 
 				.image-extend-yellow {
-					width: 8px;
-					height: 12px;
-					margin-left: 2px;
+					width: 16rpx;
+					height: 24rpx;
+					margin-left: 4rpx;
 				}
 			}
 
-
-
 			.view-member-3 {
 				font-weight: 400;
-				font-size: 12px;
+				font-size: 24rpx;
 				color: #FDE9CF;
-				line-height: 12px;
+				line-height: 24rpx;
 				display: flex;
 				align-items: center;
-				margin-top: 13px;
+				margin-top: 26rpx;
 				position: relative;
 				z-index: 9;
-				margin-bottom: 13px;
+				margin-bottom: 26rpx;
 
 				.image-member-dui {
-					width: 14px;
-					height: 14px;
-					margin-right: 2px;
+					width: 28rpx;
+					height: 28rpx;
+					margin-right: 4rpx;
 				}
 			}
 
 			.view-member-4 {
 				display: flex;
-				margin-top: 7px;
-				margin-bottom: 8px;
+				margin-top: 14rpx;
+				margin-bottom: 16rpx;
+				// border: 1rpx solid;
 
 				.view-member-4-little {
 					font-weight: 400;
-					font-size: 11px;
+					font-size: 22rpx;
 					color: #FDE9CF;
-					line-height: 11px;
+					line-height: 22rpx;
+					// margin-left: 28rpx;
 
 					.view-yyqrs-text {
 						.image-extend-yellow {
-							width: 6px;
-							height: 10px;
+							width: 12rpx;
+							height: 20rpx;
 						}
 					}
 
 					.view-yyqrs-count {
 						font-weight: 600;
-						font-size: 13px;
+						font-size: 26rpx;
 						color: #FDE9CF;
-						line-height: 13px;
-						margin-top: 4px;
+						line-height: 26rpx;
+						margin-top: 8rpx;
 					}
 				}
-
 			}
 		}
 
 		.view-count {
-			height: 120px;
+			height: 240rpx;
 			background: #FFFFFF;
-			border-radius: 6px;
-			margin: 14px 10px 0;
-			padding: 14px 10px;
+			border-radius: 12rpx;
+			margin: 28rpx 20rpx 0;
+			padding: 28rpx 20rpx;
 
 			.view-count-row1 {
 				display: flex;
@@ -692,17 +695,17 @@
 
 				.view-black {
 					font-weight: bold;
-					font-size: 15px;
+					font-size: 30rpx;
 					color: #2C2E3A;
-					line-height: 15px;
+					line-height: 30rpx;
 				}
 
 				.view-grey {
 					font-weight: 400;
-					font-size: 11px;
+					font-size: 22rpx;
 					color: #ABABAB;
-					line-height: 11px;
-					margin-left: 2px;
+					line-height: 22rpx;
+					margin-left: 4rpx;
 				}
 			}
 
@@ -710,17 +713,17 @@
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				height: 67px;
-				margin-top: 11px;
+				height: 134rpx;
+				margin-top: 22rpx;
 
 				.view-wallet-warehouse {
-					height: 67px;
+					height: 134rpx;
 					width: 48%;
 					background-repeat: no-repeat;
 					background-size: 100% 100%;
-					border-radius: 6px;
+					border-radius: 12rpx;
 					overflow: hidden;
-					padding: 10px 8px;
+					padding: 20rpx 16rpx;
 					position: relative;
 				}
 
@@ -734,132 +737,125 @@
 
 				.text-wdqb {
 					font-weight: 600;
-					font-size: 12px;
+					font-size: 24rpx;
 					color: #2C2E3A;
-					line-height: 12px;
+					line-height: 24rpx;
 				}
 
 				.text-wsjs {
 					font-weight: bold;
-					font-size: 13px;
+					font-size: 26rpx;
 					color: #2C2E3A;
-					line-height: 13px;
-					margin-top: 8px;
+					line-height: 26rpx;
+					margin-top: 16rpx;
 				}
 
 				.text-zhye {
 					font-weight: 400;
-					font-size: 10px;
+					font-size: 20rpx;
 					color: #ABABAB;
-					line-height: 10px;
-					margin-top: 4px;
+					line-height: 20rpx;
+					margin-top: 8rpx;
 					display: inline-flex;
 					align-items: center;
 
 					.image-eye {
-						width: 12px;
-						// height: 8px;
-						margin-left: 2px;
+						width: 24rpx;
+						margin-left: 4rpx;
 					}
 				}
 
 				.view-go-tixian {
 					font-weight: 400;
-					font-size: 11px;
-					color: #ABABAB;
-					line-height: 11px;
+					font-size: 22rpx;
+					color: #FFC400;
+					line-height: 22rpx;
 					display: flex;
 					align-items: center;
 					position: absolute;
-					top: 10px;
-					right: 8px;
+					top: 20rpx;
+					right: 16rpx;
 
 					.image-grey-extend {
-						width: 6px;
-						height: 10px;
-						margin-left: 2px;
+						width: 12rpx;
+						height: 20rpx;
+						margin-left: 4rpx;
 					}
 				}
 			}
-
 		}
 
 		.view-wdjy {
-			height: 94px;
+			height: 188rpx;
 			background: #FFFFFF;
-			border-radius: 6px;
-			margin: 14px 10px 0;
+			border-radius: 12rpx;
+			margin: 28rpx 20rpx 0;
 			display: flex;
 			flex-direction: column;
 
-
 			.text-wdjy {
 				font-weight: 600;
-				font-size: 14px;
+				font-size: 28rpx;
 				color: #2C2E3A;
-				line-height: 14px;
-				margin-left: 10px;
-				margin-top: 12px;
+				line-height: 28rpx;
+				margin-left: 20rpx;
+				margin-top: 24rpx;
 			}
 
 			.view-box-list {
-				// border: 1px solid;
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				margin-top: 17px;
-				padding: 0 21px;
+				margin-top: 34rpx;
+				padding: 0 42rpx;
 
 				.view-jiayi-little-box {
 					font-weight: 400;
-					font-size: 11px;
+					font-size: 22rpx;
 					color: #2C2E3A;
-					line-height: 11px;
+					line-height: 22rpx;
 					display: flex;
 					flex-direction: column;
 					align-items: center;
 					position: relative;
 
 					.image-maidao {
-						width: 22px;
-						height: 22px;
-						margin-bottom: 6px;
+						width: 44rpx;
+						height: 44rpx;
+						margin-bottom: 12rpx;
 					}
 
 					.text-hong-shu {
-						top: -5px;
-						right: 5rpx;
+						top: -10rpx;
+						right: 10rpx;
 						position: absolute;
 						background: #FF5500;
 						color: #FFFFFF;
-						height: 14px;
-						min-width: 14px;
-						line-height: 14px;
-						border-radius: 14px;
-						font-size: 11px;
+						height: 28rpx;
+						min-width: 28rpx;
+						line-height: 28rpx;
+						border-radius: 28rpx;
+						font-size: 22rpx;
 						display: inline-block;
 						text-align: center;
-						padding: 0 1px;
+						padding: 0 2rpx;
 						box-sizing: border-box;
 					}
 				}
-
-
 			}
 		}
 
 		.view-title-tab {
-			// border: 1rpx solid;
 			width: 100vw;
-			height: 37px;
-			margin-top: 10px;
+			height: 74rpx;
+			margin-top: 20rpx;
 			background: #FFFFFF;
-			border-radius: 16px 16px 0px 0px;
+			border-radius: 32rpx 32rpx 0 0;
 			display: flex;
 			align-items: center;
 			justify-content: space-around;
 			position: sticky;
-			top: 97px;
+			top: 194rpx;
 			z-index: 99;
 
 			.view-sale {
@@ -867,67 +863,66 @@
 				flex-direction: column;
 				align-items: center;
 				justify-content: space-between;
-				height: 22px;
-				width: 30px;
+				height: 44rpx;
+				width: 60rpx;
 
 				.view-sale-select {
 					font-weight: 600;
-					font-size: 15px;
+					font-size: 30rpx;
 					color: #2C2E3A;
-					line-height: 15px;
+					line-height: 30rpx;
 				}
 
 				.view-sale-unselect {
 					font-weight: 400;
-					font-size: 15px;
+					font-size: 30rpx;
 					color: #ABABAB;
-					line-height: 15px;
+					line-height: 30rpx;
 				}
 
 				.view-select-line {
-					width: 26px;
-					height: 4px;
+					width: 52rpx;
+					height: 8rpx;
 					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
-					border-radius: 2px;
+					border-radius: 4rpx;
 				}
 			}
 		}
 
 		.view-list-box {
-			padding: 6px 14px 0 10px;
+			padding: 12rpx 28rpx 0 20rpx;
 			overflow-x: visible;
 
 			.view-sp-box {
 				height: auto;
-
-				margin-bottom: 10px;
+				margin-bottom: 20rpx;
 				display: flex;
 				flex-direction: column;
 				position: relative;
-				padding-left: 4px;
+				padding-left: 6rpx;
 
 				.image-sp-ge {
 					width: 100%;
-					border-radius: 6px 6px 0 0;
+					border-radius: 12rpx 12rpx 0 0;
 					background: #FFFFFF;
 				}
 
 				.chao-mark {
-					height: 17px;
-					padding: 0 7px;
+					height: 34rpx;
+					padding: 0 14rpx;
 					background: #5C97E0;
-					border-radius: 0px 100px 100px 0px;
+					border-radius: 0 100rpx 100rpx 0;
 					display: flex;
 					align-items: center;
 					justify-content: center;
-
 					font-weight: 600;
-					font-size: 11px;
+					font-size: 22rpx;
 					color: #FFFFFF;
-					line-height: 11px;
+					line-height: 22rpx;
 					position: absolute;
-					top: 12px;
-					left: 0px;
+					top: 24rpx;
+					left: 0;
+					z-index: 2;
 
 					&:after {
 						content: '';
@@ -935,49 +930,48 @@
 						height: 0;
 						position: absolute;
 						left: 0px;
-						bottom: -4px;
+						bottom: -7rpx;
 						z-index: 1;
 
-						border-top: 2px solid #3366A5;
-						border-right: 2px solid transparent;
-						border-bottom: 2px solid transparent;
-						border-left: 2px solid #3366A5;
+						border-top: 4rpx solid #3366A5;
+						border-right: 4rpx solid transparent;
+						border-bottom: 4rpx solid transparent;
+						border-left: 4rpx solid #3366A5;
 						transform: rotate(90deg);
 					}
+
 				}
 
 				.text-box {
 					background: #FFFFFF;
-					border-radius: 0 0 6px 6px;
-					// border: 1px solid;
-					padding: 12px 8px;
+					border-radius: 0 0 12rpx 12rpx;
+					padding: 24rpx 16rpx;
 
 					.text-productname {
 						font-weight: 500;
-						font-size: 15px;
+						font-size: 30rpx;
 						color: #2C2E3A;
-						line-height: 15px;
+						line-height: 30rpx;
 					}
 
 					.guarantee-row {
 						display: flex;
 						align-items: center;
-						column-gap: 4px;
-						margin-top: 8px;
+						column-gap: 8rpx;
+						margin-top: 16rpx;
 
 						.zan-icon {
-							width: 14px;
-							height: 14px;
+							width: 28rpx;
+							height: 28rpx;
 							flex-grow: 0;
 							flex-shrink: 0;
 						}
 
 						.text-desc {
 							font-weight: 400;
-							font-size: 14px;
+							font-size: 28rpx;
 							color: #656565;
-							line-height: 14px;
-
+							line-height: 28rpx;
 							overflow: hidden;
 							text-overflow: ellipsis;
 							display: -webkit-box;
@@ -991,44 +985,42 @@
 						align-items: center;
 						justify-content: space-between;
 						font-weight: 400;
-						font-size: 12px;
+						font-size: 24rpx;
 						color: #ABABAB;
-						line-height: 12px;
-						margin-top: 10px;
+						line-height: 24rpx;
+						margin-top: 20rpx;
 					}
 
 					.price-total-row {
 						font-weight: 600;
-						font-size: 17px;
+						font-size: 34rpx;
 						color: #FF5500;
-						line-height: 17px;
-						margin-top: 8px;
+						line-height: 34rpx;
+						margin-top: 16rpx;
 
 						.text-yang {
-							font-size: 12px;
-							line-height: 12px;
+							font-size: 24rpx;
+							line-height: 24rpx;
 						}
 					}
-
 				}
 			}
 		}
 	}
 
 	.image-up {
-		width: 32px;
-		height: 32px;
+		width: 64rpx;
+		height: 64rpx;
 		position: fixed;
-		right: 13px;
-		bottom: 120px;
+		right: 26rpx;
+		bottom: 240rpx;
 	}
 
 	.view-tishi-box {
-		// border: 1px solid red;
-		height: 250px;
-		width: calc(100vw - 20px);
-		margin: 256px 10px 0;
-		padding-top: 162px;
+		height: 500rpx;
+		width: calc(100vw - 40rpx);
+		margin: 512rpx 20rpx 0;
+		padding-top: 324rpx;
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -1036,96 +1028,94 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.view-wdck {
-			// border: 1px solid green;
-			height: 98px;
-			width: calc((100vw - 36px) * 0.5);
+			height: 196rpx;
+			width: calc((100vw - 72rpx) * 0.5);
 			position: absolute;
 			top: 0;
-			right: 8px;
+			right: 16rpx;
 			background: url('/static/images/mine/white_juxing.png');
 			background-size: 100% 100%;
 			background-repeat: no-repeat;
-			padding: 25px 20px;
+			padding: 50rpx 40rpx;
 
 			.text-wdqb {
 				font-weight: 600;
-				font-size: 12px;
+				font-size: 24rpx;
 				color: #2C2E3A;
-				line-height: 12px;
+				line-height: 24rpx;
 			}
 
 			.text-wsjs {
 				font-weight: bold;
-				font-size: 13px;
+				font-size: 26rpx;
 				color: #2C2E3A;
-				line-height: 13px;
-				margin-top: 8px;
+				line-height: 26rpx;
+				margin-top: 16rpx;
 			}
 
 			.text-zhye {
 				font-weight: 400;
-				font-size: 10px;
+				font-size: 20rpx;
 				color: #ABABAB;
-				line-height: 10px;
-				margin-top: 4px;
+				line-height: 20rpx;
+				margin-top: 8rpx;
 				display: inline-flex;
 				align-items: center;
 
 				.image-eye {
-					width: 12px;
-					height: 8px;
-					margin-left: 2px;
+					width: 24rpx;
+					height: 16rpx;
+					margin-left: 4rpx;
 				}
 			}
 
 			.view-go-tixian {
 				font-weight: 400;
-				font-size: 11px;
-				color: #ABABAB;
-				line-height: 11px;
+				font-size: 22rpx;
+				color: #FFC400;
+				line-height: 22rpx;
 				display: flex;
 				align-items: center;
 				position: absolute;
-				top: 25px;
-				right: 25px;
+				top: 50rpx;
+				right: 50rpx;
 
 				.image-grey-extend {
-					width: 6px;
-					height: 10px;
-					margin-left: 2px;
+					width: 12rpx;
+					height: 20rpx;
+					margin-left: 4rpx;
 				}
 			}
 		}
 
 		.image-shou {
-			width: 51px;
-			height: 89px;
+			width: 102rpx;
+			height: 178rpx;
 			position: absolute;
-			top: 75px;
-			left: calc(50vw - 20px);
+			top: 150rpx;
+			left: calc(50vw - 40rpx);
 		}
 
 		.view-white-zi {
 			font-weight: 400;
-			font-size: 15px;
+			font-size: 30rpx;
 			color: #FFFFFF;
-			line-height: 21px;
+			line-height: 42rpx;
 		}
 
 		.label-zdl {
-			width: 106px;
-			height: 36px;
-			border-radius: 6px;
-			border: 1px solid #FFC400;
+			width: 212rpx;
+			height: 72rpx;
+			border-radius: 12rpx;
+			border: 2rpx solid #FFC400;
 			display: flex;
 			justify-content: center;
 			align-items: center;
-
 			font-weight: 600;
-			font-size: 14px;
+			font-size: 28rpx;
 			color: #FFC400;
-			line-height: 20px;
-			margin-top: 8px;
+			line-height: 40rpx;
+			margin-top: 16rpx;
 		}
 	}
 </style>
