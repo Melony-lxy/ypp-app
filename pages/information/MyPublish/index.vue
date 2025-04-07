@@ -102,7 +102,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
+import { myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { getUnitByNumType } from '@/utils/common.js'
@@ -110,7 +110,7 @@ import { getUnitByNumType } from '@/utils/common.js'
 const paging = ref(null)
 const tabMenuList = ref([
 	{ name: '在售', id: 0 },
-	{ name: '求购', id: 2 },
+	// { name: '求购', id: 2 },
 	{ name: '已下架', id: 1 }
 ])
 const current = ref(0)
@@ -189,8 +189,8 @@ const queryList = async(pageNo, pageSize) => {
     pageSize: 15
   }
   uni.showLoading({ title: '' })
-  const res = (current.value == 2) ? await getPurchaseOrderList({ pageNum: pageNo, pageSize: 15 })
-						     : await publishOrderMe(params)
+  const res = (current.value == 2) ? await purchaseOrderPage({ pageNum: pageNo, pageSize: 15 })
+						                       : await publishOrderMe(params)
   paging.value.complete(res.data.rows || [])
   uni.hideLoading()
 }

@@ -404,7 +404,7 @@ import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
-import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
+import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
@@ -966,16 +966,24 @@ const gePublishDetailHandle = async(id) => {
   formData.value.agreeDeal = true
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
+//获取求购详情
+const getPurchaseDetailHandle = async(id) => {
+	uni.showLoading({ title: '' })
+	const res = await getPurchaseDetail(id)
+	uni.hideLoading()
+}
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
+	// getPurchaseDetailHandle(1909093542508695552)
 	/**
 	 * 普通订单 pages/information/MyPublish/detail?orderType=1
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
 	if(e.id) { //编辑
 	  id.value = e.id
-	  gePublishDetailHandle(e.id)
+	  orderType.value == 2 ? getPurchaseDetailHandle(1909093542508695552) //求购
+							: gePublishDetailHandle(e.id) //出售
 	}
 	if(!e.id && [1,4].includes(orderType.value)) { //新建普通订单
 	  nextTick(() => {
