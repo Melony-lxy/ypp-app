@@ -21,8 +21,8 @@
 				<input class="input-style" style="padding-left: 44rpx; width: 650rpx; " v-model="loginForm.inviteCode" type="input-style" placeholder="请输入邀请码（选填）" placeholder-class="input-placeholder-style" maxlength="6" />
 			</view>
 			<label @click="handleLogin" class="login-button">登录</label>
-			<view class="view-xieyi" @click="handleSelectPrivacy">
-				<image class="image-duihao" :src="selectImg" mode="widthFix"></image>
+			<view class="view-xieyi" @click="handleSelectPrivacyOpen">
+				<image class="image-duihao" :src="selectEnabled ? '/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 				<view class="xieyi-text">
 					<text>新用户将自动注册艺品品平台，并同意</text>
 					<text @click.stop="jumpToXieyi(0)" style="color: #FFC400;">《用户协议》</text>
@@ -31,6 +31,17 @@
 				</view>
 			</view>
 		</view>
+		<uni-popup ref="agreePop" type="center">
+			<view class="view-agree-pop">
+				<view class="view-tou">服务协议和隐私政策</view>
+				<view class="view-duan">请你务必审慎阅读、充分理解“服务协议”和“隐私政策”各条款，包括但不限于：为了更好的向你提供服务，我们需要收集你的设备标识、操作日志等信息用于分析、优化应用性能。</view>
+				<view class="view-duan">你可阅读<text class="yellow-font" @click="jumpToXieyi(0)">《服务协议》</text>和<text class="yellow-font" @click="jumpToXieyi(1)">《隐私政策》</text>了解详细信息。如果你同意，请点击下面按钮开始接受我们的服务。</view>
+				<view class="view-button">
+					<label class="label-reject" @click="handleRejectPrivacy">拒绝</label>
+					<label class="label-agree" @click="handleSelectPrivacy">同意</label>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -45,7 +56,6 @@
 	const userSign = computed(() => store.state.user.userSign);
 	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
-	// const isCodeClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
 	const selectImg = ref("/static/images/login/xieyi_unselect.png");
 	const globalConfig = ref(config);
@@ -60,6 +70,8 @@
 		inviteCode: '',
 	});
 	const timer = ref(null);
+	const agreePop = ref(null);
+
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
@@ -78,9 +90,20 @@
 		});
 	};
 
+	const handleSelectPrivacyOpen = () => {
+		if (!selectEnabled.value) {
+			agreePop.value.open();
+		} else {
+			selectEnabled.value = false;
+		}
+
+	};
 	const handleSelectPrivacy = () => {
-		selectEnabled.value = !selectEnabled.value;
-		selectImg.value = selectEnabled.value ? "/static/images/login/xieyi_.png" : "/static/images/login/xieyi_unselect.png";
+		selectEnabled.value = true;
+		agreePop.value.close();
+	};
+	const handleRejectPrivacy = () => {
+		agreePop.value.close();
 	};
 
 	const getCode = async () => {
@@ -345,6 +368,74 @@
 
 		}
 
+		.view-agree-pop {
+			width: 654rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+			padding-left: 30rpx;
+			padding-right: 30rpx;
 
+			.view-tou {
+				height: 98rpx;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.view-duan {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 46rpx;
+				text-align: justify;
+				text-indent: 2em;
+
+				.yellow-font {
+					color: #FFC400;
+				}
+			}
+
+			.view-button {
+				height: 164rpx;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+
+				.label-reject {
+					width: 280rpx;
+					height: 86rpx;
+					border-radius: 52rpx;
+					border: 2rpx solid #D8D8D8;
+					font-weight: 400;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-agree {
+					width: 280rpx;
+					height: 86rpx;
+					background: #FFC400;
+					border-radius: 52rpx;
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFFFFF;
+					line-height: 34rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+
+
+		}
 	}
 </style>
