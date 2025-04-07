@@ -261,10 +261,9 @@
 		})
 	};
 	const clickSetting = () => {
-		uni.showToast({
-			icon: 'none',
-			title: '火速开发中，敬请期待'
-		})
+		uni.navigateTo({
+			url: '/pages/user/accountSet/index'
+		});
 	}
 	const clickCloseCkZhiyin = () => {
 		popupCkZhiyin.value.close();
@@ -393,6 +392,7 @@
 			url: `/pages/information/goodsDetail/index?id=${id}`
 		})
 	};
+	
 
 	const initData = () => {
 		store.dispatch('GetIOSInfo').then(res => {
