@@ -32,7 +32,8 @@
 		{
 			"path": "pages/price/price/index",
 			"style": {
-				"navigationBarTitleText": "价格"
+				"navigationBarTitleText": "价格",
+				"enablePullDownRefresh": true
 			}
 		},
 		{

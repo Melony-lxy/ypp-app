@@ -56,129 +56,147 @@
 				</view>
 			</view>
 		</view>
-		<sliderQRcode />
+		<sliderQRcode @touchmove.stop/>
 	</view>
 </template>
 <script setup>
 	import { ref, computed } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onPullDownRefresh } from "@dcloudio/uni-app";
 	import { getLoongBanknoteEvaluateMenus, getLoongBanknoteTagGroups } from '@/api/product/select.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import store from '@/store';
+
+	// 状态管理
 	const whetherAdmin = computed(() => store.state.user.whetherAdmin);
 	const ifLogin = computed(() => store.state.user.ifLogin);
 
-	const containerHeight = ref(null);
-	const allMenus = ref();
+	// 页面数据
+	const loading = ref(false);
+	const allMenus = ref(null);
 	const menus = ref([]);
+	const rowHeaderList = ref([]);
+	const rowList = ref([]);
+	const bigWidth = ref(0);
+
+	// 选中状态
 	const selectedLabelIndex = ref(0);
 	const selectedTabIndex = ref(1);
 	const selectedBigTabIndex = ref(1);
 
-	const rowHeaderList = ref([]);
-	const rowList = ref([]);
+	// 数据处理方法
+	const dealPrice = async (evaluateMenuId) => {
+		try {
+			loading.value = true;
+			uni.showLoading({ title: '加载中' });
 
-	const bigWidth = ref(0);
+			const res = await getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value);
+			const priceList = res.data;
 
-	//切换tab页
-	const clickTab = (type) => {
-		if (selectedTabIndex.value == type) {
-			return;
+			// 处理表头
+			rowHeaderList.value = priceList[0].secondTagList.map(priceVo => priceVo.name);
+
+			// 处理表格数据
+			rowList.value = priceList.map(priceVo => ({
+				columnName: priceVo.name,
+				prices: priceVo.secondTagList.map(temp => ({
+					id: temp.loongBanknoteTagGroupVo.id,
+					price: temp.loongBanknoteTagGroupVo.price
+				}))
+			}));
+
+			// 计算表格宽度
+			bigWidth.value = 240 + rowHeaderList.value.length * 200;
+		} catch (error) {
+			uni.showToast({
+				title: '加载失败',
+				icon: 'none'
+			});
+		} finally {
+			loading.value = false;
+			uni.hideLoading();
 		}
-		if (type == 1) {
-			menus.value = allMenus.value.sanchao;
-		} else if (type == 2) {
-			menus.value = allMenus.value.biaoshi;
-		} else if (type == 3) {
-			menus.value = allMenus.value.biaobai;
-		} else {
+	};
 
-		}
+	// Tab切换处理
+	const clickTab = async (type) => {
+		if (selectedTabIndex.value === type) return;
+
 		selectedTabIndex.value = type;
 		selectedLabelIndex.value = 0;
-		dealPrice(menus.value[0].id);
+
+		const menuMap = {
+			1: 'sanchao',
+			2: 'biaoshi',
+			3: 'biaobai'
+		};
+
+		if (allMenus.value && allMenus.value[menuMap[type]]) {
+			menus.value = allMenus.value[menuMap[type]];
+			await dealPrice(menus.value[0].id);
+		}
 	};
 
-	const clickBigTab = (type, index) => {
-		if (selectedBigTabIndex.value == index) {
-			return;
-		}
-		uni.setStorageSync('productType', type);
-		selectedBigTabIndex.value = index;
+	// 大类切换处理
+	const clickBigTab = async (type, index) => {
+		if (selectedBigTabIndex.value === index) return;
 
-		selectedTabIndex.value = 1;
-		selectedLabelIndex.value = 0;
+		try {
+			uni.setStorageSync('productType', type);
+			selectedBigTabIndex.value = index;
+			selectedTabIndex.value = 1;
+			selectedLabelIndex.value = 0;
 
-		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
+			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value);
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
-			dealPrice(menus.value[0].id);
-		})
-	};
-
-	//切换价格表
-	const getElementAttributes = (index, id) => {
-		if (selectedLabelIndex.value == index) {
-			return;
+			await dealPrice(menus.value[0].id);
+		} catch (error) {
+			uni.showToast({
+				title: '切换失败',
+				icon: 'none'
+			});
 		}
-		selectedLabelIndex.value = index;
-		dealPrice(id);
 	};
 
-	const clickBack = () => {
-		uni.navigateBack({
-			delta: 1
-		});
+	// 价格表切换
+	const getElementAttributes = async (index, id) => {
+		if (selectedLabelIndex.value === index) return;
+		selectedLabelIndex.value = index;
+		await dealPrice(id);
 	};
+
+	// 跳转处理
 	const jumpTrend = (groupId) => {
 		uni.navigateTo({
-			url: '/pages/price/priceTrend/index?groupId=' + groupId
-		})
+			url: `/pages/price/priceTrend/index?groupId=${groupId}`
+		});
 	};
 
-
-	const dealPrice = (evaluateMenuId) => {
-		uni.showLoading({
-			title: '加载中'
-		});
-		getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value).then(res => {
-			rowHeaderList.value = [];
-			let priceList = res.data;
-			priceList[0].secondTagList.forEach(priceVo => {
-				rowHeaderList.value.push(priceVo.name);
-			});
-			rowList.value = [];
-			priceList.forEach(priceVo => {
-				let columnName = priceVo.name;
-				let prices = [];
-				priceVo.secondTagList.forEach(temp => {
-					let obj = {
-						id: temp.loongBanknoteTagGroupVo.id,
-						price: temp.loongBanknoteTagGroupVo.price
-					}
-					prices.push(obj);
-				})
-				rowList.value.push({
-					prices: prices,
-					columnName: columnName
-				});
-
-			});
-
-			bigWidth.value = 240 + rowHeaderList.value.length * 200;
-		}).finally(() => {
-			uni.hideLoading();
-		})
-
-	}
-
-	onLoad(() => {
-		uni.setStorageSync('productType', BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code);
-		getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value).then(res => {
+	// 刷新处理
+	const refresh = async () => {
+		try {
+			uni.setStorageSync('productType', BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code);
+			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value);
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
-			dealPrice(menus.value[0].id);
-		})
+			await dealPrice(menus.value[0].id);
+		} catch (error) {
+			uni.showToast({
+				title: '刷新失败',
+				icon: 'none'
+			});
+		} finally {
+			uni.stopPullDownRefresh();
+		}
+	};
+
+	// 生命周期
+	onLoad(async () => {
+		await refresh();
+	});
+
+	onPullDownRefresh(() => {
+		refresh();
 	});
 </script>
 <style lang="scss" scoped>
