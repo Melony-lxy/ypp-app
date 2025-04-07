@@ -9,7 +9,7 @@
       </view>
     </view>
     <view class="view-body">
-      <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+      <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
         </template>
@@ -102,7 +102,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
+import { myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { getUnitByNumType } from '@/utils/common.js'
@@ -181,23 +181,19 @@ const deleteShelfHandle = async() => {
 	  paging.value.reload()
   }, 700)
 }
-
-const queryList = (pageNo, pageSize) => {
+//getPurchaseOrderList
+const queryList = async(pageNo, pageSize) => {
   const params = {
     orderStatus: current.value,
-    pageNum: pageNo-1,
+    pageNum: pageNo,
     pageSize: 15
   }
   uni.showLoading({ title: '' })
-  publishOrderMe(params).then((res) => {
-    paging.value.complete(res.data.rows || [])
-	uni.hideLoading()
-  }).catch(res => {
-    paging.value.complete([])
-	uni.hideLoading()
-  })
+  const res = (current.value == 2) ? await purchaseOrderPage({ pageNum: pageNo, pageSize: 15 })
+						                       : await publishOrderMe(params)
+  paging.value.complete(res.data.rows || [])
+  uni.hideLoading()
 }
-
 
 </script>
 <style scoped lang="scss">

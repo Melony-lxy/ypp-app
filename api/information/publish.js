@@ -172,10 +172,28 @@ export function goldCoinPackageType(data) {
 }
 
 //求购列表
-export function getPurchaseOrderList(data) {
+export function getPurchaseOrderList(params) {
 	return request({
 		url: `/publish/purchase-order/noToken/page`,
-		method: 'post',
-		data
+		method: 'get',
+		params
+	})
+}
+
+//求购订单明细
+export function getPurchaseDetail(publishOrderId) {
+	return request({
+		url: `/publish/purchase-order/noToken/${publishOrderId}`,
+		method: 'get',
+		timeout: 1000 * 60,
+	})
+}
+
+export function purchaseOrderPage(params) {
+	return request({
+		url: `/publish/purchase-order/me/purchaseOrderPage`,
+		method: 'get',
+		params,
+		timeout: 1000 * 60,
 	})
 }

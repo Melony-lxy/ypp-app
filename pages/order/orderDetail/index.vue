@@ -58,7 +58,7 @@
 		  <view v-for="(_item, _i) in specItemList" :key="`pro-${_i}`" class="coin-panel">
 		  	<view class="coin-item">
 		  	  <view class="img-box">
-		  		<image :src="_item.imageUrl"></image>
+		  		<image :src="_item.imageUrl" mode="aspectFit"></image>
 		  	  </view>
 		  	  <view class="coin-right">
 		  		<view class="coin-name">{{ _item.specificationsName }}</view>

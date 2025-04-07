@@ -239,12 +239,17 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-			 <button 
-			    class="btn" 
-				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
-				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-             <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-			 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
+			  <template v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
+				 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button> 
+			  </template>
+			  <template v-else>
+				 <button
+				    class="btn" 
+				 	v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
+				 	@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
+				 <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
+				 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button> 
+			  </template>
             </view>
           </block>
           <!-- 待签收 -->
