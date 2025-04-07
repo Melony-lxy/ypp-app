@@ -11,7 +11,7 @@
 		</view>  
 		<view class="fh-item">
 		  <view class="left">单位</view>
-		  <view class="right" @tap="selectUnitDom.openPop()">
+		  <view class="right" @tap="selectUnitDom.openPop({ tabCategoryType })">
 			  <text v-if="data.unit" style="color:#2C2E3A">{{ data.unit }}</text>
 			  <text v-else>请选择</text>
 			  <uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
@@ -49,7 +49,9 @@
     </view>
   </uni-popup>
   <!-- 选择单位 -->
+  
   <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
+  
 </template>
 
 
@@ -61,12 +63,13 @@ const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
 const data = ref(null)
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+const tabCategoryType = ref('')
 
 const imageTotal = computed(() => {
-	return uploadImg.value?._tempFiles.length || 0
+  return uploadImg.value?._tempFiles.length || 0
 })
 const openPop = (v) => {
+  tabCategoryType.value = v.tabCategoryType
   popup.value.open()
   data.value = v
 }

@@ -172,10 +172,10 @@ export function goldCoinPackageType(data) {
 }
 
 //求购列表
-export function getPurchaseOrderList(data) {
+export function getPurchaseOrderList(params) {
 	return request({
 		url: `/publish/purchase-order/noToken/page`,
-		method: 'post',
-		data
+		method: 'get',
+		params
 	})
 }

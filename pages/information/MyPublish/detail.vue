@@ -113,7 +113,7 @@
 		  	  <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 		  </view>
 		  
-		  <block v-if="orderType == 2">
+		  <block v-if="(orderType == 2) && (tabCategoryType === 'paper_money')">
 		  		  <view class="section-card">
 		  			 <view  class="mark-header">
 		  				 <view>标签</view>
@@ -301,6 +301,7 @@
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
         <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
+	  <!-- 求购 -->
 	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 2">
 	    <view class="title-h1">添加详情</view>
 	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
@@ -725,7 +726,7 @@ const openEditPop = (data, i) => {
 const openPurchaseEdit = () => {
 	isShowPurchaseEdit.value = true
 	nextTick(() => {
-	  const _v = { markInfo, ...purchaseOtherData.value }
+	  const _v = { tabCategoryType, markInfo, ...purchaseOtherData.value }
 	  purchaseEditDom.value.openPop(_v)
 	})	
 }
@@ -768,9 +769,9 @@ const formDataVerificationA = () => {
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
 	_MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
-	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
-	  { value: selectTagsList.value.length, msg: '请选择标签' },
-	  { value: purchaseArg, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
+	  { value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
+	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
+	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
 	  { value: shippingProvince, msg: '请选择发货地区' },
 	  { value: validityPeriod, msg: '请输入有效期时间' },
@@ -817,10 +818,6 @@ const submitPurchaseHanle = async () => {
 
 	const purchaseOrderItemVOSList = [
 	  {
-		productCategoryId,
-		productCategoryType,
-		productName,
-		productCondition,
 		descriptionDetails,
 		appraisalInstitutionName,
 		appraisalInstitutionId,
@@ -828,12 +825,18 @@ const submitPurchaseHanle = async () => {
 		unit,
 		identifyQuantity,
 		minimumConfirmationQuantity,
-		labelInfos: [...selectTagsList.value]
+		descriptionDetails: '',
+		labelInfos: [...selectTagsList.value],
+		...publishGoldCoinObj.value
 	  }	
 	]
 	const purParms = {
-	  id: id.value,
 	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
+	  id: id.value,
+	  productCategoryId,
+	  productCondition,
+	  productName,
+	  productCategoryType,
 	  priceModel,
 	  transactionMode,
 	  needTradeMargin,

@@ -9,7 +9,7 @@
       </view>
     </view>
     <view class="view-body">
-      <z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+      <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
           <customRefresher :status="refresherStatus" />
         </template>
@@ -110,7 +110,7 @@ import { getUnitByNumType } from '@/utils/common.js'
 const paging = ref(null)
 const tabMenuList = ref([
 	{ name: '在售', id: 0 },
-	// { name: '求购', id: 2 },
+	{ name: '求购', id: 2 },
 	{ name: '已下架', id: 1 }
 ])
 const current = ref(0)
@@ -181,23 +181,19 @@ const deleteShelfHandle = async() => {
 	  paging.value.reload()
   }, 700)
 }
-
-const queryList = (pageNo, pageSize) => {
+//getPurchaseOrderList
+const queryList = async(pageNo, pageSize) => {
   const params = {
     orderStatus: current.value,
-    pageNum: pageNo-1,
+    pageNum: pageNo,
     pageSize: 15
   }
   uni.showLoading({ title: '' })
-  publishOrderMe(params).then((res) => {
-    paging.value.complete(res.data.rows || [])
-	uni.hideLoading()
-  }).catch(res => {
-    paging.value.complete([])
-	uni.hideLoading()
-  })
+  const res = (current.value == 2) ? await getPurchaseOrderList({ pageNum: pageNo, pageSize: 15 })
+						     : await publishOrderMe(params)
+  paging.value.complete(res.data.rows || [])
+  uni.hideLoading()
 }
-
 
 </script>
 <style scoped lang="scss">

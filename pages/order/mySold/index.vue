@@ -933,7 +933,7 @@ defineExpose({ isShowPop })
       }
 	  
 	  //异常
-	  &.status-6 .icon {
+	  &.status-6 .icon, &.status-5 .icon {
 	    background: url('/static/images/order/abnormal.png') no-repeat center -4rpx;
 	    background-size: 32rpx 30rpx;
 	  }
