@@ -33,7 +33,7 @@
 		</view>
 
 		<view class="middle-view">
-			<label :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'" @click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
+			<label class="label-common-big" :class="selectedLabelIndex === index ? 'label-classification-selected' : 'label-classification'" @click="getElementAttributes(index,item.id)" v-for="(item, index) in menus" :key="index">
 				{{ item.name }}
 			</label>
 		</view>
@@ -56,7 +56,7 @@
 				</view>
 			</view>
 		</view>
-		<sliderQRcode @touchmove.stop/>
+		<sliderQRcode @touchmove.stop />
 	</view>
 </template>
 <script setup>
@@ -200,26 +200,6 @@
 	});
 </script>
 <style lang="scss" scoped>
-	.label-common-big {
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
-		padding: 12rpx 28rpx;
-		margin-right: 20rpx;
-		border-radius: 12rpx;
-		white-space: nowrap;
-
-
-		font-family: PingFangSC, PingFang SC;
-		font-weight: 600;
-		font-size: 26rpx;
-		line-height: 26rpx;
-		text-align: left;
-		font-style: normal;
-		height: 50rpx;
-	}
-
-
 	.container {
 		width: 100vw;
 		padding-top: 0;
@@ -338,14 +318,30 @@
 			white-space: nowrap;
 			padding: 10rpx;
 
+			.label-common-big {
+				display: inline-flex;
+				justify-content: center;
+				align-items: center;
+				padding: 12rpx 28rpx;
+				margin-right: 20rpx;
+				border-radius: 12rpx;
+				white-space: nowrap;
+
+
+				font-weight: 600;
+				font-size: 26rpx;
+				line-height: 26rpx;
+				height: 50rpx;
+			}
+
 			.label-classification {
-				@extend .label-common-big;
+				// @extend .label-common-big;
 				background: #F8F8F8;
 				color: #2C2E3A;
 			}
 
 			.label-classification-selected {
-				@extend .label-common-big;
+				// @extend .label-common-big;
 				background: #FDF1DE;
 				color: #B6802B;
 			}
