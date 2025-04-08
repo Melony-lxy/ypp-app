@@ -18,32 +18,59 @@
         </template>
 
         <view class="section-card" v-for="(item, i) in dataList" :key="`list-${i}`">
-		 <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
-          <view class="pro-info">
-            <view class="img-box">
-              <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
-            </view>
-            <view class="right-info">
-              <view class="title">{{ item.productName }}</view>
-              <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
-			  <view class="price-q"><view>均价:¥{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2)}}</view> <view>数量:{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</view></view>
-              <view class="price-row">
-                <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
-              </view>
-            </view>
-          </view>
-		  </navigator>
-          <view class="action-row">
-            <!-- <view class="more">更多</view> -->
-              <block v-if="current === 0">
-                <button class="btn" @click="confirmXJ(item.id)">下架</button>
-                <button class="btn btn-confirm" @tap="editPage(item)">编辑</button>
-              </block>
-              <block v-if="current === 1">
-				<button class="btn" @tap="deleteItem(item)">删除</button>
-                <button class="btn btn-confirm" @tap="editPage(item)">重新上架</button>
-              </block>
-          </view>
+		  <!-- 求购 -->
+		  <template v-if="current == 2">
+			 <navigator :url="`/pages/information/goodsDetail/purchaseIndex?id=${item.id}`">
+			  <view class="pro-info">
+			    <view class="img-box">
+				  <image class="img" v-if="item.productCategoryType === 'gold_coin'" :src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
+			      <image class="img" v-else :src="moneyImgType[item.productCategoryId]" mode="aspectFit"></image>
+				  
+			    </view>
+			    <view class="right-info">
+			      <view class="title">{{ item.productName }}</view>
+			      <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+			 		  <view class="price-q"><view>单价:¥{{item.transactionUnitPrice }}</view> <view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view></view>
+			      <view class="price-row">
+			        <view class="price">¥<text class="big-font">{{ item.totalPrice }}</text></view>
+			      </view>
+			    </view>
+			  </view>
+			  </navigator> 
+			  <view class="action-row">
+			     <button class="btn" @click="confirmXJ(item.id)">下架</button>
+			     <button class="btn btn-confirm" @tap="editPurPage(item)">编辑</button>
+			  </view>
+		  </template>
+		  <!-- 出售 -->
+		  <template v-else>
+			  <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+			   <view class="pro-info">
+			     <view class="img-box">
+			       <image class="img" :src="item.firstItemImageUrl || (item.pictureDetails &&item.pictureDetails.split(',')[0])" mode="aspectFit"></image>
+			     </view>
+			     <view class="right-info">
+			       <view class="title">{{ item.productName }}</view>
+			       <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+			  			  <view class="price-q"><view>均价:¥{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2)}}</view> <view>数量:{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</view></view>
+			       <view class="price-row">
+			         <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+			       </view>
+			     </view>
+			   </view>
+			   </navigator>
+			   <view class="action-row">
+			     <!-- <view class="more">更多</view> -->
+			       <block v-if="current === 0">
+			         <button class="btn" @click="confirmXJ(item.id)">下架</button>
+			         <button class="btn btn-confirm" @tap="editPage(item)">编辑</button>
+			       </block>
+			       <block v-if="current === 1">
+			  				<button class="btn" @tap="deleteItem(item)">删除</button>
+			         <button class="btn btn-confirm" @tap="editPage(item)">重新上架</button>
+			       </block>
+			   </view>
+		  </template>
         </view>
       </z-paging>
     </view>
@@ -103,6 +130,7 @@
 <script setup>
 import { ref } from 'vue'
 import { myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
+import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { getUnitByNumType } from '@/utils/common.js'
@@ -110,9 +138,15 @@ import { getUnitByNumType } from '@/utils/common.js'
 const paging = ref(null)
 const tabMenuList = ref([
 	{ name: '在售', id: 0 },
-	// { name: '求购', id: 2 },
+	{ name: '求购', id: 2 },
 	{ name: '已下架', id: 1 }
 ])
+
+const moneyImgType = ref({
+	'dc2456b4c0c246eeadfa8161e394f93a': '/static/images/information/long-s.png',
+	'dc2456b4c0c246eeadfa8161e394f94a': '/static/images/information/she-s.png'
+})
+
 const current = ref(0)
 const editPricePop = ref(null)
 const inputWidth = ref(200)
@@ -151,6 +185,12 @@ const editPage = (item) => {
 	uni.navigateTo({
 		url: `/pages/information/MyPublish/detail?id=${id}&orderType=${orderType}`
 	})
+}
+const editPurPage = (item) => {
+	const { id, orderType } = item
+	uni.navigateTo({
+		url: `/pages/information/MyPublish/purchaseDetail?id=${id}`
+	})	
 }
 //下架
 const offShelfHandle = async() => {
@@ -195,6 +235,9 @@ const queryList = async(pageNo, pageSize) => {
   uni.hideLoading()
 }
 
+onLoad((e) => {
+  current.value = e.tabId*1 || 0
+})
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";

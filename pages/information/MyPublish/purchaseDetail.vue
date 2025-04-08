@@ -5,9 +5,7 @@
 		<!-- custom-nav-bar -->
 		<custom-nav-bar>发布求购</custom-nav-bar>
 		<view class="view-body">
-			{{ purchaseOtherData }}
 		  <view class="section-card">
-			  <view class="title-h1">分类/鉴定机构</view>
 			  <view class="title-h2">分类</view>
 			  <BanknotesCategory :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType }"
 				@paperCallBack="paperCallBack" @tabChange="categoryChange">
@@ -21,60 +19,8 @@
 			<input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 		  </view>
 	
-			<view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
-			  <view class="title-h1 flex-row">
-				<view>
-				  添加纪念钞属性
-				  <block v-if="!recognitionNumbersList.length && !selectTagsList.length">
-					<text class="tip">详细的属性更容易被搜索到哟～</text>
-					<image class="icon" src="/static/images/information/kt.png"></image>
-				  </block>
-				</view>
-				<view class="editArg" v-if="recognitionNumbersList.length || selectTagsList.length">更改属性<image
-					class="changeIcon" src="/static/images/information/changeArg.png"></image>
-				</view>
-			  </view>
-			  <view class="idefy-panel">
-				<view class="left-add-numbers">
-				  <view class="title-row">添加号码</view>
-				  <view class="idefy-row">
-					<view class="idefy-cell" @click="openRecognition('1')">图片识别<uni-icons type="right" color="#fff"
-						size="14"></uni-icons></view>
-					<view class="idefy-cell" @click="openRecognition('2')">输入识别<uni-icons type="right" color="#fff"
-						size="14"></uni-icons></view>
-				  </view>
-				</view>
-				<view class="middle-or">
-				  <image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image>
-				</view>
-				<view class="add-label-panel">
-				  <view class="title-row" @click="filterMark">添加标签<uni-icons type="right" color="#fff"
-					  size="14"></uni-icons></view>
-				</view>
-			  </view>
-			  <!-- <view class="title-h1">添加纪念钞号码 <text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
-			  <view class="idefy-box">
-				 <view class="radio-cell" :class="recognitionType == 1 && 'active'" @click="openRecognition('1')">添加图片识别</view>
-				 <view class="radio-cell" :class="recognitionType == 2 && 'active'" @click="openRecognition('2')">号码输入识别</view>
-			  </view> -->
-			  <view class="numbers-box" v-if="recognitionNumbersList.length">
-				<uni-collapse>
-				  <uni-collapse-item title-border="none" :border="false" :open="true">
-					<template v-slot:title>
-					  <view class="merge-title">合并号码数量：{{ recognitionNumbersList.length }}张</view>
-					</template>
-					<view class="numbers-info">
-					  <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
-						{{ cell }}<template v-if="_i !== recognitionNumbersList.length - 1">、</template>
-					  </text>
-					</view>
-				  </uni-collapse-item>
-				</uni-collapse>
-			  </view>
-			</view>
-  
 			<block v-if="(tabCategoryType === 'paper_money')">
-			  <view class="section-card" v-if="selectTagsList.length">
+			  <view class="section-card">
 				<view class="mark-header">
 				  <view>标签</view>
 				  <view @click="filterMark">
@@ -135,7 +81,6 @@
 				@callBack="upateAppraisalIn" />
 			</view>
 
-  
 		  <view class="section-card">
 			<view class="title-h1">价格/库存/等</view>
 			<template v-if="tabCategoryType === 'gold_coin'">
@@ -319,11 +264,6 @@
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
 	  <!-- 选择标签 -->
 	  <SelectMark ref="markDom" @callBack="getMark" />
-	  <!-- 更改属性 -->
-	  <ChangePaperArg ref="changePaperArgDom"></ChangePaperArg>
-
-	  <Recognition v-if="ifRecognition" :classificationId="formData.productCategoryId" :productName="formData.productName"
-		:recognitionType="recognitionType" @updateNumbers="updateNumbersMethod" @close="closeRecognition()" />
   
 	  <uni-popup ref="unTransactionPop" type="center">
 		<view class="tip-body">
@@ -367,14 +307,11 @@ import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
-import ChangePaperArg from './components/ChangePaperArg.vue'
 import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
-import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
-import Recognition from '@/components/recognition/Recognition.vue'
-import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
+import { goToNameAuth, getUnitByNumType } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 const isLoading = ref(false)
@@ -462,31 +399,7 @@ const purchaseOtherData = ref({
 	unit: '',
 	minimumConfirmationQuantity: 0
 })
- /****** 图片识别 start 识别类型 1图片识别  2号码识别 ******/
-const recognitionType = ref('')
-const recognitionNumbersList = ref([])
-const recognitionNumbers = ref('')
-const ifRecognition = ref(false)
-const openRecognition = (type) => {
-	recognitionType.value = type
-	ifRecognition.value = true
-}
-const closeRecognition = () => {
-	ifRecognition.value = false
-}
-
-const getUploadImg = (imgList) => {
-  formData.value.pictureDetails = imgList.join(',')
-}
-
-const updateNumbersMethod = (mergedNumList) => {
-	recognitionNumbers.value = mergedNumList.join('、')
-	recognitionNumbersList.value = mergedNumList
-	selectTagsList.value = []
-
-	// console.log("mergedNumList: " + JSON.stringify(mergedNumList));
-}
- /****** END ******/
+ 
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
 	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
@@ -749,7 +662,6 @@ const submitPurchaseHanle = async () => {
 	 //纸币额外参数
 	 const paperParmas = {
 		descriptionDetails,
-		numbers: recognitionNumbers.value,
 		labelInfos: [...selectTagsList.value],
 		appraisalInstitutionName,
 		appraisalInstitutionId,
@@ -772,10 +684,10 @@ const submitPurchaseHanle = async () => {
       currentCargoStatus,
       shippingProvince: "北京",
       shippingCity: "北京市",
+	  userAddressId: 21,
       delivery,
       tradingMarginRatio: _tradingMarginRatio.value/100,
       agreeDeal,
-      userAddressId: 15,
       purchaseOrderItemVOS: (tabCategoryType.value === 'paper_money') ? [paperParmas] : [goldCoinParams]
     }
 	

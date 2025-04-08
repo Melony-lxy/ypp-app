@@ -616,6 +616,7 @@ const setIsShowPop = (v) => {
 const clickItemRow = ref(null)
 const clickOrderSource = ref('')
 const confirmReceiver = (itemRow, _orderSource) => {
+	currentOrderCode.value = itemRow.orderCode
 	clickItemRow.value = itemRow
 	clickOrderSource.value = _orderSource
 	receiveOrderConfirm.value.open()
