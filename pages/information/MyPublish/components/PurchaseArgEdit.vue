@@ -19,15 +19,15 @@
 		</view>
 		<view class="fh-item">
 		  <view class="left">数量</view>
-		  <view class="right"><input class="input normal" type="number" v-model="data.identifyQuantity"></view>
+		  <view class="right"><input class="input normal" type="number" placeholder="请输入数量" v-model="data.identifyQuantity"></view>
 		</view>
-		<view class="fh-item">
+		<view class="fh-item" v-if="showMinimum">
 		  <view class="left">最小确认数量</view>
-		  <view class="right"><input class="input normal" type="number" v-model="data.minimumConfirmationQuantity"></view>
+		  <view class="right"><input class="input normal" type="number" placeholder="请输入最小确认数量" v-model="data.minimumConfirmationQuantity"></view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">交易单价</view>
-		  <view class="right"><input class="input speInput" v-model.number="data.transactionUnitPrice"><text class="unit">¥</text></view>
+		  <view class="right"><input class="input speInput" placeholder="请输入交易单价" v-model.number="data.transactionUnitPrice"><text class="unit">¥</text></view>
 		</view>
 		<block v-if="data.identifyQuantity &&  data.transactionUnitPrice">
 			<view class="fh-item">
@@ -64,6 +64,13 @@ const popup = ref(null)
 const uploadImg = ref(null)
 const data = ref(null)
 const tabCategoryType = ref('')
+
+defineProps({
+    showMinimum: {
+      type: Boolean,
+      default: true
+    }
+})
 
 const imageTotal = computed(() => {
   return uploadImg.value?._tempFiles.length || 0
@@ -109,6 +116,12 @@ defineExpose({ openPop })
 		text-align: right;
 		margin-bottom: 24rpx;
 	}
+  ::v-deep .input-placeholder {
+	 color: #ABABAB;
+	 font-weight: normal;
+	 font-size: 26rpx;
+	 margin-top: 10rpx;
+  }
   .pop-header {
 	height: 88rpx;
 	line-height: 88rpx;
