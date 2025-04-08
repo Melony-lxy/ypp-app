@@ -7,12 +7,12 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-header" v-if="ifLittleHead">
-				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+			<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity <0.2 ? 'none' : 'auto' }">
+				<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
 				<text class="title-text">2024龙年贺岁纪念钞</text>
 			</view>
 			<view class="view-pageing-head">
-				<image @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
+				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 				<view class="view-price-box">
 					<view class="view-price">¥76.00</view>
 					<view class="view-time">散钞价格 2025-04-03</view>
@@ -37,9 +37,10 @@
 	import { getCalculateRatio } from '@/utils/common';
 
 	const topVo = ref(0);
+	const headerOpacity = ref(0);
+
 	const pagingHot = ref(null);
 	const dataList = ref([]);
-	const ifLittleHead = ref(false);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -50,10 +51,11 @@
 	const scrollMethod = (e) => {
 		const scrollTop = e.detail.scrollTop;
 		if (scrollTop <= topVo.value) {
-			ifLittleHead.value = false;
+			headerOpacity.value = 1 - (topVo.value - scrollTop) / topVo.value;
 		} else {
-			console.log('进来开启了');
-			ifLittleHead.value = true;
+			if (headerOpacity.value < 1) {
+				headerOpacity.value = 1;
+			}
 		}
 	};
 
@@ -91,7 +93,7 @@
 				height: 206rpx;
 				padding-top: 126rpx;
 				background: #FFFFFF;
-				position: sticky;
+				position: fixed;
 				top: 0;
 				z-index: 10;
 				display: flex;
