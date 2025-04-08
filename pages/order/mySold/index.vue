@@ -334,7 +334,7 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=2`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (orderStatus.toString().includes('990')) {
+  if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
 	// pageType: 1 我买到的  2:我卖出的
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
@@ -927,7 +927,7 @@ defineExpose({ isShowPop })
       }
 
       //退款
-      &.status-2 .icon, &.status-8 .icon {
+      &.status-2 .icon, &.status-8 .icon, &.status-10 .icon {
         background: url('/static/images/order/refund.png') no-repeat center center;
         background-size: 32rpx 32rpx;
       }

@@ -5,6 +5,7 @@
 		<!-- custom-nav-bar -->
 		<custom-nav-bar>发布求购</custom-nav-bar>
 		<view class="view-body">
+			{{ purchaseOtherData }}
 		  <view class="section-card">
 			  <view class="title-h1">分类/鉴定机构</view>
 			  <view class="title-h2">分类</view>
@@ -447,14 +448,14 @@ const formData = ref({
 	appraisalInstitutionId: '', //鉴定机构id
 	appraisalInstitutionName: ''//鉴定机构名称
 })
-//普通订单额外数据
+//金币
 const normalOtherData = ref({
 	transactionUnitPrice: '',
 	identifyQuantity: '',
 	unit: ''
 })
 
-//求购额外数据
+//求购纸币额外数据
 const purchaseOtherData = ref({
 	transactionUnitPrice: 0,
 	identifyQuantity: 0,
@@ -737,58 +738,48 @@ const submitPurchaseHanle = async () => {
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
 	   currentCargoStatus, shippingProvince, shippingCity, delivery, tradingMarginRatio, agreeDeal } = formData.value
 	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
-	const { transactionUnitPrice, unit, identifyQuantity, minimumConfirmationQuantity} = purchaseOtherData.value
-
-	const purchaseOrderItemVOSList = [
-	  {
+	
+	 //金币额外参数
+	 const goldCoinParams = {
 		descriptionDetails,
+		...normalOtherData.value,
+		...publishGoldCoinObj.value
+	 }
+	 
+	 //纸币额外参数
+	 const paperParmas = {
+		descriptionDetails,
+		numbers: recognitionNumbers.value,
+		labelInfos: [...selectTagsList.value],
 		appraisalInstitutionName,
 		appraisalInstitutionId,
-		transactionUnitPrice,
-		unit,
-		identifyQuantity,
-		minimumConfirmationQuantity,
-		descriptionDetails: '',
-		labelInfos: [...selectTagsList.value],
-		...publishGoldCoinObj.value
-	  }	
-	]
-	let purParms = {
-	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
-	  id: id.value,
-	  productCategoryId,
-	  productCondition,
-	  productName,
-	  productCategoryType,
-	  priceModel,
-	  transactionMode,
-	  needTradeMargin,
-	  validityPeriodUnit,
-	  validityPeriod,
-	  agreeMarginRules,
-	  currentCargoStatus,
-	  shippingProvince,
-	  shippingCity,
-	  "userAddressId": 15,
-	  delivery,
-	  tradingMarginRatio: _tradingMarginRatio.value/100,
-	  agreeDeal: true,
-	  purchaseOrderItemVOS:purchaseOrderItemVOSList
-	}
+		...purchaseOtherData.value
+	 }
+
+	const params = {
+      id: id.value,
+      productCategoryId,
+      productCondition,
+      productName,
+      productCategoryType,
+      operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
+      priceModel,
+      transactionMode,
+      needTradeMargin,
+      validityPeriodUnit,
+      validityPeriod,
+      agreeMarginRules,
+      currentCargoStatus,
+      shippingProvince: "北京",
+      shippingCity: "北京市",
+      delivery,
+      tradingMarginRatio: _tradingMarginRatio.value/100,
+      agreeDeal,
+      userAddressId: 15,
+      purchaseOrderItemVOS: (tabCategoryType.value === 'paper_money') ? [paperParmas] : [goldCoinParams]
+    }
 	
-	
-	
-	if(tabCategoryType.value === 'paper_money') { //纸币
-		purParms.numbers = recognitionNumbers.value
-	}
-	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') { //金币
-		purParms.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
-		const { transactionUnitPrice, identifyQuantity, unit } = normalOtherData.value
-		purParms.transactionUnitPrice = transactionUnitPrice
-		purParms.identifyQuantity = identifyQuantity
-		purParms.unit = unit
-	}
-	const res = await savePurchaseOrder(purParms).catch(() => { isLoading.value = false }) 
+	const res = await savePurchaseOrder(params).catch(() => { isLoading.value = false }) 
 	if(res.code !== 200) return
 	submitAfter()
 }

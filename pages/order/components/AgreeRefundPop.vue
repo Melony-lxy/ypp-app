@@ -11,6 +11,18 @@
     </view>
 
     <view class="pop-body">
+      <view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
+		  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
+		  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
+      </view>
+	  
+	  <view class="card-section address-panel" v-else>
+		  <view @click="openAddressPop"class="new-address">
+		  	<uni-icons custom-prefix="custom-icon" type="plusempty" size="20"></uni-icons>
+		  	添加收货地址
+		  </view>
+	  </view>
+	  
       <view class="section-box">
         <view class="header-title">买家退货，请填写您的收货地址</view>
         <uni-forms :modelValue="formData" ref="formDom" :rules="rules" label-width="180rpx">
@@ -42,19 +54,24 @@
 	  @close="areaSelectPop=false" 
 	  @optionSelected="handleOptionSelected" />
   </uni-popup>
-
+  <AddressPop v-if="showAddress" @close="closeAddressPop" @updateAddress="updateAddress" />
 </template>
 
 
 <script setup>
-import { computed, ref, reactive, nextTick } from "vue"
+import { computed, ref, reactive, nextTick, watchEffect } from "vue"
 import { confirmAfterSales } from '/api/order/order.js'
+import { addressList } from '/api/trade/trade.js'
 import AreaSelect from '@/components/areaSelect/AreaSelect.vue'
+import AddressPop from '@/components/addressPop/AddressPop.vue'
 const popup = ref(null)
 const formDom = ref(null)
 const areaSelectPop = ref(false)
 const emits = defineEmits(['callBack', 'closePop'])
 const afterSaleCode = ref('')
+const showAddress = ref(false)
+const addressInfo = ref(null)
+const addressId = ref('')
 const cityList = ref([
 	{ value: 0, text: "上海" },
 	{ value: 1, text: "北京" },
@@ -103,6 +120,16 @@ const rules = ref({
   },
 })
 
+const openAddressPop = () => {
+	showAddress.value = true
+}
+const closeAddressPop = () => {
+	showAddress.value = false
+}
+const updateAddress = (obj) => {
+	addressInfo.value = obj
+}
+
 const submitHandle = () => {
   formDom.value.validate().then(res => {
     confirmAfterSalesHandle()
@@ -111,8 +138,27 @@ const submitHandle = () => {
 
 const openPop = (_afterSaleCode) => {
   afterSaleCode.value = _afterSaleCode
+  getAddressListHandle()
   popup.value.open()
 }
+const getAddressListHandle = async() => {
+  const res = await addressList()
+  const data = res.data || []
+  if(data.length) {
+	const defaultAddress = data.filter(item => item.isDefault)
+	addressInfo.value = (defaultAddress.length) ? defaultAddress[0] : data[0]
+  }
+}
+
+watchEffect(() => {
+  if(!addressInfo.value) return
+  const { province, city, district, detailAddress, receiverName, receiverPhone } = addressInfo.value
+  formData.value.refundUserName = receiverName
+  formData.value.refundUserPhone = receiverPhone
+  formData.value.refundUserCity = `${province}${city}${district}`
+  formData.value.refundUserAddress = detailAddress
+})
+
 
 const closePop = () => {
   popup.value.close()
@@ -147,6 +193,125 @@ defineExpose({ openPop })
 </script>
 
 <style scoped lang="scss">
+	.new-address {
+		  text-align: center;
+		  .plusempty {
+			  vertical-align: middle;
+			  display: inline-block;
+			  margin-top: -10rpx;
+		  }
+	}
+	.card-section {
+	  background: #fff;
+	  // box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+	  border-radius: 12rpx;
+	  padding: 24rpx 20rpx;
+	  margin-bottom: 40rpx;
+	  border: 2rpx solid #f1f1f1;
+	  
+	
+	  .address {
+	    font-weight: 400;
+	    font-size: 28rpx;
+	    color: #2c2e3a;
+	    padding-left: 32rpx;
+	    background: url('/static/images/order/address.png') no-repeat left 6rpx;
+	    background-size: 26rpx 32rpx;
+	    margin-bottom: 16rpx;
+	    line-height: 44rpx;
+	  }
+	
+	  .user-info {
+	    color: #ababab;
+	    font-size: 28rpx;
+	
+	    .nickName {
+	      margin-right: 20rpx;
+	    }
+	  }
+	}
+	.address-panel {
+	  position: relative;
+	  padding-right: 50rpx;
+	
+	  &:after {
+	    position: absolute;
+	    right: 20rpx;
+	    top: 50%;
+	    margin-top: -10rpx;
+	    content: '';
+	    width: 12rpx;
+	    height: 24rpx;
+	    background: url('/static/images/information/arrow-right.png') no-repeat;
+	    background-size: 12rpx 24rpx;
+	  }
+	}
+	
+	.goods-panel {
+	  .header-title {
+	    font-weight: 400;
+	    font-size: 28rpx;
+	    color: #2C2E3A;
+	    margin-bottom: 30rpx;
+	
+	    .icon-type {
+	      display: inline-block;
+	      width: 68rpx;
+	      height: 30rpx;
+	      vertical-align: middle;
+	      margin: -6rpx 6rpx 0 0;
+	    }
+	  }
+	
+	  .goods-box {
+	    display: flex;
+		margin-bottom: 20rpx;
+	
+	    .img-panel {
+	      width: 168rpx;
+	      height: 168rpx;
+	      border-radius: 12rpx;
+	      overflow: hidden;
+	      margin-right: 16rpx;
+		  text-align: center;
+		  background: #FFF7DE;
+	
+	      image {
+	        width: 100%;
+	        height: 100%;
+			margin: 0 auto;
+	      }
+	    }
+	
+	    .right-info {
+	      .title {
+	        font-weight: 600;
+	        font-size: 30rpx;
+	        color: #2C2E3A;
+	        margin-bottom: 10rpx;
+	      }
+	
+	      .sub-info {
+	        font-size: 26rpx;
+	        color: #ABABAB;
+	        margin-bottom: 10rpx;
+	      }
+	
+	      .price {
+	        font-weight: bold;
+	
+	        .unit {
+	          font-size: 24rpx;
+	        }
+	
+	        .value {
+	          font-size: 30rpx;
+	          font-weight: 600;
+	        }
+	      }
+	    }
+	  }
+	}
 .custom-popup {
   .pop-header {
 	height: 88rpx;
@@ -172,8 +337,8 @@ defineExpose({ openPop })
   }
   .pop-body {
 	  overflow-y: auto;
-	  padding: 0 28rpx 0 28rpx;
-	  height: 1000rpx;
+	  padding: 20rpx 28rpx 80rpx 28rpx;
+	  // height: 1000rpx;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;
   }
