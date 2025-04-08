@@ -464,7 +464,7 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (orderStatus.toString().includes('990')) {
+  if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
 	// pageType: 1 我买到的  2:我卖出的
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }

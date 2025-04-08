@@ -110,7 +110,7 @@
 	    </view>
 	    <view class="order-item">
 	      <label>退款时间:</label>
-	      <view class="value">{{ data.refundTime }}</view>
+	      <view class="value">{{ data.refundTime || finishTime }}</view>
 	    </view>
 	  </block>
     </block>
@@ -169,7 +169,7 @@
         </view>
         <view class="order-item">
           <label>退款时间:</label>
-          <view class="value">{{ data.refundTime }}</view>
+          <view class="value">{{ data.refundTime || finishTime }}</view>
         </view>
       </block>
       <block v-if="orderStatus !== 99008">
@@ -231,6 +231,7 @@ const props = defineProps({
 	   return null
 	 } 
   },
+  finishTime: '',
   orderStatus: ''
 })
 
