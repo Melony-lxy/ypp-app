@@ -32,8 +32,7 @@
 		{
 			"path": "pages/price/price/index",
 			"style": {
-				"navigationBarTitleText": "价格",
-				"enablePullDownRefresh": true
+				"navigationBarTitleText": "价格"
 			}
 		},
 		{
@@ -424,12 +423,6 @@
 			"path": "pages/information/MyPublish/detail",
 			"style": {
 				"navigationBarTitleText": "发布详情"
-			}
-		},
-		{
-			"path": "pages/information/MyPublish/purchaseDetail",
-			"style": {
-				"navigationBarTitleText": "求购详情"
 			}
 		},
 		{

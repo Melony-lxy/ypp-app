@@ -56,7 +56,7 @@
 				</view>
 			</view>
 		</view>
-		<sliderQRcode @touchmove.stop />
+		<sliderQRcode />
 	</view>
 </template>
 <script setup>
@@ -195,9 +195,9 @@
 		await refresh();
 	});
 
-	onPullDownRefresh(() => {
-		refresh();
-	});
+	// onPullDownRefresh(() => {
+	// 	refresh();
+	// });
 </script>
 <style lang="scss" scoped>
 	.container {
