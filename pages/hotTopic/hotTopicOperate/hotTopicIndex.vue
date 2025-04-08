@@ -1,20 +1,185 @@
 <template>
-	<view>
-
+	<view class="view-hot">
+		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
+			<template #refresher="{ refresherStatus }">
+				<customRefresher :status="refresherStatus" />
+			</template>
+			<template #loadingMoreNoMore>
+				<customNomore />
+			</template>
+			<view class="view-header" v-if="ifLittleHead">
+				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+				<text class="title-text">2024龙年贺岁纪念钞</text>
+			</view>
+			<view class="view-pageing-head">
+				<image @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
+				<view class="view-price-box">
+					<view class="view-price">¥76.00</view>
+					<view class="view-time">散钞价格 2025-04-03</view>
+				</view>
+			</view>
+			<view style="width: 90vw; height: 200rpx; margin-top: 50rpx; border: 1rpx solid;" v-for="(item,index) in dataList">{{item}}</view>
+		</z-paging>
+		<view class="view-foot">
+			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png"></image>
+		</view>
 	</view>
 </template>
 
 <script setup>
 	import { ref, computed } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
-	import store from '@/store';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
-	import { hotspotQuery } from '@/api/information/publish.js';
+	import { getCalculateRatio } from '@/utils/common';
+
+	const topVo = ref(0);
+	const pagingHot = ref(null);
+	const dataList = ref([]);
+	const ifLittleHead = ref(false);
+
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+
+	const scrollMethod = (e) => {
+		const scrollTop = e.detail.scrollTop;
+		if (scrollTop <= topVo.value) {
+			ifLittleHead.value = false;
+		} else {
+			console.log('进来开启了');
+			ifLittleHead.value = true;
+		}
+	};
+
+	//接口调用
+	const queryList = (pageNo, pageSize) => {
+		pagingHot.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9], false);
+
+	};
+
+	onLoad(() => {
+		getCalculateRatio().then(res => {
+			topVo.value = 164 * res;
+		})
+	});
 </script>
 
 <style scoped lang="scss">
+	.view-hot {
+		width: 100vw;
+		height: 100vh;
+		font-family: PingFangSC, PingFang SC;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
 
+
+
+		.view-body {
+			flex: 1;
+			width: 100vw;
+			position: relative;
+
+			.view-header {
+				width: 100vw;
+				height: 206rpx;
+				padding-top: 126rpx;
+				background: #FFFFFF;
+				position: sticky;
+				top: 0;
+				z-index: 10;
+				display: flex;
+				justify-content: center;
+
+				.back-button {
+					width: 44rpx;
+					height: 44rpx;
+					position: absolute;
+					left: 28rpx;
+				}
+
+				.title-text {
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+				}
+			}
+
+			.view-pageing-head {
+				width: 100vwx;
+				height: 512rpx;
+				background: url('/static/images/hotTopic/loong_header.png');
+				background-repeat: repeat-x;
+				background-size: contain;
+				background-position: left;
+				position: relative;
+				display: flex;
+				justify-content: center;
+
+				.back-button {
+					width: 56rpx;
+					height: 56rpx;
+					position: absolute;
+					left: 28rpx;
+					top: 108rpx;
+				}
+
+				.view-price-box {
+					width: 552rpx;
+					height: 60rpx;
+					margin-top: 402rpx;
+					background: #FFFFFF;
+					border-radius: 30rpx;
+					display: flex;
+					align-items: center;
+
+					.view-price {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #FF5500;
+						line-height: 36rpx;
+						margin-left: 86rpx;
+					}
+
+					.view-time {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						margin-left: 8rpx;
+					}
+				}
+
+			}
+		}
+
+		.view-foot {
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 100vw;
+			height: 172rpx;
+			padding-top: 32rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			display: flex;
+			justify-content: center;
+
+			.image-button {
+				width: 368rpx;
+				height: 84rpx;
+
+				&:last-child {
+					margin-left: -42rpx;
+				}
+			}
+
+		}
+	}
 </style>
