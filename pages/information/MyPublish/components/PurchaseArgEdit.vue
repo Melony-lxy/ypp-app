@@ -11,7 +11,7 @@
 		</view>  
 		<view class="fh-item">
 		  <view class="left">单位</view>
-		  <view class="right" @tap="selectUnitDom.openPop()">
+		  <view class="right" @tap="selectUnitDom.openPop({ tabCategoryType })">
 			  <text v-if="data.unit" style="color:#2C2E3A">{{ data.unit }}</text>
 			  <text v-else>请选择</text>
 			  <uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
@@ -19,15 +19,15 @@
 		</view>
 		<view class="fh-item">
 		  <view class="left">数量</view>
-		  <view class="right"><input class="input normal" type="number" v-model="data.identifyQuantity"></view>
+		  <view class="right"><input class="input normal" type="number" placeholder="请输入数量" v-model="data.identifyQuantity"></view>
 		</view>
-		<view class="fh-item">
+		<view class="fh-item" v-if="showMinimum">
 		  <view class="left">最小确认数量</view>
-		  <view class="right"><input class="input normal" type="number" v-model="data.minimumConfirmationQuantity"></view>
+		  <view class="right"><input class="input normal" type="number" placeholder="请输入最小确认数量" v-model="data.minimumConfirmationQuantity"></view>
 		</view>
 		<view class="fh-item">
 		  <view class="left">交易单价</view>
-		  <view class="right"><input class="input speInput" v-model.number="data.transactionUnitPrice"><text class="unit">¥</text></view>
+		  <view class="right"><input class="input speInput" placeholder="请输入交易单价" v-model.number="data.transactionUnitPrice"><text class="unit">¥</text></view>
 		</view>
 		<block v-if="data.identifyQuantity &&  data.transactionUnitPrice">
 			<view class="fh-item">
@@ -49,7 +49,9 @@
     </view>
   </uni-popup>
   <!-- 选择单位 -->
+  
   <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
+  
 </template>
 
 
@@ -61,12 +63,20 @@ const emits = defineEmits(['callBack'])
 const popup = ref(null)
 const uploadImg = ref(null)
 const data = ref(null)
-import { getPublishPackageItemDTOList } from '@/utils/common.js'
+const tabCategoryType = ref('')
+
+defineProps({
+    showMinimum: {
+      type: Boolean,
+      default: true
+    }
+})
 
 const imageTotal = computed(() => {
-	return uploadImg.value?._tempFiles.length || 0
+  return uploadImg.value?._tempFiles.length || 0
 })
 const openPop = (v) => {
+  tabCategoryType.value = v.tabCategoryType
   popup.value.open()
   data.value = v
 }
@@ -106,6 +116,12 @@ defineExpose({ openPop })
 		text-align: right;
 		margin-bottom: 24rpx;
 	}
+  ::v-deep .input-placeholder {
+	 color: #ABABAB;
+	 font-weight: normal;
+	 font-size: 26rpx;
+	 margin-top: 10rpx;
+  }
   .pop-header {
 	height: 88rpx;
 	line-height: 88rpx;

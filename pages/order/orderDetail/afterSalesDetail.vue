@@ -8,7 +8,13 @@
 
     <!-- view-body -->
     <view class="view-body" v-if="dataInfo">
-      <StepAfterSale v-if="dataInfo.afterSaleDetailVO.afterSaleCode" :data="dataInfo.afterSaleDetailVO" :pageType="pageType" :reBackMapMReason="reBackMapMReason" :orderStatus="orderStatus" />
+      <StepAfterSale 
+	    v-if="dataInfo.afterSaleDetailVO.afterSaleCode" 
+		:data="dataInfo.afterSaleDetailVO" 
+		:pageType="pageType" 
+		:reBackMapMReason="reBackMapMReason" 
+		:finishTime="dataInfo.finishTime"
+		:orderStatus="orderStatus" />
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
         <view class="pro-info" v-if="orderSource === '001'">商品名称：{{ dataInfo.productName }}</view>

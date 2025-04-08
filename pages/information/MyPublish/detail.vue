@@ -113,7 +113,7 @@
 		  	  <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 		  </view>
 		  
-		  <block v-if="orderType == 2">
+		  <block v-if="(orderType == 2) && (tabCategoryType === 'paper_money')">
 		  		  <view class="section-card">
 		  			 <view  class="mark-header">
 		  				 <view>标签</view>
@@ -301,6 +301,7 @@
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
         <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
+	  <!-- 求购 -->
 	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 2">
 	    <view class="title-h1">添加详情</view>
 	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
@@ -403,7 +404,7 @@ import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
-import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
+import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import config from '@/config.js'
@@ -725,7 +726,7 @@ const openEditPop = (data, i) => {
 const openPurchaseEdit = () => {
 	isShowPurchaseEdit.value = true
 	nextTick(() => {
-	  const _v = { markInfo, ...purchaseOtherData.value }
+	  const _v = { tabCategoryType, markInfo, ...purchaseOtherData.value }
 	  purchaseEditDom.value.openPop(_v)
 	})	
 }
@@ -768,9 +769,9 @@ const formDataVerificationA = () => {
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
 	_MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
-	  { value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
-	  { value: selectTagsList.value.length, msg: '请选择标签' },
-	  { value: purchaseArg, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
+	  { value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
+	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
+	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
 	  { value: shippingProvince, msg: '请选择发货地区' },
 	  { value: validityPeriod, msg: '请输入有效期时间' },
@@ -817,10 +818,6 @@ const submitPurchaseHanle = async () => {
 
 	const purchaseOrderItemVOSList = [
 	  {
-		productCategoryId,
-		productCategoryType,
-		productName,
-		productCondition,
 		descriptionDetails,
 		appraisalInstitutionName,
 		appraisalInstitutionId,
@@ -828,12 +825,18 @@ const submitPurchaseHanle = async () => {
 		unit,
 		identifyQuantity,
 		minimumConfirmationQuantity,
-		labelInfos: [...selectTagsList.value]
+		descriptionDetails: '',
+		labelInfos: [...selectTagsList.value],
+		...publishGoldCoinObj.value
 	  }	
 	]
 	const purParms = {
-	  id: id.value,
 	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
+	  id: id.value,
+	  productCategoryId,
+	  productCondition,
+	  productName,
+	  productCategoryType,
 	  priceModel,
 	  transactionMode,
 	  needTradeMargin,
@@ -963,16 +966,24 @@ const gePublishDetailHandle = async(id) => {
   formData.value.agreeDeal = true
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
+//获取求购详情
+const getPurchaseDetailHandle = async(id) => {
+	uni.showLoading({ title: '' })
+	const res = await getPurchaseDetail(id)
+	uni.hideLoading()
+}
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
+	// getPurchaseDetailHandle(1909093542508695552)
 	/**
 	 * 普通订单 pages/information/MyPublish/detail?orderType=1
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
 	if(e.id) { //编辑
 	  id.value = e.id
-	  gePublishDetailHandle(e.id)
+	  orderType.value == 2 ? getPurchaseDetailHandle(1909093542508695552) //求购
+							: gePublishDetailHandle(e.id) //出售
 	}
 	if(!e.id && [1,4].includes(orderType.value)) { //新建普通订单
 	  nextTick(() => {

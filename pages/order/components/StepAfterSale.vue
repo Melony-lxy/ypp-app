@@ -110,7 +110,7 @@
 	    </view>
 	    <view class="order-item">
 	      <label>退款时间:</label>
-	      <view class="value">{{ data.refundTime }}</view>
+	      <view class="value">{{ data.refundTime || finishTime }}</view>
 	    </view>
 	  </block>
     </block>
@@ -169,10 +169,10 @@
         </view>
         <view class="order-item">
           <label>退款时间:</label>
-          <view class="value">{{ data.refundTime }}</view>
+          <view class="value">{{ data.refundTime || finishTime }}</view>
         </view>
       </block>
-      <block v-if="orderStatus !== 99010 && orderStatus !== 99008">
+      <block v-if="orderStatus !== 99008">
         <view class="title font30">买家{{ data.afterSaleTypeId == 1 ? '退货退款' : '仅退款' }}原因
         </view>
         <view style="padding: 12rpx 0;">{{ data.afterSaleReasonDesc }}</view>
@@ -231,6 +231,7 @@ const props = defineProps({
 	   return null
 	 } 
   },
+  finishTime: '',
   orderStatus: ''
 })
 

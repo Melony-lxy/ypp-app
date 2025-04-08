@@ -10,7 +10,7 @@
 		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 		        <view class="swiper-item" :class="'swiper-item' + index">
 				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.jpg`" mode="heightFix"></image></template>
-		          <image v-else class="banner-img" :src="item" mode="heightFix"></image>
+		          <image v-else class="banner-img" :src="item" mode="aspectFit"></image>
 		        </view>
 		      </swiper-item>
 		    </swiper>
@@ -44,12 +44,15 @@
 		<view class="finished-mark" v-if="_orderStatus">
 			<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
 		</view>
-		<view class="finished-mark" v-if="isFromIndex && dataObj.orderStatus !== 0">
-			<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
-		</view>
+	
 		<view class="finished-mark" v-if="dataObj.orderStatus === 1">
 			<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
 		</view>
+		<template v-else>
+			<view class="finished-mark" v-if="isFromIndex && dataObj.orderStatus !== 0">
+				<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
+			</view>
+		</template>
         <view class="row">
           <view class="label">有效期</view>
           <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
@@ -167,7 +170,7 @@
 		    <view v-for="(_item, _i) in coinList" :key="`pro-${_i}`" class="coin-panel">
 				<view class="coin-item">
 				  <view class="img-box">
-					<image :src="_item.imageUrl"></image>
+					<image :src="_item.imageUrl" mode="aspectFit"></image>
 				  </view>
 				  <view class="coin-right">
 					<view class="coin-name">{{ _item.specificationsName }}</view>
@@ -230,6 +233,11 @@
 	<custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle(publishOrderId)">
 	  <view style="text-align: center;">是否确定下架该产品？</view>
 	</custom-confirm>
+	
+	<!-- 实名认证pop -->
+	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent" :maskClick="false" confirmText="去实名">
+	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
+	</custom-confirm>
 	<!-- 非担保交易 -->
 	<custom-confirm ref="transactionModePopDom" title="非担保交易确认" confirmText="提交订单" @sumitEvent="transactionHandle">
 	  <view class="tip-h2">因该商品为非担保交易，请您自行联系卖家进行后续的买卖操作。</view>
@@ -262,7 +270,7 @@ import BankNotes from './components/BankNotes.vue'
 import { gePublishDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
-import { createChatEvent } from '@/utils/common.js'
+import { createChatEvent, goToNameAuth } from '@/utils/common.js'
 /**
  * 黄俊定义的
  * orderStatus
@@ -295,6 +303,10 @@ const recognitionNumbers = ref('')
 const recognitionNumbersList = ref([])
 const isFromIndex = ref(false)
 const recognitionTotalNums = ref('')
+const authPopDom = ref(null)
+import store from '@/store'
+const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+
 const MAP_TYPE= ref({
   0: '无封装',
   1: '封装',
@@ -334,7 +346,11 @@ const moneyImgType = ref({
 	'dc2456b4c0c246eeadfa8161e394f94a': 'she-b'
 })
 
-
+const authCancelEvent = () => {
+	uni.reLaunch({
+		url: '/pages/index'
+	})
+}
 onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
@@ -348,6 +364,11 @@ const getPayUrl = () => {
 
 const buyHandle = () => {
   if(dataObj.value.transactionMode === 0) {
+	// 需要实名认证
+	if(!isAuthenticationBank.value) {
+		authPopDom.value.open()
+		return
+	}
 	transactionModePopDom.value.open()
 	return
   }

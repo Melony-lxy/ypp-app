@@ -22,7 +22,7 @@
         </view>
         <view class="goods-box">
           <view class="img-panel">
-            <image class="img" :src="bannerList[0]" mode="heightFix"></image>
+            <image class="img" :src="bannerList[0]" mode="aspectFit"></image>
           </view>
           <view class="right-info">
             <view class="title">{{ dataObj.productName }}</view>

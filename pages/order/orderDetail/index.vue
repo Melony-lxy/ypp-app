@@ -58,7 +58,7 @@
 		  <view v-for="(_item, _i) in specItemList" :key="`pro-${_i}`" class="coin-panel">
 		  	<view class="coin-item">
 		  	  <view class="img-box">
-		  		<image :src="_item.imageUrl"></image>
+		  		<image :src="_item.imageUrl" mode="aspectFit"></image>
 		  	  </view>
 		  	  <view class="coin-right">
 		  		<view class="coin-name">{{ _item.specificationsName }}</view>
@@ -197,13 +197,18 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-				  <button
-				    style="margin-left: 0;" 
-				    v-if="dataInfo.trackingCompany" 
-				    @click="viewLogisticsTrail()" 
-				    class="btn">查看物流</button>
-			      <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
-			      <button class="btn btn-confirm" @click="receiveOrderConfirm.open()">确认收货</button>
+				  <template v-if="dataInfo.transactionMode === 0">
+				  	 <button class="btn btn-confirm" @click="receiveOrderConfirm.open()">确认收货</button>
+				  </template>
+				  <template v-else>
+					  <button
+					    style="margin-left: 0;" 
+					    v-if="dataInfo.trackingCompany" 
+					    @click="viewLogisticsTrail()" 
+					    class="btn">查看物流</button>
+					  <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
+					  <button class="btn btn-confirm" @click="receiveOrderConfirm.open()">确认收货</button>
+				  </template>
 			    </view>
 			  </view>
 			</block>

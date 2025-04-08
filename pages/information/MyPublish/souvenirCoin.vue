@@ -165,6 +165,7 @@ const submitCoin = () => {
   const _specItemList = selectedList.value.map(item => {
 	const { coinSet, imageUrl, selected, specificationsName} = item
 	 return {
+		categoryId: varietyValue.value,
 		coinSet,
 		imageUrl,
 		selected,

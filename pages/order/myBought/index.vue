@@ -239,12 +239,17 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-			 <button 
-			    class="btn" 
-				v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
-				@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-             <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-			 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
+			  <template v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
+				 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button> 
+			  </template>
+			  <template v-else>
+				 <button
+				    class="btn" 
+				 	v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" 
+				 	@click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
+				 <button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
+				 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button> 
+			  </template>
             </view>
           </block>
           <!-- 待签收 -->
@@ -459,7 +464,7 @@ const goDetailPage = (orderSource, infoVO) => {
   const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
   let url = `/pages/order/orderDetail/index?${paramsUrl}`
   //售后中
-  if (orderStatus.toString().includes('990')) {
+  if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
 	// pageType: 1 我买到的  2:我卖出的
     url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
   }
@@ -611,6 +616,7 @@ const setIsShowPop = (v) => {
 const clickItemRow = ref(null)
 const clickOrderSource = ref('')
 const confirmReceiver = (itemRow, _orderSource) => {
+	currentOrderCode.value = itemRow.orderCode
 	clickItemRow.value = itemRow
 	clickOrderSource.value = _orderSource
 	receiveOrderConfirm.value.open()
