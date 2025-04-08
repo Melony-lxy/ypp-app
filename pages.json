@@ -426,12 +426,6 @@
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/purchaseDetail",
-			"style": {
-				"navigationBarTitleText": "求购详情"
-			}
-		},
-		{
 			"path": "pages/information/MyPublish/souvenirCoin",
 			"style": {
 				"navigationBarTitleText": "选择纪念币"

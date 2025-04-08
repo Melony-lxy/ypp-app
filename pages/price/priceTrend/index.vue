@@ -1,10 +1,8 @@
 <template>
 	<view class="container">
 		<view class="header">
-			<view class="header-little">
-				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-				<text class="title-text">价格走势</text>
-			</view>
+			<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+			<text class="title-text">价格走势</text>
 		</view>
 		<view class="middle">
 			<text class="text-name">{{name}}</text>
@@ -216,46 +214,40 @@
 </script>
 <style lang="scss" scoped>
 	.container {
-		width: 750rpx;
+		width: 100vw;
+		height: 100vh;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 		background: #F8F8F8;
+		font-family: PingFangSC, PingFang SC;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			height: 206rpx;
 			background: #F5C142;
+			position: relative;
+			display: flex;
+			padding-top: 118rpx;
+			justify-content: center;
 
-			.header-little {
-				width: 750rpx;
-				height: 60rpx;
-				margin-top: 118rpx;
-				display: flex;
-				align-items: center;
+			.back-button {
+				width: 48rpx;
+				height: 48rpx;
+				position: absolute;
+				left: 16rpx;
+			}
 
-				.back-button {
-					width: 48rpx;
-					height: 48rpx;
-					margin-left: 16rpx;
-				}
-
-				.title-text {
-					width: 136rpx;
-					height: 34rpx;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 500;
-					font-size: 34rpx;
-					color: #2C2E3A;
-					line-height: 34rpx;
-					text-align: left;
-					margin-left: 244rpx;
-				}
+			.title-text {
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				text-align: left;
 			}
 		}
 
 		.middle {
-			width: 694rpx;
 			height: 198rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
@@ -263,9 +255,7 @@
 
 			.text-name {
 				display: block;
-				width: 526rpx;
 				height: 32rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 32rpx;
 				color: #2C2E3A;
@@ -303,7 +293,6 @@
 
 				.text-trend {
 					display: inline-block;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 30rpx;
 					line-height: 30rpx;
@@ -312,9 +301,7 @@
 			}
 
 			.text-time {
-				width: 202rpx;
 				height: 24rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 24rpx;
 				color: #ABABAB;
@@ -328,18 +315,15 @@
 		}
 
 		.leg {
-			width: 694rpx;
 			height: 820rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
-			margin-left: 28rpx;
+			margin: 0rpx 28rpx;
 			overflow: hidden;
 
 			.text-title {
 				display: block;
-				width: 210rpx;
 				height: 30rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 30rpx;
 				color: #2C2E3A;
@@ -351,17 +335,13 @@
 			}
 
 			.view-tag {
-				width: 694rpx;
 				height: 50rpx;
 				margin-top: 28rpx;
 				display: flex;
-				// flex-wrap: nowrap;
 				flex-direction: row;
-				// border: 1rpx solid;
 				overflow-x: scroll;
 
 				.label-tag-select {
-					// width: 82rpx;
 					flex: 0 0 100rpx;
 					height: 48rpx;
 					background: #FDF1DE;
@@ -372,7 +352,6 @@
 					align-items: center;
 					justify-content: center;
 
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 24rpx;
 					color: #B6802B;
@@ -380,7 +359,6 @@
 				}
 
 				.label-tag-no-select {
-					// width: 82rpx;
 					flex: 0 0 100rpx;
 					height: 48rpx;
 					background: #F8F8F8;
@@ -391,7 +369,6 @@
 					align-items: center;
 					justify-content: center;
 
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 24rpx;
 					color: #2C2E3A;
@@ -407,28 +384,20 @@
 				justify-content: center;
 				align-items: center;
 				height: 620rpx;
-				width: 694rpx;
 				margin-top: 30rpx;
 				overflow-x: scroll;
-				// border: 1rpx solid red;
 			}
-
-
-
-
-
 
 		}
 
 		.foot1 {
-			width: 694rpx;
 			height: 80rpx;
 			background: #FEFBEB;
 			border-radius: 12rpx;
 			margin: 24rpx 28rpx 200rpx;
 			display: flex;
 			align-items: center;
-			justify-content: center;
+			padding-left: 20rpx;
 
 			.image-horn {
 				width: 24rpx;
@@ -436,9 +405,7 @@
 			}
 
 			.text-remind {
-				width: 48rpx;
 				height: 24rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 24rpx;
 				color: #B6802B;
@@ -452,7 +419,6 @@
 			.text-intro {
 				width: 504rpx;
 				height: 24rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 24rpx;
 				color: #B6802B;
