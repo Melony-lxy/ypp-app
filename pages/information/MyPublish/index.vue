@@ -138,7 +138,7 @@ import { getUnitByNumType } from '@/utils/common.js'
 const paging = ref(null)
 const tabMenuList = ref([
 	{ name: '在售', id: 0 },
-	{ name: '求购', id: 2 },
+	// { name: '求购', id: 2 },
 	{ name: '已下架', id: 1 }
 ])
 
