@@ -1,5 +1,9 @@
 <template>
 	<view class="view-hot">
+		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
+			<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+			<text class="title-text">2024龙年贺岁纪念钞</text>
+		</view>
 		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
@@ -7,10 +11,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity <0.2 ? 'none' : 'auto' }">
-				<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-				<text class="title-text">2024龙年贺岁纪念钞</text>
-			</view>
+
 			<view class="view-pageing-head">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 				<view class="view-price-box">
@@ -18,7 +19,14 @@
 					<view class="view-time">散钞价格 2025-04-03</view>
 				</view>
 			</view>
-			<view style="width: 90vw; height: 200rpx; margin-top: 50rpx; border: 1rpx solid;" v-for="(item,index) in dataList">{{item}}</view>
+			<view class="view-content">
+				<view class="view-select-tou" :style="{ }"></view>
+				<view class="view-list-box">
+					<view style=" height: 200rpx; margin-top: 50rpx;" v-for="(item,index) in dataList">{{item}}</view>
+				</view>
+
+			</view>
+
 		</z-paging>
 		<view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
@@ -37,6 +45,7 @@
 	import { getCalculateRatio } from '@/utils/common';
 
 	const topVo = ref(0);
+	const changeTop = ref(0);
 	const headerOpacity = ref(0);
 
 	const pagingHot = ref(null);
@@ -67,6 +76,7 @@
 	onLoad(() => {
 		getCalculateRatio().then(res => {
 			topVo.value = 164 * res;
+			changeTop.value = 206 * res;
 		});
 		// productCategoryId.value = options.productCategoryId || "";
 		// if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
@@ -87,41 +97,44 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		// background: #FEAB3C ;
+		background: #F8F8F8;
 
+		.view-header {
+			width: 100vw;
+			height: 206rpx;
+			padding-top: 126rpx;
+			background: #FFFFFF;
+			position: fixed;
+			top: 0;
+			z-index: 10;
+			display: flex;
+			justify-content: center;
+
+			.back-button {
+				width: 44rpx;
+				height: 44rpx;
+				position: absolute;
+				left: 28rpx;
+			}
+
+			.title-text {
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+			}
+		}
 
 
 		.view-body {
 			flex: 1;
 			width: 100vw;
 			position: relative;
-			background: linear-gradient(to bottom, #FEAB3C 0rpx, transparent 512rpx);
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
 
-			.view-header {
-				width: 100vw;
-				height: 206rpx;
-				padding-top: 126rpx;
-				background: #FFFFFF;
-				position: fixed;
-				top: 0;
-				z-index: 10;
-				display: flex;
-				justify-content: center;
 
-				.back-button {
-					width: 44rpx;
-					height: 44rpx;
-					position: absolute;
-					left: 28rpx;
-				}
-
-				.title-text {
-					font-weight: 500;
-					font-size: 34rpx;
-					color: #2C2E3A;
-					line-height: 34rpx;
-				}
-			}
 
 			.view-pageing-head {
 				width: 100vwx;
@@ -166,6 +179,36 @@
 						line-height: 24rpx;
 						margin-left: 8rpx;
 					}
+				}
+
+			}
+
+			.view-content {
+				width: 100vw;
+				margin-top: -24rpx;
+				background: #F8F8F8;
+				border-radius: 24rpx 24rpx 0rpx 0rpx;
+				position: relative;
+				height: auto;
+				display: flex;
+				flex-direction: column;
+				.view-select-tou {
+					height: 136rpx;
+					margin-top: 20rpx;
+					margin-left: 28rpx; 
+					margin-right: 28rpx;
+					background: linear-gradient(180deg, #FFF6E9 0%, #FFFFFF 100%);
+					box-shadow: inset 0rpx 2rpx 0rpx 0rpx #FFFFFF;
+					border-radius: 12rpx 12rpx 0rpx 0rpx;
+					position: sticky;
+					top: 200rpx;
+					z-index: 20;
+				}
+
+				.view-list-box {
+					background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%);
+					border-radius: 0rpx 0rpx 12rpx 12rpx;
+					margin: 0 28rpx;
 				}
 
 			}
