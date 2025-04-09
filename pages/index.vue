@@ -9,7 +9,7 @@
 				<image class="image-avatar" :src="avatar"></image>
 				<text class="title-name">{{nickName}}</text>
 			</view>
-			<image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image>
+			<!-- <image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image> -->
 		</view>
 		<view class="view-body">
 			<!-- :default-page-no="0" :default-page-size="2" -->

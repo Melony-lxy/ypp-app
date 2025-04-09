@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>当您使用APP时，会在拍照识别、添加宝贝、头像更换时访问相册权限。不授权上述权限，不影响APP其他功能正常使用。</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>为了保存图片到手机相册, 我们需要申请您设备的存储权限。不授权上述权限，不影响APP其他功能正常使用。</string>
+		<key>NSCameraUsageDescription</key>
+		<string>当您使用APP时，会在拍照识别、添加宝贝、头像更换时访问相机（摄像头）权限。不授权上述权限，不影响APP其他功能正常使用。</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>为了使用语言消息功能等, 我们需要申请您设备的麦克风权限。不授权上述权限，不影响APP其他功能正常使用。</string>
+		<key>NSUserNotificationsUsageDescription</key>
+		<string>通知可能包括提醒、声音和图标标记。可在“设置”中配置相关功能。</string>
+	</dict>
+</plist>
