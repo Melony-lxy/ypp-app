@@ -129,7 +129,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
+import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
 import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
@@ -235,7 +235,17 @@ const queryList = async(pageNo, pageSize) => {
   uni.hideLoading()
 }
 
+const getOffShelfListHandle = async () => {
+  const params = {
+    userId: 103,
+    pageNum: 0,
+    pageSize: 15
+  }
+  const res = await getOffShelfList(params)
+}
+
 onLoad((e) => {
+  // getOffShelfListHandle()
   current.value = e.tabId*1 || 0
 })
 </script>

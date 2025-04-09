@@ -191,9 +191,18 @@ export function getPurchaseDetail(publishOrderId) {
 
 export function purchaseOrderPage(params) {
 	return request({
-		url: `/publish/purchase-order/me/purchaseOrderPage`,
+		url: `/publish/purchase-order/me/page`,
 		method: 'get',
 		params,
 		timeout: 1000 * 60,
+	})
+}
+//下架
+// /off-shelf-order/noToken/me/page/{userId}
+export function getOffShelfList(params) {
+	return request({
+		url: `/publish/off-shelf-order/noToken/me/page/${params.userId}`,
+		method: 'get',
+		params
 	})
 }

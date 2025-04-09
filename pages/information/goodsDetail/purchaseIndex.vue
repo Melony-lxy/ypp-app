@@ -9,8 +9,7 @@
 		    <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
 		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 		        <view class="swiper-item" :class="'swiper-item' + index">
-				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.jpg`" mode="heightFix"></image></template>
-		          <image v-else class="banner-img" :src="item" mode="aspectFit"></image>
+				  <image class="banner-img" :src="item" mode="aspectFit"></image>
 		        </view>
 		      </swiper-item>
 		    </swiper>
@@ -20,10 +19,10 @@
       <view class="pro-header" :class="isFixedBanner && 'fixed'">
 		<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
         <view class="price-row">
-			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
+			<view><text class="unit">¥</text><text class="price">{{ dataObj.transactionUnitPrice * dataObj.identifyQuantity }}</text></view>
+			<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice  }}</text><text>数量:{{ dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 		</view>
-        <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="sales-icon">售</text></view>
+        <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
         <view class="guarantee-row" v-if="!isFixedBanner">
          <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -61,7 +60,7 @@
           <view class="label">价格模式</view>
           <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
         </view>
-		<view class="row" v-if="dataObj.orderType !== 4">
+		<view class="row">
 			<view class="label">品相评级</view>
 			<view class="value">
 				<text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text>
@@ -138,35 +137,16 @@
         <view class="title-h2">商品详情</view>
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
-		<view class="numbers-box" v-if="recognitionTotalNums">
-			<uni-collapse>
-				<uni-collapse-item title-border="none" :border="false" :open="true">
-					<template v-slot:title>
-					  <view class="merge-title">打包出售包含冠号{{ recognitionTotalNums }}张</view>
-					</template>
-					<view class="numbers-info">
-					   <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
-						 {{ cell }}<template v-if="_i !== recognitionNumbersList.length-1">、</template>
-					   </text>
-					</view>
-				</uni-collapse-item>
-			</uni-collapse>
-		</view>
-		<block v-if="_pageType !== 6 && dataObj.orderType == 0">
-			<view class="sub-desc">打包出售包含冠号</view>
-			<view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
-				<BankNotes :data="item" />
-			</view>
-		</block>
-		<block v-if="_pageType == 6">
-			<view class="sub-desc">求购冠号标签</view>
-		    <view class="mark-panel">
-				<view class="mark-info">散钞、全偶数(02468)、国门头(086头)、毛泽东生辰(1893结尾)</view>
-				<view class="price-cell"><text class="label">单价：</text><text class="price">¥2380.00</text></view>
-			</view>
-		</block>
 		
-		<block v-if="dataObj.orderType == 4">
+		<template v-if="markInfo">
+			<view class="sub-desc">求购冠号标签</view>
+			<view class="mark-panel">
+				<view class="mark-info">{{ markInfo }}</view>
+				<view class="price-cell"><text class="label">单价：</text><text class="price">¥{{ dataObj.transactionUnitPrice }}</text></view>
+			</view>
+		</template>
+		
+		<template v-if="coinList && coinList.length">
 		    <view v-for="(_item, _i) in coinList" :key="`pro-${_i}`" class="coin-panel">
 				<view class="coin-item">
 				  <view class="img-box">
@@ -191,7 +171,7 @@
 				  </view>
 				</view>
 			</view>
-		  </block>
+		  </template>
       </view>
 	  
     </scroll-view>
@@ -207,8 +187,7 @@
           </view>
         </view>
 		
-		<button v-if="_pageType == 6" class="btn-submit btn-blue" @click="saleConfirm">立即出售</button>
-		<button v-else class="btn-submit" @click="buyHandle">立即购买</button>
+		<button  class="btn-submit btn-blue" @click="saleConfirm">立即出售</button>
       </view>
 	  <view v-else class="submit-info">
 		<view class="left">
@@ -267,7 +246,7 @@
 <script setup>
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
-import { gePublishDetail, offShelf } from '@/api/information/publish.js'
+import { getPurchaseDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent, goToNameAuth } from '@/utils/common.js'
@@ -304,6 +283,9 @@ const recognitionNumbersList = ref([])
 const isFromIndex = ref(false)
 const recognitionTotalNums = ref('')
 const authPopDom = ref(null)
+const tabCategoryType = ref('')
+const markInfo = ref('')
+
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 
@@ -362,20 +344,6 @@ const getPayUrl = () => {
   return url
 }
 
-const buyHandle = () => {
-  if(dataObj.value.transactionMode === 0) {
-	// 需要实名认证
-	if(!isAuthenticationBank.value) {
-		authPopDom.value.open()
-		return
-	}
-	transactionModePopDom.value.open()
-	return
-  }
-  const url = getPayUrl()
-  uni.navigateTo({ url })
-}
-
 const saleConfirm = () => {
 	if(dataObj.value.transactionMode === 0) {
 		transactionModePopDom.value.open()
@@ -409,7 +377,7 @@ const offShelfHandle = async(id) => {
 	  title: '下架成功',
 	  duration: 2000
 	})
-	gePublishDetailHandle(publishOrderId.value)
+	getPurchaseDetailHandle(publishOrderId.value)
 }
 
 //预览
@@ -444,38 +412,35 @@ const statisticsOrderCountAndAmountHandle = async(userId) => {
 	statisticsInfo.value = res.data
 }
 
-const gePublishDetailHandle = async(publishOrderId) => {
+const getPurchaseDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
-  const res = await gePublishDetail(publishOrderId).catch(() => { uni.hideLoading() })
+  const res = await getPurchaseDetail(publishOrderId).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
-  dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '' } = res.data
-  const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
-  let imageUrls = []
-  itemDTOList.forEach(item => {
-	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
-  })
-  const _specItemList = publishGoldCoinItemDTOList[0] ? publishGoldCoinItemDTOList[0].specItemList : []
-  coinList.value =_specItemList
-  _specItemList.forEach(item => {
-  	 if(item.imageUrl) imageUrls.push(item.imageUrl)
-  })
-  bannerList.value = [...imageUrls, ..._pictureDetails]
-  proInfo.value = {
-	productName: res.data.productName,
-	totalSellingPrice: res.data.totalSellingPrice,
-	img: bannerList.value[0],
-	descriptionDetails: res.data.descriptionDetails,
-	type: "product",
-	id: publishOrderId
+  
+  const { purchaseOrderItemVOS } = res.data
+  const _obj = {...res.data, ...purchaseOrderItemVOS[0]}
+  dataObj.value = _obj
+  const { productCategoryType, productCategoryId, labelInfos } = _obj
+  const { specItemList } = _obj
+  tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
+  if(productCategoryType === 'gold_coin') {
+	coinList.value = specItemList
+	bannerList.value = specItemList.map(item => item.imageUrl)
+  } else {
+	 const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.jpg`
+	 bannerList.value = [imgUrl]
+	 markInfo.value = labelInfos.map(item => item.name).join('、')
   }
-  if(numbers) {
-    // recognitionNumbers.value = numbers
-	recognitionNumbersList.value = numbers.split('、')
-    recognitionTotalNums.value = numbers.split('、').length
-  }
-  if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
+ //  proInfo.value = {
+	// productName: res.data.productName,
+	// totalSellingPrice: res.data.totalSellingPrice,
+	// img: bannerList.value[0],
+	// descriptionDetails: res.data.descriptionDetails,
+	// type: "product",
+	// id: publishOrderId
+ //  }
+  if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(_obj.userId)
   
 }
 onLoad(async(e) => {
@@ -483,7 +448,7 @@ onLoad(async(e) => {
   _pageType.value = e.pageType*1 || 0
   publishOrderId.value = e.id
   isFromIndex.value =  !!(e.isFromIndex ==='1') 
-  gePublishDetailHandle(e.id)
+  getPurchaseDetailHandle(e.id)
   isFinishedOrder.value = !!e.finished
   if(e.finished) {
 	 const { buyerUserId = '', sellerUserId = '' } = e

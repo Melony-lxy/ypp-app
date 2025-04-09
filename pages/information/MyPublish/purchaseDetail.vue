@@ -5,25 +5,31 @@
 		<!-- custom-nav-bar -->
 		<custom-nav-bar>发布求购</custom-nav-bar>
 		<view class="view-body">
+		<!-- 	tabCategoryType{{ tabCategoryType }}
+			<view>{{ formData }}</view> -->
 		  <view class="section-card">
-			  <view class="title-h2">分类</view>
-			  <BanknotesCategory :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType }"
-				@paperCallBack="paperCallBack" @tabChange="categoryChange">
-			  </BanknotesCategory>
+			<view class="title-h2">分类</view>
+			  
+			<BanknotesCategory
+			  v-if="fininshedLoading"
+			  :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
+			  @paperCallBack="paperCallBack"
+			  @tabChange="categoryChange">
+			</BanknotesCategory>
   
 			  <view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
-				<CoinList ref="coinListDom" @updateParentCoinList="updateCoinArgList"></CoinList>
+				<CoinList ref="coinListDom" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
 			  </view>
 		  </view>
 		  <view class="section-card">
-			<input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
+			<input class="input" type="text" :disabled="isEditDisabled" v-model="formData.productName" placeholder="请输入商品名称">
 		  </view>
 	
 			<block v-if="(tabCategoryType === 'paper_money')">
 			  <view class="section-card">
 				<view class="mark-header">
 				  <view>标签</view>
-				  <view @click="filterMark">
+				  <view v-if="!isEditDisabled" @click="filterMark">
 					<image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签
 				  </view>
 				</view>
@@ -45,20 +51,20 @@
 					<view class="right-info">
 					  <view class="title ver-mid line1">{{ markInfo }}</view>
 					  <view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
-						<text style="margin-right: 10rpx;">数量:{{ purchaseOtherData.identifyQuantity }}{{
-						  purchaseOtherData.unit
+						<text style="margin-right: 10rpx;">数量:{{ purTagsOtheArg.identifyQuantity }}{{
+						  purTagsOtheArg.unit
 						  }}</text>
-						<text>最小确认数量:{{ purchaseOtherData.minimumConfirmationQuantity }}{{ purchaseOtherData.unit
+						<text>最小确认数量:{{ purTagsOtheArg.minimumConfirmationQuantity }}{{ purTagsOtheArg.unit
 						  }}</text>
 					  </view>
 					  <view class="action-row">
   
 						<view class="price" style="line-height: 1;">
 						  <view style="font-size:22rpx; color: #ABABBB; font-weight: normal;">交易单价</view>
-						  <view>¥{{ purchaseOtherData.transactionUnitPrice }}</view>
+						  <view>¥{{ purTagsOtheArg.transactionUnitPrice }}</view>
 						</view>
 						<view class="btn-group" style="margin: 0; line-height: 1;">
-						  <button class="btn" @click="selectTagsList = []">删除</button>
+						  <button class="btn" v-if="!isEditDisabled" @click="selectTagsList = []">删除</button>
 						  <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
 						</view>
 					  </view>
@@ -70,7 +76,7 @@
 					<view>求购总价</view>
 				  </view>
 				  <view class="summary-value ver-mid" style="justify-content: right;">
-					<view class="value">¥{{ summary.totalSellingPrice }}</view>
+					<view class="value">¥{{ purTagsOtheArg.transactionUnitPrice *  purTagsOtheArg.identifyQuantity}}</view>
 				  </view>
 				</view>
 			  </view>
@@ -87,7 +93,7 @@
 			  <view class="cell-row">
 				<view class="label">单位</view>
 				<view class="value ver-mid">
-				  <view class="choose-unit" @tap="selectUnitDom.openPop({ tabCategoryType, unit: normalOtherData.unit })">
+				  <view class="choose-unit" @tap="!isEditDisabled && selectUnitDom.openPop({ tabCategoryType, unit: normalOtherData.unit })">
 					<text v-if="normalOtherData.unit" style="color:#2C2E3A">{{ normalOtherData.unit }}</text>
 					<text v-else>请选择</text>
 					<uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>
@@ -141,7 +147,10 @@
 			<view class="cell-row">
 			  <view class="label">交易方式</view>
 			  <view class="value">
-				<view class="radio-box">
+				<view v-if="isEditDisabled" class="radio-box">
+					<view class="radio-cell active" style="margin-bottom: 0;">{{ formData.transactionMode === 1 ? '担保交易' : '非担保交易'}}</view>
+				</view>
+				<view class="radio-box" v-else>
 				  <view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'"
 					@click="formData.transactionMode = 1">担保交易</view>
 				  <view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 0 && 'active'"
@@ -163,9 +172,15 @@
 			  </view>
 			  <view class="value">
 				<view class="radio-box">
-				  <view class="radio-cell" v-for="item in dealBondList"
-					:class="(item.value === formData.needTradeMargin) && 'active'"
-					@click="checkChange('needTradeMargin', item.value)">{{ item.name }}</view>
+				  <template v-if="isEditDisabled">
+					  <view class="radio-cell active">{{  formData.needTradeMargin? '需要保证金' : '不需要保证金'}}</view>
+				  </template>
+				  <template v-else>
+					  <view class="radio-cell" 
+					      v-for="item in dealBondList"
+					  	  :class="(item.value === formData.needTradeMargin) && 'active'"
+					  	  @click="checkChange('needTradeMargin', item.value)">{{ item.name }}</view>
+				  </template>
 				</view>
 			  </view>
 			</view>
@@ -175,7 +190,7 @@
 				  <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
 				  <view class="last-value">20%</view>
 				</view>
-				<slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
+				<slider :disabled="isEditDisabled" @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
 			  </view>
 			  <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text
 				  class="tip">(总价金额*保证金档数)</text>
@@ -202,7 +217,7 @@
 			<view class="fh-item">
 			  <view class="left">收货地址</view>
 			  <view class="right">
-				<view class="select-btn" @click="clickAreaOpen">
+				<view class="select-btn" @click="selectAddress">
 				  <text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{
 					formData.shippingCity }}</text>
 				  <text v-else>选择收货地址</text>
@@ -233,7 +248,8 @@
 			<view class="time-row">
 			  <view class="label">时间<text class="tip">(最长3个月)</text></view>
 			  <view class="value">
-				<uni-easyinput type="number" class="input-field" :clearable="false" :trim="false" :inputBorder="false"
+				<template v-if="isEditDisabled">{{ formData.validityPeriod }}</template>
+				<uni-easyinput v-else type="number" class="input-field" :clearable="false" :trim="false" :inputBorder="false"
 				  v-model="formData.validityPeriod" placeholder="请输入" @input="validityPeriodInput"></uni-easyinput>
 				{{ formData.validityPeriodUnit === 0 ? '小时' : '天' }}
 				<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
@@ -253,8 +269,8 @@
 	  </block>
 	  
 	  <PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
-	  <AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-		:shengCode="formData.shippingProvince" :shiCode="formData.shippingCity" />
+	  <!-- <AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
+		:shengCode="formData.shippingProvince" :shiCode="formData.shippingCity" /> -->
 	  <!-- 实名认证pop -->
 	  <custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" @cancelEvent="authCancelEvent"
 		:maskClick="false" confirmText="去实名">
@@ -294,7 +310,7 @@
 			  :class="isRemind && 'active'"></text>下次打开不再提醒</view>
 		</view>
 	  </uni-popup>
-  
+      <AddressPop v-if="isShowAddressPop" @close="isShowAddressPop=false" @updateAddress="updateAddress" />
 	</view>
   </template>
 
@@ -309,6 +325,7 @@ import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
 import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
+import AddressPop from '@/components/addressPop/AddressPop.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
 import { goToNameAuth, getUnitByNumType } from '@/utils/common.js'
@@ -319,7 +336,6 @@ const isRemind = ref(false)
 const isShowRemind = ref(true)
 const globalConfig = ref(config)
 const areaSelectPop = ref(false)
-const quIndex = ref(null)
 const isShowEdit = ref(false)
 const id = ref('')
 const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布  2:求购  4:金币的普通发布  
@@ -334,11 +350,13 @@ const purchaseEditDom = ref(null)
 const isShowPurchaseEdit = ref(null)
 const referenceTotalPrice = ref('')
 const selectTagsList = ref([])
+const fininshedLoading = ref(false)
 let editItemIndex = ''
 const isProductConditionSelected = ref(false)
 const scrollBody = ref(null)
 const selectUnitDom = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
+const isEditDisabled = ref(false) //只有 数量、单价、描述 可编辑
 const priceModelList = ref([
 	{name: '一口价', value: 0 }, 
 	// {name: '议价 ', value: 1 },
@@ -383,7 +401,8 @@ const formData = ref({
 	validityPeriodUnit: 1, //有效期单位
 	validityPeriod: '', //有效期
 	appraisalInstitutionId: '', //鉴定机构id
-	appraisalInstitutionName: ''//鉴定机构名称
+	appraisalInstitutionName: '',//鉴定机构名称
+	userAddressId: ''
 })
 //金币
 const normalOtherData = ref({
@@ -392,14 +411,22 @@ const normalOtherData = ref({
 	unit: ''
 })
 
-//求购纸币额外数据
-const purchaseOtherData = ref({
+//求购纸币标签其他参数
+const purTagsOtheArg = ref({
 	transactionUnitPrice: 0,
 	identifyQuantity: 0,
 	unit: '',
 	minimumConfirmationQuantity: 0
 })
- 
+/****** 选择收货地址 Start ******/
+ const isShowAddressPop = ref(false)
+ const updateAddress = (v) => {
+	const { id, province, city, district, detailAddress } = v
+	formData.value.shippingProvince = province
+	formData.value.shippingCity = city
+	formData.value.userAddressId = id
+ }
+ /****** 选择收货地址 END ******/
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
 	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
@@ -418,6 +445,11 @@ const handlePrivacy=(index, title)=> {
 	})
 }
 
+const selectAddress = () => {
+	if(isEditDisabled.value) return
+	isShowAddressPop.value = true
+}
+
 const unTransactionPop = ref(null)
 const unTransactionTip = () => {
   isShowRemind.value = true
@@ -427,17 +459,6 @@ const unTransactionTip = () => {
 
 const getUnit = (v) => {
   normalOtherData.value.unit = v
-}
-
-const areaList = ref([])
-const getArea = (v, name) => {
-  areaList.value = v
-}
-
-const updatePublishPackageItem = (item) => {
-	const currentItem = publishPackageItemDTOList.value[editItemIndex]
-	publishPackageItemDTOList.value[editItemIndex] = Object.assign(currentItem, item)
-	isShowEdit.value = false
 }
 
 const summary = computed(() => {
@@ -469,40 +490,19 @@ const summary = computed(() => {
 	}
 })
 
-const deletePublishPackage = (i) => {
-	publishPackageItemDTOList.value.splice(i,1)
-}
-
 const knownOk = () => {
   if(isRemind.value) uni.setStorageSync('remindUnTransactionTip', 1)
   unTransactionPop.value.close()
 }
 
-//选择地址
-const closeAreaSelectPop = () => {
-	areaSelectPop.value = false
-}
-const clickAreaOpen = () => {
-	areaSelectPop.value = true
-}
 
 const intervalChange = (e) => {
   const v = e.detail.value
   _tradingMarginRatio.value = v
 }
-//预览
-const previewImage = (e) => {
-  const currentImg = e.target.dataset.src
-  uni.previewImage({
-  	current: currentImg,
-  	urls: [currentImg]
-  })
-}
 
 const getMark = (v) => {
   selectTagsList.value = v
-  recognitionNumbersList.value = []
-  recognitionNumbers.value = ''
 }
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
@@ -574,31 +574,24 @@ const validityPeriodInput = (v) => {
 		})
 	}
 }
-// 处理选项选择
-const handleOptionSelected = (arg) => {
-	const { shengName, shiName } =  arg
-	formData.value.shippingProvince = shengName
-	formData.value.shippingCity = shiName
-}
-
 
 const checkChange = (props, value) => {
+	if(isEditDisabled) return
 	formData.value[props] = value
 	if(props === 'validityPeriodUnit') formData.value.validityPeriod = ''
 }
-
 
 //求购参数编辑
 const openPurchaseEdit = () => {
 	isShowPurchaseEdit.value = true
 	nextTick(() => {
-	  const _v = { tabCategoryType, markInfo, ...purchaseOtherData.value }
+	  const _v = { tabCategoryType, markInfo, ...purTagsOtheArg.value }
 	  purchaseEditDom.value.openPop(_v)
 	})	
 }
 
 const updatePurchaseArg = (_v) => {
-	purchaseOtherData.value = _v
+	purTagsOtheArg.value = _v
 	isShowPurchaseEdit.value = false
 }
 
@@ -611,7 +604,7 @@ const formDataVerificationA = () => {
   const MAX_DAY = 3 * 30
   let periodErrorMsg = ''
 
-	const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = purchaseOtherData.value
+	const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = purTagsOtheArg.value
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
 	_MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
@@ -649,7 +642,7 @@ const submitPurchaseHanle = async () => {
 	if(!verResult) return
 	isLoading.value = true
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
-	   currentCargoStatus, shippingProvince, shippingCity, delivery, tradingMarginRatio, agreeDeal } = formData.value
+	   currentCargoStatus, shippingProvince, shippingCity, userAddressId,  delivery, tradingMarginRatio, agreeDeal } = formData.value
 	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
 	
 	 //金币额外参数
@@ -665,7 +658,7 @@ const submitPurchaseHanle = async () => {
 		labelInfos: [...selectTagsList.value],
 		appraisalInstitutionName,
 		appraisalInstitutionId,
-		...purchaseOtherData.value
+		...purTagsOtheArg.value
 	 }
 
 	const params = {
@@ -682,9 +675,9 @@ const submitPurchaseHanle = async () => {
       validityPeriod,
       agreeMarginRules,
       currentCargoStatus,
-      shippingProvince: "北京",
-      shippingCity: "北京市",
-	  userAddressId: 21,
+      shippingProvince,
+      shippingCity,
+	  userAddressId,
       delivery,
       tradingMarginRatio: _tradingMarginRatio.value/100,
       agreeDeal,
@@ -706,62 +699,59 @@ const submitAfter = ()=> {
   }
   isLoading.value = false
   if(id.value) {
-	  uni.navigateBack({ delta: 1 })
+	  uni.navigateTo({ url: '/pages/information/MyPublish/index?tabId=2'})
   } else {
-	 uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess` })	 
+	 uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess?tabId=2` })	 
   }
 }
 
-//编辑获取详情
-const gePublishDetailHandle = async(id) => {
-  uni.showLoading({ title: '' })
-  const res = await gePublishDetail(id)
-  uni.hideLoading()
-  if(res.code !== 200) return
-  const data = res.data
-  referenceTotalPrice.value = data.referenceTotalPrice
-  publishPackageItemDTOList.value = data.itemDTOList
-  for(const key in formData.value) {
-	 formData.value[key] = data[key]
-  }
-  _tradingMarginRatio.value = data.tradingMarginRatio * 100
-  if(orderType.value == 1 || orderType.value == 4){
-	  const { identifyQuantity, transactionUnitPrice, unit } = data
-	  normalOtherData.value.identifyQuantity = identifyQuantity
-	  normalOtherData.value.transactionUnitPrice = transactionUnitPrice
-	  normalOtherData.value.unit = unit
-  }
-  if(orderType.value == 1) { 
-	tabCategoryType.value = 'paper_money'
-	if(data.numbers) {
-	  recognitionNumbers.value = data.numbers
-	  recognitionNumbersList.value = data.numbers.split('、')
-	}
-  }
-  if(orderType.value == 4) {
-	  tabCategoryType.value = 'gold_coin'
-	  const _publishGoldCoinObj = data.publishGoldCoinItemDTOList[0]
-	  publishGoldCoinObj.value = _publishGoldCoinObj
-	  if (coinListDom.value) {
-	    coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
-	  }
-  }
-  formData.value.agreeDeal = true
-  formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
-}
+
 //获取求购详情
 const getPurchaseDetailHandle = async(id) => {
 	uni.showLoading({ title: '' })
 	const res = await getPurchaseDetail(id)
+	fininshedLoading.value = true
 	uni.hideLoading()
+	const data = res.data
+	for(const key in formData.value) {
+		 formData.value[key] = data[key]
+	}
+	_tradingMarginRatio.value = data.tradingMarginRatio * 100
+	const { productCategoryType, purchaseOrderItemVOS } = data
+	const { labelInfos, appraisalInstitutionId, appraisalInstitutionName, descriptionDetails, specItemList, categoryId, category, year } = purchaseOrderItemVOS[0]
+	formData.value.appraisalInstitutionId = appraisalInstitutionId
+	formData.value.appraisalInstitutionName = appraisalInstitutionName
+	formData.value.descriptionDetails = descriptionDetails
+	tabCategoryType.value = productCategoryType === 'gold_coin' ? 'gold_coin' : 'paper_money'
+	selectTagsList.value = labelInfos
+
+	//金币
+	if(productCategoryType === 'gold_coin') {
+	  for(const key in normalOtherData.value) {
+		normalOtherData.value[key] = purchaseOrderItemVOS[0][key]
+	  }
+	  const _publishGoldCoinObj = { specItemList, year, categoryId, category }
+	  publishGoldCoinObj.value = _publishGoldCoinObj
+	  if (coinListDom.value) {
+	    coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+	  }
+	} else { //纸币
+		for(const key in purTagsOtheArg.value) {
+		  purTagsOtheArg.value[key] = purchaseOrderItemVOS[0][key]
+		}
+	}
+	
 }
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
-
 	if(e.id) { //编辑
+	  isEditDisabled.value = true
 	  id.value = e.id
+	  fininshedLoading.value = false
 	  getPurchaseDetailHandle(e.id)
+	} else {
+		fininshedLoading.value = true
 	}
 })
 </script>
@@ -891,6 +881,7 @@ onLoad((e) => {
 	  }
 	  
   }
+  ::v-deep .uni-input-input:disabled { opacity: 0.9; }
   ::v-deep .uni-input-input { font-size: 28rpx;}
   .scrollX-panel {
 	    white-space: nowrap;

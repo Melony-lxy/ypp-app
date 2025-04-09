@@ -11,13 +11,16 @@
 		  <view class="empty-cell"></view>
 		  <view class="store-section">
 		    <view class="header-info">
-		      <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
+		      <view style="width: 140rpx;"><uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons></view>
 		      <view class="title">{{ vuex_user_Id == otherUserId ? '我的店铺' : '他的店铺' }}</view>
-		      <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
-		        <image class="img" src="/static/images/information/contact-2.png"></image>
-		        私聊
-		      </view>
-			  <view v-else>&nbsp;</view>
+			  
+			  <view style="width: 140rpx; text-align: right;">
+				  <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
+				    <image class="img" src="/static/images/information/contact-2.png"></image>
+				    私聊
+				  </view>
+			  </view>
+	
 		    </view>
 		    <view class="user-info">
 		      <view class="avatar-info">
@@ -223,6 +226,7 @@
       background: #BF7D2B;
       border-radius: 24rpx;
       padding: 0 20rpx;
+	  display: inline-block;
 
       image {
         width: 24rpx;
