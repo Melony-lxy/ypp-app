@@ -62,13 +62,20 @@
 	//接口调用
 	const queryList = (pageNo, pageSize) => {
 		pagingHot.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9], false);
-
 	};
 
 	onLoad(() => {
 		getCalculateRatio().then(res => {
 			topVo.value = 164 * res;
-		})
+		});
+		// productCategoryId.value = options.productCategoryId || "";
+		// if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
+		// 	productPic.value = '/static/images/hotTopic/snake_background.png';
+		// 	productName.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
+		// } else if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
+		// 	productPic.value = '/static/images/hotTopic/loong_background.png';
+		// 	productName.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info;
+		// } else {}
 	});
 </script>
 
@@ -80,6 +87,7 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
+		// background: #FEAB3C ;
 
 
 
@@ -87,6 +95,7 @@
 			flex: 1;
 			width: 100vw;
 			position: relative;
+			background: linear-gradient(to bottom, #FEAB3C 0rpx, transparent 512rpx);
 
 			.view-header {
 				width: 100vw;
