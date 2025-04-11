@@ -381,6 +381,8 @@
 			numberDiscussDetailPop.value = true;
 		} else if (hhpp) {
 			numberMixedMatchPop.value = true;
+		} else if (ifbz) {
+			numberMixedMatchPop.value = true;
 		} else {
 			numberDetailPop.value = true;
 		}
