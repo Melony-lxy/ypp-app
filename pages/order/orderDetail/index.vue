@@ -55,30 +55,21 @@
 				<BankNotes :data="item" />
 			  </view>
 		  </block>
-		  <view v-for="(_item, _i) in specItemList" :key="`pro-${_i}`" class="coin-panel">
-		  	<view class="coin-item">
-		  	  <view class="img-box">
-		  		<image :src="_item.imageUrl" mode="aspectFit"></image>
-		  	  </view>
-		  	  <view class="coin-right">
-		  		<view class="coin-name">{{ _item.specificationsName }}</view>
-		  	  </view>
-		  	</view>
-		  	<view class="arg-row">
-		  	  <view class="col col-1">
-		  		<view class="label">装帧类型</view>
-		  		<view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
-		  	  </view>
-		  	  <view class="col col-2">
-		  		<view class="label">评级级别</view>
-		  		<view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}</view>
-		  	  </view>
-		  	  <view class="col col-3">
-		  		<view class="label">证书编号</view>
-		  		<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
-		  	  </view>
-		  	</view>
-		  </view>
+		   <block v-if="orderSource === '004'">
+		     <view class="publish-pro-info" @click="goToPurchaseDetail">
+		       <view class="img-box">
+		         <image class="img" :src="getMoneyImgUrl(dataInfo.productCategoryId, dataInfo.goldCoinSpecList)" mode="aspectFit"></image>
+		       </view>
+		       <view class="right-info">
+		         <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		         </view>
+		         <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+		         <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+		       </view>
+		     </view>
+		   </block> 
+		  
+		  <GoldCoinNumbersLabels :coinList="specItemList.length ? specItemList : dataInfo.goldCoinSpecList"></GoldCoinNumbersLabels>
           <!-- order-info-box start -->
           <view class="order-info-box">
             <view class="order-item" v-if="dataInfo.referencePrice">
@@ -89,6 +80,10 @@
               <label>成交总价:</label>
               <view class="value price">¥{{ dataInfo.totalPrice }}</view>
             </view>
+			<view class="order-item" v-if="dataInfo.totalCount">
+			  <label>成交数量:</label>
+			  <view class="value price">{{ dataInfo.totalCount }}{{ dataInfo.unit || ''}}</view>
+			</view>
 			<block v-if="dataInfo.needMargin">
 			<view class="order-item">
 			  <label>保证金:</label>
@@ -326,8 +321,9 @@ import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import EditPrice from '../components/EditPrice.vue'
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+import GoldCoinNumbersLabels from '../../information/goodsDetail/components/GoldCoinNumbersLabels.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 import { computed, reactive, ref, nextTick } from 'vue'
 const IS_SHOW_ALL = ref(false)
 const orderStatus = ref('')
@@ -579,13 +575,14 @@ const getOrderDetailHandle = async(orderCode) => {
   const res = (pageType.value == 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if(res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
   const _orderSource =  res.data.orderSource
   orderSource.value = _orderSource
   const map = {
   	  '001': bargainDetailOrderInfoVO,
   	  '002': packageDetailOrderInfoVO,
-  	  '003': commonDetailOrderInfoVO
+  	  '003': commonDetailOrderInfoVO,
+	  '004': purchaseDetailOrderInfoVO
   }
   const _dataInfo = map[_orderSource]
   dataInfo.value = _dataInfo
@@ -613,6 +610,11 @@ const goToPublishDetail = () => {
 	uni.navigateTo({ url })
 }
 
+const goToPurchaseDetail = () => {
+	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	uni.navigateTo({ url })
+}
 
 onLoad((e) => {
   orderStatus.value = e.orderStatus * 1
@@ -639,70 +641,7 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  .arg-row {
-    display: flex;
-  	background: #FFFFFF;
-  	border-radius: 12rpx;
-  	margin: 4rpx;
-  	padding: 24rpx 16rpx;
-    
-    .col {
-  	font-size: 22rpx;
-  	margin-right: 40rpx;
-  	
-  	.label { color: #ABABAB; }
-  	.value { color: #2C2E3A; }
-    }
-    .col-3 { flex: 1;}
-  }
-  .coin-panel {
-  	background: #FFF8EE;
-  	border-radius: 24rpx;
-  	overflow: hidden;
-  	margin-bottom: 20rpx;
-  }
-  .coin-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20rpx;
   
-  
-    .img-box {
-      width: 76rpx;
-      height: 76rpx;
-      border-radius: 12rpx;
-      margin-right: 16rpx;
-  
-      image {
-        margin: 0 auto;
-        max-height: 100%;
-        max-width: 100%;
-      }
-    }
-  	
-  	.coin-right {
-  		flex: 1;
-  	}
-  
-    .coin-name {
-      font-weight: 400;
-      font-size: 26rpx;
-      color: #2C2E3A;
-      line-height: 38rpx;
-    }
-  	.select-link {
-  		font-size: 24rpx;
-  		color: #BF7D00;
-  		padding: 5rpx 0;
-  		
-  		.uniui-right {
-  		  vertical-align: middle;
-  		  margin-top: -5rpx;
-  		}
-  	}
-  }
-
   .tradingMargin-tip {
 	 color: #ABABAB;
 	 font-size: 26rpx;

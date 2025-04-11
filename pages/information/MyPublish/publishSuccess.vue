@@ -4,17 +4,27 @@
 
     <view class="success-box">
       <view class="title">发布成功</view>
-	  <navigator url="/pages/information/MyPublish/index"><button class="subimt-btn">查看发布列表</button></navigator>
+	  <navigator :url="jumpUrl"><button class="subimt-btn"> 查看{{ type == 1 ? '订单' : '发布' }}列表</button></navigator>
 	  <navigator url="/pages/index" open-type="switchTab"><view class="back-btn">返回首页</view></navigator>
     </view>
   </view>
 </template>
 <script setup>
+  import { ref } from 'vue'
+  import { onLoad } from "@dcloudio/uni-app"
+  const type = ref(0)
+  const jumpUrl = ref('')
   const toHome = () => {
 	 uni.navigateTo({
 	 	url: '/pages/index'
 	 }) 
   }
+  
+  onLoad((e) => {
+	type.value = e.type || 0
+	jumpUrl.value = (e.type == 1) ?  `/pages/order/mySold/index`
+								  : `/pages/information/MyPublish/index?tabId=${e.tabId || 0}`
+  })
 </script>
 <style scoped lang="scss">
 @import "@/static/scss/orderCommon.scss";

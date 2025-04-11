@@ -120,9 +120,12 @@ export default function publishPopupViewH5() {
 	});
 
 	buyButton.addEventListener('click', () => {
-		uni.showToast({
-			icon: 'none',
-			title: '该功能暂未开放敬请期待…'
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '该功能暂未开放敬请期待…'
+		// });
+		uni.navigateTo({
+			url: '/pages/information/MyPublish/purchaseDetail'
 		});
 		maskPublishMain.style.display = 'none';
 		uni.showTabBar(); // 显示底部 tabbar

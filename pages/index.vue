@@ -99,15 +99,15 @@
 				<view class="sticky-box">
 					<view class="menu-panel">
 						<view class="sub-tab-menu">
-							<view class="menu" v-for="(item, i) in subTabMenu" style="width: 50%;" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
+							<view class="menu" v-for="(item, i) in subTabMenu"  @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
 								{{ item }}
 							</view>
 						</view>
-						<view class="sub-tab-menu small" v-if="currentTabIndex === 1">
+						<view class="sub-tab-menu small" v-if="currentTabIndex === 2">
 							<view class="menu" v-for="(item, i) in SECOND_MENU" @click="secondTabChange(i)" :class="{ active: (currentSecondTab === i) }">{{ item }}</view>
 						</view>
 					</view>
-					<view class="deal-info-header" v-if="currentTabIndex === 1">
+					<view class="deal-info-header" v-if="currentTabIndex === 2">
 						<view class="name-col">名称</view>
 						<view class="count-col">数量</view>
 						<view class="price-col">单价</view>
@@ -116,9 +116,16 @@
 				<!-- 出售 -->
 				<imageList ref="imageListDom" pageFrom="index" :dataList="dataList" :currentPageNo="currentPageNo" v-if="currentTabIndex === 0 && showImageList" />
 				<!-- 成交 -->
-				<view v-if="currentTabIndex === 1" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
+				<view v-if="currentTabIndex === 2" class="section-box" style="padding-top: 6rpx;padding-bottom: 6rpx;">
 					<DealList :dataList="dataList" :tabValue="currentSecondTab" />
 				</view>
+				<!-- 求购 -->
+				<imageList 
+					pageFrom="index" 
+					:dataList="dataList" 
+					:currentPageNo="currentPageNo" 
+					:type="2"
+					v-if="currentTabIndex === 1 && showImageList" />
 				<view class="view-beian">沪ICP备2024081529号-3A</view>
 			</z-paging>
 
@@ -174,7 +181,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
 	import { data } from '@/pages/information/store/components/data.js'
-	import { myPublishList } from '@/api/information/publish.js'
+	import { myPublishList, getPurchaseOrderList } from '@/api/information/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -186,7 +193,7 @@
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
-	const subTabMenu = ref(['出售', '成交'])
+	const subTabMenu = ref(['出售', '求购','成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
@@ -206,15 +213,16 @@
 			0: ["002", "003"],
 			1: ["001"]
 		}
-
-		if (currentTabIndex.value === 0) {
-			params.orderStatus = 0
-		} else {
-			params.orderSourceIds = _map[currentSecondTab.value]
+		
+		if (currentTabIndex.value === 0) params.orderStatus = 0
+		if(currentTabIndex.value === 2)  params.orderSourceIds = _map[currentSecondTab.value]
+		const  _ajaxMap = {
+			0: myPublishList,
+			1: getPurchaseOrderList,
+			2: finishedOrderDetail
 		}
-
-		const res = (currentTabIndex.value === 0) ? await myPublishList(params).catch(res => { paging.value.complete([]) }) :
-			await finishedOrderDetail(params).catch(res => { paging.value.complete([]) })
+		const _ajaxUrl = _ajaxMap[currentTabIndex.value]
+		const res = await _ajaxUrl(params).catch(res => { paging.value.complete([]) }) 
 		if (res.code !== 200) return
 		const data = res.data
 		const list = data.rows || []
@@ -707,7 +715,9 @@
 	}
 
 	.sub-tab-menu {
+		display: flex;
 		.menu {
+			flex: 1;
 			font-weight: 600;
 			font-size: 30rpx;
 			line-height: 76rpx;

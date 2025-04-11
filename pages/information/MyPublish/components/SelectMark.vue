@@ -68,14 +68,13 @@ const selectTagsList = ref([])
 const selectTagsId = ref([])
 
 const setTags = (tag, i) => {
-  
-  const { id, name } = tag
+  const { id, name, category } = tag
   if(tabValue.value == 1) { //更多只有一个
 	selectTagsList.value = [{ id, name }] 
 	selectTagsId.value  = [id]
   } else {
 	if(isSetNew.value) selectTagsList.value= []
-	selectTagsList.value[i] = { id, name }
+	selectTagsList.value[i] = { id, name, category }
 	selectTagsId.value[i] = id
 	isSetNew.value = false
   }
@@ -111,6 +110,15 @@ const submitHandle = (parent) => {
 	let params = []
 	if(tabValue.value == 0) {
 		params = selectTagsList.value.filter(item => !!item)
+		const isHaveContain = selectTagsList.value.some(item => item.category ==='contain')
+		if(!isHaveContain) {
+			uni.showToast({
+				title: '请选择规格',
+				duration: 2000,
+				icon:"none"
+			})
+			return
+		} 
 	} else {
 		params = [selectTagsList.value[0]]
 	}

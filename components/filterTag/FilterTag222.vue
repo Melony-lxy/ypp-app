@@ -7,8 +7,12 @@
 					<text class="pop-title-xq">全部筛选</text>
 				</view>
 				<view class="pop-tab-view">
-					<text @click="checkTab(1)" class="text-tab-postion" :class="selectTab==1?'text-tab-select-left':'text-tab-unselect-left'">号码</text>
-					<text @click="checkTab(2)" class="text-tab-postion" :class="selectTab==2?'text-tab-select-right':'text-tab-unselect-right'">更多</text>
+					<view :class="['tab-item', selectTab === 1 ? 'selected-left-right' : 'unselected-left']" @click="checkTab(1)">
+						<text>号码</text>
+					</view>
+					<view :class="['tab-item', selectTab === 2 ? 'selected-left-right' : 'unselected-right']" @click="checkTab(2)">
+						<text>更多</text>
+					</view>
 				</view>
 				<view class="pop-view-body">
 					<view v-if="selectTab==1" class="view-tag-box-haoma">
@@ -203,7 +207,7 @@
 
 <style scoped lang="scss">
 	.view-popup {
-		width: 750rpx;
+		width: 100vw;
 		height: 1104rpx;
 		background: #F8F8F8;
 		border-radius: 0rpx 0rpx 20rpx 20rpx;
@@ -212,20 +216,22 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.pop-header {
-			width: 750rpx;
+			width: 100vw;
 			height: 50rpx;
 			margin-top: 118rpx;
 			display: flex;
 			align-items: center;
+			justify-content: center;
+			position: relative;
 
 			.pop-back-image {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				position: absolute;
+				left: 16rpx;
 			}
 
 			.pop-title-xq {
-				margin-left: 244rpx;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
@@ -254,81 +260,72 @@
 		}
 
 		.pop-tab-view {
-			width: 694rpx;
-			height: 84rpx;
-			margin-left: 28rpx;
-			margin-top: 45rpx;
-			background: #F8F8F8;
 			display: flex;
-			flex-direction: row;
+			height: 84rpx;
+			margin: 45rpx 28rpx 0;
+			background: #F8F8F8;
 			align-items: flex-end;
 
-			.text-tab-postion {
+			.tab-item {
+				width: calc(50vw - 28rpx);
 				display: flex;
 				justify-content: center;
-				align-items: center;
-				flex-grow: 0;
-				flex-shrink: 0;
+				position: relative;
+				background: #FFFFFF;
+				overflow-x: hidden;
+
+				text {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
 			}
 
-			.text-tab-unselect-left {
-				width: 344rpx;
-				height: 70rpx;
-				background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
-				border-radius: 12rpx 0rpx 0rpx 0rpx;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-			}
-
-			.text-tab-select-left {
-				width: 368rpx;
+			.selected-left-right {
 				height: 84rpx;
-				background-image: url('/static/images/warehouse/numberDetail/left-check.png');
-				background-size: contain;
-				background-repeat: no-repeat;
-				z-index: 99;
 				font-weight: 600;
 				font-size: 32rpx;
 				color: #2C2E3A;
 				line-height: 32rpx;
+				border-radius: 12rpx 12rpx 0 0;
 			}
 
-			.text-tab-select-right {
-				width: 368rpx;
-				height: 84rpx;
-				background-image: url('/static/images/warehouse/numberDetail/right-check.png');
-				background-size: contain;
-				background-repeat: no-repeat;
-				margin-left: -18rpx;
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-			}
-
-			.text-tab-unselect-right {
-				width: 344rpx;
+			.unselected-left {
 				height: 70rpx;
-				background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
-				border-radius: 0rpx 12rpx 0rpx 0rpx;
-				margin-left: -18rpx;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
 				line-height: 28rpx;
+				border-radius: 12rpx 0 0 0;
+
+				text {
+					flex: 1;
+					background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
+					border-bottom-right-radius: 20rpx;
+				}
+			}
+
+			.unselected-right {
+				height: 70rpx;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				border-radius: 0 12rpx 0 0;
+
+				text {
+					flex: 1;
+					background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
+					border-bottom-left-radius: 20rpx;
+				}
 			}
 		}
 
-
-
 		.pop-view-body {
-			width: 694rpx;
+			// width: 694rpx;
 			height: 784rpx;
 			background: #FFFFFF;
-			margin-left: 28rpx;
-			margin-top: -1rpx;
+			margin: -1rpx 28rpx 0;
 			border-radius: 0 0 12rpx 12rpx;
 			display: flex;
 			flex-direction: column;
