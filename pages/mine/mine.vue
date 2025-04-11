@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
+		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -125,8 +125,8 @@
 			</view> -->
 			<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="dataList">
 				<template v-slot:default="item">
-					<view class="view-sp-box" @click="goToProductDetail(item.id)">
-						<image class="image-sp-ge" :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png'" mode="widthFix" />
+					<view v-if="tabType === 1" class="view-sp-box" @click="goToProductDetail(item.id)">
+						<image class="image-sp-ge" :src="item.image" mode="widthFix" />
 						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
 						<view class="text-box">
 							<view class="text-productname">{{ item.productName }}</view>
@@ -142,6 +142,26 @@
 							<view class="price-total-row">
 								<text class="text-yang">¥</text>
 								<text>{{ item.totalSellingPrice }}</text>
+							</view>
+						</view>
+					</view>
+					<view v-if="tabType === 2" class="view-sp-box" @click="goToProductDetail(item.id)">
+						<image class="image-sp-ge" :src="item.image" mode="widthFix" />
+						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+						<view class="text-box">
+							<view class="text-productname">{{ item.productName }}</view>
+							<view class="guarantee-row">
+								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+								<view class="text-desc">{{ item.descriptionDetails }}</view>
+							</view>
+							<view class="detail-row">
+								<text>单价:{{ item.transactionUnitPrice }}</text>
+								<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
+							</view>
+							<view class="price-total-row">
+								<text class="text-yang">¥</text>
+								<text>{{ item.totalPrice }}</text>
 							</view>
 						</view>
 					</view>
@@ -186,11 +206,11 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe } from '@/api/information/publish.js';
+	import { publishOrderMe, getPurchaseOrderList } from '@/api/information/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
-	import { getCalculateRatio } from '@/utils/common';
+	import { getCalculateRatio, getMoneyImgUrl } from '@/utils/common';
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -292,10 +312,10 @@
 		}
 		if (tabType.value === 1) {
 			publishOrderMe(params).then((res) => {
-				// console.log("res: " + JSON.stringify(res));
+				// console.log("出售res: " + JSON.stringify(res));
 				const newItems = res.data.rows;
 				newItems.forEach(item => {
-					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]);
+					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
 					//关闭默认图片展示，使用自己的图片样式
 					item.hide = true;
 					// item.identifyType = 4;
@@ -311,7 +331,26 @@
 
 			})
 		} else {
-			pagingMine.value.completeByNoMore([], true);
+			// pagingMine.value.completeByNoMore([], true);
+			getPurchaseOrderList(params).then((res) => {
+				// console.log("求购res: " + JSON.stringify(res));
+				const newItems = res.data.rows;
+				newItems.forEach(item => {
+					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+					//关闭默认图片展示，使用自己的图片样式
+					item.hide = true;
+					// item.identifyType = 4;
+				});
+				if (res.data.hasNext) {
+					pagingMine.value.completeByNoMore(newItems, false);
+				} else {
+					pagingMine.value.completeByNoMore(newItems, true);
+				}
+			}).catch(res => {
+				pagingMine.value.complete(false)
+			}).finally(() => {
+
+			})
 		}
 
 	};
@@ -396,9 +435,16 @@
 	};
 
 	const goToProductDetail = (id) => {
-		uni.navigateTo({
-			url: `/pages/information/goodsDetail/index?id=${id}`
-		})
+		if (tabType.value === 1) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/index?id=${id}`
+			})
+		} else if (tabType.value === 2) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/purchaseIndex?id=${id}`
+			})
+		}
+		
 	};
 
 	const initData = () => {
