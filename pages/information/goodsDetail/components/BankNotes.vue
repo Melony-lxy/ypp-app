@@ -4,15 +4,15 @@
       <view class="title-h3">
         <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
         <image class="icon" src="/static/images/information/money-icon.png"></image>
-        <text class="relate-price">参考单价:{{ data.referencePrice }}</text>
+        <text class="relate-price">
+			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">{{ data.referencePrice }}</template>
+		</text>
+		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="isSafePrice=false">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}{{ getUnitByNumType(data.consecutiveNumType || data.crownType) }}</view>
       <view class="mark-row">
- <!--      <view class="left">
-			<text class="mark">{{ map_productCondition[data.productCondition] || data.appearanceName }}</text>
-			<text class="mark" v-if="data.appraisalInstitutionName || data.certificationLabelName ">{{ data.appraisalInstitutionName || data.certificationLabelName }}</text>
-		</view> -->
         <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
+		<view v-if="isShowSafePrice" class="view-ref-price" @click="viewPrice">查看参考价格<uni-icons color="#BF7D2B" type="right" size="14"></uni-icons></view>
       </view>
     </view>
     <view class="nums-box">
@@ -24,12 +24,20 @@
 import { ref } from 'vue'
 import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
-defineProps({
+const props = defineProps({
   data: {
     type: Object,
     default: () => ({})
+  },
+  productName: '',
+  productCategoryId: '',
+  isShowSafePrice: {
+    type: Boolean,
+    default: false
   }
 })
+
+const isSafePrice = ref(true)
 const map_productCondition = {
 	0: '全品',
 	1: '上品',
@@ -37,6 +45,32 @@ const map_productCondition = {
 	3: '差品',
 	4: '个别瑕疵',
 	5: '部分瑕疵'
+}
+
+  const map_identifyType = ref({
+	 1: '散钞',
+	 2: '标十',
+	 3: '标百',
+	 4: '多规格'
+  })
+
+
+const viewPrice = (item, productName) => {
+	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
+	const typeName = map_identifyType.value[consecutiveNumType]
+	const obj = {
+		crownType:consecutiveNumType,
+		joinNum:10,
+		typeName,
+		numberList:[headTailBookNoteNumDetailsList[0].firstNumber],
+		productName: props.productName || ''
+	}
+	const objStr = encodeURIComponent(JSON.stringify(obj))
+	uni.setStorageSync('productType', props.productCategoryId)
+	uni.navigateTo({
+	  url: `/pages/first/matchNumber/index?objStr=${objStr}`
+	})
+	console.log(obj)
 }
 
 </script>
@@ -60,6 +94,17 @@ const map_productCondition = {
 
     .title-h3 {
       margin-bottom: 18rpx;
+	  height: 40rpx;
+	  .safe-price {
+		color: #ABABAB;
+		vertical-align: middle;
+		.eyesIcon {
+			width: 24rpx;
+			height: 12rpx;
+			vertical-align: middle;
+			margin: -6rpx 0 0 6rpx;
+		}  
+	  }
 
       .big {
         font-weight: 600;
@@ -91,6 +136,13 @@ const map_productCondition = {
     .mark-row {
       display: flex;
       justify-content: space-between;
+	  .view-ref-price {
+		 font-weight: 600;
+		 font-size: 26rpx;
+		 color: #BF7D2B;
+		 
+		 .uniui-right { margin-top: -2rpx; vertical-align: middle;}
+	  }
 
       .left {
         .mark {

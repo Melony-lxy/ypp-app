@@ -146,7 +146,7 @@
 		<block v-if="dataObj.orderType == 0">
 			<view class="sub-desc">打包出售包含冠号</view>
 			<view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
-				<BankNotes :data="item" />
+				<BankNotes :data="item" :isShowSafePrice="true" :productName="dataObj.productName" :productCategoryId="dataObj.productCategoryId" />
 			</view>
 		</block>
       </view>
