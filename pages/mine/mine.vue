@@ -56,7 +56,7 @@
 			</view>
 			<view class="view-count">
 				<view class="view-count-row1">
-					<view class="view-black">{{balanceAmt}}</view>
+					<view class="view-black">{{totalAmount}}</view>
 					<view class="view-grey">交易金额(元)</view>
 					<view class="view-black" style="margin-left: 20px;">{{totalCount}}</view>
 					<view class="view-grey">交易次数</view>
@@ -64,7 +64,7 @@
 				<view class="view-count-row2">
 					<view class="view-wallet-warehouse view-wallet">
 						<view class="text-wdqb">我的钱包</view>
-						<view class="text-wsjs">{{ifWalletLook?totalAmount:'*****'}}</view>
+						<view class="text-wsjs">{{ifWalletLook?balanceAmt:'*****'}}</view>
 						<view @click="clickViewBalance" class="text-zhye">账户余额(元)
 							<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
 						</view>
