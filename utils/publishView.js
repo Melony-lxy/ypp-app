@@ -99,10 +99,13 @@ function publishPopupView() {
 			// console.log('求购')
 			maskPublish.hide()
 			popupView.hide()
-			uni.showToast({
-				icon: 'none',
-				title: '该功能暂未开放敬请期待…'
-			})
+			uni.navigateTo({
+				url: '/pages/information/MyPublish/purchaseDetail'
+			});
+			// uni.showToast({
+			// 	icon: 'none',
+			// 	title: '该功能暂未开放敬请期待…'
+			// })
 		}
 		if (clientX >= 526 * rate && clientX <= 608 * rate && clientY >= 110 * rate && clientY <= 220 * rate) {
 			// console.log('出售')
