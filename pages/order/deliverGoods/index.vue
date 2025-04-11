@@ -23,6 +23,19 @@
             <BankNotes :data="item" />
           </view>
         </block>
+		<block v-if="orderSource === '004'">
+		  <view class="publish-pro-info" @click="goToPurchaseDetail">
+		    <view class="img-box">
+		      <image class="img" :src="getMoneyImgUrl(dataInfo.productCategoryId, dataInfo.goldCoinSpecList)" mode="aspectFit"></image>
+		    </view>
+		    <view class="right-info">
+		      <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		      </view>
+		      <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+		      <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+		    </view>
+		  </view>
+		</block> 
         <block v-else>
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
           <view class="selected-info">
@@ -87,7 +100,7 @@ import { getSellerOrderDetail, getBuyerOrderDetail, shipOrderItems, returnShipme
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
-import { createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 const dataInfo = ref(null)
 const orderCode = ref('')
 const orderSource = ref('001')
@@ -137,7 +150,11 @@ const submitHandle = async () => {
 	}, 300)
   }
 }
-
+const goToPurchaseDetail = () => {
+	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	uni.navigateTo({ url })
+}
 
 const copyClipboar = async(value) => {
     let _value = ''
@@ -173,12 +190,13 @@ const getSellerOrderDetailHandle = async (orderCode, pageType) => {
 							: await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
   orderSource.value = res.data.orderSource
   const map = {
   	  '001': bargainDetailOrderInfoVO,
   	  '002': packageDetailOrderInfoVO,
-  	  '003': commonDetailOrderInfoVO
+  	  '003': commonDetailOrderInfoVO,
+	  '004': purchaseDetailOrderInfoVO
   }
   dataInfo.value = map[res.data.orderSource]
 }
