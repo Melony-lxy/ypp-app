@@ -31,8 +31,6 @@
 					<view class="view-hgsm">
 						<view class="view-tou">合规声明</view>
 						<view class="view-duan">本计划严格遵循单层级设计，所有权益仅与直接邀请行为绑定，不存在多级关联或衍生收益。</view>
-						<view class="view-tou">虚拟属性</view>
-						<view class="view-duan">积分为平台虚拟激励标识，不可转让/交易/折现，与法定货币无任何兑换关系。</view>
 						<view class="view-duan"> *所有权解释权归平台所有</view>
 					</view>
 					<view class="view-text-jrwm">
@@ -55,12 +53,12 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, computed } from 'vue'
+	import { ref, onMounted, computed } from 'vue';
 	import store from '@/store';
 	const ifMember = computed(() => store.state.user.ifMember);
 
-	const emit = defineEmits(['close'])
-	const popupMemberRef = ref(null)
+	const emit = defineEmits(['close']);
+	const popupMemberRef = ref(null);
 
 	onMounted(() => {
 		popupMemberRef.value.open()
@@ -81,7 +79,6 @@
 
 	const closePopup = () => {
 		popupMemberRef.value.close()
-		// emit('close')
 	}
 	const changePop = (e) => {
 		if (!e.show) {
@@ -215,7 +212,7 @@
 
 			.view-hgsm {
 				width: 564rpx;
-				height: 270rpx;
+				height: 170rpx;
 				padding: 16rpx 14rpx;
 				margin-top: 16rpx;
 				background: #F8F8F8;
