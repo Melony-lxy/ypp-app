@@ -11,7 +11,7 @@
 		</view>  
 		<view class="fh-item">
 		  <view class="left">单位</view>
-		  <view class="right" @tap="selectUnitDom.openPop({ tabCategoryType })">
+		  <view class="right" @tap="selectUnitDom.openPop({ tabCategoryType, unit: data.unit })">
 			  <text v-if="data.unit" style="color:#2C2E3A">{{ data.unit }}</text>
 			  <text v-else>请选择</text>
 			  <uni-icons type="right" size="14" color="#C2C2C2"></uni-icons>

@@ -42,7 +42,7 @@
 
 	  
 	  <view class="section-card">
-		 <block v-if="[1,4, 2].includes(orderType)">
+		 <block v-if="[1,4].includes(orderType)">
 		   <view class="title-h1">分类/鉴定机构</view>
 		   <view class="title-h2">分类</view>
 		   <BanknotesCategory 
@@ -66,44 +66,106 @@
 		 </block>
 	  </view>
 	 
-	  <template v-if="[1,4, 2].includes(orderType)">
-		  <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
-			<view class="title-h1">添加纪念钞号码 <text class="tip">添加号码更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
-			
-	<!-- 		<view class="title-h1">添加纪念钞属性<text class="tip">详细的属性更容易被搜索到哟～</text><image class="icon" src="/static/images/information/kt.png"></image></view>
-			<view class="idefy-panel">
-				<view class="left-add-numbers">
-					<view class="title-row">添加号码</view>
-					<view class="idefy-row">
-						<view class="idefy-cell" @click="openRecognition('1')">图片识别<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
-						<view class="idefy-cell" @click="openRecognition('2')">输入识别<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
-					</view>
-				</view>
-				<view class="middle-or"><image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image></view>
-				<view class="add-label-panel">
-					<view class="title-row">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons></view>
-				</view>
-			</view> -->
-			
-			<view class="idefy-box">
-			   <view class="radio-cell" :class="recognitionType == 1 && 'active'" @click="openRecognition('1')">添加图片识别</view>
-			   <view class="radio-cell" :class="recognitionType == 2 && 'active'" @click="openRecognition('2')">号码输入识别</view>
-			</view>
-			<view class="numbers-box" v-if="recognitionTotalNums">
-				<uni-collapse>
-					<uni-collapse-item title-border="none" :border="false" :open="true">
-						<template v-slot:title>
-						  <view class="merge-title">合并号码数量：{{ recognitionTotalNums }}张</view>
-						</template>
-						<view class="numbers-info">
-						   <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
-							 {{ cell }}<template v-if="_i !== recognitionNumbersList.length-1">、</template>
-						   </text>
-						</view>
-					</uni-collapse-item>
-				</uni-collapse>
-			</view>
-		  </view>
+	  <template v-if="[1,4].includes(orderType)">
+		 <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
+		     <view class="title-h1 flex-row">
+		       <view>
+		         添加纪念钞属性
+		         <block v-if="!recognitionNumbersList.length && !selectTagsList.length">
+		           <text class="tip">详细的属性更容易被搜索到哟～</text>
+		           <image class="icon" src="/static/images/information/kt.png"></image>
+		         </block>
+		       </view>
+		       <view class="editArg" @click="changePaperArg" v-if="recognitionNumbersList.length || selectTagsList.length">更改属性<image class="changeIcon"
+		           src="/static/images/information/changeArg.png"></image>
+		       </view>
+		     </view>
+		     <view class="idefy-panel" v-if="!(recognitionNumbersList.length + selectTagsList.length)">
+		       <view class="left-add-numbers">
+		         <view class="title-row">添加号码</view>
+		         <view class="idefy-row">
+		           <view class="idefy-cell" @click="openRecognition('1')">图片识别<uni-icons type="right" color="#fff"
+		               size="14"></uni-icons></view>
+		           <view class="idefy-cell" @click="openRecognition('2')">输入识别<uni-icons type="right" color="#fff"
+		               size="14"></uni-icons></view>
+		         </view>
+		       </view>
+		       <view class="middle-or">
+		         <image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image>
+		       </view>
+		       <view class="add-label-panel">
+		         <view class="title-row" @click="filterMark">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons>
+		         </view>
+		       </view>
+		     </view>
+			 
+			 <view v-if="markInfo" class="mark-panel">
+			 	<view class="mark-header">
+			 		<view>标签</view>
+			 		<view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
+			 	</view>
+			 	<view class="no-data" v-if="!selectTagsList.length">
+			 		<image src="/static/images/information/noData.png" />
+			 		<view>暂无信息</view>
+			 	</view>
+			 	<view v-else class="mark-desc">{{ markInfo }}</view>
+			 </view>
+			 
+		     <view class="numbers-box" v-if="recognitionNumbersList.length">
+		       <uni-collapse>
+		         <uni-collapse-item title-border="none" :border="false" :open="true">
+		           <template v-slot:title>
+		             <view class="merge-title">合并号码数量：{{ recognitionNumbersList.length }}张</view>
+		           </template>
+		           <view class="numbers-info">
+		             <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
+		               {{ cell }}<template v-if="_i !== recognitionNumbersList.length - 1">、</template>
+		             </text>
+		           </view>
+		         </uni-collapse-item>
+		       </uni-collapse>
+		     </view>
+		   </view>
+		   <block v-if="(orderType == 1 || orderType == 4) && (tabCategoryType === 'paper_money') && selectTagsList.length">
+
+		   			<view class="section-card" v-if="markInfo">
+		   			  <view class="title-h1">发布求购冠号详情</view>
+		   			  <view class="pack-cell">
+		   			    <view class="pro-info">
+		   			      <view class="img-box">
+		   			        <image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
+		   			      </view>
+		   			      <view class="right-info">
+		   			        <view class="title ver-mid line1">{{ markInfo }}</view>
+		   			        <view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
+		   						<text style="margin-right: 10rpx;">数量:{{ normalOtherData.identifyQuantity }}{{ normalOtherData.unit }}</text>
+		   						<!-- <text>最小确认数量:{{ normalOtherData.minimumConfirmationQuantity }}{{ normalOtherData.unit }}</text> -->
+		   					</view>
+		   			        <view class="action-row">
+		   					  
+		   			          <view class="price" style="line-height: 1;">
+		   						<view style="font-size:22rpx; color: #ABABBB; font-weight: normal;">交易单价</view>
+		   						<view>¥{{ normalOtherData.transactionUnitPrice }}</view>
+		   					  </view>
+		   			          <view class="btn-group" style="margin: 0; line-height: 1;">
+		   			            <button class="btn" @click="selectTagsList = []">删除</button>
+		   			            <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
+		   			          </view>
+		   			        </view>
+		   			      </view>
+		   			    </view>
+		   			  </view>
+		   			  <view class="bottom-summary">
+		   			    <view class="summary-title ver-mid" style="justify-content: right;">
+		   			      <view>求购总价</view>
+		   			    </view>
+		   			    <view class="summary-value ver-mid" style="justify-content: right;">
+		   			      <view class="value">¥{{ summary.totalSellingPrice }}</view>
+		   			    </view>
+		   			  </view>
+		   			</view>
+		   </block>
+		   
 		  <view class="section-card">
 			 <input class="input" type="text" v-model="formData.productName" placeholder="请输入商品名称">
 		  </view>
@@ -113,58 +175,10 @@
 		  	  <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 		  </view>
 		  
-		  <block v-if="(orderType == 2) && (tabCategoryType === 'paper_money')">
-		  		  <view class="section-card">
-		  			 <view  class="mark-header">
-		  				 <view>标签</view>
-		  				 <view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
-		  			 </view>
-		  			 <view class="no-data" v-if="!selectTagsList.length">
-		  				 <image src="/static/images/information/noData.png" />
-		  				 <view>暂无信息</view>
-		  			 </view>
-		  			 <view v-else class="mark-desc">{{ markInfo }}</view>
-		  		  </view>
-		  			<view class="section-card" v-if="markInfo">
-		  			  <view class="title-h1">发布求购冠号详情</view>
-		  			  <view class="pack-cell">
-		  			    <view class="pro-info">
-		  			      <view class="img-box">
-		  			        <image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
-		  			      </view>
-		  			      <view class="right-info">
-		  			        <view class="title ver-mid line1">{{ markInfo }}</view>
-		  			        <view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
-		  						<text style="margin-right: 10rpx;">数量:{{ purchaseOtherData.identifyQuantity }}{{ purchaseOtherData.unit }}</text>
-		  						<text>最小确认数量:{{ purchaseOtherData.minimumConfirmationQuantity }}{{ purchaseOtherData.unit }}</text>
-		  					</view>
-		  			        <view class="action-row">
-		  					  
-		  			          <view class="price" style="line-height: 1;">
-		  						<view style="font-size:22rpx; color: #ABABBB; font-weight: normal;">交易单价</view>
-		  						<view>¥{{ purchaseOtherData.transactionUnitPrice }}</view>
-		  					  </view>
-		  			          <view class="btn-group" style="margin: 0; line-height: 1;">
-		  			            <button class="btn" @click="selectTagsList = []">删除</button>
-		  			            <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
-		  			          </view>
-		  			        </view>
-		  			      </view>
-		  			    </view>
-		  			  </view>
-		  			  <view class="bottom-summary">
-		  			    <view class="summary-title ver-mid" style="justify-content: right;">
-		  			      <view>求购总价</view>
-		  			    </view>
-		  			    <view class="summary-value ver-mid" style="justify-content: right;">
-		  			      <view class="value">¥{{ summary.totalSellingPrice }}</view>
-		  			    </view>
-		  			  </view>
-		  			</view>
-		  </block>
+		 
 		  
 		  <!-- 普通发布 -->
-		  <view class="section-card" v-if="orderType*1 !== 2" style="padding-bottom: 4rpx;">
+		  <view class="section-card" style="padding-bottom: 4rpx;">
 			<view class="title-h1">添加图片详情</view>
 			<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 			<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
@@ -174,7 +188,7 @@
 	  
       <view class="section-card">
         <view class="title-h1">价格/库存/等</view>
-		<block v-if="orderType == 1 || orderType == 4">
+		<block v-if="[1, 4].includes(orderType) && !selectTagsList.length">
 			<view class="cell-row">
 			  <view class="label">单位</view>
 			  <view class="value ver-mid">
@@ -301,12 +315,7 @@
 		<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
         <custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
       </view>
-	  <!-- 求购 -->
-	  <view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 2">
-	    <view class="title-h1">添加详情</view>
-	    <uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails"
-	      placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
-	  </view>
+
       <view class="section-card" style="padding-bottom: 4rpx;">
         <view class="title-h1">其他</view>
         <view class="date-info">有效期 
@@ -335,12 +344,13 @@
 
       <view class="agreement-row"><label class="check-box" :class="formData.agreeDeal && 'active'" @click="formData.agreeDeal = !formData.agreeDeal "><text class="check-icon"></text>同意<text @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</text></label></view>
 	
-      <button class="subimt-btn" :loading="isLoading" :disabled="isLoading" @click="(orderType == 2) ? submitPurchaseHanle() : submitHandle()">发布</button>
+      <button class="subimt-btn" :loading="isLoading" :disabled="isLoading" @click="submitHandle()">发布</button>
 	  <!-- (orderType == 6 ) -->
     </view>
 	</block>
 	<Edit v-if="isShowEdit" ref="editDom" @callBack="updatePublishPackageItem"></Edit>
-	<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
+	<!-- 标签参数修改 -->
+	<PurchaseArgEdit v-if="isShowPurchaseEdit" :showMinimum="false" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
 	<AreaSelect2 
 	  v-if="areaSelectPop" 
 	  @close="closeAreaSelectPop" 
@@ -362,6 +372,9 @@
 		 :recognitionType="recognitionType" 
 		 @updateNumbers="updateNumbersMethod"
 		 @close="closeRecognition()" />
+		 
+	   <!-- 更改属性 -->
+	  <ChangePaperArg ref="changePaperArgDom" @openRecognition="(v) => openRecognition(v)" @filterMark="filterMark"></ChangePaperArg>
 	
 	  <uni-popup ref="unTransactionPop" type="center">
 	    <view class="tip-body">
@@ -407,6 +420,7 @@ import SelectUnit from './components/SelectUnit.vue'
 import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
+import ChangePaperArg from './components/ChangePaperArg.vue'
 import config from '@/config.js'
 import { format } from 'echarts'
 import Recognition from '@/components/recognition/Recognition.vue'
@@ -490,13 +504,13 @@ const normalOtherData = ref({
 	unit: ''
 })
 
-//求购额外数据
-const purchaseOtherData = ref({
-	transactionUnitPrice: 0,
-	identifyQuantity: 0,
-	unit: '',
-	minimumConfirmationQuantity: 0
-})
+// //求购额外数据
+// const normalOtherData = ref({
+// 	transactionUnitPrice: 0,
+// 	identifyQuantity: 0,
+// 	unit: '',
+// 	minimumConfirmationQuantity: 0
+// })
  /****** 图片识别 start 识别类型 1图片识别  2号码识别 ******/
 const recognitionType = ref('')
 const recognitionTotalNums = ref(0)
@@ -516,12 +530,18 @@ const getUploadImg = (imgList) => {
 }
 
 const updateNumbersMethod = (mergedNumList) => {
-	recognitionTotalNums.value = mergedNumList.length
 	recognitionNumbers.value = mergedNumList.join('、')
 	recognitionNumbersList.value = mergedNumList
+	selectTagsList.value = []
 	// console.log("mergedNumList: " + JSON.stringify(mergedNumList));
 }
  /****** END ******/
+/****** 更改纪念钞属性 Start ******/
+ const changePaperArgDom = ref(null)
+ const changePaperArg = () => {
+	changePaperArgDom.value.openPop() 
+ }
+ /****** 更改纪念钞属性 END ******/
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
 	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
@@ -623,6 +643,8 @@ const previewImage = (e) => {
 
 const getMark = (v) => {
   selectTagsList.value = v
+  recognitionNumbersList.value = []
+  recognitionNumbers.value = ''
 }
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
@@ -726,13 +748,13 @@ const openEditPop = (data, i) => {
 const openPurchaseEdit = () => {
 	isShowPurchaseEdit.value = true
 	nextTick(() => {
-	  const _v = { tabCategoryType, markInfo, ...purchaseOtherData.value }
+	  const _v = { tabCategoryType, markInfo, ...normalOtherData.value }
 	  purchaseEditDom.value.openPop(_v)
 	})	
 }
 
 const updatePurchaseArg = (_v) => {
-	purchaseOtherData.value = _v
+	normalOtherData.value = _v
 	isShowPurchaseEdit.value = false
 }
 
@@ -764,19 +786,6 @@ const formDataVerificationA = () => {
       { value: validityPeriod, msg: '请输入有效期时间' },
       { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
     ]
-  } else if(orderType.value == 2) { //求购
-	const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = purchaseOtherData.value
-	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
-	_MUST_MAP_list = [
-	  { value: productCategoryId, msg: '请选择分类' },
-	  { value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
-	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
-	  { value: agreeMarginRules, msg: '请同意保证金规则' },
-	  { value: shippingProvince, msg: '请选择发货地区' },
-	  { value: validityPeriod, msg: '请输入有效期时间' },
-	  { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
-	] 
   } else {
     // 打包订单
     _MUST_MAP_list = [
@@ -806,62 +815,6 @@ const formDataVerificationA = () => {
   return flag
 }
 
-// 发布求购
-const submitPurchaseHanle = async () => {
-	const verResult = formDataVerificationA()
-	if(!verResult) return
-	isLoading.value = true
-	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
-	   currentCargoStatus, shippingProvince, shippingCity, delivery, tradingMarginRatio, agreeDeal } = formData.value
-	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
-	const { transactionUnitPrice, unit, identifyQuantity, minimumConfirmationQuantity} = purchaseOtherData.value
-
-	const purchaseOrderItemVOSList = [
-	  {
-		descriptionDetails,
-		appraisalInstitutionName,
-		appraisalInstitutionId,
-		transactionUnitPrice,
-		unit,
-		identifyQuantity,
-		minimumConfirmationQuantity,
-		descriptionDetails: '',
-		labelInfos: [...selectTagsList.value],
-		...publishGoldCoinObj.value
-	  }	
-	]
-	const purParms = {
-	  operatorType: id.value ? 1 : 0, //操作类型 0表示新建 1表示修改
-	  id: id.value,
-	  productCategoryId,
-	  productCondition,
-	  productName,
-	  productCategoryType,
-	  priceModel,
-	  transactionMode,
-	  needTradeMargin,
-	  validityPeriodUnit,
-	  validityPeriod,
-	  agreeMarginRules,
-	  currentCargoStatus,
-	  shippingProvince,
-	  shippingCity,
-	  delivery,
-	  tradingMarginRatio: _tradingMarginRatio.value/100,
-	  agreeDeal: true,
-	  purchaseOrderItemVOS:purchaseOrderItemVOSList
-	}
-	
-	if(tabCategoryType.value === 'paper_money') {
-		purParms.numbers = recognitionNumbers.value
-	}
-	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
-		purParms.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
-	}
-	const res = await savePurchaseOrder(purParms).catch(() => { isLoading.value = false }) 
-	if(res.code !== 200) return
-	submitAfter()
-}
 //新建
 const submitHandle = async() => {
   const verResult = formDataVerificationA()
@@ -882,12 +835,17 @@ const submitHandle = async() => {
 	
 	if(tabCategoryType.value === 'paper_money') {
 		params.numbers = recognitionNumbers.value
+		params.labelInfos = JSON.stringify(selectTagsList.value)
+		// if(selectTagsList.value.length) { //有标签的时候
+		// 	params.transactionUnitPrice = purchaseOtherData.value.transactionUnitPrice
+		// 	params.identifyQuantity = purchaseOtherData.value.identifyQuantity
+		// 	params.unit = purchaseOtherData.value.unit
+		// }
 	}
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
 		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
 	isLoading.value = true
-	console.log(params)
 	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	                     : await saveNormalPublishPackage(params).catch(() => { isLoading.value = false })
 	
@@ -941,6 +899,9 @@ const gePublishDetailHandle = async(id) => {
 	 formData.value[key] = data[key]
   }
   _tradingMarginRatio.value = data.tradingMarginRatio * 100
+  if(data.labelInfos) {
+	selectTagsList.value = JSON.parse(data.labelInfos)  
+  }
   if(orderType.value == 1 || orderType.value == 4){
 	  const { identifyQuantity, transactionUnitPrice, unit } = data
 	  normalOtherData.value.identifyQuantity = identifyQuantity
@@ -966,12 +927,6 @@ const gePublishDetailHandle = async(id) => {
   formData.value.agreeDeal = true
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
-//获取求购详情
-const getPurchaseDetailHandle = async(id) => {
-	uni.showLoading({ title: '' })
-	const res = await getPurchaseDetail(id)
-	uni.hideLoading()
-}
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
@@ -982,8 +937,7 @@ onLoad((e) => {
     */
 	if(e.id) { //编辑
 	  id.value = e.id
-	  orderType.value == 2 ? getPurchaseDetailHandle(1909093542508695552) //求购
-							: gePublishDetailHandle(e.id) //出售
+	  gePublishDetailHandle(e.id) //出售
 	}
 	if(!e.id && [1,4].includes(orderType.value)) { //新建普通订单
 	  nextTick(() => {
@@ -1018,7 +972,23 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  .flex-row {
+  	display: flex;
+  	justify-content: space-between;
+  	align-items: center;
+   }
+  .editArg {
+  	font-weight: 600;
+  	font-size: 24rpx;
+  	color: #2C2E3A;
   
+  	.changeIcon {
+  	  width: 24rpx;
+  	  height: 20rpx;
+  	  vertical-align: middle;
+  	  margin-left: 8rpx;
+  	}
+  }
   .numbers-box {
 	background: #F8F8F8;
 	border-radius: 12rpx;
@@ -1063,6 +1033,11 @@ onLoad((e) => {
       background: #FDF1DE;
       color: #B6803C;
     }
+  }
+  .mark-panel {
+	  background: #F8F8F8;
+	  border-radius: 12rpx;
+	  padding: 20rpx;
   }
   .mark-header {
 	  display: flex;

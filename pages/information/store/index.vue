@@ -11,13 +11,16 @@
 		  <view class="empty-cell"></view>
 		  <view class="store-section">
 		    <view class="header-info">
-		      <uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons>
+		      <view style="width: 140rpx;"><uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons></view>
 		      <view class="title">{{ vuex_user_Id == otherUserId ? '我的店铺' : '他的店铺' }}</view>
-		      <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
-		        <image class="img" src="/static/images/information/contact-2.png"></image>
-		        私聊
-		      </view>
-			  <view v-else>&nbsp;</view>
+			  
+			  <view style="width: 140rpx; text-align: right;">
+				  <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
+				    <image class="img" src="/static/images/information/contact-2.png"></image>
+				    私聊
+				  </view>
+			  </view>
+	
 		    </view>
 		    <view class="user-info">
 		      <view class="avatar-info">
@@ -34,9 +37,17 @@
 		        <text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
 		      </view>
 		    </view>
-		    <view class="titleH3">售卖中</view>
+		    <view class="titleH3">
+				<view class="menu" v-for="(menu, i) in tabMenu" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }" :key="`menu-${i}`">{{ menu }}</view>
+			</view>
 		  </view>
-		  <imageList ref="imageListDom" :dataList="dataList" :currentPageNo="currentPageNo" />
+		  <imageList v-if="currentTabIndex === 0" :dataList="dataList" :currentPageNo="currentPageNo" />
+		  <imageList
+		  	:dataList="dataList" 
+		  	:currentPageNo="currentPageNo" 
+		  	:type="2"
+		  	v-if="currentTabIndex === 1" />
+		  <!-- <imageList v-if="currentTabIndex === 1" :type="2" :dataList="dataList" :currentPageNo="currentPageNo" /> -->
 		</z-paging>
 	 
     </view>
@@ -48,14 +59,15 @@
   import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
-  import { myPublishList, getUserIdByChatId } from '@/api/information/publish.js'
+  import { myPublishList, getUserIdByChatId, getPurchaseOrderList } from '@/api/information/publish.js'
   import { createChatEvent } from '@/utils/common.js'
   import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
   import customNomore from '@/components/custom-nomore/custom-nomore.vue'
   
   const vuex_user_Id = ref('')
-  const imageListDom = ref()
   const otherUserId = ref('')
+  const tabMenu = ['售卖中', '求购中']
+  const currentTabIndex = ref(0)
   
   const chatId = ref('')
   const statisticsInfo = ref({
@@ -66,15 +78,27 @@
   const dataList = ref([])
   const currentPageNo = ref(0)
   
+  
+  const tabChange = (i) => {
+  	currentTabIndex.value = i
+  	paging.value.reload()
+  }
+  
   const queryList = async (pageNo, pageSize) => {
 	currentPageNo.value = pageNo
 	let params = {
 	  pageNum: pageNo,
 	  pageSize,
-	  orderStatus: 0, 
 	  userId: otherUserId.value
 	}
-  	const res =  await myPublishList(params).catch(res => { paging.value.complete(false) })
+	
+	if(currentTabIndex === 0) params.orderStatus = 0
+	const  _ajaxMap = {
+		0: myPublishList,
+		1: getPurchaseOrderList,
+	}
+	const _ajaxUrl = _ajaxMap[currentTabIndex.value]
+  	const res =  await _ajaxUrl(params).catch(res => { paging.value.complete(false) })
   	if(res.code !== 200) return	
   	const data = res.data
   	const list = data.rows || []	
@@ -86,7 +110,7 @@
   	  	delta: 1,
   	  	animationType: 'pop-out',
   	  	animationDuration: 200
-  	  });
+  	  })
   }
   
   const statisticsOrderCountAndAmountHandle = async(userId) => {
@@ -119,7 +143,36 @@
   background: #F8F8F8;
   min-height: 100vh;
 }
+.menu {
+  flex: 1;
+  font-weight: 600;
+  font-size: 30rpx;
+  line-height: 76rpx;
+  height: 100%;
+  display: inline-block;
+  color: #ABABAB;
+  padding: 0 40rpx;
+  position: relative;
+  text-align: center;
 
+  &.active {
+    font-weight: 600;
+    font-size: 32rpx;
+    color: #2C2E3A;
+
+    &:after {
+      content: '';
+      width: 68rpx;
+      height: 8rpx;
+      background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+      border-radius: 4rpx;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      margin-left: -34rpx;
+    }
+  }
+}
 .view-body {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
@@ -197,6 +250,9 @@
     height: 78rpx;
     line-height: 78rpx;
     padding-left: 28rpx;
+	display: flex;
+	
+	
   }
 
   .header-info {
@@ -223,6 +279,7 @@
       background: #BF7D2B;
       border-radius: 24rpx;
       padding: 0 20rpx;
+	  display: inline-block;
 
       image {
         width: 24rpx;

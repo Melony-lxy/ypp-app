@@ -5,8 +5,6 @@
       mode="widthFix" @load="load" @error="load" />
     <view class="info-section">
       <view class="title">{{ item.productName }}</view>
-	 
-     <!-- <view class="desc">{{ item.descriptionDetails }}</view> -->
 	  
       <view class="guarantee-row">
         <image v-if="item.needTradeMargin" class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
@@ -17,17 +15,12 @@
 		  <text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
 		  <text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
 	  </view>
-<!--      <view>
-		  <text class="mark">{{ map_productCondition[item.productCondition] }}</text><text
-          v-if="item.appraisalInstitutionName" class="mark">{{ item.appraisalInstitutionName }}</text>
-	  </view> -->
 	  
       <view class="price-row">
         <view>
           <text class="unit">¥</text>
           <text class="value">{{ item.totalSellingPrice }}</text>
         </view>
-       <!-- <view class="spe-mark">{{ map_priceMode[item.priceModel] }}</view> -->
       </view>
     </view>
   </view>

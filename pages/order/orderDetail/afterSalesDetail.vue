@@ -41,7 +41,22 @@
               </view>
             </view>
           </block>
-
+		   <block v-if="orderSource === '004'">
+		     <view class="publish-pro-info" @click="goToPurchaseDetail">
+		       <view class="img-box">
+		         <image class="img" :src="getMoneyImgUrl(dataInfo.productCategoryId, dataInfo.goldCoinSpecList)" mode="aspectFit"></image>
+		       </view>
+		       <view class="right-info">
+		         <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		         </view>
+		         <view class="desc">{{ dataInfo.descriptionDetails }}</view>
+				 <view class="price ver-mid">
+				 	<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+				 	<view><button class="detail-btn" @click.stop="goOrderDetail">订单详情</button></view>
+				 </view>
+		       </view>
+		     </view>
+		   </block> 
           <!-- order-info-box start -->
           <view class="order-info-box">
             <block v-if="pageType == 1 || orderStatus === 99008">
@@ -293,7 +308,7 @@ import Refuse from '../components/Refuse.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-import { createChatEvent, getPublishPackageItemDTOList, deepCopy } from '@/utils/common.js'
+import { createChatEvent, getPublishPackageItemDTOList, deepCopy, getMoneyImgUrl } from '@/utils/common.js'
 import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 import { computed, reactive, ref, nextTick } from 'vue'
 const orderStatus = ref('')
@@ -486,13 +501,14 @@ const getOrderDetailHandle = async (orderCode) => {
   const res = (pageType.value == 1) ? await getBuyerOrderDetail({ orderCode }) : await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
   const _orderSource = res.data.orderSource
   orderSource.value = _orderSource
   const map = {
     '001': bargainDetailOrderInfoVO,
     '002': packageDetailOrderInfoVO,
-    '003': commonDetailOrderInfoVO
+    '003': commonDetailOrderInfoVO,
+	'004': purchaseDetailOrderInfoVO
   }
   dataInfo.value = map[_orderSource]
   afterSaleDetailVO.value = map[_orderSource].afterSaleDetailVO
@@ -508,7 +524,7 @@ const getOrderDetailHandle = async (orderCode) => {
   
   if(needMargin) { 
 	 reBackMapMReason.value =  (pageType.value == 1) ? reBackReasonMapBuyer[afterSaleReasonId]
-												   : reBackReasonMapSeller[afterSaleReasonId]
+												     : reBackReasonMapSeller[afterSaleReasonId]
   }
 }
 
@@ -517,7 +533,11 @@ const goToPublishDetail = () => {
   const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
   uni.navigateTo({ url })
 }
-
+const goToPurchaseDetail = () => {
+	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	uni.navigateTo({ url })
+}
 //申请售后
 const isShowAfterSales = ref(false)
 const selectAfterSalesDom = ref(null)

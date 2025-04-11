@@ -85,6 +85,19 @@
               </view>
             </view>
           </view>
+		  <!-- 求购 -->
+		  <view class="publish-pro-info" v-if="item.orderSource === '004'"
+		    @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+		    <view class="img-box">
+		      <image class="img" :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId, item.purchaseOrderInfoVO.goldCoinSpecList)" mode="aspectFit"></image>
+		    </view>
+		    <view class="right-info">
+		      <view class="title">{{ item.purchaseOrderInfoVO.productName }}</view>
+		      <view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">{{ item.purchaseOrderInfoVO.descriptionDetails }}</view>
+		      <view class="price"><text class="unit">¥</text><text class="value">{{ item.purchaseOrderInfoVO.totalPrice}}</text>
+		      </view>
+		    </view>
+		  </view>
           <!-- 待支付 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
             <view class="time-row">
@@ -339,7 +352,7 @@ import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl } from '@/utils/common.js'
 import { getCurrentInstance } from 'vue'
 const { proxy } = getCurrentInstance()
 const isShowLoaing = ref(true)
@@ -412,7 +425,8 @@ const reLoadPage = () => {
 const orderInfo_map = {
 	'001': 'bargainOrderInfoVO',
 	'002': 'packageOrderInfoVO',
-	'003': 'commonOrderInfoVO'
+	'003': 'commonOrderInfoVO',
+	'004': 'purchaseOrderInfoVO'
 }
 
 const timeup = () => {
@@ -637,11 +651,12 @@ const receiveOrderItemsHandle = async() => {
 }
 //倒计时
 const dateFun = (item) => {
-  const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO } = item
+  const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO, purchaseOrderInfoVO } = item
   const map = {
   	  '001': bargainOrderInfoVO,
   	  '002': packageOrderInfoVO,
-  	  '003': commonOrderInfoVO
+  	  '003': commonOrderInfoVO,
+	  '004': purchaseOrderInfoVO
   }
   const InfoVO = map[item.orderSource]
   const { nowTimeStamp = 0, payExpireTimeStamp = 0} = InfoVO

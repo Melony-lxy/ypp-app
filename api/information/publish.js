@@ -171,7 +171,7 @@ export function goldCoinPackageType(data) {
 	})
 }
 
-//求购列表
+//求购列表, 首页和我的店铺在用
 export function getPurchaseOrderList(params) {
 	return request({
 		url: `/publish/purchase-order/noToken/page`,
@@ -191,9 +191,27 @@ export function getPurchaseDetail(publishOrderId) {
 
 export function purchaseOrderPage(params) {
 	return request({
-		url: `/publish/purchase-order/me/purchaseOrderPage`,
+		url: `/publish/purchase-order/me/page`,
 		method: 'get',
 		params,
 		timeout: 1000 * 60,
+	})
+}
+//下架
+// /off-shelf-order/noToken/me/page/{userId}
+export function getOffShelfList(params) {
+	return request({
+		url: `/publish/off-shelf-order/noToken/me/page/${params.userId}`,
+		method: 'get',
+		params
+	})
+}
+
+//保存求购订单
+export function purchaseOrderSave(data) {
+	return request({
+		url: `/order/order/savePurchaseOrder`,
+		method: 'post',
+		data
 	})
 }

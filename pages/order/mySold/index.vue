@@ -69,6 +69,19 @@
 			    </view>
 			  </view>
 			</view>
+			<!-- 求购 -->
+			<view class="publish-pro-info" v-if="item.orderSource === '004'"
+			  @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+			  <view class="img-box">
+			    <image class="img" :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId, item.purchaseOrderInfoVO.goldCoinSpecList)" mode="aspectFit"></image>
+			  </view>
+			  <view class="right-info">
+			    <view class="title">{{ item.purchaseOrderInfoVO.productName }}</view>
+			    <view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">{{ item.purchaseOrderInfoVO.descriptionDetails }}</view>
+			    <view class="price"><text class="unit">¥</text><text class="value">{{ item.purchaseOrderInfoVO.totalPrice}}</text>
+			    </view>
+			  </view>
+			</view>
           </view>
 		  <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
 		    <view class="time-row" style="padding-top: 0;">
@@ -306,7 +319,7 @@ import AgreeRefundPop from '../components/AgreeRefundPop.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
-import { diffTime, createChatEvent, getPublishPackageItemDTOList } from '@/utils/common.js'
+import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 import { getReasonMapSeller } from '@/utils/reason.js'
 const inputDialog = ref(null)
 const isShowLoaing = ref(true)
@@ -348,7 +361,8 @@ const idefOrderInfoVO = (orderSource) => {
   const map = {
 	  '001': 'bargainOrderInfoVO',
 	  '002': 'packageOrderInfoVO',
-	  '003': 'commonOrderInfoVO'
+	  '003': 'commonOrderInfoVO',
+	  '004': 'purchaseOrderInfoVO'
   }
   return map[orderSource]
 }

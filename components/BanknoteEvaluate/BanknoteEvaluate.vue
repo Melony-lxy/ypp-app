@@ -3,14 +3,14 @@
   <view class="evaluate-panel">
     <view class="radio-box">
       <view class="radio-cell" v-for="(item, i) in list" :class="(value_F === item.code) && 'active'"
-        @click="setCurrent(item, 1), value_F = item.code" :key="`${item.code}-${i}`">
+        @click="setCurrent(item, 1)" :key="`${item.code}-${i}`">
         {{ item.name }}
       </view>
     </view>
 
     <view class="radio-box second-level" v-if="secondList.length">
       <view class="radio-cell" v-for="(item, i) in secondList" :class="(value_S === item.id) && 'active'"
-        @click="setCurrent(item, 2), value_S = item.id" :key="`${item.id}`">
+        @click="setCurrent(item, 2)" :key="`${item.id}`">
         {{ item.name }}
       </view>
     </view>
@@ -26,7 +26,8 @@ const value_F = ref('')
 const value_S = ref('')
 const emits = defineEmits(['callBack'])
 const props = defineProps({
-  id: ''
+  id: '',
+  disabled: false
 })
 
 const WPJ = {
@@ -43,8 +44,13 @@ const WPJ = {
 }
 
 const setCurrent = (item, type) => {
-  if (type === 1) secondList.value = item.list
+  if(props.disabled) return
+  if (type === 1) {
+	  secondList.value = item.list 
+	  value_F.value = item.code
+  }
   if (type === 2) {
+	value_S.value = item.id
     emits('callBack', item)
   }
 }

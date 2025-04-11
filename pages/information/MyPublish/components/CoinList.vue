@@ -3,7 +3,7 @@
   <view class="select-coin-panel">
     <view class="coin-tit" style="margin-bottom: 16rpx;">
       <view>贵金属纪念币选择</view>
-      <view v-if="coinList && coinList.length" class="link" @click="selectSouvenir">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
+      <view v-if="isCanEdit && coinList && coinList.length" class="link" @click="selectSouvenir">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
     </view>
     <template v-if="!coinList || !coinList.length">
       <view class="btn-add" @click="selectSouvenir">添加商品 <uni-icons color="#BF7D00" type="right" size="14" /></view>
@@ -15,9 +15,12 @@
         </view>
         <view class="coin-right">
           <view class="coin-name">{{ _item.specificationsName }}</view>
-          <view v-if="!_item.packageType && _item.packageType !== 0" class="select-link"
-            @click="openBindingCertificatePop(_item, _i)">请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" />
-          </view>
+		  <template v-if="!_item.packageType && _item.packageType !== 0">
+			  <view v-if="isCanEdit" class="select-link"
+				@click="openBindingCertificatePop(_item, _i)">
+				请选择装帧证书<uni-icons color="#BF7D00" type="right" size="14" />
+			  </view>
+		  </template>
           <view class="arg" v-else @click="openBindingCertificatePop(_item, _i)">
             <view class="col col-1">
               <view class="label">装帧类型</view>
@@ -58,6 +61,13 @@ const selectSouvenir = () => {
     url: '/pages/information/MyPublish/souvenirCoin'
   })
 }
+const props = defineProps({
+  isCanEdit: {
+    type: Boolean,
+    default: true
+  }
+})
+//isCanEdit
 
 const MAP_TYPE= ref({
   0: '无封装',
