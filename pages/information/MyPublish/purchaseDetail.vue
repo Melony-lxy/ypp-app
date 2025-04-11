@@ -12,6 +12,7 @@
 			  
 			<BanknotesCategory
 			  v-if="fininshedLoading"
+			  :disabled="!!id"
 			  :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
 			  @paperCallBack="paperCallBack"
 			  @tabChange="categoryChange">
@@ -83,7 +84,7 @@
 			</block>
 			<view class="section-card" v-if="tabCategoryType === 'paper_money'">
 			  <view class="title-h2" style="margin-top: 26rpx;">鉴定机构</view>
-			  <BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId"
+			  <BanknoteEvaluate ref="banknoteEvaluateDom" :disabled="isEditDisabled" :id="formData.appraisalInstitutionId"
 				@callBack="upateAppraisalIn" />
 			</view>
 
@@ -116,6 +117,14 @@
 					class="input" type="number" v-model="normalOtherData.identifyQuantity" placeholder="请输入">
 				  <text> {{ normalOtherData.unit }}</text>
 				</view>
+			  </view>
+			  <view class="cell-row">
+			  		<view class="label">最小确认数量</view>
+			  			<view class="value ver-mid">
+			  				<input :disabled="isEditDisabled" style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;"
+			  					class="input" type="number" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入">
+			  				<text> {{ normalOtherData.unit }}</text>
+			  		</view>
 			  </view>
 			  <block v-if="normalOtherData.identifyQuantity && normalOtherData.transactionUnitPrice">
 				<view class="cell-row">
@@ -381,6 +390,7 @@ const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', valu
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
+const purchaseOrderItemId = ref('')
 const formData = ref({
 	productCategoryId: '',
 	productCategoryType: '',
@@ -404,11 +414,13 @@ const formData = ref({
 	appraisalInstitutionName: '',//鉴定机构名称
 	userAddressId: ''
 })
+
 //金币
 const normalOtherData = ref({
 	transactionUnitPrice: '',
 	identifyQuantity: '',
-	unit: ''
+	unit: '',
+	minimumConfirmationQuantity: ''
 })
 
 //求购纸币标签其他参数
@@ -603,16 +615,22 @@ const formDataVerificationA = () => {
   const MAX_HOUR = 72
   const MAX_DAY = 3 * 30
   let periodErrorMsg = ''
-
+  
 	const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = purTagsOtheArg.value
 	const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
+	const _identifyQuantity = normalOtherData.value.identifyQuantity
+	const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
 	_MUST_MAP_list = [
 	  { value: productCategoryId, msg: '请选择分类' },
 	  { value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value , msg: '请添加纪念币商品' },
+	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice , msg: '请输入商品单价' },
+	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity , msg: '请输入商品数量' },
 	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
+	  { value:(tabCategoryType.value === 'paper_money') ? identifyQuantity >= minimumConfirmationQuantity: _identifyQuantity >= _minimumConfirmationQuantity, msg: '最小确认数量不能大于商数量' },
+	  
 	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
-	  { value: shippingProvince, msg: '请选择发货地区' },
+	  { value: shippingProvince, msg: '请选择收货地址' },
 	  { value: validityPeriod, msg: '请输入有效期时间' },
 	  { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
 	] 
@@ -647,6 +665,7 @@ const submitPurchaseHanle = async () => {
 	
 	 //金币额外参数
 	 const goldCoinParams = {
+		purchaseOrderItemId: purchaseOrderItemId.value,
 		descriptionDetails,
 		...normalOtherData.value,
 		...publishGoldCoinObj.value
@@ -654,6 +673,7 @@ const submitPurchaseHanle = async () => {
 	 
 	 //纸币额外参数
 	 const paperParmas = {
+		purchaseOrderItemId: purchaseOrderItemId.value,
 		descriptionDetails,
 		labelInfos: [...selectTagsList.value],
 		appraisalInstitutionName,
@@ -722,6 +742,7 @@ const getPurchaseDetailHandle = async(id) => {
 	formData.value.appraisalInstitutionId = appraisalInstitutionId
 	formData.value.appraisalInstitutionName = appraisalInstitutionName
 	formData.value.descriptionDetails = descriptionDetails
+	purchaseOrderItemId.value = purchaseOrderItemVOS[0].purchaseOrderItemId 
 	tabCategoryType.value = productCategoryType === 'gold_coin' ? 'gold_coin' : 'paper_money'
 	selectTagsList.value = labelInfos
 

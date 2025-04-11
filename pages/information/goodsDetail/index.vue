@@ -9,7 +9,7 @@
 		    <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
 		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 		        <view class="swiper-item" :class="'swiper-item' + index">
-				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.jpg`" mode="heightFix"></image></template>
+				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.png`" mode="heightFix"></image></template>
 		          <image v-else class="banner-img" :src="item" mode="aspectFit"></image>
 		        </view>
 		      </swiper-item>
@@ -138,60 +138,17 @@
         <view class="title-h2">商品详情</view>
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
-		<view class="numbers-box" v-if="recognitionTotalNums">
-			<uni-collapse>
-				<uni-collapse-item title-border="none" :border="false" :open="true">
-					<template v-slot:title>
-					  <view class="merge-title">打包出售包含冠号{{ recognitionTotalNums }}张</view>
-					</template>
-					<view class="numbers-info">
-					   <text class="cell-numbers" v-for="(cell, _i) in recognitionNumbersList" :key="`cee-${_i}`">
-						 {{ cell }}<template v-if="_i !== recognitionNumbersList.length-1">、</template>
-					   </text>
-					</view>
-				</uni-collapse-item>
-			</uni-collapse>
-		</view>
-		<block v-if="_pageType !== 6 && dataObj.orderType == 0">
+		
+		<GoldCoinNumbersLabels v-if="dataObj" :numbersStr="dataObj.numbers" :coinList="coinList" :labelInfos="dataObj.labelInfos || []">
+			<template v-slot:markUnitPrice>{{ dataObj.transactionUnitPrice }}</template>
+		</GoldCoinNumbersLabels>
+
+		<block v-if="dataObj.orderType == 0">
 			<view class="sub-desc">打包出售包含冠号</view>
 			<view v-for="(item, i) in dataObj.itemDTOList" :key="`list-${i}`">
 				<BankNotes :data="item" />
 			</view>
 		</block>
-		<block v-if="_pageType == 6">
-			<view class="sub-desc">求购冠号标签</view>
-		    <view class="mark-panel">
-				<view class="mark-info">散钞、全偶数(02468)、国门头(086头)、毛泽东生辰(1893结尾)</view>
-				<view class="price-cell"><text class="label">单价：</text><text class="price">¥2380.00</text></view>
-			</view>
-		</block>
-		
-		<block v-if="dataObj.orderType == 4">
-		    <view v-for="(_item, _i) in coinList" :key="`pro-${_i}`" class="coin-panel">
-				<view class="coin-item">
-				  <view class="img-box">
-					<image :src="_item.imageUrl" mode="aspectFit"></image>
-				  </view>
-				  <view class="coin-right">
-					<view class="coin-name">{{ _item.specificationsName }}</view>
-				  </view>
-				</view>
-				<view class="arg-row">
-				  <view class="col col-1">
-					<view class="label">装帧类型</view>
-					<view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
-				  </view>
-				  <view class="col col-2">
-					<view class="label">评级级别</view>
-					<view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}</view>
-				  </view>
-				  <view class="col col-3">
-					<view class="label">证书编号</view>
-					<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
-				  </view>
-				</view>
-			</view>
-		  </block>
       </view>
 	  
     </scroll-view>
@@ -207,8 +164,7 @@
           </view>
         </view>
 		
-		<button v-if="_pageType == 6" class="btn-submit btn-blue" @click="saleConfirm">立即出售</button>
-		<button v-else class="btn-submit" @click="buyHandle">立即购买</button>
+		<button  class="btn-submit" @click="buyHandle">立即购买</button>
       </view>
 	  <view v-else class="submit-info">
 		<view class="left">
@@ -271,6 +227,7 @@ import { gePublishDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent, goToNameAuth } from '@/utils/common.js'
+import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
 /**
  * 黄俊定义的
  * orderStatus
@@ -453,6 +410,9 @@ const gePublishDetailHandle = async(publishOrderId) => {
   const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '' } = res.data
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   let imageUrls = []
+  if(res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
+	 dataObj.value.labelInfos = JSON.parse(res.data.labelInfos )
+  }
   itemDTOList.forEach(item => {
 	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
   })
@@ -514,88 +474,6 @@ onLoad(async(e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
-  .numbers-box {
-  	padding: 6rpx 0 20rpx;
-  	.merge-title {
-		font-weight: 600;
-		font-size: 28rpx;
-		color: #ABABAB;
-  	}
-  	.numbers-info {
-  		padding: 15rpx 0;
-		font-weight: 400;
-		font-size: 28rpx;
-		color: #2C2E3A;
-  		word-break: break-all;
-		
-		.cell-numbers {
-			display: inline-block;
-		}
-  	}
-  }
-  .arg-row {
-    display: flex;
-	background: #FFFFFF;
-	border-radius: 12rpx;
-	margin: 4rpx;
-	padding: 24rpx 16rpx;
-    
-    .col {
-  	font-size: 22rpx;
-  	margin-right: 40rpx;
-  	
-  	.label { color: #ABABAB; }
-  	.value { color: #2C2E3A; }
-    }
-    .col-3 { flex: 1;}
-  }
-  .coin-panel {
-	background: #FFF8EE;
-	border-radius: 24rpx;
-	overflow: hidden;
-	margin-bottom: 20rpx;
-  }
-  .coin-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20rpx;
-  
-  
-    .img-box {
-      width: 76rpx;
-      height: 76rpx;
-      border-radius: 12rpx;
-      margin-right: 16rpx;
-  
-      image {
-        margin: 0 auto;
-        max-height: 100%;
-        max-width: 100%;
-      }
-    }
-  	
-  	.coin-right {
-  		flex: 1;
-  	}
-
-    .coin-name {
-      font-weight: 400;
-      font-size: 26rpx;
-      color: #2C2E3A;
-      line-height: 38rpx;
-    }
-  	.select-link {
-  		font-size: 24rpx;
-  		color: #BF7D00;
-  		padding: 5rpx 0;
-  		
-  		.uniui-right {
-  		  vertical-align: middle;
-  		  margin-top: -5rpx;
-  		}
-  	}
-  }
 }
 .sticky-box {
 	position: -webkit-sticky; 

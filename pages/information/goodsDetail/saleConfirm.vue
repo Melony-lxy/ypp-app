@@ -10,35 +10,41 @@
 		  </view>
 		  <view class="goods-box">
 		    <view class="img-panel">
-		      <image class="img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.png`" mode="heightFix"></image>
+		      <image class="img" :src="bannerList[0]" mode="heightFix"></image>
 		    </view>
 		    <view class="right-info">
 		      <view class="title">{{ dataObj.productName }}</view>
-		      <view class="sub-info">散钞、全偶数(02468)、国门头(08
-		  	</view>
+		      <view class="sub-info">{{ dataObj.descriptionDetails }}</view>
 		    </view>
 		  </view>
 		<view class="item-row">
 		  <view class="label">出售数量</view>
-		  <view class="value">
+		  <view class="value" style="display: flex; align-items: center;">
 			<view class="number-change-cell">
-				<uni-number-box :min="1" v-model="identifyQuantity" />
-			</view>  
+			  <uni-number-box :min="dataObj.minimumConfirmationQuantity" :max="dataObj.identifyQuantity" v-model="identifyQuantity" />
+			</view>
+			<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
 		  </view>
 		</view>  
 		<view class="item-row">
 		  <view class="label">交易单价</view>
-		  <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text></view>
+		  <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text>/{{ dataObj.unit }}</view>
 		</view>  
-		
+		<view class="item-row">
+		  <view class="label">最小确认数量</view>
+		  <view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity }}</text>/{{ dataObj.unit }}</view>
+		</view>  
         <view class="item-row">
           <view class="label">藏品总价</view>
-          <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+          <view class="value"><text class="unit">¥</text><text class="value">{{ total }}</text></view>
         </view>
         <view class="item-row">
           <view class="label">保证金</view>
           <view class="value orange">
-			  <block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+			  <block v-if="dataObj.needTradeMargin">
+				  <text class="unit">¥</text>
+				  <text class="value">{{ (total*dataObj.tradingMarginRatio).toFixed(2) }}</text>
+			  </block>
 			  <block v-else>无</block>
 		  </view>
         </view>
@@ -53,7 +59,8 @@
 		</view>
         <view class="item-row">
           <view class="label">邮费</view>
-          <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view>
+		  <view class="value">包邮</view>
+         <!-- <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view> -->
         </view>
       </view>
 
@@ -71,8 +78,7 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { gePublishDetail } from '@/api/information/publish.js'
-import { savePublishOrder } from '/api/order/order.js'
+import { getPurchaseDetail, purchaseOrderSave } from '@/api/information/publish.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import config from '@/config.js'
 import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
@@ -89,7 +95,12 @@ const addressInfo = ref(null)
 const pageType= ref(1) //pageType 1:是从发布订单详情中跳转过来的 2:是从订单列表跳转过来的 6求购
 const _params = ref(null)
 const authPopDom = ref(null)
-const agreeMarginRules = ref(false)
+const agreeMarginRules = ref(true)
+
+const bannerList = ref('')
+const tabCategoryType = ref('')
+const coinList = ref([])
+const markInfo = ref('')
 
 const moneyImgType = ref({
 	'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
@@ -98,12 +109,31 @@ const moneyImgType = ref({
 
 const identifyQuantity = ref(1)
 
-const gePublishDetailHandle = async(publishOrderId) => {
+const total = computed(() => {
+	return dataObj.value.transactionUnitPrice * identifyQuantity.value 
+})
+
+const getPurchaseDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
-  const res = await gePublishDetail(publishOrderId)
+  const res = await getPurchaseDetail(publishOrderId).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
-  dataObj.value = res.data
+  
+  const { purchaseOrderItemVOS } = res.data
+  const _obj = {...res.data, ...purchaseOrderItemVOS[0]}
+  dataObj.value = _obj
+  identifyQuantity.value = _obj.minimumConfirmationQuantity
+  const { productCategoryType, productCategoryId, labelInfos } = _obj
+  const { specItemList } = _obj
+  tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
+  if(productCategoryType === 'gold_coin') {
+	coinList.value = specItemList
+	bannerList.value = specItemList.map(item => item.imageUrl)
+  } else {
+	 const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+	 bannerList.value = [imgUrl]
+	 markInfo.value = labelInfos.map(item => item.name).join('、')
+  }
 }
 
 const numberChange = (arg) => {
@@ -111,8 +141,25 @@ const numberChange = (arg) => {
 	if(_v <=1 && (arg === -1)) return
 	identifyQuantity.value = _v + arg
 }
-const submitHandle = () => {
-  alert(1)
+const submitHandle = async () => {
+  if(!agreeMarginRules.value) {
+	  uni.showToast({
+	  	title: `保证金规则未勾选`,
+	  	icon: 'none',
+	  	duration: 2000
+	  });
+	  return
+  }
+  const params = {
+	purchaseOrderId: id.value,
+	quantity: identifyQuantity.value,
+  }
+  uni.showLoading({ title: '', mask: true })
+  const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
+  uni.navigateTo({
+  	url: `/pages/information/MyPublish/publishSuccess?type=1`
+  })
+  uni.hideLoading()
 }
 const handlePrivacy = (index, title)=> {
 	let site = globalConfig.value.appInfo.agreements[index]
@@ -124,7 +171,7 @@ const handlePrivacy = (index, title)=> {
 onLoad((e) => {
   _params.value = e
   id.value = e.id
-  gePublishDetailHandle(e.id)
+  getPurchaseDetailHandle(e.id)
 })
 </script>
 

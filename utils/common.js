@@ -214,3 +214,13 @@ export const getCalculateRatio = () => {
 		});
 	});
 }
+
+export const getMoneyImgUrl = (productCategoryId, goldCoinSpecList) => {
+	if(goldCoinSpecList.length) return goldCoinSpecList[0].imageUrl
+	const map = {
+	  'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
+	  'dc2456b4c0c246eeadfa8161e394f94a': 'she-s',
+	}
+
+	return `/static/images/information/${map[productCategoryId]}.png`
+}

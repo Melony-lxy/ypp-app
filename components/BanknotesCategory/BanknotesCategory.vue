@@ -40,7 +40,8 @@ const props = defineProps({
 	default: function() {
 	  return null
 	}
-  }
+  },
+  disabled: false
 })
 const list = ref([])
 const secondList = ref([])
@@ -67,12 +68,14 @@ const COIN_OBJ = {
 // })
 
 const setPaperItem = (item) => {
+  if(props.disabled) return
   selectedId.value = item.id
   selectedName.value = item.name
   emits('paperCallBack', item)
 }
 
 const setCurrent = (item, type) => {
+  if(props.disabled) return
   if (type === 1) {
 	  secondList.value = item.childList
 	  value_S.value = ''

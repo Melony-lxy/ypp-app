@@ -56,6 +56,10 @@
           <view class="label">有效期</view>
           <view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
         </view>
+		<view class="row">
+		  <view class="label">最小确认数量</view>
+		  <view class="value"> {{ dataObj.minimumConfirmationQuantity || 1 }}{{ dataObj.unit ? dataObj.unit : '张' }}</view>
+		</view>
         <view class="row">
           <view class="label">价格模式</view>
           <view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
@@ -138,40 +142,9 @@
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
 		
-		<template v-if="markInfo">
-			<view class="sub-desc">求购冠号标签</view>
-			<view class="mark-panel">
-				<view class="mark-info">{{ markInfo }}</view>
-				<view class="price-cell"><text class="label">单价：</text><text class="price">¥{{ dataObj.transactionUnitPrice }}</text></view>
-			</view>
-		</template>
-		
-		<template v-if="coinList && coinList.length">
-		    <view v-for="(_item, _i) in coinList" :key="`pro-${_i}`" class="coin-panel">
-				<view class="coin-item">
-				  <view class="img-box">
-					<image :src="_item.imageUrl" mode="aspectFit"></image>
-				  </view>
-				  <view class="coin-right">
-					<view class="coin-name">{{ _item.specificationsName }}</view>
-				  </view>
-				</view>
-				<view class="arg-row">
-				  <view class="col col-1">
-					<view class="label">装帧类型</view>
-					<view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
-				  </view>
-				  <view class="col col-2">
-					<view class="label">评级级别</view>
-					<view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}</view>
-				  </view>
-				  <view class="col col-3">
-					<view class="label">证书编号</view>
-					<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
-				  </view>
-				</view>
-			</view>
-		  </template>
+		<GoldCoinNumbersLabels :coinList="coinList" :labelInfos="dataObj.labelInfos">
+			<template v-slot:markUnitPrice>{{ dataObj.transactionUnitPrice }}</template>
+		</GoldCoinNumbersLabels>
       </view>
 	  
     </scroll-view>
@@ -195,10 +168,7 @@
 		    <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
 		  </view>
 		</view>
-		<navigator v-if="_pageType==6" style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&pageType=6`">
-		  <button class="btn-submit">编辑</button>
-		</navigator>
-		<navigator v-else style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/purchaseDetail?id=${publishOrderId}`">
 		  <button class="btn-submit">编辑</button>
 		</navigator>
 		<!-- <button class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button> -->
@@ -246,6 +216,7 @@
 <script setup>
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
+import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
 import { getPurchaseDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
@@ -285,6 +256,7 @@ const recognitionTotalNums = ref('')
 const authPopDom = ref(null)
 const tabCategoryType = ref('')
 const markInfo = ref('')
+// orderStatus 0 可以购买 1下架
 
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
@@ -340,7 +312,7 @@ const getPayUrl = () => {
   if(dataObj.value.transactionMode === 0) return ''
   const _publishOrderId = publishOrderId.value
   const { nickName, verificationType } = statisticsInfo.value
-  const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
   return url
 }
 
@@ -428,18 +400,18 @@ const getPurchaseDetailHandle = async(publishOrderId) => {
 	coinList.value = specItemList
 	bannerList.value = specItemList.map(item => item.imageUrl)
   } else {
-	 const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.jpg`
+	 const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
 	 bannerList.value = [imgUrl]
 	 markInfo.value = labelInfos.map(item => item.name).join('、')
   }
- //  proInfo.value = {
-	// productName: res.data.productName,
-	// totalSellingPrice: res.data.totalSellingPrice,
-	// img: bannerList.value[0],
-	// descriptionDetails: res.data.descriptionDetails,
-	// type: "product",
-	// id: publishOrderId
- //  }
+  proInfo.value = {
+	productName: _obj.productName,
+	totalSellingPrice: _obj.totalSellingPrice,
+	img: bannerList.value[0],
+	descriptionDetails: _obj.descriptionDetails,
+	type: "product",
+	id: publishOrderId
+  }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(_obj.userId)
   
 }
@@ -498,69 +470,6 @@ onLoad(async(e) => {
 		}
   	}
   }
-  .arg-row {
-    display: flex;
-	background: #FFFFFF;
-	border-radius: 12rpx;
-	margin: 4rpx;
-	padding: 24rpx 16rpx;
-    
-    .col {
-  	font-size: 22rpx;
-  	margin-right: 40rpx;
-  	
-  	.label { color: #ABABAB; }
-  	.value { color: #2C2E3A; }
-    }
-    .col-3 { flex: 1;}
-  }
-  .coin-panel {
-	background: #FFF8EE;
-	border-radius: 24rpx;
-	overflow: hidden;
-	margin-bottom: 20rpx;
-  }
-  .coin-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20rpx;
-  
-  
-    .img-box {
-      width: 76rpx;
-      height: 76rpx;
-      border-radius: 12rpx;
-      margin-right: 16rpx;
-  
-      image {
-        margin: 0 auto;
-        max-height: 100%;
-        max-width: 100%;
-      }
-    }
-  	
-  	.coin-right {
-  		flex: 1;
-  	}
-
-    .coin-name {
-      font-weight: 400;
-      font-size: 26rpx;
-      color: #2C2E3A;
-      line-height: 38rpx;
-    }
-  	.select-link {
-  		font-size: 24rpx;
-  		color: #BF7D00;
-  		padding: 5rpx 0;
-  		
-  		.uniui-right {
-  		  vertical-align: middle;
-  		  margin-top: -5rpx;
-  		}
-  	}
-  }
 }
 .sticky-box {
 	position: -webkit-sticky; 
@@ -568,38 +477,7 @@ onLoad(async(e) => {
 	top: 0; 
 	z-index: 10; 
 }
-.mark-title {
-  color:#ABABAB; 
-  font-size: 28rpx; 
-  font-weight: 600;
-  margin: 20rpx 0;
-}
-.mark-panel {
-  background: #FFF8EE;
-  border-radius: 16rpx;
-  padding: 20rpx;
-   margin-bottom: 10rpx;
- 
-  .mark-info {
-	  font-weight: 600;
-	  font-size: 30rpx;
-	  color: #2C2E3A;
-	  line-height: 40rpx;
-	   margin-bottom: 14rpx;
-  }
-  .price-cell {
-	.label { 
-		font-weight: 400;
-		font-size: 28rpx;
-		color: #656565;
-	}
-	 .price {
-		 font-weight: 600;
-		 font-size: 28rpx;
-		 color: #FF5500;
-	 }
-  }
-}
+
 .btn-disabled {
 	width: 400rpx;
 	height: 84rpx;
@@ -627,7 +505,7 @@ onLoad(async(e) => {
   .btn-submit {
       height: 84rpx;
       line-height: 84rpx;
-      background: #FF5500;
+      background: #00B0F9;
       border-radius: 200rpx;
       font-weight: 600;
       font-size: 30rpx;
@@ -896,7 +774,7 @@ onLoad(async(e) => {
     padding: 10rpx 0;
 
     .label {
-      width: 130rpx;
+      width: 180rpx;
       color: #ABABAB;
     }
 

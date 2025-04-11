@@ -2,7 +2,16 @@
   <view>
 	  <view class="image-container">
 	    <view v-for="colNum in state.columnNum" :key="`item-${colNum.id}`" class="columnItem">
+		 <purchaseItem 
+		 v-for="(item, i) in state.columnData[colNum]"
+		 :key="`str${item.id}`"
+		 :item="item"
+		 :pageFrom="pageFrom"
+		 @load="imageLoad"
+		 v-if="type==2" />
+		 
 	     <child-item
+		    v-else
 	        v-for="(item, i) in state.columnData[colNum]"
 	        :key="`str${item.id}`"
 	        :item="item"
@@ -20,6 +29,8 @@
   import { ref, reactive, getCurrentInstance, watchEffect, watch } from 'vue'
   import { myPublishList } from '@/api/information/publish.js'
   import childItem from './child-item.vue'
+  import purchaseItem from './purchaseItem.vue'
+  
   const { proxy } = getCurrentInstance()
   const emit = defineEmits(['getData'])
   const noMoreData = ref(false)
@@ -42,6 +53,11 @@
 	  pageFrom: { 
 		type: String,
 		default: ''  
+	  },
+	  // 1:出售 2:求购
+	  type: {
+		type: Number,
+		default: 1   
 	  }
   })
   const state = reactive({
