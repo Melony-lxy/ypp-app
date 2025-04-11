@@ -68,6 +68,8 @@
     emit('load', e)
   }
   
+  // var str = ` %257B%2522crownType%2522%253A%25223%2522%252C%2522joinNum%2522%253A10%252C%2522typeName%2522%253A%2522%25E6%25A0%2587%25E7%2599%25BE%2522%252C%2522numberList%2522%253A%255B%2522J000274650%2522%255D%252C%2522productName%2522%253A%25222025%25E8%259B%2587%25E5%25B9%25B4%25E8%25B4%25BA%25E5%25B2%2581%25E7%25BA%25AA%25E5%25BF%25B5%25E9%2592%259E%2522%257D`
+  // console.log(decodeURIComponent(str))
   const goToDetail = (item)=> {
 	  //从首页出售中点击如果不是 0 其他都是 “售完了”标
 	  const isFromIndex = (props.pageFrom === 'index') ? 1 : 0
