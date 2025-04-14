@@ -80,26 +80,46 @@
 					<image class="img" src="/static/images/home/hot-title.png"></image>
 				</view>
 				<view class="section-box hot-info">
-					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">
+					<view class="hot-cell" @tap="goToHot('dc2456b4c0c246eeadfa8161e394f94a','2025年贺岁纪念钞','banknote','/static/images/hotTopic/snake_header.png',{})">
 						<view class="img-cell">
 							<image class="img" src="/static/images/home/snake-note.png"></image>
 						</view>
 						<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-						<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
+						<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}
+							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+						</view>
 					</view>
-					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">
+					<view class="hot-cell" @tap="goToHot('dc2456b4c0c246eeadfa8161e394f93a','2024年贺岁纪念钞','banknote','/static/images/hotTopic/loong_header.png',{})">
 						<view class="img-cell">
 							<image class="img" src="/static/images/home/dragon-note.png"></image>
 						</view>
 						<view style="height: 32rpx;">&nbsp;</view>
-						<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+						<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}
+							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+						</view>
+					</view>
+					<view class="hot-cell" @tap="goToHot('37535781','2024中国甲辰(龙)年150克银币','coin','/static/images/hotTopic/loong_header_coin.png',{})">
+						<view class="img-cell">
+							<image class="img-jinyinbi" src="/static/images/home/more-hot.png"></image>
+						</view>
+						<view style="height: 32rpx;">&nbsp;</view>
+						<view class="title">2024中国甲辰(龙)年150克银币
+							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+						</view>
+					</view>
+					<view class="hot-cell">
+						<view class="img-cell">
+							<image class="img-jinyinbi" src="/static/images/home/more-hot.png"></image>
+						</view>
+						<view style="height: 32rpx;">&nbsp;</view>
+						<view class="more-qidai">期待更多热点...</view>
 					</view>
 				</view>
 				<!-- 出售成交 -->
 				<view class="sticky-box">
 					<view class="menu-panel">
 						<view class="sub-tab-menu">
-							<view class="menu" v-for="(item, i) in subTabMenu"  @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
+							<view class="menu" v-for="(item, i) in subTabMenu" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
 								{{ item }}
 							</view>
 						</view>
@@ -120,12 +140,7 @@
 					<DealList :dataList="dataList" :tabValue="currentSecondTab" />
 				</view>
 				<!-- 求购 -->
-				<imageList 
-					pageFrom="index" 
-					:dataList="dataList" 
-					:currentPageNo="currentPageNo" 
-					:type="2"
-					v-if="currentTabIndex === 1 && showImageList" />
+				<imageList pageFrom="index" :dataList="dataList" :currentPageNo="currentPageNo" :type="2" v-if="currentTabIndex === 1 && showImageList" />
 				<view class="view-beian">沪ICP备2024081529号-3A</view>
 			</z-paging>
 
@@ -181,7 +196,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
 	import { data } from '@/pages/information/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList } from '@/api/information/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/information/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -193,7 +208,7 @@
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
-	const subTabMenu = ref(['出售', '求购','成交'])
+	const subTabMenu = ref(['出售', '求购', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
@@ -213,16 +228,16 @@
 			0: ["002", "003"],
 			1: ["001"]
 		}
-		
+
 		if (currentTabIndex.value === 0) params.orderStatus = 0
-		if(currentTabIndex.value === 2)  params.orderSourceIds = _map[currentSecondTab.value]
-		const  _ajaxMap = {
+		if (currentTabIndex.value === 2) params.orderSourceIds = _map[currentSecondTab.value]
+		const _ajaxMap = {
 			0: myPublishList,
 			1: getPurchaseOrderList,
 			2: finishedOrderDetail
 		}
 		const _ajaxUrl = _ajaxMap[currentTabIndex.value]
-		const res = await _ajaxUrl(params).catch(res => { paging.value.complete([]) }) 
+		const res = await _ajaxUrl(params).catch(res => { paging.value.complete([]) })
 		if (res.code !== 200) return
 		const data = res.data
 		const list = data.rows || []
@@ -306,11 +321,19 @@
 	}
 
 
-	const goToHot = (paramVo) => {
-		// console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
+	const goToHot = (productCategoryId, productName, moneyType, productHeaderPic, publishGoldCoinItemDTO) => {
+		if (moneyType === 'banknote') {
+			uni.setStorageSync('productType', productCategoryId);
+		}
+
+		const url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${productCategoryId}` +
+			`&productName=${productName}` +
+			`&moneyType=${moneyType}` +
+			`&productHeaderPic=${productHeaderPic}` +
+			`&publishGoldCoinItemDTO=${encodeURIComponent(JSON.stringify(publishGoldCoinItemDTO))}`;
+
 		uni.navigateTo({
-			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
+			url: url
 		});
 	}
 	const oneTouchFindJump = () => {
@@ -583,9 +606,8 @@
 
 	.hot-info {
 		padding: 0 !important;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 		margin-bottom: 30rpx;
 
 		.hot-cell {
@@ -596,8 +618,12 @@
 				background: #fafafa;
 			}
 
-			&:first-child {
-				border-right: 2rpx solid #F3F3F3;
+			&:nth-child(2n) {
+				border-left: 2rpx solid #F3F3F3;
+			}
+
+			&:nth-child(n+3) {
+				border-top: 2rpx solid #F3F3F3;
 			}
 
 			.img-cell {
@@ -607,6 +633,13 @@
 				.img {
 					width: 234rpx;
 					height: 222rpx;
+					display: block;
+					margin: 0 auto;
+				}
+
+				.img-jinyinbi {
+					width: 232rpx;
+					height: 232rpx;
 					display: block;
 					margin: 0 auto;
 				}
@@ -642,6 +675,14 @@
 				color: #2C2E3A;
 			}
 
+			.more-qidai {
+				margin: 0 24rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+			}
 		}
 	}
 
@@ -716,6 +757,7 @@
 
 	.sub-tab-menu {
 		display: flex;
+
 		.menu {
 			flex: 1;
 			font-weight: 600;

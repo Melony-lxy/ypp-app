@@ -61,6 +61,7 @@
 	import { ref, onMounted, reactive } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
+	import { addUserHotTag, getUserHotTag, delUserHotTag } from '@/api/information/publish.js';
 	const tagObj = ref([]);
 	const hmTagList = ref([]);
 	const popup = ref(null);

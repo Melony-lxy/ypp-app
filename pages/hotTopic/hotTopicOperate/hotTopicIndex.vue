@@ -2,7 +2,7 @@
 	<view class="view-hot">
 		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
 			<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">2024龙年贺岁纪念钞</text>
+			<text class="title-text">{{productName}}</text>
 		</view>
 		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
@@ -12,7 +12,7 @@
 				<customNomore />
 			</template>
 
-			<view class="view-pageing-head">
+			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 				<view class="view-price-box">
 					<view class="view-price">¥76.00</view>
@@ -20,13 +20,13 @@
 				</view>
 			</view>
 			<view class="view-content">
-				<view class="view-mz" v-if="ifBanknote">
+				<view class="view-mz" v-if="moneyType==='banknote'">
 					<view>类型</view>
 					<view @click="clickOpenTagPop">
 						<image class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>筛选
 					</view>
 				</view>
-				<view class="view-selec-bq" v-if="ifBanknote">
+				<view class="view-selec-bq" v-if="moneyType==='banknote'">
 					<view v-if="tagNames && tagNames.length > 0" class="tag-box tag-box-no">
 						{{ tagNames.join('、') }}
 					</view>
@@ -55,7 +55,7 @@
 					<view :class="selectTab===3?'view-select-qg-yes':'view-select-qg-no'" class="view-select-qg" @click="clickCkeckTab(3)">已成交
 						<image v-if="selectTab===3" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
 					</view>
-					<view class="view-ghbqxq">{{ifBanknote?'冠号标签详情':'纪念币详情'}}</view>
+					<view class="view-ghbqxq">{{moneyType==='banknote'?'冠号标签详情':'纪念币详情'}}</view>
 					<view class="view-px" @click="clickCkeckSort">{{selectSortInfo}}
 						<image class="image-sort" :src="selectSortPic"></image>
 					</view>
@@ -130,6 +130,7 @@
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
 	import { getCalculateRatio } from '@/utils/common';
+	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/information/publish.js';
 
 	const topVo = ref(0);
 	const changeTop = ref(0);
@@ -145,7 +146,11 @@
 	]);
 	const tagNames = ref([]);
 
-	const ifBanknote = ref(true);
+	const productCategoryId = ref('');
+	const productName = ref('');
+	const moneyType = ref('');
+	const productHeaderPic = ref('');
+	const publishGoldCoinItemDTO = ref('');
 	const selectTab = ref(1);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
@@ -209,28 +214,66 @@
 	//接口调用
 	const queryList = (pageNo, pageSize) => {
 		pagingHot.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9], false);
+
+		// if (moneyType.value === 'banknote') {
+		// 	let objData = {
+		// 		productCategoryId: productCategoryId.value,
+		// 		type: selectTab.value,
+		// 		crownType: crownType.value,
+		// 		tagCategoryList: tagMapList.value,
+		// 		priceSort: selectSortIndex.value,
+		// 		pageNo: pageNo,
+		// 		pageSize: pageSize
+		// 	}
+		// 	hotspotQuery(objData).then(res => {
+		// 		if (res.data.hasNext) {
+		// 			paging.value.completeByNoMore(res.data.rows, false);
+		// 		} else {
+		// 			paging.value.completeByNoMore(res.data.rows, true);
+		// 		}
+		// 	}).catch(res => {
+		// 		paging.value.complete(false);
+		// 	})
+		// } else {
+		// 	let objData = {
+		// 		productCategoryId: productCategoryId.value,
+		// 		type: selectTab.value,
+		// 		crownType: crownType.value,
+		// 		tagCategoryList: tagMapList.value,
+		// 		priceSort: selectSortIndex.value,
+		// 		pageNo: pageNo,
+		// 		pageSize: pageSize
+		// 	}
+		// 	hotspotQuerySouvenir(objData).then(res => {
+		// 		if (res.data.hasNext) {
+		// 			paging.value.completeByNoMore(res.data.rows, false);
+		// 		} else {
+		// 			paging.value.completeByNoMore(res.data.rows, true);
+		// 		}
+		// 	}).catch(res => {
+		// 		paging.value.complete(false);
+		// 	})
+		// }
 	};
 
 
 
-	onLoad(() => {
+	onLoad((options) => {
 		getCalculateRatio().then(res => {
 			topVo.value = 164 * res;
-			if (ifBanknote.value) {
+			if (moneyType.value === 'banknote') {
 				changeTop.value = 638 * res;
 			} else {
 				changeTop.value = 206 * res;
 			}
 
 		});
-		// productCategoryId.value = options.productCategoryId || "";
-		// if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
-		// 	productPic.value = '/static/images/hotTopic/snake_background.png';
-		// 	productName.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
-		// } else if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
-		// 	productPic.value = '/static/images/hotTopic/loong_background.png';
-		// 	productName.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info;
-		// } else {}
+		productCategoryId.value = options.productCategoryId;
+		productName.value = options.productName;
+		moneyType.value = options.moneyType;
+		productHeaderPic.value = options.productHeaderPic;
+		publishGoldCoinItemDTO.value = JSON.parse(decodeURIComponent(options.publishGoldCoinItemDTO));
+
 	});
 </script>
 
@@ -284,7 +327,7 @@
 			.view-pageing-head {
 				width: 100vw;
 				height: 512rpx;
-				background: url('/static/images/hotTopic/loong_header.png');
+				// background: url('/static/images/hotTopic/loong_header.png');
 				background-repeat: repeat-x;
 				background-size: contain;
 				background-position: left;
