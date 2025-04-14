@@ -626,7 +626,7 @@ const formDataVerificationA = () => {
 	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice , msg: '请输入商品单价' },
 	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity , msg: '请输入商品数量' },
 	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-	  { value:(tabCategoryType.value === 'paper_money') ? identifyQuantity >= minimumConfirmationQuantity: _identifyQuantity >= _minimumConfirmationQuantity, msg: '最小确认数量不能大于商数量' },
+	  { value:(tabCategoryType.value === 'paper_money') ? identifyQuantity*1 >= minimumConfirmationQuantity*1: _identifyQuantity*1 >= _minimumConfirmationQuantity*1, msg: '最小确认数量不能大于商数量' },
 	  
 	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
@@ -658,7 +658,10 @@ const formDataVerificationA = () => {
 const submitPurchaseHanle = async () => {
 	const verResult = formDataVerificationA()
 	if(!verResult) return
+
 	isLoading.value = true
+	uni.showLoading({ title: '', mask: true })
+
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
 	   currentCargoStatus, shippingProvince, shippingCity, userAddressId,  delivery, tradingMarginRatio, agreeDeal } = formData.value
 	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
@@ -718,6 +721,7 @@ const submitAfter = ()=> {
 	})  
   }
   isLoading.value = false
+  uni.hideLoading()
   if(id.value) {
 	  uni.navigateTo({ url: '/pages/information/MyPublish/index?tabId=2'})
   } else {

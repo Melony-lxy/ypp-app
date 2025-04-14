@@ -819,7 +819,6 @@ const formDataVerificationA = () => {
 const submitHandle = async() => {
   const verResult = formDataVerificationA()
   if(!verResult) return
-
   const _id = id.value
   let params = {
 	  ...formData.value, 
@@ -846,15 +845,27 @@ const submitHandle = async() => {
 		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
 	isLoading.value = true
-	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { isLoading.value = false })
-	                     : await saveNormalPublishPackage(params).catch(() => { isLoading.value = false })
+	uni.showLoading({ title: '', mask: true })
+	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { 
+		isLoading.value = false
+		uni.hideLoading() 
+	}) : await saveNormalPublishPackage(params).catch(() => { 
+			isLoading.value = false 
+			uni.hideLoading() 
+		})
 	
 	if(res.code !== 200) return
 	submitAfter()
   }  else { //打包发布
     isLoading.value = true
-	const res = id.value ? await updatePublishPackage(params).catch(() => { isLoading.value = false }) 
-	                      : await savePublishPackage({ ...params, ...initParams.value }).catch(() => { isLoading.value = false })
+	uni.showLoading({ title: '', mask: true })
+	const res = id.value ? await updatePublishPackage(params).catch(() => { 
+		isLoading.value = false 
+		uni.hideLoading() 
+	}) : await savePublishPackage({ ...params, ...initParams.value }).catch(() => { 
+		isLoading.value = false
+		uni.hideLoading() 
+	})
 	if(res.code !== 200) return
 	submitAfter()
   }
@@ -868,6 +879,7 @@ const submitAfter = ()=> {
 	})  
   }
   isLoading.value = false
+  uni.hideLoading() 
   if(id.value) {
 	  uni.navigateBack({ delta: 1 })
   } else {
