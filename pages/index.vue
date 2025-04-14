@@ -79,38 +79,24 @@
 				<view class="title-h3">
 					<image class="img" src="/static/images/home/hot-title.png"></image>
 				</view>
-				<view class="section-box hot-info">
-					<view class="hot-cell" @tap="goToHot('dc2456b4c0c246eeadfa8161e394f94a','2025年贺岁纪念钞','banknote','/static/images/hotTopic/snake_header.png',{})">
-						<view class="img-cell">
-							<image class="img" src="/static/images/home/snake-note.png"></image>
-						</view>
-						<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-						<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}
+				<view class="hot-info">
+					<view class="hot-cell" @tap="goToHot(item.productCategoryId,item.categoryName,'banknote',item.adUrl,{})" v-for="(item,index) in banknoteCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
+						<view class="top-rank" v-if="index === 0"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+						<view v-else class="top-rank"></view>
+						<view class="title">{{item.categoryName}}
 							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 						</view>
 					</view>
-					<view class="hot-cell" @tap="goToHot('dc2456b4c0c246eeadfa8161e394f93a','2024年贺岁纪念钞','banknote','/static/images/hotTopic/loong_header.png',{})">
-						<view class="img-cell">
-							<image class="img" src="/static/images/home/dragon-note.png"></image>
-						</view>
+					<view class="hot-cell" @tap="goToHot(item.productCategoryId,item.categoryName,'coin',item.adUrl,item.publishGoldCoinItemDTO)" v-for="(item,index) in souvenirCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
 						<view style="height: 32rpx;">&nbsp;</view>
-						<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}
+						<view class="title">{{item.categoryName}}
 							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 						</view>
 					</view>
-					<view class="hot-cell" @tap="goToHot('37535781','2024中国甲辰(龙)年150克银币','coin','/static/images/hotTopic/loong_header_coin.png',{})">
-						<view class="img-cell">
-							<image class="img-jinyinbi" src="/static/images/home/more-hot.png"></image>
-						</view>
-						<view style="height: 32rpx;">&nbsp;</view>
-						<view class="title">2024中国甲辰(龙)年150克银币
-							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
-						</view>
-					</view>
-					<view class="hot-cell">
-						<view class="img-cell">
-							<image class="img-jinyinbi" src="/static/images/home/more-hot.png"></image>
-						</view>
+					<view class="hot-cell" v-if="ifExpectMore">
+						<image class="img" src="/static/images/home/more-hot.png" mode="heightFix"></image>
 						<view style="height: 32rpx;">&nbsp;</view>
 						<view class="more-qidai">期待更多热点...</view>
 					</view>
@@ -215,8 +201,11 @@
 	const currentPageNo = ref(0)
 	const showImageList = ref(true)
 	const platform = ref('');
-	const paging = ref(null)
-	const dataList = ref([])
+	const paging = ref(null);
+	const dataList = ref([]);
+	const banknoteCategoryVOList = ref([]);
+	const souvenirCategoryVOList = ref([]);
+	const ifExpectMore = ref(false);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -340,10 +329,6 @@
 		uni.navigateTo({
 			url: '/pages/first/searchNumber/searchNumber'
 		});
-		// uni.showToast({
-		// 	icon: 'none',
-		// 	title: '一键寻号功能即将开放，敬请期待'
-		// })
 	}
 
 
@@ -455,6 +440,11 @@
 		});
 		getNoticeTop().then(res => {
 			newsList.value = res.data;
+		});
+		getHotList().then(res => {
+			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
+			souvenirCategoryVOList.value = res.data.souvenirCategoryVOList || [];
+			ifExpectMore.value = (banknoteCategoryVOList.value.length + souvenirCategoryVOList.value.length) % 2 !== 0
 		});
 	}
 	onLoad(() => {
@@ -605,45 +595,40 @@
 	}
 
 	.hot-info {
-		padding: 0 !important;
+		// padding: 0 !important;
+		background: #fff;
+		border-radius: 12rpx;
+		margin: 0 28rpx 30rpx;
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		margin-bottom: 30rpx;
 
 		.hot-cell {
 			flex: 1;
 			padding-bottom: 34rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: 36rpx 0 28rpx 0;
 
 			&:active {
 				background: #fafafa;
 			}
 
 			&:nth-child(2n) {
-				border-left: 2rpx solid #F3F3F3;
+				border-left: 1rpx solid #D8D8D8;
 			}
 
 			&:nth-child(n+3) {
-				border-top: 2rpx solid #F3F3F3;
+				border-top: 1rpx solid #D8D8D8;
 			}
 
-			.img-cell {
-				padding: 36rpx 0 20rpx;
-				text-align: center;
 
-				.img {
-					width: 234rpx;
-					height: 222rpx;
-					display: block;
-					margin: 0 auto;
-				}
-
-				.img-jinyinbi {
-					width: 232rpx;
-					height: 232rpx;
-					display: block;
-					margin: 0 auto;
-				}
+			.img {
+				height: 232rpx;
+				display: block;
+				margin: 0 auto;
 			}
+
 
 			.top-rank {
 				background: #f7f5ef;
@@ -652,7 +637,8 @@
 				line-height: 32rpx;
 				border-radius: 6rpx;
 				font-size: 24rpx;
-				margin: 0 24rpx 10rpx;
+				margin: 20rpx 24rpx 14rpx;
+				margin-right: auto;
 
 				.top-txt {
 					display: inline-block;
@@ -682,6 +668,7 @@
 				font-size: 28rpx;
 				color: #ABABAB;
 				line-height: 28rpx;
+				margin-right: auto;
 			}
 		}
 	}

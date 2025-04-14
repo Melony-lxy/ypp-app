@@ -1,34 +1,6 @@
 import request from '@/utils/request'
 import upload from '@/utils/upload'
 
-// 查询商品列表
-// export function getWarehouseProductList(pageNum, pageSize) {
-// 	return request({
-// 		url: '/product/productTemp/warehouseProductList' + '?pageNum=' + pageNum + '&pageSize=' + pageSize,
-// 		method: 'get'
-// 	})
-// }
-
-// 查询商品列表   
-export function warehouseStatistic() {
-	return request({
-		url: '/agg/warehouseStatistic',
-		method: 'get',
-		productType: null
-	})
-}
-
-// 一键寻号   
-export function oneKeySearchNumber(params, data) {
-	return request({
-		url: '/product/match/oneKeySearchNumber',
-		method: 'post',
-		params,
-		data,
-		productType: null
-	})
-}
-
 // 查询入库记录列表
 export function productWarehousingRecordPageList(pageNum, pageSize, match, newlyAddedTag100) {
 	return request({
@@ -69,24 +41,6 @@ export function findDefaultNumberList(params) {
 export function findNumberList(params, data) {
 	return request({
 		url: '/product/loongBanknote/findNumberList',
-		method: 'post',
-		data: data,
-		params: params
-	})
-}
-
-// 配号
-export function matchNumber(params, data, ifLogin) {
-	let url = '';
-	if (!ifLogin) {
-		url = '/product/loongBanknote/noToken/matchNumber';
-	} else {
-		url = '/product/loongBanknote/matchNumber';
-	}
-	// console.log('ifLogin:' + ifLogin);
-	// console.log('url:' + url);
-	return request({
-		url: url,
 		method: 'post',
 		data: data,
 		params: params
@@ -169,12 +123,62 @@ export function imageRecognitionText(params) {
 		params
 	})
 }
+
+// 修改评级
+export function updateRate(data) {
+	return request({
+		url: '/product/loongBanknote/updateRate',
+		method: 'post',
+		data: data
+	})
+}
+// 添加备注
+export function addRemark(data) {
+	return request({
+		url: '/product/loongBanknote/addRemark',
+		method: 'post',
+		data: data
+	})
+}
+
+
+
+
+
+// 配号
+export function matchNumber(params, data, ifLogin, productType) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/product/loongBanknote/noToken/matchNumber';
+	} else {
+		url = '/product/loongBanknote/matchNumber';
+	}
+	return request({
+		url: url,
+		method: 'post',
+		data: data,
+		params,
+		productType
+	})
+}
+export function matchNumber3(params, data, productType, productType) {
+	return request({
+		url: '/product/loongBanknote/noToken/matchNumber3',
+		method: 'post',
+		data: data,
+		params,
+		productType
+	})
+}
+
+
 // 外部配号图像识别
-export function imageRecognitionTextSearch(params) {
+export function imageRecognitionTextSearch(params, productType) {
 	return request({
 		url: '/product/productTemp/noToken/imageRecognitionTextSearch2',
 		method: 'post',
-		params
+		params,
+		productType
 	})
 }
 
@@ -194,24 +198,7 @@ export function getSearchTimes(params, ifLogin) {
 	})
 }
 
-// 修改评级
-export function updateRate(data) {
-	return request({
-		url: '/product/loongBanknote/updateRate',
-		method: 'post',
-		data: data
-	})
-}
-// 添加备注
-export function addRemark(data) {
-	return request({
-		url: '/product/loongBanknote/addRemark',
-		method: 'post',
-		data: data
-	})
-}
-
-// 一键寻号   
+// 文本号码识别  
 export function textRecognitionText(data) {
 	return request({
 		url: '/product/productTemp/recognitionText',
@@ -225,6 +212,26 @@ export function getWarehouseAssets() {
 	return request({
 		url: '/product/productTemp/assets',
 		method: 'get',
+		productType: null
+	})
+}
+
+// 查询商品列表   
+export function warehouseStatistic() {
+	return request({
+		url: '/agg/warehouseStatistic',
+		method: 'get',
+		productType: null
+	})
+}
+
+// 一键寻号   
+export function oneKeySearchNumber(params, data) {
+	return request({
+		url: '/product/match/oneKeySearchNumber',
+		method: 'post',
+		params,
+		data,
 		productType: null
 	})
 }
