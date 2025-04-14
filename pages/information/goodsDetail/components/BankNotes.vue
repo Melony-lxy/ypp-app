@@ -58,11 +58,12 @@ const map_productCondition = {
 const viewPrice = (item, productName) => {
 	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
 	const typeName = map_identifyType.value[consecutiveNumType]
+	const numberList = headTailBookNoteNumDetailsList.map(item => item.firstNumber)
 	const obj = {
 		crownType:consecutiveNumType,
 		joinNum:10,
 		typeName,
-		numberList:[headTailBookNoteNumDetailsList[0].firstNumber],
+		numberList,
 		productName: props.productName || ''
 	}
 	const objStr = encodeURIComponent(JSON.stringify(obj))
@@ -70,7 +71,7 @@ const viewPrice = (item, productName) => {
 	uni.navigateTo({
 	  url: `/pages/first/matchNumber/index?objStr=${objStr}`
 	})
-	console.log(obj)
+	// console.log(obj)
 }
 
 </script>
