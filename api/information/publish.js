@@ -96,10 +96,18 @@ export function publishOrderMe(params) {
 	})
 }
 
-//卖盘、买盘、成交盘列表
+//纸币：卖盘、买盘、成交盘列表
 export function hotspotQuery(data) {
 	return request({
-		url: '/publish//hotspot/noToken/query',
+		url: '/publish/hotspot/noToken/query',
+		method: 'post',
+		data: data
+	})
+}
+//金银币：卖盘、买盘、成交盘列表
+export function hotspotQuerySouvenir(data) {
+	return request({
+		url: '/publish/hotspot/noToken/querySouvenir',
 		method: 'post',
 		data: data
 	})
@@ -216,3 +224,46 @@ export function purchaseOrderSave(data) {
 	})
 }
 
+//首页热点列表
+export function getHotList(data) {
+	return request({
+		url: `/publish/hotspot/noToken/hotList`,
+		method: 'post',
+		data
+	})
+}
+//热点价格
+export function getHotPrice(data) {
+	return request({
+		url: `/publish/hotspot/noToken/hotPrice`,
+		method: 'post',
+		data
+	})
+}
+
+//添加用户热点标签
+export function addUserHotTag(data) {
+	return request({
+		url: `/publish/hotspot/noToken/addUserHotTag`,
+		method: 'post',
+		data
+	})
+}
+
+//获取用户热点标签
+export function getUserHotTag(data) {
+	return request({
+		url: `/publish/hotspot/noToken/userHotTag`,
+		method: 'post',
+		data
+	})
+}
+
+//删除用户热点标签
+export function delUserHotTag(data) {
+	return request({
+		url: `/publish/hotspot/noToken/delUserHotTag`,
+		method: 'post',
+		data
+	})
+}

@@ -1,11 +1,9 @@
 // 应用全局配置
 const config = {
 	//正式环境url地址
-	baseUrl: 'https://yipinhui.shop/behind',
+	// baseUrl: 'https://yipinhui.shop/behind',
 	//本地url地址
 	baseUrl: '/apibehind',
-	//测试环境url地址1.3.6 版本上线
-	// baseUrl: '/apibehind',
 	//测试环境url地址1.3.7 版本上线
 	// baseUrl: 'http://1.15.232.172:8080', 
 	//正式环境内网url地址
