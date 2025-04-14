@@ -46,13 +46,14 @@
 		   <view class="title-h1">分类/鉴定机构</view>
 		   <view class="title-h2">分类</view>
 		   <BanknotesCategory 
-			 :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
+			 :otherArg="{ isEdit: !!id || isHotGoldCoin, productCategoryId: formData.productCategoryId, orderType}"
 			 @paperCallBack="paperCallBack"
 			 @tabChange="categoryChange">
 			 </BanknotesCategory>
 			 
 			 <view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
 				 <CoinList
+				   :isCanChangePro="!isHotGoldCoin"
 				   ref="coinListDom" 
 				   @updateParentCoinList="updateCoinArgList"></CoinList>
 			 </view>
@@ -460,7 +461,7 @@ const moneyImgType = ref({
 	'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
 	'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
 })
-
+const isHotGoldCoin = ref(false)
 const tabCategoryType = ref('')
 const dealBondList = ref([{name: '需要保证金', value: true }, {name: '不需要保证金 ', value: false }])
 const productConditionList = ref([
@@ -947,6 +948,38 @@ onLoad((e) => {
 	 * 普通订单 pages/information/MyPublish/detail?orderType=1
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
+   //热点纪念币创建
+   if(e.hotGoldCoin) {
+	   isHotGoldCoin.value = true
+	   const hotGoldCoin = {
+	               "year": 2024, 
+	               "categoryId": "67ea646256466b9d69baa776", 
+	               "category": "中国甲辰(龙)年", 
+	               "specItemList": [
+	                   {
+	                       "categoryId": "67ea646256466b9d69baa776", 
+	                       "coinSet": false, 
+	                       "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png", 
+	                       "specificationsName": "150克银币"
+	                   }
+	               ], 
+	               "name": "2024年中国甲辰(龙)年", 
+	               "type": "gold_coin"
+	           }
+			   
+	  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+	  formData.value.productName = hotGoldCoin.name
+   	  tabCategoryType.value = 'gold_coin'
+	  normalOtherData.value.unit = '枚'
+   	  const _publishGoldCoinObj = hotGoldCoin
+   	  publishGoldCoinObj.value = _publishGoldCoinObj
+	
+	  nextTick(() => {
+		if (coinListDom.value) coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+	  })
+	  
+	  return
+   }
 	if(e.id) { //编辑
 	  id.value = e.id
 	  gePublishDetailHandle(e.id) //出售

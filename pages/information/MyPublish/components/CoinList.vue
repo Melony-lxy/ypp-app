@@ -3,7 +3,7 @@
   <view class="select-coin-panel">
     <view class="coin-tit" style="margin-bottom: 16rpx;">
       <view>贵金属纪念币选择</view>
-      <view v-if="isCanEdit && coinList && coinList.length" class="link" @click="selectSouvenir">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
+      <view v-if="(isCanEdit && coinList && coinList.length) && isCanChangePro" class="link" @click="selectSouvenir">更换商品<uni-icons color="#BF7D00" type="right" size="14" /></view>
     </view>
     <template v-if="!coinList || !coinList.length">
       <view class="btn-add" @click="selectSouvenir">添加商品 <uni-icons color="#BF7D00" type="right" size="14" /></view>
@@ -65,6 +65,10 @@ const props = defineProps({
   isCanEdit: {
     type: Boolean,
     default: true
+  },
+  isCanChangePro: {
+	type: Boolean,
+	default: true  
   }
 })
 //isCanEdit
