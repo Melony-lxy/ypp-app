@@ -396,6 +396,7 @@
 		} else {
 			// console.log('类型不存在！！！')
 		}
+		console.log("props.productCategoryId: " + JSON.stringify(props.productCategoryId));
 
 		getNumDetailMethod();
 

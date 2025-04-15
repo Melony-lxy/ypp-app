@@ -351,11 +351,11 @@
 		firstNumber.value = firstNumberParam;
 		numberDetailPop.value = true;
 
-		const { productName, productCategoryId } = item
+		// const { productName, productCategoryId } = item
 		// uni.setStorageSync('productType', productCategoryId)
 
-		currentProductName.value = productName
-		currentProductCategoryId.value = productCategoryId
+		currentProductName.value = item.productName
+		currentProductCategoryId.value = item.productCategoryId
 	};
 
 
