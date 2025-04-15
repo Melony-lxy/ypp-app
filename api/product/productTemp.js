@@ -170,12 +170,11 @@ export function matchNumber(params, data, ifLogin, productType) {
 		productType
 	})
 }
-export function matchNumber3(params, data, productType) {
+export function matchNumber3(data, productType) {
 	return request({
 		url: '/product/loongBanknote/noToken/matchNumber3',
 		method: 'post',
 		data: data,
-		params,
 		productType
 	})
 }

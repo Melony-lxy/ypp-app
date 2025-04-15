@@ -167,10 +167,7 @@
 				pagingMatch.value.complete(false);
 			})
 		} else {
-			matchNumber3({
-				pageNum: pageNo,
-				pageSize: pageSize
-			}, searchForm.value, ifLogin.value, productCategoryId.value).then(res => {
+			matchNumber3(searchForm.value, productCategoryId.value).then(res => {
 				// console.log('res: ' + JSON.stringify(res))
 				if (res.code == 200) {
 					const newItems = res.data.rows;
@@ -193,11 +190,7 @@
 					headShuliang.value = headShuliang.value.slice(0, -1);
 					headPrice.value = otherData.sumPrice;
 
-					if (res.data.hasNext) {
-						pagingMatch.value.completeByNoMore(dealObj(newItems), false);
-					} else {
-						pagingMatch.value.completeByNoMore(dealObj(newItems), true);
-					}
+					pagingMatch.value.completeByNoMore(dealObj(newItems), true);
 				}
 			}).catch(res => {
 				pagingMatch.value.complete(false);
@@ -261,6 +254,8 @@
 			productName.value = obj.productName;
 			productCategoryId.value = options.productCategoryId;
 			fromType.value = options.fromType;
+
+
 		}
 
 	});

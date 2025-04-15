@@ -28,10 +28,10 @@ const request = config => {
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
-	const productType = uni.getStorageSync('productType')
-	if (productType) {
-		config.header['productType'] = productType
-	}
+	// const productType = uni.getStorageSync('productType')
+	// if (productType) {
+	// 	config.header['productType'] = productType
+	// }
 
 	if (config.productType !== undefined) {
 		if (config.productType === null) {
