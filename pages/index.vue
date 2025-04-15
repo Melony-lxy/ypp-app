@@ -426,6 +426,7 @@
 	const initData = () => {
 		uni.getSystemInfo({
 			success: (res) => {
+				// console.log("res: " + JSON.stringify(res));
 				let keyStr = res.deviceId;
 				platform.value = res.platform;
 				getSearchTimes({

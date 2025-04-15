@@ -279,8 +279,7 @@
 		uni.showTabBar();
 		popup.value.close();
 		uni.navigateTo({
-			url: '/pages/warehouse/deleteText/index?productCategoryId=' + productCategoryId.value +
-				'&productTempId=' + productTempId.value
+			url: `/pages/warehouse/deleteText/index?productCategoryId=${productCategoryId.value}&productTempId=${productTempId.value}`
 		});
 	};
 	const clickPhoto = () => {

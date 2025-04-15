@@ -130,7 +130,7 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const queryList = (pageNo, pageSize) => {
-		if (fromType.value === 1) {
+		if (fromType.value == 1) {
 			matchNumber({
 				pageNum: pageNo,
 				pageSize: pageSize
@@ -254,7 +254,7 @@
 			productName.value = obj.productName;
 			productCategoryId.value = options.productCategoryId;
 			fromType.value = options.fromType;
-
+			console.log("fromType.value: " + JSON.stringify(fromType.value));
 
 		}
 
