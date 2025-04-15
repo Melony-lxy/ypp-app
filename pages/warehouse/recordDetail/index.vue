@@ -73,7 +73,7 @@
 				<view class="view-flex"></view>
 			</view>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="recordObj.productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="recordObj.productName" :productCategoryId="productCategoryId" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu"></NumberDetailPop>
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;" @touchstart="handleCanvasTouchStart"></canvas>
@@ -89,6 +89,7 @@
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	const recordDetailId = ref('');
 	const opType = ref('');
+	const productCategoryId = ref('');
 	const recordObj = ref({
 		imageUrls: [],
 		repeatNumbers: [],
@@ -211,9 +212,10 @@
 		if (options) {
 			recordDetailId.value = options.id || "";
 			opType.value = options.opType || "";
+			productCategoryId.value = options.productCategoryId || "";
 		}
 
-		productWarehousingRecordDetailById(recordDetailId.value, opType.value).then(res => {
+		productWarehousingRecordDetailById(recordDetailId.value, opType.value, productCategoryId.value).then(res => {
 			if (res.code == 200) {
 				dealObj(res);
 				numTemList.value = res.data.numbers.slice(0, 100);

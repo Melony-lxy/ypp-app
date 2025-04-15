@@ -15,8 +15,8 @@
 			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 				<view class="view-price-box">
-					<view class="view-price">¥76.00</view>
-					<view class="view-time">散钞价格 2025-04-03</view>
+					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
+					<view class="view-time">{{hotLabel}} {{hotDate}}</view>
 				</view>
 			</view>
 			<view class="view-content">
@@ -151,6 +151,12 @@
 	const moneyType = ref('');
 	const productHeaderPic = ref('');
 	const publishGoldCoinItemDTO = ref('');
+
+	const hotPrice = ref('');
+	const hotLabel = ref('');
+	const hotDate = ref('');
+	const hotCurrency = ref('');
+
 	const selectTab = ref(1);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
@@ -266,14 +272,20 @@
 			} else {
 				changeTop.value = 206 * res;
 			}
-
 		});
+
 		productCategoryId.value = options.productCategoryId;
 		productName.value = options.productName;
 		moneyType.value = options.moneyType;
 		productHeaderPic.value = options.productHeaderPic;
 		publishGoldCoinItemDTO.value = JSON.parse(decodeURIComponent(options.publishGoldCoinItemDTO));
-
+		
+		getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
+			hotPrice.value = res.data.price;
+			hotLabel.value = res.data.label;
+			hotDate.value = res.data.date;
+			hotCurrency.value = res.data.currency;
+		});
 	});
 </script>
 

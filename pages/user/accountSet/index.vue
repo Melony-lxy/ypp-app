@@ -58,7 +58,11 @@
 	import { onShow } from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	import store from '@/store';
+	const globalConfig = ref(config);
 	import { TUILogin } from '@tencentcloud/tui-core';
+	// #ifdef APP-PLUS
+	import * as Push from '@/uni_modules/TencentCloud-Push';
+	// #endif
 
 	const popupOut = ref(null);
 
@@ -80,6 +84,18 @@
 			// 退出 TUI 登录
 			try {
 				await TUILogin.logout();
+				// #ifdef APP-PLUS
+				// 取消注册推送
+				Push.unRegisterPush(
+					() => {
+						console.log('unRegisterPush success');
+					},
+					(errCode, errMsg) => {
+						console.error('unRegisterPush failed', errCode, errMsg);
+						// 处理错误...
+					}
+				);
+				// #endif
 			} catch (tuiErr) {
 				console.error('TUI 登出失败:', tuiErr);
 			}

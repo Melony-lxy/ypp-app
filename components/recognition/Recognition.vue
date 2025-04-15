@@ -151,18 +151,40 @@
 	});
 	const emit = defineEmits(['updateNumbers', 'close']);
 
-	const onInputChange = (event) => {
-		let input = event.detail.value;
-		input = input.replace(/、/g, '');
-		textNt.value = addComma(input); // 更新格式化后的值
-	};
+	// const onInputChange = (event) => {
+	// 	let input = event.detail.value;
+	// 	input = input.replace(/、/g, '');
+	// 	textNt.value = addComma(input); // 更新格式化后的值
+	// };
 
-	const addComma = (input) => {
-		let result = '';
-		for (let i = 0; i < input.length; i += 10) {
-			result += input.slice(i, i + 10) + '、';
-		}
-		return result.slice(0, -1);
+	// const addComma = (input) => {
+	// 	let result = '';
+	// 	for (let i = 0; i < input.length; i += 10) {
+	// 		result += input.slice(i, i + 10) + '、';
+	// 	}
+	// 	return result.slice(0, -1);
+	// };
+
+	const onInputChange = (event) => {
+	  let input = event.detail.value;
+	  
+	  // 1. 只保留数字
+	  input = input.replace(/[^0-9]/g, '');
+	  
+	  // 2. 每8位分割成一组并处理
+	  let result = '';
+	  for (let i = 0; i < input.length; i += 8) {
+	    let segment = input.slice(i, i + 8);
+	    // 无论长度如何，都在前面加上"J0"
+	    result += 'J0' + segment + '、';
+	  }
+	  
+	  // 3. 去掉最后一个顿号（如果有的话）
+	  if (result.endsWith('、')) {
+	    result = result.slice(0, -1);
+	  }
+	  
+	  textNt.value = result;
 	};
 
 

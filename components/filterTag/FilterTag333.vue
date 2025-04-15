@@ -45,11 +45,11 @@
 						</view>
 					</view>
 					<view v-if="selectTab==2" class="view-tag-box-more">
-						<text @click="clickMoreQD(tag.id,tag.name)" v-for="(tag,index) in hmTagList[0].list" class="text-tag-unselect">{{tag.name}}</text>
+						<text @click="clickHMXZ(tag.id,0)" v-for="(tag,index) in hmTagList[0].list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'">{{tag.name}}</text>
 					</view>
 					<view class="view-tag-label">
-						<label class="label-cz" @click="clickCZ">重置</label>
-						<label class="label-wc" @click="clickWC">添加为常用标签</label>
+						<label class="label-cz" @click="clickReset">重置</label>
+						<label class="label-wc" @click="clickAdd">添加为常用标签</label>
 					</view>
 				</view>
 			</view>
@@ -66,68 +66,12 @@
 	const hmTagList = ref([]);
 	const popup = ref(null);
 	const crownType = ref('1');
-	const tagIds = ref([]);
-	const tagNames = ref([]);
-	const tagMapList = ref([]);
-	const more = ref('0');
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
 
 	const ifExtend = ref(false);
-	const cyTagList = ref([{
-			"isSelf": false,
-			"tagId": "ST001",
-			"tagName": "豹子号"
-		},
-		{
-			"isSelf": false,
-			"tagId": "UT001",
-			"tagName": "我的幸运数字"
-		},
-		{
-			"isSelf": false,
-			"tagId": "ST002",
-			"tagName": "顺子号"
-		},
-		{
-			"isSelf": true,
-			"tagId": "ST003",
-			"tagName": "双胞胎号"
-		},
-		{
-			"isSelf": true,
-			"tagId": "UT002",
-			"tagName": "生日纪念"
-		},
-		{
-			"isSelf": true,
-			"tagId": "ST004",
-			"tagName": "钻石号"
-		},
-		{
-			"isSelf": true,
-			"tagId": "UT003",
-			"tagName": "特殊收藏"
-		},
-		{
-			"isSelf": true,
-			"tagId": "ST005",
-			"tagName": "对子号"
-		},
-		{
-			"isSelf": true,
-			"tagId": "ST006",
-			"tagName": "520号"
-		},
-		{
-			"isSelf": true,
-			"tagId": "UT004",
-			"tagName": "重要日期"
-		}
-	]);
-	const cyTagZsList = ref([]);
+	const cyTagList = ref([]);
 
-	const emit = defineEmits(['updateTag']);
 
 	const closePopup = () => {
 		popup.value.close()
@@ -137,64 +81,33 @@
 	}
 	const clickDeleteCy = (index) => {
 		cyTagList.value.splice(index, 1);
+		// delUserHotTag().then(res => {
+		// 	console.log("res: " + JSON.stringify(res));
+		// });
 	}
 
-	const clickCZ = () => {
-		selectCPTag.value = null;
-		crownType.value = '';
-		tagIds.value = [];
-		tagNames.value = [];
-		tagMapList.value = [];
-		hmTagList.value = [];
+
+	const clickReset = () => {
 		clearSelect();
-	};
-	const clickWC = () => {
-		popup.value.close()
-		let objVo = {
-			tagIds: tagIds.value,
-			tagNames: tagNames.value,
-			crownType: crownType.value,
-			tagMapList: tagMapList.value,
-			more: more.value
+		if (selectTab === 1) {
+			selectCPTag.value = null;
 		}
-		// 根据 crownType 在 tagNames 开头添加对应文字
-		if (crownType.value === '1') {
-			objVo.tagNames.unshift('散钞');
-		} else if (crownType.value === '2') {
-			objVo.tagNames.unshift('标十');
-		} else if (crownType.value === '3') {
-			objVo.tagNames.unshift('标百');
-		}
-		emit('updateTag', objVo);
 	};
-	const clickMoreQD = (tagId, tagName) => {
-		tagIds.value.push(tagId);
-		tagNames.value.push(tagName);
-		tagMapList.value.push({ type: hmTagList.value[0].type, tagId: tagId });
-		popup.value.close();
-		let objVo = {
-			tagIds: tagIds.value,
-			tagNames: tagNames.value,
-			crownType: crownType.value,
-			tagMapList: tagMapList.value,
-			more: more.value
-		}
-		emit('updateTag', objVo);
+	const clickAdd = () => {
+		console.log("hmTagList: " + JSON.stringify(hmTagList.value));
+
+		// addUserHotTag().then(res => {
+		// 	console.log("res: " + JSON.stringify(res));
+		// });
 	};
+
 	const clickHMXZ = (tagId, index) => {
 		let hmTag = hmTagList.value[index];
 		let tagList = hmTag.list;
 		tagList.forEach(p => {
-			if (tagId != p.id && p.ifSelect) {
-				tagIds.value = tagIds.value.filter(item => item != p.id);
-				tagNames.value = tagNames.value.filter(item => item != p.name);
-				tagMapList.value = tagMapList.value.filter(item => item.tagId != p.id);
+			if (tagId != p.id) {
 				p.ifSelect = false;
-			}
-			if (tagId == p.id && !p.ifSelect) {
-				tagIds.value.push(tagId);
-				tagNames.value.push(p.name);
-				tagMapList.value.push({ type: hmTag.type, tagId: tagId });
+			} else {
 				p.ifSelect = true;
 			}
 		})
@@ -207,16 +120,11 @@
 		if (num == 1) {
 			selectCPTag.value = null;
 			crownType.value = '';
-			more.value = '0';
 		} else {
 			hmTagList.value = tagObj.value.more;
 			selectCPTag.value = null;
 			crownType.value = '';
-			more.value = '1';
 		}
-		tagIds.value = [];
-		tagNames.value = [];
-		tagMapList.value = [];
 	};
 	const checkTag = (num) => {
 		if (selectCPTag.value == num) return
@@ -235,9 +143,6 @@
 		} else {
 
 		}
-		tagIds.value = [];
-		tagNames.value = [];
-		tagMapList.value = [];
 	};
 
 	const clearSelect = () => {
@@ -266,14 +171,26 @@
 	onLoad(() => {
 		getLoongBanknoteTags().then(res => {
 			tagObj.value = res.data;
-		})
+		});
+		// getUserHotTag().then(res => {
+		// 	console.log("res: " + JSON.stringify(res));
+		// });
 	});
+	const clickCZ = () => {
+		selectCPTag.value = null;
+		crownType.value = '';
+		hmTagList.value = [];
+		clearSelect();
+	};
 	const openFilter = () => {
 		clickCZ();
 		if (selectTab.value == 2) {
 			hmTagList.value = tagObj.value.more;
 		}
 		popup.value.open();
+		// getUserHotTag().then(res => {
+		// 	console.log("res: " + JSON.stringify(res));
+		// });
 	}
 
 	defineExpose({
@@ -384,23 +301,33 @@
 
 
 		.text-tag-unselect {
-			padding: 12rpx 28rpx;
+			padding: 0rpx 28rpx;
 			background: #F8F8F8;
 			border-radius: 12rpx;
 			font-weight: 400;
 			font-size: 26rpx;
 			color: #2C2E3A;
 			line-height: 26rpx;
+			height: 50rpx;
+			display: flex;
+			align-items: center;
+			flex-grow: 0;
+			flex-shrink: 0;
 		}
 
 		.text-tag-select {
-			padding: 12rpx 28rpx;
+			padding: 0rpx 28rpx;
 			background: #FDF1DE;
 			border-radius: 12rpx;
 			font-weight: 600;
 			font-size: 26rpx;
 			color: #B6802B;
 			line-height: 26rpx;
+			height: 50rpx;
+			display: flex;
+			align-items: center;
+			flex-grow: 0;
+			flex-shrink: 0;
 		}
 
 		.pop-tab-view {

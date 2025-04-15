@@ -233,11 +233,12 @@ export function getHotList(data) {
 	})
 }
 //热点价格
-export function getHotPrice(data) {
+export function getHotPrice(params) {
 	return request({
 		url: `/publish/hotspot/noToken/hotPrice`,
 		method: 'post',
-		data
+		params,
+		productType: null
 	})
 }
 
