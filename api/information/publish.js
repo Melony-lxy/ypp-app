@@ -243,28 +243,30 @@ export function getHotPrice(params) {
 }
 
 //添加用户热点标签
-export function addUserHotTag(data) {
+export function addUserHotTag(params, data) {
 	return request({
 		url: `/publish/hotspot/noToken/addUserHotTag`,
 		method: 'post',
+		params,
 		data
 	})
 }
 
 //获取用户热点标签
-export function getUserHotTag(data) {
+export function getUserHotTag(params) {
 	return request({
 		url: `/publish/hotspot/noToken/userHotTag`,
 		method: 'post',
-		data
+		params
 	})
 }
 
 //删除用户热点标签
-export function delUserHotTag(data) {
+export function delUserHotTag(params, data) {
 	return request({
 		url: `/publish/hotspot/noToken/delUserHotTag`,
 		method: 'post',
+		params,
 		data
 	})
 }
@@ -275,4 +277,3 @@ export function getPublishSouvenirCoinOrderDetails(data) {
 		data
 	})
 }
-

@@ -10,9 +10,9 @@
 					<text class="text-zd">(最多10个)</text>
 				</view>
 				<view class="view-cy-list-box">
-					<view v-for="(item,index) in cyTagList">
-						<view v-if="!(!ifExtend&&index>=5)" class="view-cy-box" :style="{color: item.isSelf ? '#2C2E3A' : '#ABABAB'}">{{item.tagName}}
-							<image @click="clickDeleteCy(index)" v-if="item.isSelf" src="/static/images/hotTopic/sha_grey.png" />
+					<view v-for="(item,index) in props.gdBqList">
+						<view v-if="(!ifExtend&&index<=1)||ifExtend" class="view-cy-box" :style="{color: item.isSelf ? '#2C2E3A' : '#ABABAB'}">{{item.tagNames.join(' ')}}
+							<image @click="clickDeleteCy(item.hotTagList)" v-if="item.isSelf" src="/static/images/hotTopic/sha_grey.png" />
 						</view>
 					</view>
 				</view>
@@ -61,16 +61,28 @@
 	import { ref, onMounted, reactive } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getLoongBanknoteTags } from '@/api/product/select.js';
-	import { addUserHotTag, getUserHotTag, delUserHotTag } from '@/api/information/publish.js';
+	import { addUserHotTag, delUserHotTag } from '@/api/information/publish.js';
 	const tagObj = ref([]);
 	const hmTagList = ref([]);
 	const popup = ref(null);
-	const crownType = ref('1');
+	const crownType = ref('');
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
 
 	const ifExtend = ref(false);
 	const cyTagList = ref([]);
+
+	const props = defineProps({
+		gdBqList: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		}
+	});
 
 
 	const closePopup = () => {
@@ -79,11 +91,16 @@
 	const clickExtend = () => {
 		ifExtend.value = !ifExtend.value;
 	}
-	const clickDeleteCy = (index) => {
-		cyTagList.value.splice(index, 1);
-		// delUserHotTag().then(res => {
-		// 	console.log("res: " + JSON.stringify(res));
-		// });
+	const clickDeleteCy = (hotTagList) => {
+		uni.showLoading({
+			title: '删除中'
+		});
+		delUserHotTag({ productCategoryId: props.productCategoryId }, hotTagList).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			uni.$emit('reloadGetUserHotTagMethod');
+		}).finally(() => {
+			uni.hideLoading();
+		});
 	}
 
 
@@ -94,11 +111,34 @@
 		}
 	};
 	const clickAdd = () => {
-		console.log("hmTagList: " + JSON.stringify(hmTagList.value));
+		uni.showLoading({
+			title: '添加中'
+		});
+		let hotTagList = [];
+		hmTagList.value.forEach(hm => {
+			let hotTag = {
+				consecutiveType: crownType.value,
+				category: hm.type,
+			};
+			hm.list.forEach(tag => {
+				if (tag.ifSelect) {
+					hotTag.tagId = tag.id;
+					hotTag.tagName = tag.name;
+					tag.ifSelect = false;
+					hotTagList.push(hotTag);
+				}
+			})
 
-		// addUserHotTag().then(res => {
-		// 	console.log("res: " + JSON.stringify(res));
-		// });
+		});
+
+		addUserHotTag({ productCategoryId: props.productCategoryId }, hotTagList)
+			.then(res => {
+				console.log("res: " + JSON.stringify(res));
+				uni.$emit('reloadGetUserHotTagMethod');
+			})
+			.finally(() => {
+				uni.hideLoading();
+			});
 	};
 
 	const clickHMXZ = (tagId, index) => {
@@ -172,9 +212,6 @@
 		getLoongBanknoteTags().then(res => {
 			tagObj.value = res.data;
 		});
-		// getUserHotTag().then(res => {
-		// 	console.log("res: " + JSON.stringify(res));
-		// });
 	});
 	const clickCZ = () => {
 		selectCPTag.value = null;
@@ -438,6 +475,7 @@
 				flex-wrap: wrap;
 				row-gap: 24rpx;
 				column-gap: 44rpx;
+				align-content: flex-start;
 			}
 
 			.view-tag-label {

@@ -80,7 +80,7 @@
 					<image class="img" src="/static/images/home/hot-title.png"></image>
 				</view>
 				<view class="hot-info">
-					<view class="hot-cell" @tap="goToHot(item.productCategoryId,item.categoryName,'banknote',item.adUrl,{})" v-for="(item,index) in banknoteCategoryVOList">
+					<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
 						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
 						<view class="top-rank" v-if="index === 0"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
 						<view v-else class="top-rank"></view>
@@ -88,7 +88,7 @@
 							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 						</view>
 					</view>
-					<view class="hot-cell" @tap="goToHot(item.productCategoryId,item.categoryName,'coin',item.adUrl,item.publishGoldCoinItemDTO)" v-for="(item,index) in souvenirCategoryVOList">
+					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
 						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
 						<view style="height: 32rpx;">&nbsp;</view>
 						<view class="title">{{item.categoryName}}
@@ -310,16 +310,22 @@
 	}
 
 
-	const goToHot = (productCategoryId, productName, moneyType, productHeaderPic, publishGoldCoinItemDTO) => {
+	const goToHot = (item, moneyType) => {
+		let url = ``;
 		if (moneyType === 'banknote') {
-			// uni.setStorageSync('productType', productCategoryId);
+			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${item.productCategoryId}` +
+				`&productName=${item.categoryName}` +
+				`&moneyType=${moneyType}` +
+				`&productHeaderPic=${item.adUrl}`;
+		} else if (moneyType === 'coin') {
+			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${item.categoryId}` +
+				`&categoryName=${item.categoryName}` +
+				`&specificationsName=${item.specificationsName}` +
+				`&year=${item.year}` +
+				`&moneyType=${moneyType}` +
+				`&productHeaderPic=${item.adUrl}` +
+				`&publishGoldCoinItemDTO=${encodeURIComponent(JSON.stringify(item.publishGoldCoinItemDTO))}`;
 		}
-
-		const url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${productCategoryId}` +
-			`&productName=${productName}` +
-			`&moneyType=${moneyType}` +
-			`&productHeaderPic=${productHeaderPic}` +
-			`&publishGoldCoinItemDTO=${encodeURIComponent(JSON.stringify(publishGoldCoinItemDTO))}`;
 
 		uni.navigateTo({
 			url: url
