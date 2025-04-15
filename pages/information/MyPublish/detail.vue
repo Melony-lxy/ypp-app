@@ -68,6 +68,7 @@
 	  </view>
 	 
 	  <template v-if="[1,4].includes(orderType)">
+		{{ recognitionNumbersList }}
 		 <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
 		     <view class="title-h1 flex-row">
 		       <view>
@@ -219,7 +220,7 @@
 				 class="input" 
 				 type="number" 
 				 v-model="normalOtherData.identifyQuantity" 
-				 placeholder="请输入">
+				 placeholder="请输入大于0的整数">
 				<text> {{ normalOtherData.unit }}</text>
 			  </view>
 			</view>
@@ -286,7 +287,12 @@
         <view class="title-h1" style="margin-bottom: 0;">{{ orderType == 2 ? '求购详情' : '发货详情'}}</view>
 
         <view class="fh-item">
-          <view class="left">当前货物状态<text class="goods-state">现货</text></view>
+          <view class="left">
+			当前货物状态
+			<view class="radio-box" style="display: inline-block; margin-left: 12rpx;">
+			  <view class="radio-cell" v-for="item in cargoStatusList" :class="(item.value === formData.currentCargoStatus) && 'active'" @click="checkChange('currentCargoStatus', item.value)">{{ item.name }}</view>
+			</view>
+		  </view>
           <view class="right">
 			<view @click="handlePrivacy(6, '发货说明')">
 			<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help"
@@ -294,6 +300,14 @@
 			</view>
 		 </view>
         </view>
+<!-- 		<view class="cell-row">
+		  <view class="label">价格模式</view>
+		  <view class="value">
+			  <view class="radio-box">
+			    <view class="radio-cell" v-for="item in priceModelList" :class="(item.value === formData.priceModel) && 'active'" @click="checkChange('priceModel', item.value)">{{ item.name }}</view>
+			  </view>
+		  </view>
+		</view> -->
         <view class="fh-item">
           <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
           <view class="right">
@@ -419,6 +433,7 @@ import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
 import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
+import { getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js' 
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import ChangePaperArg from './components/ChangePaperArg.vue'
@@ -473,6 +488,10 @@ const productConditionList = ref([
 	{name: '部分瑕疵 ', value: 5 },
 ])
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
+const cargoStatusList = ref([
+	{name: '现货', value: 0 }, 
+	{name: '期货 ', value: 1 },
+])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
@@ -534,8 +553,13 @@ const updateNumbersMethod = (mergedNumList) => {
 	recognitionNumbers.value = mergedNumList.join('、')
 	recognitionNumbersList.value = mergedNumList
 	selectTagsList.value = []
+	getPublishSouvenirCoinOrderDetailsHandle(recognitionNumbers.value)
 	// console.log("mergedNumList: " + JSON.stringify(mergedNumList));
 }
+
+ const getPublishSouvenirCoinOrderDetailsHandle = async(bankNoteNumbers) => {
+	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers })
+ }
  /****** END ******/
 /****** 更改纪念钞属性 Start ******/
  const changePaperArgDom = ref(null)
@@ -836,11 +860,6 @@ const submitHandle = async() => {
 	if(tabCategoryType.value === 'paper_money') {
 		params.numbers = recognitionNumbers.value
 		params.labelInfos = JSON.stringify(selectTagsList.value)
-		// if(selectTagsList.value.length) { //有标签的时候
-		// 	params.transactionUnitPrice = purchaseOtherData.value.transactionUnitPrice
-		// 	params.identifyQuantity = purchaseOtherData.value.identifyQuantity
-		// 	params.unit = purchaseOtherData.value.unit
-		// }
 	}
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
 		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]

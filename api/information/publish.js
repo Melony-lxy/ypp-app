@@ -267,3 +267,10 @@ export function delUserHotTag(data) {
 		data
 	})
 }
+export function getPublishSouvenirCoinOrderDetails(data) {
+	return request({
+		url: `/publish/publish_souvenir_coin_order/getPublishSouvenirCoinOrderDetails`,
+		method: 'post',
+		data
+	})
+}

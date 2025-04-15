@@ -1,13 +1,14 @@
 <template>
   <view class="bank-notes-box">
+	  appraisalInstitutionId {{ appraisalInstitutionId }}
     <view class="top-info">
       <view class="title-h3">
         <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
         <image class="icon" src="/static/images/information/money-icon.png"></image>
         <text class="relate-price">
-			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">{{ data.referencePrice }}</template>
+			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.referencePrice }}</template>
 		</text>
-		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="isSafePrice=false">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
+		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="openEyePrice">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}{{ getUnitByNumType(data.consecutiveNumType || data.crownType) }}</view>
       <view class="mark-row">
@@ -22,6 +23,7 @@
 </template>
 <script setup>
 import { ref } from 'vue'
+// import { matchNumber3 } from '@/api/information/publish.js'
 import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
 const props = defineProps({
@@ -30,6 +32,7 @@ const props = defineProps({
     default: () => ({})
   },
   productName: '',
+  appraisalInstitutionId: '',
   productCategoryId: '',
   isShowSafePrice: {
     type: Boolean,
@@ -54,6 +57,19 @@ const map_productCondition = {
 	 4: '多规格'
   })
 
+const openEyePrice = async() => {
+	isSafePrice.value = false
+	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
+	const typeName = map_identifyType.value[consecutiveNumType]
+	const numberList = headTailBookNoteNumDetailsList.map(item => item.firstNumber)
+	const params = {
+		crownType:consecutiveNumType,
+		consecutiveCount:10,
+		numberList,
+		rateId: props.appraisalInstitutionId
+	}
+  // const res = await matchNumber3(params, props.productCategoryId)
+}
 
 const viewPrice = (item, productName) => {
 	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
@@ -64,10 +80,11 @@ const viewPrice = (item, productName) => {
 		joinNum:10,
 		typeName,
 		numberList,
+		productCategoryId: props.productCategoryId,
 		productName: props.productName || ''
 	}
 	const objStr = encodeURIComponent(JSON.stringify(obj))
-	uni.setStorageSync('productType', props.productCategoryId)
+	// uni.setStorageSync('productType', props.productCategoryId)
 	uni.navigateTo({
 	  url: `/pages/first/matchNumber/index?objStr=${objStr}`
 	})
