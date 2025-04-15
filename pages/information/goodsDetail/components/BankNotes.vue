@@ -23,6 +23,7 @@
 </template>
 <script setup>
 import { ref } from 'vue'
+import { matchNumber3 } from '@/api/product/productTemp.js'
 // import { matchNumber3 } from '@/api/information/publish.js'
 import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
@@ -68,7 +69,7 @@ const openEyePrice = async() => {
 		numberList,
 		rateId: props.appraisalInstitutionId
 	}
-  // const res = await matchNumber3(params, props.productCategoryId)
+    const res = await matchNumber3(params, props.productCategoryId)
 }
 
 const viewPrice = (item, productName) => {
@@ -80,13 +81,12 @@ const viewPrice = (item, productName) => {
 		joinNum:10,
 		typeName,
 		numberList,
-		productCategoryId: props.productCategoryId,
 		productName: props.productName || ''
 	}
 	const objStr = encodeURIComponent(JSON.stringify(obj))
 	// uni.setStorageSync('productType', props.productCategoryId)
 	uni.navigateTo({
-	  url: `/pages/first/matchNumber/index?objStr=${objStr}`
+	  url: `/pages/first/matchNumber/index?objStr=${objStr}&productCategoryId=${props.productCategoryId}&fromType=2`
 	})
 	// console.log(obj)
 }
