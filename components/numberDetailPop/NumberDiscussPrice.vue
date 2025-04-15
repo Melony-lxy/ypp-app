@@ -192,6 +192,10 @@
 			type: String,
 			default: '',
 		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
 	});
 	const emit = defineEmits(['close']);
 
@@ -252,15 +256,15 @@
 			}
 			// console.log(JSON.stringify({ confirmProductDTOList: yijiaBodyList.value }))
 		}
-		if(yijiaBodyList.value.length==0){
+		if (yijiaBodyList.value.length == 0) {
 			uni.showToast({
-				icon:'none',
-				title:'请至少选择一个号码'
+				icon: 'none',
+				title: '请至少选择一个号码'
 			})
-		}else{
+		} else {
 			popupConfirm.value.open();
 		}
-		
+
 	};
 	const clickClosePopupConfirm = () => {
 		popupConfirm.value.close()
@@ -313,7 +317,7 @@
 	onLoad(() => {
 		toNegotiate({
 			crownNumber: props.numberFirst
-		}).then(res => {
+		}, props.productCategoryId).then(res => {
 			// console.log(JSON.stringify(res))
 			yijiaDetail.value = res.data;
 			crownNumberInfo.value = yijiaDetail.value.crownNumberInfo;
@@ -1083,5 +1087,4 @@
 			}
 		}
 	}
-
 </style>

@@ -404,6 +404,10 @@
 			type: String,
 			default: '',
 		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
 		numberFirst: {
 			type: String,
 			default: '',
@@ -550,21 +554,21 @@
 		}
 		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: weiNum.value }
 		if (props.crownType == '1') {
-			mixLoongSnake(obj).then(res => {
+			mixLoongSnake(obj, props.productCategoryId).then(res => {
 				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
 				uni.hideLoading();
 			});
 		} else if (props.crownType == '2') {
-			mixLoongSnake10(obj).then(res => {
+			mixLoongSnake10(obj, props.productCategoryId).then(res => {
 				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
 				uni.hideLoading();
 			});
 		} else if (props.crownType == '3') {
-			mixLoongSnake100(obj).then(res => {
+			mixLoongSnake100(obj, props.productCategoryId).then(res => {
 				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
@@ -650,7 +654,7 @@
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		updateRate(updateRateForm.value).then(res => {
+		updateRate(updateRateForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			rateEdit.value = false;
@@ -661,7 +665,7 @@
 		updateRemarkForm.value.crownType = props.crownType;
 		updateRemarkForm.value.firstNumber = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		addRemark(updateRemarkForm.value).then(res => {
+		addRemark(updateRemarkForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			popRemark.value.close()
@@ -674,7 +678,7 @@
 			crownType: props.crownType,
 			number: props.numberFirst,
 			rateId: rateId.value
-		}, ifLogin.value).then(res => {
+		}, ifLogin.value, props.productCategoryId).then(res => {
 			let objData = res.data;
 			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;

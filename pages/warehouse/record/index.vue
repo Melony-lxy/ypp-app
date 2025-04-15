@@ -89,7 +89,7 @@
 	};
 	const cilckRecordDetail = (id, opType) => {
 		uni.navigateTo({
-			url: '/pages/warehouse/recordDetail/index?id=' + id + '&opType=' + opType
+			url: '/pages/warehouse/recordDetail/index?id=' + id + '&opType=' + opType + '&productCategoryId=' + productCategoryId.value
 		});
 	};
 
@@ -114,23 +114,15 @@
 	}
 
 	const queryList = (pageNo, pageSize) => {
-
-		// console.log('pageNo:' + (pageNo));
-		// console.log('pageSize:' + pageSize);
-
-		productWarehousingRecordPageList(pageNo, pageSize, match.value, newlyAddedTag100.value).then(res => {
-			// console.log('res:', JSON.stringify(res));
-			// console.log('接口调用了');
+		let params = { pageNo, pageSize, match: match.value, newlyAddedTag100: newlyAddedTag100.value };
+		productWarehousingRecordPageList(params, productCategoryId.value).then(res => {
 			if (res.code == 200) {
 				const newItems = res.data.rows || [];
-				// noMoreData.value = !res.data.hasNext;
-				// items.value = [...items.value, ...newItems];
 				if (res.data.hasNext) {
 					paging.value.completeByNoMore(newItems, false);
 				} else {
 					paging.value.completeByNoMore(newItems, true);
 				}
-				// console.log('pading:'+paging.value)
 			}
 		}).catch(res => {
 			paging.value.complete(false);
@@ -144,7 +136,7 @@
 		// popShaixuan.value.open();
 	})
 	onLoad((options) => {
-
+		productCategoryId.value = options.productCategoryId;
 	});
 </script>
 

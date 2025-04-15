@@ -301,7 +301,7 @@
 	const oneTouchMatchPop = ref(null)
 	const goToMatchDetail = (paramVo) => {
 		// console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
+		// uni.setStorageSync('productType', paramVo.code);
 		oneTouchMatchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
@@ -312,7 +312,7 @@
 
 	const goToHot = (productCategoryId, productName, moneyType, productHeaderPic, publishGoldCoinItemDTO) => {
 		if (moneyType === 'banknote') {
-			uni.setStorageSync('productType', productCategoryId);
+			// uni.setStorageSync('productType', productCategoryId);
 		}
 
 		const url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${productCategoryId}` +

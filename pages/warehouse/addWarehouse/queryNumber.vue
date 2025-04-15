@@ -140,12 +140,12 @@
 		if (isRukuLoading.value) {
 			return;
 		}
-		uni.setStorageSync('productType', addForm.value.productType);
+		// uni.setStorageSync('productType', addForm.value.productType);
 		uni.showLoading({
 			title: '加载中'
 		})
 		isRukuLoading.value = true;
-		tail8SameNumbers(addForm.value).then(res => {
+		tail8SameNumbers(addForm.value, addForm.value.productCategoryId).then(res => {
 			console.log('res: ' + JSON.stringify(res));
 			let tail8SameSelfListStr = encodeURIComponent(JSON.stringify(res.data || []));
 			if (res.code == 200) {
@@ -278,7 +278,7 @@
 
 	//号码识别接口
 	const imageTextClick = () => {
-		uni.setStorageSync('productType', addForm.value.productType);
+		// uni.setStorageSync('productType', addForm.value.productType);
 		popup.value.close();
 		isPaused.value = false;
 
@@ -324,7 +324,7 @@
 		}
 
 		// console.log('开始号码识别-----------------------------------------------')
-		imageRecognitionText(imageForm.value).then(res => {
+		imageRecognitionText(imageForm.value, addForm.value.productCategoryId).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;

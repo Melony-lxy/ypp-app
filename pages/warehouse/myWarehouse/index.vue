@@ -293,14 +293,14 @@
 	};
 	const cilckRecord = (productCategoryIdCan) => {
 		productCategoryId.value = productCategoryIdCan;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 		uni.navigateTo({
-			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId
+			url: '/pages/warehouse/record/index?productCategoryId=' + productCategoryId.value
 		});
 	};
 	const cilckDetail = (id, productCategoryIdCan, productName) => {
 		productCategoryId.value = productCategoryIdCan;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + id +
 				'&productCategoryId=' + productCategoryId.value + '&productName=' + productName
@@ -308,7 +308,7 @@
 	};
 	const cilckNumberDetail = (crownType, id, tagId, productCategoryIdCan, tagNames, productName) => {
 		productCategoryId.value = productCategoryIdCan;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 		const tagIds = [];
 		if (tagId) {
 			tagIds.push(tagId);
@@ -331,14 +331,14 @@
 
 	const jumpRecordetail = () => {
 		uni.navigateTo({
-			url: `/pages/warehouse/recordDetail/index?id=${recordDetailId.value}&opType=0`
+			url: `/pages/warehouse/recordDetail/index?id=${recordDetailId.value}&opType=0&productCategoryId=${productCategoryId.value}`
 		});
 	};
 
 	const clickDelete = (productTempIdCan, productCategoryIdCan) => {
 		productCategoryId.value = productCategoryIdCan;
 		productTempId.value = productTempIdCan;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 		popup.value.open();
 	};
 	const closePopup = () => {
@@ -365,6 +365,7 @@
 		pagingWarehouse.value.reload();
 
 		recordDetailId.value = options.recordDetailId || '';
+		productCategoryId.value = options.productCategoryId || '';
 		matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
 		tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
 		tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];

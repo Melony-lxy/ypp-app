@@ -2,53 +2,52 @@ import request from '@/utils/request'
 import upload from '@/utils/upload'
 
 // 查询入库记录列表
-export function productWarehousingRecordPageList(pageNum, pageSize, match, newlyAddedTag100) {
+export function productWarehousingRecordPageList(params, productType) {
 	return request({
 		url: '/product/productTemp/productWarehousingRecordPageList',
 		method: 'get',
-		params: {
-			pageNum: pageNum,
-			pageSize: pageSize,
-			match: match,
-			newlyAddedTag100: newlyAddedTag100
-		}
+		params,
+		productType
 	})
 }
 
 // 查询入库记录详情
-export function productWarehousingRecordDetailById(id, opType) {
+export function productWarehousingRecordDetailById(id, opType, productType) {
 	return request({
 		url: '/product/productTemp/productWarehousingRecordDetailById',
 		method: 'get',
 		params: {
 			id: id,
 			opType: opType
-		}
+		},
+		productType
 	})
 }
 
 // 详情   默认号码列表
-export function findDefaultNumberList(params) {
+export function findDefaultNumberList(params, productType) {
 	return request({
 		url: '/product/loongBanknote/findDefaultNumberList',
 		method: 'get',
-		params: params
+		params,
+		productType
 	})
 }
 
 
 // 号码检索
-export function findNumberList(params, data) {
+export function findNumberList(params, data, productType) {
 	return request({
 		url: '/product/loongBanknote/findNumberList',
 		method: 'post',
 		data: data,
-		params: params
+		params,
+		productType
 	})
 }
 
 // 号码详情
-export function getNumDetail(data, ifLogin) {
+export function getNumDetail(data, ifLogin, productType) {
 	let url = '';
 	if (!ifLogin) {
 		url = '/product/loongBanknote/noToken/getNumDetail';
@@ -58,86 +57,96 @@ export function getNumDetail(data, ifLogin) {
 	return request({
 		url: url,
 		method: 'post',
-		data: data
+		data,
+		productType
 	})
 }
 
 
 // 入库接口
-export function warehousing(data) {
+export function warehousing(data, productType) {
 	return request({
 		url: '/product/productTemp/warehousing2',
 		method: 'post',
-		data: data
+		data,
+		productType
 	})
 }
 // 删除接口
-export function deleteStock(data) {
+export function deleteStock(data, productType) {
 	return request({
 		url: '/product/productTemp/deleteStock',
 		method: 'post',
-		data: data
+		data,
+		productType
 	})
 }
 
 // 议价详情接口
-export function toNegotiate(params) {
+export function toNegotiate(params, productType) {
 	return request({
 		url: '/product/match/toNegotiate',
 		method: 'get',
-		params: params
+		params,
+		productType
 	})
 }
 
 // 龙蛇配散钞
-export function mixLoongSnake(params) {
+export function mixLoongSnake(params, productType) {
 	return request({
 		url: '/product/match/mixLoongSnake',
 		method: 'get',
-		params: params
+		params,
+		productType
 	})
 }
 // 龙蛇配标十
-export function mixLoongSnake10(params) {
+export function mixLoongSnake10(params, productType) {
 	return request({
 		url: '/product/match/mixLoongSnake10',
 		method: 'get',
-		params: params
+		params,
+		productType
 	})
 }
 // 龙蛇配标百
-export function mixLoongSnake100(params) {
+export function mixLoongSnake100(params, productType) {
 	return request({
 		url: '/product/match/mixLoongSnake100',
 		method: 'get',
-		params: params
+		params,
+		productType
 	})
 }
 
 
 // 入库图像识别
-export function imageRecognitionText(params) {
+export function imageRecognitionText(params, productType) {
 	return request({
 		url: '/product/productTemp/imageRecognitionText2',
 		method: 'post',
-		params
+		params,
+		productType
 	})
 }
 
 // 修改评级
-export function updateRate(data) {
+export function updateRate(data, productType) {
 	return request({
 		url: '/product/loongBanknote/updateRate',
 		method: 'post',
-		data: data
+		data,
+		productType
 	})
 }
 // 添加备注
-export function addRemark(data) {
+export function addRemark(data, productType) {
 	return request({
 		url: '/product/loongBanknote/addRemark',
 		method: 'post',
-		data: data
+		data,
+		productType
 	})
 }
 
@@ -161,7 +170,7 @@ export function matchNumber(params, data, ifLogin, productType) {
 		productType
 	})
 }
-export function matchNumber3(params, data, productType, productType) {
+export function matchNumber3(params, data, productType) {
 	return request({
 		url: '/product/loongBanknote/noToken/matchNumber3',
 		method: 'post',

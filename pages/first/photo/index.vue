@@ -60,7 +60,7 @@
 	const isPaused = ref(true);
 	const numberList = ref([]);
 	const imageForm = ref({
-		url:'',
+		url: '',
 		crownType: '1',
 		banknoteType: '',
 		joinNum: '',
@@ -98,12 +98,12 @@
 		// 	formData: imageForm.value
 		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionTextSearch(imageForm.value).then(res => {
+		imageRecognitionTextSearch(imageForm.value, productCategoryId.value).then(res => {
 			// console.log(JSON.stringify(res));
 			imageForm.value.numberList = res.data;
 			let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 			uni.navigateTo({
-				url: '/pages/first/matchNumber/index?objStr=' + objStr
+				url: '/pages/first/matchNumber/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId.value + '&fromType=' + 1
 			});
 		}).finally(() => {
 			isPaused.value = true;
@@ -115,7 +115,7 @@
 			delta: 1
 		});
 	};
-	
+
 	const clickAddImage = async () => {
 		try {
 			// 选择图片
@@ -124,9 +124,9 @@
 				sizeType: ['original'],
 				sourceType: ['album', 'camera']
 			});
-	
+
 			// console.log(JSON.stringify(chooseRes));
-	
+
 			// 根据平台判断是否需要压缩
 			let finalImagePath;
 			if (platform.value === 'ios') {
@@ -141,29 +141,29 @@
 				// 安卓平台使用原图
 				finalImagePath = chooseRes.tempFilePaths[0];
 			}
-	
+
 			uni.showLoading({ title: '加载中' });
 			// console.log('开始类型识别-----------------------------------------------');
-	
+
 			// 上传并识别
 			const url = await uploadToCloud(finalImagePath);
 			const classifyRes = await classify(url);
-	
+
 			// console.log(JSON.stringify(classifyRes));
 			const productCategoryIdInside = classifyRes.data.level3Id;
 			const productName = classifyRes.data.level3;
-	
+
 			// console.log(classifyRes.data.level3Id);
 			// console.log(classifyRes.data.level3);
 			// console.log('结束类型识别-----------------------------------------------');
-			
+
 			shibie_image.value = finalImagePath;
 			productCategoryId.value = productCategoryIdInside;
-			uni.setStorageSync('productType', productCategoryId.value);
+			// uni.setStorageSync('productType', productCategoryId.value);
 			imageForm.value.banknoteType = productCategoryId.value;
 			imageForm.value.productName = productName;
 			imageForm.value.url = url;
-	
+
 		} catch (error) {
 			console.error('处理图片失败：', error);
 		} finally {
@@ -214,7 +214,7 @@
 			// console.log(JSON.stringify(obj.tempFilePaths[0]));
 			shibie_image.value = obj.finalImagePath;
 			productCategoryId.value = obj.productCategoryId;
-			uni.setStorageSync('productType', productCategoryId.value);
+			// uni.setStorageSync('productType', productCategoryId.value);
 			imageForm.value.banknoteType = productCategoryId.value;
 			imageForm.value.productName = obj.productName;
 			imageForm.value.url = obj.url;

@@ -213,7 +213,7 @@
 			</uni-popup>
 		</view>
 	</view>
-	<NumberViewWarehouse v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true">
+	<NumberViewWarehouse v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true" :productCategoryId="currentProductCategoryId">
 	</NumberViewWarehouse>
 
 	<!-- 实名认证pop -->
@@ -253,8 +253,9 @@
 	const numberDetailPop = ref(false);
 	const crownType = ref('');
 	const firstNumber = ref('');
-	const currentProductName = ref('')
-	const discussCountList = ref([])
+	const currentProductName = ref('');
+	const currentProductCategoryId = ref('');
+	const discussCountList = ref([]);
 
 	// 入参数：status：0（不传）=全部；1=已回复；2=未回复；4已失效；8=已完成
 	// 入参数：replyState：1=已处理；2=待处理；4=已完成；8=已失效
@@ -351,9 +352,10 @@
 		numberDetailPop.value = true;
 
 		const { productName, productCategoryId } = item
-		uni.setStorageSync('productType', productCategoryId)
+		// uni.setStorageSync('productType', productCategoryId)
 
 		currentProductName.value = productName
+		currentProductCategoryId.value = productCategoryId
 	};
 
 
@@ -933,8 +935,9 @@
 						width: 614rpx;
 						height: 118rpx;
 						border-bottom: 1rpx solid #D8D8D8;
+
 						&:last-child {
-						    border-bottom: none;
+							border-bottom: none;
 						}
 
 						.view-num-little-first {
