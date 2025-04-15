@@ -68,7 +68,7 @@
 	  </view>
 	 
 	  <template v-if="[1,4].includes(orderType)">
-		{{ recognitionNumbersList }}
+		<!-- {{ recognitionNumbersList }} -->
 		 <view class="section-card" v-if="tabCategoryType === 'paper_money' && formData.productCategoryId">
 		     <view class="title-h1 flex-row">
 		       <view>
@@ -124,9 +124,23 @@
 		               {{ cell }}<template v-if="_i !== recognitionNumbersList.length - 1">、</template>
 		             </text>
 		           </view>
+		<!-- 		   <view class="sub-detail">
+				     <view>参考单价:¥70.00</view>
+				     <view>数量:8张</view>
+				   </view> -->
 		         </uni-collapse-item>
 		       </uni-collapse>
 		     </view>
+	<!-- 		 <view class="pack-title">打包出售包含冠号</view>
+			 <view class="pack-numbers">
+				<view class="notes">散钞带4</view> 
+				<view class="numbers-control">J012345671、J012345671、J012345671、J012345671、J012345671、J012345671、…</view>
+				<view class="sub-detail">
+				  <view>参考单价:¥70.00</view>
+				  <view>数量:8张</view>
+				</view>
+			 </view> -->
+			 
 		   </view>
 		   <block v-if="(orderType == 1 || orderType == 4) && (tabCategoryType === 'paper_money') && selectTagsList.length">
 
@@ -290,7 +304,7 @@
           <view class="left">
 			当前货物状态
 			<view class="radio-box" style="display: inline-block; margin-left: 12rpx;">
-			  <view class="radio-cell" v-for="item in cargoStatusList" :class="(item.value === formData.currentCargoStatus) && 'active'" @click="checkChange('currentCargoStatus', item.value)">{{ item.name }}</view>
+			  <view class="radio-cell" v-for="item in cargoStatusList" :class="(item.value === formData.currentCargoStatus) && 'active'" @click="cargoStatusChange(item.value)">{{ item.name }}</view>
 			</view>
 		  </view>
           <view class="right">
@@ -300,14 +314,18 @@
 			</view>
 		 </view>
         </view>
-<!-- 		<view class="cell-row">
-		  <view class="label">价格模式</view>
-		  <view class="value">
-			  <view class="radio-box">
-			    <view class="radio-cell" v-for="item in priceModelList" :class="(item.value === formData.priceModel) && 'active'" @click="checkChange('priceModel', item.value)">{{ item.name }}</view>
-			  </view>
+		<view class="fh-item" v-if="formData.currentCargoStatus == 1" style="margin-top: -12rpx; padding-top: 0; background: #fff;">
+		  <view class="left">最晚发货时间<view style="color: #ABABAB;font-size: 24rpx;">(最长90天)</view></view>
+		  <view class="right" style="flex: 1;">
+			  <input
+			   style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
+			   class="input" 
+			   type="number" 
+			   v-model="formData.deliverGoodsDay" 
+			   placeholder="输入订单交易后最晚发货天数">
 		  </view>
-		</view> -->
+		</view>
+
         <view class="fh-item">
           <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
           <view class="right">
@@ -490,12 +508,13 @@ const productConditionList = ref([
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
 const cargoStatusList = ref([
 	{name: '现货', value: 0 }, 
-	{name: '期货 ', value: 1 },
+	// {name: '期货 ', value: 1 },
 ])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
 const formData = ref({
+	deliverGoodsDay: '',
 	productCategoryId: '',
 	productCategoryType: '',
 	productName: '',
@@ -595,7 +614,10 @@ const unTransactionTip = () => {
 const getUnit = (v) => {
   normalOtherData.value.unit = v
 }
-
+const cargoStatusChange = (value) => {
+  if(value == 0) { formData.value.deliverGoodsDay = '' }
+  checkChange('currentCargoStatus', value)	
+}
 const areaList = ref([])
 const getArea = (v, name) => {
   areaList.value = v
@@ -1053,16 +1075,52 @@ onLoad((e) => {
   	  margin-left: 8rpx;
   	}
   }
-  .numbers-box {
+  
+  .pack-title {
+	font-weight: 600;
+	font-size: 26rpx;
+	color: #ABABAB;
+	margin-bottom: 20rpx;
+  }
+  .pack-numbers {
 	background: #F8F8F8;
 	border-radius: 12rpx;
-	padding: 20rpx;
+	padding: 28rpx 20rpx;
+	margin-bottom: 20rpx;
+	.notes {
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		margin-bottom: 20rpx;
+	}
+	.numbers-control {
+		font-size: 28rpx;
+		color: #2C2E3A;
+		line-height: 38rpx;
+		margin-bottom: 10rpx;
+	}
+
+  }
+  .numbers-box {
 	margin-top: 20rpx;
-	
+	.sub-detail {
+		font-size: 24rpx;
+		color: #ABABBB;
+		display: flex;
+		justify-content: space-between;
+	}
 	::v-deep {
-		.uni-collapse, .uni-collapse-item__wrap {
-		  background: none;	
+	    .uni-collapse {
+		  margin-bottom: 20rpx;
+		}
+		.uni-collapse {
+		  background: #F8F8F8;
+		  border-radius: 12rpx;
+		  padding: 20rpx;
 		} 
+		.uni-collapse-item__wrap {
+			background: none;
+		}
 	}
 	
 	.merge-title {
@@ -1077,6 +1135,7 @@ onLoad((e) => {
 		color: #BF7D2B;
 		line-height: 38rpx;
 		word-break: break-all;
+		// margin-bottom: 20rpx;
 		.cell-numbers { display: inline-block;}
 	}
   }
@@ -1292,7 +1351,7 @@ onLoad((e) => {
     font-size: 28rpx;
     padding: 28rpx 0;
     border-bottom: 1rpx solid #F3F3F3;
-	
+	 ::v-deep .uni-input-input { color: #333;}
 	.goods-state {
 		height: 50rpx;
 		background: #FFF0DC;
