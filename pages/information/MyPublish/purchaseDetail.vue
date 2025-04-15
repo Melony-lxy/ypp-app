@@ -588,7 +588,7 @@ const validityPeriodInput = (v) => {
 }
 
 const checkChange = (props, value) => {
-	if(isEditDisabled) return
+	if(isEditDisabled.value) return
 	formData.value[props] = value
 	if(props === 'validityPeriodUnit') formData.value.validityPeriod = ''
 }
