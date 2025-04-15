@@ -508,7 +508,7 @@ const productConditionList = ref([
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
 const cargoStatusList = ref([
 	{name: '现货', value: 0 }, 
-	{name: '期货 ', value: 1 },
+	// {name: '期货 ', value: 1 },
 ])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
