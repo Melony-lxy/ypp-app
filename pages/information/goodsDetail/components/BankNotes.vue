@@ -1,12 +1,11 @@
 <template>
   <view class="bank-notes-box">
-	  appraisalInstitutionId {{ appraisalInstitutionId }}
     <view class="top-info">
       <view class="title-h3">
         <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
         <image class="icon" src="/static/images/information/money-icon.png"></image>
         <text class="relate-price">
-			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.referencePrice }}</template>
+			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.refrenceUnitPrice || data.referencePrice }}</template>
 		</text>
 		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="openEyePrice">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
       </view>
@@ -24,7 +23,6 @@
 <script setup>
 import { ref } from 'vue'
 import { matchNumber3 } from '@/api/product/productTemp.js'
-// import { matchNumber3 } from '@/api/information/publish.js'
 import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
 const props = defineProps({
@@ -70,6 +68,16 @@ const openEyePrice = async() => {
 		rateId: props.appraisalInstitutionId
 	}
     const res = await matchNumber3(params, props.productCategoryId)
+	const { count, count10, count100, sumPrice } = res.data.otherData
+    const countMap = {
+		1: count,
+		2: count10,
+		3: count100
+    }
+	
+	const _count = countMap[consecutiveNumType]
+	const refrenceUnitPrice = Math.ceil(sumPrice/_count)
+	props.data.refrenceUnitPrice = refrenceUnitPrice
 }
 
 const viewPrice = (item, productName) => {
