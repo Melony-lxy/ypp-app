@@ -1053,23 +1053,24 @@ onLoad((e) => {
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
    //热点纪念币创建
-   if(e.hotGoldCoin) {
+   if(e.publishGoldCoinItemDTO) {
 	   isHotGoldCoin.value = true
-	   const hotGoldCoin = {
-	               "year": 2024, 
-	               "categoryId": "67ea646256466b9d69baa776", 
-	               "category": "中国甲辰(龙)年", 
-	               "specItemList": [
-	                   {
-	                       "categoryId": "67ea646256466b9d69baa776", 
-	                       "coinSet": false, 
-	                       "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png", 
-	                       "specificationsName": "150克银币"
-	                   }
-	               ], 
-	               "name": "2024年中国甲辰(龙)年", 
-	               "type": "gold_coin"
-	           }
+	   const hotGoldCoin = JSON.parse(decodeURIComponent(e.publishGoldCoinItemDTO))
+	   // const hotGoldCoin = {
+	   //             "year": 2024, 
+	   //             "categoryId": "67ea646256466b9d69baa776", 
+	   //             "category": "中国甲辰(龙)年", 
+	   //             "specItemList": [
+	   //                 {
+	   //                     "categoryId": "67ea646256466b9d69baa776", 
+	   //                     "coinSet": false, 
+	   //                     "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png", 
+	   //                     "specificationsName": "150克银币"
+	   //                 }
+	   //             ], 
+	   //             "name": "2024年中国甲辰(龙)年", 
+	   //             "type": "gold_coin"
+	   //         }
 			   
 	  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
 	  formData.value.productName = hotGoldCoin.name
