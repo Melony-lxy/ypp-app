@@ -245,16 +245,15 @@
 		if (selectTab.value === 1) {
 			uni.navigateTo({
 				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
-			})
+			});
 		} else if (selectTab.value === 2) {
 			uni.navigateTo({
 				url: `/pages/information/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
-			})
+			});
 		} else if (selectTab.value === 3) {
-			const { publishId, buyerUserId, sellerUserId } = item
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=${orderStatus}`
-			})
+				url: `/pages/information/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
+			});
 		}
 	}
 
