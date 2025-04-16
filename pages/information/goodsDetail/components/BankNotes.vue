@@ -167,7 +167,7 @@ const viewPrice = (item, productName) => {
 		 font-size: 26rpx;
 		 color: #BF7D2B;
 		 
-		 .uniui-right { margin-top: -2rpx; vertical-align: middle;}
+		 .uniui-right { margin-top: -4rpx; vertical-align: middle;}
 	  }
 
       .left {

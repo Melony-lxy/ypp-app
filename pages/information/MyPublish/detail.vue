@@ -131,6 +131,23 @@
 		         </uni-collapse-item>
 		       </uni-collapse>
 		     </view>
+			<view class="numbers-box" v-if="bookNoteNumberInfoDetailList.length">
+			       <uni-collapse>
+			         <uni-collapse-item title-border="none" :border="false" :open="true">
+			           <template v-slot:title>
+			             <view class="merge-title">散钞带4</view>
+			           </template>
+			           <view class="numbers-info">
+						   J012345671、J012345671、J012345671、J012345671、J012345671、J012345671
+			           </view>
+					   <view class="sub-detail">
+					     <view>参考单价:¥70.00</view>
+					     <view>数量:8张</view>
+					   </view>
+			         </uni-collapse-item>
+			       </uni-collapse>
+			     </view> 
+			 
 	<!-- 		 <view class="pack-title">打包出售包含冠号</view>
 			 <view class="pack-numbers">
 				<view class="notes">散钞带4</view> 
@@ -543,6 +560,49 @@ const normalOtherData = ref({
 	unit: ''
 })
 
+const bookNoteNumberInfoDetailList = ref([
+        {
+            "consecutiveNumType": 1,
+            "horizontalTagId": "h00000",
+            "horizontalTagName": "带4",
+            "productQuantity": 8,
+            "headTailBookNoteNumDetailsList": [
+                {
+                    "firstNumber": "J002908401",
+                    "lastNumber": "J002908401"
+                },
+                {
+                    "firstNumber": "J002908402",
+                    "lastNumber": "J002908402"
+                },
+                {
+                    "firstNumber": "J002908403",
+                    "lastNumber": "J002908403"
+                },
+                {
+                    "firstNumber": "J002908404",
+                    "lastNumber": "J002908404"
+                },
+                {
+                    "firstNumber": "J002908405",
+                    "lastNumber": "J002908405"
+                },
+                {
+                    "firstNumber": "J002908406",
+                    "lastNumber": "J002908406"
+                },
+                {
+                    "firstNumber": "J002908407",
+                    "lastNumber": "J002908407"
+                },
+                {
+                    "firstNumber": "J002908408",
+                    "lastNumber": "J002908408"
+                }
+            ],
+            "souvenirCoinNumber": 8
+        }
+    ])
 // //求购额外数据
 // const normalOtherData = ref({
 // 	transactionUnitPrice: 0,
@@ -577,7 +637,10 @@ const updateNumbersMethod = (mergedNumList) => {
 }
 
  const getPublishSouvenirCoinOrderDetailsHandle = async(bankNoteNumbers) => {
-	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers })
+	//const test = "J002746501、J002746502、J002746503、J002746504、J002746505、J002746506、J002746507、J002746508、J002746509、J002746510"
+	//const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410"
+	const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408"
+	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers: test, productCategoryId: formData.value.productCategoryId })
  }
  /****** END ******/
 /****** 更改纪念钞属性 Start ******/
@@ -990,23 +1053,24 @@ onLoad((e) => {
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
    //热点纪念币创建
-   if(e.hotGoldCoin) {
+   if(e.publishGoldCoinItemDTO) {
 	   isHotGoldCoin.value = true
-	   const hotGoldCoin = {
-	               "year": 2024, 
-	               "categoryId": "67ea646256466b9d69baa776", 
-	               "category": "中国甲辰(龙)年", 
-	               "specItemList": [
-	                   {
-	                       "categoryId": "67ea646256466b9d69baa776", 
-	                       "coinSet": false, 
-	                       "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png", 
-	                       "specificationsName": "150克银币"
-	                   }
-	               ], 
-	               "name": "2024年中国甲辰(龙)年", 
-	               "type": "gold_coin"
-	           }
+	   const hotGoldCoin = JSON.parse(decodeURIComponent(e.publishGoldCoinItemDTO))
+	   // const hotGoldCoin = {
+	   //             "year": 2024, 
+	   //             "categoryId": "67ea646256466b9d69baa776", 
+	   //             "category": "中国甲辰(龙)年", 
+	   //             "specItemList": [
+	   //                 {
+	   //                     "categoryId": "67ea646256466b9d69baa776", 
+	   //                     "coinSet": false, 
+	   //                     "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png", 
+	   //                     "specificationsName": "150克银币"
+	   //                 }
+	   //             ], 
+	   //             "name": "2024年中国甲辰(龙)年", 
+	   //             "type": "gold_coin"
+	   //         }
 			   
 	  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
 	  formData.value.productName = hotGoldCoin.name
@@ -1107,6 +1171,7 @@ onLoad((e) => {
 		font-size: 24rpx;
 		color: #ABABBB;
 		display: flex;
+		margin-top: 20rpx;
 		justify-content: space-between;
 	}
 	::v-deep {
@@ -1132,7 +1197,7 @@ onLoad((e) => {
 		padding-top: 15rpx;
 		font-weight: 400;
 		font-size: 28rpx;
-		color: #BF7D2B;
+		color: #2C2E3A;
 		line-height: 38rpx;
 		word-break: break-all;
 		// margin-bottom: 20rpx;
