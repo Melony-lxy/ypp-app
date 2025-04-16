@@ -324,7 +324,7 @@
 				`&year=${item.year}` +
 				`&moneyType=${moneyType}` +
 				`&productHeaderPic=${item.adUrl}` +
-				`&publishGoldCoinItemDTO=${encodeURIComponent(JSON.stringify(item.publishGoldCoinItemDTO))}`;
+				`&coinPublishVo=${encodeURIComponent(JSON.stringify(item))}`;
 		}
 
 		uni.navigateTo({
