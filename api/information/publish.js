@@ -270,7 +270,7 @@ export function delUserHotTag(data) {
 }
 export function getPublishSouvenirCoinOrderDetails(data) {
 	return request({
-		url: `/publish/publish_souvenir_coin_order/getPublishSouvenirCoinOrderDetails`,
+		url: `/publish/bookNoteNumber/bookNoteNumberInfoDetail`,
 		method: 'post',
 		data
 	})
