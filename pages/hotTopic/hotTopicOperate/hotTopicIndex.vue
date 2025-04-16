@@ -372,7 +372,7 @@
 			year.value = Number(options.year);
 			productHeaderPic.value = options.productHeaderPic;
 			coinPublishVo.value = options.coinPublishVo;
-			coinPublishVo.value = JSON.parse(decodeURIComponent(options.coinPublishVo));
+			// coinPublishVo.value = JSON.parse(decodeURIComponent(options.coinPublishVo));
 			// console.log("coinPublishVo.value: " + coinPublishVo.value);
 			// console.log("publishGoldCoinItemDTO.value.categoryId: " + publishGoldCoinItemDTO.value.categoryId);
 
