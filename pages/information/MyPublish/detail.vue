@@ -1056,7 +1056,7 @@ onLoad((e) => {
    if(e.coinPublishVo) {
 	   isHotGoldCoin.value = true
 	   const coinPublishVo = JSON.parse(decodeURIComponent(e.coinPublishVo))
-	   console.log(hotGoldCoin)
+	   console.log(coinPublishVo)
 	   
 	   // {
 	   //     "type": "gold_coin",
