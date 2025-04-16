@@ -152,7 +152,7 @@
 	const categoryName = ref('');
 	const specificationsName = ref('');
 	const year = ref(null);
-	const publishGoldCoinItemDTO = ref(null);
+	const publishGoldCoinItemDTO = ref('');
 
 	const hotPrice = ref('');
 	const hotLabel = ref('');
@@ -250,7 +250,9 @@
 		}
 	};
 	const cilckJumpPublish = () => {
-
+		uni.navigateTo({
+			url: `/pages/information/MyPublish/detail?orderType=1&publishGoldCoinItemDTO=` + publishGoldCoinItemDTO.value
+		})
 	}
 	const cilckNumberDetail = () => {
 		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
@@ -371,6 +373,9 @@
 			productHeaderPic.value = options.productHeaderPic;
 			publishGoldCoinItemDTO.value = options.publishGoldCoinItemDTO;
 			// publishGoldCoinItemDTO.value = JSON.parse(decodeURIComponent(options.publishGoldCoinItemDTO));
+			console.log("publishGoldCoinItemDTO.value: " + publishGoldCoinItemDTO.value);
+			// console.log("publishGoldCoinItemDTO.value.categoryId: " + publishGoldCoinItemDTO.value.categoryId);
+
 		}
 
 
