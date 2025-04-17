@@ -62,7 +62,7 @@
 				</view>
 				<view class="view-list-box">
 					<view v-for="(item,index) in dataList">
-						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail">
+						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail" @click="goToDetail(item.hotId)">
 							<view class="view-black">{{item.tagName}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
@@ -80,7 +80,7 @@
 							</view>
 						</view>
 
-						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail">
+						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item.hotId)">
 							<view class="view-hezi">
 								<view class="view-black">{{item.numbers}}</view>
 								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
@@ -95,7 +95,7 @@
 							</view>
 						</view>
 
-						<view v-if="moneyType==='coin'" class="view-list-detail">
+						<view v-if="moneyType==='coin'" class="view-list-detail" @click="goToDetail(item.hotId)">
 							<view class="view-hezi">
 								<view class="view-black">{{item.name}}</view>
 								<view class="view-grey">{{item.createTime}}</view>
@@ -159,7 +159,7 @@
 	const hotDate = ref('');
 	const hotCurrency = ref('');
 
-	const selectTab = ref(1);
+	const selectTab = ref(2);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
 	const selectSortIndex = ref(null);
@@ -241,6 +241,21 @@
 		} else {}
 		pagingHot.value.reload();
 	};
+	const goToDetail = (item) => {
+		if (selectTab.value === 1) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
+			});
+		} else if (selectTab.value === 2) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
+			});
+		} else if (selectTab.value === 3) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
+			});
+		}
+	}
 
 	const clickSell = () => {
 		if (moneyType.value === 'banknote') {
