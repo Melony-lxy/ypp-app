@@ -120,16 +120,21 @@ export const createChatEvent = (oppositeUserId, proInfo = null) => {
  * @param consecutiveNumType 1: 散钞 2: 标十 3:标百
  * @return String 
  */
-export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList) => {
+export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList ,isReturnArr = false) => {
 	let str = ''
+	let arr = []
 	for (let i = 0; i < headTailBookNoteNumDetailsList.length; i++) {
 		const item = headTailBookNoteNumDetailsList[i]
 		const { firstNumber, lastNumber } = item
-		if (consecutiveNumType === 1) { str += `、${firstNumber}` } else {
+		if (consecutiveNumType === 1) { 
+			str += `、${firstNumber}` 
+			arr.push(firstNumber)
+		} else {
 			str += ((i === 0) ? `、${firstNumber}…${lastNumber}` : `、\n${firstNumber}…${lastNumber}`)
+			arr.push((i === 0) ? `${firstNumber}…${lastNumber}` : `${firstNumber}…${lastNumber}`)
 		}
 	}
-	return str.substring(1)
+	return isReturnArr ? arr : str.substring(1)
 }
 
 export const getUnitByNumType = (consecutiveNumType) => {

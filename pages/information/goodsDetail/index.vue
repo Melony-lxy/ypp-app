@@ -79,8 +79,12 @@
         </view>
         <view class="row">
           <view class="label">发货</view>
-          <view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
+          <view class="value">
+		    {{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}
+		    <view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间:订单交易后{{ dataObj.lastSentDays }}天内</view>
+		  </view>
         </view>
+		
 <!--        <view class="row">
           <view class="label">售后</view>
           <view class="value">退货退款</view>
@@ -139,9 +143,16 @@
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
 		
-		<GoldCoinNumbersLabels v-if="dataObj" :numbersStr="dataObj.numbers" :coinList="coinList" :labelInfos="dataObj.labelInfos || []">
+		<GoldCoinNumbersLabels v-if="dataObj" :productCategoryId="dataObj.productCategoryId" :coinList="coinList" :labelInfos="dataObj.labelInfos || []">
 			<template v-slot:markUnitPrice>{{ dataObj.transactionUnitPrice }}</template>
 		</GoldCoinNumbersLabels>
+		
+		<block v-if="bookNoteNumberInfoDetailList.length">
+			<view class="sub-desc">打包出售包含冠号</view>
+			<view v-for="(item, i) in bookNoteNumberInfoDetailList" :key="`list-${i}`">
+				<BankNotes :data="item" :productName="dataObj.productName" :productCategoryId="dataObj.productCategoryId" />
+			</view>
+		</block>
 
 		<block v-if="dataObj.orderType == 0">
 			<view class="sub-desc">打包出售包含冠号</view>
@@ -223,7 +234,7 @@
 <script setup>
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
-import { gePublishDetail, offShelf } from '@/api/information/publish.js'
+import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent, goToNameAuth } from '@/utils/common.js'
@@ -263,6 +274,7 @@ const recognitionTotalNums = ref('')
 const authPopDom = ref(null)
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
+const bookNoteNumberInfoDetailList = ref([])
 
 const MAP_TYPE= ref({
   0: '无封装',
@@ -287,7 +299,8 @@ const map_productCondition = ref({
 //currentCargoStatus
 //当前货物状态
 const map_currentCargoStatus = ref({
-	0: '现货'
+	0: '现货',
+	1: '期货'
 })
 //发货方式
 const map_delivery = ref( {
@@ -401,6 +414,12 @@ const statisticsOrderCountAndAmountHandle = async(userId) => {
 	statisticsInfo.value = res.data
 }
 
+const getPublishSouvenirCoinOrderDetailsHandle = async() => {
+	const { numbers, productCategoryId } = dataObj.value
+	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers:numbers , productCategoryId })
+	bookNoteNumberInfoDetailList.value = res.data || [] 
+}
+
 const gePublishDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
   const res = await gePublishDetail(publishOrderId).catch(() => { uni.hideLoading() })
@@ -410,6 +429,9 @@ const gePublishDetailHandle = async(publishOrderId) => {
   const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '' } = res.data
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   let imageUrls = []
+  if(res.data.numbers) {
+	getPublishSouvenirCoinOrderDetailsHandle()
+  }
   if(res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
 	 dataObj.value.labelInfos = JSON.parse(res.data.labelInfos )
   }

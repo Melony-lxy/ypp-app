@@ -7,7 +7,7 @@
 		  <slot></slot>
 	  </view>
       <view class="confirm-group">
-        <button class="confirm-button" @click="close">{{ props.cancelText }}</button>
+        <button v-if="showCancelBtn" class="confirm-button" @click="close">{{ props.cancelText }}</button>
         <button class="confirm-button btn-ok" @click="submitHandle">
           {{ props.confirmText }}
         </button>
@@ -38,6 +38,10 @@ const props = defineProps({
     default: () => {}
   },
   maskClick: {
+    type: Boolean,
+    default: true
+  },
+  showCancelBtn: {
     type: Boolean,
     default: true
   }

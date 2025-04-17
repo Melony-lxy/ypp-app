@@ -25,6 +25,9 @@
       <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2 && dataInfo.transactionMode">
         <view class="address">{{ dataInfo.address }}</view>
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
+		<view v-if="dataInfo.currentCargoStatus" style="font-size:24rpx;color: #BF7D2B; margin: 10rpx 0 0 30rpx;">
+			该商品为期货，最晚发货时间: {{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')}}
+		</view>
       </view>
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
@@ -164,11 +167,11 @@
 				<view class="pay-btn">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
-				  <uni-countdown
-					:show-day="false" 
-					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
-					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
-					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+					  <uni-countdown
+						:show-day="false" 
+						:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
+						:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
+						:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
 				 </view>
 				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 				</view>
@@ -254,12 +257,17 @@
 					  <view class="pay-btn">
 						<view class="pay">去发货</view>
 						<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
-							<uni-countdown
-								:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
-								:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
-								:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
-								:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
-								:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+							<template v-if="dataInfo.currentCargoStatus && diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d > 3">
+								<text style="line-height: 30rpx;">剩余时间：{{ diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d }}天</text>
+							</template>
+							<template v-else>
+								<uni-countdown
+									:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
+									:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
+									:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
+									:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
+									:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+							</template>
 						</view>
 					  </view>
 					</navigator>
@@ -315,6 +323,7 @@
 <script setup>
 import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
+import moment from 'moment'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
