@@ -91,7 +91,7 @@
 				<canvas canvas-id="kline_chart_9877" id="kline_chart_9877" class="view-kx"></canvas>
 
 				<!-- 柱状图 -->
-				<!-- <canvas id="bar-chart" class="view-zhu"></canvas> -->
+				<canvas canvas-id="column_chart_1685" id="column_chart_1685" class="view-zhu"></canvas>
 
 			</view>
 			<view class="between-style view-cs-qg">
@@ -441,7 +441,7 @@
 		const ctx = uni.createCanvasContext('kline_chart_9877');
 		uChartsInstance.value['kline_chart_9877'] = new uCharts({
 			type: "candle",
-			width: 750*2,
+			width: 750 * 2,
 			height: 150,
 			animation: true,
 			context: ctx,
@@ -449,16 +449,24 @@
 			...klineOpts,
 			...klineData.value
 		});
+		console.log("uChartsInstance.value: " + JSON.stringify(uChartsInstance.value));
 
 	};
 
 	// 初始化柱状图
-	// const initBarChart = () => {
-	// 	const ctx = uni.createCanvasContext('bar-chart');
-	// 	volumeChartRef.value = new uCharts({
-
-	// 	});
-	// };
+	const initBarChart = () => {
+		const ctx = uni.createCanvasContext('column_chart_1685');
+		volumeChartRef.value['column_chart_1685'] = new uCharts({
+			type: "column",
+			width: 750 * 2,
+			height: 100,
+			animation: true,
+			context: ctx,
+			background: "#F8F8F8",
+			...volumeOpts,
+			...volumeData.value
+		});
+	};
 
 
 
@@ -474,7 +482,7 @@
 
 	onMounted(() => {
 		initKLineChart();
-		// initBarChart();
+		initBarChart();
 		// let cWidth = uni.upx2px(750);
 		// let cHeight = uni.upx2px(500);
 		// console.log("----------------------cWidth: " + JSON.stringify(cWidth));
@@ -702,13 +710,13 @@
 				overflow-x: auto;
 
 				.view-kx {
-					height: 382rpx;
+					// height: 382rpx;
 					width: 100vw;
 					border: 1rpx solid;
 				}
 
 				.view-zhu {
-					height: 200rpx;
+					// height: 200rpx;
 
 					// border: 1rpx solid;
 				}
