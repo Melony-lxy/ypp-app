@@ -185,9 +185,9 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
-		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" />
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
+		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			您还未实名认证，请先去实名哦～
@@ -382,7 +382,7 @@
 			sortType: 1,
 			isAsc: "asc",
 			orderByColumn: "eightTop"
-		}).then(res => {
+		}, productCategoryId.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;
@@ -630,7 +630,7 @@
 		deleteForm.value.productCategoryId = productCategoryId.value;
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.numbers = [...deleteNumberList];
-		deleteStock(deleteForm.value).then(res => {
+		deleteStock(deleteForm.value, productCategoryId.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
 				uni.showToast({
@@ -958,7 +958,7 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-		console.log(JSON.stringify(tempList))
+		// console.log(JSON.stringify(tempList))
 		return tempList;
 	};
 </script>

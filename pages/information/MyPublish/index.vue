@@ -77,7 +77,7 @@
               </navigator>
 			  <view class="action-row">
 			    <button class="btn" @tap="deleteItem(item)">删除</button>
-			    <button class="btn btn-confirm" @tap="editPage(item)">重新上架</button>
+			    <button class="btn btn-confirm" @tap="editPage(item, item.getPublishPackageOrderPageRespDTO.orderType)">重新上架</button>
 			  </view>
             </template>
    
@@ -134,7 +134,7 @@
             </navigator>
             <view class="action-row">
               <button class="btn" @click="confirmXJ(item.id)">下架</button>
-              <button class="btn btn-confirm" @tap="editPage(item)">编辑</button>
+              <button class="btn btn-confirm" @tap="editPage(item, item.orderType)">编辑</button>
             </view>
           </template>
         </view>
@@ -244,8 +244,8 @@ const tabClick = (id) => {
   paging.value.reload()
 }
 
-const editPage = (item) => {
-	const { id, orderType } = item
+const editPage = (item, orderType) => {
+	const { id } = item
 	uni.navigateTo({
 		url: `/pages/information/MyPublish/detail?id=${id}&orderType=${orderType}`
 	})

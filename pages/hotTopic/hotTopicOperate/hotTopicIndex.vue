@@ -2,7 +2,7 @@
 	<view class="view-hot">
 		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
 			<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">2024龙年贺岁纪念钞</text>
+			<text class="title-text">{{productName}}</text>
 		</view>
 		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
@@ -12,33 +12,33 @@
 				<customNomore />
 			</template>
 
-			<view class="view-pageing-head">
+			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 				<view class="view-price-box">
-					<view class="view-price">¥76.00</view>
-					<view class="view-time">散钞价格 2025-04-03</view>
+					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
+					<view class="view-time">{{hotLabel}} {{hotDate}}</view>
 				</view>
 			</view>
 			<view class="view-content">
-				<view class="view-mz" v-if="ifBanknote">
+				<view class="view-mz" v-if="moneyType==='banknote'">
 					<view>类型</view>
 					<view @click="clickOpenTagPop">
 						<image class="image_filter" src="/static/images/hotTopic/filter_tag.png"></image>筛选
 					</view>
 				</view>
-				<view class="view-selec-bq" v-if="ifBanknote">
-					<view v-if="tagNames && tagNames.length > 0" class="tag-box tag-box-no">
+				<view class="view-selec-bq" v-if="moneyType==='banknote'">
+					<view v-if="tagNames && tagNames.length > 0" class="tag-box tag-box-have ">
 						{{ tagNames.join('、') }}
 					</view>
-					<view v-else class="tag-box tag-box-have">
+					<view v-else class="tag-box tag-box-no" @click="clickOpenTagPop">
 						<view class="text-xzghlx">选择冠号标签类型</view>
 						<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
 					</view>
 					<view class="view-gun-bq">
 						<view class="view-cybq">常用标签</view>
 						<view class="view-bq-list" @touchmove.stop>
-							<view v-for="(item,index) in gdBqList" :key="index" class="view-dg-bq">{{item.name}}
-								<image v-if="item.ifHot" class="image-fire-tag" src="/static/images/hotTopic/fire_tag.png"></image>
+							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(item)" class="view-dg-bq">{{item.tagNames.join(' ')}}
+								<image v-if="!item.isSelf" class="image-fire-tag" src="/static/images/hotTopic/fire_tag.png"></image>
 							</view>
 						</view>
 						<view @click="clickOpenTagUsePop" class="view-tjbq">添加标签<image src="/static/images/mine/extend-light-grey.png"></image>
@@ -46,64 +46,63 @@
 					</view>
 				</view>
 				<view class="view-select-tou" :style="{ margin: `20rpx ${marginLeft}rpx 0` }">
-					<view class="view-select-qg" :class="selectTab===1?'view-select-qg-yes':'view-select-qg-no'" @click="clickCkeckTab(1)">求购
-						<image v-if="selectTab===1" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
-					</view>
-					<view :class="selectTab===2?'view-select-qg-yes':'view-select-qg-no'" class="view-select-qg" @click="clickCkeckTab(2)">出售
+					<view class="view-select-qg" :class="selectTab===2?'view-select-qg-yes':'view-select-qg-no'" @click="clickCkeckTab(2)">求购
 						<image v-if="selectTab===2" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
+					</view>
+					<view :class="selectTab===1?'view-select-qg-yes':'view-select-qg-no'" class="view-select-qg" @click="clickCkeckTab(1)">出售
+						<image v-if="selectTab===1" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
 					</view>
 					<view :class="selectTab===3?'view-select-qg-yes':'view-select-qg-no'" class="view-select-qg" @click="clickCkeckTab(3)">已成交
 						<image v-if="selectTab===3" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
 					</view>
-					<view class="view-ghbqxq">{{ifBanknote?'冠号标签详情':'纪念币详情'}}</view>
+					<view class="view-ghbqxq">{{moneyType==='banknote'?'冠号标签详情':'纪念币详情'}}</view>
 					<view class="view-px" @click="clickCkeckSort">{{selectSortInfo}}
 						<image class="image-sort" :src="selectSortPic"></image>
 					</view>
 				</view>
 				<view class="view-list-box">
 					<view v-for="(item,index) in dataList">
-
-						<view v-if="1==1" class="view-list-detail">
-							<view class="view-black">钻石号标十(无347)、年份号</view>
+						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail" @click="goToDetail(item)">
+							<view class="view-black">{{item.tagName}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
-									<view class="view-red">¥5200</view>
-									<view class="view-grey">/组</view>
+									<view class="view-red">¥{{item.unitPrice}}</view>
+									<view class="view-grey">/{{item.unit}}</view>
 								</view>
 								<view class="view-sc">收藏热度
-									<image class="image-huo" src="/static/images/hotTopic/fire_height.png" v-for="i in 3"></image>
-									<image class="image-huo" src="/static/images/hotTopic/fire_low.png" v-for="i in 2"></image>
+									<image class="image-huo" src="/static/images/hotTopic/fire_height.png" v-for="i in 0"></image>
+									<image class="image-huo" src="/static/images/hotTopic/fire_low.png" v-for="i in 5"></image>
 								</view>
 							</view>
 							<view class="view-hezi" style="margin-top: 16rpx;">
-								<view class="view-grey">1组</view>
-								<view class="view-grey">2025-04-03 08:55:11</view>
+								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
+								<view class="view-grey">{{item.createTime}}</view>
 							</view>
 						</view>
 
-						<view v-if="2==2" class="view-list-detail">
+						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
-								<view class="view-black">J018952091…J01895210</view>
-								<view class="view-grey">1组</view>
+								<view class="view-black">{{item.numbers}}</view>
+								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 							</view>
-							<view class="view-yellow" style="margin-top: 12rpx;">钻石号标十(无347)、年份号</view>
+							<view class="view-yellow" style="margin-top: 12rpx;">{{item.tagName}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
-									<view class="view-red">¥9988</view>
-									<view class="view-grey">/组</view>
+									<view class="view-red">¥{{item.unitPrice}}</view>
+									<view class="view-grey">/{{item.unit}}</view>
 								</view>
-								<view class="view-grey">2025-04-03 08:55:11</view>
+								<view class="view-grey">{{item.createTime}}</view>
 							</view>
 						</view>
 
-						<view v-if="3==3" class="view-list-detail">
+						<view v-if="moneyType==='coin'" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
-								<view class="view-black">2024中国甲辰(龙)年150克银币</view>
-								<view class="view-grey">2025-04-03 08:55:11</view>
+								<view class="view-black">{{item.name}}</view>
+								<view class="view-grey">{{item.createTime}}</view>
 							</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
-								<view class=" view-red">¥1780</view>
-								<view class="view-grey">1枚</view>
+								<view class=" view-red">¥{{item.unitPrice}}</view>
+								<view class="view-grey">{{item.quantity}}{{item.unitPrice}}</view>
 							</view>
 						</view>
 
@@ -113,23 +112,35 @@
 
 		</z-paging>
 		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png"></image>
+			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
+			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" />
-		<FilterTagCommonUse ref="filterTagCommonUseRef" />
+		<FilterTag ref="filterTagRef" @updateTag="clickUpdateTag" />
+		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
+
+		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
+			<view class="publish-way-pop">
+				<view class="header-title-pop">
+					请选择发布方式
+					<image class="image-close" @click="closePublishWay()" src="/static/images/head/close_grey.png"></image>
+				</view>
+				<view class="view-way" @click="cilckNumberDetail()">仓库内发布</view>
+				<view class="view-way" @click="cilckJumpPublish()">仓库外发布</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
 <script setup>
 	import { ref, computed } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
 	import { getCalculateRatio } from '@/utils/common';
+	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/information/publish.js';
 
 	const topVo = ref(0);
 	const changeTop = ref(0);
@@ -137,22 +148,36 @@
 	const marginLeft = ref(28);
 	const pagingHot = ref(null);
 	const dataList = ref([]);
-	const gdBqList = ref([
-		{ name: '标十全偶数(02468)', id: 1, ifHot: 1 }, { name: '散钞钻石号(无347)', id: 2, ifHot: 1 }, { name: '金马号', id: 3, ifHot: 0 },
-		{ name: '圆圆倒置号', id: 4, ifHot: 0 }, { name: '毛泽东诞辰1983', id: 5, ifHot: 0 },
-		{ name: '标十全偶数(02468)11', id: 6, ifHot: 1 }, { name: '散钞钻石号(无347)11', id: 7, ifHot: 1 }, { name: '金马号11', id: 8, ifHot: 0 },
-		{ name: '圆圆倒置号11', id: 9, ifHot: 0 }, { name: '毛泽东诞辰198311', id: 10, ifHot: 0 }
-	]);
+	const gdBqList = ref([]);
 	const tagNames = ref([]);
+	const crownType = ref('');
+	const tagMapList = ref([]);
+	const tagIds = ref([]);
+	const more = ref('0');
 
-	const ifBanknote = ref(true);
-	const selectTab = ref(1);
+	const productCategoryId = ref('');
+	const productName = ref('');
+	const moneyType = ref('');
+	const productHeaderPic = ref('');
+	const categoryId = ref('');
+	const categoryName = ref('');
+	const specificationsName = ref('');
+	const year = ref(null);
+	const coinPublishVo = ref('');
+
+	const hotPrice = ref('');
+	const hotLabel = ref('');
+	const hotDate = ref('');
+	const hotCurrency = ref('');
+
+	const selectTab = ref(2);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
 	const selectSortInfo = ref('价格排序');
 	const selectSortIndex = ref(null);
 
 	const filterTagRef = ref(null);
 	const filterTagCommonUseRef = ref(null);
+	const publishWayRef = ref(null);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -188,10 +213,33 @@
 		}
 	};
 
+	const clickSelect = (item) => {
+		tagNames.value = item.tagNames;
+		crownType.value = item.consecutiveType;
+		tagMapList.value = [
+			...item.hotTagList.map(tag => ({
+				type: tag.category,
+				tagId: tag.tagId
+			}))
+		];
+		tagIds.value = [
+			...item.hotTagList.map(tag => tag.tagId)
+		];
+		more.value = item.more;
+		pagingHot.value.reload();
+	};
+	const clickUpdateTag = (objVo) => {
+		tagIds.value = objVo.tagIds;
+		tagNames.value = objVo.tagNames;
+		tagMapList.value = objVo.tagMapList;
+		crownType.value = objVo.crownType;
+		more.value = objVo.more;
+		pagingHot.value.reload();
+	};
 	const clickCkeckTab = (selectTabParam) => {
 		if (selectTab.value == selectTabParam) return
 		selectTab.value = selectTabParam;
-		// paging.value.reload();
+		pagingHot.value.reload();
 	};
 	const clickCkeckSort = () => {
 		if (!selectSortIndex.value || selectSortIndex.value == 1) {
@@ -203,35 +251,194 @@
 			selectSortIndex.value = 1;
 			selectSortInfo.value = '按价格升序';
 		} else {}
-		// paging.value.reload();
+		pagingHot.value.reload();
+	};
+	const goToDetail = (item) => {
+		if (selectTab.value === 1) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
+			});
+		} else if (selectTab.value === 2) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
+			});
+		} else if (selectTab.value === 3) {
+			uni.navigateTo({
+				url: `/pages/information/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
+			});
+		}
+	}
+
+	const closePublishWay = () => {
+		publishWayRef.value.close();
+	}
+	const clickPurchase = () => {
+		if (moneyType.value === 'banknote') {
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/purchaseDetail`
+			})
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/purchaseDetail?coinPublishVo=${coinPublishVo.value}`
+			})
+		}
+
+	}
+	const clickSell = () => {
+		if (moneyType.value === 'banknote') {
+			publishWayRef.value.open();
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/detail?orderType=1&coinPublishVo=${coinPublishVo.value}`
+			})
+		}
+	};
+	const cilckJumpPublish = () => {
+		uni.navigateTo({
+			url: `/pages/information/MyPublish/detail?orderType=1`
+		})
+	}
+	const cilckNumberDetail = () => {
+		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
+		let headTagStr = '';
+		if (tagNames.value.length > 0) {
+			for (let i = 0; i < tagNames.value.length; i++) {
+				headTagStr = headTagStr + tagNames.value[i] + '、';
+			}
+			headTagStr = headTagStr.slice(0, -1);
+		}
+
+		if (crownType.value == '1' && more.value != '1') {
+			uni.navigateTo({
+				url: '/pages/warehouse/findLooseNumberDetail/index?crownType=' + crownType.value +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&productName=' + productName.value
+			});
+		} else {
+			uni.navigateTo({
+				url: '/pages/warehouse/findNumberDetail/index?crownType=' + (crownType.value ? crownType.value : '1') +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&more=' + more.value + '&productName=' + productName.value
+			});
+		}
+
 	};
 
 	//接口调用
 	const queryList = (pageNo, pageSize) => {
-		pagingHot.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9], false);
+		if (moneyType.value === 'banknote') {
+			let objData = {
+				productCategoryId: productCategoryId.value,
+				type: selectTab.value,
+				crownType: crownType.value,
+				tagCategoryList: tagMapList.value,
+				priceSort: selectSortIndex.value,
+				pageNo: pageNo,
+				pageSize: pageSize
+			}
+			hotspotQuery(objData).then(res => {
+				if (res.data.hasNext) {
+					pagingHot.value.completeByNoMore(res.data.rows, false);
+				} else {
+					pagingHot.value.completeByNoMore(res.data.rows, true);
+				}
+			}).catch(res => {
+				pagingHot.value.complete(false);
+			})
+		} else {
+			let objData = {
+				type: selectTab.value,
+				year: year.value,
+				categoryId: categoryId.value,
+				specificationsName: specificationsName.value,
+				priceSort: selectSortIndex.value,
+				pageNo: pageNo,
+				pageSize: pageSize
+			}
+			hotspotQuerySouvenir(objData).then(res => {
+				if (res.data.hasNext) {
+					pagingHot.value.completeByNoMore(res.data.rows, false);
+				} else {
+					pagingHot.value.completeByNoMore(res.data.rows, true);
+				}
+			}).catch(res => {
+				pagingHot.value.complete(false);
+			})
+		}
 	};
 
+	const getUserHotTagMethod = () => {
+		getUserHotTag({ productCategoryId: productCategoryId.value }).then(res => {
+			let tempList = res.data;
+			tempList.forEach(p => {
+				let consecutiveType = p.hotTagList[0].consecutiveType;
+				let category = p.hotTagList[0].category;
+				let consecutiveTypeDesc = '';
+				if (consecutiveType == 1) {
+					consecutiveTypeDesc = '散钞';
+				} else if (consecutiveType == 2) {
+					consecutiveTypeDesc = '标十';
+				} else if (consecutiveType == 3) {
+					consecutiveTypeDesc = '标百';
+				}
+				if (category === 'special') {
+					p.more = 1;
+				} else {
+					p.more = 0;
+				}
+				p.consecutiveType = consecutiveType;
+				p.consecutiveTypeDesc = consecutiveTypeDesc;
+				p.tagNames = [p.consecutiveTypeDesc, ...p.hotTagList.map(tag => tag.tagName)];
+			})
+			gdBqList.value = res.data;
 
+		});
+	}
 
-	onLoad(() => {
+	onLoad((options) => {
 		getCalculateRatio().then(res => {
 			topVo.value = 164 * res;
-			if (ifBanknote.value) {
+			if (moneyType.value === 'banknote') {
 				changeTop.value = 638 * res;
 			} else {
 				changeTop.value = 206 * res;
 			}
-
 		});
-		// productCategoryId.value = options.productCategoryId || "";
-		// if (BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code == productCategoryId.value) {
-		// 	productPic.value = '/static/images/hotTopic/snake_background.png';
-		// 	productName.value = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info;
-		// } else if (BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code == productCategoryId.value) {
-		// 	productPic.value = '/static/images/hotTopic/loong_background.png';
-		// 	productName.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info;
-		// } else {}
+
+		moneyType.value = options.moneyType;
+
+		if (moneyType.value === 'banknote') {
+			productCategoryId.value = options.productCategoryId;
+			productName.value = options.productName;
+			productHeaderPic.value = options.productHeaderPic;
+		} else if (options.moneyType === 'coin') {
+			categoryId.value = options.categoryId;
+			categoryName.value = options.categoryName;
+			specificationsName.value = options.specificationsName;
+			year.value = Number(options.year || '0');
+			productHeaderPic.value = options.productHeaderPic;
+			coinPublishVo.value = options.coinPublishVo;
+			// coinPublishVo.value = JSON.parse(decodeURIComponent(options.coinPublishVo));
+			// console.log("coinPublishVo.value: " + coinPublishVo.value);
+			// console.log("publishGoldCoinItemDTO.value.categoryId: " + publishGoldCoinItemDTO.value.categoryId);
+
+		}
+
+
+		if (moneyType.value === 'banknote') {
+			getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
+				hotPrice.value = res.data.price;
+				hotLabel.value = res.data.label;
+				hotDate.value = res.data.date;
+				hotCurrency.value = res.data.currency;
+			});
+			getUserHotTagMethod();
+			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
+		}
 	});
+	onUnload(() => {
+		if (moneyType.value === 'banknote') {
+			uni.$off('reloadGetUserHotTagMethod');
+		}
+	})
 </script>
 
 <style scoped lang="scss">
@@ -284,7 +491,7 @@
 			.view-pageing-head {
 				width: 100vw;
 				height: 512rpx;
-				background: url('/static/images/hotTopic/loong_header.png');
+				// background: url('/static/images/hotTopic/loong_header.png');
 				background-repeat: repeat-x;
 				background-size: contain;
 				background-position: left;
@@ -372,6 +579,15 @@
 					}
 
 					.tag-box-have {
+						padding: 20rpx;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #B6802B;
+						line-height: 38rpx;
+					}
+
+					.tag-box-no {
+
 						display: flex;
 						justify-content: center;
 						align-items: center;
@@ -388,16 +604,6 @@
 							height: 26rpx;
 							margin-left: 12rpx;
 						}
-					}
-
-					.tag-box-no {
-						padding: 20rpx;
-						font-weight: 400;
-						font-size: 26rpx;
-						color: #B6802B;
-						line-height: 38rpx;
-
-
 					}
 
 					.view-gun-bq {
@@ -549,7 +755,7 @@
 					background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%);
 					border-radius: 0rpx 0rpx 12rpx 12rpx;
 					margin: 0rpx 28rpx;
-					padding: 8rpx 20rpx 0;
+					padding: 8rpx 20rpx 24rpx;
 
 					.view-list-detail {
 						border-bottom: 1rpx solid #D8D8D8;
@@ -642,6 +848,55 @@
 
 				&:last-child {
 					margin-left: -42rpx;
+				}
+			}
+		}
+
+
+		.publish-way-pop {
+			width: 100vw;
+			height: 470rpx;
+			background: #FFFFFF;
+			border-radius: 32rpx 32rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+
+			.header-title-pop {
+				height: 112rpx;
+				width: 100vw;
+				font-weight: 500;
+				font-size: 32rpx;
+				color: #656565;
+				line-height: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				border-bottom: 2rpx solid #F9F9F9;
+				background: center;
+				position: relative;
+
+				.image-close {
+					width: 34rpx;
+					height: 34rpx;
+					position: absolute;
+					right: 26rpx;
+				}
+			}
+
+			.view-way {
+				width: 100vw;
+				height: 114rpx;
+				// background: #F9F9F9;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				&:hover {
+					background: #F9F9F9;
 				}
 			}
 		}

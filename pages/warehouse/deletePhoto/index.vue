@@ -129,7 +129,7 @@
 	const clickWarehousing = () => {
 		// console.log('addForm.value: ' + JSON.stringify(addForm.value))
 
-		deleteStock(addForm.value).then(res => {
+		deleteStock(addForm.value, productCategoryId.value).then(res => {
 			console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
 				// uni.reLaunch({
@@ -305,7 +305,7 @@
 		// 	formData: imageForm.value
 		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionText(imageForm.value).then(res => {
+		imageRecognitionText(imageForm.value, productCategoryId.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;

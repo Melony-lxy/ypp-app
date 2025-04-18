@@ -90,7 +90,7 @@
 				</image>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast"></NumberDetailPop>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :productCategoryId="productCategoryId"></NumberDetailPop>
 		<sliderQRcode />
 	</view>
 </template>
@@ -102,12 +102,14 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import { onLoad } from "@dcloudio/uni-app";
-	import { matchNumber } from '@/api/product/productTemp.js';
+	import { matchNumber, matchNumber3 } from '@/api/product/productTemp.js';
 
 	const pagingMatch = ref(null);
 
 	const headTitle = ref('');
 	const productName = ref('');
+	const fromType = ref(1);
+	const productCategoryId = ref('');
 	const headShuliang = ref('');
 	const headPrice = ref(0);
 	const popupTag = ref(null);
@@ -128,43 +130,73 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const queryList = (pageNo, pageSize) => {
-		// console.log('pageNo:' + (pageNo));
-		// console.log('pageSize:' + pageSize);
-		matchNumber({
-			pageNum: pageNo,
-			pageSize: pageSize
-		}, searchForm.value, ifLogin.value).then(res => {
-			// console.log('res: ' + JSON.stringify(res))
-			if (res.code == 200) {
-				const newItems = res.data.rows;
-				searchForm.value.ifFirst = '0';
+		if (fromType.value == 1) {
+			matchNumber({
+				pageNum: pageNo,
+				pageSize: pageSize
+			}, searchForm.value, ifLogin.value, productCategoryId.value).then(res => {
+				// console.log('res: ' + JSON.stringify(res))
+				if (res.code == 200) {
+					const newItems = res.data.rows;
+					searchForm.value.ifFirst = '0';
 
-				const otherData = res.data.otherData;
-				headShuliang.value = '';
-				let count = otherData.count || 0;
-				let count10 = otherData.count10 || 0;
-				let count100 = otherData.count100 || 0
-				if (count > 0) {
-					headShuliang.value += (count + '张散钞、');
-				}
-				if (count10 > 0) {
-					headShuliang.value += (count10 + '组标十、');
-				}
-				if (count100 > 0) {
-					headShuliang.value += (count100 + '刀标百、');
-				}
-				headShuliang.value = headShuliang.value.slice(0, -1);
-				headPrice.value = otherData.sumPrice;
+					const otherData = res.data.otherData;
+					headShuliang.value = '';
+					let count = otherData.count || 0;
+					let count10 = otherData.count10 || 0;
+					let count100 = otherData.count100 || 0
+					if (count > 0) {
+						headShuliang.value += (count + '张散钞、');
+					}
+					if (count10 > 0) {
+						headShuliang.value += (count10 + '组标十、');
+					}
+					if (count100 > 0) {
+						headShuliang.value += (count100 + '刀标百、');
+					}
+					headShuliang.value = headShuliang.value.slice(0, -1);
+					headPrice.value = otherData.sumPrice;
 
-				if (res.data.hasNext) {
-					pagingMatch.value.completeByNoMore(dealObj(newItems), false);
-				} else {
+					if (res.data.hasNext) {
+						pagingMatch.value.completeByNoMore(dealObj(newItems), false);
+					} else {
+						pagingMatch.value.completeByNoMore(dealObj(newItems), true);
+					}
+				}
+			}).catch(res => {
+				pagingMatch.value.complete(false);
+			})
+		} else {
+			matchNumber3(searchForm.value, productCategoryId.value).then(res => {
+				// console.log('res: ' + JSON.stringify(res))
+				if (res.code == 200) {
+					const newItems = res.data.rows;
+					searchForm.value.ifFirst = '0';
+
+					const otherData = res.data.otherData;
+					headShuliang.value = '';
+					let count = otherData.count || 0;
+					let count10 = otherData.count10 || 0;
+					let count100 = otherData.count100 || 0
+					if (count > 0) {
+						headShuliang.value += (count + '张散钞、');
+					}
+					if (count10 > 0) {
+						headShuliang.value += (count10 + '组标十、');
+					}
+					if (count100 > 0) {
+						headShuliang.value += (count100 + '刀标百、');
+					}
+					headShuliang.value = headShuliang.value.slice(0, -1);
+					headPrice.value = otherData.sumPrice;
+
 					pagingMatch.value.completeByNoMore(dealObj(newItems), true);
 				}
-			}
-		}).catch(res => {
-			pagingMatch.value.complete(false);
-		})
+			}).catch(res => {
+				pagingMatch.value.complete(false);
+			})
+		}
+
 	};
 
 
@@ -220,6 +252,10 @@
 			searchForm.value.numberList = obj.numberList;
 			headTitle.value = obj.typeName;
 			productName.value = obj.productName;
+			productCategoryId.value = options.productCategoryId;
+			fromType.value = options.fromType;
+			console.log("fromType.value: " + JSON.stringify(fromType.value));
+
 		}
 
 	});

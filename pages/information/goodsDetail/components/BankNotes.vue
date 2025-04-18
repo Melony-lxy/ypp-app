@@ -2,16 +2,16 @@
   <view class="bank-notes-box">
     <view class="top-info">
       <view class="title-h3">
-        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
-        <image class="icon" src="/static/images/information/money-icon.png"></image>
-        <text class="relate-price">
-			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">{{ data.referencePrice }}</template>
+        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName || data.horizontalTagName }}</text>
+        <image class="icon" v-show="data.referencePrice" src="/static/images/information/money-icon.png"></image>
+        <text class="relate-price" v-if="data.referencePrice">
+			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.refrenceUnitPrice || data.referencePrice }}</template>
 		</text>
-		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="isSafePrice=false">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
+		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="openEyePrice">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}{{ getUnitByNumType(data.consecutiveNumType || data.crownType) }}</view>
       <view class="mark-row">
-        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
+        <view class="right" v-if="data.transactionUnitPrice">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
 		<view v-if="isShowSafePrice" class="view-ref-price" @click="viewPrice">查看参考价格<uni-icons color="#BF7D2B" type="right" size="14"></uni-icons></view>
       </view>
     </view>
@@ -22,6 +22,7 @@
 </template>
 <script setup>
 import { ref } from 'vue'
+import { matchNumber3 } from '@/api/product/productTemp.js'
 import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js'
 
 const props = defineProps({
@@ -30,6 +31,7 @@ const props = defineProps({
     default: () => ({})
   },
   productName: '',
+  appraisalInstitutionId: '',
   productCategoryId: '',
   isShowSafePrice: {
     type: Boolean,
@@ -54,23 +56,47 @@ const map_productCondition = {
 	 4: '多规格'
   })
 
+const openEyePrice = async() => {
+	isSafePrice.value = false
+	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
+	const typeName = map_identifyType.value[consecutiveNumType]
+	const numberList = headTailBookNoteNumDetailsList.map(item => item.firstNumber)
+	const params = {
+		crownType:consecutiveNumType,
+		consecutiveCount:10,
+		numberList,
+		rateId: props.appraisalInstitutionId
+	}
+    const res = await matchNumber3(params, props.productCategoryId)
+	const { count, count10, count100, sumPrice } = res.data.otherData
+    const countMap = {
+		1: count,
+		2: count10,
+		3: count100
+    }
+	
+	const _count = countMap[consecutiveNumType]
+	const refrenceUnitPrice = Math.ceil(sumPrice/_count)
+	props.data.refrenceUnitPrice = refrenceUnitPrice
+}
 
 const viewPrice = (item, productName) => {
 	const { headTailBookNoteNumDetailsList, consecutiveNumType } = props.data
 	const typeName = map_identifyType.value[consecutiveNumType]
+	const numberList = headTailBookNoteNumDetailsList.map(item => item.firstNumber)
 	const obj = {
 		crownType:consecutiveNumType,
 		joinNum:10,
 		typeName,
-		numberList:[headTailBookNoteNumDetailsList[0].firstNumber],
+		numberList,
 		productName: props.productName || ''
 	}
 	const objStr = encodeURIComponent(JSON.stringify(obj))
-	uni.setStorageSync('productType', props.productCategoryId)
+	// uni.setStorageSync('productType', props.productCategoryId)
 	uni.navigateTo({
-	  url: `/pages/first/matchNumber/index?objStr=${objStr}`
+	  url: `/pages/first/matchNumber/index?objStr=${objStr}&productCategoryId=${props.productCategoryId}&fromType=2`
 	})
-	console.log(obj)
+	// console.log(obj)
 }
 
 </script>
@@ -141,7 +167,7 @@ const viewPrice = (item, productName) => {
 		 font-size: 26rpx;
 		 color: #BF7D2B;
 		 
-		 .uniui-right { margin-top: -2rpx; vertical-align: middle;}
+		 .uniui-right { margin-top: -4rpx; vertical-align: middle;}
 	  }
 
       .left {

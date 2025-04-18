@@ -17,7 +17,7 @@
 				</view>
 			</view>
 			<view class="mine-header-little" v-show="ifLittleHead">
-				<image class="image-setting" src="/static/images/mine/gear.png"></image>
+				<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
 				<image class="image-avatar" :src="avatar"></image>
 				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
 				<view class="view-nickname">{{nickName}}</view>

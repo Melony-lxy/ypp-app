@@ -28,10 +28,10 @@ const request = config => {
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
 
-	const productType = uni.getStorageSync('productType')
-	if (productType) {
-		config.header['productType'] = productType
-	}
+	// const productType = uni.getStorageSync('productType')
+	// if (productType) {
+	// 	config.header['productType'] = productType
+	// }
 
 	if (config.productType !== undefined) {
 		if (config.productType === null) {
@@ -58,10 +58,10 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				// console.log('URL:' + (config.baseUrl || baseUrl + config.url) + '----------------header-productType:' + config.header['productType'])
 				// console.log('auth:'+JSON.stringify(config.header))
 				// console.log('data:'+JSON.stringify(config.data))
-				// console.log('header是：'+JSON.stringify(config.header))
+				// console.log('header是：' + JSON.stringify(config.header))
 				// console.log('response:'+JSON.stringify(response))
 				// let [error, res] = response
 				//  if (error) {

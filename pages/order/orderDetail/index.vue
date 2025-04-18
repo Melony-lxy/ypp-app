@@ -25,6 +25,9 @@
       <view class="card-section" v-if="orderStatus === 1 || orderStatus === 2 && dataInfo.transactionMode">
         <view class="address">{{ dataInfo.address }}</view>
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
+		<view v-if="dataInfo.currentCargoStatus" style="font-size:24rpx;color: #BF7D2B; margin: 10rpx 0 0 30rpx;">
+			该商品为期货，最晚发货时间: {{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')}}
+		</view>
       </view>
 
       <view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
@@ -87,9 +90,15 @@
 			<block v-if="dataInfo.needMargin">
 			<view class="order-item">
 			  <label>保证金:</label>
-			  <view class="value price">¥{{ dataInfo.marginAmount }}</view>
+			  <view class="value price" :class="!dataInfo.transactionMode && 'red'">¥{{ dataInfo.marginAmount }}</view>
 			</view>
-			<view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
+			<view class="tradingMargin-tip" v-if="!dataInfo.transactionMode && dataInfo.needMargin">
+				<template v-if="dataInfo.orderStatus == 11 && pageType == 1">
+					*当前商品为<text style="color:#FF5500;">非担保</text>且包含保证金的交易，您已支付保证金，需等待卖家支付保证金后生效该订单。
+				</template>
+				<template v-else>*当前商品为<text style="color:#FF5500;">非担保</text>且包含保证金的交易，只需支付商品交易保证金，藏品货款请您自行联系商家支付。</template>
+			</view>
+			<view class="tradingMargin-tip" v-else>*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
 			</block>
             <view class="order-item">
               <label>订单编号:</label>
@@ -164,11 +173,11 @@
 				<view class="pay-btn">
 				  <view class="pay" @click="payHave = true">继续付款</view>
 				  <view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
-				  <uni-countdown
-					:show-day="false" 
-					:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
-					:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
-					:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+					  <uni-countdown
+						:show-day="false" 
+						:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" 
+						:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" 
+						:second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
 				 </view>
 				 <view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 				</view>
@@ -178,12 +187,12 @@
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
 			    <view class="btn-group">
-				  <block v-if="dataInfo.transactionMode === 0">
+				  <block v-if="dataInfo.transactionMode === 0 && !dataInfo.needMargin">
 					 <button class="btn btn-confirm" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
 				  </block>
 				  <block v-else>
 					 <button class="btn" @click="applyAfterSales(orderSource, dataInfo)">申请售后</button>
-					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo.orderCode)">提醒发货</button> 
+					 <button class="btn btn-confirm" @click="remindDeliverGoods(dataInfo)">提醒发货</button> 
 				  </block>
 			    </view>
 			  </view> 
@@ -192,7 +201,7 @@
 			<block v-if="orderStatus === 3">
 			  <view class="right-info">
 			    <view class="btn-group">
-				  <template v-if="dataInfo.transactionMode === 0">
+				  <template v-if="dataInfo.transactionMode === 0 && !dataInfo.needMargin">
 				  	 <button class="btn btn-confirm" @click="receiveOrderConfirm.open()">确认收货</button>
 				  </template>
 				  <template v-else>
@@ -245,7 +254,7 @@
 			<!-- 卖家去发货（待发货） -->
 			<block v-if="orderStatus === 2">
 			  <view class="right-info">
-				<view class="btn-group" v-if="dataInfo.transactionMode === 0">
+				<view class="btn-group" v-if="dataInfo.transactionMode === 0 && !dataInfo.needMargin">
 					<button class="btn" @click="closeOrderHandle(dataInfo.orderCode)">关闭订单</button> 
 					<button class="btn btn-confirm" @click="confirmOrder(dataInfo.orderCode)">确认订单</button>
 				</view>
@@ -254,12 +263,17 @@
 					  <view class="pay-btn">
 						<view class="pay">去发货</view>
 						<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp)">
-							<uni-countdown
-								:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
-								:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
-								:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
-								:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
-								:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+							<template v-if="dataInfo.currentCargoStatus && diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d > 2">
+								<text style="line-height: 30rpx;">剩余时间：{{ diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d }}天</text>
+							</template>
+							<template v-else>
+								<uni-countdown
+									:show-day="!!diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d" 
+									:day="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).d"
+									:hour="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).h" 
+									:minute="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).m" 
+									:second="diffTime(dataInfo.nowTimeStamp, dataInfo.sentExpireTimeStamp).s" />
+							</template>
 						</view>
 					  </view>
 					</navigator>
@@ -290,7 +304,7 @@
 		</block>
       </view>
     </view>
-  <PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataInfo.totalPrice" />
+  <PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataInfo.transactionMode == 0 ? dataInfo.marginAmount : dataInfo.totalPrice" />
   <!-- 支付保证金 -->
   <PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :price="payInfo.price" />
   <!-- 取消订单pop -->
@@ -309,12 +323,17 @@
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
   <!-- 选择售后类型pop -->
   <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)" @closePop="isShowAfterSales=false" />
+  <!-- 期货提示pop -->
+  <custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
+    当前商品为期货，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
+  </custom-confirm>
   </view>
 </template>
 
 <script setup>
 import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
 import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
+import moment from 'moment'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
@@ -370,7 +389,19 @@ const goListPage = (type, msg = '操作成功', currentTabStatus = 0) => {
   }, 300)
 }
 //提醒发货
-const remindDeliverGoods = async(orderCode) => {
+const currentCargoDom = ref(null)
+const _sentExpireTime = ref('')
+const remindDeliverGoods = async(item) => {
+	const { orderCode, nowTimeStamp, sentExpireTimeStamp, currentCargoStatus, sentExpireTime } = item
+	if(currentCargoStatus) { //期货
+		 const days = diffTime(nowTimeStamp, sentExpireTimeStamp).d
+		 if(days >= 2) {
+			 _sentExpireTime.value = moment(sentExpireTime).format('YYYY年MM月DD日')
+			currentCargoDom.value.open()
+			return
+		 }
+	}
+	
    uni.showLoading({ title: '', mask: true })
    const res = await urgSentItem({ orderCode })	
    if(res.code !== 200) return
@@ -698,7 +729,7 @@ onLoad((e) => {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
 
-
+  .red { color: #FF5500 !important;}
   .card-section {
     background: #fff;
     border-radius: 12rpx;

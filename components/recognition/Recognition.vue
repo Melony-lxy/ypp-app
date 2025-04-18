@@ -13,8 +13,11 @@
 					</view>
 					<view class="classification-view-name">{{props.productName}}</view>
 					<view class="view-biaoti" v-if="props.recognitionType == '2'">输入号码识别</view>
-					<view class="view-jieshi" v-if="props.recognitionType == '2'">*冠号之间支持空格、逗号、顿号区分号码</view>
-					<textarea v-if="props.recognitionType == '2'" v-model="textNt" @input="onInputChange" class="textarea-shuru" maxlength="-1" placeholder="请输入要识别的冠号" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;"></textarea>
+					<view class="view-jieshi" v-if="props.recognitionType == '2'">*下面输入框内输入后8位冠号即可</view>
+					<!-- <textarea v-if="props.recognitionType == '2'" v-model="textNt" @input="onInputChange" class="textarea-shuru" maxlength="-1" placeholder="请输入要识别的冠号" placeholder-style="font-weight: 400;font-size: 28rpx;color: #ABABAB;line-height: 28rpx;margin-left:10rpx;"></textarea> -->
+					<view v-if="props.recognitionType == '2'" class="view-input-list">
+						<input class="input-number" v-model="item.textValue" :focus="focusIndex===index" placeholder="输入后8位" type="number" @input="(event)=>onInputChangeNum(event,index)" maxlength="8" v-for="(item,index) in numInputList" placeholder-style="font-weight: 400;font-size: 24rpx;color: #ABABAB;line-height: 24rpx; ;margin-left:10rpx;" />
+					</view>
 					<view class="view-biaoti">选择号码规格</view>
 					<view class="view-banknote-type">
 						<view class="view-tag">
@@ -110,6 +113,9 @@
 	const deleteIndex = ref(null);
 	const deleteCount = ref(null);
 
+	const numInputList = ref([{ textValue: '' }]);
+	const focusIndex = ref(0);
+
 	const textNt = ref('');
 	const BANKNOTE_TYPE_MAP = {
 		0: { type: ConsecutiveNumTypeEnum.LOOSE.code, apiNum: '' },
@@ -151,19 +157,23 @@
 	});
 	const emit = defineEmits(['updateNumbers', 'close']);
 
-	const onInputChange = (event) => {
-		let input = event.detail.value;
-		input = input.replace(/、/g, '');
-		textNt.value = addComma(input); // 更新格式化后的值
-	};
 
-	const addComma = (input) => {
-		let result = '';
-		for (let i = 0; i < input.length; i += 10) {
-			result += input.slice(i, i + 10) + '、';
+	const onInputChangeNum = (e, index) => {
+		// console.log("e------: " + JSON.stringify(e));
+		if (e.detail.value && e.detail.value.length === 8) {
+			if (index === numInputList.value.length - 1) {
+				numInputList.value.push({ textValue: '' });
+				focusIndex.value = numInputList.value.length - 1
+			}
 		}
-		return result.slice(0, -1);
-	};
+		if (!e.detail.value || e.detail.value.length === 0) {
+			focusIndex.value = index - 1;
+			if (index < numInputList.value.length - 1) {
+				numInputList.value.splice(index, 1);
+			}
+		}
+	}
+
 
 
 	const clickSelect = (index) => {
@@ -188,12 +198,25 @@
 		if (props.recognitionType == '1') {
 			recognitionImage();
 		} else if (props.recognitionType == '2') {
+			for (const item of numInputList.value) {
+				if (item.textValue && item.textValue.length < 8) {
+					uni.showToast({
+						title: item.textValue + '格式错误',
+						icon: 'none'
+					});
+					return false;
+				}
+			}
+			textNt.value = numInputList.value.filter(item => item.textValue && item.textValue.length === 8)
+				.map(item => 'J0' + item.textValue)
+				.join('、');
 			recognitionText();
 		} else {
 
 		}
 	};
 	const recognitionText = () => {
+
 		isPaused.value = false;
 		let imageForm = {
 			crownNumbers: textNt.value,
@@ -380,6 +403,8 @@
 		}
 	}
 
+	// .input-number ::v-deep  .uni-input-input { font-size: 24rpx !important;}
+
 	.view-add-pop {
 		width: 750rpx;
 		height: 80vh;
@@ -475,7 +500,7 @@
 
 			.textarea-shuru {
 				width: 694rpx;
-				height: 226rpx;
+				height: 100rpx;
 				background: #FFFFFF;
 				border-radius: 10rpx;
 				border: 1rpx solid #DFE0E3;
@@ -486,6 +511,57 @@
 				color: #2C2E3A;
 				line-height: 28rpx;
 				text-justify: center;
+			}
+
+			.view-input-list {
+				width: 694rpx;
+				height: 336rpx;
+				background: #FFFFFF;
+				border-radius: 10rpx;
+				border: 1rpx solid #DFE0E3;
+				margin-top: 20rpx;
+				padding: 36rpx 20rpx;
+				gap: 20rpx;
+
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				align-content: flex-start;
+				overflow-y: auto;
+
+				.input-number {
+					width: 202rpx;
+					height: 66rpx;
+					background: #F8F8F8;
+					box-shadow: inset 2rpx 2rpx 2rpx 0rpx rgba(0, 0, 0, 0.06), inset -2rpx -2rpx 2rpx 0rpx rgba(0, 0, 0, 0.02);
+					border-radius: 12rpx;
+
+					padding-left: 50rpx;
+					position: relative;
+					display: flex;
+					align-items: center;
+
+					::v-deep .uni-input-input {
+						font-size: 26rpx;
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						color: #2C2E3A;
+					}
+
+					&:before {
+						content: 'J0';
+						position: absolute;
+						left: 16rpx;
+						font-weight: 600;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
+					}
+
+					&:only-child {
+						width: 398rpx;
+					}
+				}
 			}
 
 			.classification-view-name {

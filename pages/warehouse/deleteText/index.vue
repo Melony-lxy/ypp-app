@@ -14,7 +14,7 @@
 		<textarea v-model="textNt" @input="onInputChange" class="textarea-input" placeholder="请输入要删除的冠号" />
 		<text class="text-tishi">*冠号之间支持顿号区分号码</text>
 		<label class="label-button" @click="clickOpenPoupSc">确定删除</label>
-		
+
 		<view>
 			<uni-popup ref="popupDelete" type="center">
 				<view class="view-popup-sc">
@@ -26,12 +26,10 @@
 		</view>
 	</view>
 	<view class="container-huabu">
-		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"
-			@touchstart="handleCanvasTouchStart"></canvas>
-		<image v-if="imagePath" :src="imagePath"
-			style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
+		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;" @touchstart="handleCanvasTouchStart"></canvas>
+		<image v-if="imagePath" :src="imagePath" style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
 	</view>
-	
+
 </template>
 
 <script setup>
@@ -41,7 +39,7 @@
 	import {
 		onLoad,
 	} from "@dcloudio/uni-app";
-	import {deleteStock} from '@/api/product/productTemp.js';
+	import { deleteStock } from '@/api/product/productTemp.js';
 	import { uploadPost } from '@/api/file/file.js';
 	import Pagination from '@/components/page/Pagination.vue';
 	const addForm = ref({
@@ -56,7 +54,7 @@
 	const imagePath = ref('');
 	const numTemList = ref([]);
 	const popupDelete = ref(null);
-	
+
 	const clickOpenPoupSc = () => {
 		if (!textNt.value) {
 			uni.showToast({
@@ -75,20 +73,20 @@
 		// 		return;
 		// 	}
 		// });
-		
+
 		for (const item of strList) {
-		  if (!/^J0\d{8}$/.test(item)) {
-		    uni.showToast({
-		      title: item + '是不合法的',
-		      icon: 'none'
-		    });
-		   return;
-		  }
+			if (!/^J0\d{8}$/.test(item)) {
+				uni.showToast({
+					title: item + '是不合法的',
+					icon: 'none'
+				});
+				return;
+			}
 		}
 
-		
+
 		addForm.value.numbers = strList;
-		numTemList.value = strList.slice(0,100);
+		numTemList.value = strList.slice(0, 100);
 		popupDelete.value.open()
 	}
 	const clickClosePoupSc = () => {
@@ -105,8 +103,8 @@
 		});
 	};
 	const clickDelete = () => {
-		 generateImage();
-		
+		generateImage();
+
 	};
 	const clickNt = () => {
 		uni.getClipboardData({
@@ -185,7 +183,7 @@
 					}).then(res => {
 						// console.log(JSON.stringify(res));
 						addForm.value.imageUrls[0] = res.data.url;
-						
+
 						// console.log('addForm:' + JSON.stringify(addForm.value));
 						clickWarehousing();
 					})
@@ -198,12 +196,12 @@
 
 
 	};
-	
-	
+
+
 	const clickWarehousing = () => {
 		// console.log('addForm.value: '+JSON.stringify(addForm.value))
-	
-		deleteStock(addForm.value).then(res => {
+
+		deleteStock(addForm.value, addForm.value.productCategoryId).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
 				// uni.reLaunch({
@@ -377,11 +375,11 @@
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			backdrop-filter: blur(10px);
-		
+
 			display: flex;
 			flex-direction: row;
 			flex-wrap: wrap;
-		
+
 			.view-tishi-kuang {
 				flex: 0 0 654rpx;
 				height: 182rpx;
@@ -396,7 +394,7 @@
 				align-items: center;
 				justify-content: center;
 			}
-		
+
 			.view-qx {
 				flex: 0 0 325rpx;
 				height: 110rpx;
@@ -411,7 +409,7 @@
 				color: #2C2E3A;
 				line-height: 48rpx;
 			}
-		
+
 			.view-qd {
 				flex: 0 0 325rpx;
 				height: 110rpx;

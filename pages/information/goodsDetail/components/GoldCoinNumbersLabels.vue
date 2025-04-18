@@ -43,7 +43,7 @@
   
   <!-- 求购冠号标签 -->
   <template v-if="markInfo">
-  	<view class="sub-desc">求购冠号标签</view>
+  	<view class="sub-desc">{{ pageType == 1 ? '出售' : '求购'}}冠号标签</view>
   	<view class="mark-panel">
   		<view class="mark-info">{{ markInfo }}</view>
   		<view class="price-cell"><text class="label">单价：</text><text class="price">¥<slot name="markUnitPrice"></slot></text></view>
@@ -51,8 +51,9 @@
   </template>
 </template>
 <script setup>
-import { ref, computed } from 'vue'
-
+import { ref, computed, watchEffect } from 'vue'
+import { onLoad } from "@dcloudio/uni-app"
+import { getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js' 
 const props = defineProps({
   coinList: {
     type: Array,
@@ -64,11 +65,19 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  productCategoryId: {
+    type: String,
+    default: '',
+  },
   labelInfos: {
 	type: Array,
 	default: function () {
 	  return []
 	}
+  },
+  pageType:{
+    type: Number,
+    default: 1 //1:求购 2:出售
   }
 })
 const MAP_TYPE = ref({
@@ -76,6 +85,7 @@ const MAP_TYPE = ref({
   1: '封装',
   2: '评级',
 })
+const bookNoteNumberInfoDetailList = ref([])
 
 const recognitionNumbersList = computed(() => {
 	return props.numbersStr.split('、')
@@ -84,6 +94,20 @@ const recognitionNumbersList = computed(() => {
 const markInfo = computed(() => {
 	return props.labelInfos.map(item => item.name).join('、')
 })
+
+// const getPublishSouvenirCoinOrderDetailsHandle = async() => {
+// 	const res = await getPublishSouvenirCoinOrderDetails({
+// 		bankNoteNumbers: props.numbersStr, 
+// 		productCategoryId: props.productCategoryId ,
+// 	})
+// 	bookNoteNumberInfoDetailList.value = res.data || [] 
+// }
+// watchEffect(() => {
+//   if(props.numbersStr) {
+//     getPublishSouvenirCoinOrderDetailsHandle()
+//   }
+// })
+
 </script>
 <style lang="scss" scoped>
 .coin-panel {

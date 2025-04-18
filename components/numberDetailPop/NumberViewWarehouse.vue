@@ -226,6 +226,10 @@
 			type: String,
 			default: '',
 		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
 		numberFirst: {
 			type: String,
 			default: '',
@@ -333,7 +337,7 @@
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		updateRate(updateRateForm.value).then(res => {
+		updateRate(updateRateForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			rateEdit.value = false;
@@ -344,7 +348,7 @@
 		updateRemarkForm.value.crownType = props.crownType;
 		updateRemarkForm.value.firstNumber = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		addRemark(updateRemarkForm.value).then(res => {
+		addRemark(updateRemarkForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			popRemark.value.close()
@@ -357,7 +361,7 @@
 			crownType: props.crownType,
 			number: props.numberFirst,
 			rateId: rateId.value
-		}, ifLogin.value).then(res => {
+		}, ifLogin.value, props.productCategoryId).then(res => {
 			let objData = res.data;
 			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
@@ -392,6 +396,7 @@
 		} else {
 			// console.log('类型不存在！！！')
 		}
+		console.log("props.productCategoryId: " + JSON.stringify(props.productCategoryId));
 
 		getNumDetailMethod();
 
@@ -401,7 +406,7 @@
 		matchNumber({
 			pageNum: 0,
 			pageSize: 10
-		}, searchForm.value, 1).then(res => {
+		}, searchForm.value, 1, props.productCategoryId).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
 				const newItems = res.data.rows;

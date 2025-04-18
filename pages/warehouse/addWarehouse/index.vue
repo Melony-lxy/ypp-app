@@ -209,12 +209,12 @@
 		if (isRukuLoading.value) {
 			return;
 		}
-		uni.setStorageSync('productType', addForm.value.productCategoryId);
+		// uni.setStorageSync('productType', addForm.value.productCategoryId);
 		uni.showLoading({
 			title: '加载中'
 		})
 		isRukuLoading.value = true;
-		warehousing(addForm.value).then(res => {
+		warehousing(addForm.value, addForm.value.productCategoryId).then(res => {
 			console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
@@ -230,6 +230,7 @@
 				const obj = {
 					msg: res.data.msg,
 					recordDetailId: res.data.id,
+					productCategoryId: addForm.value.productCategoryId,
 					matchSuccessList: matchSuccessListStr,
 					tag100AddedList: tag100AddedListStr,
 					tail8SameList: tail8SameListStr
@@ -245,7 +246,7 @@
 	const clickSelect = (index) => {
 		selectIndex.value = index;
 		if (index == 8) {
-			xianshType.value = '连号'
+			// xianshType.value = '连号'
 		} else {
 			xianshType.value = banknoteTypeList.value[index]
 		}
@@ -368,7 +369,7 @@
 	};
 	//号码识别接口
 	const imageTextClick = () => {
-		uni.setStorageSync('productType', addForm.value.productCategoryId);
+		// uni.setStorageSync('productType', addForm.value.productCategoryId);
 		popup.value.close();
 		isPaused.value = false;
 
@@ -413,7 +414,7 @@
 				break;
 		}
 
-		imageRecognitionText(imageForm.value).then(res => {
+		imageRecognitionText(imageForm.value, addForm.value.productCategoryId).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
@@ -452,8 +453,12 @@
 					break;
 				case ConsecutiveNumTypeEnum.CUSTOM.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
-					xianshType.value = xianshType.value + numberList.value.length + '连';
-					tishiText.value = numberList.value.length + '连' + tishiText.value;
+					let joinSHu = Number(imageForm.value.joinNum || '0');
+					let changdu = numberList.value.length || 0;
+					let yushu = changdu / joinSHu;
+
+					xianshType.value = joinSHu + '连:' + yushu + '组';
+					tishiText.value = changdu + '张';
 					break;
 				default:
 					break;

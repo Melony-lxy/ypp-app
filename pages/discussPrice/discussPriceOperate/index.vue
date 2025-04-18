@@ -17,7 +17,7 @@
 					<text class="text-mjyjjyjg">{{ifmyYijia?'卖家已拒绝该议价':'买家已拒绝该议价'}}</text>
 				</view>
 				<text v-if="!newestPrice" class="text-zxmj-wenben">卖家暂未报价</text>
-				<text v-if="newestPrice&&ifHaveReject" class="text-zxmj-wenben">最新卖价</text>
+				<text v-if="newestPrice&&ifHaveReject" class="text-zxmj-wenben">最新{{ifmyYijia?'卖':'买'}}价</text>
 				<text v-if="newestPrice&&ifHaveReject" class="text-zxmj">¥{{newestPrice}}</text>
 				<image class="image-jiantou" src="/static/images/discussPrice/yijia_xia_jiantou.png"></image>
 				<text class="text-yj-wenben">请输入您的议价</text>

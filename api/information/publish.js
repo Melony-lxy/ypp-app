@@ -87,7 +87,6 @@ export function updateNormalPublishPackage(data) {
 	})
 }
 
-
 export function publishOrderMe(params) {
 	return request({
 		url: '/publish/publish-order/me/page',
@@ -96,10 +95,18 @@ export function publishOrderMe(params) {
 	})
 }
 
-//卖盘、买盘、成交盘列表
+//纸币：卖盘、买盘、成交盘列表
 export function hotspotQuery(data) {
 	return request({
-		url: '/publish//hotspot/noToken/query',
+		url: '/publish/hotspot/noToken/query',
+		method: 'post',
+		data: data
+	})
+}
+//金银币：卖盘、买盘、成交盘列表
+export function hotspotQuerySouvenir(data) {
+	return request({
+		url: '/publish/hotspot/noToken/querySouvenir',
 		method: 'post',
 		data: data
 	})
@@ -216,3 +223,63 @@ export function purchaseOrderSave(data) {
 	})
 }
 
+//首页热点列表
+export function getHotList(data) {
+	return request({
+		url: `/publish/hotspot/noToken/hotList`,
+		method: 'post',
+		data
+	})
+}
+//热点价格
+export function getHotPrice(params) {
+	return request({
+		url: `/publish/hotspot/noToken/hotPrice`,
+		method: 'post',
+		params,
+		productType: null
+	})
+}
+
+//添加用户热点标签
+export function addUserHotTag(params, data) {
+	return request({
+		url: `/publish/hotspot/noToken/addUserHotTag`,
+		method: 'post',
+		params,
+		data
+	})
+}
+
+//获取用户热点标签
+export function getUserHotTag(params) {
+	return request({
+		url: `/publish/hotspot/noToken/userHotTag`,
+		method: 'post',
+		params
+	})
+}
+
+//删除用户热点标签
+export function delUserHotTag(params, data) {
+	return request({
+		url: `/publish/hotspot/noToken/delUserHotTag`,
+		method: 'post',
+		params,
+		data
+	})
+}
+export function getPublishSouvenirCoinOrderDetails(data) {
+	return request({
+		url: `/publish/bookNoteNumber/bookNoteNumberInfoDetail`,
+		method: 'post',
+		data
+	})
+}
+
+export function queryCacheCityAndProvince(userId) {
+	return request({
+		url: `/publish/user-behavior-tracing/noToken/queryCacheCityAndProvince/${userId}`,
+		method: 'get'
+	})
+}

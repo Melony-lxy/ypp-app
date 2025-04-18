@@ -79,27 +79,33 @@
 				<view class="title-h3">
 					<image class="img" src="/static/images/home/hot-title.png"></image>
 				</view>
-				<view class="section-box hot-info">
-					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">
-						<view class="img-cell">
-							<image class="img" src="/static/images/home/snake-note.png"></image>
+				<view class="hot-info">
+					<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
+						<view class="top-rank" v-if="index === 0"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
+						<view v-else class="top-rank"></view>
+						<view class="title">{{item.categoryName}}
+							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 						</view>
-						<view class="top-rank"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-						<view class="title">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
 					</view>
-					<view class="hot-cell" @tap="goToHot(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">
-						<view class="img-cell">
-							<image class="img" src="/static/images/home/dragon-note.png"></image>
-						</view>
+					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
 						<view style="height: 32rpx;">&nbsp;</view>
-						<view class="title">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+						<view class="title">{{item.categoryName}}
+							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+						</view>
+					</view>
+					<view class="hot-cell" v-if="ifExpectMore">
+						<image class="img" src="/static/images/home/more-hot.png" mode="heightFix"></image>
+						<view style="height: 32rpx;">&nbsp;</view>
+						<view class="more-qidai">期待更多热点...</view>
 					</view>
 				</view>
 				<!-- 出售成交 -->
 				<view class="sticky-box">
 					<view class="menu-panel">
 						<view class="sub-tab-menu">
-							<view class="menu" v-for="(item, i) in subTabMenu"  @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
+							<view class="menu" v-for="(item, i) in subTabMenu" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
 								{{ item }}
 							</view>
 						</view>
@@ -120,12 +126,7 @@
 					<DealList :dataList="dataList" :tabValue="currentSecondTab" />
 				</view>
 				<!-- 求购 -->
-				<imageList 
-					pageFrom="index" 
-					:dataList="dataList" 
-					:currentPageNo="currentPageNo" 
-					:type="2"
-					v-if="currentTabIndex === 1 && showImageList" />
+				<imageList pageFrom="index" :dataList="dataList" :currentPageNo="currentPageNo" :type="2" v-if="currentTabIndex === 1 && showImageList" />
 				<view class="view-beian">沪ICP备2024081529号-3A</view>
 			</z-paging>
 
@@ -181,7 +182,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
 	import { data } from '@/pages/information/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList } from '@/api/information/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/information/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -193,15 +194,18 @@
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
-	const subTabMenu = ref(['出售', '求购','成交'])
+	const subTabMenu = ref(['出售', '求购', '成交'])
 	const SECOND_MENU = ref(['发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
 	const currentSecondTab = ref(0)
 	const currentPageNo = ref(0)
 	const showImageList = ref(true)
 	const platform = ref('');
-	const paging = ref(null)
-	const dataList = ref([])
+	const paging = ref(null);
+	const dataList = ref([]);
+	const banknoteCategoryVOList = ref([]);
+	const souvenirCategoryVOList = ref([]);
+	const ifExpectMore = ref(false);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -213,16 +217,16 @@
 			0: ["002", "003"],
 			1: ["001"]
 		}
-		
+
 		if (currentTabIndex.value === 0) params.orderStatus = 0
-		if(currentTabIndex.value === 2)  params.orderSourceIds = _map[currentSecondTab.value]
-		const  _ajaxMap = {
+		if (currentTabIndex.value === 2) params.orderSourceIds = _map[currentSecondTab.value]
+		const _ajaxMap = {
 			0: myPublishList,
 			1: getPurchaseOrderList,
 			2: finishedOrderDetail
 		}
 		const _ajaxUrl = _ajaxMap[currentTabIndex.value]
-		const res = await _ajaxUrl(params).catch(res => { paging.value.complete([]) }) 
+		const res = await _ajaxUrl(params).catch(res => { paging.value.complete([]) })
 		if (res.code !== 200) return
 		const data = res.data
 		const list = data.rows || []
@@ -297,7 +301,7 @@
 	const oneTouchMatchPop = ref(null)
 	const goToMatchDetail = (paramVo) => {
 		// console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
+		// uni.setStorageSync('productType', paramVo.code);
 		oneTouchMatchPop.value.close();
 		uni.navigateTo({
 			url: '/pages/warehouse/numberDefaultDetail/index?productTempId=' + '' +
@@ -306,21 +310,31 @@
 	}
 
 
-	const goToHot = (paramVo) => {
-		// console.log(JSON.stringify(paramVo))
-		uni.setStorageSync('productType', paramVo.code);
+	const goToHot = (item, moneyType) => {
+		let url = ``;
+		if (moneyType === 'banknote') {
+			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${item.productCategoryId}` +
+				`&productName=${item.categoryName}` +
+				`&moneyType=${moneyType}` +
+				`&productHeaderPic=${item.adUrl}`;
+		} else if (moneyType === 'coin') {
+			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${item.categoryId}` +
+				`&categoryName=${item.categoryName}` +
+				`&specificationsName=${item.specificationsName}` +
+				`&year=${item.year}` +
+				`&moneyType=${moneyType}` +
+				`&productHeaderPic=${item.adUrl}` +
+				`&coinPublishVo=${encodeURIComponent(JSON.stringify(item))}`;
+		}
+
 		uni.navigateTo({
-			url: '/pages/hotTopic/hotTopicOperate/index?productCategoryId=' + paramVo.code
+			url: url
 		});
 	}
 	const oneTouchFindJump = () => {
 		uni.navigateTo({
 			url: '/pages/first/searchNumber/searchNumber'
 		});
-		// uni.showToast({
-		// 	icon: 'none',
-		// 	title: '一键寻号功能即将开放，敬请期待'
-		// })
 	}
 
 
@@ -418,6 +432,7 @@
 	const initData = () => {
 		uni.getSystemInfo({
 			success: (res) => {
+				// console.log("res: " + JSON.stringify(res));
 				let keyStr = res.deviceId;
 				platform.value = res.platform;
 				getSearchTimes({
@@ -432,6 +447,11 @@
 		});
 		getNoticeTop().then(res => {
 			newsList.value = res.data;
+		});
+		getHotList().then(res => {
+			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
+			souvenirCategoryVOList.value = res.data.souvenirCategoryVOList || [];
+			ifExpectMore.value = (banknoteCategoryVOList.value.length + souvenirCategoryVOList.value.length) % 2 !== 0
 		});
 	}
 	onLoad(() => {
@@ -582,35 +602,40 @@
 	}
 
 	.hot-info {
-		padding: 0 !important;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 30rpx;
+		// padding: 0 !important;
+		background: #fff;
+		border-radius: 12rpx;
+		margin: 0 28rpx 30rpx;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
 
 		.hot-cell {
 			flex: 1;
 			padding-bottom: 34rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: 36rpx 0 28rpx 0;
 
 			&:active {
 				background: #fafafa;
 			}
 
-			&:first-child {
-				border-right: 2rpx solid #F3F3F3;
+			&:nth-child(2n) {
+				border-left: 1rpx solid #D8D8D8;
 			}
 
-			.img-cell {
-				padding: 36rpx 0 20rpx;
-				text-align: center;
-
-				.img {
-					width: 234rpx;
-					height: 222rpx;
-					display: block;
-					margin: 0 auto;
-				}
+			&:nth-child(n+3) {
+				border-top: 1rpx solid #D8D8D8;
 			}
+
+
+			.img {
+				height: 232rpx;
+				display: block;
+				margin: 0 auto;
+			}
+
 
 			.top-rank {
 				background: #f7f5ef;
@@ -619,7 +644,8 @@
 				line-height: 32rpx;
 				border-radius: 6rpx;
 				font-size: 24rpx;
-				margin: 0 24rpx 10rpx;
+				margin: 20rpx 24rpx 14rpx;
+				margin-right: auto;
 
 				.top-txt {
 					display: inline-block;
@@ -642,6 +668,15 @@
 				color: #2C2E3A;
 			}
 
+			.more-qidai {
+				margin: 0 24rpx;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+				margin-right: auto;
+			}
 		}
 	}
 
@@ -716,6 +751,7 @@
 
 	.sub-tab-menu {
 		display: flex;
+
 		.menu {
 			flex: 1;
 			font-weight: 600;

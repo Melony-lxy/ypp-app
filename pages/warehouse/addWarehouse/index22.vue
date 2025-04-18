@@ -210,7 +210,7 @@
 			title: '加载中'
 		})
 		isRukuLoading.value = true;
-		warehousing(addForm.value).then(res => {
+		warehousing(addForm.value, productCategoryId.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res));
 			if (res.code == 200) {
 				uni.navigateBack({
@@ -263,15 +263,15 @@
 		imageForm.value.banknoteType = productCategoryId.value;
 	};
 	const clickAddImage = async () => {
-	    try {
+		try {
 			if (addImageLoading.value) return
 			addImageLoading.value = true;
-	        // 选择图片
-	        const chooseRes = await uni.chooseImage({
-	            count: 1,
-	            sourceType: ['album', 'camera'],
-	            sizeType: ['original']
-	        });
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sourceType: ['album', 'camera'],
+				sizeType: ['original']
+			});
 			// console.log(JSON.stringify(chooseRes));
 			let tempChoosePic = chooseRes.tempFilePaths[0];
 			if (tempChoosePic.startsWith('_doc/')) {
@@ -279,38 +279,38 @@
 					filePath: tempChoosePic
 				});
 			}
-	        // 显示加载提示
-	        uni.showLoading({ title: '上传中...' });
-	        // 根据平台判断是否需要压缩
-	        let finalImagePath;
-	        if (platform.value === 'ios') {
-	            // iOS 平台进行压缩
-	            const compressRes = await uni.compressImage({
-	                src: tempChoosePic,
-	                quality: 60
-	            });
-	            finalImagePath = compressRes.tempFilePath;
+			// 显示加载提示
+			uni.showLoading({ title: '上传中...' });
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (platform.value === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: tempChoosePic,
+					quality: 60
+				});
+				finalImagePath = compressRes.tempFilePath;
 				// console.log(JSON.stringify(compressRes));
-	        } else {
-	            // 安卓平台使用原图
-	            finalImagePath = tempChoosePic;
-	        }
-	        // 更新界面显示
-	        addImage.value = finalImagePath;
-	        shibie_image.value = finalImagePath;
-	        isSHibie.value = true;
-	        
-	        // 上传图片
-	        const url = await uploadToCloud(finalImagePath);
-	        imageForm.value.url = url;
-	        addForm.value.imageUrls[0] = url;
-	        
-	    } catch (error) {
-	        console.error('处理图片失败：', error);
-	    } finally {
-	        uni.hideLoading();
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = tempChoosePic;
+			}
+			// 更新界面显示
+			addImage.value = finalImagePath;
+			shibie_image.value = finalImagePath;
+			isSHibie.value = true;
+
+			// 上传图片
+			const url = await uploadToCloud(finalImagePath);
+			imageForm.value.url = url;
+			addForm.value.imageUrls[0] = url;
+
+		} catch (error) {
+			console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
 			addImageLoading.value = false;
-	    }
+		}
 	};
 	const closePopup = () => {
 		popup.value.close()
@@ -391,7 +391,7 @@
 		// 	formData: imageForm.value
 		// };
 		// console.log('imageData: ' + JSON.stringify(imageData))
-		imageRecognitionText(imageForm.value).then(res => {
+		imageRecognitionText(imageForm.value, productCategoryId.value).then(res => {
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;
@@ -447,7 +447,7 @@
 		uni.getSystemInfo({
 			success: function(res) {
 				// console.log(res)
-				 platform.value = res.platform; // 平台（iOS 或 Android）
+				platform.value = res.platform; // 平台（iOS 或 Android）
 			}
 		});
 		if (options) {

@@ -561,6 +561,24 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+		{
+			"path": "pages/tray/firstTrend/firstTrend",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/tray/secondTrend/secondTrend",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/tray/buySells/buySells",
+			"style": {
+				"navigationBarTitleText": ""
+			}
 		}
 	],
 
@@ -688,8 +706,8 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "", //模式名称
-			// "path": "/pages/hotTopic/hotTopicOperate/hotTopicIndex", //启动页面，必选
-			// "query": "productCategoryId=dc2456b4c0c246eeadfa8161e394f94a" //启动参数，在页面的onLoad函数里面得到
+			// "path": "/pages/tray/secondTrend/secondTrend", //启动页面，必选
+			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}
 }

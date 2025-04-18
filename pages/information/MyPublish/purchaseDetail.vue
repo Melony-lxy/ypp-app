@@ -19,7 +19,7 @@
 			</BanknotesCategory>
   
 			  <view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
-				<CoinList ref="coinListDom" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
+				<CoinList ref="coinListDom" :isCanChangePro="!isHotGoldCoin" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
 			  </view>
 		  </view>
 		  <view class="section-card">
@@ -363,6 +363,7 @@ const fininshedLoading = ref(false)
 let editItemIndex = ''
 const isProductConditionSelected = ref(false)
 const scrollBody = ref(null)
+const isHotGoldCoin = ref(false)
 const selectUnitDom = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 const isEditDisabled = ref(false) //只有 数量、单价、描述 可编辑
@@ -588,7 +589,7 @@ const validityPeriodInput = (v) => {
 }
 
 const checkChange = (props, value) => {
-	if(isEditDisabled) return
+	if(isEditDisabled.value) return
 	formData.value[props] = value
 	if(props === 'validityPeriodUnit') formData.value.validityPeriod = ''
 }
@@ -626,7 +627,7 @@ const formDataVerificationA = () => {
 	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice , msg: '请输入商品单价' },
 	  { value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity , msg: '请输入商品数量' },
 	  { value:(tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-	  { value:(tabCategoryType.value === 'paper_money') ? identifyQuantity >= minimumConfirmationQuantity: _identifyQuantity >= _minimumConfirmationQuantity, msg: '最小确认数量不能大于商数量' },
+	  { value:(tabCategoryType.value === 'paper_money') ? identifyQuantity*1 >= minimumConfirmationQuantity*1: _identifyQuantity*1 >= _minimumConfirmationQuantity*1, msg: '最小确认数量不能大于商数量' },
 	  
 	  { value:(tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 	  { value: agreeMarginRules, msg: '请同意保证金规则' },
@@ -658,7 +659,10 @@ const formDataVerificationA = () => {
 const submitPurchaseHanle = async () => {
 	const verResult = formDataVerificationA()
 	if(!verResult) return
+
 	isLoading.value = true
+	uni.showLoading({ title: '', mask: true })
+
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
 	   currentCargoStatus, shippingProvince, shippingCity, userAddressId,  delivery, tradingMarginRatio, agreeDeal } = formData.value
 	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
@@ -718,6 +722,7 @@ const submitAfter = ()=> {
 	})  
   }
   isLoading.value = false
+  uni.hideLoading()
   if(id.value) {
 	  uni.navigateTo({ url: '/pages/information/MyPublish/index?tabId=2'})
   } else {
@@ -765,6 +770,34 @@ const getPurchaseDetailHandle = async(id) => {
 }
 
 onLoad((e) => {
+	//首页热点纪念币创建
+	if(e.coinPublishVo) {
+		   isHotGoldCoin.value = true
+		   const coinPublishVo = JSON.parse(decodeURIComponent(e.coinPublishVo))
+		   const { year, categoryId,categoryName, publishGoldCoinItemDTO, type } = coinPublishVo
+		   const hotGoldCoin = {
+		        year, 
+		        categoryId, 
+		        category: publishGoldCoinItemDTO.category, 
+		        specItemList: publishGoldCoinItemDTO.specItemList, 
+		        name: categoryName, 
+		        type
+		    }
+				   
+		  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+		  formData.value.productName = hotGoldCoin.name
+		  formData.value.productCategoryType = 'gold_coin'
+		  tabCategoryType.value = 'gold_coin'
+		  normalOtherData.value.unit = '枚'
+		  const _publishGoldCoinObj = hotGoldCoin
+		  publishGoldCoinObj.value = _publishGoldCoinObj
+		
+		  nextTick(() => {
+			if (coinListDom.value) coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+		  })
+		  
+		  return
+	}
 	orderType.value = e.orderType*1 || 0
 	if(e.id) { //编辑
 	  isEditDisabled.value = true

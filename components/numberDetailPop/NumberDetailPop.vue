@@ -159,6 +159,10 @@
 			type: String,
 			default: '',
 		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
 		numberFirst: {
 			type: String,
 			default: '',
@@ -252,7 +256,7 @@
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		updateRate(updateRateForm.value).then(res => {
+		updateRate(updateRateForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			rateEdit.value = false;
@@ -263,7 +267,7 @@
 		updateRemarkForm.value.crownType = props.crownType;
 		updateRemarkForm.value.firstNumber = props.numberFirst;
 		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
-		addRemark(updateRemarkForm.value).then(res => {
+		addRemark(updateRemarkForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
 			popRemark.value.close()
@@ -276,7 +280,7 @@
 			crownType: props.crownType,
 			number: props.numberFirst,
 			rateId: rateId.value
-		}, ifLogin.value).then(res => {
+		}, ifLogin.value, props.productCategoryId).then(res => {
 			let objData = res.data;
 			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
@@ -373,7 +377,7 @@
 		flex-direction: column;
 		position: relative;
 		margin-top: 50vh;
-		
+
 
 
 		.view-pop-head {
@@ -388,8 +392,8 @@
 			z-index: 99;
 			background: #FFFFFF;
 			border-radius: 20rpx 20rpx 0rpx 0rpx;
-			
-			.view-tishi-heng{
+
+			.view-tishi-heng {
 				width: 72rpx;
 				height: 10rpx;
 				border-radius: 5rpx;
@@ -398,6 +402,7 @@
 				top: 16rpx;
 				left: 339rpx;
 			}
+
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;

@@ -136,7 +136,7 @@
 		ifShowClass3.value = false;
 		productName.value = name;
 		productCategoryId.value = id;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 	};
 	const jumpMatchNumber = () => {
 		if (number.value.length != 8) {
@@ -171,7 +171,7 @@
 		let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 		// console.log('objStr:' + objStr);
 		uni.navigateTo({
-			url: '/pages/first/matchNumber/index?objStr=' + objStr
+			url: '/pages/first/matchNumber/index?objStr=' + objStr + '&productCategoryId=' + productCategoryId.value + '&fromType=' + 1
 		});
 
 	};
@@ -216,7 +216,7 @@
 			productName.value = classfication3List.value[0].name;
 			productCategoryId.value = classfication3List.value[0].id;
 			// console.log(JSON.stringify(classfication3List.value))
-			uni.setStorageSync('productType', productCategoryId.value);
+			// uni.setStorageSync('productType', productCategoryId.value);
 		})
 	})
 </script>
