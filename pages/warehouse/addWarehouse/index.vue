@@ -246,7 +246,7 @@
 	const clickSelect = (index) => {
 		selectIndex.value = index;
 		if (index == 8) {
-			xianshType.value = '连号'
+			// xianshType.value = '连号'
 		} else {
 			xianshType.value = banknoteTypeList.value[index]
 		}
@@ -453,8 +453,12 @@
 					break;
 				case ConsecutiveNumTypeEnum.CUSTOM.code:
 					numberGroupList.map(item => numberList.value.push(...item.numberList));
-					xianshType.value = xianshType.value + numberList.value.length + '连';
-					tishiText.value = numberList.value.length + '连' + tishiText.value;
+					let joinSHu = Number(imageForm.value.joinNum || '0');
+					let changdu = numberList.value.length || 0;
+					let yushu = changdu / joinSHu;
+
+					xianshType.value = joinSHu + '连:' + yushu + '组';
+					tishiText.value = changdu + '张';
 					break;
 				default:
 					break;
