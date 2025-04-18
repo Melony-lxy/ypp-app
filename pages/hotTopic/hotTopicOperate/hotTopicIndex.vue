@@ -254,7 +254,6 @@
 		pagingHot.value.reload();
 	};
 	const goToDetail = (item) => {
-		console.log("item: " + JSON.stringify(item));
 		if (selectTab.value === 1) {
 			uni.navigateTo({
 				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
