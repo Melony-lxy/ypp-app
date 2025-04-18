@@ -62,7 +62,7 @@
 				</view>
 				<view class="view-list-box">
 					<view v-for="(item,index) in dataList">
-						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail" @click="goToDetail(item.hotId)">
+						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-black">{{item.tagName}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
@@ -80,7 +80,7 @@
 							</view>
 						</view>
 
-						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item.hotId)">
+						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
 								<view class="view-black">{{item.numbers}}</view>
 								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
@@ -95,7 +95,7 @@
 							</view>
 						</view>
 
-						<view v-if="moneyType==='coin'" class="view-list-detail" @click="goToDetail(item.hotId)">
+						<view v-if="moneyType==='coin'" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
 								<view class="view-black">{{item.name}}</view>
 								<view class="view-grey">{{item.createTime}}</view>
@@ -112,11 +112,22 @@
 
 		</z-paging>
 		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
+			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
 		<FilterTag ref="filterTagRef" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
+
+		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
+			<view class="publish-way-pop">
+				<view class="header-title-pop">
+					请选择发布方式
+					<image class="image-close" @click="closePublishWay()" src="/static/images/head/close_grey.png"></image>
+				</view>
+				<view class="view-way" @click="cilckNumberDetail()">仓库内发布</view>
+				<view class="view-way" @click="cilckJumpPublish()">仓库外发布</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -166,6 +177,7 @@
 
 	const filterTagRef = ref(null);
 	const filterTagCommonUseRef = ref(null);
+	const publishWayRef = ref(null);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -242,6 +254,7 @@
 		pagingHot.value.reload();
 	};
 	const goToDetail = (item) => {
+		console.log("item: " + JSON.stringify(item));
 		if (selectTab.value === 1) {
 			uni.navigateTo({
 				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
@@ -257,16 +270,33 @@
 		}
 	}
 
+	const closePublishWay = () => {
+		publishWayRef.value.close();
+	}
+	const clickPurchase = () => {
+		if (moneyType.value === 'banknote') {
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/purchaseDetail`
+			})
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/purchaseDetail?coinPublishVo=${coinPublishVo.value}`
+			})
+		}
+
+	}
 	const clickSell = () => {
 		if (moneyType.value === 'banknote') {
-			cilckNumberDetail();
+			publishWayRef.value.open();
 		} else {
-			cilckJumpPublish();
+			uni.navigateTo({
+				url: `/pages/information/MyPublish/detail?orderType=1&coinPublishVo=${coinPublishVo.value}`
+			})
 		}
 	};
 	const cilckJumpPublish = () => {
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=1&coinPublishVo=` + coinPublishVo.value
+			url: `/pages/information/MyPublish/detail?orderType=1`
 		})
 	}
 	const cilckNumberDetail = () => {
@@ -376,7 +406,7 @@
 
 		moneyType.value = options.moneyType;
 
-		if (options.moneyType === 'banknote') {
+		if (moneyType.value === 'banknote') {
 			productCategoryId.value = options.productCategoryId;
 			productName.value = options.productName;
 			productHeaderPic.value = options.productHeaderPic;
@@ -384,7 +414,7 @@
 			categoryId.value = options.categoryId;
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
-			year.value = Number(options.year);
+			year.value = Number(options.year || '0');
 			productHeaderPic.value = options.productHeaderPic;
 			coinPublishVo.value = options.coinPublishVo;
 			// coinPublishVo.value = JSON.parse(decodeURIComponent(options.coinPublishVo));
@@ -394,7 +424,7 @@
 		}
 
 
-		if (options.moneyType === 'banknote') {
+		if (moneyType.value === 'banknote') {
 			getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
 				hotPrice.value = res.data.price;
 				hotLabel.value = res.data.label;
@@ -406,7 +436,7 @@
 		}
 	});
 	onUnload(() => {
-		if (options.moneyType === 'banknote') {
+		if (moneyType.value === 'banknote') {
 			uni.$off('reloadGetUserHotTagMethod');
 		}
 	})
@@ -819,6 +849,55 @@
 
 				&:last-child {
 					margin-left: -42rpx;
+				}
+			}
+		}
+
+
+		.publish-way-pop {
+			width: 100vw;
+			height: 470rpx;
+			background: #FFFFFF;
+			border-radius: 32rpx 32rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+
+			.header-title-pop {
+				height: 112rpx;
+				width: 100vw;
+				font-weight: 500;
+				font-size: 32rpx;
+				color: #656565;
+				line-height: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				border-bottom: 2rpx solid #F9F9F9;
+				background: center;
+				position: relative;
+
+				.image-close {
+					width: 34rpx;
+					height: 34rpx;
+					position: absolute;
+					right: 26rpx;
+				}
+			}
+
+			.view-way {
+				width: 100vw;
+				height: 114rpx;
+				// background: #F9F9F9;
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				&:hover {
+					background: #F9F9F9;
 				}
 			}
 		}

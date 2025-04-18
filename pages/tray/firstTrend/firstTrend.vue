@@ -36,7 +36,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-box between-style" v-for="(item,index) in dataList">
+			<view class="view-box between-style" v-for="(item,index) in dataList" @click="clickJump()">
 				<view class="view-tag view-width1">{{index % 2 === 0 ?'如意号(无1347)':'如意号(无1347)igaskgklgnkn'}}</view>
 				<view class="view-chart view-width2">
 					<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
@@ -174,6 +174,11 @@
 		pagingFirstTrend.value.completeByNoMore([...tempList, ...tempList, ...tempList], false);
 	}
 
+	const clickJump = () => {
+		uni.navigateTo({
+			url: '/pages/tray/secondTrend/secondTrend'
+		})
+	}
 	const checkTab = (selectTabVo) => {
 		selectTab.value = selectTabVo;
 	}
@@ -349,7 +354,7 @@
 				}
 
 				.view-chart {
-					height: 100rpx;
+					height: 60rpx;
 				}
 
 				.view-cjj {
