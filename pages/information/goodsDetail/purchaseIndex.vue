@@ -96,7 +96,7 @@
           <view>
             <view class="user-name">{{ statisticsInfo.nickName }}</view>
             <view>
-              <image class="icon-type" :src="(statisticsInfo.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+              <image class="icon-type" :src="(statisticsInfo.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
             </view>
           </view>
         </view>
@@ -118,7 +118,7 @@
 				</view>
 			  </view>
 		     <view>
-		       <image class="icon-type" :src="(sellerData.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		       <image class="icon-type" :src="(sellerData.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 		     </view>
 		   </view>
 		 </view>
@@ -132,7 +132,7 @@
 			   </view>
 			 </view>
 		     <view>
-		       <image class="icon-type" :src="(buyerData.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+		       <image class="icon-type" :src="(buyerData.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 		     </view>
 		   </view>
 		 </view>
@@ -237,6 +237,7 @@ const bannerHeight = ref(0)
 const isFixedBanner = ref(false)
 const statisticsInfo = ref({
 	verificationType: '',
+	businessType: '',
 	nickName: ''
 })
 const _orderStatus = ref('')
@@ -311,8 +312,8 @@ onPageScroll((e) => {
 const getPayUrl = () => {
   if(dataObj.value.transactionMode === 0) return ''
   const _publishOrderId = publishOrderId.value
-  const { nickName, verificationType } = statisticsInfo.value
-  const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+  const { nickName, verificationType, businessType } = statisticsInfo.value
+  const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
   return url
 }
 
@@ -322,8 +323,8 @@ const saleConfirm = () => {
 		return
 	}
 	const _publishOrderId = publishOrderId.value
-	const { nickName, verificationType } = statisticsInfo.value
-	const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
+	const { nickName, verificationType, businessType } = statisticsInfo.value
+	const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 	uni.navigateTo({ url })
 }
 

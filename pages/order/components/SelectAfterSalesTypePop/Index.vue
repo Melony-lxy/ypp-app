@@ -79,7 +79,7 @@
           <custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :isNeedEdit="false"
             :uploadUrl="formData.submitAfterReasonPictUrls.join(',')" />
           <!-- 仅退款可以修改金额 -->
-          <view class="ver-mid item-row" v-if="formData.reason == 23">
+          <view class="ver-mid item-row" v-if="formData.reason == 23 && data.transactionMode">
             <view class="label">申请退款金额</view>
             <view class="value">
               <input class="input" v-model="refundPrice" placeholder="请输入" />
@@ -121,7 +121,8 @@
               <view class="label">退款总金额</view>
               <view class="value">¥{{ data.totalPrice }}</view>
             </view>
-            <view class="marginAmountTip">*当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ data.marginAmount
+		    <view v-if="data.transactionMode == 0" class="marginAmountTip">*当前商品为<text style="color:#FF5500">非担保</text>且包含保证金的交易，售后成功保证金原路返还至您的账号，藏品货款请您自行联系卖家。</view>
+            <view class="marginAmountTip" v-else>*当前商品为保证金交易，其中部分货款<text style="color:#FF5500">（共{{ data.marginAmount
                 }}元）</text>为商品交易的保证金，也将原路返还至您的账户。</view>
           </block>
           <!-- 与描述不符，物品损坏 -->
