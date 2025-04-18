@@ -81,18 +81,14 @@
 				</view>
 			</view>
 			<view class="view-charts">
-				<!-- <view class="view-kx">
-					<qiun-data-charts type="candle" canvasId="klineChart" :opts="klineOpts" :chartData="klineData" :ontouch="true" :onzoom="true" @touchmove="touchStartKline" @scrollLeft="scrollLeftKline" @complete="completeKline" />
+				<!-- <canvas canvas-id="kline_chart_9877" id="kline_chart_9877" @touchstart="touchstart" @touchmove="touchmove" @touchend="touchend" :style="{width: `${screenWidth}px`, height: `${190*1}px`}"></canvas> -->
+				<!-- <canvas canvas-id="column_chart_1685" id="column_chart_1685" @touchstart="touchstart" @touchmove="touchmove" @touchend="touchend" :style="{width: `${screenWidth}px`, height: `${100*1}px`}"></canvas> -->
+				<view class="view-kx">
+					<qiun-data-charts type="candle" :opts="klineOpts" :chartData="klineData" :disableScroll="true" :ontouch="true" :onzoom="true" />
 				</view>
-				<view class="view-zhu">
-					<qiun-data-charts type="column" canvasId="volumeChart" :opts="volumeOpts" :chartData="volumeData" :ontouch="true" @complete="completeVolume" />
+				<!-- <view class="view-zhu">
+					<qiun-data-charts type="column" :opts="volumeOpts" :chartData="volumeData" :disableScroll="true" :ontouch="true" :onzoom="true" />
 				</view> -->
-				<!-- K线图 -->
-				<canvas canvas-id="kline_chart_9877" id="kline_chart_9877" class="view-kx"></canvas>
-
-				<!-- 柱状图 -->
-				<canvas canvas-id="column_chart_1685" id="column_chart_1685" class="view-zhu"></canvas>
-
 			</view>
 			<view class="between-style view-cs-qg">
 				<view>求购</view>
@@ -131,18 +127,24 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted } from 'vue';
+	import { ref, reactive, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import uCharts from '@/uni_modules/qiun-data-charts/js_sdk/u-charts/u-charts.js';
+	const instance = getCurrentInstance();
+
+	var uChartsInstance = {};
+
 	const pagingSecondTrend = ref(null);
-	const dataList = ref([]);
+	const dataList = ref([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
 	const selectTab = ref(1);
+	const pixelRatio = ref(1);
+	const screenWidth = ref(375);
+
 
 	// const klineChartRef = ref(null);
 	// const volumeChartRef = ref(null);
-	const uChartsInstance = ref({});
 
 	const ifUp = ref(1);
 	const classBigMap = {
@@ -351,15 +353,14 @@
 			]
 		}]
 	});
-
-	// K线配置
 	const klineOpts = reactive({
-		padding: [15, 15, 0, 15],
+		padding: [15, 0, 0, 0],
+		onzoom: true,
 		enableScroll: true,
 		enableMarkLine: true,
 		dataLabel: false,
 		xAxis: {
-			itemCount: 40,
+			itemCount: 30,
 			labelCount: 4,
 			scrollShow: false,
 			disableGrid: false,
@@ -388,20 +389,36 @@
 					day: [5, 10, 30],
 					color: ['#1890ff', '#2fc25b', '#f04864']
 				}
-			}
-		}
-	});
 
-	// 成交量配置
+			},
+			markLine: {
+				type: "dash",
+				dashLength: 5,
+				data: [{
+						value: 2150,
+						lineColor: "#f04864",
+						showLabel: true
+					},
+					{
+						value: 2350,
+						lineColor: "#f04864",
+						showLabel: true
+					}
+				]
+			}
+		},
+	});
 	const volumeOpts = reactive({
 		color: ["#1890FF", "#91CB74", "#FAC858", "#EE6666", "#73C0DE", "#3CA272", "#FC8452", "#9A60B4", "#ea7ccc"],
-		padding: [15, 15, 0, 15],
+		padding: [15, 0, 10, 0],
+		onzoom: true,
 		enableScroll: true,
 		dataLabel: false,
 		legend: {
 			show: false
 		},
 		xAxis: {
+			disabled: true,
 			disableGrid: false,
 			itemCount: 40,
 			labelCount: 4,
@@ -409,8 +426,10 @@
 			gridEval: 10
 		},
 		yAxis: {
-			disabled: true,
-			disableGrid: false
+			disableGrid: false,
+			data: [{
+				min: 0
+			}]
 		},
 		extra: {
 			column: {
@@ -418,55 +437,147 @@
 				activeBgColor: "#000000",
 				activeBgOpacity: 0.08
 			}
-		}
+		},
 	});
-
-	const touchStartKline = (e) => {
-		// console.log("touchKline--e: " + JSON.stringify(e));
-	}
-	const scrollLeftKline = (e) => {
-		// console.log("scrollLeftKline--e: " + JSON.stringify(e));
-	}
-	const completeKline = (e) => {
-		// console.log("completeKline--e: " + JSON.stringify(e));
-	}
-	const completeVolume = (e) => {
-		// console.log("completeKline--e: " + JSON.stringify(e));
-
-	}
-
-
 	// 初始化 K 线图
-	const initKLineChart = () => {
-		const ctx = uni.createCanvasContext('kline_chart_9877');
-		uChartsInstance.value['kline_chart_9877'] = new uCharts({
-			type: "candle",
-			width: 750 * 2,
-			height: 150,
-			animation: true,
-			context: ctx,
-			background: "#F8F8F8",
-			...klineOpts,
-			...klineData.value
-		});
-		console.log("uChartsInstance.value: " + JSON.stringify(uChartsInstance.value));
+	// const initKLineChart = () => {
+	// 	const ctx = uni.createCanvasContext('kline_chart_9877');
+	// 	uChartsInstance['kline_chart_9877'] = new uCharts({
+	// 		type: "candle",
+	// 		width: screenWidth.value,
+	// 		height: 190 * 1,
+	// 		animation: true,
+	// 		canvas2d: true,
+	// 		context: ctx,
+	// 		padding: [15, 0, 0, 0],
+	// 		// onzoom: true,
+	// 		touchMoveLimit: 10,
+	// 		enableScroll: true,
+	// 		enableMarkLine: true,
+	// 		dataLabel: false,
+	// 		xAxis: {
+	// 			itemCount: 40,
+	// 			labelCount: 4,
+	// 			scrollShow: true,
+	// 			disableGrid: false,
+	// 			gridEval: 10
+	// 		},
+	// 		legend: {
+	// 			show: false
+	// 		},
+	// 		yAxis: {
+	// 			// disabled: true,
+	// 			disableGrid: false,
+	// 			splitNumber: 5,
+	// 			format: 'yAxisDemo'
+	// 		},
+	// 		extra: {
+	// 			candle: {
+	// 				color: {
+	// 					upLine: '#f04864',
+	// 					upFill: '#f04864',
+	// 					downLine: '#2fc25b',
+	// 					downFill: '#2fc25b'
+	// 				},
+	// 				average: {
+	// 					show: true,
+	// 					name: ['MA5', 'MA10', 'MA30'],
+	// 					day: [5, 10, 30],
+	// 					color: ['#1890ff', '#2fc25b', '#f04864']
+	// 				}
 
-	};
+	// 			},
+	// 			markLine: {
+	// 				type: "dash",
+	// 				dashLength: 5,
+	// 				data: [{
+	// 						value: 2150,
+	// 						lineColor: "#f04864",
+	// 						showLabel: true
+	// 					},
+	// 					{
+	// 						value: 2350,
+	// 						lineColor: "#f04864",
+	// 						showLabel: true
+	// 					}
+	// 				]
+	// 			}
+	// 		},
+	// 		...klineData.value
+	// 	});
+
+	// };
 
 	// 初始化柱状图
-	const initBarChart = () => {
-		const ctx = uni.createCanvasContext('column_chart_1685');
-		volumeChartRef.value['column_chart_1685'] = new uCharts({
-			type: "column",
-			width: 750 * 2,
-			height: 100,
-			animation: true,
-			context: ctx,
-			background: "#F8F8F8",
-			...volumeOpts,
-			...volumeData.value
-		});
-	};
+	// const initBarChart = () => {
+	// 	const ctx = uni.createCanvasContext('column_chart_1685');
+
+
+	// 	uChartsInstance['column_chart_1685'] = new uCharts({
+	// 		type: "column",
+	// 		context: ctx,
+	// 		width: screenWidth.value * 1,
+	// 		height: 100 * 1,
+	// 		animation: true,
+	// 		color: ["#1890FF", "#91CB74", "#FAC858", "#EE6666", "#73C0DE", "#3CA272", "#FC8452", "#9A60B4", "#ea7ccc"],
+	// 		padding: [15, 0, 10, 0],
+	// 		// onzoom: true,
+	// 		touchMoveLimit: 10,
+	// 		enableScroll: true,
+	// 		dataLabel: false,
+	// 		legend: {
+	// 			show: false
+	// 		},
+	// 		xAxis: {
+	// 			disabled: true,
+	// 			disableGrid: false,
+	// 			itemCount: 40,
+	// 			labelCount: 4,
+	// 			scrollShow: true,
+	// 			gridEval: 10
+	// 		},
+	// 		yAxis: {
+	// 			disableGrid: false,
+	// 			data: [{
+	// 				min: 0
+	// 			}]
+	// 		},
+	// 		extra: {
+	// 			column: {
+	// 				categoryGap: 2,
+	// 				activeBgColor: "#000000",
+	// 				activeBgOpacity: 0.08
+	// 			}
+	// 		},
+	// 		...volumeData.value
+	// 	});
+
+
+	// };
+
+	// const touchstart = (e) => {
+	// 	// console.log("touchstart---e: " + JSON.stringify(e));
+	// 	console.log("e.target.id: " + JSON.stringify(e.target.id));
+	// 	uChartsInstance['kline_chart_9877'].scrollStart(e);
+	// 	uChartsInstance['column_chart_1685'].scrollStart(e);
+	// };
+	// const touchmove = (e) => {
+	// 	// console.log("touchmove---e: " + JSON.stringify(e));
+	// 	console.log("e.target.id: " + JSON.stringify(e.target.id));
+	// 	uChartsInstance['kline_chart_9877'].scroll(e);
+	// 	uChartsInstance['column_chart_1685'].scroll(e);
+	// };
+	// const touchend = (e) => {
+	// 	// console.log("touchend---e: " + JSON.stringify(e));
+	// 	console.log("e.target.id: " + JSON.stringify(e.target.id));
+	// 	uChartsInstance['kline_chart_9877'].scrollEnd(e);
+	// 	uChartsInstance['kline_chart_9877'].touchLegend(e);
+	// 	uChartsInstance['kline_chart_9877'].showToolTip(e);
+
+	// 	uChartsInstance['column_chart_1685'].scrollEnd(e);
+	// 	uChartsInstance['column_chart_1685'].touchLegend(e);
+	// 	uChartsInstance['column_chart_1685'].showToolTip(e);
+	// };
 
 
 
@@ -481,13 +592,21 @@
 	}
 
 	onMounted(() => {
-		initKLineChart();
-		initBarChart();
-		// let cWidth = uni.upx2px(750);
-		// let cHeight = uni.upx2px(500);
-		// console.log("----------------------cWidth: " + JSON.stringify(cWidth));
-		// console.log("-----------------------cHeight: " + JSON.stringify(cHeight));
+		// initKLineChart();
+		// initBarChart();
 	});
+	onLoad(() => {
+		uni.getSystemInfo({
+			success: function(res) {
+				console.log(res)
+				pixelRatio.value = res.pixelRatio;
+				screenWidth.value = res.screenWidth;
+
+			}
+		});
+
+
+	})
 </script>
 
 <style scoped lang="scss">
@@ -592,6 +711,7 @@
 		.view-body {
 			width: 100vw;
 			flex: 1;
+			overflow-y: hidden;
 
 			.view-ms-tou {
 				display: flex;
@@ -707,17 +827,23 @@
 			.view-charts {
 				width: 100vw;
 				// height: 539rpx;
-				overflow-x: auto;
+				// height: 1000rpx;
+				// overflow-x: auto;
+				// border: 1rpx solid;
+				display: flex;
+				flex-direction: column;
 
 				.view-kx {
-					// height: 382rpx;
+					height: 380rpx;
 					width: 100vw;
-					border: 1rpx solid;
+					// overflow-x: auto;
+					// border: 1rpx solid;
 				}
 
 				.view-zhu {
-					// height: 200rpx;
-
+					height: 200rpx;
+					width: 100vw;
+					// overflow-x: auto;
 					// border: 1rpx solid;
 				}
 			}
