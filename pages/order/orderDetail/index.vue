@@ -90,9 +90,10 @@
 			<block v-if="dataInfo.needMargin">
 			<view class="order-item">
 			  <label>保证金:</label>
-			  <view class="value price">¥{{ dataInfo.marginAmount }}</view>
+			  <view class="value price" :class="!dataInfo.transactionMode && 'red'">¥{{ dataInfo.marginAmount }}</view>
 			</view>
-			<view class="tradingMargin-tip">*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
+			<view class="tradingMargin-tip" v-if="!dataInfo.transactionMode && dataInfo.needMargin">*当前商品为<text style="color:#FF5500;">非担保</text>且包含保证金的交易，只需支付商品交易保证金，藏品货款请您自行联系商家支付。</view>
+			<view class="tradingMargin-tip" v-else>*当前商品交易为保证金交易，将以部分货款<text style="color:#FF5500;">（共{{ dataInfo.marginAmount }}元）</text>做为商品交易的保证金。</view>
 			</block>
             <view class="order-item">
               <label>订单编号:</label>
@@ -707,7 +708,7 @@ onLoad((e) => {
   overflow-y: scroll;
   -webkit-overflow-scrolling: touch;
 
-
+  .red { color: #FF5500 !important;}
   .card-section {
     background: #fff;
     border-radius: 12rpx;

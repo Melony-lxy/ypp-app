@@ -91,7 +91,7 @@
 	  pageSize,
 	  userId: otherUserId.value
 	}
-	
+	if(!otherUserId.value) return
 	if(currentTabIndex === 0) params.orderStatus = 0
 	const  _ajaxMap = {
 		0: myPublishList,
@@ -125,14 +125,20 @@
 	 const _chatId = e.chatId || ''
 	 otherUserId.value = userId
 	 chatId.value = _chatId
+	 if(otherUserId.value) {
+	   statisticsOrderCountAndAmountHandle(otherUserId.value) 
+	 }
+	 
 	 
 	 if(!e.userId && e.chatId) {
+	   dataList.value = []
 	   const res = await getUserIdByChatId({ chatId: e.chatId })
 	   console.log(res)
 	   otherUserId.value = res.data
 	   paging.value.reload()
+	   statisticsOrderCountAndAmountHandle(otherUserId.value)
 	 }
-	 statisticsOrderCountAndAmountHandle(otherUserId.value)
+	 
 	 vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
   })
 </script>

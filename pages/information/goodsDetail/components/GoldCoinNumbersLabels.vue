@@ -43,7 +43,7 @@
   
   <!-- 求购冠号标签 -->
   <template v-if="markInfo">
-  	<view class="sub-desc">求购冠号标签</view>
+  	<view class="sub-desc">{{ pageType == 1 ? '出售' : '求购'}}冠号标签</view>
   	<view class="mark-panel">
   		<view class="mark-info">{{ markInfo }}</view>
   		<view class="price-cell"><text class="label">单价：</text><text class="price">¥<slot name="markUnitPrice"></slot></text></view>
@@ -74,6 +74,10 @@ const props = defineProps({
 	default: function () {
 	  return []
 	}
+  },
+  pageType:{
+    type: Number,
+    default: 1 //1:求购 2:出售
   }
 })
 const MAP_TYPE = ref({

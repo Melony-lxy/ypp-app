@@ -19,7 +19,7 @@
 			</BanknotesCategory>
   
 			  <view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
-				<CoinList ref="coinListDom" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
+				<CoinList ref="coinListDom" :isCanChangePro="!isHotGoldCoin" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
 			  </view>
 		  </view>
 		  <view class="section-card">
@@ -363,6 +363,7 @@ const fininshedLoading = ref(false)
 let editItemIndex = ''
 const isProductConditionSelected = ref(false)
 const scrollBody = ref(null)
+const isHotGoldCoin = ref(false)
 const selectUnitDom = ref(null)
 const publishPackageItemDTOList = ref([]) // 打包出售包含冠号
 const isEditDisabled = ref(false) //只有 数量、单价、描述 可编辑
@@ -769,6 +770,34 @@ const getPurchaseDetailHandle = async(id) => {
 }
 
 onLoad((e) => {
+	//首页热点纪念币创建
+	if(e.coinPublishVo) {
+		   isHotGoldCoin.value = true
+		   const coinPublishVo = JSON.parse(decodeURIComponent(e.coinPublishVo))
+		   const { year, categoryId,categoryName, publishGoldCoinItemDTO, type } = coinPublishVo
+		   const hotGoldCoin = {
+		        year, 
+		        categoryId, 
+		        category: publishGoldCoinItemDTO.category, 
+		        specItemList: publishGoldCoinItemDTO.specItemList, 
+		        name: categoryName, 
+		        type
+		    }
+				   
+		  formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
+		  formData.value.productName = hotGoldCoin.name
+		  formData.value.productCategoryType = 'gold_coin'
+		  tabCategoryType.value = 'gold_coin'
+		  normalOtherData.value.unit = '枚'
+		  const _publishGoldCoinObj = hotGoldCoin
+		  publishGoldCoinObj.value = _publishGoldCoinObj
+		
+		  nextTick(() => {
+			if (coinListDom.value) coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+		  })
+		  
+		  return
+	}
 	orderType.value = e.orderType*1 || 0
 	if(e.id) { //编辑
 	  isEditDisabled.value = true

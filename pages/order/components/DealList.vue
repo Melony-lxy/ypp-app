@@ -7,7 +7,16 @@
         <view class="count">{{ item.totalCount }}{{ item.orderUnit || '张'}}</view>
         <view class="price">¥{{ (item.totalPrice/item.totalCount).toFixed(2) || 0 }}</view>
       </view>
-      <view class="role-panel">
+	  <template v-if="getNumbersInfo(item).hasValue">
+		 <view class="tags-row" v-if="getNumbersInfo(item).tagNameList.length">
+			<text class="tags" v-for="tags in getNumbersInfo(item).tagNameList" v-show="tags">{{ tags }}</text>
+		 </view>
+		 <view class="crownNumbers" v-if="getNumbersInfo(item).numbers">{{ getNumbersInfo(item).numbers }}</view>
+	  </template>
+	  <template v-else>
+		<view class="descDetails" v-if="item.descDetails">{{ item.descDetails }}</view> 
+	  </template>
+  <!--    <view class="role-panel">
         <view class="role-cell">
           <view class="avatar">
             <text class="mark">卖</text>
@@ -23,14 +32,14 @@
           </view>
           <view class="nick-name">{{ item.buyerNickName }}</view>
         </view>
-      </view>
+      </view> -->
     </view>
-    <!-- <view v-if="!props.dataList.length" class="noData">暂无数据</view> -->
   </view>
 </template>
 
 <script setup>
 import { ref, reactive } from "vue"
+import { getPublishPackageItemDTOList } from '@/utils/common.js'
 const props = defineProps({
   tabValue: {
     type: Number,
@@ -43,6 +52,24 @@ const props = defineProps({
 	}  
   }
 })
+
+const getNumbersInfo = (item) => {
+   const { crownNumbers = [], labelInfos = '' } = item
+   let numbers = ''
+   const tagNameList = crownNumbers.map(item => item.tagName)
+   const labelInfosList = labelInfos ? JSON.parse(labelInfos).map(item => item.name) : []
+   for(let i = 0; i< crownNumbers.length; i++) {
+	  const row = crownNumbers[i]
+	  const dot = (i !== crownNumbers.length - 1) ? '、' : ''
+	  numbers += getPublishPackageItemDTOList(row.crownType, row.numDetails) + dot
+   }
+   
+   return {
+	  tagNameList: tagNameList.length ? tagNameList : labelInfosList,
+	  numbers,
+	  hasValue: tagNameList.length || labelInfosList.length || numbers
+   }	
+}
 
 const goToDetail = (item) => {
 	const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus } = item
@@ -60,24 +87,64 @@ const goToDetail = (item) => {
 }
 .deal-list {
   .item-row {
-    padding: 28rpx 0;
+    padding: 24rpx 0;
     border-bottom: 1px solid #F3F3F3;
 
     &:last-child {
       border-bottom: none;
     }
-
+	.descDetails {
+		font-size: 26rpx;
+		color: #ABABAB;
+		margin-top: 4rpx;
+	}
+	.tags-row {
+	  margin-top: 8rpx;
+	  .tags {
+		 font-size: 26rpx;
+		 color: #BF7D2B;
+		 background: #FFF0DC;
+		 border-radius: 4rpx;
+		 height: 38rpx;
+		 line-height: 38rpx;
+		 display: inline-block;
+		 padding: 0 8rpx;
+		 margin: 10rpx 10rpx 0 0;
+	  }
+	}
+	.crownNumbers {
+		margin-top: 18rpx;
+		font-size: 24rpx;
+		color: #ABABAB;
+		height: 30rpx;
+		line-height: 30rpx;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		font-weight: 400;
+		font-size: 24rpx;
+		color: #ABABAB;
+		-webkit-box-orient: vertical;
+	}
     .top-info {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18rpx;
+      
 
       .title {
-        width: calc(50% + 25rpx);
+        width: calc(50% + 15rpx);
+		margin-right: 10rpx;
         font-weight: 400;
         font-size: 28rpx;
         color: #2C2E3A;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
       }
 
       .count {

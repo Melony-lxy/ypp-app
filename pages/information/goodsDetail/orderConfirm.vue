@@ -48,41 +48,59 @@
           <view class="value">包邮</view>
         </view>
       </view>
-
-      <view class="card-section price-detail">
+	  <!-- 非担保交易有保证金 -->
+      <view class="card-section price-detail" v-if="dataObj.transactionMode == 0">
+		<view style="font-weight: 600;font-size: 28rpx;color: #2C2E3A; margin-bottom: 10rpx;">价格明细</view>
         <view class="item-row">
           <view class="label">藏品总价</view>
           <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
         </view>
         <view class="item-row">
-          <view class="label">保证金</view>
+          <view class="label">需支付保证金</view>
           <view class="value orange">
 			  <block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
 			  <block v-else>无</block>
 		</view>
         </view>
-        <view class="item-row">
-          <view class="label">邮费</view>
-          <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view>
-        </view>
-        <view class="item-row">
-          <view class="label">合计</view>
-          <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
-        </view>
         <view class="tip">
-          *当前商品交易为保证金交易，将以部分货款<text class="orange">（共{{ dataObj.tradingMarginAmount }}元）</text>做为商品交易的保证金。
+		  *当前商品为<text class="orange" style="font-weight: normal;">非担保</text>且包含保证金的交易，只需支付商品交易保证金，藏品货款请您自行联系商家支付。
         </view>
       </view>
-
+	  
+	  <view class="card-section price-detail" v-if="dataObj.transactionMode">
+	    <view class="item-row">
+	      <view class="label">藏品总价</view>
+	      <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+	    </view>
+	    <view class="item-row">
+	      <view class="label">保证金</view>
+	      <view class="value orange">
+	  			  <block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+	  			  <block v-else>无</block>
+	  		</view>
+	    </view>
+	    <view class="item-row">
+	      <view class="label">邮费</view>
+	      <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view>
+	    </view>
+	    <view class="item-row">
+	      <view class="label">合计</view>
+	      <view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+	    </view>
+	    <view class="tip">
+	      *当前商品交易为保证金交易，将以部分货款<text class="orange">（共{{ dataObj.tradingMarginAmount }}元）</text>做为商品交易的保证金。
+	    </view>
+	  </view>
+	  
     </view>
 	<!-- 实名认证pop -->
 	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 	 </custom-confirm>
     <view class="fixed-bottom" v-if="dataObj">
-      <button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
+      <button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">{{ dataObj.transactionMode == 0 ? '支付保证金' : '立即支付'}}</button>
     </view>
-	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price=" dataObj.totalSellingPrice" />
+	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
 	 <AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
   </view>
 </template>

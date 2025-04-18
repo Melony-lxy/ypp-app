@@ -2,7 +2,7 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar> {{ (orderType == 2 ) ? '发布求购' : '发布详情' }}</custom-nav-bar>
+    <custom-nav-bar> {{ (orderType == 2 ) ? '发布求购' : '发布出售' }}</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
@@ -153,7 +153,7 @@
 		   <block v-if="(orderType == 1 || orderType == 4) && (tabCategoryType === 'paper_money') && selectTagsList.length">
 
 		   			<view class="section-card" v-if="markInfo">
-		   			  <view class="title-h1">发布求购冠号详情</view>
+		   			  <view class="title-h1">发布出售冠号详情</view>
 		   			  <view class="pack-cell">
 		   			    <view class="pro-info">
 		   			      <view class="img-box">
@@ -849,6 +849,7 @@ const formDataVerificationA = () => {
       { value: identifyQuantity, msg: '请输入数量' },
       { value: productName, msg: '' },
       { value: agreeMarginRules, msg: '请同意保证金规则' },
+	  { value: (formData.value.currentCargoStatus == 1 )? formData.value.lastSentDays : true, msg: '请输入期货最晚发货天数' },
       { value: shippingProvince, msg: '请选择发货地区' },
       { value: validityPeriod, msg: '请输入有效期时间' },
       { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
@@ -900,8 +901,8 @@ const submitHandle = async() => {
 	params.unit = unit
 	
 	if(tabCategoryType.value === 'paper_money') {
-		// params.numbers = recognitionNumbers.value
-		params.numbers ='J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433'
+		params.numbers = recognitionNumbers.value
+		//params.numbers ='J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433'
 		params.labelInfos = JSON.stringify(selectTagsList.value)
 	}
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
