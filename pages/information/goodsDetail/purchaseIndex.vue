@@ -142,7 +142,7 @@
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
 		
-		<GoldCoinNumbersLabels :coinList="coinList" :labelInfos="dataObj.labelInfos">
+		<GoldCoinNumbersLabels :coinList="coinList" :pageType="2" :labelInfos="dataObj.labelInfos">
 			<template v-slot:markUnitPrice>{{ dataObj.transactionUnitPrice }}</template>
 		</GoldCoinNumbersLabels>
       </view>

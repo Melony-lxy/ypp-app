@@ -143,7 +143,7 @@
 		<view class="desc" v-if="dataObj.descriptionDetails">{{ dataObj.descriptionDetails }}</view>
 		<view v-else style="color: #999; padding: 12rpx 0 30rpx;">暂无数据</view>
 		
-		<GoldCoinNumbersLabels v-if="dataObj" :productCategoryId="dataObj.productCategoryId" :coinList="coinList" :labelInfos="dataObj.labelInfos || []">
+		<GoldCoinNumbersLabels v-if="dataObj" :pageType="1" :productCategoryId="dataObj.productCategoryId" :coinList="coinList" :labelInfos="dataObj.labelInfos || []">
 			<template v-slot:markUnitPrice>{{ dataObj.transactionUnitPrice }}</template>
 		</GoldCoinNumbersLabels>
 		
@@ -325,7 +325,7 @@ onPageScroll((e) => {
   isFixedBanner.value = !!(e.scrollTop > bannerHeight.value)
 })
 const getPayUrl = () => {
-  if(dataObj.value.transactionMode === 0) return ''
+  if(dataObj.value.transactionMode === 0 && !dataObj.value.needTradeMargin) return ''
   const _publishOrderId = publishOrderId.value
   const { nickName, verificationType } = statisticsInfo.value
   const url = `/pages/information/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${verificationType}`
@@ -333,7 +333,8 @@ const getPayUrl = () => {
 }
 
 const buyHandle = () => {
-  if(dataObj.value.transactionMode === 0) {
+   const { transactionMode, needTradeMargin } = dataObj.value
+  if(transactionMode === 0 && !needTradeMargin) {
 	// 需要实名认证
 	if(!isAuthenticationBank.value) {
 		authPopDom.value.open()
