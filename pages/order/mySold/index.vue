@@ -106,13 +106,19 @@
               <view class="time" v-else>
 				<block v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
 				  发货剩余时间:
-				  <uni-countdown
-				    style="display: inline-block;"
-					:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
-					:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
-					:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
-					:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
-					:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+				  <template v-if="item[idefOrderInfoVO(item.orderSource)].currentCargoStatus && diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d > 3">
+					  {{ diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d }}天
+				  </template>
+				  <template v-else>
+					  <uni-countdown
+					    style="display: inline-block;"
+					  	:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+					  	:day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
+					  	:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
+					  	:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
+					  	:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+				  </template>
+				  
 				</block>
 				<text v-else>该订单已超时请您尽快发货</text>
 			  </view>

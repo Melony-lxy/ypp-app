@@ -87,7 +87,6 @@ export function updateNormalPublishPackage(data) {
 	})
 }
 
-
 export function publishOrderMe(params) {
 	return request({
 		url: '/publish/publish-order/me/page',
@@ -275,5 +274,12 @@ export function getPublishSouvenirCoinOrderDetails(data) {
 		url: `/publish/bookNoteNumber/bookNoteNumberInfoDetail`,
 		method: 'post',
 		data
+	})
+}
+
+export function queryCacheCityAndProvince(userId) {
+	return request({
+		url: `/publish/user-behavior-tracing/noToken/queryCacheCityAndProvince/${userId}`,
+		method: 'get'
 	})
 }

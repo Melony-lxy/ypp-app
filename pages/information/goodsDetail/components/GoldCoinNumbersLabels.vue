@@ -51,8 +51,9 @@
   </template>
 </template>
 <script setup>
-import { ref, computed } from 'vue'
-
+import { ref, computed, watchEffect } from 'vue'
+import { onLoad } from "@dcloudio/uni-app"
+import { getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js' 
 const props = defineProps({
   coinList: {
     type: Array,
@@ -61,6 +62,10 @@ const props = defineProps({
     }
   },
   numbersStr: {
+    type: String,
+    default: '',
+  },
+  productCategoryId: {
     type: String,
     default: '',
   },
@@ -76,6 +81,7 @@ const MAP_TYPE = ref({
   1: '封装',
   2: '评级',
 })
+const bookNoteNumberInfoDetailList = ref([])
 
 const recognitionNumbersList = computed(() => {
 	return props.numbersStr.split('、')
@@ -84,6 +90,20 @@ const recognitionNumbersList = computed(() => {
 const markInfo = computed(() => {
 	return props.labelInfos.map(item => item.name).join('、')
 })
+
+// const getPublishSouvenirCoinOrderDetailsHandle = async() => {
+// 	const res = await getPublishSouvenirCoinOrderDetails({
+// 		bankNoteNumbers: props.numbersStr, 
+// 		productCategoryId: props.productCategoryId ,
+// 	})
+// 	bookNoteNumberInfoDetailList.value = res.data || [] 
+// }
+// watchEffect(() => {
+//   if(props.numbersStr) {
+//     getPublishSouvenirCoinOrderDetailsHandle()
+//   }
+// })
+
 </script>
 <style lang="scss" scoped>
 .coin-panel {

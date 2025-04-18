@@ -220,8 +220,11 @@
 				<view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">&nbsp;</view>
 			    <block v-else>
 					<view class="time" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
-	
 							卖家发货剩余时间:
+							<template v-if="item[idefOrderInfoVO(item.orderSource)].currentCargoStatus && diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d > 3">
+								{{ diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d }}天
+							</template>
+							<template v-else>
 							<uni-countdown
 							style="display: inline-block;"
 							:show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" 
@@ -229,6 +232,7 @@
 							:hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" 
 							:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" 
 							:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+							</template>
 					</view>
 					<template v-else>
 						<view class="wy-tip" v-if="item[idefOrderInfoVO(item.orderSource)].needMargin">
@@ -245,7 +249,7 @@
 				</block>
 				<block v-else>
 					<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-					<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒发货</button>
+					<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)])">提醒发货</button>
 				</block>
 		    </view>
 		  </block>
@@ -340,12 +344,18 @@
 	<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 	<!-- 选择售后类型pop -->
 	<SelectAfterSalesTypePop v-if="isShowAfterSales" ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
+	
+	<!-- 期货提示pop -->
+	<custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
+	  当前商品为期货，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
+	</custom-confirm>
   </view>
 </template>
 <script setup>
 import { ref, nextTick } from "vue";
 import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
 import { platformIntervention, urgShipAfterSaleItems } from '@/api/order/order.js'
+import moment from 'moment'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -689,7 +699,19 @@ const remidMarginPay = async(orderCode) => {
   })	
 }
 //提醒发货
-const remindDeliverGoods = async(orderCode) => {
+const currentCargoDom = ref(null)
+const _sentExpireTime = ref('')
+const remindDeliverGoods = async(item) => {
+   const { orderCode, nowTimeStamp, sentExpireTimeStamp, currentCargoStatus, sentExpireTime } = item
+   if(currentCargoStatus) { //期货
+	 const days = diffTime(nowTimeStamp, sentExpireTimeStamp).d
+	 if(days >= 2) {
+		 _sentExpireTime.value = moment(sentExpireTime).format('YYYY年MM月DD日')
+		currentCargoDom.value.open()
+		return
+	 }
+   }
+   
    const res = await urgSentItem({ orderCode })	
    if(res.code !== 200) return
    uni.showToast({

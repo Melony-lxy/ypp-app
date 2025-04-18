@@ -113,7 +113,7 @@
 			 	<view v-else class="mark-desc">{{ markInfo }}</view>
 			 </view>
 			 
-		     <view class="numbers-box" v-if="recognitionNumbersList.length">
+	<!-- 	     <view class="numbers-box" v-if="recognitionNumbersList.length">
 		       <uni-collapse>
 		         <uni-collapse-item title-border="none" :border="false" :open="true">
 		           <template v-slot:title>
@@ -124,40 +124,31 @@
 		               {{ cell }}<template v-if="_i !== recognitionNumbersList.length - 1">、</template>
 		             </text>
 		           </view>
-		<!-- 		   <view class="sub-detail">
-				     <view>参考单价:¥70.00</view>
-				     <view>数量:8张</view>
-				   </view> -->
 		         </uni-collapse-item>
 		       </uni-collapse>
-		     </view>
-			<view class="numbers-box" v-if="bookNoteNumberInfoDetailList.length">
-			       <uni-collapse>
-			         <uni-collapse-item title-border="none" :border="false" :open="true">
+		     </view> -->
+			<template v-if="bookNoteNumberInfoDetailList.length">
+			<view class="pack-title">打包出售包含冠号</view>
+			<view class="numbers-box">
+			    <uni-collapse>
+			         <uni-collapse-item title-border="none" :border="false" :open="true" v-for="(item, i) in bookNoteNumberInfoDetailList" :key="`note-${i}`">
 			           <template v-slot:title>
-			             <view class="merge-title">散钞带4</view>
+			             <view class="merge-title">{{ item.horizontalTagName}}</view>
 			           </template>
 			           <view class="numbers-info">
-						   J012345671、J012345671、J012345671、J012345671、J012345671、J012345671
+						   <text class="cell-numbers" v-for="(cell, _i) in getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList, true)" :key="`cee-${_i}`">
+						     {{ cell }}<template v-if="_i !== getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList, true).length - 1">、</template>
+						   </text>
 			           </view>
 					   <view class="sub-detail">
-					     <view>参考单价:¥70.00</view>
-					     <view>数量:8张</view>
+					    <!-- <view>参考单价:¥70.00</view> -->
+					     <view>数量:{{ item.productQuantity }}{{ getUnitByNumType(item.consecutiveNumType) }}</view>
 					   </view>
 			         </uni-collapse-item>
-			       </uni-collapse>
-			     </view> 
-			 
-	<!-- 		 <view class="pack-title">打包出售包含冠号</view>
-			 <view class="pack-numbers">
-				<view class="notes">散钞带4</view> 
-				<view class="numbers-control">J012345671、J012345671、J012345671、J012345671、J012345671、J012345671、…</view>
-				<view class="sub-detail">
-				  <view>参考单价:¥70.00</view>
-				  <view>数量:8张</view>
-				</view>
-			 </view> -->
-			 
+			    </uni-collapse>
+			</view> 
+			</template> 
+			
 		   </view>
 		   <block v-if="(orderType == 1 || orderType == 4) && (tabCategoryType === 'paper_money') && selectTagsList.length">
 
@@ -338,7 +329,7 @@
 			   style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
 			   class="input" 
 			   type="number" 
-			   v-model="formData.deliverGoodsDay" 
+			   v-model="formData.lastSentDays" 
 			   placeholder="输入订单交易后最晚发货天数">
 		  </view>
 		</view>
@@ -468,7 +459,7 @@ import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
 import SelectUnit from './components/SelectUnit.vue'
 import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
-import { getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js' 
+import { getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/information/publish.js' 
 import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import ChangePaperArg from './components/ChangePaperArg.vue'
@@ -525,13 +516,13 @@ const productConditionList = ref([
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
 const cargoStatusList = ref([
 	{name: '现货', value: 0 }, 
-	// {name: '期货 ', value: 1 },
+	{name: '期货 ', value: 1 },
 ])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
 const formData = ref({
-	deliverGoodsDay: '',
+	lastSentDays: '',
 	productCategoryId: '',
 	productCategoryType: '',
 	productName: '',
@@ -560,49 +551,7 @@ const normalOtherData = ref({
 	unit: ''
 })
 
-const bookNoteNumberInfoDetailList = ref([
-        {
-            "consecutiveNumType": 1,
-            "horizontalTagId": "h00000",
-            "horizontalTagName": "带4",
-            "productQuantity": 8,
-            "headTailBookNoteNumDetailsList": [
-                {
-                    "firstNumber": "J002908401",
-                    "lastNumber": "J002908401"
-                },
-                {
-                    "firstNumber": "J002908402",
-                    "lastNumber": "J002908402"
-                },
-                {
-                    "firstNumber": "J002908403",
-                    "lastNumber": "J002908403"
-                },
-                {
-                    "firstNumber": "J002908404",
-                    "lastNumber": "J002908404"
-                },
-                {
-                    "firstNumber": "J002908405",
-                    "lastNumber": "J002908405"
-                },
-                {
-                    "firstNumber": "J002908406",
-                    "lastNumber": "J002908406"
-                },
-                {
-                    "firstNumber": "J002908407",
-                    "lastNumber": "J002908407"
-                },
-                {
-                    "firstNumber": "J002908408",
-                    "lastNumber": "J002908408"
-                }
-            ],
-            "souvenirCoinNumber": 8
-        }
-    ])
+const bookNoteNumberInfoDetailList = ref([])
 // //求购额外数据
 // const normalOtherData = ref({
 // 	transactionUnitPrice: 0,
@@ -638,9 +587,10 @@ const updateNumbersMethod = (mergedNumList) => {
 
  const getPublishSouvenirCoinOrderDetailsHandle = async(bankNoteNumbers) => {
 	//const test = "J002746501、J002746502、J002746503、J002746504、J002746505、J002746506、J002746507、J002746508、J002746509、J002746510"
-	//const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410"
-	const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408"
-	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers: test, productCategoryId: formData.value.productCategoryId })
+	// const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433"
+	// const test = "J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408"
+	const res = await getPublishSouvenirCoinOrderDetails({ bankNoteNumbers, productCategoryId: formData.value.productCategoryId })
+	bookNoteNumberInfoDetailList.value = res.data || []
  }
  /****** END ******/
 /****** 更改纪念钞属性 Start ******/
@@ -678,7 +628,7 @@ const getUnit = (v) => {
   normalOtherData.value.unit = v
 }
 const cargoStatusChange = (value) => {
-  if(value == 0) { formData.value.deliverGoodsDay = '' }
+  if(value == 0) { formData.value.lastSentDays = '' }
   checkChange('currentCargoStatus', value)	
 }
 const areaList = ref([])
@@ -765,6 +715,13 @@ const markInfo = computed(() => {
   return selectTagsList.value.map(item => item.name).join('、')
 })
 
+const queryCacheCityAndProvinceHandle = async() => {
+	const vuex_user_Id = uni.getStorageSync('storage_data').vuex_user_Id
+	const res = await queryCacheCityAndProvince(vuex_user_Id)
+	const { shippingProvince, shippingCity } = res.data
+	formData.value.shippingProvince = shippingProvince
+	formData.value.shippingCity = shippingCity
+}
 //鉴定机构
 const upateAppraisalIn = (_o) => {
 	const {id, name } = _o
@@ -943,7 +900,8 @@ const submitHandle = async() => {
 	params.unit = unit
 	
 	if(tabCategoryType.value === 'paper_money') {
-		params.numbers = recognitionNumbers.value
+		// params.numbers = recognitionNumbers.value
+		params.numbers ='J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433'
 		params.labelInfos = JSON.stringify(selectTagsList.value)
 	}
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
@@ -1028,6 +986,7 @@ const gePublishDetailHandle = async(id) => {
   if(orderType.value == 1) { 
 	tabCategoryType.value = 'paper_money'
 	if(data.numbers) {
+	  getPublishSouvenirCoinOrderDetailsHandle(data.numbers)
 	  recognitionNumbers.value = data.numbers
 	  recognitionTotalNums.value = data.numbers.split('、').length
 	  recognitionNumbersList.value = data.numbers.split('、')
@@ -1052,33 +1011,11 @@ onLoad((e) => {
 	 * 普通订单 pages/information/MyPublish/detail?orderType=1
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
-   //热点纪念币创建
+   if(!e.id) queryCacheCityAndProvinceHandle()
+   //首页热点纪念币创建
    if(e.coinPublishVo) {
 	   isHotGoldCoin.value = true
 	   const coinPublishVo = JSON.parse(decodeURIComponent(e.coinPublishVo))
-	   console.log(coinPublishVo)
-	   
-	   // {
-	   //     "type": "gold_coin",
-	   //     "categoryName": "2024年中国甲辰(龙)年150克银币",
-	   //     "categoryUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2024%E7%86%8A%E7%8C%AB/150%E5%85%8B%E9%93%B6%E5%B8%81.png",
-	   //     "adUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/hot/souvenir_hot.jpg",
-	   //     "year": 2024,
-	   //     "categoryId": "67ea646256466b9d69baa776",
-	   //     "specificationsName": "150克银币",
-	   //     "publishGoldCoinItemDTO": {
-	   //         "categoryId": "67ea646256466b9d69baa776",
-	   //         "category": "中国甲辰(龙)年",
-	   //         "specItemList": [
-	   //             {
-	   //                 "categoryId": "67ea646256466b9d69baa776",
-	   //                 "specificationsName": "150克银币",
-	   //                 "coinSet": false,
-	   //                 "imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2024%E4%B8%AD%E5%9B%BD%E7%94%B2%E8%BE%B0(%E9%BE%99)%E5%B9%B4%2F150%E5%85%8B%E9%93%B6%E5%B8%81.png"
-	   //             }
-	   //         ]
-	   //     }
-	   // }
 	   const { year, categoryId,categoryName, publishGoldCoinItemDTO, type } = coinPublishVo
 	   const hotGoldCoin = {
 	        year, 
@@ -1163,25 +1100,6 @@ onLoad((e) => {
 	color: #ABABAB;
 	margin-bottom: 20rpx;
   }
-  .pack-numbers {
-	background: #F8F8F8;
-	border-radius: 12rpx;
-	padding: 28rpx 20rpx;
-	margin-bottom: 20rpx;
-	.notes {
-		font-weight: 600;
-		font-size: 28rpx;
-		color: #2C2E3A;
-		margin-bottom: 20rpx;
-	}
-	.numbers-control {
-		font-size: 28rpx;
-		color: #2C2E3A;
-		line-height: 38rpx;
-		margin-bottom: 10rpx;
-	}
-
-  }
   .numbers-box {
 	margin-top: 20rpx;
 	.sub-detail {
@@ -1195,11 +1113,12 @@ onLoad((e) => {
 	    .uni-collapse {
 		  margin-bottom: 20rpx;
 		}
-		.uni-collapse {
-		  background: #F8F8F8;
-		  border-radius: 12rpx;
-		  padding: 20rpx;
-		} 
+		.uni-collapse-item { 
+			margin-bottom: 20rpx;  
+			background: #F8F8F8;
+			border-radius: 12rpx;
+			padding: 20rpx;
+		 }
 		.uni-collapse-item__wrap {
 			background: none;
 		}

@@ -2,16 +2,16 @@
   <view class="bank-notes-box">
     <view class="top-info">
       <view class="title-h3">
-        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName }}</text>
-        <image class="icon" src="/static/images/information/money-icon.png"></image>
-        <text class="relate-price">
+        <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName || data.horizontalTagName }}</text>
+        <image v-if="data.refrenceUnitPrice" class="icon" src="/static/images/information/money-icon.png"></image>
+        <text class="relate-price" v-if="data.refrenceUnitPrice">
 			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.refrenceUnitPrice || data.referencePrice }}</template>
 		</text>
 		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="openEyePrice">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>
       </view>
       <view class="count-info">数量:{{ data.productQuantity || data.quantity }}{{ getUnitByNumType(data.consecutiveNumType || data.crownType) }}</view>
       <view class="mark-row">
-        <view class="right">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
+        <view class="right" v-if="data.transactionUnitPrice">单价: <text class="price">¥{{ data.transactionUnitPrice || data.unitPrice || '-' }}</text></view>
 		<view v-if="isShowSafePrice" class="view-ref-price" @click="viewPrice">查看参考价格<uni-icons color="#BF7D2B" type="right" size="14"></uni-icons></view>
       </view>
     </view>
