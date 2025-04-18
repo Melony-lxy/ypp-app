@@ -3,8 +3,8 @@
     <view class="top-info">
       <view class="title-h3">
         <text class="big">{{ data.bankNoteNumberTags || data.noteNumberTags || data.tagName || data.horizontalTagName }}</text>
-        <image v-if="data.refrenceUnitPrice" class="icon" src="/static/images/information/money-icon.png"></image>
-        <text class="relate-price" v-if="data.refrenceUnitPrice">
+        <image class="icon" v-show="data.referencePrice" src="/static/images/information/money-icon.png"></image>
+        <text class="relate-price" v-if="data.referencePrice">
 			参考单价: <template v-if="!isSafePrice || !isShowSafePrice">¥{{ data.refrenceUnitPrice || data.referencePrice }}</template>
 		</text>
 		<text class="safe-price" v-if="isShowSafePrice && isSafePrice" @click="openEyePrice">* * *<image class="eyesIcon" src="/static/images/information/eyes.png"></image></text>

@@ -221,7 +221,7 @@
 			    <block v-else>
 					<view class="time" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
 							卖家发货剩余时间:
-							<template v-if="item[idefOrderInfoVO(item.orderSource)].currentCargoStatus && diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d > 3">
+							<template v-if="item[idefOrderInfoVO(item.orderSource)].currentCargoStatus && diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d > 2">
 								{{ diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d }}天
 							</template>
 							<template v-else>
@@ -244,7 +244,7 @@
 			</view>
 		    <view class="action-row">
 				<!-- 非担保交易 -->
-				<block v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
+				<block v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 && !item[idefOrderInfoVO(item.orderSource)].needMargin">
 				  <button class="btn btn-confirm" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>	
 				</block>
 				<block v-else>
@@ -256,7 +256,7 @@
           <!-- 待签收 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
             <view class="action-row">
-			  <template v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0">
+			  <template v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 && !item[idefOrderInfoVO(item.orderSource)].needMargin">
 				 <button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button> 
 			  </template>
 			  <template v-else>
@@ -500,9 +500,9 @@ const goDetailPage = (orderSource, infoVO) => {
 /** 支付 */
 const toPay = (item) => {
   const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
-  const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
+  const { totalPrice, orderCode, marginAmount, transactionMode } = item[idefOrderInfoVO(item.orderSource)]
   payInfo.value.orderCode = orderCode
-  payInfo.value.price = totalPrice
+  payInfo.value.price = (transactionMode == 0) ? marginAmount : totalPrice
   payInfo.value.payHave = true
 }
 

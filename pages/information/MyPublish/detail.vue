@@ -278,7 +278,7 @@
           </view>
         </view>
 		
-       <view class="cell-row-spe" v-if="formData.transactionMode">
+       <view class="cell-row-spe">
           <view class="label">
 			  交易保证金 
 			 <view @click="handlePrivacy(5, '保证金说明')" style="display: inline-block;">
@@ -292,7 +292,7 @@
             </view>
           </view>
         </view>
-		<block v-if="formData.transactionMode && formData.needTradeMargin == 1">
+		<block v-if="formData.needTradeMargin == 1">
         <view class="progress-box">
           <view class="progress-value">
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
@@ -302,7 +302,7 @@
         </view>
         <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
         </block>
-		<view v-if="formData.transactionMode"><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
+		<view><label class="check-box" :class="formData.agreeMarginRules && 'active'" @click="formData.agreeMarginRules = !formData.agreeMarginRules"><text class="check-icon"></text>同意保证金规则</label></view>
 	  </view>
 	
       <view class="section-card" style="padding-bottom: 4rpx;">
@@ -322,6 +322,11 @@
 			</view>
 		 </view>
         </view>
+<!-- 		{{ startDate }} == {{ endDate}}
+		<picker mode="date" :value="formData.lastSentDate" start="2025-04-18" end="2025-05-05" @change="bindDateChange">
+			 <view class="uni-input">111{{formData.lastSentDate}}</view>
+		</picker> -->
+
 		<view class="fh-item" v-if="formData.currentCargoStatus == 1" style="margin-top: -12rpx; padding-top: 0; background: #fff;">
 		  <view class="left">最晚发货时间<view style="color: #ABABAB;font-size: 24rpx;">(最长90天)</view></view>
 		  <view class="right" style="flex: 1;">
@@ -464,6 +469,7 @@ import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 import ChangePaperArg from './components/ChangePaperArg.vue'
 import config from '@/config.js'
+import moment from 'moment'
 import { format } from 'echarts'
 import Recognition from '@/components/recognition/Recognition.vue'
 import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
@@ -516,13 +522,14 @@ const productConditionList = ref([
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
 const cargoStatusList = ref([
 	{name: '现货', value: 0 }, 
-	{name: '期货 ', value: 1 },
+	// {name: '期货 ', value: 1 },
 ])
 // const agreeDeal = ref(true)
 const progressList = ref([5, 10, 15]) //5, 10, 15, 20
 const uploadImg = ref(null)
 const formData = ref({
 	lastSentDays: '',
+	lastSentDate: '',
 	productCategoryId: '',
 	productCategoryType: '',
 	productName: '',
@@ -634,6 +641,15 @@ const cargoStatusChange = (value) => {
 const areaList = ref([])
 const getArea = (v, name) => {
   areaList.value = v
+}
+
+const startDate = ref('')
+const endDate = ref('')
+const years = [2025, 2026]
+const months = [1, 2,3]
+const days = [1, 2]
+const bindDateChange = () => {
+	
 }
 
 const updatePublishPackageItem = (item) => {
@@ -850,6 +866,7 @@ const formDataVerificationA = () => {
       { value: productName, msg: '' },
       { value: agreeMarginRules, msg: '请同意保证金规则' },
 	  { value: (formData.value.currentCargoStatus == 1 )? formData.value.lastSentDays : true, msg: '请输入期货最晚发货天数' },
+	  { value: (formData.value.currentCargoStatus == 1 )? (formData.value.lastSentDays*1 <= 90) : true, msg: '期货最长发货时间90天' },
       { value: shippingProvince, msg: '请选择发货地区' },
       { value: validityPeriod, msg: '请输入有效期时间' },
       { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
@@ -1005,6 +1022,7 @@ const gePublishDetailHandle = async(id) => {
   formData.value.appraisalInstitutionId =  data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 }
 
+
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
 	// getPurchaseDetailHandle(1909093542508695552)
@@ -1054,7 +1072,16 @@ onLoad((e) => {
 		}
 	  })
 	}
-	if(e.orderType == 1 || e.orderType == 4) return
+
+	if(e.orderType == 1 || e.orderType == 4) {
+		cargoStatusList.value = [
+			{name: '现货', value: 0 }, 
+			{name: '期货 ', value: 1 }
+		]
+		startDate.value = moment().format('YYYYY-MM-DD')
+		endDate.value = moment().add(90,'days').format('YYYYY-MM-DD')
+		return
+	}
 	if(!e.id && orderType.value === 0) { //发布订单新建
 	  const _params = JSON.parse(decodeURIComponent(e.sellVo))
 	  const { productTempId,productName, numbers, productCategoryId } = _params
