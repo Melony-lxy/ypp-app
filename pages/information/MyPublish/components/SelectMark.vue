@@ -85,13 +85,14 @@ const init = () => {
 	selectTagsList.value = []
 	selectTagsId.value = []
 }
-const openPop = (v) => {
+const openPop = (v, productCategoryId) => {
+  alert(productCategoryId)
   tabValue.value = 0
   selectTagsList.value = v
   selectTagsId.value = v.map(item => item.id)
   popup.value.open()
   if(data.value) return
-  getLoongBanknoteTagsHandle()
+  getLoongBanknoteTagsHandle(productCategoryId)
   data.value = v
 }
 
@@ -101,8 +102,8 @@ const closePop = () => {
   popup.value.close()
 }
 
-const getLoongBanknoteTagsHandle = async() => {
-  const res = await getLoongBanknoteTags()
+const getLoongBanknoteTagsHandle = async(productCategoryId) => {
+  const res = await getLoongBanknoteTags(productCategoryId)
   noteTagsMap.value = res.data
 }
 

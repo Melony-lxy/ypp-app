@@ -322,23 +322,35 @@
 			</view>
 		 </view>
         </view>
-<!-- 		{{ startDate }} == {{ endDate}}
-		<picker mode="date" :value="formData.lastSentDate" start="2025-04-18" end="2025-05-05" @change="bindDateChange">
-			 <view class="uni-input">111{{formData.lastSentDate}}</view>
-		</picker> -->
-
-		<view class="fh-item" v-if="formData.currentCargoStatus == 1" style="margin-top: -12rpx; padding-top: 0; background: #fff;">
-		  <view class="left">最晚发货时间<view style="color: #ABABAB;font-size: 24rpx;">(最长90天)</view></view>
-		  <view class="right" style="flex: 1;">
-			  <input
-			   style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
-			   class="input" 
-			   type="number" 
-			   v-model="formData.lastSentDays" 
-			   placeholder="输入订单交易后最晚发货天数">
-		  </view>
-		</view>
-
+		<template v-if="formData.currentCargoStatus == 1">
+			<view class="scroll-tab-menu" style="margin-bottom: 30rpx; display: inline-block;">
+			  <view class="menu-item" v-for="(item, i) in cargoTabMenuList" :class="currentCargoIndex === i && 'active'"
+			    @click="cargoTabChange(i)" :key='`menu-${i}`'>
+			    <text class="name">{{ item }}</text>
+			  </view>
+			</view>
+			<view v-if="currentCargoIndex == 0" class="fh-item" style="margin-top: -12rpx; padding-top: 0; background: #fff;">
+			  <view class="left">最晚发货时间<view style="color: #ABABAB;font-size: 24rpx;">(最长90天)</view></view>
+			  <view class="right" style="flex: 1;">
+				  <input
+				   style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" 
+				   class="input" 
+				   type="number" 
+				   v-model="formData.lastSentDays" 
+				   placeholder="输入订单交易后最晚发货天数">
+			  </view>
+			</view>
+			<view v-if="currentCargoIndex == 1" class="fh-item" style="margin-top: -12rpx; padding-top: 0; background: #fff;">
+			  <view class="left">最晚发货日期<view style="color: #ABABAB;font-size: 24rpx;">(最长90天)</view></view>
+			  <view class="right" style="flex: 1;" @click="">
+				 <picker mode="date" :value="formData.lastSentDate" :start="startDate" :end="endDate" @change="bindDateChange">
+					<view v-if="formData.lastSentDate" style="color:#333;">{{ moment(formData.lastSentDate).format('YYYY-MM-DD') }}</view>
+					<view v-else>请选择最晚发货发货日期</view>
+				 </picker>
+			  </view>
+			</view>
+        </template>
+		
         <view class="fh-item">
           <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
           <view class="right">
@@ -520,6 +532,7 @@ const productConditionList = ref([
 	{name: '部分瑕疵 ', value: 5 },
 ])
 const validityPeriodList = ref([{name: '天 ', value: 1 }, {name: '小时', value: 0 }])
+const cargoTabMenuList = ref(['最晚发货时间', '最晚发货日期'])
 const cargoStatusList = ref([
 	{name: '现货', value: 0 }, 
 	// {name: '期货 ', value: 1 },
@@ -534,7 +547,7 @@ const formData = ref({
 	productCategoryType: '',
 	productName: '',
 	productCondition: '',
-	priceModel: 0, //价格模式 0一口价 1:议价
+	priceModel: 0, //价格模式 0一口价 1:议git价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
 	needTradeMargin: true, //交易保证金
 	descriptionDetails: '', //描述
@@ -643,13 +656,16 @@ const getArea = (v, name) => {
   areaList.value = v
 }
 
+const currentCargoIndex = ref(0)
 const startDate = ref('')
 const endDate = ref('')
-const years = [2025, 2026]
-const months = [1, 2,3]
-const days = [1, 2]
-const bindDateChange = () => {
-	
+const bindDateChange = (v) => {
+  formData.value.lastSentDate = moment(v.detail.value).format('YYYY-MM-DD')	
+}
+const cargoTabChange = (i) => {
+	currentCargoIndex.value = i
+	formData.value.lastSentDays = ''
+	formData.value.lastSentDate = ''
 }
 
 const updatePublishPackageItem = (item) => {
@@ -725,7 +741,7 @@ const getMark = (v) => {
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
 	const _v = Object.assign(selectTagsList.value)
-	markDom.value.openPop(_v)
+	markDom.value.openPop(_v, formData.value.productCategoryId)
 }
 const markInfo = computed(() => {
   return selectTagsList.value.map(item => item.name).join('、')
@@ -865,8 +881,8 @@ const formDataVerificationA = () => {
       { value: identifyQuantity, msg: '请输入数量' },
       { value: productName, msg: '' },
       { value: agreeMarginRules, msg: '请同意保证金规则' },
-	  { value: (formData.value.currentCargoStatus == 1 )? formData.value.lastSentDays : true, msg: '请输入期货最晚发货天数' },
-	  { value: (formData.value.currentCargoStatus == 1 )? (formData.value.lastSentDays*1 <= 90) : true, msg: '期货最长发货时间90天' },
+	  { value: (formData.value.currentCargoStatus == 1 )? (formData.value.lastSentDays ||  formData.value.lastSentDate) : true, msg: '请输入期货最晚发货天数或时间' },
+	  { value:  formData.value.lastSentDays ? (formData.value.lastSentDays*1 <= 90) : true, msg: '期货最长发货时间90天' },
       { value: shippingProvince, msg: '请选择发货地区' },
       { value: validityPeriod, msg: '请输入有效期时间' },
       { value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
@@ -1000,6 +1016,8 @@ const gePublishDetailHandle = async(id) => {
 	  normalOtherData.value.identifyQuantity = identifyQuantity
 	  normalOtherData.value.transactionUnitPrice = transactionUnitPrice
 	  normalOtherData.value.unit = unit
+	  
+	  currentCargoIndex.value = (data.lastSentDate) ? 1 : 0
   }
   if(orderType.value == 1) { 
 	tabCategoryType.value = 'paper_money'
@@ -1078,8 +1096,8 @@ onLoad((e) => {
 			{name: '现货', value: 0 }, 
 			{name: '期货 ', value: 1 }
 		]
-		startDate.value = moment().format('YYYYY-MM-DD')
-		endDate.value = moment().add(90,'days').format('YYYYY-MM-DD')
+		startDate.value = moment().format('YYYY-MM-DD')
+		endDate.value = moment().add(90,'days').format('YYYY-MM-DD')
 		return
 	}
 	if(!e.id && orderType.value === 0) { //发布订单新建
@@ -1108,6 +1126,12 @@ onLoad((e) => {
   	display: flex;
   	justify-content: space-between;
   	align-items: center;
+   }
+   .scroll-tab-menu {
+	    .menu-item { 
+		  display: inline-block; 
+		  width: auto !important; 
+	    }
    }
   .editArg {
   	font-weight: 600;

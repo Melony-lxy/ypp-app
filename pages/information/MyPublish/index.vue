@@ -8,6 +8,14 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
+<!-- 	<view class="sub-menu">
+	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="currentPurchaseMenu=i" :class="currentPurchaseMenu === i && 'active'">
+	     {{ sub }} <uni-icons v-if="i===1" type="right" size="12"></uni-icons>
+	   </view>
+	</view>
+	<view class="third-menu">
+		<view class="row" v-for="tMenu in thirdPurchaseMenu" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
+	</view> -->
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
@@ -218,7 +226,14 @@ const confirmPopDom = ref(null)
 const deletePopDom = ref(null)
 const dataList = ref([])
 const currentId = ref('')
+const currentPurchaseMenu = ref(0)
+const thirdPurchaseValue = ref(0)
+const purchaseSubMenu = ['普通求购','大盘求购']
+const thirdPurchaseMenu = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
 
+const tMenuChange = (id) => {
+	thirdPurchaseValue.value = id
+}
 // orderType 0 打包 1:纸币普通发布 4:金币的普通发布
 const editPrice = () => {
   editPricePop.value.open()
@@ -326,6 +341,72 @@ onLoad((e) => {
   overflow: hidden;
   background: #F8F8F8;
   
+  .sub-menu {
+	background: #fff;
+	 padding: 14rpx 15rpx 20rpx;
+	 
+	 .sub-pur-menu {
+		 display: inline-block;
+		 height: 50rpx;
+		 line-height: 50rpx;
+		 background: #F8F8F8;
+		 border-radius: 8rpx;
+		 padding: 0 28rpx;
+		 font-weight: 400;
+		 font-size: 26rpx;
+		 color: #2C2E3A;
+		 margin-right: 32rpx;
+		 .uni-icons {
+			transform:  rotate(90deg);
+			display: inline-block;
+		 }
+		 &.active {
+			background: #FFF0DC;
+			font-weight: 600;
+			color: #BF7D2B;
+			
+			.uni-icons:before { color: #BF7D2B;}
+		 }
+	 }
+  }
+  .third-menu {
+	  background: #fff;
+	  padding: 0 28rpx;
+	  border-top: 2rpx solid #F3F3F3;
+	  overflow: hidden;
+	  
+	  .row {
+		padding: 32rpx 0;
+		position: relative;
+		color: #2C2E3A;
+		font-size: 28rpx;
+		margin-bottom: -2rpx;
+		
+		&:before {
+			content: '';
+			position: absolute;
+			left: 0;
+			width: 90%;
+			bottom: 0;
+			height: 2rpx;
+			background: #F3F3F3;
+		}
+		&.active {
+			 color: #BF7D2B;
+			 &:after {
+				content: '';
+				position: absolute;
+				right: 10rpx;
+				top: 50rpx;
+				background:url(/static/images/information/checked-icon.png);
+				width: 24rpx;
+				height: 23rpx;
+				display: block;
+				background-size: 100% 100%;
+			 }	
+		}
+	  }
+  }
   .scroll-tab-menu { display: flex; }
   .menu-item {
     // width: 50% !important;
