@@ -10,7 +10,7 @@
     </view>
 <!-- 	<view class="sub-menu" v-if="current===2">
 	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
-	     {{ sub }} <uni-icons v-if="i===1" type="right" size="12"></uni-icons>
+	     {{ sub }} <uni-icons v-if="i===1" @click="togglePop" type="right" size="12"></uni-icons>
 	   </view>
 	</view>
 	<view class="pop-panel" v-if="currentPurchaseMenu===1 && showThirdMenu">
@@ -234,10 +234,13 @@ const showThirdMenu = ref(false)
 const purchaseSubMenu = ['普通求购','大盘求购']
 const thirdPurchaseMenu = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
 
+const togglePop = () => {
+	showThirdMenu.value = !showThirdMenu.value
+}
 const subMenuChange = (i) => {
 	currentPurchaseMenu.value = i
-	showThirdMenu.value = !!(i===1)
-		
+	//showThirdMenu.value = !!(i===1)
+	showThirdMenu.value = false	
 }
 const tMenuChange = (id) => {
 	thirdPurchaseValue.value = id
