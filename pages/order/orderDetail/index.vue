@@ -26,7 +26,9 @@
         <view class="address">{{ dataInfo.address }}</view>
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
 		<view v-if="dataInfo.currentCargoStatus" style="font-size:24rpx;color: #BF7D2B; margin: 10rpx 0 0 30rpx;">
-			该商品为期货，最晚发货时间: {{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')}}
+			该商品为期货，最晚发货时间: 
+			{{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') 
+									   : (dataInfo.lastSentDate ? dataInfo.lastSentDate : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')) }}
 		</view>
       </view>
 

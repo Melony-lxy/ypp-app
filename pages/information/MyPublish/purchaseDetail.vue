@@ -520,7 +520,7 @@ const getMark = (v) => {
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
 	const _v = Object.assign(selectTagsList.value)
-	markDom.value.openPop(_v)
+	markDom.value.openPop(_v, formData.value.productCategoryId)
 }
 const markInfo = computed(() => {
   return selectTagsList.value.map(item => item.name).join('、')
