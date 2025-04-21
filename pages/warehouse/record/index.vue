@@ -114,7 +114,7 @@
 	}
 
 	const queryList = (pageNo, pageSize) => {
-		let params = { pageNo, pageSize, match: match.value, newlyAddedTag100: newlyAddedTag100.value };
+		let params = { pageNum: pageNo, pageSize, match: match.value, newlyAddedTag100: newlyAddedTag100.value };
 		productWarehousingRecordPageList(params, productCategoryId.value).then(res => {
 			if (res.code == 200) {
 				const newItems = res.data.rows || [];

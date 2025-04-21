@@ -34,6 +34,7 @@
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getTrends, getLoongBanknoteEvaluates } from '@/api/product/select.js';
 	const groupId = ref('');
+	const productCategoryId = ref('');
 	const dataObj = ref(null);
 	const tagList = ref([{
 			name: '1周',
@@ -184,32 +185,31 @@
 	};
 
 	onLoad((options) => {
-		if (options) {
-			groupId.value = options.groupId || "";
-			getLoongBanknoteEvaluates(groupId.value).then(res => {
-				dataObj.value = res.data;
-				getServerData(tagList.value[0].name, tagList.value[0].type);
-			})
-			getTrends(groupId.value).then(res => {
-				time.value = res.data.time;
-				name.value = res.data.name;
-				price.value = res.data.price;
-				let trendPrice = res.data.priceVariance;
-				if (trendPrice > 0) {
-					priceColor.value = '#E74932';
-					imageSrc.value = '/static/images/price/priceTrend/up.png';
-					priceVariance.value = '+' + trendPrice;
-				} else if (trendPrice < 0) {
-					priceColor.value = '#00AD72';
-					imageSrc.value = '/static/images/price/priceTrend/down.png';
-					priceVariance.value = '-' + trendPrice;
-				} else {
-					priceColor.value = '#2C2E3A';
-					imageSrc.value = '';
-					priceVariance.value = '+' + trendPrice;
-				}
-			})
-		}
+		groupId.value = options.groupId || "";
+		productCategoryId.value = options.productCategoryId || "";
+		getLoongBanknoteEvaluates(groupId.value, productCategoryId.value).then(res => {
+			dataObj.value = res.data;
+			getServerData(tagList.value[0].name, tagList.value[0].type);
+		})
+		getTrends(groupId.value, productCategoryId.value).then(res => {
+			time.value = res.data.time;
+			name.value = res.data.name;
+			price.value = res.data.price;
+			let trendPrice = res.data.priceVariance;
+			if (trendPrice > 0) {
+				priceColor.value = '#E74932';
+				imageSrc.value = '/static/images/price/priceTrend/up.png';
+				priceVariance.value = '+' + trendPrice;
+			} else if (trendPrice < 0) {
+				priceColor.value = '#00AD72';
+				imageSrc.value = '/static/images/price/priceTrend/down.png';
+				priceVariance.value = '-' + trendPrice;
+			} else {
+				priceColor.value = '#2C2E3A';
+				imageSrc.value = '';
+				priceVariance.value = '+' + trendPrice;
+			}
+		})
 	});
 </script>
 <style lang="scss" scoped>

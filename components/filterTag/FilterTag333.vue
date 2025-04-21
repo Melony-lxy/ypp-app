@@ -21,16 +21,8 @@
 					<image :class="['image-zkgd', ifExtend ? 'rotate-180' : '']" src="/static/images/hotTopic/extend_more.png"></image>
 				</view>
 				<view class="view-tm-hei" style="margin-top: 20rpx;">添加常用标签</view>
-				<view class="pop-tab-view">
-					<view :class="['tab-item', selectTab === 1 ? 'selected-left-right' : 'unselected-left']" @click="checkTab(1)">
-						<text>号码</text>
-					</view>
-					<view :class="['tab-item', selectTab === 2 ? 'selected-left-right' : 'unselected-right']" @click="checkTab(2)">
-						<text>更多</text>
-					</view>
-				</view>
 				<view class="pop-view-body">
-					<view v-if="selectTab==1" class="view-tag-box-haoma">
+					<view class="view-tag-box-haoma">
 						<text class="text-title">类型</text>
 						<view class="view-tag-box">
 							<text @click="checkTag(1)" :class="selectCPTag ==1 ?'text-tag-select':'text-tag-unselect'">散钞</text>
@@ -38,14 +30,11 @@
 							<text @click="checkTag(3)" :class="selectCPTag ==3 ?'text-tag-select':'text-tag-unselect'">标百</text>
 						</view>
 						<view v-for="(item,index) in hmTagList">
-							<view class="text-title">{{item.name}}</view>
-							<view class="view-tag-box">
+							<view v-if="item.type==='contain'" class="text-title">{{item.name}}</view>
+							<view v-if="item.type==='contain'" class="view-tag-box">
 								<text v-for="(tag,indexTag) in item.list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'" @click="clickHMXZ(tag.id,index)">{{tag.name}}</text>
 							</view>
 						</view>
-					</view>
-					<view v-if="selectTab==2" class="view-tag-box-more">
-						<text @click="clickHMXZ(tag.id,0)" v-for="(tag,index) in hmTagList[0].list" :class="tag.ifSelect?'text-tag-select':'text-tag-unselect'">{{tag.name}}</text>
 					</view>
 					<view class="view-tag-label">
 						<label class="label-cz" @click="clickReset">重置</label>
@@ -66,7 +55,6 @@
 	const hmTagList = ref([]);
 	const popup = ref(null);
 	const crownType = ref('');
-	const selectTab = ref(1);
 	const selectCPTag = ref(null);
 
 	const ifExtend = ref(false);
@@ -106,9 +94,7 @@
 
 	const clickReset = () => {
 		clearSelect();
-		if (selectTab === 1) {
-			selectCPTag.value = null;
-		}
+		selectCPTag.value = null;
 	};
 	const clickAdd = () => {
 		uni.showLoading({
@@ -201,15 +187,10 @@
 				n.ifSelect = false;
 			})
 		});
-		tagObj.value.more.forEach(m => {
-			m.list.forEach(n => {
-				n.ifSelect = false;
-			})
-		});
 	};
 
 	onLoad(() => {
-		getLoongBanknoteTags().then(res => {
+		getLoongBanknoteTags(props.productCategoryId).then(res => {
 			tagObj.value = res.data;
 		});
 	});
@@ -221,13 +202,7 @@
 	};
 	const openFilter = () => {
 		clickCZ();
-		if (selectTab.value == 2) {
-			hmTagList.value = tagObj.value.more;
-		}
 		popup.value.open();
-		// getUserHotTag().then(res => {
-		// 	console.log("res: " + JSON.stringify(res));
-		// });
 	}
 
 	defineExpose({
@@ -367,67 +342,6 @@
 			flex-shrink: 0;
 		}
 
-		.pop-tab-view {
-			display: flex;
-			height: 84rpx;
-			margin: 24rpx 28rpx 0;
-			background: #F8F8F8;
-			align-items: flex-end;
-
-			.tab-item {
-				width: calc(50vw - 28rpx);
-				display: flex;
-				justify-content: center;
-				position: relative;
-				background: #FFFFFF;
-				overflow-x: hidden;
-
-				text {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-				}
-			}
-
-			.selected-left-right {
-				height: 84rpx;
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-				border-radius: 12rpx 12rpx 0 0;
-			}
-
-			.unselected-left {
-				height: 70rpx;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				border-radius: 12rpx 0 0 0;
-
-				text {
-					flex: 1;
-					background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
-					border-bottom-right-radius: 20rpx;
-				}
-			}
-
-			.unselected-right {
-				height: 70rpx;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				border-radius: 0 12rpx 0 0;
-
-				text {
-					flex: 1;
-					background: linear-gradient(180deg, #E0E0E0 0%, #F3F3F3 100%);
-					border-bottom-left-radius: 20rpx;
-				}
-			}
-		}
 
 
 		.pop-view-body {
@@ -435,11 +349,12 @@
 			flex: 1;
 			background: #FFFFFF;
 			margin: -1rpx 28rpx 0;
-			border-radius: 0 0 12rpx 12rpx;
+			border-radius: 12rpx;
 			display: flex;
 			flex-direction: column;
 			overflow-y: auto;
 			margin-bottom: 60rpx;
+			margin-top: 20rpx;
 
 			.view-tag-box-haoma {
 				flex: 1;
@@ -466,17 +381,6 @@
 				}
 			}
 
-			.view-tag-box-more {
-				flex: 1;
-				overflow-y: auto;
-				padding: 34rpx 20rpx;
-				display: flex;
-				flex-direction: row;
-				flex-wrap: wrap;
-				row-gap: 24rpx;
-				column-gap: 44rpx;
-				align-content: flex-start;
-			}
 
 			.view-tag-label {
 				margin-top: 20rpx;

@@ -1,6 +1,6 @@
 <template>
 	<view style="zIndex:2000;">
-		<uni-popup ref="popup" type="top">
+		<uni-popup ref="popup" type="top" @change="changePop">
 			<view class="view-popup">
 				<view class="pop-header">
 					<image @click="closePopup" class="pop-back-image" src="/static/images/head/back_image.png" />
@@ -57,14 +57,51 @@
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
 
+	const props = defineProps({
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
+		crownType: {
+			type: String,
+			default: '',
+		},
+		more: {
+			type: String,
+			default: '',
+		},
+		tagIds: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
+		tagMapList: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
+		tagNames: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
+	});
+
 	const emit = defineEmits(['updateTag']);
 
 	const closePopup = () => {
 		popup.value.close()
 	}
+	const changePop = (e) => {
+		if (!e.show) {
+			clickCZ();
+		}
+
+	}
 
 	const clickCZ = () => {
 		selectCPTag.value = null;
+		selectTab.value = 1;
 		crownType.value = '';
 		tagIds.value = [];
 		tagNames.value = [];
@@ -73,7 +110,6 @@
 		clearSelect();
 	};
 	const clickWC = () => {
-		popup.value.close()
 		let objVo = {
 			tagIds: tagIds.value,
 			tagNames: tagNames.value,
@@ -83,19 +119,25 @@
 		}
 		// 根据 crownType 在 tagNames 开头添加对应文字
 		if (crownType.value === '1') {
-			objVo.tagNames.unshift('散钞');
+			if (!objVo.tagNames.includes('散钞')) {
+				objVo.tagNames.unshift('散钞');
+			}
 		} else if (crownType.value === '2') {
-			objVo.tagNames.unshift('标十');
+			if (!objVo.tagNames.includes('标十')) {
+				objVo.tagNames.unshift('标十');
+			}
 		} else if (crownType.value === '3') {
-			objVo.tagNames.unshift('标百');
+			if (!objVo.tagNames.includes('标百')) {
+				objVo.tagNames.unshift('标百');
+			}
 		}
 		emit('updateTag', objVo);
+		popup.value.close()
 	};
 	const clickMoreQD = (tagId, tagName) => {
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
 		tagMapList.value.push({ type: hmTagList.value[0].type, tagId: tagId });
-		popup.value.close();
 		let objVo = {
 			tagIds: tagIds.value,
 			tagNames: tagNames.value,
@@ -104,6 +146,7 @@
 			more: more.value
 		}
 		emit('updateTag', objVo);
+		popup.value.close();
 	};
 	const clickHMXZ = (tagId, index) => {
 		let hmTag = hmTagList.value[index];
@@ -188,14 +231,51 @@
 	};
 
 	onLoad(() => {
-		getLoongBanknoteTags().then(res => {
+		getLoongBanknoteTags(props.productCategoryId).then(res => {
 			tagObj.value = res.data;
 		})
 	});
 	const openFilter = () => {
-		clickCZ();
-		if (selectTab.value == 2) {
+		tagIds.value = props.tagIds;
+		tagNames.value = props.tagNames;
+		tagMapList.value = props.tagMapList;
+		crownType.value = props.crownType;
+		more.value = props.more;
+		hmTagList.value = [];
+
+		if (crownType.value == '1') {
+			hmTagList.value = tagObj.value.san;
+			selectCPTag.value = 1;
+			selectTab.value = 1;
+		} else if (crownType.value == '2') {
+			hmTagList.value = tagObj.value.shi;
+			selectCPTag.value = 2;
+			selectTab.value = 1;
+		} else if (crownType.value == '3') {
+			hmTagList.value = tagObj.value.bai;
+			selectCPTag.value = 3;
+			selectTab.value = 1;
+		} else if (more.value == '1') {
+			selectTab.value = 2;
 			hmTagList.value = tagObj.value.more;
+			selectCPTag.value = null;
+			crownType.value = '';
+			more.value = '1';
+			tagIds.value = [];
+			tagNames.value = [];
+			tagMapList.value = [];
+		} else {}
+		if (crownType.value == '1' || crownType.value == '2' || crownType.value == '3') {
+			hmTagList.value.forEach(w => {
+				w.list.forEach(p => {
+					if (tagIds.value.includes(p.id) && !p.ifSelect) {
+						// tagIds.value.push(p.id);
+						// tagNames.value.push(p.name);
+						// tagMapList.value.push({ type: w.type, tagId: p.id });
+						p.ifSelect = true;
+					}
+				})
+			})
 		}
 		popup.value.open();
 	}

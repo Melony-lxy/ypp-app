@@ -320,6 +320,7 @@
 		} else if (moneyType === 'coin') {
 			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${item.categoryId}` +
 				`&categoryName=${item.categoryName}` +
+				`&productCategoryId=${item.productCategoryId}` +
 				`&specificationsName=${item.specificationsName}` +
 				`&year=${item.year}` +
 				`&moneyType=${moneyType}` +

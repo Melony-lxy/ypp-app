@@ -16,55 +16,61 @@ export function getBanknoteRateList() {
 	})
 }
 
+
+
 // 查询价格表菜单
-export function getLoongBanknoteEvaluateMenus(ifLogin, ifAdmin) {
+export function getLoongBanknoteEvaluateMenus(ifLogin, ifAdmin, productType) {
 	let url = '';
 	if (!ifLogin) {
 		url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=' + 0;
 	} else {
 		url = '/product/loongBanknoteEvaluate/getLoongBanknoteEvaluateMenus?ifAdmin=' + ifAdmin;
 	}
-	// url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluateMenus?ifAdmin=' + 1;
 	return request({
 		url: url,
-		method: 'get'
+		method: 'get',
+		productType
 	})
 }
 
 // 查询单个价格趋势Echarts
-export function getLoongBanknoteEvaluates(groupId) {
+export function getLoongBanknoteEvaluates(groupId, productType) {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteEvaluates?groupId=' + groupId,
-		method: 'get'
+		method: 'get',
+		productType
 	})
 }
 // 查询单个价格趋势
-export function getTrends(groupId) {
+export function getTrends(groupId, productType) {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getTrends?groupId=' + groupId,
-		method: 'get'
+		method: 'get',
+		productType
 	})
 }
 
-
-
 // 查询价格表
-export function getLoongBanknoteTagGroups(evaluateMenuId,ifLogin) {
+export function getLoongBanknoteTagGroups(evaluateMenuId, ifLogin, productType) {
 	let url = '';
 	if (!ifLogin) {
-		url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId=' +evaluateMenuId;
+		url = '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTagGroups?evaluateMenuId=' + evaluateMenuId;
 	} else {
-		url = '/product/loongBanknoteEvaluate/getLoongBanknoteTagGroups?evaluateMenuId=' +evaluateMenuId;
+		url = '/product/loongBanknoteEvaluate/getLoongBanknoteTagGroups?evaluateMenuId=' + evaluateMenuId;
 	}
 	return request({
 		url: url,
-		method: 'get'
+		method: 'get',
+		productType
 	})
 }
+
+
 // 号码表筛选标签
-export function getLoongBanknoteTags() {
+export function getLoongBanknoteTags(productType) {
 	return request({
 		url: '/product/loongBanknoteEvaluate/noToken/getLoongBanknoteTags',
-		method: 'get'
+		method: 'get',
+		productType
 	})
 }

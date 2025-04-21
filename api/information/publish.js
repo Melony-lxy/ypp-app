@@ -244,7 +244,7 @@ export function getHotPrice(params) {
 //添加用户热点标签
 export function addUserHotTag(params, data) {
 	return request({
-		url: `/publish/hotspot/noToken/addUserHotTag`,
+		url: `/publish/hotspot/addUserHotTag`,
 		method: 'post',
 		params,
 		data
@@ -252,9 +252,15 @@ export function addUserHotTag(params, data) {
 }
 
 //获取用户热点标签
-export function getUserHotTag(params) {
+export function getUserHotTag(params, ifLogin) {
+	let url = '';
+	if (!ifLogin) {
+		url = '/publish/hotspot/noToken/userHotTag';
+	} else {
+		url = '/publish/hotspot/userHotTag';
+	}
 	return request({
-		url: `/publish/hotspot/noToken/userHotTag`,
+		url: url,
 		method: 'post',
 		params
 	})
@@ -263,7 +269,7 @@ export function getUserHotTag(params) {
 //删除用户热点标签
 export function delUserHotTag(params, data) {
 	return request({
-		url: `/publish/hotspot/noToken/delUserHotTag`,
+		url: `/publish/hotspot/delUserHotTag`,
 		method: 'post',
 		params,
 		data

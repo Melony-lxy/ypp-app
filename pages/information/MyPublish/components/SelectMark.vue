@@ -37,7 +37,7 @@
 	  
 	  <view class="action-row">
 		<button class="btn" @click="init">重置</button>
-		<button class="btn btn-confirm" @click="submitHandle($parent)">完成</button>
+		<button class="btn btn-confirm" @click="submitHandle($parent)">{{ componentType === 1 ? '去修改价格' : '完成'}}</button>
 	  </view>
 	  
     </view>
@@ -63,6 +63,13 @@ const typeList = ref([
 ])
 const currentTagType = ref('san')
 
+const props = defineProps({
+	componentType: {
+		type: Number,
+		default: 0 // 0: 出售 1:求购
+	}
+})
+
 const moreList = ref([])
 const selectTagsList = ref([])
 const selectTagsId = ref([])
@@ -85,13 +92,13 @@ const init = () => {
 	selectTagsList.value = []
 	selectTagsId.value = []
 }
-const openPop = (v) => {
+const openPop = (v, productCategoryId) => {
   tabValue.value = 0
   selectTagsList.value = v
   selectTagsId.value = v.map(item => item.id)
   popup.value.open()
   if(data.value) return
-  getLoongBanknoteTagsHandle()
+  getLoongBanknoteTagsHandle(productCategoryId)
   data.value = v
 }
 
@@ -101,8 +108,8 @@ const closePop = () => {
   popup.value.close()
 }
 
-const getLoongBanknoteTagsHandle = async() => {
-  const res = await getLoongBanknoteTags()
+const getLoongBanknoteTagsHandle = async(productCategoryId) => {
+  const res = await getLoongBanknoteTags(productCategoryId)
   noteTagsMap.value = res.data
 }
 
@@ -122,7 +129,7 @@ const submitHandle = (parent) => {
 	} else {
 		params = [selectTagsList.value[0]]
 	}
-	emits('callBack', params)
+	emits('callBack', params, currentTagType.value)
 	closePop()
 }
 defineExpose({ openPop })

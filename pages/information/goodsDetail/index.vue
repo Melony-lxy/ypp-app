@@ -81,7 +81,7 @@
           <view class="label">发货</view>
           <view class="value">
 		    {{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}
-		    <view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间:订单交易后{{ dataObj.lastSentDays }}天内</view>
+		    <view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间: {{ dataObj.lastSentDate ? `${dataObj.lastSentDate}之后` : `订单交易后${dataObj.lastSentDays}天内`}}</view>
 		  </view>
         </view>
 		

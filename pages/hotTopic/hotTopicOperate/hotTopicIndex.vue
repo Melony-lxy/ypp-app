@@ -14,9 +14,10 @@
 
 			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
-				<view class="view-price-box">
+				<view class="view-price-box" @click="clickJumpPrice">
 					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
-					<view class="view-time">{{hotLabel}} {{hotDate}}</view>
+					<view class="view-time">{{moneyType==='banknote'?hotLabel:''}} {{hotDate}}</view>
+					<!-- <image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
 			</view>
 			<view class="view-content">
@@ -82,10 +83,10 @@
 
 						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
-								<view class="view-black">{{item.numbers}}</view>
+								<view class="view-black">{{item.tagName}}</view>
 								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 							</view>
-							<view class="view-yellow" style="margin-top: 12rpx;">{{item.tagName}}</view>
+							<view class="view-grey" style="margin-top: 12rpx; overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.numbers}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
 									<view class="view-red">¥{{item.unitPrice}}</view>
@@ -109,13 +110,12 @@
 					</view>
 				</view>
 			</view>
-
 		</z-paging>
 		<view class="view-foot">
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :tagNames="tagNames" :tagMapList="tagMapList" :productCategoryId="productCategoryId" :more="more" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 
 		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
@@ -139,8 +139,11 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
+	import store from '@/store';
 	import { getCalculateRatio } from '@/utils/common';
 	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/information/publish.js';
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const topVo = ref(0);
 	const changeTop = ref(0);
@@ -184,12 +187,25 @@
 			delta: 1
 		});
 	};
+	const clickJumpPrice = () => {
+		// if (moneyType.value === 'banknote') {
+		// 	uni.navigateTo({
+		// 		url: '/pages/price/price/index'
+		// 	})
+		// }
+	};
 
 	const clickOpenTagPop = () => {
 		filterTagRef.value.openFilter();
 	};
 	const clickOpenTagUsePop = () => {
-		filterTagCommonUseRef.value.openFilter();
+		if (ifLogin.value) {
+			filterTagCommonUseRef.value.openFilter();
+		} else {
+			uni.navigateTo({
+				url: '/pages/login?jumpType=self'
+			});
+		}
 	};
 
 	const scrollMethod = (e) => {
@@ -214,8 +230,9 @@
 	};
 
 	const clickSelect = (item) => {
-		tagNames.value = item.tagNames;
-		crownType.value = item.consecutiveType;
+		console.log("item: " + JSON.stringify(item));
+		tagNames.value = [...item.tagNames];
+		crownType.value = item.consecutiveType + '';
 		tagMapList.value = [
 			...item.hotTagList.map(tag => ({
 				type: tag.category,
@@ -225,10 +242,11 @@
 		tagIds.value = [
 			...item.hotTagList.map(tag => tag.tagId)
 		];
-		more.value = item.more;
+		more.value = item.more + '';
 		pagingHot.value.reload();
 	};
 	const clickUpdateTag = (objVo) => {
+		console.log("objVo: " + JSON.stringify(objVo));
 		tagIds.value = objVo.tagIds;
 		tagNames.value = objVo.tagNames;
 		tagMapList.value = objVo.tagMapList;
@@ -366,7 +384,7 @@
 	};
 
 	const getUserHotTagMethod = () => {
-		getUserHotTag({ productCategoryId: productCategoryId.value }).then(res => {
+		getUserHotTag({ productCategoryId: productCategoryId.value }, ifLogin.value).then(res => {
 			let tempList = res.data;
 			tempList.forEach(p => {
 				let consecutiveType = p.hotTagList[0].consecutiveType;
@@ -410,6 +428,7 @@
 			productName.value = options.productName;
 			productHeaderPic.value = options.productHeaderPic;
 		} else if (options.moneyType === 'coin') {
+			productCategoryId.value = options.productCategoryId;
 			categoryId.value = options.categoryId;
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
@@ -424,15 +443,15 @@
 
 
 		if (moneyType.value === 'banknote') {
-			getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
-				hotPrice.value = res.data.price;
-				hotLabel.value = res.data.label;
-				hotDate.value = res.data.date;
-				hotCurrency.value = res.data.currency;
-			});
 			getUserHotTagMethod();
 			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
+		getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
+			hotPrice.value = res.data.price;
+			hotLabel.value = res.data.label;
+			hotDate.value = res.data.date;
+			hotCurrency.value = res.data.currency;
+		});
 	});
 	onUnload(() => {
 		if (moneyType.value === 'banknote') {
@@ -515,13 +534,14 @@
 					border-radius: 30rpx;
 					display: flex;
 					align-items: center;
+					justify-content: center;
 
 					.view-price {
 						font-weight: 600;
 						font-size: 28rpx;
 						color: #FF5500;
 						line-height: 36rpx;
-						margin-left: 86rpx;
+						// margin-left: 86rpx;
 					}
 
 					.view-time {
@@ -775,7 +795,11 @@
 							font-size: 28rpx;
 							color: #2C2E3A;
 							line-height: 28rpx;
-							display: inline-flex;
+							max-width: 384rpx;
+							display: inline-block;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
 						}
 
 						.view-grey {
@@ -783,7 +807,7 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
-							display: inline-flex;
+							display: inline-block;
 						}
 
 						.view-red {

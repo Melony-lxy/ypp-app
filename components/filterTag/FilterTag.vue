@@ -53,6 +53,13 @@
 	const selectTab = ref(1);
 	const selectCPTag = ref(1);
 
+	const props = defineProps({
+		productCategoryId: {
+			type: String,
+			default: '',
+		}
+	});
+
 	const emit = defineEmits(['close', 'updateTag']);
 
 	const closePopup = () => {
@@ -161,8 +168,7 @@
 	}
 
 	onLoad(() => {
-		getLoongBanknoteTags().then(res => {
-			// console.log('res: ' + JSON.stringify(res))
+		getLoongBanknoteTags(props.productCategoryId).then(res => {
 			tagObj.value = res.data;
 			deepCopy(tagObj.value.san);
 		})

@@ -192,7 +192,7 @@
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			您还未实名认证，请先去实名哦～
 		</custom-confirm>
-		<FilterTag v-if="ifFilterTag" @close="clickCloseTag" @updateTag="clickUpdateTag" />
+		<FilterTag v-if="ifFilterTag" :productCategoryId="productCategoryId" @close="clickCloseTag" @updateTag="clickUpdateTag" />
 		<AddBaby v-if="showAddBabyPop" :productCategoryId="productCategoryId" :productName="productName" @close="clickCloseAddBabyPop" />
 		<sliderQRcode />
 	</view>
@@ -209,7 +209,6 @@
 	import FilterTag from '@/components/filterTag/FilterTag.vue';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 	import { findDefaultNumberList, deleteStock } from '@/api/product/productTemp.js';
-	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import { goToNameAuth } from '@/utils/common.js'
