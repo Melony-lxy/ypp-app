@@ -418,6 +418,7 @@
 			productName.value = options.productName;
 			productHeaderPic.value = options.productHeaderPic;
 		} else if (options.moneyType === 'coin') {
+			productCategoryId.value = options.productCategoryId;
 			categoryId.value = options.categoryId;
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
@@ -435,7 +436,7 @@
 			getUserHotTagMethod();
 			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
-		getHotPrice({ productCategoryId: productCategoryId.value || categoryId.value }).then(res => {
+		getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
 			hotPrice.value = res.data.price;
 			hotLabel.value = res.data.label;
 			hotDate.value = res.data.date;
