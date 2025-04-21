@@ -220,7 +220,7 @@ import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
 import { getPurchaseDetail, offShelf } from '@/api/information/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
-import { createChatEvent, goToNameAuth } from '@/utils/common.js'
+import { createChatEvent, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
 /**
  * 黄俊定义的
  * orderStatus
@@ -405,13 +405,15 @@ const getPurchaseDetailHandle = async(publishOrderId) => {
 	 bannerList.value = [imgUrl]
 	 markInfo.value = labelInfos.map(item => item.name).join('、')
   }
+  
+  const _img = getMoneyImgUrl(productCategoryId, purchaseOrderItemVOS[0].specItemList)
   proInfo.value = {
 	productName: _obj.productName,
-	totalSellingPrice: _obj.totalSellingPrice,
-	img: bannerList.value[0],
+	totalSellingPrice: _obj.totalSellingPrice || _obj.totalPrice,
+	img: _img,
 	descriptionDetails: _obj.descriptionDetails,
-	type: "product",
-	id: publishOrderId
+	type: "purchase",
+	id: publishOrderId,
   }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(_obj.userId)
   
