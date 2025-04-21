@@ -13,7 +13,7 @@
 			<BanknotesCategory
 			  v-if="fininshedLoading"
 			  :disabled="!!id"
-			  :otherArg="{ isEdit: !!id, productCategoryId: formData.productCategoryId, orderType}"
+			  :otherArg="{ isEdit: !!id || isHotGoldCoin, productCategoryId: formData.productCategoryId, orderType}"
 			  @paperCallBack="paperCallBack"
 			  @tabChange="categoryChange">
 			</BanknotesCategory>
@@ -795,7 +795,7 @@ onLoad((e) => {
 		  nextTick(() => {
 			if (coinListDom.value) coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
 		  })
-		  
+		  fininshedLoading.value = true
 		  return
 	}
 	orderType.value = e.orderType*1 || 0

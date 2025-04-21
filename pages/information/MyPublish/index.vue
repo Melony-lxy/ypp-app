@@ -8,7 +8,7 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-	<view class="sub-menu" v-if="current===2">
+<!-- 	<view class="sub-menu" v-if="current===2">
 	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
 	     {{ sub }} <uni-icons v-if="i===1" type="right" size="12"></uni-icons>
 	   </view>
@@ -17,7 +17,7 @@
 		<view class="third-menu">
 			<view class="row" v-for="tMenu in thirdPurchaseMenu" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
 		</view>
-	</view>
+	</view> -->
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">

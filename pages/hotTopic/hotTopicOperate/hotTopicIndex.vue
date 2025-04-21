@@ -17,7 +17,7 @@
 				<view class="view-price-box" @click="clickJumpPrice">
 					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
 					<view class="view-time">{{moneyType==='banknote'?hotLabel:''}} {{hotDate}}</view>
-					<image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+					<!-- <image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
 			</view>
 			<view class="view-content">
@@ -186,11 +186,11 @@
 		});
 	};
 	const clickJumpPrice = () => {
-		if (moneyType.value === 'banknote') {
-			uni.navigateTo({
-				url: '/pages/price/price/index'
-			})
-		}
+		// if (moneyType.value === 'banknote') {
+		// 	uni.navigateTo({
+		// 		url: '/pages/price/price/index'
+		// 	})
+		// }
 	};
 
 	const clickOpenTagPop = () => {
@@ -418,6 +418,7 @@
 			productName.value = options.productName;
 			productHeaderPic.value = options.productHeaderPic;
 		} else if (options.moneyType === 'coin') {
+			productCategoryId.value = options.productCategoryId;
 			categoryId.value = options.categoryId;
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
@@ -435,7 +436,7 @@
 			getUserHotTagMethod();
 			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
-		getHotPrice({ productCategoryId: productCategoryId.value || categoryId.value }).then(res => {
+		getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
 			hotPrice.value = res.data.price;
 			hotLabel.value = res.data.label;
 			hotDate.value = res.data.date;
