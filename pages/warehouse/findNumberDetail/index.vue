@@ -192,7 +192,6 @@
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import AddBaby from '@/components/addBaby/AddBaby.vue';
 	import { findNumberList, deleteStock } from '@/api/product/productTemp.js';
-	import { getLoongBanknoteTags } from '@/api/product/select.js';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js'
 	import store from '@/store';

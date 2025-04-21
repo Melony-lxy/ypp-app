@@ -56,6 +56,13 @@
 	const more = ref('0');
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
+	
+	const props = defineProps({
+		productCategoryId: {
+			type: String,
+			default: '',
+		}
+	});
 
 	const emit = defineEmits(['updateTag']);
 
@@ -188,7 +195,7 @@
 	};
 
 	onLoad(() => {
-		getLoongBanknoteTags().then(res => {
+		getLoongBanknoteTags(props.productCategoryId).then(res => {
 			tagObj.value = res.data;
 		})
 	});

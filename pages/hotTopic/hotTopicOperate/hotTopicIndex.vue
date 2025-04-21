@@ -14,9 +14,10 @@
 
 			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
 				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
-				<view class="view-price-box">
+				<view class="view-price-box" @click="clickJumpPrice">
 					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
-					<view class="view-time">{{hotLabel}} {{hotDate}}</view>
+					<view class="view-time">{{moneyType==='banknote'?hotLabel:''}} {{hotDate}}</view>
+					<image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 				</view>
 			</view>
 			<view class="view-content">
@@ -115,7 +116,7 @@
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" :productCategoryId="productCategoryId" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 
 		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
@@ -183,6 +184,13 @@
 		uni.navigateBack({
 			delta: 1
 		});
+	};
+	const clickJumpPrice = () => {
+		if (moneyType.value === 'banknote') {
+			uni.navigateTo({
+				url: '/pages/price/price/index'
+			})
+		}
 	};
 
 	const clickOpenTagPop = () => {
@@ -424,15 +432,15 @@
 
 
 		if (moneyType.value === 'banknote') {
-			getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
-				hotPrice.value = res.data.price;
-				hotLabel.value = res.data.label;
-				hotDate.value = res.data.date;
-				hotCurrency.value = res.data.currency;
-			});
 			getUserHotTagMethod();
 			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
+		getHotPrice({ productCategoryId: productCategoryId.value || categoryId.value }).then(res => {
+			hotPrice.value = res.data.price;
+			hotLabel.value = res.data.label;
+			hotDate.value = res.data.date;
+			hotCurrency.value = res.data.currency;
+		});
 	});
 	onUnload(() => {
 		if (moneyType.value === 'banknote') {
@@ -515,13 +523,14 @@
 					border-radius: 30rpx;
 					display: flex;
 					align-items: center;
+					justify-content: center;
 
 					.view-price {
 						font-weight: 600;
 						font-size: 28rpx;
 						color: #FF5500;
 						line-height: 36rpx;
-						margin-left: 86rpx;
+						// margin-left: 86rpx;
 					}
 
 					.view-time {

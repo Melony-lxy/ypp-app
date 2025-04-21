@@ -1,32 +1,27 @@
 <template>
 	<view class="container">
 		<view class="header">
+			<view class="view-name">
+				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+				<text class="title-text">价格</text>
+			</view>
 			<view class="tabs-big">
-				<view class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,1)">龙钞
+				<view class="text-tab" :class="selectedBigTabIndex===1?'selected-text':'unselected-text'" @click="clickBigTab(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,1)">龙钞
 					<image v-if="selectedBigTabIndex===1" class="image-selected-heng" src="/static/images/price/selected_heng.png"></image>
 				</view>
-				<view class="text-tab" @click="clickBigTab(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,2)">蛇钞
+				<view class="text-tab" :class="selectedBigTabIndex===2?'selected-text':'unselected-text'" @click="clickBigTab(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,2)">蛇钞
 					<image v-if="selectedBigTabIndex===2" class="image-selected-heng" src="/static/images/price/selected_heng.png"></image>
 				</view>
 
 			</view>
 			<view class="tab-little">
-				<view class="view-jiao-box">
-					<view class="text-tab" @click="clickTab(1)">散钞
-						<image v-if="selectedTabIndex===1" class="image-selected-heng" src="/static/images/price/selected_heng.png"></image>
-					</view>
+				<view class="text-tab" :class="selectedTabIndex===1?'selected-text':'unselected-text'" @click="clickTab(1)">散钞
 					<image v-if="selectedTabIndex===1" class="image-selected-sanjiao" src="/static/images/price/selected_sanjiao.png"></image>
 				</view>
-				<view class="view-jiao-box">
-					<view class="text-tab" @click="clickTab(2)">标十
-						<image v-if="selectedTabIndex===2" class="image-selected-heng" src="/static/images/price/selected_heng.png"></image>
-					</view>
+				<view class="text-tab" :class="selectedTabIndex===2?'selected-text':'unselected-text'" @click="clickTab(2)">标十
 					<image v-if="selectedTabIndex===2" class="image-selected-sanjiao" src="/static/images/price/selected_sanjiao.png"></image>
 				</view>
-				<view class="view-jiao-box">
-					<view class="text-tab" @click="clickTab(3)">标百
-						<image v-if="selectedTabIndex===3" class="image-selected-heng" src="/static/images/price/selected_heng.png"></image>
-					</view>
+				<view class="text-tab" :class="selectedTabIndex===3?'selected-text':'unselected-text'" @click="clickTab(3)">标百
 					<image v-if="selectedTabIndex===3" class="image-selected-sanjiao" src="/static/images/price/selected_sanjiao.png"></image>
 				</view>
 			</view>
@@ -77,6 +72,7 @@
 	const rowHeaderList = ref([]);
 	const rowList = ref([]);
 	const bigWidth = ref(0);
+	const productCategoryId = ref('');
 
 	// 选中状态
 	const selectedLabelIndex = ref(0);
@@ -89,7 +85,7 @@
 			loading.value = true;
 			uni.showLoading({ title: '加载中' });
 
-			const res = await getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value);
+			const res = await getLoongBanknoteTagGroups(evaluateMenuId, ifLogin.value, productCategoryId.value);
 			const priceList = res.data;
 
 			// 处理表头
@@ -116,6 +112,12 @@
 			uni.hideLoading();
 		}
 	};
+	
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
 
 	// Tab切换处理
 	const clickTab = async (type) => {
@@ -141,12 +143,13 @@
 		if (selectedBigTabIndex.value === index) return;
 
 		try {
-			uni.setStorageSync('productType', type);
+			// uni.setStorageSync('productType', type);
+			productCategoryId.value = type;
 			selectedBigTabIndex.value = index;
 			selectedTabIndex.value = 1;
 			selectedLabelIndex.value = 0;
 
-			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value);
+			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value, productCategoryId.value);
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
 			await dealPrice(menus.value[0].id);
@@ -168,15 +171,15 @@
 	// 跳转处理
 	const jumpTrend = (groupId) => {
 		uni.navigateTo({
-			url: `/pages/price/priceTrend/index?groupId=${groupId}`
+			url: `/pages/price/priceTrend/index?groupId=${groupId}&productCategoryId=${productCategoryId.value}`
 		});
 	};
 
 	// 刷新处理
 	const refresh = async () => {
 		try {
-			uni.setStorageSync('productType', BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code);
-			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value);
+			productCategoryId.value = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code;
+			const res = await getLoongBanknoteEvaluateMenus(ifLogin.value, whetherAdmin.value, productCategoryId.value);
 			allMenus.value = res.data;
 			menus.value = allMenus.value.sanchao;
 			await dealPrice(menus.value[0].id);
@@ -194,10 +197,6 @@
 	onLoad(async () => {
 		await refresh();
 	});
-
-	// onPullDownRefresh(() => {
-	// 	refresh();
-	// });
 </script>
 <style lang="scss" scoped>
 	.container {
@@ -213,23 +212,57 @@
 			width: 100vw;
 			display: flex;
 			flex-direction: column;
+			position: relative;
+			background: #FFC400;
+
+			.selected-text {
+				font-weight: 500;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+			}
+
+			.unselected-text {
+				font-weight: 500;
+				font-size: 30rpx;
+				color: #656565;
+				line-height: 30rpx;
+			}
+
+			.view-name {
+				width: 100vw;
+				height: 146rpx;
+				position: relative;
+				display: flex;
+				padding-top: 98rpx;
+				justify-content: center;
+
+				.back-button {
+					width: 48rpx;
+					height: 48rpx;
+					position: absolute;
+					left: 16rpx;
+				}
+
+				.title-text {
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+					text-align: left;
+				}
+			}
 
 			.tabs-big {
 				width: 100vw;
-				height: 176rpx;
-				padding-top: 116rpx;
-				background: #F5C142;
+				height: 50rpx;
+				margin-top: 40rpx;
 				display: flex;
 				flex-grow: 0;
 				flex-shrink: 0;
 				align-items: center;
-				justify-content: space-around;
 
 				.text-tab {
-					font-weight: 400;
-					font-size: 30rpx;
-					color: #656565;
-					line-height: 30rpx;
 					display: flex;
 					flex-direction: column;
 					align-items: center;
@@ -246,6 +279,14 @@
 						flex-shrink: 0;
 					}
 
+					&:first-child {
+						margin-left: 28rpx;
+					}
+
+					&:nth-child(2) {
+						margin-left: 60rpx;
+					}
+
 				}
 
 
@@ -253,46 +294,20 @@
 
 			.tab-little {
 				width: 100vw;
+				margin-top: 36rpx;
+				padding-left: 28rpx;
 				display: flex;
 				flex-direction: row;
-				justify-content: space-around;
 
-				.view-jiao-box {
-					height: 100rpx;
+				.text-tab {
+					margin-right: 60rpx;
+					margin-bottom: 10rpx;
 					display: flex;
 					flex-direction: column;
 					align-items: center;
-					justify-content: space-between;
-					flex: 1;
-
-					.text-tab {
-						width: 100%;
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #656565;
-						line-height: 30rpx;
-
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: space-between;
-						height: 96rpx;
-						padding-bottom: 10rpx;
-						padding-top: 40rpx;
-						background: #F5C142;
-						flex-grow: 0;
-						flex-shrink: 0;
-
-						.image-selected-heng {
-							width: 52rpx;
-							height: 8rpx;
-							display: block;
-							flex-grow: 0;
-							flex-shrink: 0;
-						}
-					}
-
-
+					flex-grow: 0;
+					flex-shrink: 0;
+					position: relative;
 
 					.image-selected-sanjiao {
 						width: 22rpx;
@@ -300,6 +315,8 @@
 						display: block;
 						flex-grow: 0;
 						flex-shrink: 0;
+						position: absolute;
+						bottom: -20rpx;
 					}
 				}
 

@@ -486,11 +486,6 @@
 			}
 		},
 		{
-			"path": "pages/hotTopic/hotTopicOperate/index",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		}, {
 			"path": "pages/hotTopic/hotTopicOperate/hotTopicIndex",
 			"style": {
 				"navigationBarTitleText": ""
@@ -581,10 +576,9 @@
 			}
 		},
 		{
-			"path" : "pages/realTimeInfo/realTimeInfo",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/realTimeInfo/realTimeInfo",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
 	],

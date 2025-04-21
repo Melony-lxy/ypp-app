@@ -209,7 +209,7 @@
 	};
 
 	onLoad(() => {
-		getLoongBanknoteTags().then(res => {
+		getLoongBanknoteTags(props.productCategoryId).then(res => {
 			tagObj.value = res.data;
 		});
 	});
