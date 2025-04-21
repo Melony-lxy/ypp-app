@@ -56,12 +56,21 @@
 	const more = ref('0');
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
-	
+
 	const props = defineProps({
 		productCategoryId: {
 			type: String,
 			default: '',
-		}
+		},
+		crownType: {
+			type: String,
+			default: '',
+		},
+		tagIds: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
 	});
 
 	const emit = defineEmits(['updateTag']);
@@ -204,6 +213,8 @@
 		if (selectTab.value == 2) {
 			hmTagList.value = tagObj.value.more;
 		}
+		crownType.value=props.crownType;
+		tagIds.value=props.tagIds;
 		popup.value.open();
 	}
 

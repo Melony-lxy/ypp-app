@@ -83,10 +83,10 @@
 
 						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item)">
 							<view class="view-hezi">
-								<view class="view-black">{{item.numbers}}</view>
+								<view class="view-black">{{item.tagName}}</view>
 								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 							</view>
-							<view class="view-yellow" style="margin-top: 12rpx;">{{item.tagName}}</view>
+							<view class="view-grey" style="margin-top: 12rpx; overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.numbers}}</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class="view-hezi">
 									<view class="view-red">¥{{item.unitPrice}}</view>
@@ -110,13 +110,12 @@
 					</view>
 				</view>
 			</view>
-
 		</z-paging>
 		<view class="view-foot">
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" :productCategoryId="productCategoryId" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :productCategoryId="productCategoryId" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 
 		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
@@ -140,8 +139,11 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
+	import store from '@/store';
 	import { getCalculateRatio } from '@/utils/common';
 	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/information/publish.js';
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const topVo = ref(0);
 	const changeTop = ref(0);
@@ -197,7 +199,13 @@
 		filterTagRef.value.openFilter();
 	};
 	const clickOpenTagUsePop = () => {
-		filterTagCommonUseRef.value.openFilter();
+		if (ifLogin.value) {
+			filterTagCommonUseRef.value.openFilter();
+		} else {
+			uni.navigateTo({
+				url: '/pages/login?jumpType=self'
+			});
+		}
 	};
 
 	const scrollMethod = (e) => {
@@ -374,7 +382,7 @@
 	};
 
 	const getUserHotTagMethod = () => {
-		getUserHotTag({ productCategoryId: productCategoryId.value }).then(res => {
+		getUserHotTag({ productCategoryId: productCategoryId.value }, ifLogin.value).then(res => {
 			let tempList = res.data;
 			tempList.forEach(p => {
 				let consecutiveType = p.hotTagList[0].consecutiveType;
@@ -785,7 +793,11 @@
 							font-size: 28rpx;
 							color: #2C2E3A;
 							line-height: 28rpx;
-							display: inline-flex;
+							max-width: 384rpx;
+							display: inline-block;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
 						}
 
 						.view-grey {
@@ -793,7 +805,7 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
-							display: inline-flex;
+							display: inline-block;
 						}
 
 						.view-red {
