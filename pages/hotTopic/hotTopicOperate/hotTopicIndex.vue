@@ -115,7 +115,7 @@
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :productCategoryId="productCategoryId" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :tagNames="tagNames" :tagMapList="tagMapList" :productCategoryId="productCategoryId" :more="more" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 
 		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
@@ -230,8 +230,9 @@
 	};
 
 	const clickSelect = (item) => {
-		tagNames.value = item.tagNames;
-		crownType.value = item.consecutiveType;
+		console.log("item: " + JSON.stringify(item));
+		tagNames.value = [...item.tagNames];
+		crownType.value = item.consecutiveType + '';
 		tagMapList.value = [
 			...item.hotTagList.map(tag => ({
 				type: tag.category,
@@ -241,10 +242,11 @@
 		tagIds.value = [
 			...item.hotTagList.map(tag => tag.tagId)
 		];
-		more.value = item.more;
+		more.value = item.more + '';
 		pagingHot.value.reload();
 	};
 	const clickUpdateTag = (objVo) => {
+		console.log("objVo: " + JSON.stringify(objVo));
 		tagIds.value = objVo.tagIds;
 		tagNames.value = objVo.tagNames;
 		tagMapList.value = objVo.tagMapList;
