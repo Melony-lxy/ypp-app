@@ -5,10 +5,10 @@
 		<p class="text-grey1">{{ props.customData.descriptionDetails }}</p>
 		<p class="text-red">¥{{ props.customData.totalSellingPrice }}</p>
 		<view class="view-button-box">
-			<div v-if="props.flow=='out'" class="div-button" @click="clickNowBuy">立即购买</div>
+			<div v-if="props.flow=='out'" class="div-button" @click="clickNowBuy">{{props.customData.pageType==2?'立即出售':'立即购买'}}</div>
 			<div v-if="props.flow=='in'||props.flow=='out'" class="div-button" @click="clickNowDetail">立即查看</div>
 		</view>
-		
+
 	</div>
 </template>
 
@@ -25,7 +25,7 @@
 	}
 	const clickNowDetail = () => {
 		const url = props.customData.pageType == 2 ? `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}`
-								                  : `/pages/information/goodsDetail/index?id=${props.customData.id}`
+			: `/pages/information/goodsDetail/index?id=${props.customData.id}`
 		uni.navigateTo({
 			url
 		})
@@ -56,7 +56,8 @@
 		top: 0;
 		left: 0;
 	}
-	.view-button-box{
+
+	.view-button-box {
 		// border: 1rpx solid;
 		display: flex;
 		flex-direction: row-reverse;
@@ -65,6 +66,7 @@
 		margin-top: 10px;
 		height: 27px;
 	}
+
 	.div-button {
 		background: #FFC400;
 		height: 27px;
@@ -80,7 +82,7 @@
 		justify-content: center;
 		align-items: center;
 		margin-left: 15px;
-		
+
 		// position: absolute;
 		// right: 0;
 		// bottom: 0;
