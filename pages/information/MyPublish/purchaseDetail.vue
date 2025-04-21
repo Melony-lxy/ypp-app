@@ -288,7 +288,7 @@
 	  <!-- 选择单位 -->
 	  <SelectUnit ref="selectUnitDom" @callBack="getUnit" />
 	  <!-- 选择标签 -->
-	  <SelectMark ref="markDom" @callBack="getMark" />
+	  <SelectMark ref="markDom" :componentType="1" @callBack="getMark" />
   
 	  <uni-popup ref="unTransactionPop" type="center">
 		<view class="tip-body">
@@ -514,8 +514,15 @@ const intervalChange = (e) => {
   _tradingMarginRatio.value = v
 }
 
-const getMark = (v) => {
+const getMark = (v, mType) => {
   selectTagsList.value = v
+  const _map = {
+	'san': '张',
+	'shi': '组',
+	'bai': '刀'
+  }
+  purTagsOtheArg.value.unit = _map[mType] || ''
+  openPurchaseEdit()
 }
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])

@@ -733,8 +733,14 @@ const previewImage = (e) => {
   })
 }
 
-const getMark = (v) => {
+const getMark = (v, mType) => {
   selectTagsList.value = v
+  const _map = {
+  	'san': '张',
+  	'shi': '组',
+  	'bai': '刀'
+  }
+  normalOtherData.value.unit = _map[mType] || ''
   recognitionNumbersList.value = []
   recognitionNumbers.value = ''
 }

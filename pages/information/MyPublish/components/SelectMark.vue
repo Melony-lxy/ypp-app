@@ -37,7 +37,7 @@
 	  
 	  <view class="action-row">
 		<button class="btn" @click="init">重置</button>
-		<button class="btn btn-confirm" @click="submitHandle($parent)">完成</button>
+		<button class="btn btn-confirm" @click="submitHandle($parent)">{{ componentType === 1 ? '去修改价格' : '完成'}}</button>
 	  </view>
 	  
     </view>
@@ -63,6 +63,13 @@ const typeList = ref([
 ])
 const currentTagType = ref('san')
 
+const props = defineProps({
+	componentType: {
+		type: Number,
+		default: 0 // 0: 出售 1:求购
+	}
+})
+
 const moreList = ref([])
 const selectTagsList = ref([])
 const selectTagsId = ref([])
@@ -86,7 +93,6 @@ const init = () => {
 	selectTagsId.value = []
 }
 const openPop = (v, productCategoryId) => {
-  alert(productCategoryId)
   tabValue.value = 0
   selectTagsList.value = v
   selectTagsId.value = v.map(item => item.id)
@@ -123,7 +129,7 @@ const submitHandle = (parent) => {
 	} else {
 		params = [selectTagsList.value[0]]
 	}
-	emits('callBack', params)
+	emits('callBack', params, currentTagType.value)
 	closePop()
 }
 defineExpose({ openPop })
