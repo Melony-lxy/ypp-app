@@ -412,8 +412,10 @@ const getPurchaseDetailHandle = async(publishOrderId) => {
 	totalSellingPrice: _obj.totalSellingPrice || _obj.totalPrice,
 	img: _img,
 	descriptionDetails: _obj.descriptionDetails,
-	type: "purchase",
+	type: "product",
+	pageType: 2, //出售
 	id: publishOrderId,
+	detailUrl: `/pages/information/goodsDetail/purchaseIndex?id=${res.data.id}`
   }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(_obj.userId)
   
