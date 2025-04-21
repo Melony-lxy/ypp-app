@@ -415,7 +415,7 @@ const getPurchaseDetailHandle = async(publishOrderId) => {
 	type: "product",
 	pageType: 2, //出售
 	id: publishOrderId,
-	detailUrl: `/pages/information/goodsDetail/purchaseIndex?id=${res.data.id}`
+	// detailUrl: `/pages/information/goodsDetail/purchaseIndex?id=${res.data.id}`
   }
   if(!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(_obj.userId)
   
