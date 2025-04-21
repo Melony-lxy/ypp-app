@@ -24,8 +24,10 @@
 		})
 	}
 	const clickNowDetail = () => {
+		const url = props.customData.pageType == 2 ? `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}`
+								                  : `/pages/information/goodsDetail/index?id=${props.customData.id}`
 		uni.navigateTo({
-			url: `/pages/information/goodsDetail/index?id=${props.customData.id}`
+			url
 		})
 	}
 </script>
