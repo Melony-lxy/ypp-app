@@ -579,6 +579,13 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+		{
+			"path" : "pages/realTimeInfo/realTimeInfo",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 
@@ -670,10 +677,10 @@
 				"text": "首页"
 			},
 			{
-				"pagePath": "pages/price/price/index",
-				"iconPath": "static/images/tabbar/price.png",
-				"selectedIconPath": "static/images/tabbar/price_.png",
-				"text": "价格"
+				"pagePath": "pages/realTimeInfo/realTimeInfo",
+				"iconPath": "/static/images/tabbar/information.png",
+				"selectedIconPath": "/static/images/tabbar/information_.png",
+				"text": "资讯"
 			},
 			{
 				"pagePath": "pages/message/index",
