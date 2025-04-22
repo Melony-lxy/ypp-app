@@ -2,7 +2,7 @@
 	<view class="view-buy-sell">
 		<view class="view-header">
 			<view class="center-style view-title">
-				<image src="/static/images/tray/back_image.png"></image>
+				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 				带4标准/求购
 			</view>
 			<view class="center-style view-price-box">
@@ -46,6 +46,12 @@
 
 	const pagingBuySell = ref(null);
 	const dataList = ref([]);
+	
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		})
+	}
 
 	const queryList = (pageNo, pageSize) => {
 		pagingBuySell.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], false);

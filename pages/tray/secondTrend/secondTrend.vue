@@ -103,14 +103,14 @@
 				<view>80.00%</view>
 			</view>
 			<view class="view-little-box center-style" v-for="(item,index) in dataList">
-				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
+				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell">
 					<view class="center-style">
 						<text class="text-blue">68.8 </text>
 						<text class="text-grey"> /张</text>
 					</view>
 					<text class="text-black">9000张</text>
 				</view>
-				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}">
+				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell">
 					<view class=" center-style">
 						<text class="text-red">68.8</text>
 						<text class="text-grey">/张</text>
@@ -584,6 +584,11 @@
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
+		})
+	}
+	const clickJumpBuySell = () => {
+		uni.navigateTo({
+			url: '/pages/tray/buySells/buySells'
 		})
 	}
 

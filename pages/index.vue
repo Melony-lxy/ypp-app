@@ -9,10 +9,8 @@
 				<image class="image-avatar" :src="avatar"></image>
 				<text class="title-name">{{nickName}}</text>
 			</view>
-			<!-- <image @click="clickSetting" class="image-setting" src="/static/images/home/setting.png"></image> -->
 		</view>
 		<view class="view-body">
-			<!-- :default-page-no="0" :default-page-size="2" -->
 			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
@@ -63,7 +61,7 @@
 					</view>
 				</view>
 				<!-- 仓库管理 -->
-				<view class="warehouse-title">
+				<!-- <view class="warehouse-title">
 					<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 				</view>
 				<view class="section-box">
@@ -74,7 +72,33 @@
 						<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
 						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 					</view>
+				</view> -->
+
+				<view class="view-pan">
+					<view class="view-snake-pan" @click="clickJumpPan">
+						<view class="view-pan-name">
+							2025蛇年贺岁纪念钞
+							<view class="view-yellow"></view>
+						</view>
+						<view class="view-pan-jieshi">
+							<view class="view-jieshi-jt">被低估的蛇钞精品补涨行情启动</view>
+							<image src="/static/images/first/snake_pan.png"></image>
+						</view>
+						<label class="label-pan-btn">点击查看</label>
+					</view>
+					<view class="view-snake-pan" @click="clickJumpPan">
+						<view class="view-pan-name">
+							2024龙年贺岁纪念钞
+							<view class="view-yellow"></view>
+						</view>
+						<view class="view-pan-jieshi">
+							<view class="view-jieshi-jt">全网最全龙钞成交数据</view>
+							<image src="/static/images/first/loong_pan.png"></image>
+						</view>
+						<label class="label-pan-btn">点击查看</label>
+					</view>
 				</view>
+
 				<!-- 热点直击 -->
 				<view class="title-h3">
 					<image class="img" src="/static/images/home/hot-title.png"></image>
@@ -399,11 +423,15 @@
 			uni.hideLoading();
 		}
 	};
-	const clickManage = () => {
+	// const clickManage = () => {
+	// 	uni.navigateTo({
+	// 		url: '/pages/warehouse/myWarehouse/index'
+	// 	});
+	// }
+	const clickJumpPan = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/myWarehouse/index'
+			url: '/pages/tray/firstTrend/firstTrend'
 		});
-
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({
@@ -856,10 +884,6 @@
 				}
 			}
 
-			.image-setting {
-				width: 44rpx;
-				height: 44rpx;
-			}
 		}
 
 		.view-body {
@@ -1104,6 +1128,99 @@
 				height: 56rpx;
 			}
 		}
+
+		.view-pan {
+			width: 694rpx;
+			height: 308rpx;
+			margin: 20rpx 28rpx 0;
+			padding-top: 72rpx;
+			background: url('/static/images/first/big_pan_di.png');
+			background-repeat: no-repeat;
+			background-size: contain;
+			display: flex;
+			justify-content: center;
+
+			.view-snake-pan {
+				width: 336rpx;
+				height: 230rpx;
+				background: url('/static/images/first/pan_little_di.png');
+				background-repeat: no-repeat;
+				background-size: contain;
+
+				// <view class="view-pan-name">
+				// 	2025蛇年贺岁纪念钞
+				// 	<view class="view-yellow"></view>
+				// </view>
+				// <view class="view-pan-jieshi">
+				// 	<view class="view-jieshi-jt">被低估的蛇钞精品 补涨行情启动</view>
+				// 	<image src="/static/images/first/snake_pan.png"></image>
+				// </view>
+				// <label class="label-pan-btn">点击查看</label>
+				.view-pan-name {
+					margin-top: 38rpx;
+					margin-left: 24rpx;
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
+
+					.view-yellow {
+						width: 124rpx;
+						height: 10rpx;
+						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+						box-shadow: 0rpx 2rpx 8rpx 0rpx rgba(164, 78, 7, 0.3);
+						border-radius: 6rpx;
+						margin-top: -10rpx;
+					}
+				}
+
+				.view-pan-jieshi {
+					display: flex;
+					justify-content: space-between;
+					padding-left: 24rpx;
+					padding-right: 16rpx;
+					margin-top: 10rpx;
+
+					.view-jieshi-jt {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #ABABAB;
+						line-height: 32rpx;
+						text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
+						margin-top: 2rpx;
+					}
+
+					image {
+						width: 86rpx;
+						height: 86rpx;
+						margin-left: 20rpx;
+						flex-grow: 0;
+						flex-shrink: 0;
+					}
+				}
+
+				.label-pan-btn {
+					width: 136rpx;
+					height: 44rpx;
+					margin-left: 24rpx;
+					margin-top: -10rpx;
+					background: #FACF9A;
+					box-shadow: 0rpx 2rpx 8rpx 0rpx rgba(164, 78, 7, 0.3), 0rpx 8rpx 8rpx 0rpx #F6EADC;
+					border-radius: 24rpx;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #774400;
+					line-height: 24rpx;
+					text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+
+		}
+
 
 		.section-box {
 			background: #fff;

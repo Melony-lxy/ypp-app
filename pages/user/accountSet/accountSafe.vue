@@ -97,7 +97,6 @@
 				</view>
 			</uni-popup>
 		</view>
-
 	</view>
 
 </template>
@@ -160,8 +159,8 @@
 	const clickSmrz = () => {
 		popupYhk.value.close();
 		uni.navigateTo({
-			// url: '/pages/information/nameAuth/index'
-			url: '/pages/information/personalNmaeAuth/index'
+			url: '/pages/information/nameAuth/index'
+			// url: '/pages/information/personalNmaeAuth/index'
 		});
 	};
 
