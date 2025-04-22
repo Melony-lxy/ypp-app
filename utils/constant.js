@@ -18,6 +18,7 @@ const constant = {
 	status: 'vuex_status',
 	ifSpecial: 'vuex_if_special',
 	rewardPoint: 'vuex_reward_point',
+	businessType: 'vuex_business_type',
 }
 
 export default constant
