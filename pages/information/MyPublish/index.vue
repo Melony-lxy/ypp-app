@@ -8,21 +8,20 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-	<view class="sub-menu" v-if="current===2">
+	<!-- <view class="sub-menu" v-if="current===2">
 	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
 	     
 		 <text v-if="i==0">{{ sub }} </text>
 		 <text v-else>{{ thirdPurchaseValue == 0 ? '已发布' : '已撤单'}}</text>
-		 <!-- thirdPurchaseValue -->
 		 <view v-if="i===1" class="toggle-arrow" :class="showThirdMenu && 'active'" @click.capture="togglePop($event)"><uni-icons @click.stop="togglePop" type="right" size="12"></uni-icons></view>
 	   </view>
 	</view>
-	<!-- v-if="currentPurchaseMenu===1 && showThirdMenu" -->
+	
 	<view class="pop-panel" v-if="showThirdMenu" @click="showThirdMenu=false">
 		<view class="third-menu">
 			<view class="row" v-for="tMenu in thirdPurchaseMenu" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
 		</view>
-	</view>
+	</view> -->
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
