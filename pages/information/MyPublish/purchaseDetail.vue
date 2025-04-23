@@ -805,6 +805,35 @@ onLoad((e) => {
 		  fininshedLoading.value = true
 		  return
 	}
+	//大盘
+	if(e.dapan) {
+		const dapan = {
+			"productCategoryId": "dc2456b4c0c246eeadfa8161e394f93a",
+			"productName": "2024龙年贺岁纪念钞",
+			"labelInfos": [{
+				"id": "h00006",
+				"name": "金墩墩(3+0689)"
+			}, {
+				"id": "v170032",
+				"name": "太极龙(09696开头)"
+			}],
+			"transactionUnitPrice": 88,
+			"identifyQuantity": "10",
+			"unit": "组",
+			"minimumConfirmationQuantity": "2"
+		}
+		const { productCategoryId, productName, identifyQuantity, transactionUnitPrice, unit, labelInfos, minimumConfirmationQuantity } = dapan
+		formData.value.productCategoryId = productCategoryId
+		formData.value.productName = productName
+		selectTagsList.value = labelInfos
+		tabCategoryType.value = 'paper_money'
+		purTagsOtheArg.value.identifyQuantity = identifyQuantity
+		purTagsOtheArg.value.transactionUnitPrice = transactionUnitPrice
+		purTagsOtheArg.value.unit = unit
+		purTagsOtheArg.value.minimumConfirmationQuantity = minimumConfirmationQuantity
+		fininshedLoading.value = true
+		return   
+	}
 	orderType.value = e.orderType*1 || 0
 	if(e.id) { //编辑
 	  isEditDisabled.value = true

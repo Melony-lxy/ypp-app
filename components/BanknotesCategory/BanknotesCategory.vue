@@ -59,14 +59,6 @@ const COIN_OBJ = {
 }
 
 
-// watchEffect(() => {
-//   const { isEdit } = props.otherArg
-//   if(isEdit && props.publishGoldCoinObj) { // 金币
-// 	const _productCategoryId = props.otherArg.productCategoryId
-// 	if(_productCategoryId) { value_F.value = _productCategoryId}
-//   }
-// })
-
 const setPaperItem = (item) => {
   if(props.disabled) return
   selectedId.value = item.id
@@ -92,7 +84,7 @@ const getMoneyItemListHandle = async () => {
   const _dataList = [..._data, COIN_OBJ]
   const { isEdit, orderType } = props.otherArg
   const isGoldCoin = (props.otherArg.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') || (orderType == 4)
-  if(isEdit) {
+  if(props.otherArg.productCategoryId) {
 	list.value =  isGoldCoin ? [COIN_OBJ] : _data
 	const _f0 = _data[0]
 	const _productCategoryId = props.otherArg.productCategoryId

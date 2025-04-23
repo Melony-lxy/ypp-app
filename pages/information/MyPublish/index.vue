@@ -8,16 +8,21 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-<!-- 	<view class="sub-menu" v-if="current===2">
+	<view class="sub-menu" v-if="current===2">
 	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
-	     {{ sub }} <uni-icons v-if="i===1" @click="togglePop" type="right" size="12"></uni-icons>
+	     
+		 <text v-if="i==0">{{ sub }} </text>
+		 <text v-else>{{ thirdPurchaseValue == 0 ? '已发布' : '已撤单'}}</text>
+		 <!-- thirdPurchaseValue -->
+		 <view v-if="i===1" class="toggle-arrow" :class="showThirdMenu && 'active'" @click.capture="togglePop($event)"><uni-icons @click.stop="togglePop" type="right" size="12"></uni-icons></view>
 	   </view>
 	</view>
-	<view class="pop-panel" v-if="currentPurchaseMenu===1 && showThirdMenu">
+	<!-- v-if="currentPurchaseMenu===1 && showThirdMenu" -->
+	<view class="pop-panel" v-if="showThirdMenu" @click="showThirdMenu=false">
 		<view class="third-menu">
 			<view class="row" v-for="tMenu in thirdPurchaseMenu" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
 		</view>
-	</view> -->
+	</view>
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
@@ -234,16 +239,18 @@ const showThirdMenu = ref(false)
 const purchaseSubMenu = ['普通求购','大盘求购']
 const thirdPurchaseMenu = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
 
-const togglePop = () => {
-	showThirdMenu.value = !showThirdMenu.value
+const togglePop = (e) => {
+  e.stopPropagation()
+  currentPurchaseMenu.value = 1
+  showThirdMenu.value = !showThirdMenu.value
 }
 const subMenuChange = (i) => {
-	currentPurchaseMenu.value = i
-	//showThirdMenu.value = !!(i===1)
 	showThirdMenu.value = false	
+	currentPurchaseMenu.value = i
 }
 const tMenuChange = (id) => {
 	thirdPurchaseValue.value = id
+	showThirdMenu.value = false
 }
 // orderType 0 打包 1:纸币普通发布 4:金币的普通发布
 const editPrice = () => {
@@ -356,6 +363,14 @@ onLoad((e) => {
   	 padding: 14rpx 15rpx 20rpx;
 	 background: #fff;
   	 
+	 .toggle-arrow {
+		display: inline-block;
+		margin-left: 5rpx;
+		
+		&.active {
+			transform: rotate(180deg);
+		}
+	 }
   	 .sub-pur-menu {
   		 display: inline-block;
   		 height: 50rpx;

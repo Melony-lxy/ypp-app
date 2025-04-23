@@ -255,6 +255,7 @@ const bannerHeight = ref(0)
 const isFixedBanner = ref(false)
 const statisticsInfo = ref({
 	verificationType: '',
+	businessType: '',
 	nickName: ''
 })
 const _orderStatus = ref('')

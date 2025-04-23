@@ -1,8 +1,9 @@
 <template>
-	<div class="product-box" v-if="isShow">
-		<image class="image-product" :src="productInfo.img"></image>
+	<div class="product-box" v-if="isShow" :class="!productInfo.img && 'noImg'">
+		<image v-if="productInfo.img" class="image-product" :src="productInfo.img"></image>
 		<p class="text-black">{{ productInfo.productName }}</p>
-		<p class="text-grey1">{{ productInfo.descriptionDetails }}</p>
+		<p class="text-grey1" v-if="productInfo.descriptionDetails">{{ productInfo.descriptionDetails }}</p>
+		<p v-if="productInfo.numStrs" class="text-grey1">{{ productInfo.numStrs }}</p>
 		<p class="text-red">¥{{ productInfo.totalSellingPrice }}</p>
 		<image class="image-close" src="/static/images/head/close_grey.png" @click="handleClose"></image>
 		<div class="div-button" @click="sendProduct">发送商品</div>
@@ -85,6 +86,8 @@
 		font-family: PingFangSC, PingFang SC;
 		overflow: hidden;
 		padding-left: 80px;
+		
+		&.noImg { padding-left: 0;}
 	}
 
 	.image-product {

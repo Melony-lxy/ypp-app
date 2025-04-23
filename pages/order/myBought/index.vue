@@ -39,7 +39,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
-            <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].sellerUserId)">联系卖家</view>
+            <view class="contact-seller" @click="contactFn(item)">联系卖家</view>
           </view>
 
           <!-- 议价订单 -->
@@ -447,9 +447,7 @@ const timeup = () => {
 }
 
 const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
-const testA = () => {
-  uni.showLoading({ title: '', mask: true })
-}
+
 const getCrownNumbers = (arr = []) => {
 	let str = ''
 	arr.forEach(item => {
@@ -480,6 +478,42 @@ const viewLogisticsTrail = (item, keyName, trackingType) => {
   uni.navigateTo({
   	url: `/pages/order/orderDetail/logisticsTrail?orderCode=${orderCode}&trackingNumbers=${trackingNumbers}&trackingCompany=${trackingCompany}&trackingType=${trackingType}`
   })
+}
+
+const contactFn = (row) => {
+    const { orderSource } = row
+	const item = row[idefOrderInfoVO(orderSource)]
+	const { orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList=[] } = item
+	let _img = ''
+	let jumpDetailUrl = ''
+	let crownNumbers = ''
+	if(orderSource === '001') {
+	  crownNumbers = getCrownNumbers(item.crownNumbers)
+	}
+	if(['002', '003'].includes(orderSource)) {
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+	}
+	if(orderSource === '004') {
+		_img = getMoneyImgUrl(productCategoryId, goldCoinSpecList)
+	}
+	if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
+	  jumpDetailUrl = `/pages/order/orderDetail/afterSalesDetail?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+	} else {
+	  jumpDetailUrl = `/pages/order/orderDetail/index?orderCode=${orderCode}&sellerUserId=${sellerUserId}`	
+	}
+	const _obj = {
+		productName,
+		totalSellingPrice: totalPrice,
+		img: _img,
+		descriptionDetails: item.descriptionDetails,
+		type: "product",
+		pageType: 3, //2: 求购 3:订单
+		numStrs: crownNumbers,
+		id: orderCode,
+		jumpDetailUrl	
+	}
+	
+	createChatEvent(sellerUserId, _obj)
 }
 
 //跳转到订单详情
