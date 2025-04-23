@@ -2,7 +2,7 @@
 	<view class="container">
 		<view class="header">
 			<view class="view-name">
-				<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+				<!-- <image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image> -->
 				<text class="title-text">价格</text>
 			</view>
 			<view class="tabs-big">
