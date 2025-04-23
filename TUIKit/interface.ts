@@ -68,6 +68,7 @@ export interface ICustomMessagePayload {
   productName?: string;
   id?: string;
   descriptionDetails?: string;
+  jumpDetailUrl?: string;
   pageType?: number;
   img?: string;
   payUrl?: string;

@@ -1,11 +1,12 @@
 <template>
-	<div class="product-box">
-		<img class="image-product" :src="props.customData.img"></img>
+	<div class="product-box" :class="!props.customData.img && 'noImg'">
+		<img v-if="props.customData.img" class="image-product" :src="props.customData.img"></img>
 		<p class="text-black">{{ props.customData.productName }}</p>
-		<p class="text-grey1">{{ props.customData.descriptionDetails }}</p>
+		<p class="text-grey1" v-if="props.customData.descriptionDetails">{{ props.customData.descriptionDetails }}</p>
+		<p v-if="props.customData.numStrs" class="text-grey1">{{ props.customData.numStrs }}</p>
 		<p class="text-red">¥{{ props.customData.totalSellingPrice }}</p>
 		<view class="view-button-box">
-			<div v-if="props.flow=='out'" class="div-button" @click="clickNowBuy">{{props.customData.pageType==2?'立即出售':'立即购买'}}</div>
+			<div v-if="props.flow=='out' && props.customData.pageType !== 3" class="div-button" @click="clickNowBuy">{{props.customData.pageType==2?'立即出售':'立即购买'}}</div>
 			<div v-if="props.flow=='in'||props.flow=='out'" class="div-button" @click="clickNowDetail">立即查看</div>
 		</view>
 
@@ -24,11 +25,14 @@
 		})
 	}
 	const clickNowDetail = () => {
-		const url = props.customData.pageType == 2 ? `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}`
-			: `/pages/information/goodsDetail/index?id=${props.customData.id}`
-		uni.navigateTo({
-			url
-		})
+		const _map = {
+			'3': props.customData.jumpDetailUrl, //订单
+			'2': `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}` //求购
+		}
+		const url = _map[props.customData.pageType] || `/pages/information/goodsDetail/index?id=${props.customData.id}`
+		// const url = props.customData.pageType == 2 ? `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}`
+		// 	: `/pages/information/goodsDetail/index?id=${props.customData.id}`
+		uni.navigateTo({ url })
 	}
 </script>
 
@@ -117,5 +121,11 @@
 		line-height: 16px;
 		margin-top: 15px;
 		margin-left: 70px;
+	}
+	
+	.noImg {
+	  .text-black, .text-grey1, .text-red, .view-button-box {
+		  margin-left: 0 !important;
+	  }	
 	}
 </style>

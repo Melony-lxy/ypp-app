@@ -143,7 +143,7 @@
 	<!-- <view class="empty-space"></view> -->
     <view class="fixed-bottom" @touchmove.prevent>
       <view class="inner-section" v-if="dataInfo">
-        <button class="contact-btn" open-type="contact" @click="createChatEvent((pageType==1) ? dataInfo.sellerUserId : dataInfo.buyerUserId)">
+        <button class="contact-btn" open-type="contact" @click="contactFn()">
           <image src="/static/images/order/contact.png"></image>联系
         </button>
 		<button class="contact-btn" @click="makePhoneCall((pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
@@ -608,7 +608,8 @@ const getOrderDetailHandle = async(orderCode) => {
   const res = (pageType.value == 1)  ? await getBuyerOrderDetail({ orderCode }) :  await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if(res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
+  const _data = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = _data
   const _orderSource =  res.data.orderSource
   orderSource.value = _orderSource
   const map = {
@@ -619,7 +620,9 @@ const getOrderDetailHandle = async(orderCode) => {
   }
   const _dataInfo = map[_orderSource]
   dataInfo.value = _dataInfo
-  const { itemImageUrl, pictureDetails } = dataInfo.value
+  const { itemImageUrl, pictureDetails, buyerUserId, sellerUserId } = dataInfo.value
+  // const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
+  // pageType.value = (sellerUserId == vuex_user_Id) ? 2 : 1
   const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
   const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
@@ -648,11 +651,56 @@ const goToPurchaseDetail = () => {
 	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
+const getCrownNumbers = (arr = []) => {
+	let str = ''
+	arr.forEach(item => {
+		const { crownType, numDetails } = item
+		str += `、${getPublishPackageItemDTOList(item.crownType, item.numDetails)}`
+	})
+	return str.substr(1)
+}
+const contactFn = () => {
+	const { orderCode, orderStatus, sellerUserId, buyerUserId,descriptionDetails, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList=[] } = dataInfo.value
+	let _img = ''
+	let jumpDetailUrl = ''
+	let crownNumbers = ''
+	if(orderSource.value === '001') {
+	  crownNumbers = getCrownNumbers(dataInfo.value.crownNumbers)
+	}
+	if(['002', '003'].includes(orderSource.value)) {
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+	}
+	if(orderSource.value === '004') {
+		_img = getMoneyImgUrl(productCategoryId, goldCoinSpecList)
+	}
+	if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
+	  jumpDetailUrl = `/pages/order/orderDetail/afterSalesDetail?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+	} else {
+	  jumpDetailUrl = `/pages/order/orderDetail/index?orderCode=${orderCode}&sellerUserId=${sellerUserId}`	
+	}
+	const _obj = {
+		productName,
+		totalSellingPrice: totalPrice,
+		img: _img,
+		descriptionDetails,
+		type: "product",
+		pageType: 3, //2: 求购 3:订单
+		numStrs: crownNumbers,
+		id: orderCode,
+		jumpDetailUrl	
+	}
+	
+	createChatEvent((pageType.value ==1) ? sellerUserId : buyerUserId, _obj)
+}
 
 onLoad((e) => {
-  orderStatus.value = e.orderStatus * 1
-  pageType.value = e.pageType * 1
-  orderSource.value = e.orderSource
+  if(e.orderStatus) { orderStatus.value = e.orderStatus * 1}
+  if(e.pageType) { pageType.value = e.pageType * 1 }
+  if(e.orderSource) { orderSource.value = e.orderSource }
+  if(e.sellerUserId) {
+	const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
+	pageType.value = (e.sellerUserId == vuex_user_Id) ? 2 : 1  
+  }
   orderCode.value = e.orderCode
   
   getOrderDetailHandle(e.orderCode)

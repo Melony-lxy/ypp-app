@@ -312,7 +312,7 @@ onPageScroll((e) => {
 const getPayUrl = () => {
   if(dataObj.value.transactionMode === 0) return ''
   const _publishOrderId = publishOrderId.value
-  const { nickName, verificationType, businessType } = statisticsInfo.value
+  const { nickName, businessType } = statisticsInfo.value
   const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
   return url
 }
@@ -323,7 +323,7 @@ const saleConfirm = () => {
 		return
 	}
 	const _publishOrderId = publishOrderId.value
-	const { nickName, verificationType, businessType } = statisticsInfo.value
+	const { nickName, businessType } = statisticsInfo.value
 	const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 	uni.navigateTo({ url })
 }

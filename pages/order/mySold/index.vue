@@ -38,7 +38,7 @@
           <view class="avatar-info">
             <image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar || '/static/images/profile.png'" mode="aspectFit"></image>
             <view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
-            <view class="contact-seller" @click="createChatEvent(item[idefOrderInfoVO(item.orderSource)].buyerUserId)">联系买家</view>
+            <view class="contact-seller" @click="contactFn(item)">联系买家</view>
           </view>
           <view @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 			  
@@ -658,6 +658,45 @@ const remindHandle = async(orderCode) => {
 	  	duration: 2000
 	  })
   }
+}
+const contactFn = (row) => {
+    const { orderSource } = row
+	const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
+	const item = row[idefOrderInfoVO(orderSource)]
+	const { orderCode, orderStatus, buyerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList=[] } = item
+	let _img = ''
+	let jumpDetailUrl = ''
+	let crownNumbers = ''
+	if(orderSource === '001') {
+	  crownNumbers = getCrownNumbers(item.crownNumbers)
+	}
+	if(['002', '003'].includes(orderSource)) {
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+	}
+	if(orderSource === '004') {
+		_img = getMoneyImgUrl(productCategoryId, goldCoinSpecList)
+	}
+	
+	if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
+	  jumpDetailUrl = `/pages/order/orderDetail/afterSalesDetail?orderCode=${orderCode}&sellerUserId=${vuex_user_Id}`
+	} else {
+	  jumpDetailUrl = `/pages/order/orderDetail/index?orderCode=${orderCode}&sellerUserId=${vuex_user_Id}`	
+	}
+	
+	
+	const _obj = {
+		productName,
+		totalSellingPrice: totalPrice,
+		img: _img,
+		descriptionDetails: item.descriptionDetails,
+		type: "product",
+		pageType: 3, //2: 求购 3:订单
+		numStrs: crownNumbers,
+		id: orderCode,
+		jumpDetailUrl
+	}
+	
+	createChatEvent(buyerUserId, _obj)
 }
 
 //举证
