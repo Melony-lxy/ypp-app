@@ -7,7 +7,7 @@ let storageKey = 'storage_data'
 let storageNodeKeys = [constant.userId, constant.userName, constant.nickName, constant.phonenumber, constant.avatar,
 	constant.whetherAdmin, constant.ifLogin, constant.ifMember, constant.inviterCode, constant.inviterCode2, constant.memberNumber,
 	constant.inviterCount, constant.finishLevel, constant.verificationType, constant.chatId, constant.userSign, constant.status,
-	constant.ifSpecial, constant.rewardPoint
+	constant.ifSpecial, constant.rewardPoint, constant.businessType
 ]
 
 // 存储的数据

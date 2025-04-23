@@ -97,7 +97,6 @@
 				</view>
 			</uni-popup>
 		</view>
-
 	</view>
 
 </template>

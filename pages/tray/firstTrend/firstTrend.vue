@@ -2,7 +2,7 @@
 	<view class="view-first-trend">
 		<view class="view-first-header ">
 			<view class="center-style view-title">
-				<image src="/static/images/tray/back_image.png"></image>
+				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 				2024龙年贺岁纪念钞
 			</view>
 			<view class="view-tab-box">
@@ -59,6 +59,12 @@
 	const sortPic = ref('/static/images/tray/sort_default.png');
 	const sortColor = ref('#ABABAB');
 	const selectSortIndex = ref(null);
+	
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		})
+	}
 
 	const queryList = (pageNo, pageSize) => {
 		let res = {

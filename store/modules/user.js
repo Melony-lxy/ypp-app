@@ -36,7 +36,7 @@ const user = {
 		inviterCount: storage.get(constant.inviterCount),
 		// 是否完成   0未完成  2实名认证成功 3银行卡绑定成功
 		finishLevel: storage.get(constant.finishLevel),
-		// 1 - 个人，2 - 企业
+		// 0 - 短期，1 - 长期
 		verificationType: storage.get(constant.verificationType),
 		// chatId
 		chatId: storage.get(constant.chatId),
@@ -44,7 +44,8 @@ const user = {
 		userSign: storage.get(constant.userSign),
 		status: storage.get(constant.status),
 		ifSpecial: storage.get(constant.ifSpecial),
-		rewardPoint: storage.get(constant.rewardPoint)
+		rewardPoint: storage.get(constant.rewardPoint),
+		businessType: storage.get(constant.businessType)
 	},
 
 	mutations: {
@@ -126,6 +127,10 @@ const user = {
 		SET_REWARD_POINT: (state, rewardPoint) => {
 			state.rewardPoint = rewardPoint
 			storage.set(constant.rewardPoint, rewardPoint)
+		},
+		SET_BUSINESS_TYPE: (state, businessType) => {
+			state.businessType = businessType
+			storage.set(constant.businessType, businessType)
 		}
 	},
 
@@ -158,7 +163,7 @@ const user = {
 			return new Promise((resolve, reject) => {
 				getIOSInfo().then(res => {
 					const user = res.user
-					// console.log('user: '+JSON.stringify(user))
+					// console.log('user: ' + JSON.stringify(user))
 					const userIfNull = (user == null)
 					// console.log('userIfNull: '+userIfNull)
 
@@ -180,6 +185,7 @@ const user = {
 					const status = (userIfNull || user.userSign == "0") ? "" : user.status
 					const ifSpecial = (userIfNull || user.ifSpecial == "") ? "" : user.ifSpecial
 					const rewardPoint = (userIfNull || user.rewardPoint == null) ? 0 : user.rewardPoint
+					const businessType = (userIfNull || user.businessType === null || user.businessType === undefined) ? -1 : user.businessType
 
 
 					commit('SET_USER_ID', userId)
@@ -200,6 +206,7 @@ const user = {
 					commit('SET_STATUS', status)
 					commit('SET_IF_SPECIAL', ifSpecial)
 					commit('SET_REWARD_POINT', rewardPoint)
+					commit('SET_BUSINESS_TYPE', businessType)
 
 
 					resolve(res)
@@ -236,6 +243,7 @@ const user = {
 					commit('SET_STATUS', "")
 					commit('SET_IF_SPECIAL', "")
 					commit('SET_REWARD_POINT', 0)
+					commit('SET_BUSINESS_TYPE', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -272,6 +280,7 @@ const user = {
 					commit('SET_STATUS', "")
 					commit('SET_IF_SPECIAL', "")
 					commit('SET_REWARD_POINT', 0)
+					commit('SET_BUSINESS_TYPE', "")
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');

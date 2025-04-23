@@ -449,7 +449,7 @@
 
 	const initData = () => {
 		store.dispatch('GetIOSInfo').then(res => {
-			console.log("res: " + JSON.stringify(res));
+			// console.log("res: " + JSON.stringify(res));
 		});
 		bargainingCount2().then(res => {
 			discussCount.value = res.data[0];
