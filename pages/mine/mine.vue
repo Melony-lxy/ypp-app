@@ -206,7 +206,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe, getPurchaseOrderList } from '@/api/information/publish.js';
+	import { publishOrderMe, purchaseOrderPage } from '@/api/information/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
@@ -332,7 +332,7 @@
 			})
 		} else {
 			// pagingMine.value.completeByNoMore([], true);
-			getPurchaseOrderList(params).then((res) => {
+			purchaseOrderPage(params).then((res) => {
 				// console.log("求购res: " + JSON.stringify(res));
 				const newItems = res.data.rows;
 				newItems.forEach(item => {

@@ -289,3 +289,11 @@ export function queryCacheCityAndProvince(userId) {
 		method: 'get'
 	})
 }
+
+export function getRealTimeInfo(data) {
+	return request({
+		url: '/publish/news/noToken/info',
+		method: 'post',
+		data
+	})
+}

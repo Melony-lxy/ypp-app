@@ -666,8 +666,8 @@
 		"fontSize": "10px",
 		"list": [{
 				"pagePath": "pages/index",
-				"iconPath": "static/images/tabbar/home.png",
-				"selectedIconPath": "static/images/tabbar/home_.png",
+				"iconPath": "/static/images/tabbar/home.png",
+				"selectedIconPath": "/static/images/tabbar/home_.png",
 				"text": "首页"
 			},
 			{
@@ -683,20 +683,20 @@
 			},
 			{
 				"pagePath": "pages/message/index",
-				"iconPath": "static/images/tabbar/news.png",
-				"selectedIconPath": "static/images/tabbar/news_.png",
+				"iconPath": "/static/images/tabbar/news.png",
+				"selectedIconPath": "/static/images/tabbar/news_.png",
 				"text": "消息"
 			},
 			{
 				// "pagePath": "pages/warehouse/myWarehouse/index",
 				"pagePath": "pages/mine/mine",
-				"iconPath": "static/images/tabbar/mine.png",
-				"selectedIconPath": "static/images/tabbar/mine_.png",
+				"iconPath": "/static/images/tabbar/mine.png",
+				"selectedIconPath": "/static/images/tabbar/mine_.png",
 				"text": "我的"
 			}
 		],
 		"midButton": {
-			"iconPath": "static/images/tabbar/release.png",
+			"iconPath": "/static/images/tabbar/release.png",
 			"height": "75px",
 			"iconWidth": "70px"
 		}
