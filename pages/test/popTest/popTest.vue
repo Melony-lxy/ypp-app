@@ -35,7 +35,7 @@
 	}
 </script>
 
-<style>
+<style lang="scss" scoped>
 	.popup-container {
 		position: fixed;
 		top: 0;
