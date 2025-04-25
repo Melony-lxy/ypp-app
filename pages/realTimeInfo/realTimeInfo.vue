@@ -36,7 +36,7 @@
 				<view class="view-box" v-if="!item.imageLinks||item.imageLinks.length===0" @click="goToDetail(item)">
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
-					<view class="text-little-trey">{{item.time}} 来源:{{item.source}}</view>
+					<view class="text-little-trey">{{item.time}} 来源:网络</view>
 				</view>
 				<view class="view-box" style="padding-right: 260rpx; padding-bottom: 60rpx;" v-if="item.imageLinks&&item.imageLinks.length===1" @click="goToDetail(item)">
 					<view class="text-black">{{item.title}}</view>

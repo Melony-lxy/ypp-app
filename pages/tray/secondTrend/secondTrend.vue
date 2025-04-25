@@ -81,10 +81,10 @@
 				</view> -->
 			</view>
 			<view class="view-charts">
-				<uc-charts :option="option" style="width: 100%; height: 100%;">
-					<template v-slot="{position}">
+				<uc-charts :option="option" style="width: 100%; height: 100%;" @longpress="enterCrossMode" @click="handleChartClick">>
+					<!-- <template v-slot="{position}">
 						<div>{{position}}</div>
-					</template>
+					</template> -->
 				</uc-charts>
 			</view>
 			<view class="view-nian-tou">
@@ -162,6 +162,9 @@
 	// 定义上涨和下跌的颜色
 	const upColor = '#FF5500';
 	const downColor = '#29C96E';
+	const isCrossMode = ref(false);
+	const startShu = ref(0);
+	const endShu = ref(0);
 	// 数据处理函数
 	const splitData = (rawData) => {
 		let categoryData = [];
@@ -194,6 +197,34 @@
 			result.push(+(sum / dayCount).toFixed(3));
 		}
 		return result;
+	}
+
+	// 添加事件处理函数
+	const enterCrossMode = () => {
+		console.log('----------------长按进来了');
+		if (!isCrossMode.value) {
+			console.log("option.value.dataZoom[0]: " + JSON.stringify(option.value.dataZoom[0]));
+			startShu.value = option.value.dataZoom[0].start;
+			endShu.value = option.value.dataZoom[0].end;
+			isCrossMode.value = true;
+			option.value.tooltip.triggerOn = 'mousemove';
+			option.value.dataZoom[0].disabled = true;
+			option.value.dataZoom[0].start = startShu.value;
+			option.value.dataZoom[0].end = endShu.value;
+		}
+	}
+
+	const handleChartClick = () => {
+		console.log('单击进来了-------------------------');
+		if (isCrossMode.value) {
+			startShu.value = option.value.dataZoom[0].start;
+			endShu.value = option.value.dataZoom[0].end;
+			isCrossMode.value = false;
+			option.value.tooltip.triggerOn = 'none';
+			option.value.dataZoom[0].disabled = false;
+			option.value.dataZoom[0].start = startShu.value;
+			option.value.dataZoom[0].end = endShu.value;
+		}
 	}
 
 
@@ -296,7 +327,10 @@
 				}, 'MA5', 'MA10', 'MA30']
 			},
 			tooltip: {
+				showContent: false,
+				show: true,
 				trigger: 'axis',
+				triggerOn: 'none',
 				axisPointer: {
 					type: 'cross'
 				},
@@ -306,12 +340,20 @@
 				textStyle: {
 					color: '#000'
 				},
-				position: (pos, params, el, elRect, size) => ({
-					top: 10,
-					[
-						['left', 'right'][+(pos[0] < size.viewSize[0] / 2)]
-					]: 30
-				})
+				position: (pos, params, el, elRect, size) => {
+
+					// 判断是显示在左边还是右边
+					const isLeft = pos[0] < size.viewSize[0] / 2;
+
+					// 返回位置配置
+					return {
+						top: 10,
+						[isLeft ? 'left' : 'right']: 30
+					};
+				},
+				formatter: (params) => {
+					console.log("params: " + JSON.stringify(params));
+				}
 			},
 			axisPointer: {
 				link: [{ xAxisIndex: 'all' }],
@@ -426,7 +468,8 @@
 				type: 'inside',
 				xAxisIndex: [0, 1],
 				start: 98,
-				end: 100
+				end: 100,
+				disabled: false
 			}, ],
 			series: [{
 					name: '交易盘',
