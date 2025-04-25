@@ -54,7 +54,7 @@
 	};
 </script>
 
-<style>
+<style lang="scss" scoped>
 	.label-text {
 		width: 100rpx;
 		height: 100rpx;

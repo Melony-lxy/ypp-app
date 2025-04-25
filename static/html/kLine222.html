@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" style="height: 100%">
+	<head>
+		<meta charset="utf-8">
+		<style type="text/css">
+			.center-style {
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+			}
+
+			.between-style {
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+			}
+
+			.k-container-page {
+				height: 100%;
+				width: 100%;
+				font-family: PingFangSC, PingFang SC;
+
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+			}
+
+			.view-first-header {
+				width: 100vw;
+				display: flex;
+				flex-direction: column;
+				/* outline: 1px solid; */
+			}
+
+
+			.view-title {
+				height: 25px;
+				margin-top: 59px;
+				font-weight: 500;
+				font-size: 17px;
+				color: #2C2E3A;
+				line-height: 17px;
+				/* outline: 1px solid; */
+			}
+
+			.image-back {
+				width: 24px;
+				height: 24px;
+				margin: 0 8px;
+			}
+
+			.view-tab-box {
+				margin-left: 14px;
+				margin-top: 20px;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+
+			}
+
+			.tab-column {
+				display: flex;
+				flex-direction: column;
+				width: 35px;
+				height: 24px;
+				margin-right: 30px;
+				align-items: center;
+				justify-content: space-between;
+				/* outline: 1px solid; */
+			}
+
+			.view-select-yellow {
+				width: 26px;
+				height: 4px;
+				background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+				border-radius: 2px;
+				flex-grow: 0;
+				flex-shrink: 0;
+				
+			}
+
+			.text-select {
+				font-weight: 600;
+				font-size: 16px;
+				color: #2C2E3A;
+				line-height: 16px;
+			}
+
+			.text-unselect {
+				font-weight: 400;
+				font-size: 14px;
+				color: #ABABAB;
+				line-height: 14rpx;
+			}
+		</style>
+	</head>
+	<body style="height: 100%; width: 100%; margin: 0;background: #FFFFFF;;">
+		<div id="k-container-page">
+			<div class="view-first-header">
+				<div class="center-style view-title">
+					<img class="image-back" src="../images/tray/back_image.png"></image>
+					2024龙年贺岁纪念钞
+				</div>
+				<div class="view-tab-box" id="tabContainer">
+
+				</div>
+			</div>
+		</div>
+
+
+
+
+
+
+		</div>
+
+		<script type="text/javascript" src="https://echarts.apache.org/zh/js/vendors/jquery@3.7.1/dist/jquery.min.js"></script>
+		<script type="text/javascript" src="https://fastly.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+		<script type="text/javascript">
+			const tabList = [
+				{ id: 1, name: '标准' },
+				{ id: 2, name: '尾8' }
+			];
+			let selectTab = 1; // 当前选中的tab
+
+			// 渲染tab函数
+			function renderTabs() {
+				const container = document.getElementById('tabContainer');
+				const html = tabList.map(tab => `
+			        <div class="tab-column ${selectTab === tab.id ? 'text-select' : 'text-unselect'}" 
+			             onclick="checkTab(${tab.id})">
+			            ${tab.name}
+			            <div class="view-select-yellow" 
+			                 style="display: ${selectTab === tab.id ? 'block' : 'none'}">
+			            </div>
+			        </div>
+			    `).join('');
+
+				container.innerHTML = html;
+			}
+
+			// 切换tab函数
+			function checkTab(id) {
+				selectTab = id;
+				renderTabs(); // 重新渲染
+
+				// 可以在这里添加tab切换后的其他操作
+				console.log('切换到:', id);
+			}
+
+
+
+
+
+			// 页面加载时初始化
+			window.onload = function() {
+				renderTabs();
+			}
+		</script>
+	</body>
+</html>

@@ -135,7 +135,7 @@
   
 </script>
  
-<style>
+<style lang="scss" scoped>
 .table-container{
   width: 2050rpx;
   height: 100%;

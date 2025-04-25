@@ -305,12 +305,12 @@
 
 	//接口调用
 	const queryList = (pageNo, pageSize) => {
-		const params = {
-			orderStatus: 0,
-			pageNum: pageNo,
-			pageSize: pageSize
-		}
 		if (tabType.value === 1) {
+			let params = {
+				orderStatus: 0,
+				pageNum: pageNo,
+				pageSize: pageSize
+			}
 			publishOrderMe(params).then((res) => {
 				// console.log("出售res: " + JSON.stringify(res));
 				const newItems = res.data.rows;
@@ -331,7 +331,10 @@
 
 			})
 		} else {
-			// pagingMine.value.completeByNoMore([], true);
+			let params = {
+				pageNum: pageNo,
+				pageSize: pageSize
+			}
 			purchaseOrderPage(params).then((res) => {
 				// console.log("求购res: " + JSON.stringify(res));
 				const newItems = res.data.rows;

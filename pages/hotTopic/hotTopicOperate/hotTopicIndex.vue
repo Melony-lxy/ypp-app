@@ -17,7 +17,7 @@
 				<view class="view-price-box" @click="clickJumpPrice">
 					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
 					<view class="view-time">{{moneyType==='banknote'?hotLabel:''}} {{hotDate}}</view>
-					<image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+					<!-- <image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
 			</view>
 			<view class="view-content">
@@ -71,8 +71,8 @@
 									<view class="view-grey">/{{item.unit}}</view>
 								</view>
 								<view class="view-sc">收藏热度
-									<image class="image-huo" src="/static/images/hotTopic/fire_height.png" v-for="i in 0"></image>
-									<image class="image-huo" src="/static/images/hotTopic/fire_low.png" v-for="i in 5"></image>
+									<image class="image-huo" src="/static/images/hotTopic/fire_height.png" v-for="i in (item.hotValue || 0)"></image>
+									<image class="image-huo" src="/static/images/hotTopic/fire_low.png" v-for="i in (5-(item.hotValue || 0))"></image>
 								</view>
 							</view>
 							<view class="view-hezi" style="margin-top: 16rpx;">
@@ -188,11 +188,11 @@
 		});
 	};
 	const clickJumpPrice = () => {
-		if (moneyType.value === 'banknote') {
-			uni.navigateTo({
-				url: '/pages/price/price/index'
-			})
-		}
+		// if (moneyType.value === 'banknote') {
+		// 	uni.navigateTo({
+		// 		url: '/pages/price/price/index'
+		// 	})
+		// }
 	};
 
 	const clickOpenTagPop = () => {
