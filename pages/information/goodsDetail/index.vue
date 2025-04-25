@@ -441,7 +441,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
 		const { name, spec } = jsonData
 		dataObj.value.labelInfos = [{id: '', name: name},{id: '', name: spec}]
 	 } else {
-		dataObj.value.labelInfos = JSON.parse(jsonData) 
+		dataObj.value.labelInfos = jsonData
 	 }
   }
   itemDTOList.forEach(item => {
