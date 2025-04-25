@@ -56,6 +56,7 @@
 	import {
 		payScan,
 		getPayChannelConfig,
+		grailAccessMarginPaymentPage,
 		accessMarginPaymentPage
 	} from '@/api/pay/pay.js';
 	import {
@@ -148,12 +149,27 @@
 	const gotoZhifubao = async () => {
 		// console.log('进来支付了')
 		const objData = {
-			"orderCode": props.orderCode,
+			// "orderCode": props.orderCode || '',
 			"payType": "ALIPAY"
 		};
+		
+		if(props.type==2) {
+			objData.publishOrderId = props.orderCode
+		} else {
+			objData.orderCode = props.orderCode
+		}
 		isLoading.value = true
-		const res = (props.type === 1) ? await accessMarginPaymentPage(objData).catch(() => { isLoading.value = false })
-									   : await payScan(objData).catch(() => { isLoading.value = false })
+		
+		const _map = {
+		  0: payScan,
+		  1: accessMarginPaymentPage,
+		  2: grailAccessMarginPaymentPage
+		}
+		
+		const ajaxUrl = _map[props.type]
+		const res = await ajaxUrl(objData).catch(() => { isLoading.value = false })
+		// const res = (props.type === 1) ? await accessMarginPaymentPage(objData).catch(() => { isLoading.value = false })
+		// 							   : await payScan(objData).catch(() => { isLoading.value = false })
 		
 		setTimeout(() => {
 			isLoading.value = false

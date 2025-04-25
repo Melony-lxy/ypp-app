@@ -462,6 +462,12 @@
 			}
 		},
 		{
+			"path": "pages/information/goodsDetail/grailConfirm",
+			"style": {
+				"navigationBarTitleText": "确认大盘内发布"
+			}
+		},
+		{
 			"path": "pages/information/store/index",
 			"style": {
 				"navigationBarTitleText": "他的店铺",

@@ -8,19 +8,19 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-	<!-- <view class="sub-menu" v-if="current===2">
-	   <view v-for="(sub, i) in purchaseSubMenu" class="sub-pur-menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
-	     
-		 <text v-if="i==0">{{ sub }} </text>
-		 <text v-else>{{ thirdPurchaseValue == 0 ? '已发布' : '已撤单'}}</text>
-		 <view v-if="i===1" class="toggle-arrow" :class="showThirdMenu && 'active'" @click.capture="togglePop($event)"><uni-icons @click.stop="togglePop" type="right" size="12"></uni-icons></view>
-	   </view>
-	</view>
-	
-	<view class="pop-panel" v-if="showThirdMenu" @click="showThirdMenu=false">
-		<view class="third-menu">
-			<view class="row" v-for="tMenu in thirdPurchaseMenu" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
+<!-- 	<view class="drop-menu">
+		<view class="second-menu">
+		   <view v-for="(sub, i) in menuMap[current].second" class="menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
+			 <text v-if="i==0">{{ sub }} </text>
+			 <text v-else>大盘求购</text>
+		   </view>
 		</view>
+		
+		<template v-if="currentPurchaseMenu == 1">
+			<view class="sub-menu">
+				<view class="sub-pur-menu" v-for="tMenu in menuMap[current].third" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
+			</view>
+		</template>
 	</view> -->
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
@@ -73,7 +73,7 @@
                       mode="aspectFit"></image>
                   </view>
                   <view class="right-info">
-                    <view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}</view>
+                    <view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}<text class="purchase-icon">求</text><text class="sales-icon">售</text></view>
                     <view class="desc" v-if="item.getPublishPackageOrderPageRespDTO.descriptionDetails">
 					 {{ item.getPublishPackageOrderPageRespDTO.descriptionDetails }}
 					</view>
@@ -233,23 +233,25 @@ const deletePopDom = ref(null)
 const dataList = ref([])
 const currentId = ref('')
 const currentPurchaseMenu = ref(0)
-const thirdPurchaseValue = ref(0)
-const showThirdMenu = ref(false)
-const purchaseSubMenu = ['普通求购','大盘求购']
-const thirdPurchaseMenu = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
+const thirdPurchaseValue = ref('')
+// const secondMenuList = ['普通求购','大盘求购']
+// const thirdMenuList = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
+
+const menuMap = ref({
+  0: { second:['普通出售','大盘出售'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:1 }]},
+  2: { second:['普通求购','大盘求购'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:1 }]},
+  1: { second:['普通下架','大盘撤单'], third:  [{name: '全部', id: '' }, {name: '出售撤单', id: 0 },{name:'求购撤单', id:1 }]}
+})
 
 const togglePop = (e) => {
   e.stopPropagation()
   currentPurchaseMenu.value = 1
-  showThirdMenu.value = !showThirdMenu.value
 }
 const subMenuChange = (i) => {
-	showThirdMenu.value = false	
 	currentPurchaseMenu.value = i
 }
 const tMenuChange = (id) => {
 	thirdPurchaseValue.value = id
-	showThirdMenu.value = false
 }
 // orderType 0 打包 1:纸币普通发布 4:金币的普通发布
 const editPrice = () => {
@@ -358,8 +360,54 @@ onLoad((e) => {
   font-family: PingFangSC, PingFang SC;
   overflow: hidden;
   background: #F8F8F8;
+  .drop-menu {
+	  background: #fff;
+	  padding-bottom: 8rpx;
+	  border-bottom: 2rpx solid #F3F3F3;
+  }
+  .purchase-icon, .sales-icon {
+  	background: #43a3f3;
+  	color: #fff;
+  	font-size: 20rpx;
+  	display: inline-block;
+  	width: 42rpx;
+  	height: 30rpx;
+  	line-height: 30rpx;
+  	border-radius: 6rpx;
+  	text-align: center;
+  	vertical-align: middle;
+  	margin: -4rpx 0 0 6rpx;
+  }
+  .sales-icon {
+  	background: #FF5500;  
+  }
+  .second-menu {
+	.menu {
+		display: inline-block;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #ABABAB;
+		padding: 10rpx 32rpx;
+		position: relative;
+		&.active {
+		  color: #2C2E3A;	
+		}
+		&.active:after {
+		    content: '';
+		    position: absolute;
+			bottom: 0;
+			left: 50%;
+			margin-left: -26rpx;
+			width: 52rpx;
+			height: 8rpx;
+			background: linear-gradient(270deg, #fff8e2 0%, #ffc400 100%);
+			border-radius: 4rpx;
+			display: block;
+		}
+	}
+  }
   .sub-menu {
-  	 padding: 14rpx 15rpx 20rpx;
+  	 padding: 14rpx 15rpx 0;
 	 background: #fff;
   	 
 	 .toggle-arrow {
@@ -387,7 +435,6 @@ onLoad((e) => {
   		 }
   		 &.active {
   			background: #FFF0DC;
-  			font-weight: 600;
   			color: #BF7D2B;
   			
   			.uni-icons:before { color: #BF7D2B;}
@@ -395,12 +442,6 @@ onLoad((e) => {
   	 }
   }
   .pop-panel {
-	background: rgba(0,0,0,0.45);
-	position: absolute;
-	top: 364rpx;
-	width: 100%;
-	height: 100%;
-	z-index: 100;
 	
 	.third-menu {
 		  background: #fff;

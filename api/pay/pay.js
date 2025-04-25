@@ -21,6 +21,15 @@ export function accessMarginPaymentPage(data) {
 	})
 }
 
+export function grailAccessMarginPaymentPage(data) {
+	return request({
+		url: '/publish/publish-order/accessMarginPaymentPage ',
+		method: 'post',
+		data: data
+	})
+}
+
+
 //  个人用户实名认证
 export function personalAccountOpening(data) {
 	return request({
