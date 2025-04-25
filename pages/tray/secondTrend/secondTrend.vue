@@ -23,6 +23,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
+			<!-- <view class="view-body "> -->
 			<view class="view-ms-tou">
 				<view class="between-style text-grey">标准含义:{{tagName}}</view>
 				<view class="between-style" style="margin-top: 10rpx;">
@@ -118,6 +119,7 @@
 					<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 				</view>
 			</view>
+			<!-- </view> -->
 		</z-paging>
 		<view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
@@ -133,7 +135,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	const pagingSecondTrend = ref(null);
-	const dataList = ref([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
+	const dataList = ref([]);
 	const selectTab = ref(1);
 
 	const ifUp = ref(0);
@@ -355,9 +357,9 @@
 			},
 			tooltip: {
 				showContent: false,
-				show: true,
+				show: false,
 				trigger: 'axis',
-				triggerOn: 'none',
+				triggerOn: 'mousemove',
 				axisPointer: {
 					type: 'cross'
 				},
@@ -555,7 +557,7 @@
 		};
 	}
 
-	const queryList = (pageNo, pageSize) => {
+	const queryList = (a, b) => {
 		let purchaseTempList = [];
 		let sellTempList = [];
 		let vo = {
@@ -662,7 +664,9 @@
 		pagingSecondTrend.value.completeByNoMore(mergedList, true);
 	}
 
-
+	onMounted(() => {
+		// queryList();
+	})
 	onLoad(() => {
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
