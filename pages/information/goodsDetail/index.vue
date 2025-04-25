@@ -9,8 +9,7 @@
 		    <swiper class="swiper-box" @change="change" :current="swiperDotIndex">
 		      <swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
 		        <view class="swiper-item" :class="'swiper-item' + index">
-				  <template v-if="_pageType == 6"> <image class="banner-img" :src="`/static/images/information/${moneyImgType[dataObj.productCategoryId]}.png`" mode="heightFix"></image></template>
-		          <image v-else class="banner-img" :src="item" mode="aspectFit"></image>
+		          <image class="banner-img" :src="item" mode="aspectFit"></image>
 		        </view>
 		      </swiper-item>
 		    </swiper>
@@ -21,9 +20,13 @@
 		<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
         <view class="price-row">
 			<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-			<view class="right-info"><text>单价:¥{{ (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
+			<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice ||  (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber || dataObj.tradingMarginAmount }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 		</view>
-        <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="sales-icon">售</text></view>
+        <view class="title" v-if="!isFixedBanner">
+		  {{ dataObj.productName }}
+		  <text class="purchase-icon" v-if="dataObj.productCategoryType === 'grail_purchase'">求</text>
+		  <text class="sales-icon" v-else>售</text>
+		</view>
         <view class="guarantee-row" v-if="!isFixedBanner">
          <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -40,6 +43,7 @@
         </view>
       </view>
 	  <view v-if="isFixedBanner" style="height: 200rpx;">&nbsp;</view>
+	  
       <view class="section-box pro-detail">
 		<view class="finished-mark" v-if="_orderStatus">
 			<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
@@ -183,10 +187,7 @@
 		    <navigator :url="`/pages/information/store/index?userId=${dataObj.userId}`"><image class="icon" src="/static/images/information/store-icon.png"></image>店铺</navigator>
 		  </view>
 		</view>
-		<navigator v-if="_pageType==6" style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&pageType=6`">
-		  <button class="btn-submit">编辑</button>
-		</navigator>
-		<navigator v-else style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+		<navigator style="display: inline-block;" :url="`/pages/information/MyPublish/detail?id=${publishOrderId}&orderType=${dataObj.orderType}`">
 		  <button class="btn-submit">编辑</button>
 		</navigator>
 		<!-- <button class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button> -->
@@ -265,7 +266,7 @@ const vuex_user_Id = ref('')
 const confirmPopDom = ref(null)
 const transactionModePopDom = ref(null)
 const proInfo = ref(null)
-const _pageType = ref('') //6:求购
+const _pageType = ref('') 
 // const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 const coinList = ref(null)
 const recognitionNumbers = ref('')
@@ -386,7 +387,6 @@ const offShelfHandle = async(id) => {
 
 //预览
 const previewImage = (index) => {
-  if(_pageType.value == 6) return
   const currentImg = bannerList.value[index] 
   uni.previewImage({
   	current: currentImg,
@@ -428,14 +428,21 @@ const gePublishDetailHandle = async(publishOrderId) => {
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '' } = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '', productCategoryId } = res.data
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   let imageUrls = []
   if(res.data.numbers) {
 	getPublishSouvenirCoinOrderDetailsHandle()
   }
+  const _orderType = res.data.orderType
   if(res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
-	 dataObj.value.labelInfos = JSON.parse(res.data.labelInfos )
+	 const jsonData = JSON.parse(res.data.labelInfos)
+	 if(_orderType == 8 || _orderType == 16) {
+		const { name, spec } = jsonData
+		dataObj.value.labelInfos = [{id: '', name: name},{id: '', name: spec}]
+	 } else {
+		dataObj.value.labelInfos = jsonData
+	 }
   }
   itemDTOList.forEach(item => {
 	 if(item.imageUrls) imageUrls.push(...item.imageUrls.split(','))
@@ -445,6 +452,10 @@ const gePublishDetailHandle = async(publishOrderId) => {
   _specItemList.forEach(item => {
   	 if(item.imageUrl) imageUrls.push(item.imageUrl)
   })
+  if(_orderType == 8 || _orderType == 16) {
+	const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+	imageUrls = [imgUrl]
+  }
   bannerList.value = [...imageUrls, ..._pictureDetails]
   proInfo.value = {
 	productName: res.data.productName,

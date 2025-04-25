@@ -777,6 +777,14 @@ const getPurchaseDetailHandle = async(id) => {
 }
 
 onLoad((e) => {
+	nextTick(() => {
+		//是否绑定银行卡判断
+		// console.log('实名认证判断==',isAuthenticationBank.value)
+		if(!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
+	})
 	//首页热点纪念币创建
 	if(e.coinPublishVo) {
 		   isHotGoldCoin.value = true
