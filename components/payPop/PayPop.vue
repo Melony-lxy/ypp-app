@@ -148,7 +148,7 @@
 	// };
 	const gotoZhifubao = async () => {
 		// console.log('进来支付了')
-		const objData = {
+		let objData = {
 			// "orderCode": props.orderCode || '',
 			"payType": "ALIPAY"
 		};
