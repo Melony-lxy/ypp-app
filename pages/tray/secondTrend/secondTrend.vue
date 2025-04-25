@@ -16,7 +16,7 @@
 				</view>
 			</view>
 		</view>
-		<z-paging class="view-body" ref="pagingSecondTrend" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList" @scroll="scrollMethod">
+		<z-paging class="view-body" ref="pagingSecondTrend" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -24,40 +24,40 @@
 				<customNomore />
 			</template>
 			<view class="view-ms-tou">
-				<view class="between-style text-grey">标准含义:尾4十配一</view>
+				<view class="between-style text-grey">标准含义:{{tagName}}</view>
 				<view class="between-style" style="margin-top: 10rpx;">
 					<view class="between-style">
-						<text :class="classBigMap[ifUp]">68.00</text>
+						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
 						<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifUp === 1 ? 'up' : 'down'}.png`"></image>
 					</view>
-					<text class="text-grey">交易中 04/09/16:20:22</text>
+					<text class="text-grey">交易中 {{tradeTime}}</text>
 				</view>
-				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{ ifUp === 2 ? '-' : '+' }}5.00 {{ ifUp === 2 ? '-' : '+' }}20.50%</view>
+				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{ ifUp === 2 ? '' : '+' }}{{chgPrice}} {{ ifUp === 2 ? '' : '+' }}{{chaPercentage}}%</view>
 				<view class="view-gdksc">
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最高</text>
-							<text class="text-red">989000.00</text>
+							<text class="text-red">{{highestDesc}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最低</text>
-							<text class="text-green">989.00</text>
+							<text class="text-green">{{lowestDesc}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">今开</text>
-							<text class="text-green">9890.00</text>
+							<text class="text-green">{{openDesc}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">昨收</text>
-							<text class="text-black">989000.00</text>
+							<text class="text-black">{{closeDesc}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
-							<text class="text-black">1.5万张</text>
+							<text class="text-black">{{volumeDesc}}张</text>
 						</view>
 					</view>
 				</view>
@@ -71,51 +71,51 @@
 					日K
 					<view v-if="selectTab===1" class="view-select-yellow"></view>
 				</view>
-				<view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
+				<!-- <view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
 					周K
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
 				</view>
 				<view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
 					月K
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
+				</view> -->
+			</view>
+			<view class="view-charts">
+				<uc-charts :option="option" style="width: 100%; height: 100%;">
+					<template v-slot="{position}">
+						<div>{{position}}</div>
+					</template>
+				</uc-charts>
+			</view>
+			<view class="view-nian-tou">
+				<view class="between-style view-cs-qg">
+					<view>求购</view>
+					<view>出售</view>
+				</view>
+				<view class="center-style view-cs-qg-rate">
+					<view>20.00%</view>
+					<view class="center-style" style="flex: 1; margin: 0 4rpx;">
+						<view class="line-blue" style="width: 20%;"></view>
+						<view class="line-red" style="width: 80%;"></view>
+					</view>
+					<view>80.00%</view>
 				</view>
 			</view>
-			<!-- <view class="view-charts">
-				<view class="view-kx">
-					<qiun-data-charts type="candle" :opts="klineOpts" :chartData="klineData" :disableScroll="true" :ontouch="true" :onzoom="true" />
-				</view>
-			</view> -->
-			<!-- <view style="display: flex; width: 100vw; border: 1rpx solid; position: relative;"> -->
-			<!-- </view> -->
-			<view class="view-charts" id="view-charts">
-				<web-view src="/static/html/kLine.html" :webview-styles="webviewStyles"></web-view>
-			</view>
-			<view class="between-style view-cs-qg">
-				<view>求购</view>
-				<view>出售</view>
-			</view>
-			<view class="center-style view-cs-qg-rate">
-				<view>20.00%</view>
-				<view class="center-style" style="flex: 1; margin: 0 4rpx;">
-					<view class="line-blue" style="width: 20%;"></view>
-					<view class="line-red" style="width: 80%;"></view>
-				</view>
-				<view>80.00%</view>
-			</view>
+
 			<view class="view-little-box center-style" v-for="(item,index) in dataList">
 				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell">
-					<view class="center-style">
-						<text class="text-blue">68.8 </text>
-						<text class="text-grey"> /张</text>
+					<view class="center-style" v-if="item.purchase">
+						<text class="text-blue">{{item.purchase?.price}}</text>
+						<text class="text-grey">{{item.purchase?.priceUnit}}</text>
 					</view>
-					<text class="text-black">9000张</text>
+					<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 				</view>
 				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell">
-					<view class=" center-style">
-						<text class="text-red">68.8</text>
-						<text class="text-grey">/张</text>
+					<view class=" center-style" v-if="item.sell">
+						<text class="text-red">{{item.sell?.price}}</text>
+						<text class="text-grey">{{item.sell?.priceUnit}}</text>
 					</view>
-					<text class="text-black">2.6万张</text>
+					<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 				</view>
 			</view>
 		</z-paging>
@@ -127,18 +127,26 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted, getCurrentInstance } from 'vue';
+	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	const instance = getCurrentInstance();
+	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
 	const selectTab = ref(1);
 
-
-
-	const ifUp = ref(1);
+	const ifUp = ref(0);
+	const tagName = ref('');
+	const openDesc = ref('');
+	const closeDesc = ref('');
+	const lowestDesc = ref('');
+	const highestDesc = ref('');
+	const volumeDesc = ref('');
+	const tradeTime = ref('');
+	const volumeLastest = ref('');
+	const chgPrice = ref('');
+	const chaPercentage = ref('');
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -149,90 +157,44 @@
 		1: 'text-little-red',
 		2: 'text-little-green'
 	};
-	const webviewStyles = reactive({
-		height: '300px',
-		top: 0,
-		width: '100%'
-	});
 
-	const scrollMethod = (e) => {
-		// console.log("e: " + JSON.stringify(e));
-		// console.log("e.detail.scrollTop: " + JSON.stringify(e.detail.scrollTop));
-		// webviewStyles.top = webviewStyles.top - e.detail.scrollTop;
-
-		const query = uni.createSelectorQuery().in(instance.proxy);
-		query
-			.select("#view-charts")
-			.boundingClientRect((data) => {
-				console.log("得到布局位置信息" + JSON.stringify(data));
-				console.log("节点离页面顶部的距离为" + data.top);
-				webviewStyles.top = data.top;
-			})
-			.exec();
+	const option = ref({});
+	// 定义上涨和下跌的颜色
+	const upColor = '#FF5500';
+	const downColor = '#29C96E';
+	// 数据处理函数
+	const splitData = (rawData) => {
+		let categoryData = [];
+		let values = [];
+		let volumes = [];
+		for (let i = 0; i < rawData.length; i++) {
+			categoryData.push(rawData[i].splice(0, 1)[0]);
+			values.push(rawData[i]);
+			volumes.push([i, rawData[i][4], rawData[i][0] > rawData[i][1] ? 1 : -1]);
+		}
+		return {
+			categoryData,
+			values,
+			volumes
+		};
 	}
 
-	// K线数据
-	const klineData = ref({
-		categories: ["2022/1/24", "2022/1/25", "2022/1/28"],
-		series: [{
-			name: 'K线',
-			data: [
-				[2320.26, 2302.6, 2287.3, 2362.94],
-				[2300, 2291.3, 2288.26, 2308.38],
-				[2295.35, 2346.5, 2295.35, 2346.92]
-
-			]
-		}]
-	});
-
-	const klineOpts = reactive({
-		padding: [15, 0, 0, 0],
-		onzoom: true,
-		enableScroll: true,
-		enableMarkLine: true,
-		dataLabel: false,
-		xAxis: {
-			itemCount: 30,
-			labelCount: 4,
-			scrollShow: false,
-			disableGrid: false,
-			gridEval: 10
-		},
-		legend: {
-			show: false
-		},
-		yAxis: {
-			// disabled: true,
-			disableGrid: false,
-			splitNumber: 5,
-			format: 'yAxisDemo'
-		},
-		extra: {
-			candle: {
-				color: {
-					upLine: '#f04864',
-					upFill: '#f04864',
-					downLine: '#2fc25b',
-					downFill: '#2fc25b'
-				},
-				average: {
-					show: true,
-					name: ['MA5', 'MA10', 'MA30'],
-					day: [5, 10, 30],
-					color: ['#1890ff', '#2fc25b', '#f04864']
-				}
-
-			},
-			markLine: {
-				type: "dash",
-				dashLength: 5
+	// 计算移动平均线
+	const calculateMA = (dayCount, data) => {
+		const result = [];
+		for (let i = 0, len = data.values.length; i < len; i++) {
+			if (i < dayCount) {
+				result.push('-');
+				continue;
 			}
-		},
-	});
-
-
-
-
+			let sum = 0;
+			for (let j = 0; j < dayCount; j++) {
+				sum += data.values[i - j][1];
+			}
+			result.push(+(sum / dayCount).toFixed(3));
+		}
+		return result;
+	}
 
 
 	const clickBack = () => {
@@ -246,24 +208,390 @@
 		})
 	}
 
+	// 生成K线数据的函数
+	const generateKLineData = () => {
+		const dayKList = [];
+		let basePrice = 68.00; // 基础价格
+
+		// 获取当前日期
+		const today = new Date();
+
+		// 生成2000天的数据
+		for (let i = 1999; i >= 0; i--) {
+			// 计算日期
+			const currentDate = new Date(today);
+			currentDate.setDate(currentDate.getDate() - i);
+
+			// 格式化日期 YYYY-MM-DD
+			const date = currentDate.toISOString().split('T')[0];
+
+			// 生成当天随机波动
+			const randomChange = (Math.random() - 0.5) * 2; // 随机波动范围控制在 ±1 元
+			const open = basePrice + randomChange;
+
+			// 确保价格不会小于1元
+			const safeOpen = Math.max(open, 1);
+
+			// 生成高低价格（基于开盘价的随机波动）
+			const high = safeOpen + Math.random() * 0.5;
+			const low = safeOpen - Math.random() * 0.5;
+
+			// 生成收盘价（在高低价之间）
+			const close = low + Math.random() * (high - low);
+
+			// 计算涨跌幅
+			const priceChange = close - basePrice;
+			const changePercent = (priceChange / basePrice) * 100;
+
+			// 生成随机成交量（基于基础成交量的随机波动）
+			const baseVolume = 15000;
+			const volume = Math.floor(baseVolume + (Math.random() - 0.5) * 10000);
+
+			// 计算成交额
+			const turnover = volume * close;
+
+			// 格式化时间 HH:mm:ss
+			const timeStr = `${String(Math.floor(Math.random() * 24)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
+
+			// 构建单天数据
+			const dayData = {
+				t0: `${date} ${timeStr}`, // 当日最新成交时间
+				f0: Number(close.toFixed(2)), // 当日最新成交价
+				date: date, // 日期
+				f1: Number(safeOpen.toFixed(2)), // 今开
+				f2: Number(basePrice.toFixed(2)), // 昨收
+				f3: Number(high.toFixed(2)), // 最高成交价
+				f4: Number(low.toFixed(2)), // 最低成交价
+				f5: Number(changePercent.toFixed(2)), // 涨跌幅%
+				f6: Number(priceChange.toFixed(2)), // 涨跌幅价格
+				f7: volume, // 成交量
+				f8: Math.floor(turnover), // 成交额
+				f9: Number(close.toFixed(2)) // 今日收盘价
+			};
+
+			dayKList.push(dayData);
+
+			// 更新基础价格为当天收盘价
+			basePrice = close;
+		}
+
+		return dayKList;
+	};
+
+	const dealKlineOptions = (data) => {
+		const processedData = splitData(data);
+		option.value = {
+			animation: true,
+			legend: {
+				bottom: 10,
+				left: 'center',
+				data: [{
+					name: '成交量',
+					icon: 'roundRect',
+					itemStyle: {
+						color: downColor,
+						borderColor: upColor,
+						borderWidth: 1
+					}
+				}, 'MA5', 'MA10', 'MA30']
+			},
+			tooltip: {
+				trigger: 'axis',
+				axisPointer: {
+					type: 'cross'
+				},
+				borderWidth: 1,
+				borderColor: '#ccc',
+				padding: 10,
+				textStyle: {
+					color: '#000'
+				},
+				position: (pos, params, el, elRect, size) => ({
+					top: 10,
+					[
+						['left', 'right'][+(pos[0] < size.viewSize[0] / 2)]
+					]: 30
+				})
+			},
+			axisPointer: {
+				link: [{ xAxisIndex: 'all' }],
+				label: {
+					backgroundColor: '#777'
+				}
+			},
+			toolbox: {
+				feature: {
+					dataZoom: {
+						yAxisIndex: false
+					},
+					brush: {
+						type: ['lineX', 'clear']
+					}
+				},
+				show: false
+			},
+			brush: {
+				xAxisIndex: 'all',
+				brushLink: 'all',
+				outOfBrush: {
+					colorAlpha: 0.1
+				}
+			},
+			visualMap: {
+				show: false,
+				seriesIndex: 4,
+				dimension: 2,
+				pieces: [{
+						value: 1,
+						color: downColor
+					},
+					{
+						value: -1,
+						color: upColor
+					}
+				]
+			},
+			grid: [{
+					left: '2%',
+					right: '2%',
+					top: '5%',
+					height: '50%'
+				},
+				{
+					left: '2%',
+					right: '2%',
+					top: '60%',
+					height: '20%'
+				}
+			],
+			xAxis: [{
+					type: 'category',
+					data: processedData.categoryData,
+					boundaryGap: false,
+					axisLine: {
+						onZero: false,
+						lineStyle: {
+							color: '#ABABAB'
+						}
+					},
+					splitLine: { show: false },
+					min: 'dataMin',
+					max: 'dataMax',
+					axisPointer: {
+						z: 100
+					},
+					axisLabel: {
+						color: '#ABABAB',
+						fontSize: 12,
+						fontWeight: 'normal'
+					},
+				},
+				{
+					type: 'category',
+					gridIndex: 1,
+					data: processedData.categoryData,
+					boundaryGap: false,
+					axisLine: { show: false },
+					axisTick: { show: false },
+					splitLine: { show: false },
+					axisLabel: { show: false },
+					min: 'dataMin',
+					max: 'dataMax'
+				}
+			],
+			yAxis: [{
+					scale: true,
+					splitArea: {
+						show: true
+					},
+					axisLabel: {
+						inside: true,
+						margin: 4,
+						color: '#ABABAB',
+						fontSize: 12,
+						fontWeight: 'normal'
+					}
+				},
+				{
+					scale: true,
+					gridIndex: 1,
+					splitNumber: 2,
+					axisLabel: { show: false },
+					axisLine: { show: false },
+					axisTick: { show: false },
+					splitLine: { show: false }
+				}
+			],
+			dataZoom: [{
+				type: 'inside',
+				xAxisIndex: [0, 1],
+				start: 98,
+				end: 100
+			}, ],
+			series: [{
+					name: '交易盘',
+					type: 'candlestick',
+					data: processedData.values,
+					itemStyle: {
+						color: upColor,
+						color0: downColor,
+						borderColor: undefined,
+						borderColor0: undefined
+					}
+				},
+				{
+					name: 'MA5',
+					type: 'line',
+					data: calculateMA(5, processedData),
+					smooth: true,
+					showSymbol: false,
+					lineStyle: {
+						opacity: 0.5,
+						width: 1
+					}
+				},
+				{
+					name: 'MA10',
+					type: 'line',
+					data: calculateMA(10, processedData),
+					smooth: true,
+					showSymbol: false,
+					lineStyle: {
+						opacity: 0.5,
+						width: 1
+					}
+				},
+				{
+					name: 'MA30',
+					type: 'line',
+					data: calculateMA(30, processedData),
+					smooth: true,
+					showSymbol: false,
+					lineStyle: {
+						opacity: 0.5,
+						width: 1
+					}
+				},
+				{
+					name: '成交量',
+					type: 'bar',
+					xAxisIndex: 1,
+					yAxisIndex: 1,
+					data: processedData.volumes,
+				}
+			]
+		};
+	}
+
 	const queryList = (pageNo, pageSize) => {
-		pagingSecondTrend.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], false);
+		let purchaseTempList = [];
+		let sellTempList = [];
+		let vo = {
+			"price": 68,
+			"priceUnit": "/张",
+			"count": 9980,
+			"countUnit": "万张"
+		};
+
+		for (let i = 0; i < 10; i++) {
+			purchaseTempList.push({
+				"price": +(vo.price - i * 0.2).toFixed(1), // 每次降0.2元
+				"priceUnit": "/张",
+				"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
+				"countUnit": "万张"
+			});
+		}
+
+		// 生成卖出列表（价格从低到高）
+		for (let i = 0; i < 15; i++) {
+			sellTempList.push({
+				"price": +(vo.price + i * 0.2).toFixed(1), // 每次涨0.2元
+				"priceUnit": "/张",
+				"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
+				"countUnit": "万张"
+			});
+		}
+		let res = {
+			"code": 0,
+			"msg": "success",
+			"data": {
+				"productCategoryId": "GC001",
+				"consecutiveType": "consecutive",
+				"productCategoryType": "grail_sell",
+				"tagName": "龙年纪念币",
+				"spec": "普制币",
+				"desc": "2024年贺岁龙年纪念币",
+				"specList": [{
+					"specId": "SP001",
+					"spec": "普制币",
+					"desc": "面值10元"
+				}],
+				"dayK": {
+					"t0": "2024-04-09 16:20:22",
+					"f0": 68.00,
+					"date": "2024-04-09",
+					"f1": 67.50,
+					"f2": 67.00,
+					"f3": 68.50,
+					"f4": 67.00,
+					"f5": 1.49,
+					"f6": 1.00,
+					"f7": 15000,
+					"f8": 1020000,
+					"f9": 68.00
+				},
+				"dayKList": generateKLineData(),
+				"purchaseList": purchaseTempList,
+				"sellList": sellTempList
+			}
+		};
+
+		let obj = res.data;
+		if (obj.dayK.f5 > 0) {
+			ifUp.value = 1;
+		} else if (obj.dayK.f5 < 0) {
+			ifUp.value = 2;
+		} else if (obj.dayK.f5 == 0) {
+			ifUp.value = 0;
+		};
+		tagName.value = obj.tagName;
+		openDesc.value = obj.dayK.f1;
+		closeDesc.value = obj.dayK.f2;
+		lowestDesc.value = obj.dayK.f4;
+		highestDesc.value = obj.dayK.f3;
+		volumeDesc.value = obj.dayK.f7;
+		tradeTime.value = obj.dayK.date;
+		volumeLastest.value = obj.dayK.f0;
+		chgPrice.value = obj.dayK.f6;
+		chaPercentage.value = obj.dayK.f5;
+
+
+		const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
+		const mergedList = [];
+		for (let i = 0; i < maxLength; i++) {
+			const item = {
+				index: i,
+				purchase: obj.purchaseList[i] || null,
+				sell: obj.sellList[i] || null,
+				hasBoth: Boolean(obj.purchaseList[i] && obj.sellList[i])
+			};
+			mergedList.push(item);
+		}
+		// console.log("mergedList: " + JSON.stringify(mergedList));
+
+
+
+		let tempDataList = [];
+		res.data.dayKList.forEach(p => {
+			tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
+		})
+		dealKlineOptions(tempDataList);
+		pagingSecondTrend.value.completeByNoMore(mergedList, true);
 	}
 
 
 	onLoad(() => {
 
-	});
-	onMounted(() => {
-		const query = uni.createSelectorQuery().in(instance.proxy);
-		query
-			.select("#view-charts")
-			.boundingClientRect((data) => {
-				console.log("得到布局位置信息" + JSON.stringify(data));
-				console.log("节点离页面顶部的距离为" + data.top);
-				webviewStyles.top = data.top;
-			})
-			.exec();
 	});
 </script>
 
@@ -370,6 +698,7 @@
 			width: 100vw;
 			flex: 1;
 			overflow-y: hidden;
+			position: relative;
 
 			.view-ms-tou {
 				display: flex;
@@ -484,19 +813,20 @@
 
 			.view-charts {
 				width: 100vw;
-				height: 300px;
+				height: 600rpx;
 				display: flex;
 				flex-direction: column;
 
-				// .view-kx {
-				// 	height: 380rpx;
-				// 	width: 100vw;
-				// }
+			}
 
-				// .view-zhu {
-				// 	height: 200rpx;
-				// 	width: 100vw;
-				// }
+			.view-nian-tou {
+				position: sticky;
+				top: 0;
+				// padding-bottom: 10rpx;
+				background: #FFFFFF;
+				display: flex;
+				flex-direction: column;
+				// border: 1rpx solid;
 			}
 
 			.view-cs-qg {

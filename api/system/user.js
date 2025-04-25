@@ -23,6 +23,7 @@ export function getUserProfile() {
 }
 
 // 查询是否强更
+//0=不需要升级；1=有新版本；2=强制升级
 export function getQiangGeng() {
 	return request({
 		url: '/system/agg/noToken/upgrade',

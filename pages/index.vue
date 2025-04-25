@@ -61,7 +61,7 @@
 					</view>
 				</view>
 				<!-- 仓库管理 -->
-				<view class="warehouse-title">
+				<!-- <view class="warehouse-title">
 					<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
 				</view>
 				<view class="section-box">
@@ -72,10 +72,10 @@
 						<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
 						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
 					</view>
-				</view>
+				</view> -->
 
-				<!-- <view class="view-pan">
-					<view class="view-snake-pan" @click="clickJumpPan">
+				<view class="view-pan">
+					<view class="view-snake-pan" @click="clickJumpPan(1)">
 						<view class="view-pan-name">
 							2025蛇年贺岁纪念钞
 							<view class="view-yellow"></view>
@@ -86,7 +86,7 @@
 						</view>
 						<label class="label-pan-btn">点击查看</label>
 					</view>
-					<view class="view-snake-pan" @click="clickJumpPan">
+					<view class="view-snake-pan" @click="clickJumpPan(2)">
 						<view class="view-pan-name">
 							2024龙年贺岁纪念钞
 							<view class="view-yellow"></view>
@@ -97,7 +97,7 @@
 						</view>
 						<label class="label-pan-btn">点击查看</label>
 					</view>
-				</view> -->
+				</view>
 
 				<!-- 热点直击 -->
 				<view class="title-h3">
@@ -428,9 +428,9 @@
 			url: '/pages/warehouse/myWarehouse/index'
 		});
 	}
-	const clickJumpPan = () => {
+	const clickJumpPan = (banknoteType) => {
 		uni.navigateTo({
-			url: '/pages/tray/firstTrend/firstTrend'
+			url: '/pages/tray/firstTrend/firstTrend?banknoteType=${banknoteType}'
 		});
 	}
 	const jumpUpdateUser = () => {
