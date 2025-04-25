@@ -37,27 +37,27 @@
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最高</text>
-							<text class="text-red">{{highestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{highestDesc}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最低</text>
-							<text class="text-green">{{lowestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{lowestDesc}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">今开</text>
-							<text class="text-green">{{openDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{openDesc}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">昨收</text>
-							<text class="text-black">{{closeDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{closeDesc}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
-							<text class="text-black">{{volumeDesc}}张</text>
+							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}张</text>
 						</view>
 					</view>
 				</view>
@@ -80,8 +80,8 @@
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
 				</view> -->
 			</view>
-			<view class="view-charts">
-				<uc-charts :option="option" style="width: 100%; height: 100%;" @longpress="enterCrossMode" @click="handleChartClick">>
+			<view class="view-charts" style="pointer-events: none;">
+				<uc-charts :option="option" style="width: 100%; height: 100%; pointer-events: auto;">
 					<!-- <template v-slot="{position}">
 						<div>{{position}}</div>
 					</template> -->
@@ -128,7 +128,7 @@
 
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
@@ -157,6 +157,11 @@
 		1: 'text-little-red',
 		2: 'text-little-green'
 	};
+	const classMiddleMap = {
+		0: 'text-black',
+		1: 'text-red',
+		2: 'text-green'
+	};
 
 	const option = ref({});
 	// 定义上涨和下跌的颜色
@@ -165,6 +170,7 @@
 	const isCrossMode = ref(false);
 	const startShu = ref(0);
 	const endShu = ref(0);
+	const shuJuList = ref([]);
 	// 数据处理函数
 	const splitData = (rawData) => {
 		let categoryData = [];
@@ -202,29 +208,50 @@
 	// 添加事件处理函数
 	const enterCrossMode = () => {
 		console.log('----------------长按进来了');
-		if (!isCrossMode.value) {
-			console.log("option.value.dataZoom[0]: " + JSON.stringify(option.value.dataZoom[0]));
-			startShu.value = option.value.dataZoom[0].start;
-			endShu.value = option.value.dataZoom[0].end;
-			isCrossMode.value = true;
-			option.value.tooltip.triggerOn = 'mousemove';
-			option.value.dataZoom[0].disabled = true;
-			option.value.dataZoom[0].start = startShu.value;
-			option.value.dataZoom[0].end = endShu.value;
-		}
+		// if (!isCrossMode.value) {
+		// 	console.log("option.value.dataZoom[0]: " + JSON.stringify(option.value.dataZoom[0]));
+		// 	startShu.value = option.value.dataZoom[0].start;
+		// 	endShu.value = option.value.dataZoom[0].end;
+		// 	isCrossMode.value = true;
+		// 	option.value.tooltip.triggerOn = 'mousemove';
+		// 	option.value.dataZoom[0].disabled = true;
+		// 	option.value.dataZoom[0].start = startShu.value;
+		// 	option.value.dataZoom[0].end = endShu.value;
+		// }
 	}
 
 	const handleChartClick = () => {
 		console.log('单击进来了-------------------------');
-		if (isCrossMode.value) {
-			startShu.value = option.value.dataZoom[0].start;
-			endShu.value = option.value.dataZoom[0].end;
-			isCrossMode.value = false;
-			option.value.tooltip.triggerOn = 'none';
-			option.value.dataZoom[0].disabled = false;
-			option.value.dataZoom[0].start = startShu.value;
-			option.value.dataZoom[0].end = endShu.value;
-		}
+		// if (isCrossMode.value) {
+		// 	startShu.value = option.value.dataZoom[0].start;
+		// 	endShu.value = option.value.dataZoom[0].end;
+		// 	isCrossMode.value = false;
+		// 	option.value.tooltip.triggerOn = 'none';
+		// 	option.value.dataZoom[0].disabled = false;
+		// 	option.value.dataZoom[0].start = startShu.value;
+		// 	option.value.dataZoom[0].end = endShu.value;
+		// }
+	}
+
+	const handleDataIndexChange = (dataIndex) => {
+		// console.log('最终 dataIndex:', dataIndex);
+		let obj = shuJuList.value[dataIndex];
+		if (obj.f5 > 0) {
+			ifUp.value = 1;
+		} else if (obj.f5 < 0) {
+			ifUp.value = 2;
+		} else if (obj.f5 == 0) {
+			ifUp.value = 0;
+		};
+		openDesc.value = obj.f1;
+		closeDesc.value = obj.f2;
+		lowestDesc.value = obj.f4;
+		highestDesc.value = obj.f3;
+		volumeDesc.value = obj.f7;
+		tradeTime.value = obj.date;
+		volumeLastest.value = obj.f0;
+		chgPrice.value = obj.f6;
+		chaPercentage.value = obj.f5;
 	}
 
 
@@ -341,6 +368,8 @@
 					color: '#000'
 				},
 				position: (pos, params, el, elRect, size) => {
+
+					console.log("params: " + JSON.stringify(params));
 
 					// 判断是显示在左边还是右边
 					const isLeft = pos[0] < size.viewSize[0] / 2;
@@ -627,14 +656,18 @@
 		let tempDataList = [];
 		res.data.dayKList.forEach(p => {
 			tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
-		})
+		});
+		shuJuList.value = res.data.dayKList;
 		dealKlineOptions(tempDataList);
 		pagingSecondTrend.value.completeByNoMore(mergedList, true);
 	}
 
 
 	onLoad(() => {
-
+		uni.$on('getDataIndex', handleDataIndexChange)
+	});
+	onUnload(() => {
+		uni.$off('getDataIndex', handleDataIndexChange)
 	});
 </script>
 
