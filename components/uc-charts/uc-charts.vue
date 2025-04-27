@@ -135,38 +135,49 @@
 						}
 					}
 				});
-				
 
-				canvas.addEventListener('dblclick', (event) => {
-					// console.log('-----------------------------进来开始。。。。。。。。。。。');
-					if (!this.isLongPress) {
-						this.isLongPress = true; // 重置标志位
-						console.log("1111: " + JSON.stringify(1111));
-						chart.setOption({
-							tooltip: {
-								show: true, // 开启十字线
-							},
-							dataZoom: [{
-								type: 'inside',
-								disabled: true, // 禁用滚动
-							}],
-						});
-					} else {
-						// console.log("*******************************222外面: " + JSON.stringify(222));
-						this.isLongPress = false; // 重置标志位
-						console.log("222: " + JSON.stringify(222));
-						chart.setOption({
-							tooltip: {
-								show: false, // 开启十字线
-							},
-							dataZoom: [{
-								type: 'inside',
-								disabled: false, // 禁用滚动
-							}],
-						});
 
-					}
+				// canvas.addEventListener('dblclick', (event) => {
+				// 	if (!this.isLongPress) {
+				// 		this.isLongPress = true; // 重置标志位
+				// 		console.log("1111: " + JSON.stringify(1111));
+				// 		chart.setOption({
+				// 			tooltip: {
+				// 				show: true, // 开启十字线
+				// 			},
+				// 			dataZoom: [{
+				// 				type: 'inside',
+				// 				disabled: true, // 禁用滚动
+				// 			}],
+				// 		});
+				// 	} else {
+				// 		this.isLongPress = false; // 重置标志位
+				// 		console.log("222: " + JSON.stringify(222));
+				// 		chart.setOption({
+				// 			tooltip: {
+				// 				show: false, // 开启十字线
+				// 			},
+				// 			dataZoom: [{
+				// 				type: 'inside',
+				// 				disabled: false, // 禁用滚动
+				// 			}],
+				// 		});
+				// 	}
+				// });
 
+				// 手动实现长按检测
+				canvas.addEventListener('touchstart', (event) => {
+					console.log("111111111111111111111111111");
+				});
+
+				// 检测滚动手势
+				canvas.addEventListener('touchmove', () => {
+					console.log("****************************");
+				});
+
+				// 触摸结束时清理计时器
+				canvas.addEventListener('touchend', () => {
+					console.log("-----------------------------");
 				});
 
 

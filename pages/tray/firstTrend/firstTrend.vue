@@ -582,7 +582,7 @@
 			}
 		});
 
-		console.log("-----------tempList: " + JSON.stringify(tempList));
+		// console.log("-----------tempList: " + JSON.stringify(tempList));
 		pagingFirstTrend.value.completeByNoMore([...tempList, ...tempList, ...tempList], false);
 	}
 
