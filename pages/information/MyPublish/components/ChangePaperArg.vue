@@ -21,8 +21,8 @@
 			  <view class="middle-or">
 			    <image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image>
 			  </view>
-			  <view class="add-label-panel">
-			    <view class="title-row" @click="closePop(),emits('filterMark')">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons>
+			  <view class="add-label-panel" @click="closePop(),emits('filterMark')">
+			    <view class="title-row">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons>
 			    </view>
 			  </view>
 			</view>
