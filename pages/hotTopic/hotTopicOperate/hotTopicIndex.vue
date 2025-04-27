@@ -293,7 +293,7 @@
 	const clickPurchase = () => {
 		if (moneyType.value === 'banknote') {
 			uni.navigateTo({
-				url: `/pages/information/MyPublish/purchaseDetail`
+				url: `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`
 			})
 		} else {
 			uni.navigateTo({
@@ -313,7 +313,7 @@
 	};
 	const cilckJumpPublish = () => {
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=1`
+			url: `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`
 		})
 	}
 	const cilckNumberDetail = () => {
