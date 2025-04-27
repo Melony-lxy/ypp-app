@@ -2,7 +2,7 @@
   <view class="container">
 	<block v-if="isAuthenticationBank">
     <!-- custom-nav-bar -->
-    <custom-nav-bar> {{ (orderType == 2 ) ? '发布求购' : '发布出售' }}</custom-nav-bar>
+    <custom-nav-bar> {{ (orderType == 16 ) ? '发布求购' : '发布出售' }}</custom-nav-bar>
     <view class="view-body">
       <view class="section-card" v-if="orderType == 0">
         <view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
@@ -1011,6 +1011,13 @@ const gePublishDetailHandle = async(id) => {
 	  
 	  currentCargoIndex.value = (data.lastSentDate) ? 1 : 0
   }
+  if([8,16].includes(orderType.value)) {
+	const _labelInfos = JSON.parse(data.labelInfos)
+	const name = _labelInfos.tagName || _labelInfos.name || ''
+	_markInfo.value = `${name}、${_labelInfos.spec}`
+	tabCategoryType.value = 'paper_money'
+	grailCategoryDTO.value = _labelInfos
+  }
   if(orderType.value == 1) { 
 	tabCategoryType.value = 'paper_money'
 	if(data.numbers) {
@@ -1035,6 +1042,7 @@ const gePublishDetailHandle = async(id) => {
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
+	if(e.productCategoryId) formData.value.productCategoryId = e.productCategoryId
 	if(!e.id && [1,4, 8, 16].includes(orderType.value)) { //新建普通订单
 	  nextTick(() => {
 		//是否绑定银行卡判断
@@ -1079,7 +1087,7 @@ onLoad((e) => {
 	  return
    }
    //大盘
-   if(e.orderType == 8 || e.orderType == 16) {
+   if(!e.id && [8,16].includes(e.orderType)) {
 	const _grailCategoryDTO = {
 		productCategoryType: "grail_purchase", //grail_sell grail_purchase
 		tagName: "金墩墩(3+0689)",
