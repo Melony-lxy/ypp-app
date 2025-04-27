@@ -37,7 +37,7 @@
 	  
 	  <view class="action-row">
 		<button class="btn" @click="init">重置</button>
-		<button class="btn btn-confirm" @click="submitHandle($parent)">{{ componentType === 1 ? '去确认价格' : '完成'}}</button>
+		<button class="btn btn-confirm" @click="submitHandle($parent)">去确认价格</button>
 	  </view>
 	  
     </view>

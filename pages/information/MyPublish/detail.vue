@@ -87,8 +87,8 @@
 		       <view class="middle-or">
 		         <image class="or-icon" mode="aspectFit" src="/static/images/information/or-icon.png"></image>
 		       </view>
-		       <view class="add-label-panel">
-		         <view class="title-row" @click="filterMark">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons>
+		       <view class="add-label-panel" @click="filterMark">
+		         <view class="title-row">添加标签<uni-icons type="right" color="#fff" size="14"></uni-icons>
 		         </view>
 		       </view>
 		     </view>
@@ -98,7 +98,7 @@
 			 		<view>标签</view>
 			 		<view @click="filterMark"><image class="filter-icon" src="/static/images/information/filter-icon.png" />筛选标签</view>
 			 	</view>
-			 	<view class="no-data" v-if="!selectTagsList.length">
+			 	<view class="no-data" v-if="!markInfo">
 			 		<image src="/static/images/information/noData.png" />
 			 		<view>暂无信息</view>
 			 	</view>
@@ -719,6 +719,7 @@ const getMark = (v, mType) => {
   normalOtherData.value.unit = _map[mType] || ''
   recognitionNumbersList.value = []
   recognitionNumbers.value = ''
+  openPurchaseEdit()
 }
 const filterMark = () => {
 	// markDom.value.openPop([{"id":"h00001","name":"全偶数(02468)"},{"id":"v160016","name":"前程朤朤(0211开头)"},{"id":"v00027","name":"尾8"}])
