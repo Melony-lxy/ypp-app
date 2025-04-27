@@ -18,7 +18,7 @@
 			  <view><text style="font-size: 24rpx;">¥</text><text style="font-weight: bold;">{{ dataObj.totalSellingPrice }}</text></view>
 		    </view>
 		  </view>
-		  <view>标签：带4、标准</view>
+		  <view>标签：<template v-if="dataObj.labelInfos.name || dataObj.labelInfos.tagName">{{dataObj.labelInfos.name || dataObj.labelInfos.tagName}}、</template>{{dataObj.labelInfos.spec}}</view>
       </view>
 	  <view class="card-section goods-panel price-detail">
 		<view style="font-weight: 600;font-size: 28rpx;">价格明细</view>
@@ -101,6 +101,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
   const { purchaseOrderItemVOS } = res.data
   const _obj = res.data
   dataObj.value = _obj
+  dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
   identifyQuantity.value = _obj.minimumConfirmationQuantity
   const { productCategoryType, productCategoryId, labelInfos } = _obj
   const { specItemList } = _obj

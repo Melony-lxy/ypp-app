@@ -777,6 +777,7 @@ const getPurchaseDetailHandle = async(id) => {
 }
 
 onLoad((e) => {
+	if(e.productCategoryId) formData.value.productCategoryId = e.productCategoryId
 	nextTick(() => {
 		//是否绑定银行卡判断
 		// console.log('实名认证判断==',isAuthenticationBank.value)
