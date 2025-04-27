@@ -81,8 +81,8 @@
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
 				</view> -->
 			</view>
-			<view class="view-charts" style="pointer-events: none;">
-				<uc-charts :option="option" style="width: 100%; height: 100%; pointer-events: auto;">
+			<view class="view-charts">
+				<uc-charts :option="option" style="width: 100%; height: 100%;">
 					<!-- <template v-slot="{position}">
 						<div>{{position}}</div>
 					</template> -->

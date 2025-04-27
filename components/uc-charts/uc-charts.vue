@@ -57,7 +57,10 @@
 		data() {
 			return {
 				innerCanvasId: 'render_canvas_' + (index++),
-				isLongPress: false, // 标志位，用于区分长按和点击
+				ifOpenTenLine: false, // 标志位，用于区分开启/关闭十字刻度线
+				ifMoved: false,
+				touchStartTime: 0,
+				longPressTimer: null,
 			}
 		},
 		computed: {
@@ -125,63 +128,62 @@
 			initEcharts() {
 				const canvas = document.getElementById(this.icid);
 				const chart = charts[this.icid] = window.echarts.init(canvas)
-
 				chart.setOption(this.icoption)
-				// 监听鼠标移动事件
+				//监听移动开始事件
+				canvas.addEventListener('touchstart', (event) => {
+					this.touchStartTime = Date.now();
+					this.ifMoved = false;
+					if (!this.ifOpenTenLine) {
+						this.longPressTimer = setTimeout(() => {
+							if (!this.ifMoved) {
+								chart.setOption({
+									tooltip: {
+										show: true,
+									},
+									dataZoom: [{
+										type: 'inside',
+										disabled: true,
+									}],
+								});
+								this.ifOpenTenLine = true;
+							}
+						}, 500);
+					}
+				});
+				//监听移动事件
 				chart.on('mousemove', (params) => {
+					this.ifMoved = true;
 					if (params && params.dataIndex !== undefined) {
 						if (params.dataIndex) {
 							this.$ownerInstance.callMethod('onDataIndexChange', params.dataIndex);
 						}
 					}
+					if (this.longPressTimer) {
+						clearTimeout(this.longPressTimer);
+						this.longPressTimer = null;
+					}
 				});
-
-
-				// canvas.addEventListener('dblclick', (event) => {
-				// 	if (!this.isLongPress) {
-				// 		this.isLongPress = true; // 重置标志位
-				// 		console.log("1111: " + JSON.stringify(1111));
-				// 		chart.setOption({
-				// 			tooltip: {
-				// 				show: true, // 开启十字线
-				// 			},
-				// 			dataZoom: [{
-				// 				type: 'inside',
-				// 				disabled: true, // 禁用滚动
-				// 			}],
-				// 		});
-				// 	} else {
-				// 		this.isLongPress = false; // 重置标志位
-				// 		console.log("222: " + JSON.stringify(222));
-				// 		chart.setOption({
-				// 			tooltip: {
-				// 				show: false, // 开启十字线
-				// 			},
-				// 			dataZoom: [{
-				// 				type: 'inside',
-				// 				disabled: false, // 禁用滚动
-				// 			}],
-				// 		});
-				// 	}
-				// });
-
-				// 手动实现长按检测
-				canvas.addEventListener('touchstart', (event) => {
-					console.log("111111111111111111111111111");
+				//监听移动结束事件
+				canvas.addEventListener('touchend', (event) => {
+					const touchEndTime = Date.now();
+					const timeDifference = touchEndTime - this.touchStartTime;
+					if (this.longPressTimer) {
+						clearTimeout(this.longPressTimer);
+						this.longPressTimer = null;
+					}
+					if (!this.ifMoved && this.ifOpenTenLine && timeDifference < 300) {
+						chart.setOption({
+							tooltip: {
+								show: false,
+							},
+							dataZoom: [{
+								type: 'inside',
+								disabled: false,
+							}],
+						});
+						this.ifOpenTenLine = false
+					}
 				});
-
-				// 检测滚动手势
-				canvas.addEventListener('touchmove', () => {
-					console.log("****************************");
-				});
-
-				// 触摸结束时清理计时器
-				canvas.addEventListener('touchend', () => {
-					console.log("-----------------------------");
-				});
-
-
-
 			},
 			updateEcharts(newValue, oldValue, ownerInstance, instance) {
 				const chart = charts[this.icid]
