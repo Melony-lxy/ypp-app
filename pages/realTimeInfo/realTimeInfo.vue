@@ -36,21 +36,36 @@
 				<view class="view-box" v-if="!item.imageLinks||item.imageLinks.length===0" @click="goToDetail(item)">
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
+					<view class="view-tag-box" v-if="item.brief&&item.brief.length>0">
+						<view class="text-tag-zx">{{item.brief[0].tag}}</view>
+						<view class="text-price-zx">¥{{item.brief[0].price}}</view>
+						<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
+					</view>
 					<view class="text-little-trey">{{item.time}} 来源:网络</view>
 				</view>
 				<view class="view-box" style="padding-right: 260rpx; padding-bottom: 60rpx;" v-if="item.imageLinks&&item.imageLinks.length===1" @click="goToDetail(item)">
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
-					<view class="text-little-trey">{{item.time}} 来源:{{item.source}}</view>
-					<image class="image-pic" style="position: absolute; right: 0;" :src="item.imageLinks[0]"></image>
+					<view class="view-tag-box" v-if="item.brief&&item.brief.length>0">
+						<view class="text-tag-zx">{{item.brief[0].tag}}</view>
+						<view class="text-price-zx">¥{{item.brief[0].price}}</view>
+						<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
+					</view>
+					<view class="text-little-trey">{{item.time}} 来源:网络</view>
+					<image class="image-pic" style="position: absolute; right: 0;" :src="item.imageLinks[0]" mode="center"></image>
 				</view>
 				<view class="view-box" v-if="item.imageLinks&&item.imageLinks.length>1" @click="goToDetail(item)">
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
+					<view class="view-tag-box" v-if="item.brief&&item.brief.length>0">
+						<view class="text-tag-zx">{{item.brief[0].tag}}</view>
+						<view class="text-price-zx">¥{{item.brief[0].price}}</view>
+						<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
+					</view>
 					<view class="view-image-list">
 						<image class="image-pic" :src="ima" v-for="ima in item.imageLinks.slice(0, 3)"></image>
 					</view>
-					<view class="text-little-trey">{{item.time}} 来源:{{item.source}}</view>
+					<view class="text-little-trey">{{item.time}} 来源:网络</view>
 				</view>
 			</view>
 		</z-paging>
@@ -64,22 +79,19 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getRealTimeInfo } from '@/api/information/publish.js'
 	const pagingTimeInfo = ref(null);
+	const tabList = ref(['2025蛇钞', '2024龙钞', '贵金属纪念币']);
 	const dataList = ref([]);
 	const selectTab = ref(1);
 	const checkTab = (tab) => {
 		selectTab.value = tab;
 	}
 
-
-
 	const goToDetail = (item) => {
-
 		let link = encodeURIComponent(JSON.stringify(item.sourceUrl))
 		uni.navigateTo({
-			url: '/pages/common/noticeview/index?noticeLink=' + link
+			// url: '/pages/common/noticeview/index?noticeLink=' + link
+			url: '/pages/realTimeInfo/realTimeInfoDetail/realTimeInfoDetail'
 		})
-
-
 	}
 
 
@@ -102,7 +114,23 @@
 				"sourceUrl": "http://www.pm001.net/dispbbs.asp?boardID=151&ID=34143039&page=1",
 				"status": "",
 				"time": "2025/4/18 14:15:00",
-				"title": "卖龙八刀：带4倒置无4尾8双尾各种散（飞剩一点筹码）"
+				"title": "卖龙八刀：带4倒置无4尾8双尾各种散（飞剩一点筹码）",
+				"brief": [{
+						"price": "17.5万-22万",
+						"quantity": "1捆",
+						"tag": "建国钞捆"
+					},
+					{
+						"price": "17000-20000元",
+						"quantity": "1刀",
+						"tag": "建国钞刀"
+					},
+					{
+						"price": "165元",
+						"quantity": "1张",
+						"tag": "建国钞散张"
+					}
+				]
 			},
 			{
 				"_id": "34142523",
@@ -114,7 +142,23 @@
 				"sourceUrl": "http://www.pm001.net/dispbbs.asp?boardID=151&ID=34142523&page=1",
 				"status": "已成交",
 				"time": "2025/4/18 13:04:00",
-				"title": "955要龙钞带四标十2000张"
+				"title": "955要龙钞带四标十2000张",
+				"brief": [{
+						"price": "17.5万-22万",
+						"quantity": "1捆",
+						"tag": "建国钞捆"
+					},
+					{
+						"price": "17000-20000元",
+						"quantity": "1刀",
+						"tag": "建国钞刀"
+					},
+					{
+						"price": "165元",
+						"quantity": "1张",
+						"tag": "建国钞散张"
+					}
+				]
 			},
 			{
 				"_id": "34142575",
@@ -128,7 +172,23 @@
 				"sourceUrl": "http://www.pm001.net/dispbbs.asp?boardID=151&ID=34142575&page=1",
 				"status": "",
 				"time": "2025/4/18 13:11:00",
-				"title": "&#128050; 收购：无47 生肖龙钞 一共需要20刀"
+				"title": "&#128050; 收购：无47 生肖龙钞 一共需要20刀",
+				"brief": [{
+						"price": "17.5万-22万",
+						"quantity": "1捆",
+						"tag": "建国钞捆"
+					},
+					{
+						"price": "17000-20000元",
+						"quantity": "1刀",
+						"tag": "建国钞刀"
+					},
+					{
+						"price": "165元",
+						"quantity": "1张",
+						"tag": "建国钞散张"
+					}
+				]
 			},
 			{
 				"_id": "34140136",
@@ -140,7 +200,23 @@
 				"sourceUrl": "http://www.pm001.net/dispbbs.asp?boardID=151&ID=34140136&page=1",
 				"status": "已成交",
 				"time": "2025/4/18 9:21:00",
-				"title": "高价求购：小龙钞蛇钞88/95/985/211/086头/008"
+				"title": "高价求购：小龙钞蛇钞88/95/985/211/086头/008",
+				"brief": [{
+						"price": "17.5万-22万",
+						"quantity": "1捆",
+						"tag": "建国钞捆"
+					},
+					{
+						"price": "17000-20000元",
+						"quantity": "1刀",
+						"tag": "建国钞刀"
+					},
+					{
+						"price": "165元",
+						"quantity": "1张",
+						"tag": "建国钞散张"
+					}
+				]
 			},
 			{
 				"_id": "34142581",
@@ -258,6 +334,10 @@
 			flex: 1;
 			width: 100vw;
 
+			.swiper-item {
+				background: yellow;
+			}
+
 			.view-box {
 				margin: 0 28rpx;
 				padding: 30rpx 0;
@@ -267,7 +347,46 @@
 				flex-direction: column;
 				position: relative;
 
+				.view-tag-box {
+					height: 46rpx;
+					width: 100%;
+					display: flex;
+					align-items: center;
+
+					.text-tag-zx {
+						height: 46rpx;
+						width: auto;
+						padding: 12rpx 14rpx;
+						background: #FFF7EF;
+						border-radius: 8rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #D38400;
+						line-height: 22rpx;
+					}
+
+					.text-price-zx {
+						height: 46rpx;
+						width: auto;
+						padding: 12rpx 14rpx;
+						background: #FFF5F6;
+						border-radius: 8rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #FF5500;
+						line-height: 22rpx;
+						margin-left: 12rpx;
+					}
+				}
+
 				.text-black {
+					width: 375rpx;
 					font-weight: 500;
 					font-size: 30rpx;
 					color: #2C2E3A;
@@ -283,14 +402,9 @@
 					color: #656565;
 					line-height: 40rpx;
 					margin-top: 16rpx;
-					// overflow: hidden;
-					// white-space: nowrap;
-					// text-overflow: ellipsis;
-					 display: -webkit-box;
-					    -webkit-box-orient: vertical;
-					    -webkit-line-clamp: 2;
-					    overflow: hidden;
-					    text-overflow: ellipsis;
+					overflow: hidden;
+					white-space: nowrap;
+					text-overflow: ellipsis;
 				}
 
 				.text-little-trey {

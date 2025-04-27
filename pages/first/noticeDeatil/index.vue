@@ -37,10 +37,13 @@
 	onLoad((options) => {
 		if (options) {
 			strings.value = JSON.parse(decodeURIComponent(options.content)) || '';
+			
 			strings.value = strings.value.replace(
 				/<img/g,
 				'<img style="max-width: 670rpx; height: auto;"'
 			);
+			
+			
 			title.value = options.title;
 			time.value = options.time;
 

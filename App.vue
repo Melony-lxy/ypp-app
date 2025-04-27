@@ -84,7 +84,7 @@
 
 		uni.addInterceptor('switchTab', {
 			invoke(e) {
-				if (e.url.includes('/pages/price/price/index') || e.url.includes('/pages/index') || e.url == ('/') || ifLogin.value) {
+				if (e.url.includes('/pages/price/price/index') || e.url.includes('/pages/realTimeInfo/realTimeInfo') || e.url.includes('/pages/index') || e.url == ('/') || ifLogin.value) {
 					return true;
 				} else {
 					uni.navigateTo({
