@@ -1042,7 +1042,10 @@ const gePublishDetailHandle = async(id) => {
 
 onLoad((e) => {
 	orderType.value = e.orderType*1 || 0
-	if(e.productCategoryId) formData.value.productCategoryId = e.productCategoryId
+	if(e.productCategoryId) {
+		tabCategoryType.value =  (e.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a ') ? 'gold_coin' : 'paper_money'
+		formData.value.productCategoryId = e.productCategoryId
+	} 
 	if(!e.id && [1,4, 8, 16].includes(orderType.value)) { //新建普通订单
 	  nextTick(() => {
 		//是否绑定银行卡判断
