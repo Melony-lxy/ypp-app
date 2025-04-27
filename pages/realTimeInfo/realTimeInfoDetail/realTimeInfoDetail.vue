@@ -1,11 +1,12 @@
 <template>
 	<view class="view-page">
-		<view class="view-header">
+		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
+			<image v-if="headerOpacity>=0.2" @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">咨讯详情</text>
 		</view>
-		<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
+		<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 
-		<scroll-view class="view-body">
+		<scroll-view class="view-body" :enable-flex="true" :scroll-y="true" @scroll="scrollMethod">
 			<view class="view-lunbo">
 				<swiper style="height: 100%; width: 100%;" :indicator-dots="true" indicator-color="rgba(216, 216, 216)" indicator-active-color="rgba(255, 196, 0)">
 					<swiper-item v-for="(item,index) in imageLinks">
@@ -15,15 +16,37 @@
 			</view>
 			<view class="view-title">{{title}}</view>
 			<view class="view-time">{{time}} 来源:网络</view>
-			<view v-if="brief&&brief.length>0" class="view-nrgy-box">8257328037</view>
-			<!-- <view class="view-content">{{content}}</view> -->
+			<view v-if="brief&&brief.length>0" class="view-nrgy-box">
+				<view class="between-style" style="margin: 18rpx 16rpx 0;">
+					<view class="text-nrgy">内容摘要</view>
+					<view class="text-zxzb">*该标签由AI识别，内容仅供参考，请仔细甄别</view>
+				</view>
+				<view  v-for="(item,index) in brief">
+					<view class="center-style" style="margin: 20rpx; 0 0 16rpx" v-if="(!ifExtend&&index<=2)||ifExtend">
+						<view class="text-tag-zx">{{item.tag}}</view>
+						<view class="text-price-zx">¥{{item.price}}</view>
+						<view class="text-price-zx">数量{{item.quantity}}</view>
+					</view>
+				</view>
+				<view class="view-zkgd" @click="clickExtend()">
+					{{ifExtend?'收起':'展开更多'}}
+					<image :class="['image-zkgd', ifExtend ? 'rotate-180' : '']" src="/static/images/hotTopic/extend_more.png"></image>
+				</view>
+			</view>
+			<view class="view-look">
+				<rich-text :nodes="contentWithStyle" class="rich-text"></rich-text>
+			</view>
 		</scroll-view>
 	</view>
 </template>
 
 <script setup>
 	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { getCalculateRatio } from '@/utils/common';
 	import { ref } from 'vue';
+	const topVo = ref(0);
+	const headerOpacity = ref(0);
+	const ifExtend = ref(false);
 	const brief = ref([]);
 	const imageLinks = ref([]);
 	const title = ref('');
@@ -42,8 +65,26 @@
 			delta: 1
 		});
 	};
+	const clickExtend = () => {
+		ifExtend.value = !ifExtend.value;
+	}
+
+	const scrollMethod = (e) => {
+		const scrollTop = e.detail.scrollTop;
+		if (scrollTop < topVo.value) {
+			headerOpacity.value = 1 - (topVo.value - scrollTop) / topVo.value;
+		} else {
+			if (headerOpacity.value < 1) {
+				headerOpacity.value = 1;
+			}
+		}
+	};
+
 
 	onLoad((options) => {
+		getCalculateRatio().then(res => {
+			topVo.value = 206 * res;
+		});
 		let temp = {
 			"_id": "34143039",
 			"author": "好歌",
@@ -60,6 +101,50 @@
 				"http://pic1.kc0011.net/uploadfile/2025-3-19/202531913524236458.jpg"
 			],
 			"brief": [{
+					"price": "17.5万-22万",
+					"quantity": "1捆",
+					"tag": "建国钞捆"
+				},
+				{
+					"price": "17000-20000元",
+					"quantity": "1刀",
+					"tag": "建国钞刀"
+				},
+				{
+					"price": "165元",
+					"quantity": "1张",
+					"tag": "建国钞散张"
+				},
+				{
+					"price": "17.5万-22万",
+					"quantity": "1捆",
+					"tag": "建国钞捆"
+				},
+				{
+					"price": "17000-20000元",
+					"quantity": "1刀",
+					"tag": "建国钞刀"
+				},
+				{
+					"price": "165元",
+					"quantity": "1张",
+					"tag": "建国钞散张"
+				},
+				{
+					"price": "17.5万-22万",
+					"quantity": "1捆",
+					"tag": "建国钞捆"
+				},
+				{
+					"price": "17000-20000元",
+					"quantity": "1刀",
+					"tag": "建国钞刀"
+				},
+				{
+					"price": "165元",
+					"quantity": "1张",
+					"tag": "建国钞散张"
+				}, {
 					"price": "17.5万-22万",
 					"quantity": "1捆",
 					"tag": "建国钞捆"
@@ -93,6 +178,19 @@
 </script>
 
 <style lang="scss" scoped>
+	.center-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.view-page {
 		width: 100vw;
 		height: 100vh;
@@ -100,7 +198,6 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		// border: 1rpx solid;
 		position: relative;
 
 		.back-button {
@@ -112,6 +209,8 @@
 		}
 
 		.view-header {
+			position: fixed;
+			z-index: 10;
 			width: 100vw;
 			height: 206rpx;
 			padding-top: 80rpx;
@@ -128,11 +227,14 @@
 				color: #2C2E3B;
 				line-height: 34rpx;
 			}
+
+
 		}
 
 
 		.view-body {
-			flex: 1;
+			width: 100vw;
+			height: 100vh;
 			overflow-y: auto;
 			display: flex;
 			flex-direction: column;
@@ -165,23 +267,87 @@
 			}
 
 			.view-nrgy-box {
+				border-top: 2rpx dotted yellow;
 				width: 694rpx;
-				height: 294rpx;
+				// height: 294rpx;
 				background: #FBFBFB;
 				border-radius: 12rpx;
 				margin: 20rpx 28rpx;
+				padding-bottom: 12rpx;
+
+				.text-nrgy {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
+
+				.text-zxzb {
+					font-weight: 400;
+					font-size: 20rpx;
+					color: #ABABAB;
+					line-height: 20rpx;
+				}
+
+				.text-tag-zx {
+					height: 46rpx;
+					width: auto;
+					padding: 12rpx 14rpx;
+					background: #FFF7EF;
+					border-radius: 8rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #D38400;
+					line-height: 22rpx;
+				}
+
+				.text-price-zx {
+					height: 46rpx;
+					width: auto;
+					padding: 12rpx 14rpx;
+					background: #FFF5F6;
+					border-radius: 8rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #FF5500;
+					line-height: 22rpx;
+					margin-left: 12rpx;
+				}
+
+				.view-zkgd {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 34rpx;
+					margin-top: 12rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+
+					.image-zkgd {
+						width: 24rpx;
+						height: 16rpx;
+						transition: transform 0.3s ease;
+
+						&.rotate-180 {
+							transform: rotate(180deg);
+						}
+					}
+				}
 			}
 
-			.view-content {
-				white-space: pre-wrap;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #656565;
-				line-height: 40rpx;
-				width: 100vw;
-				height: auto;
-				flex: 1;
+			.view-look {
 				display: flex;
+				flex-direction: column;
+				padding-left: 32rpx;
+				padding-right: 32rpx;
+				overflow-y: visible;
 			}
 		}
 
