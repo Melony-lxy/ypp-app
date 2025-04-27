@@ -22,16 +22,16 @@
 			<view class="view-box" v-for="(item,index) in dataList">
 				<view class="between-style">
 					<view class="between-style">
-						<text class="text-black">2024龙年贺岁纪念钞</text>
+						<text class="text-black">{{item.name}}</text>
 						<image class="image-dun" src="/static/images/information/bzj.png" mode="heightFix"></image>
 						<image class="image-dun" src="/static/images/information/dbjy.png" mode="heightFix"></image>
 					</view>
 					<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 				</view>
-				<view class="view-spxq text-grey">商品详细描述信息吧啦吧啦吧啦显示一商品详细描述信息吧啦吧啦吧啦显示一商品详细描述信息吧啦吧啦吧啦显示一</view>
+				<view class="view-spxq text-grey">{{item.desc}}</view>
 				<view class="between-style">
-					<text class="text-red">¥13760</text>
-					<text class="text-grey">50张</text>
+					<text class="text-red">¥{{item.price}}</text>
+					<text class="text-grey">{{item.count}}{{item.unit}}</text>
 				</view>
 			</view>
 		</z-paging>
@@ -46,7 +46,7 @@
 
 	const pagingBuySell = ref(null);
 	const dataList = ref([]);
-	
+
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -54,7 +54,132 @@
 	}
 
 	const queryList = (pageNo, pageSize) => {
-		pagingBuySell.value.completeByNoMore([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], false);
+		const res = {
+			"code": 200,
+			"msg": "success",
+			"data": [{
+					"publishId": 1001,
+					"name": "优质棉花",
+					"desc": "新疆长绒棉,品质保证",
+					"price": 16800.00,
+					"count": 5000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1002,
+					"name": "有机大豆",
+					"desc": "东北黑土地种植,无公害",
+					"price": 4980.00,
+					"count": 8000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1003,
+					"name": "小麦",
+					"desc": "优质硬质小麦,蛋白含量高",
+					"price": 3200.00,
+					"count": 12000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1004,
+					"name": "玉米",
+					"desc": "新鲜玉米,颗粒饱满",
+					"price": 2800.00,
+					"count": 15000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1005,
+					"name": "稻谷",
+					"desc": "优质水稻,一级品质",
+					"price": 3600.00,
+					"count": 9000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1006,
+					"name": "花生",
+					"desc": "山东花生,油分充足",
+					"price": 8500.00,
+					"count": 3000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1007,
+					"name": "油菜籽",
+					"desc": "长江流域优质油菜籽",
+					"price": 6800.00,
+					"count": 4500,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1008,
+					"name": "芝麻",
+					"desc": "黑芝麻,颗粒饱满",
+					"price": 15600.00,
+					"count": 1800,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1009,
+					"name": "高粱",
+					"desc": "酿酒专用高粱",
+					"price": 3100.00,
+					"count": 7000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1010,
+					"name": "大米",
+					"desc": "东北优质大米",
+					"price": 4200.00,
+					"count": 10000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1011,
+					"name": "糯米",
+					"desc": "江南糯米,粘性好",
+					"price": 4800.00,
+					"count": 6000,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1012,
+					"name": "红豆",
+					"desc": "优质红豆,颗粒均匀",
+					"price": 9200.00,
+					"count": 2500,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1013,
+					"name": "绿豆",
+					"desc": "农家绿豆,品质上乘",
+					"price": 8800.00,
+					"count": 3500,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1014,
+					"name": "黄豆",
+					"desc": "非转基因黄豆",
+					"price": 5200.00,
+					"count": 7500,
+					"unit": "吨"
+				},
+				{
+					"publishId": 1015,
+					"name": "葵花籽",
+					"desc": "内蒙古葵花籽,含油量高",
+					"price": 7600.00,
+					"count": 4000,
+					"unit": "吨"
+				}
+			]
+		};
+		pagingBuySell.value.completeByNoMore(res.data, false);
 	}
 </script>
 
