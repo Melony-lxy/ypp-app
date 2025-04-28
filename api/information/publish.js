@@ -297,3 +297,36 @@ export function getRealTimeInfo(data) {
 		data
 	})
 }
+
+//一级页面列表
+export function getClosedDay(data) {
+	return request({
+		url: '/publish/grail/noToken/closedDay',
+		method: 'post',
+		data
+	})
+}
+//二级页面列表
+export function getClosedDayDetail(data) {
+	return request({
+		url: '/publish/grail/noToken/closedDayDetail',
+		method: 'post',
+		data
+	})
+}
+//获取分类
+export function getCategory(data) {
+	return request({
+		url: '/publish/grail/noToken/category',
+		method: 'post',
+		data
+	})
+}
+//三级页面列表
+export function getGrailPublishList(data) {
+	return request({
+		url: '/publish/grail/noToken/grailPublishList',
+		method: 'post',
+		data
+	})
+}

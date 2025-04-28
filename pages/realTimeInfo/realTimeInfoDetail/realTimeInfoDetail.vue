@@ -21,7 +21,7 @@
 					<view class="text-nrgy">内容摘要</view>
 					<view class="text-zxzb">*该标签由AI识别，内容仅供参考，请仔细甄别</view>
 				</view>
-				<view  v-for="(item,index) in brief">
+				<view v-for="(item,index) in brief">
 					<view class="center-style" style="margin: 20rpx; 0 0 16rpx" v-if="(!ifExtend&&index<=2)||ifExtend">
 						<view class="text-tag-zx">{{item.tag}}</view>
 						<view class="text-price-zx">¥{{item.price}}</view>
@@ -85,7 +85,9 @@
 		getCalculateRatio().then(res => {
 			topVo.value = 206 * res;
 		});
-		let temp = {
+		let temp = JSON.parse(decodeURIComponent(options.objVo));
+		// console.log("temp: " + JSON.stringify(temp));
+		let temp111 = {
 			"_id": "34143039",
 			"author": "好歌",
 			"content": "一 出八刀龙钞，见下图\nJ013263101,    爱藏67      满号                  48800元\nJ024648201， 爱藏67      全偶满号            28500元\nJ024115801,   爱藏67      满好801              33900元\nJ001899601,   爱藏67      圆圆满满号601    148500元\nJ013618701     裸币        满号                    26900元\n二出售龙钞散张：见图\n1\n无47    146张，单价158元，大部分尾3， 0168倒置及副品，含088头、0688头、068头、0199/0189\n2\n带4    115张    单价99元\n0168倒置朦胧副品，含088头、0688头、068头、0199/0189\n见下图\n3 无347尾8：兑换一手货，品相一流，单价685元,  78张。\n4  无2347金马号  25张   单价490元\n5  无34   43张，单价120元\n6  有4全偶16张，单价110元，\n7  无47尾8   50张，没有尾38 大部分满号  单价278元\n8  无47双尾 19张、单价186元；\n无4双尾 11张、单价115元\n有4双尾   10张   单价99元\n单项一起走，\n以实际数量为准，\n单选议价  散张第5到第8的图在最后\n三  龙钞朦胧尾95，\n倒置0168副品，品相好，朦胧尾95，15张，一起走，单价620元\n见图\n四\n出售滚刀：（裸币）见下图\nJ016883374--3373,\n一百张\n一路发发头\n（1688）单价1.93万，含16883388/16883444/16883398\n以上全部\n包品包顺丰包安全到手\n，转款平安银行\n电话确认有效，谢谢！\n部分刀货图片如下：\n龙钞带4散张部分图片如下：\n无47散张图片如下：\n朦胧尾95图片如下：\n图片如下：（部分卖出）\n一路发发图片如下\n：\n百张1688头滚刀百联图\n看下图：带4龙钞散张\n中许多\n088\n/0688/\n01666\n/0189/\n068\n/0\n18988\n/09188\n年份号\n双尾\n，\n大部分都是满号\n，全部都是标10倒置朦胧拆出，\n品相好\n",
@@ -168,19 +170,15 @@
 		brief.value = temp.brief;
 		title.value = temp.title;
 		time.value = temp.time;
-		contentWithStyle.value = temp.content_with_style;
-		// contentWithStyle.value = contentWithStyle.value
-		// 	// 1. 去掉原有的 style 属性
-		// 	.replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
-		// 	// 2. 给 img 标签加上新的样式和居中
-		// 	.replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
+		contentWithStyle.value = temp.contentWithStyle;
+		
 		contentWithStyle.value = contentWithStyle.value
-		  // 1. 替换所有 font-family 为指定字体
-		  .replace(/font-family\s*:[^;"]*;?/gi, 'font-family: PingFangSC, PingFang SC;')
-		  // 2. 去掉原有的 img style
-		  .replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
-		  // 3. 给 img 标签加上新的样式和居中
-		  .replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
+			// 1. 替换所有 font-family 为指定字体
+			.replace(/font-family\s*:[^;"]*;?/gi, 'font-family: PingFangSC, PingFang SC;')
+			// 2. 去掉原有的 img style
+			.replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
+			// 3. 给 img 标签加上新的样式和居中
+			.replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
 	})
 </script>
 
@@ -206,7 +204,7 @@
 		flex-direction: column;
 		overflow: hidden;
 		position: relative;
-		
+
 
 		.back-button {
 			width: 48rpx;

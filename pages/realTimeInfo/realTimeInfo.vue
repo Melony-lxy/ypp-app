@@ -31,7 +31,7 @@
 		<view class="view-body-box" id="bodyId">
 			<swiper style="width: 100%; height: 100%; overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="selectTab">
 				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList">
-					<pagingItem ref="listRef" :selectTab="selectTab" :currentIndex="indexSwiper" :heightShu="heightShu"></pagingItem>
+					<pagingItem ref="listRef" :selectTab="selectTab" :currentIndex="indexSwiper" :heightShu="heightShu" :bankType="itemSwiper.bankType"></pagingItem>
 				</swiper-item>
 			</swiper>
 		</view>
@@ -43,13 +43,14 @@
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import pagingItem from '@/components/page/pagingItem.vue';
 
-	import { getRealTimeInfo } from '@/api/information/publish.js'
+
 	const instance = getCurrentInstance();
 
+
 	const tabList = ref([
-		{ name: '2025蛇钞', code: 'snake2025', selected: false },
-		{ name: '2024龙钞', code: 'dragon2024', selected: false },
-		{ name: '贵金属纪念币', code: 'precious_metal', selected: false }
+		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 1 },
+		{ name: '2024龙钞', code: 'dragon2024', selected: false, bankType: 2 },
+		{ name: '贵金属纪念币', code: 'precious_metal', selected: false, bankType: 3 }
 	]);
 	const selectStyle = ref({});
 	const screenWidth = ref(uni.getSystemInfoSync().screenWidth);
@@ -63,7 +64,6 @@
 
 	const transitionMethd = (e) => {
 		if (ifClickCheck.value) return;
-		console.log("e: " + JSON.stringify(e));
 		let dx = e.detail.dx;
 		let per = Math.abs(dx) / screenWidth.value * 100;
 		if (dx > 0) {
@@ -115,16 +115,16 @@
 			width: 254rpx;
 			height: 168rpx;
 			position: absolute;
-			left: 244rpx;
-			top: 104rpx;
+			left: 234rpx;
+			top: 110rpx;
 		}
 
 		.image-snake {
 			width: 254rpx;
 			height: 168rpx;
 			position: absolute;
-			left: 14rpx;
-			top: 104rpx;
+			left: 18rpx;
+			top: 110rpx;
 		}
 
 		.view-header-time {
@@ -148,7 +148,7 @@
 				align-items: flex-start;
 				position: relative;
 				padding-left: 28rpx;
-				column-gap: 40rpx;
+				column-gap: 36rpx;
 				// outline: 1rpx solid;
 
 

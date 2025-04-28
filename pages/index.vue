@@ -74,8 +74,8 @@
 					</view>
 				</view> -->
 
-				<view class="view-pan">
-					<view class="view-snake-pan" @click="clickJumpPan(1)">
+				<view class="view-pan" v-if="ifShowPan">
+					<view class="view-snake-pan" @click="clickJumpPan(1,'2025蛇年贺岁纪念钞')">
 						<view class="view-pan-name">
 							2025蛇年贺岁纪念钞
 							<view class="view-yellow"></view>
@@ -86,7 +86,7 @@
 						</view>
 						<label class="label-pan-btn">点击查看</label>
 					</view>
-					<view class="view-snake-pan" @click="clickJumpPan(2)">
+					<view class="view-snake-pan" @click="clickJumpPan(2,'2024龙年贺岁纪念钞')">
 						<view class="view-pan-name">
 							2024龙年贺岁纪念钞
 							<view class="view-yellow"></view>
@@ -200,7 +200,7 @@
 	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
-	import { getNoticeTop, getQiangGeng } from '@/api/system/user.js';
+	import { getNoticeTop, getAudit } from '@/api/system/user.js';
 	import { classify } from '@/api/file/file.js';
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
@@ -230,6 +230,7 @@
 	const banknoteCategoryVOList = ref([]);
 	const souvenirCategoryVOList = ref([]);
 	const ifExpectMore = ref(false);
+	const ifShowPan = ref(false);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -428,9 +429,9 @@
 			url: '/pages/warehouse/myWarehouse/index'
 		});
 	}
-	const clickJumpPan = (banknoteType) => {
+	const clickJumpPan = (banknoteType, productName) => {
 		uni.navigateTo({
-			url: '/pages/tray/firstTrend/firstTrend?banknoteType=${banknoteType}'
+			url: `/pages/tray/firstTrend/firstTrend?banknoteType=${banknoteType}&productName=${productName}`
 		});
 	}
 	const jumpUpdateUser = () => {
@@ -476,6 +477,9 @@
 		});
 		getNoticeTop().then(res => {
 			newsList.value = res.data;
+		});
+		getAudit().then(res => {
+			ifShowPan.value = res.data;
 		});
 		getHotList().then(res => {
 			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
