@@ -169,11 +169,18 @@
 		title.value = temp.title;
 		time.value = temp.time;
 		contentWithStyle.value = temp.content_with_style;
+		// contentWithStyle.value = contentWithStyle.value
+		// 	// 1. 去掉原有的 style 属性
+		// 	.replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
+		// 	// 2. 给 img 标签加上新的样式和居中
+		// 	.replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
 		contentWithStyle.value = contentWithStyle.value
-			// 1. 去掉原有的 style 属性
-			.replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
-			// 2. 给 img 标签加上新的样式和居中
-			.replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
+		  // 1. 替换所有 font-family 为指定字体
+		  .replace(/font-family\s*:[^;"]*;?/gi, 'font-family: PingFangSC, PingFang SC;')
+		  // 2. 去掉原有的 img style
+		  .replace(/<img\b([^>]*)\sstyle="[^"]*"/g, '<img$1')
+		  // 3. 给 img 标签加上新的样式和居中
+		  .replace(/<img\b([^>]*)/g, '<img$1 style="display:block;margin:20rpx auto;max-width:670rpx;height:auto;"');
 	})
 </script>
 
@@ -199,6 +206,7 @@
 		flex-direction: column;
 		overflow: hidden;
 		position: relative;
+		
 
 		.back-button {
 			width: 48rpx;
@@ -206,6 +214,7 @@
 			position: absolute;
 			left: 16rpx;
 			top: 118rpx;
+			z-index: 10;
 		}
 
 		.view-header {
@@ -267,7 +276,7 @@
 			}
 
 			.view-nrgy-box {
-				border-top: 2rpx dotted yellow;
+				border-top: 4rpx solid #FCEAAF;
 				width: 694rpx;
 				// height: 294rpx;
 				background: #FBFBFB;

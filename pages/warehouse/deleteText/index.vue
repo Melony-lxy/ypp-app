@@ -41,7 +41,6 @@
 	} from "@dcloudio/uni-app";
 	import { deleteStock } from '@/api/product/productTemp.js';
 	import { uploadPost } from '@/api/file/file.js';
-	import Pagination from '@/components/page/Pagination.vue';
 	const addForm = ref({
 		productCategoryId: "",
 		productTempId: "",
