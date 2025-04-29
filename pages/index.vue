@@ -75,7 +75,7 @@
 				</view> -->
 
 				<view class="view-pan" v-if="ifShowPan">
-					<view class="view-snake-pan" @click="clickJumpPan(1,'2025蛇年贺岁纪念钞')">
+					<view class="view-snake-pan" @click="clickJumpPan(2,'2025蛇年贺岁纪念钞')">
 						<view class="view-pan-name">
 							2025蛇年贺岁纪念钞
 							<view class="view-yellow"></view>
@@ -86,7 +86,7 @@
 						</view>
 						<label class="label-pan-btn">点击查看</label>
 					</view>
-					<view class="view-snake-pan" @click="clickJumpPan(2,'2024龙年贺岁纪念钞')">
+					<view class="view-snake-pan" @click="clickJumpPan(1,'2024龙年贺岁纪念钞')">
 						<view class="view-pan-name">
 							2024龙年贺岁纪念钞
 							<view class="view-yellow"></view>
