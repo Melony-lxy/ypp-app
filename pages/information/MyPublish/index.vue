@@ -179,7 +179,8 @@
 					</view>
 				  </view>
 				</navigator>
-				<view class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+				<!-- 求购待支付 -->
+				<view v-if="thirdPurchaseValue == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
 				  <view class="time">支付剩余时间:
 				  <uni-countdown
 				    v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)"
@@ -192,6 +193,12 @@
 				  <view>
 					  <button class="btn" @click="confirmXJ(item.id)">撤单</button>
 					  <button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+				  </view>
+				</view>
+				<!-- 求购已支付 -->
+				<view v-else class="action-row">
+				  <view>
+					  <button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
 				  </view>
 				</view>
 			</template>
@@ -244,7 +251,8 @@
 					</view>
 				  </view>
 				</navigator>
-				<view class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+				<!-- 出售待支付 -->
+				<view v-if="thirdPurchaseValue == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
 				  <view class="time">支付剩余时间:
 				  <uni-countdown
 				    v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)"
@@ -257,6 +265,12 @@
 				  <view>
 					  <button class="btn" @click="confirmXJ(item.id)">撤单</button>
 					  <button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+				  </view>
+				</view>
+				<!-- 出售已支付 -->
+				<view v-else class="action-row">
+				  <view>
+					  <button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
 				  </view>
 				</view>
 			</template>

@@ -148,7 +148,7 @@
 		                 <view>¥{{ normalOtherData.transactionUnitPrice }}</view>
 		               </view>
 		               <view class="btn-group" style="margin: 0; line-height: 1;">
-		                 <button class="btn" @click="selectTagsList = []">删除</button>
+		                 <button class="btn" v-if="![8, 16].includes(orderType)" @click="selectTagsList = []">删除</button>
 		                 <button class="btn btn-confirm" @click="openPurchaseEdit()">编辑</button>
 		               </view>
 		             </view>
@@ -241,9 +241,11 @@
           <view class="value">
             <view class="radio-box">
               <view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-              <view class="radio-cell" style="margin-bottom: 0;"  :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
-			  <text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
-            </view>
+			  <template v-if="![8,16].includes(orderType)">
+                <view class="radio-cell"  style="margin-bottom: 0;"  :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
+			    <text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
+              </template>
+			</view>
           </view>
         </view>
 		
