@@ -1098,23 +1098,26 @@ onLoad((e) => {
    if(!e.id && [8,16].includes(e.orderType*1)) {
 	_tradingMarginRatio.value = 10
 	dealBondList.value = [{name: '需要保证金', value: true }]
-	const _grailCategoryDTO = {
-		productCategoryType: "grail_purchase", //grail_sell grail_purchase
-		tagName: "金墩墩(3+0689)",
-		consecutiveType: 1,
-		productCategoryId: "dc2456b4c0c246eeadfa8161e394f93a",
-		specId: "",
-		spec: "太极龙(09696开头)",
-		desc: "大盘求购"
-	}
+	// const _grailCategoryDTO = {
+	// 	productCategoryType: "grail_purchase", //grail_sell grail_purchase
+	// 	tagName: "金墩墩(3+0689)",
+	// 	consecutiveType: 1,
+	// 	productCategoryId: "dc2456b4c0c246eeadfa8161e394f93a",
+	// 	specId: "",
+	// 	spec: "太极龙(09696开头)",
+	// 	desc: "大盘求购"
+	// }
+	const _grailCategoryDTO = JSON.parse(decodeURIComponent(e.panPublishVo))
+	console.log(_grailCategoryDTO)
 	const c_Map = {
 	  'dc2456b4c0c246eeadfa8161e394f93a': '2024龙年贺岁纪念钞'	,
 	  'dc2456b4c0c246eeadfa8161e394f94a': '2025蛇年贺岁纪念钞'
 	}
-	const { productCategoryId, tagName, spec } = _grailCategoryDTO
+	const { productCategoryId, tagName, spec, consecutiveType } = _grailCategoryDTO
 	formData.value.productCategoryId = productCategoryId
 	_markInfo.value = `${tagName}、${spec}`
 	formData.value.productName = c_Map[productCategoryId]
+	formData.value.consecutiveType = consecutiveType
 	// selectTagsList.value = labelInfos
 	tabCategoryType.value = 'paper_money'
 	grailCategoryDTO.value = _grailCategoryDTO

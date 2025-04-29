@@ -1,6 +1,6 @@
 <template>
   <view class="container">
-    <custom-nav-bar>确认购买</custom-nav-bar>
+    <custom-nav-bar>{{ dataObj.orderType == 16 ? '确认出售' : '确认购买'}}</custom-nav-bar>
 
     <view class="view-body" v-if="dataObj">
       <view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
@@ -98,10 +98,11 @@
 	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 	 </custom-confirm>
     <view class="fixed-bottom" v-if="dataObj">
-      <button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">{{ dataObj.transactionMode == 0 ? '支付保证金' : '立即支付'}}</button>
+	  <button v-if="dataObj.orderType == 16" class="btn-submit" @click="submitGrail" :loading="isLoading" :disabled="isLoading">提交订单</button>
+      <button v-else class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">{{ dataObj.transactionMode == 0 ? '支付保证金' : '立即支付'}}</button>
     </view>
 	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
-	 <AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
+	<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
   </view>
 </template>
 
@@ -162,7 +163,10 @@ const closeAddressPop = () => {
 const updateAddress = (obj) => {
 	addressInfo.value = obj
 }
-
+//提交大盘订单
+const submitGrail = () => {
+	alert('提交大盘订单')
+}
 const openPayPop = async() => {
 	//实名认证
 	if(!isAuthenticationBank.value) {

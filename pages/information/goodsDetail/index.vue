@@ -1,4 +1,5 @@
 <template>
+  <!-- 出售详情、大盘详情 -->
   <view class="container">
     <scroll-view class="view-body">
 		<!-- banner-section start -->
@@ -179,7 +180,7 @@
           </view>
         </view>
 		
-		<button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="saleConfirm">立即出售</button>
+		<button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="buyHandle">立即出售</button>
 		<button class="btn-submit" v-else @click="buyHandle">立即购买</button>
       </view>
 	  <view v-else class="submit-info">
