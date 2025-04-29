@@ -113,7 +113,7 @@ import { addressList } from '/api/trade/trade.js';
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import PayPop from '@/components/payPop/PayPop.vue'
 import AddressPop from '@/components/addressPop/AddressPop.vue'
-import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
+import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
 import store from '@/store'
 const isAuthenticationBank = computed(() => [2,3].includes(store.state.user.finishLevel))
 const addressId = ref('')
@@ -137,7 +137,7 @@ const gePublishDetailHandle = async(publishOrderId) => {
   uni.hideLoading()
   if(res.code !== 200) return
   dataObj.value = res.data
-  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [] } = res.data
+  const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
   const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
   let imageUrls = []
   itemDTOList.forEach(item => {
@@ -147,6 +147,9 @@ const gePublishDetailHandle = async(publishOrderId) => {
   _specItemList.forEach(item => {
   	 if(item.imageUrl) imageUrls.push(item.imageUrl)
   })
+  if(orderType== 8 || orderType== 16) {
+	 imageUrls = [getMoneyImgUrl(productCategoryId, [])]
+  }
   bannerList.value = [...imageUrls, ..._pictureDetails]
 }
 

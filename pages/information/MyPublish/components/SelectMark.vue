@@ -6,15 +6,16 @@
     <view class="pop-body">
 	  <view class="pop-content">
 		  <view class="tab-menu">
-		  	 <view class="tab-item" v-for="(item, index) in tabMenu" :class="(tabValue == index) && 'active'" @click="tabValue=index">{{ item }}</view>
+		  	 <view class="tab-item" v-for="(item, index) in tabMenu" :class="(tabValue == index) && 'active'" @click="tabChange(index)">{{ item }}</view>
 		  </view>
+		  <!-- {{ consecutiveNumType }} -->
 		 <!-- {{ tabValue }}{{ isSetNew }} {{ selectTagsList }} -->
 		  <view class="content-body">
 			<!-- 号码 -->
 			<template v-if="tabValue==0">
 			<view class="h3-title">类型</view>
 			<view class="mark-list">
-			  <view v-for="item in typeList" class="mark-cell" :class="(currentTagType == item.value) && 'active'" @tap="isSetNew = true, currentTagType = item.value">{{ item.name }}</view>
+			  <view v-for="(item, _i) in typeList" class="mark-cell" :class="(currentTagType == item.value) && 'active'" @tap="tabIndex = _i, isSetNew = true, currentTagType = item.value, consecutiveNumType=item.consecutiveNumType">{{ item.name }}</view>
 			</view>
 			<view v-if="noteTagsMap" v-for="(item, i) in noteTagsMap[currentTagType]" :key="`${item.type}-${i}`">
 				<view class="h3-title">{{ item.name }}</view>
@@ -57,11 +58,13 @@ const tabMenu = ref(['号码', '更多'])
 const noteTagsMap = ref(null)
 const isSetNew = ref(false)
 const typeList = ref([
-	{ name: '散钞', value: 'san' },
-	{ name: '标十', value: 'shi' },
-	{ name: '标百', value: 'bai' }
+	{ name: '散钞', value: 'san', consecutiveNumType: 1 },
+	{ name: '标十', value: 'shi', consecutiveNumType: 2 },
+	{ name: '标百', value: 'bai', consecutiveNumType: 3 }
 ])
+const tabIndex = ref(0)
 const currentTagType = ref('san')
+const consecutiveNumType = ref(1)
 
 const props = defineProps({
 	componentType: {
@@ -73,6 +76,15 @@ const props = defineProps({
 const moreList = ref([])
 const selectTagsList = ref([])
 const selectTagsId = ref([])
+
+const tabChange = (index) => {
+  tabValue.value = index
+  if(index === 1) {
+	consecutiveNumType.value = -1  
+  } else {
+	consecutiveNumType.value =  typeList.value[tabIndex.value].consecutiveNumType
+  }
+}
 
 const setTags = (tag, i) => {
   const { id, name, category } = tag
@@ -129,7 +141,7 @@ const submitHandle = (parent) => {
 	} else {
 		params = [selectTagsList.value[0]]
 	}
-	emits('callBack', params, currentTagType.value)
+	emits('callBack', params, currentTagType.value, consecutiveNumType.value)
 	closePop()
 }
 defineExpose({ openPop })

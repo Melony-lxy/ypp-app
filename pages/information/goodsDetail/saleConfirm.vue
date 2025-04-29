@@ -78,7 +78,7 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { getPurchaseDetail, purchaseOrderSave } from '@/api/information/publish.js'
+import { getPurchaseDetail, purchaseOrderSave, gePublishDetail } from '@/api/information/publish.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import config from '@/config.js'
 import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
@@ -101,6 +101,7 @@ const bannerList = ref('')
 const tabCategoryType = ref('')
 const coinList = ref([])
 const markInfo = ref('')
+const _orderType = ref('')
 
 const moneyImgType = ref({
 	'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
@@ -115,6 +116,7 @@ const total = computed(() => {
 
 const getPurchaseDetailHandle = async(publishOrderId) => {
   uni.showLoading({ title: '' })
+  //const ajaxUrl = gePublishDetail getPurchaseDetail 
   const res = await getPurchaseDetail(publishOrderId).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if(res.code !== 200) return
@@ -170,6 +172,7 @@ const handlePrivacy = (index, title)=> {
 
 onLoad((e) => {
   _params.value = e
+  if(e.orderType) _orderType.value = e.orderType
   id.value = e.id
   getPurchaseDetailHandle(e.id)
 })

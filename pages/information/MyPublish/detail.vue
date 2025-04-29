@@ -128,7 +128,7 @@
 
 		   <template v-if="[1,4, 8, 16].includes(orderType) && (tabCategoryType === 'paper_money')">
 		     <view class="section-card" v-if="_markInfo || markInfo">
-		       <view class="title-h1">发布出售冠号详情</view>
+		       <view class="title-h1">{{ orderType == 16 ? '发布求购冠号详情' : '发布出售冠号详情' }}</view>
 		       <view class="pack-cell">
 		         <view class="pro-info">
 		           <view class="img-box">
@@ -267,7 +267,7 @@
             <view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
 			<view class="last-value">20%</view>
           </view>
-		  <slider @change="intervalChange" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
+		  <slider @change="intervalChange" :disabled="orderType == 8 || orderType == 16" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
         </view>
         <view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
         </block>
@@ -521,6 +521,7 @@ const formData = ref({
 	productCategoryId: '',
 	productCategoryType: '',
 	productName: '',
+	consecutiveNumType: '',
 	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议git价
 	transactionMode: 1, //交易方式 0:不担保 1 担保
@@ -709,13 +710,14 @@ const previewImage = (e) => {
   })
 }
 
-const getMark = (v, mType) => {
+const getMark = (v, mType, consecutiveNumType) => {
   selectTagsList.value = v
   const _map = {
   	'san': '张',
   	'shi': '组',
   	'bai': '刀'
   }
+  formData.value.consecutiveNumType = consecutiveNumType || ''
   normalOtherData.value.unit = _map[mType] || ''
   recognitionNumbersList.value = []
   recognitionNumbers.value = ''
@@ -833,7 +835,8 @@ const openEditPop = (data, i) => {
 const openPurchaseEdit = () => {
 	isShowPurchaseEdit.value = true
 	nextTick(() => {
-	  const _v = { tabCategoryType, markInfo, ...normalOtherData.value }
+	  const m = markInfo.value || _markInfo.value
+	  const _v = { tabCategoryType, markInfo: m, ...normalOtherData.value }
 	  purchaseEditDom.value.openPop(_v)
 	})	
 }
@@ -1001,7 +1004,7 @@ const gePublishDetailHandle = async(id) => {
 	 formData.value[key] = data[key]
   }
   _tradingMarginRatio.value = data.tradingMarginRatio * 100
-  if(data.labelInfos) {
+  if(data.labelInfos && ![8,16].includes(orderType.value)) {
 	selectTagsList.value = JSON.parse(data.labelInfos)  
   }
   if([1,4,8,16].includes(orderType.value)){
@@ -1063,6 +1066,7 @@ onLoad((e) => {
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
    if(!e.id) queryCacheCityAndProvinceHandle()
+   
    //首页热点纪念币创建
    if(e.coinPublishVo) {
 	   isHotGoldCoin.value = true
@@ -1091,9 +1095,11 @@ onLoad((e) => {
 	  return
    }
    //大盘
-   if(!e.id && [8,16].includes(e.orderType)) {
+   if(!e.id && [8,16].includes(e.orderType*1)) {
+	_tradingMarginRatio.value = 10
+	dealBondList.value = [{name: '需要保证金', value: true }]
 	const _grailCategoryDTO = {
-		productCategoryType: "grail_purchase", //grail_sell grail_purchase
+		productCategoryType: "grail_sell", //grail_sell grail_purchase
 		tagName: "金墩墩(3+0689)",
 		consecutiveType: 1,
 		productCategoryId: "dc2456b4c0c246eeadfa8161e394f93a",
