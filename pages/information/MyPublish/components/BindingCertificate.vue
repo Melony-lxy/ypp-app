@@ -6,22 +6,30 @@
 		<uni-icons type="closeempty" size="24" @tap="closePop" color="#999"></uni-icons>
 	</view>
     <view class="pop-body">
-		<!-- {{ formData }} -->
 	  <view class="section-panel">
 		  <view class="coin-name">{{ formData.specificationsName }}</view>
 	  </view>
 	  <view class="section-panel">
 		<view class="title-h3">装帧类型</view>
-		<CoinPackageType ref="CoinPackageTypeDom" v-model.sync="coinPackageParams"  @callBack="updatePackageType" />
+		<view :class="!formData.packageType && 'controlBox'"><CoinPackageType ref="CoinPackageTypeDom" v-model.sync="coinPackageParams"  @callBack="updatePackageType" /></view>
 		<view class="title-h3" style="margin-bottom: 8rpx;">
 			证书情况
 			<view class="certificate-tab">
-				<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="hasCertificateChange(cf)">{{ cf.name }}</view>
+				<view
+					class="radio-cell" 
+					v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" 
+					@click="hasCertificateChange(cf)">{{ cf.name }}</view>
+				
 			</view>
 		</view>
 	    <template v-if="formData.hasCertificate" style="margin-top: 10rpx;">
 			<view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.sameCertificate && 'active'" @click="formData.sameCertificate = !formData.sameCertificate"><text class="check-icon"></text>套内各币同号</label></view>
-			<input class="input" v-model.number="formData.certificateNo" placeholder="请输入证书编号">
+			<!-- <input class="input" v-model="formData.certificateNo" placeholder="请输入证书编号"> -->
+			<view v-for="(cf,_i) in addCertificateList" style="margin-bottom: 24rpx;">
+				<uni-easyinput v-model="cf.name" class="input" :inputBorder="false" @clear="clearRow(_i)" clearable placeholder="请输入证书编号"></uni-easyinput>
+			</view>
+
+			<view class="addCertificateBtn" @click="newCertificate"><text class="icon">+</text>添加证书</view>
 		</template>
 	  </view>
 	  <view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.isMatchAll && 'active'" @click="formData.isMatchAll = !formData.isMatchAll"><text class="check-icon"></text>选项匹配到所有纪念币选择</label></view>
@@ -48,6 +56,7 @@ const props = defineProps({
   }
 })
 
+const addCertificateList = ref([{ name: ''}])
 const sameCertificateList = ref([
   { name: '有证书', value: true },
   { name: '无证书', value: false }
@@ -64,7 +73,9 @@ const formData = ref({
   certificateNo: '', //证书编号
   isMatchAll: false //选项匹配到所有纪念币选择
 })
-
+const newCertificate = () => {
+	addCertificateList.value.push({name: ''})
+}
 const coinPackageParams = computed(() => {
   const { packageType, packageCompanyId, packageCompany, packageRatingCode,  packageRating} = formData.value
   return {
@@ -78,19 +89,31 @@ const coinPackageParams = computed(() => {
 const hasCertificateChange = (_cf) => {
   console.log(_cf)
   formData.value.hasCertificate = _cf.value
-  if(!_cf.value) formData.value.certificateNo = ''
+  if(!_cf.value) {
+	  formData.value.certificateNo = ''
+	  addCertificateList.value = []
+  }
 }
 const openPop = (v) => {
   formData.value = Object.assign(formData.value, v)
+  if(formData.value.certificateNo) {
+	  addCertificateList.value = formData.value.certificateNo.split('、').map(name => {
+	  	return {name: name}  
+	  })
+  }
+ 
   formData.value.isMatchAll = false
   popup.value.open()
 }
-
+const clearRow = (i) => {
+	addCertificateList.value.splice(i,1)
+}
 const updatePackageType = (objString) => {
   formData.value = Object.assign(formData.value, JSON.parse(objString))
 }
 
 const submitArg = () => {
+	formData.value.certificateNo = addCertificateList.value.filter(item=>item.name).map(item=>item.name).join('、')
 	emits('callBack', JSON.stringify(formData.value))
 	popup.value.close()
 }
@@ -104,12 +127,37 @@ defineExpose({ openPop })
 </script>
 
 <style scoped lang="scss">
+.addCertificateBtn {
+  background: #F8F8F8;
+  border-radius: 12rpx;
+  height: 82rpx;
+  line-height: 82rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #ABABAB;
+  
+  .icon {
+	font-size: 36rpx;
+	margin-right: 6rpx;
+  }
+}
 .custom-popup {
   ::v-deep {
 	.uni-popup__wrapper {
 	  background: #F8F8F8 !important;
 	  border-radius: 20rpx 20rpx 0rpx 0rpx;	
 	}
+  }
+  .controlBox {
+	  height:53rpx;
+	  overflow: hidden;
+	  margin-bottom: 16rpx;
+  }
+  .controlBox2 {
+  	  height:53rpx;
+  	  overflow: hidden;
+	  display: inline-block;
+	  vertical-align: middle;
   }
   .submit-btn {
     height: 90rpx;
@@ -136,7 +184,7 @@ defineExpose({ openPop })
 	background-color: #F8F8F8;
 	border-radius: 12rpx;
 	height: 82rpx;
-	padding: 6rpx 24rpx;
+	padding: 6rpx 0;
 	
 	::v-deep {
 	  .input-placeholder {
@@ -214,19 +262,19 @@ defineExpose({ openPop })
         background: #FDF1DE;
         color: #B6803C;
   
-        &:after {
-          content: '';
-          width: 0;
-          height: 0;
-          border-left: 18rpx solid transparent;
-          border-right: 18rpx solid transparent;
-          border-bottom: 16rpx solid #F8F8F8;
-          display: inline-block;
-          position: absolute;
-          bottom: -20rpx;
-          left: 50%;
-          margin-left: -9rpx;
-        }
+  //       &:after {
+  //         content: '';
+  //         width: 0;
+  //         height: 0;
+  //         border-left: 18rpx solid transparent;
+  //         border-right: 18rpx solid transparent;
+  //         border-bottom: 16rpx solid #F8F8F8;
+  //         display: inline-block;
+  //         position: absolute;
+  //         bottom: -20rpx;
+  //         left: 50%;
+  //         margin-left: -9rpx;
+  //       }
       }
     }
   }
@@ -249,6 +297,7 @@ defineExpose({ openPop })
   
   .pop-body {
 	  overflow-y: auto;
+	  max-height: 1230rpx;
 	  padding: 0 28rpx 80rpx 28rpx;
 	  scroll-behavior: smooth;
 	  -webkit-overflow-scrolling: touch;

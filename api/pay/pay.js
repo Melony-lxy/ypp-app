@@ -23,7 +23,7 @@ export function accessMarginPaymentPage(data) {
 
 export function grailAccessMarginPaymentPage(data) {
 	return request({
-		url: '/publish/publish-order/accessMarginPaymentPage ',
+		url: '/publish/publish_souvenir_coin_order/accessMarginPaymentPage',
 		method: 'post',
 		data: data
 	})

@@ -220,7 +220,7 @@ export const getCalculateRatio = () => {
 	});
 }
 
-export const getMoneyImgUrl = (productCategoryId, goldCoinSpecList) => {
+export const getMoneyImgUrl = (productCategoryId, goldCoinSpecList = []) => {
 	if(goldCoinSpecList.length) return goldCoinSpecList[0].imageUrl
 	const map = {
 	  'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loong_bottom.jpg',

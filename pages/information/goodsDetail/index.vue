@@ -30,7 +30,7 @@
         <view class="guarantee-row" v-if="!isFixedBanner">
          <view class="cell">
             <image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
-            <text>{{ dataObj.appraisalInstitutionId ? '评级币' : '无评级'}}</text>
+            <text>{{(!dataObj.appraisalInstitutionId ||  dataObj.appraisalInstitutionId*1 < 1000 )? '无评级' : '评级币'}}</text>
           </view>
           <view class="cell">
             <image class="icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
@@ -168,7 +168,7 @@
 	  
     </scroll-view>
 	<!-- v-if="vuex_user_Id !== dataObj.userId" -->
-    <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0)" @touchmove.prevent>
+    <view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) || dataObj.orderStatus === 4" @touchmove.prevent>
       <view class="submit-info" v-if="(vuex_user_Id !== dataObj.userId)">
         <view class="left">
           <view class="link">
@@ -179,7 +179,8 @@
           </view>
         </view>
 		
-		<button  class="btn-submit" @click="buyHandle">立即购买</button>
+		<button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="saleConfirm">立即出售</button>
+		<button class="btn-submit" v-else @click="buyHandle">立即购买</button>
       </view>
 	  <view v-else class="submit-info">
 		<view class="left">
@@ -356,7 +357,8 @@ const saleConfirm = () => {
 	}
 	const _publishOrderId = publishOrderId.value
 	const { nickName, verificationType, businessType } = statisticsInfo.value
-	const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
+	
+	const url = `/pages/information/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${dataObj.value.orderType}`
 	uni.navigateTo({ url })
 }
 
@@ -438,8 +440,8 @@ const gePublishDetailHandle = async(publishOrderId) => {
   if(res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
 	 const jsonData = JSON.parse(res.data.labelInfos)
 	 if(_orderType == 8 || _orderType == 16) {
-		const { name, spec } = jsonData
-		dataObj.value.labelInfos = [{id: '', name: name},{id: '', name: spec}]
+		const { tagName, spec } = jsonData
+		dataObj.value.labelInfos = [{id: '', name: tagName},{id: '', name: spec}]
 	 } else {
 		dataObj.value.labelInfos = jsonData
 	 }

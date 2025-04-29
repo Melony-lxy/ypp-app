@@ -8,11 +8,10 @@
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-<!-- 	<view class="drop-menu">
+	<view class="drop-menu">
 		<view class="second-menu">
 		   <view v-for="(sub, i) in menuMap[current].second" class="menu" @click="subMenuChange(i)" :class="currentPurchaseMenu === i && 'active'">
-			 <text v-if="i==0">{{ sub }} </text>
-			 <text v-else>大盘求购</text>
+			 <text>{{ sub }} </text>
 		   </view>
 		</view>
 		
@@ -21,7 +20,10 @@
 				<view class="sub-pur-menu" v-for="tMenu in menuMap[current].third" @click="tMenuChange(tMenu.id)" :class="thirdPurchaseValue === tMenu.id && 'active'">{{ tMenu.name }}</view>
 			</view>
 		</template>
-	</view> -->
+	</view>
+	current:{{ current}}
+	currentPurchaseMenu {{ currentPurchaseMenu }},
+	thirdPurchaseValue{{ thirdPurchaseValue}}
     <view class="view-body">
       <z-paging ref="paging" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
         <template #refresher="{ refresherStatus }">
@@ -43,7 +45,7 @@
 
                   </view>
                   <view class="right-info">
-                    <view class="title">{{ item.purchaseOrderInfoVO.productName }}</view>
+                    <view class="title">{{ item.purchaseOrderInfoVO.productName }}<text class="purchase-icon">求</text></view>
                     <view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">
 					  {{ item.purchaseOrderInfoVO.descriptionDetails }}
 					</view>
@@ -73,7 +75,7 @@
                       mode="aspectFit"></image>
                   </view>
                   <view class="right-info">
-                    <view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}<text class="purchase-icon">求</text><text class="sales-icon">售</text></view>
+                    <view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}<text class="sales-icon">售</text></view>
                     <view class="desc" v-if="item.getPublishPackageOrderPageRespDTO.descriptionDetails">
 					 {{ item.getPublishPackageOrderPageRespDTO.descriptionDetails }}
 					</view>
@@ -94,62 +96,170 @@
 			    <button class="btn btn-confirm" @tap="editPage(item, item.getPublishPackageOrderPageRespDTO.orderType)">重新上架</button>
 			  </view>
             </template>
-   
+			
+			<!-- 大盘撤单 -->
+		   <template v-if="currentPurchaseMenu==1">
+			<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+			  <view class="pro-info">
+				<view class="img-box">
+				  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
+				</view>
+				<view class="right-info">
+				  <view class="title">
+				    {{ item.productName }}
+				    <text v-if="item.orderType==16" class="purchase-icon">求</text>
+					<text v-if="item.orderType==8" class="sales-icon">售</text>
+				  </view>
+				  <view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+				  <view class="price-q">
+					<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
+					<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
+				  </view>
+				  <view class="price-row" style="display: flex; align-items: center;justify-content: space-between;">
+					<view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+					<view style="font-size: 24rpx;">保证金:¥{{ item.tradingMarginAmount }}</view>
+				  </view>
+				</view>
+			  </view>
+			</navigator>
+			<view class="action-row">
+			  <view>
+				  <button class="btn" @tap="deleteItem(item)">删除</button>
+				  <button class="btn btn-confirm" @tap="editPage(item, item.orderType)">重新发布</button>
+			  </view>
+			</view>
+		   </template>
           </template>
           <!-- 求购 -->
           <template v-if="current == 2">
-            <navigator :url="`/pages/information/goodsDetail/purchaseIndex?id=${item.id}`">
-              <view class="pro-info">
-                <view class="img-box">
-                  <image class="img" v-if="item.productCategoryType === 'gold_coin'"
-                    :src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
-                  <image class="img" v-else :src="moneyImgType[item.productCategoryId]" mode="aspectFit"></image>
+			<template v-if="currentPurchaseMenu == 0">
+				<navigator :url="`/pages/information/goodsDetail/purchaseIndex?id=${item.id}`">
+				  <view class="pro-info">
+					<view class="img-box">
+					  <image class="img" v-if="item.productCategoryType === 'gold_coin'"
+						:src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
+					  <image class="img" v-else :src="moneyImgType[item.productCategoryId]" mode="aspectFit"></image>
 
-                </view>
-                <view class="right-info">
-                  <view class="title">{{ item.productName }}</view>
-                  <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
-                  <view class="price-q">
-                    <view>单价:¥{{ item.transactionUnitPrice }}</view>
-                    <view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
-                  </view>
-                  <view class="price-row">
-                    <view class="price">¥<text class="big-font">{{ item.totalPrice }}</text></view>
-                  </view>
-                </view>
-              </view>
-            </navigator>
-            <view class="action-row">
-              <button class="btn" @click="confirmXJ(item.id)">下架</button>
-              <button class="btn btn-confirm" @tap="editPurPage(item)">编辑</button>
-            </view>
+					</view>
+					<view class="right-info">
+					  <view class="title">{{ item.productName }}</view>
+					  <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+					  <view class="price-q">
+						<view>单价:¥{{ item.transactionUnitPrice }}</view>
+						<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
+					  </view>
+					  <view class="price-row">
+						<view class="price">¥<text class="big-font">{{ item.totalPrice }}</text></view>
+					  </view>
+					</view>
+				  </view>
+				</navigator>
+				<view class="action-row">
+				  <button class="btn" @click="confirmXJ(item.id)">下架</button>
+				  <button class="btn btn-confirm" @tap="editPurPage(item)">编辑</button>
+				</view>
+			</template>
+			<template v-else>
+				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				  <view class="pro-info">
+					<view class="img-box">
+					  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
+					</view>
+					<view class="right-info">
+					  <view class="title">{{ item.productName }}</view>
+					  <view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+					  <view class="price-q">
+						<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
+						<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
+					  </view>
+					  <view class="price-row" style="display: flex; align-items: center;justify-content: space-between;">
+						<view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+						<view style="font-size: 24rpx;">保证金:¥{{ item.tradingMarginAmount }}</view>
+					  </view>
+					</view>
+				  </view>
+				</navigator>
+				<view class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+				  <view class="time">支付剩余时间:
+				  <uni-countdown
+				    v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)"
+					:show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" 
+					:hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" 
+					:minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" 
+					:second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
+				    <text v-else>已超时</text>
+					</view>
+				  <view>
+					  <button class="btn" @click="confirmXJ(item.id)">撤单</button>
+					  <button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+				  </view>
+				</view>
+			</template>
           </template>
           <!-- 出售 -->
           <template v-if="current == 0">
-            <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
-              <view class="pro-info">
-                <view class="img-box">
-                  <image class="img"
-                    :src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0])"
-                    mode="aspectFit"></image>
-                </view>
-                <view class="right-info">
-                  <view class="title">{{ item.productName }}</view>
-                  <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
-                  <view class="price-q">
-                    <view>均价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
-                    <view>数量:{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</view>
-                  </view>
-                  <view class="price-row">
-                    <view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
-                  </view>
-                </view>
-              </view>
-            </navigator>
-            <view class="action-row">
-              <button class="btn" @click="confirmXJ(item.id)">下架</button>
-              <button class="btn btn-confirm" @tap="editPage(item, item.orderType)">编辑</button>
-            </view>
+			<template v-if="currentPurchaseMenu ==0">
+				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				  <view class="pro-info">
+					<view class="img-box">
+					  <image class="img"
+						:src="item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0])"
+						mode="aspectFit"></image>
+					</view>
+					<view class="right-info">
+					  <view class="title">{{ item.productName }}</view>
+					  <view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+					  <view class="price-q">
+						<view>均价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
+						<view>数量:{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</view>
+					  </view>
+					  <view class="price-row">
+						<view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+					  </view>
+					</view>
+				  </view>
+				</navigator>
+				<view class="action-row">
+				  <button class="btn" @click="confirmXJ(item.id)">下架</button>
+				  <button class="btn btn-confirm" @tap="editPage(item, item.orderType)">编辑</button>
+				</view>
+			</template>
+			<template v-else>
+				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				  <view class="pro-info">
+					<view class="img-box">
+					  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
+					</view>
+					<view class="right-info">
+					  <view class="title">{{ item.productName }}</view>
+					  <view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+					  <view class="price-q">
+						<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
+						<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
+					  </view>
+					  <view class="price-row" style="display: flex; align-items: center;justify-content: space-between;">
+						<view class="price">¥<text class="big-font">{{ item.totalSellingPrice }}</text></view>
+						<view style="font-size: 24rpx;">保证金:¥{{ item.tradingMarginAmount }}</view>
+					  </view>
+					</view>
+				  </view>
+				</navigator>
+				<view class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+				  <view class="time">支付剩余时间:
+				  <uni-countdown
+				    v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)"
+					:show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" 
+					:hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" 
+					:minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" 
+					:second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
+				    <text v-else>已超时</text>
+					</view>
+				  <view>
+					  <button class="btn" @click="confirmXJ(item.id)">撤单</button>
+					  <button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+				  </view>
+				</view>
+			</template>
           </template>
         </view>
       </z-paging>
@@ -207,11 +317,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList } from '@/api/information/publish.js'
+import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/information/publish.js'
 import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-import { getUnitByNumType } from '@/utils/common.js'
+import { getUnitByNumType, diffTime } from '@/utils/common.js'
 
 const paging = ref(null)
 const tabMenuList = ref([
@@ -238,9 +348,9 @@ const thirdPurchaseValue = ref('')
 // const thirdMenuList = [{name: '已发布', id: 0 },{name:'已撤单', id:1 }]
 
 const menuMap = ref({
-  0: { second:['普通出售','大盘出售'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:1 }]},
-  2: { second:['普通求购','大盘求购'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:1 }]},
-  1: { second:['普通下架','大盘撤单'], third:  [{name: '全部', id: '' }, {name: '出售撤单', id: 0 },{name:'求购撤单', id:1 }]}
+  0: { second:['普通出售','大盘出售'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:4 }]},
+  2: { second:['普通求购','大盘求购'], third:  [{name: '全部', id: '' }, {name: '已发布', id: 0 },{name:'待支付', id:4 }]},
+  1: { second:['普通下架','大盘撤单'], third:  [{name: '全部', id: '' }, {name: '出售撤单', id: 8 },{name:'求购撤单', id:16 }]}
 })
 
 const togglePop = (e) => {
@@ -248,10 +358,13 @@ const togglePop = (e) => {
   currentPurchaseMenu.value = 1
 }
 const subMenuChange = (i) => {
+	thirdPurchaseValue.value = ''
 	currentPurchaseMenu.value = i
+	paging.value.reload()
 }
 const tMenuChange = (id) => {
 	thirdPurchaseValue.value = id
+	paging.value.reload()
 }
 // orderType 0 打包 1:纸币普通发布 4:金币的普通发布
 const editPrice = () => {
@@ -277,6 +390,11 @@ const tabClick = (id) => {
     current.value = id
   }
   paging.value.reload()
+}
+const goPay = (id) => {
+	uni.navigateTo({
+		url: `/pages/information/goodsDetail/grailConfirm?id=${id}`
+	})
 }
 
 const editPage = (item, orderType) => {
@@ -322,24 +440,51 @@ const deleteShelfHandle = async() => {
 }
 //getPurchaseOrderList
 const queryList = async(pageNo, pageSize) => {
-  uni.showLoading({ title: '' })
-  const _map = {
-	0: publishOrderMe, //在售
-	2: purchaseOrderPage, //求购
-	1: getOffShelfList //下架
-  }
+  
+ //  const _map = {
+	// 0: publishOrderMe, //在售
+	// 2: purchaseOrderPage, //求购
+	// 1: getOffShelfList //下架
+ //  }
   
   let params = {
     pageNum: pageNo,
     pageSize: 15
   }
   
-  if(current.value == 0) params.orderStatus = 0
-  if(current.value == 1) params.userId = vuex_user_Id.value
-  
-  const ajaxUrl = _map[current.value]
-  
-  const res = await _map[current.value](params)
+  let _ajaxUrl = ''
+  if(current.value == 0) {
+  	if(currentPurchaseMenu.value == 0)  { //普通在售
+		params.orderStatus = 0
+  		_ajaxUrl = publishOrderMe
+  	} else { //大盘在售
+		params.publishOrderStatus = thirdPurchaseValue.value
+		_ajaxUrl = salesGrailPage
+	}
+  } else if(current.value == 2) { //求购
+	if(currentPurchaseMenu.value == 0) {
+		_ajaxUrl = purchaseOrderPage
+	}  else {
+		params.publishOrderStatus = thirdPurchaseValue.value
+		_ajaxUrl = grailPage
+	}
+  } else if(current.value == 1) { //下架
+	 if(currentPurchaseMenu.value == 0) {
+		params.userId = vuex_user_Id.value
+		_ajaxUrl = getOffShelfList  
+	 } else {
+		params.orderType = thirdPurchaseValue.value
+		params.userId = vuex_user_Id.value 
+		_ajaxUrl = getOffShelfGrailPage  
+	 }
+  }
+  // console.log(params)
+  // if(current.value == 0) params.orderStatus = 0
+  // if(current.value == 1) params.userId = vuex_user_Id.value
+  // const ajaxUrl = _map[current.value]
+  if(!_ajaxUrl) return
+  uni.showLoading({ title: '' })
+  const res = await _ajaxUrl(params)
   paging.value.complete(res.data.rows || [])
   uni.hideLoading()
 }
@@ -364,6 +509,25 @@ onLoad((e) => {
 	  background: #fff;
 	  padding-bottom: 8rpx;
 	  border-bottom: 2rpx solid #F3F3F3;
+  }
+  .uni-countdown {
+    display: inline-block;
+  
+    ::v-deep {
+      .uni-countdown__number,
+      .uni-countdown__splitor {
+        color: #bf7d2b !important;
+        font-size: 26rpx !important;
+      }
+    }
+  }
+  
+  .time {
+    color: #bf7d2b;
+    font-size: 24rpx;
+    padding-left: 26rpx;
+    background: url('/static/images/order/clock.png') no-repeat left center;
+    background-size: 24rpx 24rpx;
   }
   .purchase-icon, .sales-icon {
   	background: #43a3f3;

@@ -32,7 +32,9 @@
             </view>
             <view class="col col-3">
               <view class="label">证书编号</view>
-              <view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
+              <view class="value">
+				  <view class="wrap-text">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
+			  </view>
             </view>
             <view style="margin-top: -5rpx;">
               <uni-icons color="#ABABAB" type="right" size="13" />
@@ -133,6 +135,13 @@ defineExpose({ setCoinList })
     &:active {
       background: #fafafa;
     }
+  }
+  .wrap-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
   }
   .coin-tit {
   	 display: flex;

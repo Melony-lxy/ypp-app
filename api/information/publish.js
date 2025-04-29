@@ -208,7 +208,7 @@ export function purchaseOrderPage(params) {
 // /off-shelf-order/noToken/me/page/{userId}
 export function getOffShelfList(params) {
 	return request({
-		url: `/publish/off-shelf-order/noToken/me/page/${params.userId}`,
+		url: `/publish/off-shelf-order/me/page/${params.userId}`,
 		method: 'get',
 		params
 	})
@@ -298,6 +298,41 @@ export function getRealTimeInfo(data) {
 	})
 }
 
+//大盘求购订单列表 - 全部或者店铺
+export function grailPage(params) {
+	return request({
+		url: `/publish/purchase-order/noToken/grailPage`,
+		method: 'get',
+		params
+	})
+}
+
+export function purchaseOrderList(params) {
+	return request({
+		url: `/publish/purchase-order/noToken/page`,
+		method: 'get',
+		params
+	})
+}
+
+export function getOffShelfGrailPage(params) {
+	return request({
+		url: `/publish/off-shelf-order/me/grailPage/${params.userId}`,
+		method: 'get',
+		params
+	})
+}
+// 大盘出售订单列表 - 全部或者店铺
+export function salesGrailPage(params) {
+	return request({
+		url: `/publish/publish-order/noToken/grailPage`,
+		method: 'get',
+		params
+	})
+}
+
+
+
 //一级页面列表
 export function getClosedDay(data) {
 	return request({
@@ -330,3 +365,4 @@ export function getGrailPublishList(data) {
 		data
 	})
 }
+

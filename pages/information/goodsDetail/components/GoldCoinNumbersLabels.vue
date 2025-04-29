@@ -9,21 +9,29 @@
         <view class="coin-name">{{ _item.specificationsName }}</view>
       </view>
     </view>
-    <view class="arg-row">
-      <view class="col col-1">
-        <view class="label">装帧类型</view>
-        <view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
-      </view>
-      <view class="col col-2">
-        <view class="label">评级级别</view>
-        <view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}
-        </view>
-      </view>
-      <view class="col col-3">
-        <view class="label">证书编号</view>
-        <view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
-      </view>
-    </view>
+	<view class="c-body">
+		<view class="arg-row">
+		  <view class="col col-1">
+			<view class="label">装帧类型</view>
+			<view class="value">{{ MAP_TYPE[_item.packageType || 0] }}</view>
+		  </view>
+		  <view class="col col-2">
+			<view class="label">评级级别</view>
+			<view class="value">{{ (_item.packageType == 1 ? _item.packageCompany : _item.packageRating) || '无评级' }}
+			</view>
+		  </view>
+		  <view class="col col-3" v-if="_item.certificateNo&&_item.certificateNo.split('、').length <= 3">
+			<view class="label">证书编号</view>
+			<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
+		  </view>
+		</view>
+		<view class="arg-row" style="margin-top: 14rpx;" v-if="_item.certificateNo&&_item.certificateNo.split('、').length > 3">
+			<view class="col col-3">
+				<view class="label">证书编号</view>
+				<view class="value">{{ _item.certificateNo ? _item.certificateNo : '无证书编号' }}</view>
+			</view>
+		</view>
+	</view>
   </view>
   <!-- 打包出售包含冠号 -->
 	<view class="numbers-box" v-if="numbersStr">
@@ -115,14 +123,14 @@ const markInfo = computed(() => {
   border-radius: 24rpx;
   overflow: hidden;
   margin-bottom: 20rpx;
-
+  .c-body {
+	background: #FFFFFF;
+	border-radius: 12rpx;
+	margin: 4rpx;
+	padding: 24rpx 16rpx;  
+  }
   .arg-row {
     display: flex;
-    background: #FFFFFF;
-    border-radius: 12rpx;
-    margin: 4rpx;
-    padding: 24rpx 16rpx;
-
     .col {
       font-size: 22rpx;
       margin-right: 40rpx;

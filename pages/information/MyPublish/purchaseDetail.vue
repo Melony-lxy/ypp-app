@@ -395,6 +395,7 @@ const purchaseOrderItemId = ref('')
 const formData = ref({
 	productCategoryId: '',
 	productCategoryType: '',
+	consecutiveNumType: '',
 	productName: '',
 	productCondition: '',
 	priceModel: 0, //价格模式 0一口价 1:议价
@@ -426,10 +427,10 @@ const normalOtherData = ref({
 
 //求购纸币标签其他参数
 const purTagsOtheArg = ref({
-	transactionUnitPrice: 0,
-	identifyQuantity: 0,
+	transactionUnitPrice: '',
+	identifyQuantity: '',
 	unit: '',
-	minimumConfirmationQuantity: 0
+	minimumConfirmationQuantity: ''
 })
 /****** 选择收货地址 Start ******/
  const isShowAddressPop = ref(false)
@@ -442,7 +443,8 @@ const purTagsOtheArg = ref({
  /****** 选择收货地址 END ******/
 //保证金总金额 总价金额*保证金档数
 const marginTotal = computed(() => {
-	return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
+	const totalPrice =  purTagsOtheArg.value.transactionUnitPrice *  purTagsOtheArg.value.identifyQuantity
+	return Math.ceil((totalPrice * _tradingMarginRatio.value / 100) || 0)
 })
 
 const authCancelEvent = () => {
@@ -514,13 +516,14 @@ const intervalChange = (e) => {
   _tradingMarginRatio.value = v
 }
 
-const getMark = (v, mType) => {
+const getMark = (v, mType, consecutiveNumType) => {
   selectTagsList.value = v
   const _map = {
 	'san': '张',
 	'shi': '组',
 	'bai': '刀'
   }
+  formData.value.consecutiveNumType= consecutiveNumType
   purTagsOtheArg.value.unit = _map[mType] || ''
   openPurchaseEdit()
 }
@@ -672,7 +675,7 @@ const submitPurchaseHanle = async () => {
 
 	const { priceModel, transactionMode, needTradeMargin, validityPeriodUnit, validityPeriod, agreeMarginRules, 
 	   currentCargoStatus, shippingProvince, shippingCity, userAddressId,  delivery, tradingMarginRatio, agreeDeal } = formData.value
-	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId  } = formData.value
+	const  { productCategoryId, productCategoryType, productName, productCondition, descriptionDetails, appraisalInstitutionName, appraisalInstitutionId, consecutiveNumType  } = formData.value
 	
 	 //金币额外参数
 	 const goldCoinParams = {
@@ -687,6 +690,7 @@ const submitPurchaseHanle = async () => {
 		purchaseOrderItemId: purchaseOrderItemId.value,
 		descriptionDetails,
 		labelInfos: [...selectTagsList.value],
+		consecutiveNumType,
 		appraisalInstitutionName,
 		appraisalInstitutionId,
 		...purTagsOtheArg.value
