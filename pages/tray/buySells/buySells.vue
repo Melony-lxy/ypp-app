@@ -89,7 +89,7 @@
 	onLoad((options) => {
 		spec.value = options.spec || '';
 		banknoteType.value = options.banknoteType || '';
-		consecutiveType.value = options.consecutiveType || '';
+		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagName || '';
 		productCategoryType.value = options.productCategoryType || '';
 		grailPublishStatisticDTO.value = JSON.parse(decodeURIComponent(options.grailPublishStatisticDTO));
