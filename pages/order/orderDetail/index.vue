@@ -73,6 +73,20 @@
 		       </view>
 		     </view>
 		   </block> 
+		   <block v-if="orderSource === '005' || orderSource === '006'">
+		     <view class="publish-pro-info" @click="goToPublishDetail">
+		       <view class="img-box">
+		         <image class="img" :src="imageList[0]" mode="aspectFit"></image>
+		       </view>
+		       <view class="right-info">
+		         <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		         </view>
+				 <view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+		         <view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+		         <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+		       </view>
+		     </view>
+		   </block> 
 		  
 		  <GoldCoinNumbersLabels :coinList="specItemList.length ? specItemList : dataInfo.goldCoinSpecList"></GoldCoinNumbersLabels>
           <!-- order-info-box start -->
@@ -609,14 +623,16 @@ const getOrderDetailHandle = async(orderCode) => {
   uni.hideLoading()
   if(res.code !== 200) return
   const _data = res.data
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = _data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO, grailPublishDetailOrderInfoVO, grailPurchaseDetailOrderInfoVO } = _data
   const _orderSource =  res.data.orderSource
   orderSource.value = _orderSource
   const map = {
   	  '001': bargainDetailOrderInfoVO,
   	  '002': packageDetailOrderInfoVO,
   	  '003': commonDetailOrderInfoVO,
-	  '004': purchaseDetailOrderInfoVO
+	  '004': purchaseDetailOrderInfoVO,
+	  '006': grailPublishDetailOrderInfoVO,//大盘出售
+	  '005': grailPurchaseDetailOrderInfoVO //大盘求购
   }
   const _dataInfo = map[_orderSource]
   dataInfo.value = _dataInfo

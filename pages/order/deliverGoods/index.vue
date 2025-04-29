@@ -36,6 +36,20 @@
 		    </view>
 		  </view>
 		</block> 
+		<block v-if="orderSource === '006'">
+		  <view class="publish-pro-info" @click="goToPublishDetail">
+		    <view class="img-box">
+		     <image class="img" :src="imageList[0]" mode="aspectFit"></image>
+		    </view>
+		    <view class="right-info">
+		      <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		      </view>
+			  <view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+		      <view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+		      <view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+		    </view>
+		  </view>
+		</block> 
         <block v-else>
           <view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
           <view class="selected-info">
@@ -155,7 +169,11 @@ const goToPurchaseDetail = () => {
 	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
-
+const goToPublishDetail = () => {
+  const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+  const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+  uni.navigateTo({ url })
+}
 const copyClipboar = async(value) => {
     let _value = ''
 	if(dataInfo.value.orderStatus == 99004) {
@@ -190,13 +208,15 @@ const getSellerOrderDetailHandle = async (orderCode, pageType) => {
 							: await getSellerOrderDetail({ orderCode }).catch(() => { uni.hideLoading() })
   uni.hideLoading()
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO, grailPublishDetailOrderInfoVO, grailPurchaseDetailOrderInfoVO } = res.data
   orderSource.value = res.data.orderSource
   const map = {
   	  '001': bargainDetailOrderInfoVO,
   	  '002': packageDetailOrderInfoVO,
   	  '003': commonDetailOrderInfoVO,
-	  '004': purchaseDetailOrderInfoVO
+	  '004': purchaseDetailOrderInfoVO,
+	  '006': grailPublishDetailOrderInfoVO,//大盘出售
+	  '005': grailPurchaseDetailOrderInfoVO //大盘求购
   }
   dataInfo.value = map[res.data.orderSource]
 }

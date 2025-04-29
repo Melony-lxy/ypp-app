@@ -322,16 +322,28 @@
 			</view>
         </template>
 		
-        <view class="fh-item">
-          <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
-          <view class="right">
-            <view class="select-btn" @click="clickAreaOpen">
+  
+		<view class="fh-item" v-if="orderType==16">
+		  <view class="left">收货地址</view>
+		  <view class="right">
+			<view class="select-btn" @click="selectAddress">
+			  <text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{
+				formData.shippingCity }}</text>
+			  <text v-else>选择收货地址</text>
+			  <uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
+			</view>
+		  </view>
+		</view>
+		<view class="fh-item" v-else>
+		  <view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
+		  <view class="right">
+		    <view class="select-btn" @click="clickAreaOpen">
 				<text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{ formData.shippingCity }}</text>
 				<text v-else>选择{{ orderType == 2 ? '收货地址' : '发货地区' }}</text>
 				<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 			</view>
-          </view>
-        </view>
+		  </view>
+		</view>
         <view class="fh-item">
           <view class="left">发货方式</view>
           <view class="right">包邮</view>
@@ -440,7 +452,7 @@
 		 <view v-if="isShowRemind" class="remind-row"  @click="isRemind = !isRemind"><text class="radio-icon" :class="isRemind && 'active'"></text>下次打开不再提醒</view>
 	    </view>
 	  </uni-popup>
-	 
+	  <AddressPop v-if="isShowAddressPop" @close="isShowAddressPop=false" @updateAddress="updateAddress" />
   </view>
 </template>
 
@@ -449,6 +461,7 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 import emitter from '@/utils/emitter'
 import Edit from './components/Edit.vue'
+import AddressPop from '@/components/addressPop/AddressPop.vue'
 import PurchaseArgEdit from './components/PurchaseArgEdit.vue'
 import SelectMark from './components/SelectMark.vue'
 import CoinList from './components/CoinList.vue'
@@ -540,7 +553,8 @@ const formData = ref({
 	validityPeriodUnit: 1, //有效期单位
 	validityPeriod: '', //有效期
 	appraisalInstitutionId: '', //鉴定机构id
-	appraisalInstitutionName: ''//鉴定机构名称
+	appraisalInstitutionName: '',//鉴定机构名称
+	userAddressId: ''
 })
 //普通订单额外数据
 const normalOtherData = ref({
@@ -576,7 +590,18 @@ const closeRecognition = () => {
 const getUploadImg = (imgList) => {
   formData.value.pictureDetails = imgList.join(',')
 }
-
+/****** 选择收货地址 Start ******/
+ const isShowAddressPop = ref(false)
+ const updateAddress = (v) => {
+	const { id, province, city, district, detailAddress } = v
+	formData.value.shippingProvince = province
+	formData.value.shippingCity = city
+	formData.value.userAddressId = id
+ }
+ const selectAddress = () => {
+ 	isShowAddressPop.value = true
+ }
+ /****** 选择收货地址 END ******/
 const updateNumbersMethod = (mergedNumList) => {
 	recognitionNumbers.value = mergedNumList.join('、')
 	recognitionNumbersList.value = mergedNumList
@@ -927,6 +952,8 @@ const submitHandle = async() => {
 	if([8,16].includes(orderType.value)) {
 		params.grailCategoryDTO = grailCategoryDTO.value
 	}
+	
+	console.log(params)
 	if(tabCategoryType.value === 'paper_money') {
 		params.numbers = recognitionNumbers.value
 		//params.numbers ='J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433'
@@ -935,6 +962,7 @@ const submitHandle = async() => {
 	if(formData.value.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a') {
 		params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 	}
+	
 	isLoading.value = true
 	uni.showLoading({ title: '', mask: true })
 	const res = id.value ? await updateNormalPublishPackage(params).catch(() => { 
@@ -946,7 +974,7 @@ const submitHandle = async() => {
 		})
 
 	if(res.code !== 200) return
-	submitAfter(res.data.publishOrderId || '')
+	submitAfter(res.data.publishOrderId || res.data)
   }  else { //打包发布
     isLoading.value = true
 	uni.showLoading({ title: '', mask: true })
@@ -1067,7 +1095,7 @@ onLoad((e) => {
 	 * 普通订单 pages/information/MyPublish/detail?orderType=1
 	 * 求购 pages/information/MyPublish/detail?orderType=6
     */
-   if(!e.id) queryCacheCityAndProvinceHandle()
+   if(!e.id && orderType.value !== 16) queryCacheCityAndProvinceHandle()
    
    //首页热点纪念币创建
    if(e.coinPublishVo) {
