@@ -7,8 +7,8 @@
 			</view>
 			<view class="center-style view-price-box">
 				<text>单价</text>
-				<text>¥68.8</text>
-				<text>数量 1.5万张</text>
+				<text>¥{{price}}</text>
+				<text>数量 {{count}}{{countUnit}}</text>
 			</view>
 		</view>
 
@@ -19,7 +19,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-box" v-for="(item,index) in dataList">
+			<view class="view-box" v-for="(item,index) in dataList" @click="clickJumpDetail(item.publishId)">
 				<view class="between-style">
 					<view class="between-style">
 						<text class="text-black">{{item.productName}}</text>
@@ -54,9 +54,18 @@
 	const consecutiveType = ref(1);
 	const grailPublishStatisticDTO = ref({});
 
+	const price = ref('');
+	const count = ref('');
+	const countUnit = ref('');
+
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
+		})
+	}
+	const clickJumpDetail = (publishId) => {
+		uni.navigateTo({
+			url: `/pages/information/goodsDetail/index?id=${publishId}`
 		})
 	}
 
@@ -84,7 +93,10 @@
 		tagName.value = options.tagName || '';
 		productCategoryType.value = options.productCategoryType || '';
 		grailPublishStatisticDTO.value = JSON.parse(decodeURIComponent(options.grailPublishStatisticDTO));
-		console.log("grailPublishStatisticDTO.value: " + JSON.stringify(grailPublishStatisticDTO.value));
+		price.value = grailPublishStatisticDTO.value.price;
+		count.value = grailPublishStatisticDTO.value.count;
+		countUnit.value = grailPublishStatisticDTO.value.countUnit;
+		// console.log("grailPublishStatisticDTO.value: " + JSON.stringify(grailPublishStatisticDTO.value));
 	});
 </script>
 
