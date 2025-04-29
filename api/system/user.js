@@ -30,6 +30,12 @@ export function getQiangGeng() {
 		method: 'get'
 	})
 }
+export function getAudit() {
+	return request({
+		url: '/system/agg/noToken/audit',
+		method: 'get'
+	})
+}
 
 // 修改用户个人信息
 export function updateUserProfile(data) {

@@ -1,117 +1,66 @@
 <template>
-	<view>
-		<view @click="selectSouvenir">选择纪念币</view>
-		<label class="label-text">一个按钮</label>
-		<view v-for="item in 100" style="background: pink; margin-bottom: 20rpx;" @click="test">{{ item }}</view>
-		<!-- <sliderQRcode /> -->
-		
-		 <souvenir-coin v-if="souvenirCoinVisible" ref="souvenirCoinDom"></souvenir-coin>
-	</view>
+	<z-paging-swiper>
+		<template #top>
+			<view class="view-tab">
+				<view class="view-ge" @click="tabsChange" v-for="(item,index) in tabList">{{item}}</view>
+			</view>
+		</template>
+		<swiper class="swiper" :current="current" @transition="swiperTransition" @animationfinish="swiperAnimationfinish">
+			<swiper-item class="swiper-item" v-for="(item, index) in tabList" :key="index">
+				{{current}}
+			</swiper-item>
+		</swiper>
+	</z-paging-swiper>
 </template>
 
 <script setup>
-	import config from '@/config.js'
-	import { ref, reactive, computed, nextTick } from 'vue'
-	import { onLoad, onUnload } from "@dcloudio/uni-app"
-	
-	import {
-		getToken
-	} from '@/utils/auth'
-	
-	const souvenirCoinVisible = ref(false)
-	const souvenirCoinDom = ref(null)
-	const selectSouvenir = () => {
-		souvenirCoinVisible.value = true
-		nextTick(() => {
-		  souvenirCoinDom.value.openPop()
-		})
-	}
-	
-	const test = () => {
-		alert()
-	}
-	
-	const gotoXcx = () => {
-		// const data = [{
-		// 		"id": "sinaweibo",
-		// 		"description": "新浪微博",
-		// 		"authenticated": false,
-		// 		"accessToken": "",
-		// 		"nativeClient": false
-		// 	},
-		// 	{
-		// 		"id": "qq",
-		// 		"description": "QQ",
-		// 		"authenticated": false,
-		// 		"accessToken": "",
-		// 		"nativeClient": true
-		// 	},
-		// 	{
-		// 		"id": "weixin",
-		// 		"description": "微信",
-		// 		"authenticated": true,
-		// 		"accessToken": "",
-		// 		"nativeClient": true
-		// 	}
-		// ];
+	import { ref } from 'vue';
 
-		const objData = { 
-			// "orderCode": "2412180942205001",
-			"orderCode": "2412180942204001",
-			"payType": "WECHAT",
-			"token": 'Bearer ' + getToken(),
-			"wxOpenId": "",
-			"aliPayUserId": ""
-		}
-		
-		let payObj = encodeURIComponent(JSON.stringify(objData))
-		// console.log(payObj)
-		// console.log('Bearer ' + getToken())
+	const tabList = ref(['测试1', '测试2', '测试3', '测试4']);
+	const current = ref(0);
 
-		plus.share.getServices(
-			(data) => {
-				// console.log(JSON.stringify(data))
-				let sweixin = null;
-				data.forEach(item => {
-					if (item.id === "weixin") {
-						sweixin = item
-					}
-				})
-				if (sweixin) {
-					// 跳转到微信小程序
-					sweixin.launchMiniProgram({
-						id: "gh_83381fcddd3c", //微信小程序原生id
-						path: '/pages/pay/pay?payObj='+payObj,
-						// 可取值：0-正式版； 1-测试版； 2-体验版。默认值为0。
-						type: 0, // 微信小程序版本类型，
-					});
-				} else {
-					uni.showToast({
-						title: "请安装微信",
-						icon: "none",
-					});
-				}
-			},
-			(err) => {
-				// console.log("跳转失败");
-			}
-		);
+	const tabs = ref(null);
+	const listItem = ref([]);
 
-
+	// tabs通知swiper切换
+	const tabsChange = (index) => {
+		current.value = index;
 	};
-	
+
+	// swiper滑动中
+	const swiperTransition = (e) => {
+		// tabs.value && tabs.value.setDx(e.detail.dx);
+		console.log("swiper滑动中----e: " + JSON.stringify(e));
+	};
+
+	// swiper滑动结束
+	const swiperAnimationfinish = (e) => {
+		current.value = e.detail.current;
+		// tabs.value && tabs.value.unlockDx();
+		console.log("swiper滑动结束-----e: " + JSON.stringify(e));
+	};
+
+	// 刷新当前列表
+	const reloadCurrentList = () => {
+		if (listItem.value && listItem.value[current.value]) {
+			listItem.value[current.value].reload();
+		}
+	};
 </script>
 
-<style scoped lang="scss">
-	.label-text {
-		width: 100rpx;
+<style lang="scss" scoped>
+	.view-tab {
+		width: 100vw;
 		height: 100rpx;
-		border: 1rpx solid;
-		margin-top: 300rpx;
-		margin-left: 200rpx;
 		display: flex;
-		align-items: center;
-		justify-content: center;
+		flex-direction: row;
 	}
-	
+
+	.swiper {
+		height: 100%;
+
+		.swiper-item {
+			background: yellow;
+		}
+	}
 </style>

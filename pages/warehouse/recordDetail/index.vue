@@ -85,7 +85,6 @@
 	import { ref, computed } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { productWarehousingRecordDetailById } from '@/api/product/productTemp.js';
-	import Pagination from '@/components/page/Pagination.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	const recordDetailId = ref('');
 	const opType = ref('');

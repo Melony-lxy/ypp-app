@@ -3,16 +3,12 @@
 		<view class="view-first-header ">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				2024龙年贺岁纪念钞
+				{{productName}}
 			</view>
 			<view class="view-tab-box">
-				<view class="tab-column" :class="selectTab===1?'text-select':'text-unselect'" @click="checkTab(1)">
-					标准
-					<view v-if="selectTab===1" class="view-select-yellow"></view>
-				</view>
-				<view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
-					尾8
-					<view v-if="selectTab===2" class="view-select-yellow"></view>
+				<view class="tab-column" :class="spec===item.spec?'text-select':'text-unselect'" @click="checkSpec(item.spec)" v-for="(item,index) in specList">
+					{{item.spec}}
+					<view v-if="spec===item.spec" class="view-select-yellow"></view>
 				</view>
 			</view>
 		</view>
@@ -33,7 +29,7 @@
 					</view>
 					<text class="text-grey">交易中 {{tradeTime}}</text>
 				</view>
-				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{ ifUp === 2 ? '' : '+' }}{{chgPrice}} {{ ifUp === 2 ? '' : '+' }}{{chaPercentage}}%</view>
+				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{ ifUp === 1 ? '+':'' }}{{chgPrice}} {{ ifUp === 1 ? '+':'' }}{{chaPercentage}}%</view>
 				<view class="view-gdksc">
 					<view class="between-column-style">
 						<view class="between-style">
@@ -81,11 +77,8 @@
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
 				</view> -->
 			</view>
-			<view class="view-charts" style="pointer-events: none;">
-				<uc-charts :option="option" style="width: 100%; height: 100%; pointer-events: auto;">
-					<!-- <template v-slot="{position}">
-						<div>{{position}}</div>
-					</template> -->
+			<view class="view-charts">
+				<uc-charts :option="option" style="width: 100%; height: 100%;">
 				</uc-charts>
 			</view>
 			<view class="view-nian-tou">
@@ -104,17 +97,17 @@
 			</view>
 
 			<view class="view-little-box center-style" v-for="(item,index) in dataList">
-				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell">
+				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase)">
 					<view class="center-style" v-if="item.purchase">
 						<text class="text-blue">{{item.purchase?.price}}</text>
-						<text class="text-grey">{{item.purchase?.priceUnit}}</text>
+						<text class="text-grey">/{{item.purchase?.unit}}</text>
 					</view>
 					<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 				</view>
-				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell">
+				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell)">
 					<view class=" center-style" v-if="item.sell">
 						<text class="text-red">{{item.sell?.price}}</text>
-						<text class="text-grey">{{item.sell?.priceUnit}}</text>
+						<text class="text-grey">/{{item.sell?.unit}}</text>
 					</view>
 					<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 				</view>
@@ -134,6 +127,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
+	import { getClosedDayDetail, getCategory } from '@/api/information/publish.js';
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);
@@ -149,6 +143,12 @@
 	const volumeLastest = ref('');
 	const chgPrice = ref('');
 	const chaPercentage = ref('');
+	const spec = ref('');
+	const specList = ref([]);
+	const banknoteType = ref(0);
+	const consecutiveType = ref(1);
+	const productName = ref('');
+	const productCategoryType = ref('');
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -207,34 +207,6 @@
 		return result;
 	}
 
-	// 添加事件处理函数
-	const enterCrossMode = () => {
-		console.log('----------------长按进来了');
-		// if (!isCrossMode.value) {
-		// 	console.log("option.value.dataZoom[0]: " + JSON.stringify(option.value.dataZoom[0]));
-		// 	startShu.value = option.value.dataZoom[0].start;
-		// 	endShu.value = option.value.dataZoom[0].end;
-		// 	isCrossMode.value = true;
-		// 	option.value.tooltip.triggerOn = 'mousemove';
-		// 	option.value.dataZoom[0].disabled = true;
-		// 	option.value.dataZoom[0].start = startShu.value;
-		// 	option.value.dataZoom[0].end = endShu.value;
-		// }
-	}
-
-	const handleChartClick = () => {
-		console.log('单击进来了-------------------------');
-		// if (isCrossMode.value) {
-		// 	startShu.value = option.value.dataZoom[0].start;
-		// 	endShu.value = option.value.dataZoom[0].end;
-		// 	isCrossMode.value = false;
-		// 	option.value.tooltip.triggerOn = 'none';
-		// 	option.value.dataZoom[0].disabled = false;
-		// 	option.value.dataZoom[0].start = startShu.value;
-		// 	option.value.dataZoom[0].end = endShu.value;
-		// }
-	}
-
 	const handleDataIndexChange = (dataIndex) => {
 		// console.log('最终 dataIndex:', dataIndex);
 		let obj = shuJuList.value[dataIndex];
@@ -262,9 +234,15 @@
 			delta: 1
 		})
 	}
-	const clickJumpBuySell = () => {
+	const checkSpec = (specVo) => {
+		spec.value = specVo;
+		pagingSecondTrend.value.reload();
+	}
+	const clickJumpBuySell = (objVo) => {
+		if (objVo == null) return;
+		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
-			url: '/pages/tray/buySells/buySells'
+			url: `/pages/tray/buySells/buySells?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagName=${tagName.value}&productCategoryType=${productCategoryType.value}`
 		})
 	}
 
@@ -558,116 +536,230 @@
 	}
 
 	const queryList = (a, b) => {
-		let purchaseTempList = [];
-		let sellTempList = [];
-		let vo = {
-			"price": 68,
-			"priceUnit": "/张",
-			"count": 9980,
-			"countUnit": "万张"
-		};
+		// let purchaseTempList = [];
+		// let sellTempList = [];
+		// let vo = {
+		// 	"price": 68,
+		// 	"priceUnit": "/张",
+		// 	"count": 9980,
+		// 	"countUnit": "万张"
+		// };
 
-		for (let i = 0; i < 10; i++) {
-			purchaseTempList.push({
-				"price": +(vo.price - i * 0.2).toFixed(1), // 每次降0.2元
-				"priceUnit": "/张",
-				"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
-				"countUnit": "万张"
-			});
-		}
+		// for (let i = 0; i < 10; i++) {
+		// 	purchaseTempList.push({
+		// 		"price": +(vo.price - i * 0.2).toFixed(1), // 每次降0.2元
+		// 		"priceUnit": "/张",
+		// 		"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
+		// 		"countUnit": "万张"
+		// 	});
+		// }
 
-		// 生成卖出列表（价格从低到高）
-		for (let i = 0; i < 15; i++) {
-			sellTempList.push({
-				"price": +(vo.price + i * 0.2).toFixed(1), // 每次涨0.2元
-				"priceUnit": "/张",
-				"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
-				"countUnit": "万张"
-			});
-		}
-		let res = {
-			"code": 0,
-			"msg": "success",
-			"data": {
-				"productCategoryId": "GC001",
-				"consecutiveType": "consecutive",
-				"productCategoryType": "grail_sell",
-				"tagName": "龙年纪念币",
-				"spec": "普制币",
-				"desc": "2024年贺岁龙年纪念币",
-				"specList": [{
-					"specId": "SP001",
-					"spec": "普制币",
-					"desc": "面值10元"
-				}],
-				"dayK": {
-					"t0": "2024-04-09 16:20:22",
-					"f0": 68.00,
-					"date": "2024-04-09",
-					"f1": 67.50,
-					"f2": 67.00,
-					"f3": 68.50,
-					"f4": 67.00,
-					"f5": 1.49,
-					"f6": 1.00,
-					"f7": 15000,
-					"f8": 1020000,
-					"f9": 68.00
-				},
-				"dayKList": generateKLineData(),
-				"purchaseList": purchaseTempList,
-				"sellList": sellTempList
-			}
-		};
+		// // 生成卖出列表（价格从低到高）
+		// for (let i = 0; i < 15; i++) {
+		// 	sellTempList.push({
+		// 		"price": +(vo.price + i * 0.2).toFixed(1), // 每次涨0.2元
+		// 		"priceUnit": "/张",
+		// 		"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
+		// 		"countUnit": "万张"
+		// 	});
+		// }
+		// let res = {
+		// 	"code": 0,
+		// 	"msg": "success",
+		// 	"data": {
+		// 		"productCategoryId": "GC001",
+		// 		"consecutiveType": "consecutive",
+		// 		"productCategoryType": "grail_sell",
+		// 		"tagName": "龙年纪念币",
+		// 		"spec": "普制币",
+		// 		"desc": "2024年贺岁龙年纪念币",
+		// 		"specList": [{
+		// 				specId: "S001",
+		// 				spec: "30克银币",
+		// 				desc: "含纯银30克，直径40毫米，精制币",
+		// 				price: 520
+		// 			},
+		// 			{
+		// 				specId: "S002",
+		// 				spec: "150克银币",
+		// 				desc: "含纯银150克，直径70毫米，精制币",
+		// 				price: 2600
+		// 			},
+		// 			{
+		// 				specId: "S003",
+		// 				spec: "8克金币",
+		// 				desc: "含纯金8克，直径22毫米，精制币",
+		// 				price: 4200
+		// 			},
+		// 			{
+		// 				specId: "S004",
+		// 				spec: "3克金币",
+		// 				desc: "含纯金3克，直径18毫米，精制币",
+		// 				price: 1680
+		// 			}
+		// 		],
+		// 		"dayK": {
+		// 			"t0": "2024-04-09 16:20:22",
+		// 			"f0": 68.00,
+		// 			"date": "2024-04-09",
+		// 			"f1": 67.50,
+		// 			"f2": 67.00,
+		// 			"f3": 68.50,
+		// 			"f4": 67.00,
+		// 			"f5": 1.49,
+		// 			"f6": 1.00,
+		// 			"f7": 15000,
+		// 			"f8": 1020000,
+		// 			"f9": 68.00
+		// 		},
+		// 		"dayKList": generateKLineData(),
+		// 		"purchaseList": purchaseTempList,
+		// 		"sellList": sellTempList
+		// 	}
+		// };
 
-		let obj = res.data;
-		if (obj.dayK.f5 > 0) {
-			ifUp.value = 1;
-		} else if (obj.dayK.f5 < 0) {
-			ifUp.value = 2;
-		} else if (obj.dayK.f5 == 0) {
-			ifUp.value = 0;
-		};
-		tagName.value = obj.tagName;
-		openDesc.value = obj.dayK.f1;
-		closeDesc.value = obj.dayK.f2;
-		lowestDesc.value = obj.dayK.f4;
-		highestDesc.value = obj.dayK.f3;
-		volumeDesc.value = obj.dayK.f7;
-		tradeTime.value = obj.dayK.date;
-		volumeLastest.value = obj.dayK.f0;
-		chgPrice.value = obj.dayK.f6;
-		chaPercentage.value = obj.dayK.f5;
+		// let obj = res.data;
+		// if (obj.dayK.f5 > 0) {
+		// 	ifUp.value = 1;
+		// } else if (obj.dayK.f5 < 0) {
+		// 	ifUp.value = 2;
+		// } else if (obj.dayK.f5 == 0) {
+		// 	ifUp.value = 0;
+		// };
+		// productCategoryType.value = obj.productCategoryType;
+		// openDesc.value = obj.dayK.f1;
+		// closeDesc.value = obj.dayK.f2;
+		// lowestDesc.value = obj.dayK.f4;
+		// highestDesc.value = obj.dayK.f3;
+		// volumeDesc.value = obj.dayK.f7;
+		// tradeTime.value = obj.dayK.date;
+		// volumeLastest.value = obj.dayK.f0;
+		// chgPrice.value = obj.dayK.f6;
+		// chaPercentage.value = obj.dayK.f5;
+		// specList.value = obj.specList;
 
 
-		const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
-		const mergedList = [];
-		for (let i = 0; i < maxLength; i++) {
-			const item = {
-				index: i,
-				purchase: obj.purchaseList[i] || null,
-				sell: obj.sellList[i] || null,
-				hasBoth: Boolean(obj.purchaseList[i] && obj.sellList[i])
-			};
-			mergedList.push(item);
-		}
+		// const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
+		// const mergedList = [];
+		// for (let i = 0; i < maxLength; i++) {
+		// 	const item = {
+		// 		index: i,
+		// 		purchase: obj.purchaseList[i] || null,
+		// 		sell: obj.sellList[i] || null,
+		// 		hasBoth: Boolean(obj.purchaseList[i] && obj.sellList[i])
+		// 	};
+		// 	mergedList.push(item);
+		// }
 		// console.log("mergedList: " + JSON.stringify(mergedList));
 
 
 
-		let tempDataList = [];
-		res.data.dayKList.forEach(p => {
-			tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
-		});
-		shuJuList.value = res.data.dayKList;
-		dealKlineOptions(tempDataList);
-		pagingSecondTrend.value.completeByNoMore(mergedList, true);
+		// let tempDataList = [];
+		// res.data.dayKList.forEach(p => {
+		// 	tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
+		// });
+		// shuJuList.value = res.data.dayKList;
+		// dealKlineOptions(tempDataList);
+		// pagingSecondTrend.value.completeByNoMore(mergedList, true);
+
+
+
+		getClosedDayDetail({
+			type: banknoteType.value,
+			consecutiveType: consecutiveType.value,
+			spec: spec.value,
+			tagName: tagName.value
+		}).then(res => {
+			if (res.code == 200) {
+				let obj = res.data;
+				if (obj.dayK.f5 > 0) {
+					ifUp.value = 1;
+				} else if (obj.dayK.f5 < 0) {
+					ifUp.value = 2;
+				} else if (obj.dayK.f5 == 0) {
+					ifUp.value = 0;
+				};
+				productCategoryType.value = obj.productCategoryType;;
+				openDesc.value = obj.dayK.f1;
+				closeDesc.value = obj.dayK.f2;
+				lowestDesc.value = obj.dayK.f4;
+				highestDesc.value = obj.dayK.f3;
+				volumeDesc.value = obj.dayK.f7;
+				tradeTime.value = obj.dayK.date;
+				volumeLastest.value = obj.dayK.f0;
+				chgPrice.value = obj.dayK.f6;
+				chaPercentage.value = obj.dayK.f5;
+				specList.value = obj.specList;
+
+
+				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
+				const mergedList = [];
+				for (let i = 0; i < maxLength; i++) {
+					const item = {
+						index: i,
+						purchase: obj.purchaseList[i] || null,
+						sell: obj.sellList[i] || null,
+						hasBoth: Boolean(obj.purchaseList[i] && obj.sellList[i])
+					};
+					mergedList.push(item);
+				}
+				console.log("mergedList: " + JSON.stringify(mergedList));
+
+
+
+				let tempDataList = [];
+				res.data.dayKList.forEach(p => {
+					tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
+				});
+				shuJuList.value = res.data.dayKList;
+				dealKlineOptions(tempDataList);
+				pagingSecondTrend.value.completeByNoMore(mergedList, true);
+			}
+		}).catch(res => {
+			pagingSecondTrend.value.complete(false);
+		})
 	}
 
 	onMounted(() => {
 		// queryList();
 	})
-	onLoad(() => {
+	onLoad((options) => {
+		spec.value = options.spec || '';
+		banknoteType.value = options.banknoteType || '';
+		consecutiveType.value = options.consecutiveType || '';
+		productName.value = options.productName || '';
+		tagName.value = options.tagName || '';
+		// getCategory({
+		// 	type: banknoteType.value,
+		// 	consecutiveType: consecutiveType.value
+		// }).then(res => {
+		// 	specList.value = res.data.specList;
+		// });
+		// specList.value = [{
+		// 		specId: "S001",
+		// 		spec: "30克银币",
+		// 		desc: "含纯银30克，直径40毫米，精制币",
+		// 		price: 520
+		// 	},
+		// 	{
+		// 		specId: "S002",
+		// 		spec: "150克银币",
+		// 		desc: "含纯银150克，直径70毫米，精制币",
+		// 		price: 2600
+		// 	},
+		// 	{
+		// 		specId: "S003",
+		// 		spec: "8克金币",
+		// 		desc: "含纯金8克，直径22毫米，精制币",
+		// 		price: 4200
+		// 	},
+		// 	{
+		// 		specId: "S004",
+		// 		spec: "3克金币",
+		// 		desc: "含纯金3克，直径18毫米，精制币",
+		// 		price: 1680
+		// 	}
+		// ];
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {
@@ -740,11 +832,12 @@
 				.tab-column {
 					display: flex;
 					flex-direction: column;
-					width: 70rpx;
+					// width: 70rpx;
 					height: 48rpx;
-					margin-right: 60rpx;
+					margin-right: 30rpx;
 					align-items: center;
 					justify-content: space-between;
+					// border: 1rpx solid;
 
 					.view-select-yellow {
 						width: 52rpx;

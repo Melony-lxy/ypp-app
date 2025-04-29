@@ -297,6 +297,7 @@ export function getRealTimeInfo(data) {
 		data
 	})
 }
+
 //大盘求购订单列表 - 全部或者店铺
 export function grailPage(params) {
 	return request({
@@ -327,6 +328,41 @@ export function salesGrailPage(params) {
 		url: `/publish/publish-order/noToken/grailPage`,
 		method: 'get',
 		params
+	})
+}
+
+
+
+//一级页面列表
+export function getClosedDay(data) {
+	return request({
+		url: '/publish/grail/noToken/closedDay',
+		method: 'post',
+		data
+	})
+}
+//二级页面列表
+export function getClosedDayDetail(data) {
+	return request({
+		url: '/publish/grail/noToken/closedDayDetail',
+		method: 'post',
+		data
+	})
+}
+//获取分类
+export function getCategory(data) {
+	return request({
+		url: '/publish/grail/noToken/category',
+		method: 'post',
+		data
+	})
+}
+//三级页面列表
+export function getGrailPublishList(data) {
+	return request({
+		url: '/publish/grail/noToken/grailPublishList',
+		method: 'post',
+		data
 	})
 }
 
