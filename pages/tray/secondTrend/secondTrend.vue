@@ -745,7 +745,7 @@
 	onLoad((options) => {
 		spec.value = options.spec || '';
 		banknoteType.value = options.banknoteType || '';
-		consecutiveType.value = options.consecutiveType || '';
+		consecutiveType.value = Number(options.consecutiveType||'');
 		productName.value = options.productName || '';
 		tagName.value = options.tagName || '';
 		// getCategory({

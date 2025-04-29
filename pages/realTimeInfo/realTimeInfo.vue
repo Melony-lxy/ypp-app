@@ -216,6 +216,7 @@
 			width: 100vw;
 			height: 800rpx;
 			overflow: hidden;
+			background: #F8F8F8;
 
 			.swiper-item {
 				width: 100%;
