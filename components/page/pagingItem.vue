@@ -9,6 +9,7 @@
 			</template>
 			<view v-for="(item,index) in virtualList">
 				<view class="view-box other-image-style" v-if="!item.imageLinks||item.imageLinks.length===0" @click="goToDetail(item)">
+					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
 					<view class="view-tag-box" v-if="item.brief&&item.brief.length>0">
@@ -19,6 +20,7 @@
 					<view class="text-little-trey">{{item.time}} 来源:网络</view>
 				</view>
 				<view class="view-box one-image-style" v-if="item.imageLinks&&item.imageLinks.length===1" @click="goToDetail(item)">
+					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
 					<view class="column-little-style">
 						<view class="text-black">{{item.title}}</view>
 						<view class="text-grey">{{item.content}}</view>
@@ -32,6 +34,7 @@
 					<image class="image-pic-1" style="flex-grow: 0; flex-shrink: 0;" :src="item.imageLinks[0]" mode="center"></image>
 				</view>
 				<view class="view-box other-image-style" v-if="item.imageLinks&&item.imageLinks.length>1" @click="goToDetail(item)">
+					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
 					<view class="text-black">{{item.title}}</view>
 					<view class="text-grey">{{item.content}}</view>
 					<view class="view-tag-box" v-if="item.brief&&item.brief.length>0">
@@ -93,8 +96,70 @@
 			pageNo: pageNo
 		}).then(res => {
 			if (res.code == 200) {
-
 				const newItems = res.data.rows;
+				// newItems.forEach(p => {
+				// 	p.brief = [{
+				// 			"price": "17.5万-22万",
+				// 			"quantity": "1捆",
+				// 			"tag": "建国钞捆"
+				// 		},
+				// 		{
+				// 			"price": "17000-20000元",
+				// 			"quantity": "1刀",
+				// 			"tag": "建国钞刀"
+				// 		},
+				// 		{
+				// 			"price": "165元",
+				// 			"quantity": "1张",
+				// 			"tag": "建国钞散张"
+				// 		},
+				// 		{
+				// 			"price": "17.5万-22万",
+				// 			"quantity": "1捆",
+				// 			"tag": "建国钞捆"
+				// 		},
+				// 		{
+				// 			"price": "17000-20000元",
+				// 			"quantity": "1刀",
+				// 			"tag": "建国钞刀"
+				// 		},
+				// 		{
+				// 			"price": "165元",
+				// 			"quantity": "1张",
+				// 			"tag": "建国钞散张"
+				// 		},
+				// 		{
+				// 			"price": "17.5万-22万",
+				// 			"quantity": "1捆",
+				// 			"tag": "建国钞捆"
+				// 		},
+				// 		{
+				// 			"price": "17000-20000元",
+				// 			"quantity": "1刀",
+				// 			"tag": "建国钞刀"
+				// 		},
+				// 		{
+				// 			"price": "165元",
+				// 			"quantity": "1张",
+				// 			"tag": "建国钞散张"
+				// 		}, {
+				// 			"price": "17.5万-22万",
+				// 			"quantity": "1捆",
+				// 			"tag": "建国钞捆"
+				// 		},
+				// 		{
+				// 			"price": "17000-20000元",
+				// 			"quantity": "1刀",
+				// 			"tag": "建国钞刀"
+				// 		},
+				// 		{
+				// 			"price": "165元",
+				// 			"quantity": "1张",
+				// 			"tag": "建国钞散张"
+				// 		}
+				// 	];
+				// })
+				
 				if (res.data.hasNext) {
 					pagingTimeInfo.value.completeByNoMore(newItems, false);
 				} else {
@@ -132,6 +197,8 @@
 
 	.column-little-style {
 		display: flex;
+		width: calc(100% - 228rpx);
+		margin-right: 24rpx;
 		flex-direction: column;
 		flex: 1;
 	}
@@ -143,6 +210,14 @@
 		position: relative;
 		background: #FFFFFF;
 		border-radius: 12rpx;
+
+		.image-teizi {
+			width: 112rpx;
+			height: 32rpx;
+			position: absolute;
+			left: 0;
+			top: 0;
+		}
 
 
 		.view-tag-box {
@@ -221,6 +296,7 @@
 			height: 194rpx;
 			border-radius: 8rpx;
 		}
+
 		.image-pic-many {
 			width: 216rpx;
 			height: 188rpx;
