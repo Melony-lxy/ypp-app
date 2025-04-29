@@ -115,8 +115,8 @@
 			<!-- </view> -->
 		</z-paging>
 		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublish(16)"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublish(8)"></image>
 		</view>
 	</view>
 </template>
@@ -149,6 +149,7 @@
 	const consecutiveType = ref(1);
 	const productName = ref('');
 	const productCategoryType = ref('');
+	const panPublishVo = ref(null);
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -237,6 +238,11 @@
 	const checkSpec = (specVo) => {
 		spec.value = specVo;
 		pagingSecondTrend.value.reload();
+	}
+	const clickPublish = (orderType) => {
+		uni.navigateTo({
+			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${panPublishVo.value}`
+		})
 	}
 	const clickJumpBuySell = (objVo) => {
 		if (objVo == null) return;
@@ -691,6 +697,16 @@
 				chaPercentage.value = obj.dayK.f5;
 				specList.value = obj.specList;
 
+				let publishTemp = {
+					productCategoryId: obj.productCategoryId,
+					consecutiveType: obj.consecutiveType,
+					tagName: obj.tagName,
+					spec: obj.spec,
+					desc: obj.desc,
+					productCategoryType: obj.productCategoryType,
+					issuePrice: obj.issuePrice
+				};
+				panPublishVo.value = encodeURIComponent(JSON.stringify(publishTemp))
 
 				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
 				const mergedList = [];
@@ -708,10 +724,10 @@
 
 
 				let tempDataList = [];
-				res.data.dayKList.forEach(p => {
+				obj.dayKList.forEach(p => {
 					tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
 				});
-				shuJuList.value = res.data.dayKList;
+				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
 				pagingSecondTrend.value.completeByNoMore(mergedList, true);
 			}
