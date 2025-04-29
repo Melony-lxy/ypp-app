@@ -241,7 +241,7 @@
 	}
 	const clickPublish = (orderType,productCategoryType) => {
 		panPublishVo.value.productCategoryType=productCategoryType;
-		console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
+		// console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
 		let objVo = encodeURIComponent(JSON.stringify(panPublishVo.value))
 		uni.navigateTo({
 			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
@@ -358,7 +358,7 @@
 				},
 				position: (pos, params, el, elRect, size) => {
 
-					console.log("params: " + JSON.stringify(params));
+					// console.log("params: " + JSON.stringify(params));
 
 					// 判断是显示在左边还是右边
 					const isLeft = pos[0] < size.viewSize[0] / 2;
@@ -370,7 +370,7 @@
 					};
 				},
 				formatter: (params) => {
-					console.log("params: " + JSON.stringify(params));
+					// console.log("params: " + JSON.stringify(params));
 				}
 			},
 			axisPointer: {
@@ -722,7 +722,7 @@
 					};
 					mergedList.push(item);
 				}
-				console.log("mergedList: " + JSON.stringify(mergedList));
+				// console.log("mergedList: " + JSON.stringify(mergedList));
 
 
 
@@ -748,37 +748,6 @@
 		consecutiveType.value = Number(options.consecutiveType||'');
 		productName.value = options.productName || '';
 		tagName.value = options.tagName || '';
-		// getCategory({
-		// 	type: banknoteType.value,
-		// 	consecutiveType: consecutiveType.value
-		// }).then(res => {
-		// 	specList.value = res.data.specList;
-		// });
-		// specList.value = [{
-		// 		specId: "S001",
-		// 		spec: "30克银币",
-		// 		desc: "含纯银30克，直径40毫米，精制币",
-		// 		price: 520
-		// 	},
-		// 	{
-		// 		specId: "S002",
-		// 		spec: "150克银币",
-		// 		desc: "含纯银150克，直径70毫米，精制币",
-		// 		price: 2600
-		// 	},
-		// 	{
-		// 		specId: "S003",
-		// 		spec: "8克金币",
-		// 		desc: "含纯金8克，直径22毫米，精制币",
-		// 		price: 4200
-		// 	},
-		// 	{
-		// 		specId: "S004",
-		// 		spec: "3克金币",
-		// 		desc: "含纯金3克，直径18毫米，精制币",
-		// 		price: 1680
-		// 	}
-		// ];
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {

@@ -38,7 +38,7 @@
 					<view class="view-gun-bq">
 						<view class="view-cybq">常用标签</view>
 						<view class="view-bq-list" @touchmove.stop>
-							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(item)" class="view-dg-bq">{{item.tagNames.join(' ')}}
+							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(item)" class="view-dg-bq">{{item.tagOnlyNames.join(' ')}}
 								<image v-if="!item.isSelf" class="image-fire-tag" src="/static/images/hotTopic/fire_tag.png"></image>
 							</view>
 						</view>
@@ -405,6 +405,7 @@
 				p.consecutiveType = consecutiveType;
 				p.consecutiveTypeDesc = consecutiveTypeDesc;
 				p.tagNames = [p.consecutiveTypeDesc, ...p.hotTagList.map(tag => tag.tagName)];
+				p.tagOnlyNames = [...p.hotTagList.map(tag => tag.tagName)];
 			})
 			gdBqList.value = res.data;
 

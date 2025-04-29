@@ -31,7 +31,7 @@
 						</view>
 						<view class="text-little-trey">{{item.time}} 来源:网络</view>
 					</view>
-					<image class="image-pic-1" style="flex-grow: 0; flex-shrink: 0;" :src="item.imageLinks[0]" mode="center"></image>
+					<image class="image-pic-1" style="flex-grow: 0; flex-shrink: 0;" :src="item.imageLinks[0]" mode="aspectFill"></image>
 				</view>
 				<view class="view-box other-image-style" v-if="item.imageLinks&&item.imageLinks.length>1" @click="goToDetail(item)">
 					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
@@ -43,7 +43,7 @@
 						<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
 					</view>
 					<view class="view-image-list">
-						<image class="image-pic-many" :src="ima" v-for="ima in item.imageLinks.slice(0, 3)"></image>
+						<image class="image-pic-many" :src="ima" v-for="ima in item.imageLinks.slice(0, 3)" mode="aspectFill"></image>
 					</view>
 					<view class="text-little-trey">{{item.time}} 来源:网络</view>
 				</view>
@@ -159,7 +159,7 @@
 				// 		}
 				// 	];
 				// })
-				
+
 				if (res.data.hasNext) {
 					pagingTimeInfo.value.completeByNoMore(newItems, false);
 				} else {
@@ -221,10 +221,12 @@
 
 
 		.view-tag-box {
-			height: 46rpx;
 			width: 100%;
 			display: flex;
 			align-items: center;
+			flex-wrap: wrap;
+			margin-top: 16rpx;
+			gap: 10rpx;
 
 			.text-tag-zx {
 				height: 46rpx;
@@ -233,8 +235,10 @@
 				background: #FFF7EF;
 				border-radius: 8rpx;
 				display: flex;
+				flex-direction: row;
 				align-items: center;
 				justify-content: center;
+				flex-wrap: nowrap;
 				font-weight: 400;
 				font-size: 22rpx;
 				color: #D38400;
@@ -250,11 +254,11 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
+				flex-wrap: nowrap;
 				font-weight: 400;
 				font-size: 22rpx;
 				color: #FF5500;
 				line-height: 22rpx;
-				margin-left: 12rpx;
 			}
 		}
 

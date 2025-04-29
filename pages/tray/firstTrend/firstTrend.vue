@@ -593,7 +593,7 @@
 			type: banknoteType.value,
 			consecutiveType: consecutiveType.value
 		}).then(res => {
-			console.log("res: " + JSON.stringify(res));
+			// console.log("res: " + JSON.stringify(res));
 			if (res.code == 200) {
 				let tempList = res.data;
 				tempList.forEach(p => {
@@ -607,14 +607,14 @@
 					}
 					let dayList = [];
 					let priceList = [];
-					// p.dayKList.forEach(d => {
-					// 	dayList.push(d.date);
-					// 	priceList.push(d.f9);
-					// });
-					dayKTempList.forEach(d => {
+					p.dayKList.forEach(d => {
 						dayList.push(d.date);
 						priceList.push(d.f9);
 					});
+					// dayKTempList.forEach(d => {
+					// 	dayList.push(d.date);
+					// 	priceList.push(d.f9);
+					// });
 
 					let charDataTemp = {
 						categories: dayList,

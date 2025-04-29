@@ -11,7 +11,7 @@
 				</view>
 				<view class="view-cy-list-box">
 					<view v-for="(item,index) in props.gdBqList">
-						<view v-if="(!ifExtend&&index<=1)||ifExtend" class="view-cy-box" :style="{color: item.isSelf ? '#2C2E3A' : '#ABABAB'}">{{item.tagNames.join(' ')}}
+						<view v-if="(!ifExtend&&index<=1)||ifExtend" class="view-cy-box" :style="{color: item.isSelf ? '#2C2E3A' : '#ABABAB'}">{{item.tagOnlyNames.join(' ')}}
 							<image @click="clickDeleteCy(item.hotTagList)" v-if="item.isSelf" src="/static/images/hotTopic/sha_grey.png" />
 						</view>
 					</view>
