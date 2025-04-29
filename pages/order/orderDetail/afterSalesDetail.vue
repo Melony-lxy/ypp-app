@@ -57,6 +57,23 @@
 		       </view>
 		     </view>
 		   </block> 
+		   <block v-if="orderSource === '005' || orderSource === '006'">
+		     <view class="publish-pro-info" @click="goToPublishDetail">
+		       <view class="img-box">
+		         <image class="img" :src="imageList[0]" mode="aspectFit"></image>
+		       </view>
+		       <view class="right-info">
+		         <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+		         </view>
+		   		 <view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+		         <view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+		         <view class="price ver-mid">
+		         	<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+		         	<view><button class="detail-btn" @click.stop="goOrderDetail">订单详情</button></view>
+		         </view>
+		       </view>
+		     </view>
+		   </block> 
           <!-- order-info-box start -->
           <view class="order-info-box">
             <block v-if="pageType == 1 || orderStatus === 99008">
@@ -501,7 +518,7 @@ const getOrderDetailHandle = async (orderCode) => {
   const res = (pageType.value == 1) ? await getBuyerOrderDetail({ orderCode }) : await getSellerOrderDetail({ orderCode })
   uni.hideLoading()
   if (res.code !== 200) return
-  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO } = res.data
+  const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO, grailPublishDetailOrderInfoVO, grailPurchaseDetailOrderInfoVO } = res.data
   const _orderSource = res.data.orderSource
   orderSource.value = _orderSource
   
@@ -509,7 +526,9 @@ const getOrderDetailHandle = async (orderCode) => {
     '001': bargainDetailOrderInfoVO,
     '002': packageDetailOrderInfoVO,
     '003': commonDetailOrderInfoVO,
-	'004': purchaseDetailOrderInfoVO
+	'004': purchaseDetailOrderInfoVO,
+	'006': grailPublishDetailOrderInfoVO,//大盘出售
+	'005': grailPurchaseDetailOrderInfoVO //大盘求购
   }
   dataInfo.value = map[_orderSource]
   afterSaleDetailVO.value = map[_orderSource].afterSaleDetailVO

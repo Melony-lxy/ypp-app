@@ -1,20 +1,21 @@
 <template>
   <view class="container">
-    <custom-nav-bar>{{ dataObj.orderType == 16 ? '确认出售' : '确认购买'}}</custom-nav-bar>
+    <custom-nav-bar v-if="dataObj">{{ dataObj.orderType == 16 ? '确认出售' : '确认购买'}}</custom-nav-bar>
 
     <view class="view-body" v-if="dataObj">
-      <view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
-		  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
-		  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
-      </view>
-	  
-	  <view class="card-section address-panel" v-else>
-		  <view @click="openAddressPop"class="new-address">
-		  	<uni-icons custom-prefix="custom-icon" type="plusempty" size="20"></uni-icons>
-		  	添加收货地址
+	  <template v-if="dataObj.orderType !==16">
+		  <view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
+			  <view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
+			  <view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>	
 		  </view>
-	  </view>
-
+		  
+		  <view class="card-section address-panel" v-else>
+			  <view @click="openAddressPop"class="new-address">
+				<uni-icons custom-prefix="custom-icon" type="plusempty" size="20"></uni-icons>
+				添加收货地址
+			  </view>
+		  </view>
+      </template>
       <view class="card-section goods-panel">
         <view class="header-title" v-if="_params">
 		   <image class="icon-type" :src="(_params.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
@@ -98,7 +99,7 @@
 	  <view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 	 </custom-confirm>
     <view class="fixed-bottom" v-if="dataObj">
-	  <button v-if="dataObj.orderType == 16" class="btn-submit" @click="submitGrail" :loading="isLoading" :disabled="isLoading">提交订单</button>
+	  <button v-if="dataObj.orderType == 16" class="btn-submit" @click="submitGrailPurchase" :loading="isLoading" :disabled="isLoading">提交订单</button>
       <button v-else class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">{{ dataObj.transactionMode == 0 ? '支付保证金' : '立即支付'}}</button>
     </view>
 	<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
@@ -108,7 +109,7 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { gePublishDetail } from '@/api/information/publish.js'
+import { gePublishDetail, purchaseOrderSave } from '@/api/information/publish.js'
 import { savePublishOrder } from '/api/order/order.js'
 import { addressList } from '/api/trade/trade.js';
 import { onLoad, onUnload } from "@dcloudio/uni-app"
@@ -163,10 +164,19 @@ const closeAddressPop = () => {
 const updateAddress = (obj) => {
 	addressInfo.value = obj
 }
-//提交大盘订单
-const submitGrail = () => {
-	alert('提交大盘订单')
+//提交大盘订单求购
+const submitGrailPurchase = async() => {
+  uni.showLoading({ title: '', mask: true })
+  const res = await purchaseOrderSave({ purchaseOrderId: id.value }).catch(() => { uni.hideLoading() })
+  uni.navigateTo({
+  	url: `/pages/information/MyPublish/publishSuccess?type=1`
+  })
+  uni.hideLoading()
 }
+// //大盘出售
+// const submitGrailSell = async() => {
+// 	const res = 
+// }
 const openPayPop = async() => {
 	//实名认证
 	if(!isAuthenticationBank.value) {
@@ -182,12 +192,10 @@ const openPayPop = async() => {
 	  return
 	}
 	isLoading.value = true
-	const res = await savePublishOrder({
-		publishId: id.value,
-		userAddressId: addressInfo.value.id
-	}).catch(() => {
-		isLoading.value = false
-	})
+	const res = await savePublishOrder({ 
+		publishId: id.value, 
+		userAddressId: addressInfo.value.id,
+	}).catch(() => isLoading.value = false)
 	setTimeout(() => {
 	  isLoading.value = false
 	}, 200)

@@ -98,6 +98,20 @@
 		      </view>
 		    </view>
 		  </view>
+		  <!-- 大盘求购或出售 -->
+		  <view class="publish-pro-info" v-if="item.orderSource === '005' || item.orderSource === '006'"
+		    @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+		    <view class="img-box">
+		      <image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]" mode="aspectFit"></image>
+		    </view>
+		    <view class="right-info">
+		      <view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+			  <view class="desc">{{ `${JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).tagName}、${JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).spec}` }}</view>
+		      <view class="desc" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
+		      <view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
+		      </view>
+		    </view>
+		  </view>
           <!-- 待支付 -->
           <block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
             <view class="time-row">
@@ -436,7 +450,9 @@ const orderInfo_map = {
 	'001': 'bargainOrderInfoVO',
 	'002': 'packageOrderInfoVO',
 	'003': 'commonOrderInfoVO',
-	'004': 'purchaseOrderInfoVO'
+	'004': 'purchaseOrderInfoVO',
+	'006': 'grailPublishOrderInfoVO',//大盘出售
+	'005': 'grailPurchaseOrderInfoVO' //大盘求购
 }
 
 const timeup = () => {
@@ -695,12 +711,14 @@ const receiveOrderItemsHandle = async() => {
 }
 //倒计时
 const dateFun = (item) => {
-  const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO, purchaseOrderInfoVO } = item
+  const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO, purchaseOrderInfoVO, grailPublishOrderInfoVO, grailPurchaseOrderInfoVO } = item
   const map = {
   	  '001': bargainOrderInfoVO,
   	  '002': packageOrderInfoVO,
   	  '003': commonOrderInfoVO,
-	  '004': purchaseOrderInfoVO
+	  '004': purchaseOrderInfoVO,
+	  '006': grailPublishOrderInfoVO,//大盘出售
+	  '005': grailPurchaseOrderInfoVO //大盘求购
   }
   const InfoVO = map[item.orderSource]
   const { nowTimeStamp = 0, payExpireTimeStamp = 0} = InfoVO
