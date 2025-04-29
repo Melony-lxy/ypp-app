@@ -115,8 +115,8 @@
 			<!-- </view> -->
 		</z-paging>
 		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublish(16)"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublish(8)"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublish(16,'grail_purchase')"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublish(8,'grail_sell')"></image>
 		</view>
 	</view>
 </template>
@@ -239,9 +239,12 @@
 		spec.value = specVo;
 		pagingSecondTrend.value.reload();
 	}
-	const clickPublish = (orderType) => {
+	const clickPublish = (orderType,productCategoryType) => {
+		panPublishVo.value.productCategoryType=productCategoryType;
+		console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
+		let objVo = encodeURIComponent(JSON.stringify(panPublishVo.value))
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${panPublishVo.value}`
+			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
 		})
 	}
 	const clickJumpBuySell = (objVo) => {
@@ -697,16 +700,16 @@
 				chaPercentage.value = obj.dayK.f5;
 				specList.value = obj.specList;
 
-				let publishTemp = {
+				panPublishVo.value = {
 					productCategoryId: obj.productCategoryId,
 					consecutiveType: obj.consecutiveType,
 					tagName: obj.tagName,
 					spec: obj.spec,
 					desc: obj.desc,
-					productCategoryType: obj.productCategoryType,
+					productCategoryType: '',
 					issuePrice: obj.issuePrice
 				};
-				panPublishVo.value = encodeURIComponent(JSON.stringify(publishTemp))
+				
 
 				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
 				const mergedList = [];
