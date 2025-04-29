@@ -48,8 +48,8 @@
 
 
 	const tabList = ref([
-		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 1 },
-		{ name: '2024龙钞', code: 'dragon2024', selected: false, bankType: 2 },
+		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 2 },
+		{ name: '2024龙钞', code: 'dragon2024', selected: false, bankType: 1 },
 		{ name: '贵金属纪念币', code: 'precious_metal', selected: false, bankType: 3 }
 	]);
 	const selectStyle = ref({});

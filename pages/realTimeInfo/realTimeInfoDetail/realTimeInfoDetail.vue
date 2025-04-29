@@ -28,7 +28,7 @@
 						<view class="text-price-zx">数量{{item.quantity}}</view>
 					</view>
 				</view>
-				<view class="view-zkgd" @click="clickExtend()">
+				<view class="view-zkgd" @click="clickExtend()" v-if="brief&&brief.length>=2">
 					{{ifExtend?'收起':'展开更多'}}
 					<image :class="['image-zkgd', ifExtend ? 'rotate-180' : '']" src="/static/images/hotTopic/extend_more.png"></image>
 				</view>
@@ -355,6 +355,7 @@
 				padding-left: 32rpx;
 				padding-right: 32rpx;
 				overflow-y: visible;
+				padding-bottom: 20rpx;
 			}
 		}
 
