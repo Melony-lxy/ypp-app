@@ -1099,7 +1099,7 @@ onLoad((e) => {
 	_tradingMarginRatio.value = 10
 	dealBondList.value = [{name: '需要保证金', value: true }]
 	const _grailCategoryDTO = {
-		productCategoryType: "grail_sell", //grail_sell grail_purchase
+		productCategoryType: "grail_purchase", //grail_sell grail_purchase
 		tagName: "金墩墩(3+0689)",
 		consecutiveType: 1,
 		productCategoryId: "dc2456b4c0c246eeadfa8161e394f93a",

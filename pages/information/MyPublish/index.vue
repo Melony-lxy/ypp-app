@@ -459,6 +459,7 @@ const queryList = async(pageNo, pageSize) => {
   		_ajaxUrl = publishOrderMe
   	} else { //大盘在售
 		params.publishOrderStatus = thirdPurchaseValue.value
+		params.userId = vuex_user_Id.value
 		_ajaxUrl = salesGrailPage
 	}
   } else if(current.value == 2) { //求购
@@ -466,6 +467,7 @@ const queryList = async(pageNo, pageSize) => {
 		_ajaxUrl = purchaseOrderPage
 	}  else {
 		params.publishOrderStatus = thirdPurchaseValue.value
+		params.userId = vuex_user_Id.value
 		_ajaxUrl = grailPage
 	}
   } else if(current.value == 1) { //下架
