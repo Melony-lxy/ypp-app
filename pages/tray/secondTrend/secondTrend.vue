@@ -97,14 +97,14 @@
 			</view>
 
 			<view class="view-little-box center-style" v-for="(item,index) in dataList">
-				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase)">
+				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase,'grail_purchase')">
 					<view class="center-style" v-if="item.purchase">
 						<text class="text-blue">{{item.purchase?.price}}</text>
 						<text class="text-grey">/{{item.purchase?.unit}}</text>
 					</view>
 					<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 				</view>
-				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell)">
+				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell,'grail_sell')">
 					<view class=" center-style" v-if="item.sell">
 						<text class="text-red">{{item.sell?.price}}</text>
 						<text class="text-grey">/{{item.sell?.unit}}</text>
@@ -239,19 +239,19 @@
 		spec.value = specVo;
 		pagingSecondTrend.value.reload();
 	}
-	const clickPublish = (orderType,productCategoryType) => {
-		panPublishVo.value.productCategoryType=productCategoryType;
+	const clickPublish = (orderType, productCategoryType) => {
+		panPublishVo.value.productCategoryType = productCategoryType;
 		// console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
 		let objVo = encodeURIComponent(JSON.stringify(panPublishVo.value))
 		uni.navigateTo({
 			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
 		})
 	}
-	const clickJumpBuySell = (objVo) => {
+	const clickJumpBuySell = (objVo, productCategoryType) => {
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
-			url: `/pages/tray/buySells/buySells?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagName=${tagName.value}&productCategoryType=${productCategoryType.value}`
+			url: `/pages/tray/buySells/buySells?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagName=${tagName.value}&productCategoryType=${productCategoryType}`
 		})
 	}
 
@@ -709,7 +709,7 @@
 					productCategoryType: '',
 					issuePrice: obj.issuePrice
 				};
-				
+
 
 				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
 				const mergedList = [];
@@ -745,7 +745,7 @@
 	onLoad((options) => {
 		spec.value = options.spec || '';
 		banknoteType.value = options.banknoteType || '';
-		consecutiveType.value = Number(options.consecutiveType||'');
+		consecutiveType.value = Number(options.consecutiveType || '');
 		productName.value = options.productName || '';
 		tagName.value = options.tagName || '';
 		uni.$on('getDataIndex', handleDataIndexChange)
