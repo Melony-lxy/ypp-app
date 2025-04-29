@@ -49,7 +49,7 @@
 				<image class="image-guanbi" @click="clickClose" src="/static/images/first/guanbi_white.png" />
 			</view>
 		</uni-popup>
-		<NumberMixedMatch @close="closePopNumberMixedMatch" v-if="numberMixedMatchPop" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="true" :if8Tong="true" :productName="productName" :productCategoryId="productCategoryId" />
+		<NumberMixedMatch @close="closePopNumberMixedMatch" v-if="numberMixedMatchPop" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="true" :if8Tong="true" :productName="props.productName" :productCategoryId="props.productCategoryId" />
 	</view>
 </template>
 
@@ -65,8 +65,8 @@
 	const numberCrownType = ref('');
 	const numberFirst = ref('');
 	const numberLast = ref('');
-	const productName = ref('');
-	const productCategoryId = ref('');
+	// const productName = ref('');
+	// const productCategoryId = ref('');
 
 	// 定义 props
 	const props = defineProps({
@@ -74,7 +74,15 @@
 			type: Array,
 			default: () => [], // 对于数组/对象类型，default 必须是一个函数
 			required: true
-		}
+		},
+		productName: {
+			type: String,
+			default: '',
+		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
 	});
 
 	const emit = defineEmits(['close']);
@@ -124,8 +132,8 @@
 		numberCrownType.value = numberVo.crownType + '';
 		numberFirst.value = numberVo.firstNumber;
 		numberLast.value = numberVo.lastNumber;
-		productName.value = numberVo.productName;
-		productCategoryId.value = numberVo.productCategoryId;
+		// productName.value = numberVo.productName;
+		// productCategoryId.value = numberVo.productCategoryId;
 		numberMixedMatchPop.value = true;
 	}
 	const clickClose = () => {

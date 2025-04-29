@@ -139,6 +139,7 @@
 	const scrollLeft = ref(0);
 	const isRukuLoading = ref(false);
 	const banknoteTypeList = ref(['散钞', '标十', '标二十', '标百', '十连', '二十连', '百连', '捆货'])
+	const productName = ref('');
 	const addForm = ref({
 		productCategoryId: "",
 		rateId: "",
@@ -215,7 +216,7 @@
 		})
 		isRukuLoading.value = true;
 		warehousing(addForm.value, addForm.value.productCategoryId).then(res => {
-			console.log('res: ' + JSON.stringify(res));
+			// console.log('res: ' + JSON.stringify(res));
 			let matchSuccessListStr = encodeURIComponent(JSON.stringify(res.data.matchSuccessList || []));
 			let tag100AddedListStr = encodeURIComponent(JSON.stringify(res.data.tag100AddedList || []));
 			let tail8SameListStr = encodeURIComponent(JSON.stringify(res.data.tail8SameList || []));
@@ -231,6 +232,7 @@
 					msg: res.data.msg,
 					recordDetailId: res.data.id,
 					productCategoryId: addForm.value.productCategoryId,
+					productName: productName.value,
 					matchSuccessList: matchSuccessListStr,
 					tag100AddedList: tag100AddedListStr,
 					tail8SameList: tail8SameListStr
@@ -363,6 +365,7 @@
 	const updateClassificationId = (objVo) => {
 		addForm.value.productCategoryId = objVo.classificationId;
 		imageForm.value.banknoteType = objVo.classificationId;
+		productName.value = objVo.classificationName;;
 	};
 	const updateRateId = (objVo) => {
 		addForm.value.rateId = objVo.rateId;

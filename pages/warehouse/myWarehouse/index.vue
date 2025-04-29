@@ -150,7 +150,7 @@
 				</image>
 			</uni-popup>
 		</view>
-		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" />
+		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" :productName="productName" :productCategoryId="productCategoryId"/>
 		<AddBaby v-if="showAddBabyPop" @close="clickCloseAddBabyPop" />
 		<view>
 			<uni-popup ref="popXuanRuku" type="right" mask-background-color="rgba(248, 248, 248, 0)">
@@ -365,6 +365,7 @@
 
 		recordDetailId.value = options.recordDetailId || '';
 		productCategoryId.value = options.productCategoryId || '';
+		productName.value = options.productName || '';
 		matchSuccessList.value = options.matchSuccessList ? JSON.parse(decodeURIComponent(options.matchSuccessList)) : [];
 		tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
 		tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
