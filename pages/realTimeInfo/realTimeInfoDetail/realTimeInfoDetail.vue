@@ -355,7 +355,7 @@
 				padding-left: 32rpx;
 				padding-right: 32rpx;
 				overflow-y: visible;
-				padding-bottom: 20rpx;
+				padding-bottom: 50rpx;
 			}
 		}
 
