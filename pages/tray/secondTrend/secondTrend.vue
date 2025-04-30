@@ -3,7 +3,7 @@
 		<view class="view-first-header ">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				{{productName}}
+				{{productName}}/{{tagName}}
 			</view>
 			<view class="view-tab-box">
 				<view class="tab-column" :class="spec===item.spec?'text-select':'text-unselect'" @click="checkSpec(item.spec)" v-for="(item,index) in specList">
@@ -355,22 +355,6 @@
 				padding: 10,
 				textStyle: {
 					color: '#000'
-				},
-				position: (pos, params, el, elRect, size) => {
-
-					// console.log("params: " + JSON.stringify(params));
-
-					// 判断是显示在左边还是右边
-					const isLeft = pos[0] < size.viewSize[0] / 2;
-
-					// 返回位置配置
-					return {
-						top: 10,
-						[isLeft ? 'left' : 'right']: 30
-					};
-				},
-				formatter: (params) => {
-					// console.log("params: " + JSON.stringify(params));
 				}
 			},
 			axisPointer: {
@@ -412,14 +396,14 @@
 				]
 			},
 			grid: [{
-					left: '2%',
-					right: '2%',
+					left: '0%',
+					right: '0%',
 					top: '5%',
 					height: '50%'
 				},
 				{
-					left: '2%',
-					right: '2%',
+					left: '0%',
+					right: '0%',
 					top: '60%',
 					height: '20%'
 				}
@@ -460,12 +444,13 @@
 				}
 			],
 			yAxis: [{
+					show: true,
 					scale: true,
 					splitArea: {
 						show: true
 					},
 					axisLabel: {
-						inside: true,
+						// inside: true,
 						margin: 4,
 						color: '#ABABAB',
 						fontSize: 12,
@@ -485,7 +470,7 @@
 			dataZoom: [{
 				type: 'inside',
 				xAxisIndex: [0, 1],
-				start: 98,
+				start: 1,
 				end: 100,
 				disabled: false
 			}, ],
@@ -542,6 +527,7 @@
 				}
 			]
 		};
+
 	}
 
 	const queryList = (a, b) => {
@@ -722,13 +708,10 @@
 					};
 					mergedList.push(item);
 				}
-				// console.log("mergedList: " + JSON.stringify(mergedList));
-
-
 
 				let tempDataList = [];
 				obj.dayKList.forEach(p => {
-					tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
+					tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f7]);
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
@@ -975,6 +958,7 @@
 			.view-charts {
 				width: 100vw;
 				height: 600rpx;
+				// padding: 0 2%;
 				display: flex;
 				flex-direction: column;
 
