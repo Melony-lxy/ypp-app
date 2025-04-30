@@ -81,7 +81,10 @@
 							<view class="view-yellow"></view>
 						</view>
 						<view class="view-pan-jieshi">
-							<view class="view-jieshi-jt">被低估的蛇钞精品补涨行情启动</view>
+							<view class="view-jieshi-jt">
+								<view>灵蛇盘金开财窦</view>
+								<view>蜕纹暗合市道玄</view>
+							</view>
 							<image src="/static/images/first/snake_pan.png"></image>
 						</view>
 						<label class="label-pan-btn">点击查看</label>
@@ -92,7 +95,10 @@
 							<view class="view-yellow"></view>
 						</view>
 						<view class="view-pan-jieshi">
-							<view class="view-jieshi-jt">全网最全龙钞成交数据</view>
+							<view class="view-jieshi-jt">
+								<view>龙跃云津掌市脉</view>
+								<view>首轮生肖掀金潮</view>
+							</view>
 							<image src="/static/images/first/loong_pan.png"></image>
 						</view>
 						<label class="label-pan-btn">点击查看</label>
@@ -1151,15 +1157,6 @@
 				background-repeat: no-repeat;
 				background-size: contain;
 
-				// <view class="view-pan-name">
-				// 	2025蛇年贺岁纪念钞
-				// 	<view class="view-yellow"></view>
-				// </view>
-				// <view class="view-pan-jieshi">
-				// 	<view class="view-jieshi-jt">被低估的蛇钞精品 补涨行情启动</view>
-				// 	<image src="/static/images/first/snake_pan.png"></image>
-				// </view>
-				// <label class="label-pan-btn">点击查看</label>
 				.view-pan-name {
 					margin-top: 38rpx;
 					margin-left: 24rpx;
