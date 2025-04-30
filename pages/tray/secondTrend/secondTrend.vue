@@ -211,12 +211,10 @@
 	const handleDataIndexChange = (dataIndex) => {
 		// console.log('最终 dataIndex:', dataIndex);
 		let obj = shuJuList.value[dataIndex];
-		if (obj.f5 > 0) {
+		if (obj.f1 > obj.f9) {
 			ifUp.value = 1;
-		} else if (obj.f5 < 0) {
+		} else {
 			ifUp.value = 2;
-		} else if (obj.f5 == 0) {
-			ifUp.value = 0;
 		};
 		openDesc.value = obj.f1;
 		closeDesc.value = obj.f2;
@@ -254,76 +252,6 @@
 			url: `/pages/tray/buySells/buySells?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagName=${tagName.value}&productCategoryType=${productCategoryType}`
 		})
 	}
-
-	// 生成K线数据的函数
-	const generateKLineData = () => {
-		const dayKList = [];
-		let basePrice = 68.00; // 基础价格
-
-		// 获取当前日期
-		const today = new Date();
-
-		// 生成2000天的数据
-		for (let i = 1999; i >= 0; i--) {
-			// 计算日期
-			const currentDate = new Date(today);
-			currentDate.setDate(currentDate.getDate() - i);
-
-			// 格式化日期 YYYY-MM-DD
-			const date = currentDate.toISOString().split('T')[0];
-
-			// 生成当天随机波动
-			const randomChange = (Math.random() - 0.5) * 2; // 随机波动范围控制在 ±1 元
-			const open = basePrice + randomChange;
-
-			// 确保价格不会小于1元
-			const safeOpen = Math.max(open, 1);
-
-			// 生成高低价格（基于开盘价的随机波动）
-			const high = safeOpen + Math.random() * 0.5;
-			const low = safeOpen - Math.random() * 0.5;
-
-			// 生成收盘价（在高低价之间）
-			const close = low + Math.random() * (high - low);
-
-			// 计算涨跌幅
-			const priceChange = close - basePrice;
-			const changePercent = (priceChange / basePrice) * 100;
-
-			// 生成随机成交量（基于基础成交量的随机波动）
-			const baseVolume = 15000;
-			const volume = Math.floor(baseVolume + (Math.random() - 0.5) * 10000);
-
-			// 计算成交额
-			const turnover = volume * close;
-
-			// 格式化时间 HH:mm:ss
-			const timeStr = `${String(Math.floor(Math.random() * 24)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
-
-			// 构建单天数据
-			const dayData = {
-				t0: `${date} ${timeStr}`, // 当日最新成交时间
-				f0: Number(close.toFixed(2)), // 当日最新成交价
-				date: date, // 日期
-				f1: Number(safeOpen.toFixed(2)), // 今开
-				f2: Number(basePrice.toFixed(2)), // 昨收
-				f3: Number(high.toFixed(2)), // 最高成交价
-				f4: Number(low.toFixed(2)), // 最低成交价
-				f5: Number(changePercent.toFixed(2)), // 涨跌幅%
-				f6: Number(priceChange.toFixed(2)), // 涨跌幅价格
-				f7: volume, // 成交量
-				f8: Math.floor(turnover), // 成交额
-				f9: Number(close.toFixed(2)) // 今日收盘价
-			};
-
-			dayKList.push(dayData);
-
-			// 更新基础价格为当天收盘价
-			basePrice = close;
-		}
-
-		return dayKList;
-	};
 
 	const dealKlineOptions = (data) => {
 		const processedData = splitData(data);
@@ -387,11 +315,11 @@
 				dimension: 2,
 				pieces: [{
 						value: 1,
-						color: downColor
+						color: upColor
 					},
 					{
 						value: -1,
-						color: upColor
+						color: downColor
 					}
 				]
 			},
@@ -531,134 +459,6 @@
 	}
 
 	const queryList = (a, b) => {
-		// let purchaseTempList = [];
-		// let sellTempList = [];
-		// let vo = {
-		// 	"price": 68,
-		// 	"priceUnit": "/张",
-		// 	"count": 9980,
-		// 	"countUnit": "万张"
-		// };
-
-		// for (let i = 0; i < 10; i++) {
-		// 	purchaseTempList.push({
-		// 		"price": +(vo.price - i * 0.2).toFixed(1), // 每次降0.2元
-		// 		"priceUnit": "/张",
-		// 		"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
-		// 		"countUnit": "万张"
-		// 	});
-		// }
-
-		// // 生成卖出列表（价格从低到高）
-		// for (let i = 0; i < 15; i++) {
-		// 	sellTempList.push({
-		// 		"price": +(vo.price + i * 0.2).toFixed(1), // 每次涨0.2元
-		// 		"priceUnit": "/张",
-		// 		"count": Math.floor(Math.random() * 5000 + 8000), // 8000-13000随机
-		// 		"countUnit": "万张"
-		// 	});
-		// }
-		// let res = {
-		// 	"code": 0,
-		// 	"msg": "success",
-		// 	"data": {
-		// 		"productCategoryId": "GC001",
-		// 		"consecutiveType": "consecutive",
-		// 		"productCategoryType": "grail_sell",
-		// 		"tagName": "龙年纪念币",
-		// 		"spec": "普制币",
-		// 		"desc": "2024年贺岁龙年纪念币",
-		// 		"specList": [{
-		// 				specId: "S001",
-		// 				spec: "30克银币",
-		// 				desc: "含纯银30克，直径40毫米，精制币",
-		// 				price: 520
-		// 			},
-		// 			{
-		// 				specId: "S002",
-		// 				spec: "150克银币",
-		// 				desc: "含纯银150克，直径70毫米，精制币",
-		// 				price: 2600
-		// 			},
-		// 			{
-		// 				specId: "S003",
-		// 				spec: "8克金币",
-		// 				desc: "含纯金8克，直径22毫米，精制币",
-		// 				price: 4200
-		// 			},
-		// 			{
-		// 				specId: "S004",
-		// 				spec: "3克金币",
-		// 				desc: "含纯金3克，直径18毫米，精制币",
-		// 				price: 1680
-		// 			}
-		// 		],
-		// 		"dayK": {
-		// 			"t0": "2024-04-09 16:20:22",
-		// 			"f0": 68.00,
-		// 			"date": "2024-04-09",
-		// 			"f1": 67.50,
-		// 			"f2": 67.00,
-		// 			"f3": 68.50,
-		// 			"f4": 67.00,
-		// 			"f5": 1.49,
-		// 			"f6": 1.00,
-		// 			"f7": 15000,
-		// 			"f8": 1020000,
-		// 			"f9": 68.00
-		// 		},
-		// 		"dayKList": generateKLineData(),
-		// 		"purchaseList": purchaseTempList,
-		// 		"sellList": sellTempList
-		// 	}
-		// };
-
-		// let obj = res.data;
-		// if (obj.dayK.f5 > 0) {
-		// 	ifUp.value = 1;
-		// } else if (obj.dayK.f5 < 0) {
-		// 	ifUp.value = 2;
-		// } else if (obj.dayK.f5 == 0) {
-		// 	ifUp.value = 0;
-		// };
-		// productCategoryType.value = obj.productCategoryType;
-		// openDesc.value = obj.dayK.f1;
-		// closeDesc.value = obj.dayK.f2;
-		// lowestDesc.value = obj.dayK.f4;
-		// highestDesc.value = obj.dayK.f3;
-		// volumeDesc.value = obj.dayK.f7;
-		// tradeTime.value = obj.dayK.date;
-		// volumeLastest.value = obj.dayK.f0;
-		// chgPrice.value = obj.dayK.f6;
-		// chaPercentage.value = obj.dayK.f5;
-		// specList.value = obj.specList;
-
-
-		// const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
-		// const mergedList = [];
-		// for (let i = 0; i < maxLength; i++) {
-		// 	const item = {
-		// 		index: i,
-		// 		purchase: obj.purchaseList[i] || null,
-		// 		sell: obj.sellList[i] || null,
-		// 		hasBoth: Boolean(obj.purchaseList[i] && obj.sellList[i])
-		// 	};
-		// 	mergedList.push(item);
-		// }
-		// console.log("mergedList: " + JSON.stringify(mergedList));
-
-
-
-		// let tempDataList = [];
-		// res.data.dayKList.forEach(p => {
-		// 	tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f9]);
-		// });
-		// shuJuList.value = res.data.dayKList;
-		// dealKlineOptions(tempDataList);
-		// pagingSecondTrend.value.completeByNoMore(mergedList, true);
-
-
-
 		getClosedDayDetail({
 			type: banknoteType.value,
 			consecutiveType: consecutiveType.value,
@@ -667,12 +467,10 @@
 		}).then(res => {
 			if (res.code == 200) {
 				let obj = res.data;
-				if (obj.dayK.f5 > 0) {
+				if (obj.dayK.f1 < obj.dayK.f9) {
 					ifUp.value = 1;
-				} else if (obj.dayK.f5 < 0) {
+				} else {
 					ifUp.value = 2;
-				} else if (obj.dayK.f5 == 0) {
-					ifUp.value = 0;
 				};
 				productCategoryType.value = obj.productCategoryType;;
 				openDesc.value = obj.dayK.f1;
@@ -711,10 +509,12 @@
 
 				let tempDataList = [];
 				obj.dayKList.forEach(p => {
-					tempDataList.push([p.t1, p.f1, p.f9, p.f4, p.f3, p.f7]);
+					let tempKList = [p.t1, p.f1, p.f9, p.f4, p.f3, p.f7];
+					tempDataList.push(tempKList);
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
+				console.log("option.value: " + JSON.stringify(option.value));
 				pagingSecondTrend.value.completeByNoMore(mergedList, true);
 			}
 		}).catch(res => {
