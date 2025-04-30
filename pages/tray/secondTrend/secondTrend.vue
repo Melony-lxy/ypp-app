@@ -711,7 +711,7 @@
 
 				let tempDataList = [];
 				obj.dayKList.forEach(p => {
-					tempDataList.push([p.date, p.f1, p.f2, p.f4, p.f3, p.f7]);
+					tempDataList.push([p.t1, p.f1, p.f9, p.f4, p.f3, p.f7]);
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
