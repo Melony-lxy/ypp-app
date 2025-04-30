@@ -157,7 +157,8 @@
 		       </view>
 		       <view class="bottom-summary">
 		         <view class="summary-title ver-mid" style="justify-content: right;">
-		           <view>求购总价</view>
+		           <view v-if="orderType===1||orderType===8">出售总价</view>
+		           <view v-if="orderType===16">求购总价</view>
 		         </view>
 		         <view class="summary-value ver-mid" style="justify-content: right;">
 		           <view class="value">¥{{ summary.totalSellingPrice }}</view>

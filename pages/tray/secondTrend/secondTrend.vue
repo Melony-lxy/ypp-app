@@ -396,14 +396,14 @@
 				]
 			},
 			grid: [{
-					left: '0%',
-					right: '0%',
+					left: '2%',
+					right: '2%',
 					top: '5%',
 					height: '50%'
 				},
 				{
-					left: '0%',
-					right: '0%',
+					left: '2%',
+					right: '2%',
 					top: '60%',
 					height: '20%'
 				}
@@ -411,7 +411,7 @@
 			xAxis: [{
 					type: 'category',
 					data: processedData.categoryData,
-					boundaryGap: false,
+					boundaryGap: true,
 					axisLine: {
 						onZero: false,
 						lineStyle: {
@@ -419,8 +419,8 @@
 						}
 					},
 					splitLine: { show: false },
-					min: 'dataMin',
-					max: 'dataMax',
+					// min: 'dataMin',
+					// max: 'dataMax',
 					axisPointer: {
 						z: 100
 					},
@@ -434,13 +434,13 @@
 					type: 'category',
 					gridIndex: 1,
 					data: processedData.categoryData,
-					boundaryGap: false,
+					boundaryGap: true,
 					axisLine: { show: false },
 					axisTick: { show: false },
 					splitLine: { show: false },
 					axisLabel: { show: false },
-					min: 'dataMin',
-					max: 'dataMax'
+					// min: 'dataMin',
+					// max: 'dataMax'
 				}
 			],
 			yAxis: [{
@@ -450,7 +450,7 @@
 						show: true
 					},
 					axisLabel: {
-						// inside: true,
+						inside: true,
 						margin: 4,
 						color: '#ABABAB',
 						fontSize: 12,
@@ -730,7 +730,7 @@
 		banknoteType.value = options.banknoteType || '';
 		consecutiveType.value = Number(options.consecutiveType || '');
 		productName.value = options.productName || '';
-		tagName.value = options.tagName || '';
+		tagName.value = options.tagNameVo || '';
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {
