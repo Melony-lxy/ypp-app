@@ -29,7 +29,7 @@
 					</view>
 					<text class="text-grey">交易中 {{tradeTime}}</text>
 				</view>
-				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{ ifUp === 1 ? '+':'' }}{{chgPrice}} {{ ifUp === 1 ? '+':'' }}{{chaPercentage}}%</view>
+				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{chgPrice}} {{chaPercentage}}%</view>
 				<view class="view-gdksc">
 					<view class="between-column-style">
 						<view class="between-style">
@@ -182,7 +182,7 @@
 		for (let i = 0; i < rawData.length; i++) {
 			categoryData.push(rawData[i].splice(0, 1)[0]);
 			values.push(rawData[i]);
-			volumes.push([i, rawData[i][4], rawData[i][0] > rawData[i][1] ? 1 : -1]);
+			volumes.push([i, rawData[i][4], rawData[i][0] < rawData[i][1] ? 1 : -1]);
 		}
 		return {
 			categoryData,
@@ -211,7 +211,7 @@
 	const handleDataIndexChange = (dataIndex) => {
 		// console.log('最终 dataIndex:', dataIndex);
 		let obj = shuJuList.value[dataIndex];
-		if (obj.f1 > obj.f9) {
+		if (obj.f1 < obj.f9) {
 			ifUp.value = 1;
 		} else {
 			ifUp.value = 2;
@@ -223,8 +223,16 @@
 		volumeDesc.value = obj.f7;
 		tradeTime.value = obj.date;
 		volumeLastest.value = obj.f0;
-		chgPrice.value = obj.f6;
-		chaPercentage.value = obj.f5;
+		if (obj.f6 > 0) {
+			chgPrice.value = '+' + obj.f6;
+		} else {
+			chgPrice.value = obj.f6;
+		}
+		if (obj.f5 > 0) {
+			chaPercentage.value = '+' + obj.f5;
+		} else {
+			chaPercentage.value = obj.f5;
+		}
 	}
 
 
@@ -480,8 +488,18 @@
 				volumeDesc.value = obj.dayK.f7;
 				tradeTime.value = obj.dayK.date;
 				volumeLastest.value = obj.dayK.f0;
-				chgPrice.value = obj.dayK.f6;
-				chaPercentage.value = obj.dayK.f5;
+				// chgPrice.value = obj.dayK.f6;
+				// chaPercentage.value = obj.dayK.f5;
+				if (obj.dayK.f6 > 0) {
+					chgPrice.value = '+' + obj.dayK.f6;
+				} else {
+					chgPrice.value = obj.dayK.f6;
+				}
+				if (obj.dayK.f5 > 0) {
+					chaPercentage.value = '+' + obj.dayK.f5;
+				} else {
+					chaPercentage.value = obj.dayK.f5;
+				}
 				specList.value = obj.specList;
 
 				panPublishVo.value = {
@@ -514,7 +532,7 @@
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
-				console.log("option.value: " + JSON.stringify(option.value));
+				// console.log("option.value: " + JSON.stringify(option.value));
 				pagingSecondTrend.value.completeByNoMore(mergedList, true);
 			}
 		}).catch(res => {
