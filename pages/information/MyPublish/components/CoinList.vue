@@ -87,6 +87,7 @@ const openBindingCertificatePop = (_item, _i) => {
 
 // 像 detail.vue、souvenirCoin.vue传递
 emitter.on('getCoinInfo', (obj) => {
+	// console.log('obj111'+JSON.stringify(obj))
   const { specItemList }= obj
   coinList.value = specItemList
 })

@@ -459,7 +459,12 @@ const gePublishDetailHandle = async(publishOrderId) => {
 	const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
 	imageUrls = [imgUrl]
   }
-  bannerList.value = [...imageUrls, ..._pictureDetails]
+  if(_pictureDetails&&_pictureDetails.length>0){
+	  bannerList.value = [..._pictureDetails]
+  }else{
+	  bannerList.value = [...imageUrls]
+  }
+  
   proInfo.value = {
 	productName: res.data.productName,
 	totalSellingPrice: res.data.totalSellingPrice,

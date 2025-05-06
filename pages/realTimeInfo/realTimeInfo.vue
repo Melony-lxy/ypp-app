@@ -1,10 +1,11 @@
 <template>
 	<view class="view-realTimeInfo">
-		<image class="image-snake" src="/static/images/realTimeInfo/snake-di.png"></image>
 		<image class="image-loong" src="/static/images/realTimeInfo/loong-di.png"></image>
+		<image class="image-snake" src="/static/images/realTimeInfo/snake-di.png"></image>
+		
 
 		<view class="view-header-time">
-			<view class="view-title">资讯</view>
+			<view class="view-title">全网行情</view>
 			<view class="view-tab-box">
 				<view v-for="(item,index) in tabList">
 					<view class="view-little-box" @click="checkTab(index)" v-if="index===0">
@@ -48,8 +49,8 @@
 
 
 	const tabList = ref([
-		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 2 },
 		{ name: '2024龙钞', code: 'dragon2024', selected: false, bankType: 1 },
+		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 2 },
 		{ name: '贵金属纪念币', code: 'precious_metal', selected: false, bankType: 3 }
 	]);
 	const selectStyle = ref({});
@@ -115,7 +116,7 @@
 			width: 254rpx;
 			height: 168rpx;
 			position: absolute;
-			left: 234rpx;
+			left: 18rpx;
 			top: 110rpx;
 		}
 
@@ -123,7 +124,7 @@
 			width: 254rpx;
 			height: 168rpx;
 			position: absolute;
-			left: 18rpx;
+			left: 234rpx;
 			top: 110rpx;
 		}
 

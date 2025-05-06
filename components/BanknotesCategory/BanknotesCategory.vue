@@ -60,6 +60,7 @@ const COIN_OBJ = {
 
 
 const setPaperItem = (item) => {
+	console.log(111111);
   if(props.disabled) return
   selectedId.value = item.id
   selectedName.value = item.name
@@ -67,6 +68,7 @@ const setPaperItem = (item) => {
 }
 
 const setCurrent = (item, type) => {
+	console.log(222222);
   if(props.disabled) return
   if (type === 1) {
 	  secondList.value = item.childList

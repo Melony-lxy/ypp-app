@@ -87,6 +87,7 @@ const tabChange = (index) => {
 }
 
 const setTags = (tag, i) => {
+	console.log("tag: " + JSON.stringify(tag));
   const { id, name, category } = tag
   if(tabValue.value == 1) { //更多只有一个
 	selectTagsList.value = [{ id, name }] 
