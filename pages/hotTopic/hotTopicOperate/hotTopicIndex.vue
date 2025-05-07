@@ -303,23 +303,29 @@
 		if (moneyType.value === 'banknote') {
 			//仓库外纸币求购
 			// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
-			let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
-			let mType = '';
-			let consecutiveNumType = '';
-			const _map = {
-				'1': 'san',
-				'2': 'shi',
-				'3': 'bai'
-			}
-			if (!more.value || more.value == '0') {
-				mType = _map[crownType.value];
-				consecutiveNumType = crownType.value;
-			} else if (more.value == '1') {
-				consecutiveNumType = -1;
-				mType = 'san';
+			let url = '';
+			if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
+				let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+				let mType = '';
+				let consecutiveNumType = '';
+				const _map = {
+					'1': 'san',
+					'2': 'shi',
+					'3': 'bai'
+				}
+				if (!more.value || more.value == '0') {
+					mType = _map[crownType.value];
+					consecutiveNumType = crownType.value;
+				} else if (more.value == '1') {
+					consecutiveNumType = -1;
+					mType = 'san';
+				}
+				url = `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
+			} else {
+				url = `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`;
 			}
 			uni.navigateTo({
-				url: `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
+				url
 			})
 		} else {
 			uni.navigateTo({
@@ -340,23 +346,29 @@
 	const cilckJumpPublish = () => {
 		//仓库外纸币出售
 		// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
-		let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
-		let mType = '';
-		let consecutiveNumType = '';
-		const _map = {
-			'1': 'san',
-			'2': 'shi',
-			'3': 'bai'
-		}
-		if (!more.value || more.value == '0') {
-			mType = _map[crownType.value];
-			consecutiveNumType = crownType.value;
-		} else if (more.value == '1') {
-			consecutiveNumType = -1;
-			mType = 'san';
+		let url = '';
+		if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
+			let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+			let mType = '';
+			let consecutiveNumType = '';
+			const _map = {
+				'1': 'san',
+				'2': 'shi',
+				'3': 'bai'
+			}
+			if (!more.value || more.value == '0') {
+				mType = _map[crownType.value];
+				consecutiveNumType = crownType.value;
+			} else if (more.value == '1') {
+				consecutiveNumType = -1;
+				mType = 'san';
+			}
+			url = `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`;
+		} else {
+			url = `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`;
 		}
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
+			url
 		})
 	}
 	const cilckNumberDetail = () => {

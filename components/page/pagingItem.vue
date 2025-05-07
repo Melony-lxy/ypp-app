@@ -1,12 +1,18 @@
 <template>
 	<view>
-		<z-paging :style="{height:props.heightShu+'px'}" class="view-page" ref="pagingTimeInfo" :fixed="false" @query="queryList" v-model="virtualList">
+		<z-paging :style="{height:props.heightShu+'px'}" class="view-page" ref="pagingTimeInfo" :fixed="false" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
+			<view class="view-price-tou" v-if="[0,1].includes(props.selectTab)" id="touId">
+				<image class="image-rmb-big" src="/static/images/realTimeInfo/rmb-big.png" />
+				<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
+				<view class="view-time">{{hotLabel}} {{hotDate}}</view>
+				<label class="label-ckgd" @click="clickJumpPrice">查看更多</label>
+			</view>
 			<view v-for="(item,index) in virtualList">
 				<view class="view-box other-image-style" v-if="!item.imageLinks||item.imageLinks.length===0" @click="goToDetail(item)">
 					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
@@ -54,11 +60,14 @@
 
 
 <script setup>
-	import { ref, computed, onMounted } from 'vue';
+	import { ref, computed, watch, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getRealTimeInfo } from '@/api/information/publish.js'
+	import { getRealTimeInfo, getHotPrice } from '@/api/information/publish.js';
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+
+	const instance = getCurrentInstance();
 
 	const props = defineProps({
 		selectTab: {
@@ -82,12 +91,44 @@
 	const virtualList = ref([]);
 	const pagingTimeInfo = ref(null);
 
+	const hotPrice = ref('');
+	const hotLabel = ref('');
+	const hotDate = ref('');
+	const hotCurrency = ref('');
+
+	const touHeight = ref(0);
+	const ifTouShow = ref(false);
+
+	// 监听选中状态变化
+	watch(() => props.selectTab, (newVal) => {
+		if (newVal === props.currentIndex) {
+			uni.$emit('upateShowTouEmit', ifTouShow.value);
+		}
+	});
+
 	const goToDetail = (item) => {
 		let objVo = encodeURIComponent(JSON.stringify(item))
 		uni.navigateTo({
 			url: `/pages/realTimeInfo/realTimeInfoDetail/realTimeInfoDetail?objVo=${objVo}`
 		})
 	}
+
+	const clickJumpPrice = () => {
+		uni.navigateTo({
+			url: '/pages/price/price/index'
+		})
+	};
+	const scrollMethod = (e) => {
+		// console.log(e);
+
+		if (e.detail.scrollTop > touHeight.value) {
+			ifTouShow.value = true;
+			uni.$emit('upateShowTouEmit', ifTouShow.value);
+		} else {
+			ifTouShow.value = false;
+			uni.$emit('upateShowTouEmit', ifTouShow.value);
+		}
+	};
 
 	const queryList = (pageNo, pageSize) => {
 		getRealTimeInfo({
@@ -97,69 +138,6 @@
 		}).then(res => {
 			if (res.code == 200) {
 				const newItems = res.data.rows;
-				// newItems.forEach(p => {
-				// 	p.brief = [{
-				// 			"price": "17.5万-22万",
-				// 			"quantity": "1捆",
-				// 			"tag": "建国钞捆"
-				// 		},
-				// 		{
-				// 			"price": "17000-20000元",
-				// 			"quantity": "1刀",
-				// 			"tag": "建国钞刀"
-				// 		},
-				// 		{
-				// 			"price": "165元",
-				// 			"quantity": "1张",
-				// 			"tag": "建国钞散张"
-				// 		},
-				// 		{
-				// 			"price": "17.5万-22万",
-				// 			"quantity": "1捆",
-				// 			"tag": "建国钞捆"
-				// 		},
-				// 		{
-				// 			"price": "17000-20000元",
-				// 			"quantity": "1刀",
-				// 			"tag": "建国钞刀"
-				// 		},
-				// 		{
-				// 			"price": "165元",
-				// 			"quantity": "1张",
-				// 			"tag": "建国钞散张"
-				// 		},
-				// 		{
-				// 			"price": "17.5万-22万",
-				// 			"quantity": "1捆",
-				// 			"tag": "建国钞捆"
-				// 		},
-				// 		{
-				// 			"price": "17000-20000元",
-				// 			"quantity": "1刀",
-				// 			"tag": "建国钞刀"
-				// 		},
-				// 		{
-				// 			"price": "165元",
-				// 			"quantity": "1张",
-				// 			"tag": "建国钞散张"
-				// 		}, {
-				// 			"price": "17.5万-22万",
-				// 			"quantity": "1捆",
-				// 			"tag": "建国钞捆"
-				// 		},
-				// 		{
-				// 			"price": "17000-20000元",
-				// 			"quantity": "1刀",
-				// 			"tag": "建国钞刀"
-				// 		},
-				// 		{
-				// 			"price": "165元",
-				// 			"quantity": "1张",
-				// 			"tag": "建国钞散张"
-				// 		}
-				// 	];
-				// })
-
 				if (res.data.hasNext) {
 					pagingTimeInfo.value.completeByNoMore(newItems, false);
 				} else {
@@ -171,6 +149,32 @@
 			pagingFirstTrend.value.complete(false);
 		})
 	};
+
+	onLoad(() => {
+		let productCategoryId = '';
+		if (props.bankType == 1) {
+			productCategoryId = BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code;
+		} else if (props.bankType == 2) {
+			productCategoryId = BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code;
+		} else {
+			return;
+		}
+		getHotPrice({ productCategoryId: productCategoryId }).then(res => {
+			hotPrice.value = res.data.price;
+			hotLabel.value = res.data.label;
+			hotDate.value = res.data.date;
+			hotCurrency.value = res.data.currency;
+		});
+	});
+	onMounted(() => {
+		const query = uni.createSelectorQuery().in(this);
+		query
+			.select("#touId")
+			.boundingClientRect((data) => {
+				touHeight.value = data.height;
+			})
+			.exec();
+	});
 </script>
 
 <style lang="scss" scoped>
@@ -201,6 +205,59 @@
 		margin-right: 24rpx;
 		flex-direction: column;
 		flex: 1;
+	}
+
+	.view-price-tou {
+		margin: 12rpx 28rpx 0;
+		padding: 0 0 0 92rpx;
+		height: 98rpx;
+		background: linear-gradient(to bottom, #FFF4E2 0%, #FFF5E8 20%, #FEE1AF 100%);
+		border-radius: 12rpx;
+		position: relative;
+		font-family: PingFangSC, PingFang SC;
+		display: flex;
+		flex-direction: column;
+
+		.image-rmb-big {
+			height: 64rpx;
+			width: 74rpx;
+			position: absolute;
+			left: 8rpx;
+			top: 20rpx;
+		}
+
+		.view-price {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			margin-top: 16rpx;
+		}
+
+		.view-time {
+			font-weight: 400;
+			font-size: 24rpx;
+			color: #B6802B;
+			line-height: 24rpx;
+			margin-top: 10rpx;
+		}
+
+		.label-ckgd {
+			position: absolute;
+			top: 28rpx;
+			right: 20rpx;
+			width: 144rpx;
+			height: 44rpx;
+			background: #FFC400;
+			border-radius: 24rpx;
+			font-weight: 600;
+			font-size: 24rpx;
+			color: #FFFFFF;
+			line-height: 24rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
 	}
 
 	.view-box {

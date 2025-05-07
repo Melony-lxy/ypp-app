@@ -2,10 +2,18 @@
 	<view class="view-realTimeInfo">
 		<image class="image-loong" src="/static/images/realTimeInfo/loong-di.png"></image>
 		<image class="image-snake" src="/static/images/realTimeInfo/snake-di.png"></image>
-		
+
 
 		<view class="view-header-time">
-			<view class="view-title">全网行情</view>
+			<view class="view-first-hang">
+				<view class="view-title">全网行情</view>
+				<view class="view-hqan" v-if="[0,1].includes(selectTab)&&ifTouShow" @click="clickJumpPrice">
+					<image src="/static/images/realTimeInfo/rmb-little.png" style="width: 40rpx; height: 36rpx; margin-right: 4rpx;" />
+					<view class="text-hqjg">行情价格</view>
+					<image src="/static/images/realTimeInfo/price-expand.png" style="width: 16rpx; height: 24rpx; margin-left: 6rpx;" />
+				</view>
+			</view>
+
 			<view class="view-tab-box">
 				<view v-for="(item,index) in tabList">
 					<view class="view-little-box" @click="checkTab(index)" v-if="index===0">
@@ -41,13 +49,10 @@
 
 <script setup>
 	import { ref, computed, getCurrentInstance, onMounted } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import pagingItem from '@/components/page/pagingItem.vue';
 
-
 	const instance = getCurrentInstance();
-
-
 	const tabList = ref([
 		{ name: '2024龙钞', code: 'dragon2024', selected: false, bankType: 1 },
 		{ name: '2025蛇钞', code: 'snake2025', selected: false, bankType: 2 },
@@ -59,9 +64,7 @@
 	const heightShu = ref(0);
 	const listRef = ref([]);
 	const ifClickCheck = ref(false);
-
-
-
+	const ifTouShow = ref(false);
 
 	const transitionMethd = (e) => {
 		if (ifClickCheck.value) return;
@@ -90,16 +93,31 @@
 		selectTab.value = tab;
 	}
 
+	const clickJumpPrice = () => {
+		uni.navigateTo({
+			url: '/pages/price/price/index'
+		})
+	};
 
+	const upateShowTou = (ifShow) => {
+		ifTouShow.value = ifShow;
+	};
+
+	onLoad(() => {
+		uni.$on('upateShowTouEmit', upateShowTou);
+	});
+	onUnload(() => {
+		uni.$off('upateShowTouEmit', upateShowTou);
+	});
 	onMounted(() => {
-		const query = uni.createSelectorQuery().in(this);
+		const query = uni.createSelectorQuery().in(instance.proxy);
 		query
 			.select("#bodyId")
 			.boundingClientRect((data) => {
 				heightShu.value = data.height;
 			})
 			.exec();
-	})
+	});
 </script>
 
 <style lang="scss" scoped>
@@ -133,13 +151,34 @@
 			height: 228rpx;
 			border-bottom: 1rpx solid #F3F3F3;
 
-			.view-title {
-				font-weight: 600;
-				font-size: 36rpx;
-				color: #2C2E3A;
-				line-height: 36rpx;
-				margin: 108rpx 0 0 28rpx;
+			.view-first-hang {
+				margin: 108rpx 28rpx 0;
+				// border: 1rpx solid;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+
+				.view-title {
+					font-weight: 600;
+					font-size: 36rpx;
+					color: #2C2E3A;
+					line-height: 36rpx;
+				}
+
+				.view-hqan {
+					display: flex;
+					align-items: center;
+
+					.text-hqjg {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #FFC400;
+						line-height: 28rpx;
+					}
+				}
+
 			}
+
 
 			.view-tab-box {
 				width: 100vw;

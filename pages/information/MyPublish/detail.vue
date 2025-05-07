@@ -1040,6 +1040,11 @@
 		if (e.productCategoryId) {
 			tabCategoryType.value = (e.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a ') ? 'gold_coin' : 'paper_money'
 			formData.value.productCategoryId = e.productCategoryId
+			const c_Map = {
+				'dc2456b4c0c246eeadfa8161e394f93a': '2024龙年贺岁纪念钞',
+				'dc2456b4c0c246eeadfa8161e394f94a': '2025蛇年贺岁纪念钞'
+			}
+			formData.value.productName = c_Map[e.productCategoryId]
 		}
 		if (!e.id && [1, 4, 8, 16].includes(orderType.value)) { //新建普通订单
 			nextTick(() => {
@@ -1117,6 +1122,14 @@
 			id.value = e.id
 			gePublishDetailHandle(e.id) //出售
 		}
+		if (e.orderType == 1) {
+			if (e.selectTagsListStr) {
+				let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));
+				let mType = e.mType;
+				let consecutiveNumType = e.consecutiveNumType;
+				getMark(selectTagsListTemp, mType, consecutiveNumType);
+			}
+		}
 
 		if (e.orderType == 1 || e.orderType == 4) {
 			cargoStatusList.value = [
@@ -1127,6 +1140,7 @@
 			endDate.value = moment().add(90, 'days').format('YYYY-MM-DD')
 			return
 		}
+
 		if (!e.id && orderType.value === 0) { //发布订单新建
 			const _params = JSON.parse(decodeURIComponent(e.sellVo))
 			const { productTempId, productName, numbers, productCategoryId } = _params

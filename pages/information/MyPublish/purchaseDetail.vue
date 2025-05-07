@@ -755,6 +755,11 @@
 		if (e.productCategoryId) {
 			formData.value.productCategoryId = e.productCategoryId
 			tabCategoryType.value = 'paper_money'
+			const c_Map = {
+				'dc2456b4c0c246eeadfa8161e394f93a': '2024龙年贺岁纪念钞',
+				'dc2456b4c0c246eeadfa8161e394f94a': '2025蛇年贺岁纪念钞'
+			}
+			formData.value.productName = c_Map[e.productCategoryId]
 		}
 		nextTick(() => {
 			//是否绑定银行卡判断
@@ -820,6 +825,12 @@
 			purTagsOtheArg.value.minimumConfirmationQuantity = minimumConfirmationQuantity
 			fininshedLoading.value = true
 			return
+		}
+		if (e.selectTagsListStr) {
+			let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));
+			let mType = e.mType;
+			let consecutiveNumType = e.consecutiveNumType;
+			getMark(selectTagsListTemp, mType, consecutiveNumType);
 		}
 		orderType.value = e.orderType * 1 || 0
 		if (e.id) { //编辑
