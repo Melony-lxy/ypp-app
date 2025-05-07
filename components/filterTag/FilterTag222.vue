@@ -53,6 +53,7 @@
 	const tagIds = ref([]);
 	const tagNames = ref([]);
 	const tagMapList = ref([]);
+	const tagMapPublishList = ref([]);
 	const more = ref('0');
 	const selectTab = ref(1);
 	const selectCPTag = ref(null);
@@ -76,6 +77,11 @@
 			required: true
 		},
 		tagMapList: {
+			type: Array,
+			default: () => [],
+			required: true
+		},
+		tagMapPublishList: {
 			type: Array,
 			default: () => [],
 			required: true
@@ -106,6 +112,7 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
+		tagMapPublishList.value = [];
 		hmTagList.value = [];
 		clearSelect();
 	};
@@ -115,6 +122,7 @@
 			tagNames: tagNames.value,
 			crownType: crownType.value,
 			tagMapList: tagMapList.value,
+			tagMapPublishList: tagMapPublishList.value,
 			more: more.value
 		}
 		// 根据 crownType 在 tagNames 开头添加对应文字
@@ -138,11 +146,13 @@
 		tagIds.value.push(tagId);
 		tagNames.value.push(tagName);
 		tagMapList.value.push({ type: hmTagList.value[0].type, tagId: tagId });
+		tagMapPublishList.value.push({ id: tagId, name: tagName });
 		let objVo = {
 			tagIds: tagIds.value,
 			tagNames: tagNames.value,
 			crownType: crownType.value,
 			tagMapList: tagMapList.value,
+			tagMapPublishList: tagMapPublishList.value,
 			more: more.value
 		}
 		emit('updateTag', objVo);
@@ -156,12 +166,14 @@
 				tagIds.value = tagIds.value.filter(item => item != p.id);
 				tagNames.value = tagNames.value.filter(item => item != p.name);
 				tagMapList.value = tagMapList.value.filter(item => item.tagId != p.id);
+				tagMapPublishList.value = tagMapPublishList.value.filter(item => item.id != p.id);
 				p.ifSelect = false;
 			}
 			if (tagId == p.id && !p.ifSelect) {
 				tagIds.value.push(tagId);
 				tagNames.value.push(p.name);
 				tagMapList.value.push({ type: hmTag.type, tagId: tagId });
+				tagMapPublishList.value.push({ id: tagId, name: p.name, category: p.category });
 				p.ifSelect = true;
 			}
 		})
@@ -184,6 +196,7 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
+		tagMapPublishList.value = [];
 	};
 	const checkTag = (num) => {
 		if (selectCPTag.value == num) return
@@ -205,6 +218,7 @@
 		tagIds.value = [];
 		tagNames.value = [];
 		tagMapList.value = [];
+		tagMapPublishList.value = [];
 	};
 
 	const clearSelect = () => {
@@ -239,6 +253,7 @@
 		tagIds.value = props.tagIds;
 		tagNames.value = props.tagNames;
 		tagMapList.value = props.tagMapList;
+		tagMapPublishList.value = props.tagMapPublishList;
 		crownType.value = props.crownType;
 		more.value = props.more;
 		hmTagList.value = [];
@@ -264,6 +279,7 @@
 			tagIds.value = [];
 			tagNames.value = [];
 			tagMapList.value = [];
+			tagMapPublishList.value = [];
 		} else {}
 		if (crownType.value == '1' || crownType.value == '2' || crownType.value == '3') {
 			hmTagList.value.forEach(w => {

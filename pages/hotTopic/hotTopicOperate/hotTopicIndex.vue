@@ -115,7 +115,7 @@
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
-		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :tagNames="tagNames" :tagMapList="tagMapList" :productCategoryId="productCategoryId" :more="more" @updateTag="clickUpdateTag" />
+		<FilterTag ref="filterTagRef" :crownType="crownType" :tagIds="tagIds" :tagNames="tagNames" :tagMapList="tagMapList" :tagMapPublishList="tagMapPublishList" :productCategoryId="productCategoryId" :more="more" @updateTag="clickUpdateTag" />
 		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 
 		<uni-popup ref="publishWayRef" type="bottom" :safeArea="false">
@@ -155,6 +155,7 @@
 	const tagNames = ref([]);
 	const crownType = ref('');
 	const tagMapList = ref([]);
+	const tagMapPublishList = ref([]);
 	const tagIds = ref([]);
 	const more = ref('0');
 
@@ -230,13 +231,20 @@
 	};
 
 	const clickSelect = (item) => {
-		console.log("item: " + JSON.stringify(item));
+		// console.log("item: " + JSON.stringify(item));
 		tagNames.value = [...item.tagNames];
 		crownType.value = item.consecutiveType + '';
 		tagMapList.value = [
 			...item.hotTagList.map(tag => ({
 				type: tag.category,
 				tagId: tag.tagId
+			}))
+		];
+		tagMapPublishList.value = [
+			...item.hotTagList.map(tag => ({
+				category: tag.category,
+				id: tag.tagId,
+				name: tag.tagName
 			}))
 		];
 		tagIds.value = [
@@ -250,6 +258,7 @@
 		tagIds.value = objVo.tagIds;
 		tagNames.value = objVo.tagNames;
 		tagMapList.value = objVo.tagMapList;
+		tagMapPublishList.value = objVo.tagMapPublishList;
 		crownType.value = objVo.crownType;
 		more.value = objVo.more;
 		pagingHot.value.reload();
@@ -292,8 +301,25 @@
 	}
 	const clickPurchase = () => {
 		if (moneyType.value === 'banknote') {
+			//仓库外纸币求购
+			// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
+			let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+			let mType = '';
+			let consecutiveNumType = '';
+			const _map = {
+				'1': 'san',
+				'2': 'shi',
+				'3': 'bai'
+			}
+			if (!more.value || more.value == '0') {
+				mType = _map[crownType.value];
+				consecutiveNumType = crownType.value;
+			} else if (more.value == '1') {
+				consecutiveNumType = -1;
+				mType = 'san';
+			}
 			uni.navigateTo({
-				url: `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`
+				url: `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
 			})
 		} else {
 			uni.navigateTo({
@@ -312,8 +338,25 @@
 		}
 	};
 	const cilckJumpPublish = () => {
+		//仓库外纸币出售
+		// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
+		let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+		let mType = '';
+		let consecutiveNumType = '';
+		const _map = {
+			'1': 'san',
+			'2': 'shi',
+			'3': 'bai'
+		}
+		if (!more.value || more.value == '0') {
+			mType = _map[crownType.value];
+			consecutiveNumType = crownType.value;
+		} else if (more.value == '1') {
+			consecutiveNumType = -1;
+			mType = 'san';
+		}
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`
+			url: `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
 		})
 	}
 	const cilckNumberDetail = () => {
