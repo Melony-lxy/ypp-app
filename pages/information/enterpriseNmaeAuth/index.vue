@@ -11,8 +11,7 @@
 					<text class="text-zdm">企业名称</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入名称" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="regName" placeholder="输入名称" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -23,8 +22,7 @@
 					<text class="text-zdm">营业执照编号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="licenseCode" placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -35,10 +33,8 @@
 					<text class="text-zdm">证照有效期类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze" :class="idLicenseYxlx==1?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idLicenseYxlx=1">长期有效</text>
-					<text class="text-xuanze" :class="idLicenseYxlx==0?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idLicenseYxlx=0">非长期有效</text>
+					<text class="text-xuanze" :class="licenseValidityType==1?'text-xuanze-selected':'text-xuanze-unselected'" @click="licenseValidityType=1">长期有效</text>
+					<text class="text-xuanze" :class="licenseValidityType==0?'text-xuanze-selected':'text-xuanze-unselected'" @click="licenseValidityType=0">非长期有效</text>
 				</view>
 			</view>
 
@@ -48,22 +44,22 @@
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-						<view v-if="date">{{date}}</view>
+					<picker mode="date" :value="licenseBeginDate" :start="startDate" :end="endDate" @change="bindDateChange">
+						<view v-if="licenseBeginDate">{{licenseBeginDate}}</view>
 						<view v-else style="color: #ABABAB;">选择日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="idLicenseYxlx==1">
+			<view class="view-input-box" v-if="licenseValidityType==0">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date2" :start="startDate" :end="endDate" @change="bindDateChange2">
-						<view v-if="date2">{{date2}}</view>
+					<picker mode="date" :value="licenseEndDate" :start="startDate" :end="endDate" @change="bindDateChange2">
+						<view v-if="licenseEndDate">{{licenseEndDate}}</view>
 						<view v-else style="color: #ABABAB;">选择日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
@@ -88,8 +84,7 @@
 					<text class="text-zdm">注册地址(详细信息)</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="regDetail" placeholder="输入地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -100,8 +95,7 @@
 					<text class="text-zdm">法人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入法人姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="legalName" placeholder="输入法人姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -112,8 +106,7 @@
 					<text class="text-zdm">法人身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="legalCertNo" placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -124,10 +117,8 @@
 					<text class="text-zdm">法人证件有效期类型</text>
 				</view>
 				<view class="view-little-input-box">
-					<text class="text-xuanze" :class="idCardYxlx==1?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idCardYxlx=1">长期有效</text>
-					<text class="text-xuanze" :class="idCardYxlx==0?'text-xuanze-selected':'text-xuanze-unselected'"
-						@click="idCardYxlx=0">非长期有效</text>
+					<text class="text-xuanze" :class="legalCertValidityType==1?'text-xuanze-selected':'text-xuanze-unselected'" @click="legalCertValidityType=1">长期有效</text>
+					<text class="text-xuanze" :class="legalCertValidityType==0?'text-xuanze-selected':'text-xuanze-unselected'" @click="legalCertValidityType=0">非长期有效</text>
 				</view>
 			</view>
 
@@ -137,22 +128,22 @@
 					<text class="text-zdm">法人证件有效期起始日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date3" :start="startDate" :end="endDate" @change="bindDateChange3">
-						<view v-if="date3">{{date3}}</view>
+					<picker mode="date" :value="legalCertBeginDate" :start="startDate" :end="endDate" @change="bindDateChange3">
+						<view v-if="legalCertBeginDate">{{legalCertBeginDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="idCardYxlx==1">
+			<view class="view-input-box" v-if="legalCertValidityType==0">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">法人证件有效期截止日</text>
 				</view>
 				<view class="view-little-input-box">
-					<picker mode="date" :value="date4" :start="startDate" :end="endDate" @change="bindDateChange4">
-						<view v-if="date4">{{date4}}</view>
+					<picker mode="date" :value="legalCertEndDate" :start="startDate" :end="endDate" @change="bindDateChange4">
+						<view v-if="legalCertEndDate">{{legalCertEndDate}}</view>
 						<view v-else style="color: #ABABAB;">输入日期</view>
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
@@ -165,16 +156,14 @@
 					<text class="text-zdm">联系人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;"
-						class="text-zhi" />
+					<input v-model="contactName" placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
 		</view>
-		<label class="label-qd" @click="clickJumpName">确定</label>
+		<label class="label-qd" @click="clickConfirm">确定</label>
 
-		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected"
-			:sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
+		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" :quCode="quCode">
 		</AreaSelect>
 
 		<view>
@@ -203,16 +192,11 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
+	import { businessAccountOpeningAndAccountSet, queryRealNameInfo } from '@/api/pay/pay.js';
+	import { toast } from '@/utils/common';
 	// 获取日期方法
 	const getDate = (type) => {
 		const date = new Date();
@@ -229,38 +213,50 @@
 		day = day > 9 ? day : '0' + day;
 		return `${year}-${month}-${day}`;
 	};
-	const date = ref('');
-	const date2 = ref('');
-	const date3 = ref('');
-	const date4 = ref('');
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
-	const idLicenseYxlx = ref(null);
-	const idCardYxlx = ref(null);
 
-
-	const areaAll = ref('');
 	const areaSelectPop = ref(false);
-	const shengIndex = ref(null);
-	const shiIndex = ref(null);
-	const quIndex = ref(null);
-
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
 
+	// 企业信息
+	const regName = ref(''); // 企业名称
+	const licenseCode = ref(''); // 营业执照编号
+	const licenseValidityType = ref(0); // 证照有效期类型 1-长期 0-非长期
+	const licenseBeginDate = ref('');
+	const licenseEndDate = ref('');
+	// 注册地址
+	const areaAll = ref('');
+	const shengCode = ref('');
+	const shiCode = ref('');
+	const quCode = ref('');
+	const shengName = ref('');
+	const shiName = ref('');
+	const quName = ref('');
+	const regDetail = ref(''); // 详细地址
+	// 法人信息
+	const legalName = ref('');
+	const legalCertNo = ref('');
+	const legalCertValidityType = ref(0); // 法人证件有效期类型 1-长期 0-非长期
+	const legalCertBeginDate = ref('');
+	const legalCertEndDate = ref('');
+	// 联系人
+	const contactName = ref('');
+
 
 	const bindDateChange = (e) => {
-		date.value = e.detail.value;
+		licenseBeginDate.value = e.detail.value;
 	};
 	const bindDateChange2 = (e) => {
-		date2.value = e.detail.value;
+		licenseEndDate.value = e.detail.value;
 	};
 	const bindDateChange3 = (e) => {
-		date3.value = e.detail.value;
+		legalCertBeginDate.value = e.detail.value;
 	};
 	const bindDateChange4 = (e) => {
-		date4.value = e.detail.value;
+		legalCertEndDate.value = e.detail.value;
 	};
 
 	const closePopupCaogao = () => {
@@ -283,23 +279,128 @@
 		areaSelectPop.value = true;
 	};
 	// 处理选项选择
-	const handleOptionSelected = (sheng, shi, qu, allName) => {
-		areaAll.value = allName;
-		shengIndex.value = sheng;
-		shiIndex.value = shi;
-		quIndex.value = qu;
+	const handleOptionSelected = (obj) => {
+		console.log("obj: " + JSON.stringify(obj));
+		areaAll.value = obj.areaAll;
+		shengCode.value = obj.shengCode;
+		shengName.value = obj.shengName;
+		shiCode.value = obj.shiCode;
+		shiName.value = obj.shiName;
+		quCode.value = obj.quCode;
+		quName.value = obj.quName;
 	};
 
 
-	const clickJumpName = () => {
-		uni.navigateTo({
-			url: '/pages/information/enterpriseBankCard/index'
-		});
+	const clickConfirm = () => {
+		// 1. 表单校验
+		if (!regName.value) {
+			toast('请输入企业名称');
+			return;
+		}
+		if (!licenseCode.value) {
+			toast('请输入营业执照编号');
+			return;
+		}
+		if (licenseValidityType.value === 0) {
+			if (!licenseBeginDate.value) {
+				toast('请选择证照有效期起始日');
+				return;
+			}
+			if (!licenseEndDate.value) {
+				toast('请选择证照有效期截止日');
+				return;
+			}
+		} else {
+			if (!licenseBeginDate.value) {
+				toast('请选择证照有效期起始日');
+				return;
+			}
+		}
+		if (!areaAll.value) {
+			toast('请选择注册地址');
+			return;
+		}
+		if (!regDetail.value) {
+			toast('请输入注册地址详细信息');
+			return;
+		}
+		if (!legalName.value) {
+			toast('请输入法人姓名');
+			return;
+		}
+		if (!legalCertNo.value) {
+			toast('请输入法人身份证号码');
+			return;
+		}
+		if (legalCertValidityType.value === 0) {
+			if (!legalCertBeginDate.value) {
+				toast('请选择法人证件有效期起始日');
+				return;
+			}
+			if (!legalCertEndDate.value) {
+				toast('请选择法人证件有效期截止日');
+				return;
+			}
+		} else {
+			if (!legalCertBeginDate.value) {
+				toast('请选择法人证件有效期起始日');
+				return;
+			}
+		}
+		if (!contactName.value) {
+			toast('请输入联系人姓名');
+			return;
+		}
+
+		// 2. 组装参数
+		let params = {
+			regName: regName.value,
+			licenseCode: licenseCode.value,
+			licenseValidityType: licenseValidityType.value,
+			licenseBeginDate: licenseBeginDate.value,
+			licenseEndDate: licenseValidityType.value === 1 ? '' : licenseEndDate.value,
+			regProvId: shengCode.value,
+			regAreaId: shiCode.value,
+			regDistrictId: quCode.value,
+			regProvName: shengName.value,
+			regAreaName: shiName.value,
+			regDistrictName: quName.value,
+			regDetail: regDetail.value,
+			legalName: legalName.value,
+			legalCertNo: legalCertNo.value,
+			legalCertValidityType: legalCertValidityType.value,
+			legalCertBeginDate: legalCertBeginDate.value,
+			legalCertEndDate: legalCertValidityType.value === 1 ? '' : legalCertEndDate.value,
+			contactName: contactName.value
+		};
+
+		console.log("params: " + JSON.stringify(params));
+
+		// 3. 调用接口
+		// businessAccountOpeningAndAccountSet(params).then(res => {
+		// 	if (res.code == 200) {
+		// 		toast('保存成功');
+		// 		uni.navigateBack({ delta: 1 });
+		// 	} else {
+		// 		toast(res.msg || '保存失败');
+		// 	}
+		// }).catch(() => {
+		// 	toast('网络异常，请稍后重试');
+		// });
 	};
 
 	onMounted(() => {
-		popupCaogao.value.open();
-		popupBaocun.value.open();
+		// popupCaogao.value.open();
+		// popupBaocun.value.open();
+	});
+	onLoad(() => {
+		queryRealNameInfo().then(res => {
+			console.log(JSON.stringify(res))
+			let realNameInfoVO = res.data.realNameInfoVO;
+			if (realNameInfoVO) {
+
+			}
+		})
 	});
 </script>
 
@@ -315,26 +416,29 @@
 
 		.view-header {
 			width: 750rpx;
-			height: 206rpx;
-			padding-top: 80rpx;
+			flex: 0 0 206rpx;
+			padding-top: 126rpx;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: row;
-			align-items: center;
+			// align-items: center;
+			justify-content: center;
 			border-bottom: 4rpx solid #F3F3F3;
-
+			position: relative;
+		
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				left: 16rpx;
+				top: 118rpx;
+				position: absolute;
 			}
-
+		
 			.title-text {
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3B;
 				line-height: 34rpx;
-				margin-left: 244rpx;
 			}
 		}
 

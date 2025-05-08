@@ -10,7 +10,10 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">姓名</text>
 				</view>
-				<view class="view-little-input-box">
+				<view class="view-little-input-box" v-if="Boolean(finishLevel==2||finishLevel==3)">
+					<input :placeholder="addForm.name" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				</view>
+				<view class="view-little-input-box" v-else>
 					<input placeholder="输入真实姓名" v-model="addForm.name" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -21,7 +24,10 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">身份证号码</text>
 				</view>
-				<view class="view-little-input-box">
+				<view class="view-little-input-box" v-if="Boolean(finishLevel==2||finishLevel==3)">
+					<input :placeholder="addForm.certNo" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				</view>
+				<view class="view-little-input-box" v-else>
 					<input placeholder="输入证件号码" v-model="addForm.certNo" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
@@ -65,42 +71,11 @@
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-
-			<!-- <view class="view-input-box">
-				<view class="view-little-input-box">
-					<text class="text-xing">*</text>
-					<text class="text-zdm">卡号</text>
-				</view>
-				<view class="view-little-input-box">
-					<input placeholder="输入卡号" v-model="addForm.cardNo" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" />
-					<image class="image-shuru" src="/static/images/user/enter.png" />
-				</view>
-			</view>
-
-			<view class="view-input-box" @click="clickAreaOpen">
-				<view class="view-little-input-box">
-					<text class="text-xing">*</text>
-					<text class="text-zdm">银行所在地区</text>
-				</view>
-				<view class="view-little-input-box">
-					<text v-if="areaAll" class="text-zdy">{{areaAll}}</text>
-					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
-					<image class="image-shuru" src="/static/images/user/enter.png" />
-				</view>
-			</view> -->
-
-			<!-- 	<view class="view-input-box" style="border: none;">
-				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
-					<view v-if="!ifJiesuan" class="jiesuan-unselected"></view>
-					<image v-if="ifJiesuan" class="jiesuan-selected" src="/static/images/login/xieyi_.png"></image>
-					<text class="text-zdm">默认为结算卡</text>
-				</view>
-			</view> -->
-
 			<label class="label-qd" @click="clickJumpName">确定</label>
-
-			<!-- <AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode">
-			</AreaSelect2> -->
+			<view class="view-sjqy" @click="clickJumpEnterprise">
+				升级至企业用户
+				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
+			</view>
 		</view>
 
 		<view>
@@ -133,8 +108,8 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import { personalAccountOpeningAndAccountSet, queryRealNameInfo } from '@/api/pay/pay.js';
 	import store from '@/store';
-	import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue';
 	const phonenumber = computed(() => store.state.user.phonenumber);
+	const finishLevel = computed(() => store.state.user.finishLevel);
 
 	// 获取日期方法
 	const getDate = (type) => {
@@ -152,22 +127,9 @@
 		day = day > 9 ? day : '0' + day;
 		return `${year}-${month}-${day}`;
 	};
-	// const date = ref('');
-	// const date2 = ref('');
+
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
-
-	const idYxlx = ref(null);
-	const ifJiesuan = ref(false);
-
-	const areaAll = ref('');
-	const areaSelectPop = ref(false);
-	const shengCode = ref(null);
-	const shiCode = ref(null);
-	// const quCode = ref(null);
-	const shengName = ref(null);
-	const shiName = ref(null);
-	// const quName = ref(null);
 
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
@@ -179,13 +141,8 @@
 		certValidityType: '0', // 1 长期。 0 短期
 		certBeginDate: '',
 		certEndDate: '',
-		mobileNo: '',
-		// provId: '',
-		// areaId: '',
-		// cardNo: '',
+		mobileNo: ''
 	})
-
-
 
 	const closePopupCaogao = () => {
 		popupCaogao.value.close()
@@ -219,28 +176,8 @@
 	const clickAreaOpen = () => {
 		areaSelectPop.value = true;
 	};
-	// 处理选项选择
-	const handleOptionSelected = (obj) => {
-		areaAll.value = obj.areaAll;
-		shengCode.value = obj.shengCode;
-		shiCode.value = obj.shiCode;
-		shengName.value = obj.shengName;
-		shiName.value = obj.shiName;
-		// console.log(obj.provinceCode)
-
-		addForm.value.provId = shengCode.value;
-		addForm.value.areaId = shiCode.value;
-
-
-		console.log('obj:' + JSON.stringify(obj))
-		// console.log('赋值后:' + JSON.stringify(addressVo.value))
-	};
-
 
 	const clickJumpName = () => {
-		// uni.navigateTo({
-		// 	url: '/pages/information/personalBankCard/index'
-		// });
 		addForm.value.mobileNo = phonenumber.value;
 		console.log(JSON.stringify(addForm.value))
 		personalAccountOpeningAndAccountSet(addForm.value).then(res => {
@@ -250,10 +187,13 @@
 					delta: 1
 				});
 			}
-
 		})
-
 	};
+	const clickJumpEnterprise = () => {
+		uni.navigateTo({
+			url: '/pages/information/enterpriseNmaeAuth/index'
+		})
+	}
 	onMounted(() => {
 		// popupCaogao.value.open();
 		// popupBaocun.value.open();
@@ -273,7 +213,6 @@
 					mobileNo: realNameInfoVO.mobileNo
 				}
 			}
-
 		})
 	});
 </script>
@@ -410,6 +349,22 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
+			}
+
+			.view-sjqy {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFC400;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				margin: 40rpx auto;
+
+				.image-expand {
+					width: 16rpx;
+					height: 24rpx;
+					margin-left: 6rpx;
+				}
 			}
 		}
 

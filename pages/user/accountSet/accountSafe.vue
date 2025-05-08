@@ -22,9 +22,7 @@
 					<text class="text-name">实名认证</text>
 					<view class="view-bian">
 						<image class="image-dun-dui" v-if="finishLevel==2||finishLevel==3" src="/static/images/user/dun_dui.png"></image>
-						<view class="text-ysm" v-if="finishLevel==2||finishLevel==3">已实名认证</view>
-						<!-- <image class="image-dun-dui" src="/static/images/user/dun_dui.png"></image>
-						<view class="text-ysm">已实名认证</view> -->
+						<view class="text-ysm" v-if="finishLevel==2||finishLevel==3">已实名认证{{businessType==1?'企业用户':'个人用户'}}</view>
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 
@@ -110,6 +108,7 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const finishLevel = computed(() => store.state.user.finishLevel);
 	const phonenumber = computed(() => store.state.user.phonenumber);
+	const businessType = computed(() => store.state.user.businessType);
 	const globalConfig = ref(config);
 	const popupDestroy = ref(null);
 	const popupYhk = ref(null);
@@ -169,7 +168,8 @@
 			popupYhk.value.open()
 		} else {
 			uni.navigateTo({
-				url: '/pages/information/personalBankCard/index'
+				// url: '/pages/information/personalBankCard/index'
+				url: '/pages/withdrawal/bankCardMany/bankCardMany'
 			});
 		}
 	};

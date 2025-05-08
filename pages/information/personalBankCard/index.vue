@@ -4,11 +4,11 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定个人银行卡</text>
 		</view>
-		<!-- <text class="view-tab-title">选择绑定类型</text>
+		<text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
-			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="tabIndex=0">本人银行卡</text>
-			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="tabIndex=1">他人银行卡</text>
-		</view> -->
+			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">本人银行卡</text>
+			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">他人银行卡</text>
+		</view>
 
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
@@ -53,7 +53,7 @@
 					<text class="text-zdm">持卡人姓名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="otherName" placeholder="输入姓名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -64,12 +64,12 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input :placeholder="cardNoPlaceholder" v-model="cardNo" type="number" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" />
+					<input placeholder="输入卡号" v-model="cardNo" type="number" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 400rpx;" @input="kaInputMethod" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-			<!-- 
-			<view class="view-input-box" @click="clickAreaOpen" v-if="tabIndex==1">
+
+			<view class="view-input-box" @click="clickAreaOpen">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">银行所在地区</text>
@@ -79,16 +79,16 @@
 					<text v-else class="text-zhi" style="color: #ABABAB;">选择地区</text>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view> -->
+			</view>
 
 
-			<!-- <view class="view-input-box" v-if="tabIndex==1">
+			<view class="view-input-box" v-if="tabIndex==1">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">持卡人身份证号码</text>
 				</view>
 				<view class="view-little-input-box">
-					<input placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="otherCertNo" placeholder="输入证件号码" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -118,7 +118,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="tabIndex==1&&idLicenseYxlx==1">
+			<view class="view-input-box" v-if="tabIndex==1&&idLicenseYxlx==0">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">证件有效期截止日</text>
@@ -130,20 +130,18 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view> -->
+			</view>
 
-			<!-- <view class="view-input-box" style="border: none;">
+			<view class="view-input-box" style="border: none;">
 				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
 					<view v-if="!ifJiesuan" class="jiesuan-unselected"></view>
 					<image v-if="ifJiesuan" class="jiesuan-selected" src="/static/images/login/xieyi_.png"></image>
 					<text class="text-zdm">默认为结算卡</text>
 				</view>
-			</view> -->
+			</view>
 		</view>
-		<label class="label-qd" @click="clickJumpName">确定</label>
-
-		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :sheng="shengIndex" :shi="shiIndex" :qu="quIndex">
-		</AreaSelect>
+		<label class="label-qd" @click="clickConfirm">确定</label>
+		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" />
 
 		<view>
 			<uni-popup ref="popupCaogao" type="center">
@@ -173,8 +171,9 @@
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
-	import { addOrUpdateBankCard, queryRealNameInfo } from '@/api/pay/pay.js';
+	import AreaSelect from '@/components/areaSelect2/AreaSelect2.vue';
+	import { addBankCard, queryRealNameInfo, getCardNoInfo } from '@/api/pay/pay.js';
+	import { toast } from '@/utils/common';
 	// 获取日期方法
 	const getDate = (type) => {
 		const date = new Date();
@@ -191,37 +190,36 @@
 		day = day > 9 ? day : '0' + day;
 		return `${year}-${month}-${day}`;
 	};
-	const date = ref('');
-	const date2 = ref('');
-	const date3 = ref('');
-	const date4 = ref('');
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
-	const tabIndex = ref(0);
-
-	const idLicenseYxlx = ref(null);
-	const idCardYxlx = ref(null);
-	const ifJiesuan = ref(false);
-
-
-	const areaAll = ref('');
-	const areaSelectPop = ref(false);
-	const shengIndex = ref(null);
-	const shiIndex = ref(null);
-	const quIndex = ref(null);
-
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
+	const areaSelectPop = ref(false);
 
+	const tabIndex = ref(0);
 
+	const ifJiesuan = ref(false);
+	const cardNo = ref('');
+	const areaAll = ref('');
+	const shengCode = ref(null);
+	const shiCode = ref(null);
+	const shengName = ref('');
+	const shiName = ref('');
 
+	// 他人银行卡输入
+	const otherName = ref('');
+	const otherCertNo = ref('');
+	const idLicenseYxlx = ref(0);
+	const date = ref('');
+	const date2 = ref('');
+
+	//本人银行卡信息
 	const name = ref('');
 	const certNo = ref('');
+	const certValidityType = ref('');
 	const certBeginDate = ref('');
 	const certEndDate = ref('');
-	const cardNo = ref('');
-	const cardNoPlaceholder = ref('输入卡号');
 
 	const closePopupCaogao = () => {
 		popupCaogao.value.close()
@@ -237,14 +235,31 @@
 	const bindDateChange2 = (e) => {
 		date2.value = e.detail.value;
 	};
-	const bindDateChange3 = (e) => {
-		date3.value = e.detail.value;
-	};
-	const bindDateChange4 = (e) => {
-		date4.value = e.detail.value;
-	};
 
+	const clickCheckIdCardType = (index) => {
+		if (tabIndex.value == index) return
+		tabIndex.value = index;
 
+		// 公共字段重置
+		cardNo.value = '';
+		areaAll.value = '';
+		shengCode.value = null;
+		shiCode.value = null;
+		shengName.value = '';
+		shiName.value = '';
+		ifJiesuan.value = false;
+
+		if (index === 0) {
+
+		} else {
+			// 切换到“他人银行卡”，重置相关输入
+			otherName.value = '';
+			otherCertNo.value = '';
+			date.value = '';
+			date2.value = '';
+			idLicenseYxlx.value = 0;
+		}
+	}
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -259,24 +274,83 @@
 		areaSelectPop.value = true;
 	};
 	// 处理选项选择
-	const handleOptionSelected = (sheng, shi, qu, allName) => {
-		areaAll.value = allName;
-		shengIndex.value = sheng;
-		shiIndex.value = shi;
-		quIndex.value = qu;
+	const handleOptionSelected = (obj) => {
+		console.log("obj: " + JSON.stringify(obj));
+		areaAll.value = obj.areaAll;
+		shengCode.value = obj.shengCode;
+		shengName.value = obj.shengName;
+		shiCode.value = obj.shiCode;
+		shiName.value = obj.shiName;
 	};
-
-
-	const clickJumpName = () => {
-		addOrUpdateBankCard({ userId: 0, cardNo: cardNo.value }).then(res => {
-			console.log(JSON.stringify(res))
-			if (res.code == 200) {
-				uni.navigateBack({
-					delta: 1
-				});
-			}
-
+	const kaInputMethod = (e) => {
+		// console.log("e.detail.value: " + JSON.stringify(e.detail.value));
+		getCardNoInfo({ cardNo: e.detail.value }).then(res => {
+			// console.log("res: " + JSON.stringify(res));
+			shengCode.value = res.data.provId;
+			shiCode.value = res.data.areaId;
+			shengName.value = res.data.provName;
+			shiName.value = res.data.areaName;
+			areaAll.value = shengName.value + ',' + shiName.value;
 		})
+	}
+
+
+	const clickConfirm = () => {
+		if (!cardNo.value) {
+			toast('请输入卡号');
+			return;
+		}
+		if (!areaAll.value) {
+			toast('请选择银行所在地区');
+			return;
+		}
+
+		if (tabIndex.value === 1) {
+			// 他人银行卡校验
+			if (!otherName.value) {
+				toast('请输入持卡人姓名');
+				return;
+			}
+			if (!otherCertNo.value) {
+				toast('请输入持卡人身份证号码');
+				return;
+			}
+			if (!date.value) {
+				toast('请选择证件有效期起始日');
+				return;
+			}
+			if (idLicenseYxlx.value === 0 && !date2.value) {
+				toast('请选择证件有效期截止日');
+				return;
+			}
+		}
+
+		let params = {
+			bankCardType: tabIndex.value === 0 ? '04' : '05', // 04-本人 05-他人
+			cardNo: cardNo.value,
+			provId: shengCode.value,
+			areaId: shiCode.value,
+			provName: shengName.value,
+			areaName: shiName.value,
+			cardName: tabIndex.value === 0 ? name.value : otherName.value,
+			certNo: tabIndex.value === 0 ? certNo.value : otherCertNo.value,
+			certValidityType: tabIndex.value === 0 ? certValidityType.value : (idLicenseYxlx.value === 1 ? '1' : '0'), // 1-长期 0-非长期
+			certBeginDate: tabIndex.value === 0 ? certBeginDate.value : date.value,
+			certEndDate: tabIndex.value === 0 ? (certEndDate.value === '长期' ? '' : certEndDate.value) : (idLicenseYxlx.value === 1 ? '' : date2.value),
+			isSettleDefault: ifJiesuan.value ? 'Y' : 'N' //是否是默认卡 N-不是默认卡 Y-默认卡
+		};
+		console.log("params: " + JSON.stringify(params));
+
+		addBankCard(params).then(res => {
+			if (res.code == 200) {
+				toast('保存成功');
+				uni.navigateBack({ delta: 1 });
+			} else {
+				toast(res.msg || '保存失败');
+			}
+		}).catch(() => {
+			toast('网络异常，请稍后重试');
+		});
 	};
 
 	onMounted(() => {
@@ -285,22 +359,14 @@
 	});
 	onLoad(() => {
 		queryRealNameInfo().then(res => {
-			console.log(JSON.stringify(res))
 			let realNameInfoVO = res.data.realNameInfoVO;
 			let settlementCardVO = res.data.settlementCardVO;
 			if (realNameInfoVO) {
 				name.value = realNameInfoVO.name;
 				certNo.value = realNameInfoVO.certNo;
 				certBeginDate.value = realNameInfoVO.certBeginDate;
+				certValidityType.value = realNameInfoVO.certValidityType;
 				certEndDate.value = !realNameInfoVO.certEndDate ? '长期' : realNameInfoVO.certEndDate;
-			}
-			if (settlementCardVO) {
-				if (!settlementCardVO.cardName) {
-					cardNoPlaceholder.value = '输入卡号';
-				} else {
-					cardNoPlaceholder.value = settlementCardVO.cardName;
-					cardNo.value = '';
-				}
 			}
 		})
 	});
@@ -318,19 +384,22 @@
 
 		.view-header {
 			width: 750rpx;
-			// height: 206rpx;
 			flex: 0 0 206rpx;
-			padding-top: 80rpx;
+			padding-top: 126rpx;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: row;
-			align-items: center;
+			// align-items: center;
+			justify-content: center;
 			border-bottom: 4rpx solid #F3F3F3;
+			position: relative;
 
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				left: 16rpx;
+				top: 118rpx;
+				position: absolute;
 			}
 
 			.title-text {
@@ -338,7 +407,6 @@
 				font-size: 34rpx;
 				color: #2C2E3B;
 				line-height: 34rpx;
-				margin-left: 244rpx;
 			}
 		}
 
@@ -472,11 +540,13 @@
 						height: 30rpx;
 						background: #EFEFEF;
 						border-radius: 50%;
+						margin-right: 6rpx;
 					}
 
 					.jiesuan-selected {
 						width: 30rpx;
 						height: 30rpx;
+						margin-right: 6rpx;
 					}
 				}
 			}

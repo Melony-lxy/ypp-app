@@ -45,6 +45,8 @@ const user = {
 		status: storage.get(constant.status),
 		ifSpecial: storage.get(constant.ifSpecial),
 		rewardPoint: storage.get(constant.rewardPoint),
+		
+		 // 0 -个人 1-商家
 		businessType: storage.get(constant.businessType)
 	},
 

@@ -41,18 +41,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-	import {
-		regionsList
-	} from '/enum/regionsEnum.js'
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { regionsList } from '/enum/regionsEnum.js'
 
 	const props = defineProps({
 		shengCode: {
@@ -81,9 +72,6 @@
 	const shengCode = ref('');
 	const shiCode = ref('');
 	const quCode = ref('');
-	const shengIndex = ref(null);
-	const shiIndex = ref(null);
-	const quIndex = ref(null);
 	const areaAll = ref('');
 	const areaTab = ref(0);
 
@@ -97,28 +85,22 @@
 		if (areaTab.value == 0) {
 			shengName.value = name;
 			shengCode.value = val;
-			shengIndex.value = index;
 			shiList.value = shengList.value[index].items;
 			shiName.value = '';
-			shiIndex.value = null;
 			quName.value = '';
-			quIndex.value = null;
 			areaTab.value = 1;
 		} else if (areaTab.value == 1) {
 			shiName.value = name;
 			shiCode.value = val;
-			shiIndex.value = index;
 			quList.value = shiList.value[index].items;
 			quName.value = '';
-			quIndex.value = null;
 			areaTab.value = 2;
 		} else if (areaTab.value == 2) {
 			quName.value = name;
 			quCode.value = val;
-			quIndex.value = index;
 			areaAll.value = '';
 			areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
-			
+
 			areaTab.value = 0;
 			let obj = {
 				shengCode: shengCode.value,

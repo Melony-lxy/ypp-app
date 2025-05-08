@@ -47,6 +47,14 @@ export function personalAccountOpeningAndAccountSet(data) {
 		data: data
 	})
 }
+//  企业用户基本信息开户及入驻
+export function businessAccountOpeningAndAccountSet(data) {
+	return request({
+		url: '/pay/pays/user/businessAccountOpeningAndAccountSet',
+		method: 'post',
+		data
+	})
+}
 //账户余额查询
 export function balanceQuery(data) {
 	return request({
@@ -85,6 +93,30 @@ export function addOrUpdateBankCard(data) {
 		url: '/pay/pays/user/addOrUpdateBankCard',
 		method: 'post',
 		data: data
+	})
+}
+//  添加银行卡
+export function addBankCard(data) {
+	return request({
+		url: '/pay/pays/user/addBankCard',
+		method: 'post',
+		data
+	})
+}
+//  添加银行卡
+export function querySelfBankCard(data) {
+	return request({
+		url: '/pay/pays/user/querySelfBankCard',
+		method: 'post',
+		data
+	})
+}
+//  自动识别银行卡信息
+export function getCardNoInfo(data) {
+	return request({
+		url: '/pay/bankCard/noToken/getCardNoInfo',
+		method: 'post',
+		data
 	})
 }
 // 账户流水查询

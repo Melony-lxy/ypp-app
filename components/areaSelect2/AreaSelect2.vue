@@ -11,52 +11,30 @@
 					<text class="text-zuanze-zhan" @click="areaTab=0">{{shengName||'省份'}}</text>
 					<image class="image-kuozhan" src="/static/images/head/yellow_kuozhan.png"></image>
 					<text class="text-zuanze-zhan" @click="areaTab=1">{{shiName||'城市'}}</text>
-					<!-- <image class="image-kuozhan" src="/static/images/head/yellow_kuozhan.png"></image>
-					<text class="text-zuanze-zhan" @click="areaTab=2">{{quName||'地区'}}</text> -->
 				</view>
 				<text class="text-little-mz" v-show="areaTab==0">选择省份</text>
 				<view class="view-select-box" v-show="areaTab==0">
-					<view class="view-select-little-box" v-for="(item,index) in shengList" :key="index"
-						@click="clickXzdq(index,item.name,item.val)">
-						<text class="text-select-little"
-							:class="shengCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
+					<view class="view-select-little-box" v-for="(item,index) in shengList" :key="index" @click="clickXzdq(index,item.name,item.val)">
+						<text class="text-select-little" :class="shengCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
 						<image class="image-select-little" src="/static/images/user/enter.png" />
 					</view>
 				</view>
 				<text class="text-little-mz" v-show="areaTab==1">选择城市</text>
 				<view class="view-select-box" v-show="areaTab==1">
-					<view class="view-select-little-box" v-for="(item,index) in shiList" :key="index"
-						@click="clickXzdq(index,item.name,item.val)">
-						<text class="text-select-little"
-							:class="shiCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
+					<view class="view-select-little-box" v-for="(item,index) in shiList" :key="index" @click="clickXzdq(index,item.name,item.val)">
+						<text class="text-select-little" :class="shiCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
 						<image class="image-select-little" src="/static/images/user/enter.png" />
 					</view>
 				</view>
-				<!-- <text class="text-little-mz" v-show="areaTab==2">选择地区</text>
-				<view class="view-select-box" v-show="areaTab==2">
-					<view class="view-select-little-box" v-for="(item,index) in quList" :key="index" @click="clickXzdq(index,item.name,item.val)">
-						<text class="text-select-little" :class="quCode==item.val?'text-select-little-selected':''">{{item.name}}</text>
-						<image class="image-select-little" src="/static/images/user/enter.png" />
-					</view>
-				</view> -->
 			</view>
 		</uni-popup>
 	</view>
 </template>
 
 <script setup>
-	import {
-		ref,
-		computed,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-	import {
-		regionsList
-	} from '/enum/regionsEnum.js'
+	import { ref, computed, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { regionsList } from '/enum/regionsEnum.js'
 
 	const props = defineProps({
 		shengCode: {
@@ -72,18 +50,12 @@
 
 	const shengList = ref([]);
 	const shiList = ref([]);
-	// const quList = ref([]);
 	const popupArea = ref(null);
 	const regions = ref(regionsList);
 	const shengName = ref('');
 	const shiName = ref('');
-	// const quName = ref('');
 	const shengCode = ref('');
 	const shiCode = ref('');
-	// const quCode = ref('');
-	const shengIndex = ref(null);
-	const shiIndex = ref(null);
-	// const quIndex = ref(null);
 	const areaAll = ref('');
 	const areaTab = ref(0);
 
@@ -97,19 +69,14 @@
 		if (areaTab.value == 0) {
 			shengName.value = name;
 			shengCode.value = val;
-			shengIndex.value = index;
 			shiList.value = shengList.value[index].items;
 			shiName.value = '';
-			shiIndex.value = null;
 			areaTab.value = 1;
 		} else if (areaTab.value == 1) {
 			shiName.value = name;
 			shiCode.value = val;
-			shiIndex.value = index;
-			// quList.value = shiList.value[index].items;
 			areaAll.value = '';
 			areaAll.value = shengName.value + ',' + shiName.value;
-			
 			let obj = {
 				shengCode: shengCode.value,
 				shengName: shengName.value,
@@ -118,10 +85,10 @@
 				areaAll: areaAll.value
 			}
 			emit('optionSelected', obj);
-			
+
 			areaTab.value = 0;
 			popupArea.value.close();
-		}  else {}
+		} else {}
 	};
 
 	const changePop = (e) => {
@@ -129,7 +96,6 @@
 			emit('close');
 		}
 	}
-
 
 	onLoad(() => {
 		shengList.value = regions.value;
@@ -152,20 +118,7 @@
 					shiName.value = p.name;
 				}
 			})
-		} 
-		// else {
-		// 	quList.value = shiList.value[0].items;
-		// }
-		// if (props.quCode) {
-		// 	quList.value.forEach(p => {
-		// 		if (props.quCode == p.val) {
-		// 			quName.value = p.name;
-		// 			quCode.value = p.val;
-		// 		}
-		// 	})
-		// }
-
-
+		}
 	});
 	onMounted(() => {
 		clickAreaOpen();
