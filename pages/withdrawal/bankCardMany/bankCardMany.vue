@@ -5,14 +5,15 @@
 			<view class="view-txyhk">提现银行卡</view>
 		</view>
 		<view class="view-body">
-			<view class="view-ka" v-for="(item,index) in bankCardList">
+			<view class="view-ka" v-for="(item,index) in bankCardList" :style="{background: item.backgroundColor}">
 				<label class="label-mrtxk" v-if="item.isSettleDefault==='Y'">默认提现卡</label>
 				<view class="view-yhbz">
-					<image class="image-yhb" :src="item.logo"></image>
+					<image class="image-yhb" :src="item.backgroundImageUrl"></image>
 					<view>{{item.bankName}}</view>
 				</view>
 				<view class="view-cxk">储蓄卡</view>
 				<view class="view-kh">•••• •••• •••• {{item.cardNo.slice(-4)}}</view>
+				<image :src="item.backgroundImageUrl" class="image-bank-biao" mode="heightFix"></image>
 			</view>
 			<view class="view-tjyhk" @click="clickJumpBand">
 				<image class="image-add" src="/static/images/withdrawal/add-banknote.png"></image>
@@ -105,7 +106,7 @@
 
 			.view-ka {
 				height: 220rpx;
-				background: #E45256;
+				background: green;
 				border-radius: 12rpx;
 				margin: 20rpx 28rpx;
 				display: flex;
@@ -113,6 +114,7 @@
 				position: relative;
 				flex-grow: 0;
 				flex-shrink: 0;
+				overflow: hidden;
 
 				.label-mrtxk {
 					width: 162rpx;
@@ -129,6 +131,7 @@
 					position: absolute;
 					right: 0;
 					top: 0;
+					z-index: 10;
 				}
 
 				.view-yhbz {
@@ -145,7 +148,8 @@
 						width: 64rpx;
 						height: 64rpx;
 						margin-right: 16rpx;
-						border: 1rpx solid;
+						background: #FFFFFF;
+						border-radius: 40rpx;
 					}
 				}
 
@@ -168,6 +172,16 @@
 					line-height: 34rpx;
 					display: flex;
 					align-items: center;
+				}
+
+				.image-bank-biao {
+					position: absolute;
+					height: 140%;
+					opacity: 0.1;
+					right: 20rpx;
+					z-index: 1;
+					top: -20%;
+					filter: brightness(0) invert(1);
 				}
 			}
 
