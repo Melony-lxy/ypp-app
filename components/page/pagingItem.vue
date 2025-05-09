@@ -23,7 +23,7 @@
 						<view class="text-price-zx">¥{{item.brief[0].price}}</view>
 						<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
 					</view>
-					<view class="text-little-trey">{{item.time}} 来源:网络</view>
+					<view class="text-little-trey">{{item.timeSpan}} 来源:网络</view>
 				</view>
 				<view class="view-box one-image-style" v-if="item.imageLinks&&item.imageLinks.length===1" @click="goToDetail(item)">
 					<image class="image-teizi" v-if="item.status" :src="item.status==='已成交'?'/static/images/realTimeInfo/already-transacted.png':'/static/images/realTimeInfo/removed-post.png'"></image>
@@ -35,7 +35,7 @@
 							<view class="text-price-zx">¥{{item.brief[0].price}}</view>
 							<view class="text-price-zx">数量{{item.brief[0].quantity}}</view>
 						</view>
-						<view class="text-little-trey">{{item.time}} 来源:网络</view>
+						<view class="text-little-trey">{{item.timeSpan}} 来源:网络</view>
 					</view>
 					<image class="image-pic-1" style="flex-grow: 0; flex-shrink: 0;" :src="item.imageLinks[0]" mode="aspectFill"></image>
 				</view>
@@ -51,7 +51,7 @@
 					<view class="view-image-list">
 						<image class="image-pic-many" :src="ima" v-for="ima in item.imageLinks.slice(0, 3)" mode="aspectFill"></image>
 					</view>
-					<view class="text-little-trey">{{item.time}} 来源:网络</view>
+					<view class="text-little-trey">{{item.timeSpan}} 来源:网络</view>
 				</view>
 			</view>
 		</z-paging>

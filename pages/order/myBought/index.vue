@@ -359,9 +359,9 @@
 	<!-- 选择售后类型pop -->
 	<SelectAfterSalesTypePop v-if="isShowAfterSales" ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
 	
-	<!-- 期货提示pop -->
+	<!-- 预售提示pop -->
 	<custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
-	  当前商品为期货，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
+	  当前商品为预售，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
 	</custom-confirm>
   </view>
 </template>
@@ -755,7 +755,7 @@ const currentCargoDom = ref(null)
 const _sentExpireTime = ref('')
 const remindDeliverGoods = async(item) => {
    const { orderCode, nowTimeStamp, sentExpireTimeStamp, currentCargoStatus, sentExpireTime } = item
-   if(currentCargoStatus) { //期货
+   if(currentCargoStatus) { //预售
 	 const days = diffTime(nowTimeStamp, sentExpireTimeStamp).d
 	 if(days >= 2) {
 		 _sentExpireTime.value = moment(sentExpireTime).format('YYYY年MM月DD日')

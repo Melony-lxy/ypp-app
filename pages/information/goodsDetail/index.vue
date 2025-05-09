@@ -86,7 +86,7 @@
           <view class="label">发货</view>
           <view class="value">
 		    {{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}
-		    <view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间: {{ dataObj.lastSentDate ? `${dataObj.lastSentDate}之后` : `订单交易后${dataObj.lastSentDays}天内`}}</view>
+		    <view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间: {{ dataObj.lastSentDate ? `${dataObj.lastSentDate}之前` : `订单交易后${dataObj.lastSentDays}天内`}}</view>
 		  </view>
         </view>
 		
@@ -304,7 +304,7 @@ const map_productCondition = ref({
 //当前货物状态
 const map_currentCargoStatus = ref({
 	0: '现货',
-	1: '期货'
+	1: '预售'
 })
 //发货方式
 const map_delivery = ref( {

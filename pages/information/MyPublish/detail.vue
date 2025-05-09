@@ -481,7 +481,7 @@
 	const cargoTabMenuList = ref(['最晚发货时间', '最晚发货日期'])
 	const cargoStatusList = ref([
 		{ name: '现货', value: 0 },
-		// {name: '期货 ', value: 1 },
+		// {name: '预售 ', value: 1 },
 	])
 	// const agreeDeal = ref(true)
 	const progressList = ref([5, 10, 15]) //5, 10, 15, 20
@@ -858,8 +858,8 @@
 				{ value: identifyQuantity, msg: '请输入数量' },
 				{ value: productName, msg: '' },
 				{ value: agreeMarginRules, msg: '请同意保证金规则' },
-				{ value: (formData.value.currentCargoStatus == 1) ? (formData.value.lastSentDays || formData.value.lastSentDate) : true, msg: '请输入期货最晚发货天数或时间' },
-				{ value: formData.value.lastSentDays ? (formData.value.lastSentDays * 1 <= 90) : true, msg: '期货最长发货时间90天' },
+				{ value: (formData.value.currentCargoStatus == 1) ? (formData.value.lastSentDays || formData.value.lastSentDate) : true, msg: '请输入预售最晚发货天数或时间' },
+				{ value: formData.value.lastSentDays ? (formData.value.lastSentDays * 1 <= 90) : true, msg: '预售最长发货时间90天' },
 				{ value: shippingProvince, msg: '请选择发货地区' },
 				{ value: validityPeriod, msg: '请输入有效期时间' },
 				{ value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
@@ -1134,7 +1134,7 @@
 		if (e.orderType == 1 || e.orderType == 4) {
 			cargoStatusList.value = [
 				{ name: '现货', value: 0 },
-				{ name: '期货 ', value: 1 }
+				{ name: '预售 ', value: 1 }
 			]
 			startDate.value = moment().format('YYYY-MM-DD')
 			endDate.value = moment().add(90, 'days').format('YYYY-MM-DD')

@@ -22,7 +22,7 @@
 					<view class="descDetails" v-if="item.descDetails">{{ item.descDetails }}</view>
 				</view>
 			</template>
-			<view class="view-time">7天前</view>
+			<view class="view-time">{{item.timeSpan}}</view>
 			<!--    <view class="role-panel">
         <view class="role-cell">
           <view class="avatar">

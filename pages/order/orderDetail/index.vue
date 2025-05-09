@@ -26,7 +26,7 @@
         <view class="address">{{ dataInfo.address }}</view>
         <view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
 		<view v-if="dataInfo.currentCargoStatus" style="font-size:24rpx;color: #BF7D2B; margin: 10rpx 0 0 30rpx;">
-			该商品为期货，最晚发货时间: 
+			该商品为预售，最晚发货时间: 
 			{{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') 
 									   : (dataInfo.lastSentDate ? dataInfo.lastSentDate : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')) }}
 		</view>
@@ -339,9 +339,9 @@
   <EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
   <!-- 选择售后类型pop -->
   <SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)" @closePop="isShowAfterSales=false" />
-  <!-- 期货提示pop -->
+  <!-- 预售提示pop -->
   <custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
-    当前商品为期货，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
+    当前商品为预售，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
   </custom-confirm>
   </view>
 </template>
@@ -409,7 +409,7 @@ const currentCargoDom = ref(null)
 const _sentExpireTime = ref('')
 const remindDeliverGoods = async(item) => {
 	const { orderCode, nowTimeStamp, sentExpireTimeStamp, currentCargoStatus, sentExpireTime } = item
-	if(currentCargoStatus) { //期货
+	if(currentCargoStatus) { //预售
 		 const days = diffTime(nowTimeStamp, sentExpireTimeStamp).d
 		 if(days >= 2) {
 			 _sentExpireTime.value = moment(sentExpireTime).format('YYYY年MM月DD日')
