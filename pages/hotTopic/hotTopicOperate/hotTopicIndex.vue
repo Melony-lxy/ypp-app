@@ -103,7 +103,7 @@
 							</view>
 							<view class="view-hezi" style="margin-top: 20rpx;">
 								<view class=" view-red">¥{{item.unitPrice}}</view>
-								<view class="view-grey">{{item.quantity}}{{item.unitPrice}}</view>
+								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 							</view>
 						</view>
 
@@ -491,23 +491,32 @@
 			year.value = Number(options.year || '0');
 			productHeaderPic.value = options.productHeaderPic;
 			coinPublishVo.value = options.coinPublishVo;
-			// coinPublishVo.value = JSON.parse(decodeURIComponent(options.coinPublishVo));
-			// console.log("coinPublishVo.value: " + coinPublishVo.value);
-			// console.log("publishGoldCoinItemDTO.value.categoryId: " + publishGoldCoinItemDTO.value.categoryId);
-
 		}
+
+		let params = {
+			productCategoryId: productCategoryId.value
+		}
+		if (moneyType.value === 'coin') {
+			params = {
+				productCategoryId: productCategoryId.value,
+				year: year.value,
+				categoryId: categoryId.value,
+				specificationsName: specificationsName.value
+			}
+		}
+		getHotPrice(params).then(res => {
+			hotPrice.value = res.data.price;
+			hotLabel.value = res.data.label;
+			hotDate.value = res.data.date;
+			hotCurrency.value = res.data.currency;
+		});
 
 
 		if (moneyType.value === 'banknote') {
 			getUserHotTagMethod();
 			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
-		getHotPrice({ productCategoryId: productCategoryId.value }).then(res => {
-			hotPrice.value = res.data.price;
-			hotLabel.value = res.data.label;
-			hotDate.value = res.data.date;
-			hotCurrency.value = res.data.currency;
-		});
+
 	});
 	onUnload(() => {
 		if (moneyType.value === 'banknote') {

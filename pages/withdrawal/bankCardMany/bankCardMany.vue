@@ -5,7 +5,7 @@
 			<view class="view-txyhk">提现银行卡</view>
 		</view>
 		<view class="view-body">
-			<view class="view-ka" v-for="(item,index) in bankCardList" :style="{background: item.backgroundColor}">
+			<view class="view-ka" v-for="(item,index) in bankCardList" :style="{background: item.backgroundColor}" @click="clickJumpDetail(item)">
 				<label class="label-mrtxk" v-if="item.isSettleDefault==='Y'">默认提现卡</label>
 				<view class="view-yhbz">
 					<image class="image-yhb" :src="item.backgroundImageUrl"></image>
@@ -34,30 +34,36 @@
 		uni.navigateBack({
 			delta: 1
 		})
-	}
+	};
 	const clickJumpBand = () => {
-		console.log('几哪里了');
+		console.log("businessType.value: " + JSON.stringify(businessType.value));
 		if (!businessType.value || businessType.value == 0) {
 			uni.navigateTo({
 				url: '/pages/information/personalBankCard/index'
 			})
-		} else if (businessType.value == 0) {
+		} else if (businessType.value == 1) {
 			uni.navigateTo({
 				url: '/pages/information/enterpriseBankCard/index'
 			})
 		}
-	}
-	onShow(() => {
+	};
+	const clickJumpDetail = (item) => {
+		console.log("item: " + JSON.stringify(item));
+		let bankStr = encodeURIComponent(JSON.stringify(item))
+		uni.navigateTo({
+			url: `/pages/withdrawal/bankCardOne/bankCardOne?bankStr=${bankStr}`
+		})
+	};
+	const findBankCardList = () => {
 		querySelfBankCard({}).then(res => {
-			console.log("res: " + JSON.stringify(res));
 			bankCardList.value = res.data;
 		})
+	};
+	onShow(() => {
+		findBankCardList();
 	});
 	onLoad(() => {
-		querySelfBankCard({}).then(res => {
-			console.log("res: " + JSON.stringify(res));
-			bankCardList.value = res.data;
-		})
+		findBankCardList();
 	});
 </script>
 

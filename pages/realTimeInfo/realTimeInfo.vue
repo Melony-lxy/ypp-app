@@ -17,13 +17,14 @@
 			<view class="view-tab-box">
 				<view v-for="(item,index) in tabList">
 					<view class="view-little-box" @click="checkTab(index)" v-if="index===0">
-						<image style="height: 48rpx;" src="/static/images/realTimeInfo/snake-select.png" mode="heightFix"></image>
+						<image style="height: 48rpx;" src="/static/images/realTimeInfo/loong-select.png" mode="heightFix"></image>
 						<view class="view-text-op" :class="selectTab===index?'text-selected':'text-unselected'">{{item.name}}
 							<view v-if="selectTab===index" class="view-select-yellow" :style="selectStyle"></view>
 						</view>
 					</view>
 					<view class="view-little-box" @click="checkTab(index)" v-if="index===1">
-						<image style="height: 48rpx;" src="/static/images/realTimeInfo/loong-select.png" mode="heightFix"></image>
+						
+						<image style="height: 48rpx;" src="/static/images/realTimeInfo/snake-select.png" mode="heightFix"></image>
 						<view class="view-text-op" :class="selectTab===index?'text-selected':'text-unselected'">{{item.name}}
 							<view v-if="selectTab===index" class="view-select-yellow" :style="selectStyle"></view>
 						</view>

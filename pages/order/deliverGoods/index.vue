@@ -39,7 +39,7 @@
 		<block v-if="orderSource === '006'">
 		  <view class="publish-pro-info" @click="goToPublishDetail">
 		    <view class="img-box">
-		     <image class="img" :src="imageList[0]" mode="aspectFit"></image>
+		     <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
 		    </view>
 		    <view class="right-info">
 		      <view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />

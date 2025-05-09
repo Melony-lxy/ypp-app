@@ -4,11 +4,11 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定个人银行卡</text>
 		</view>
-		<text class="view-tab-title">选择绑定类型</text>
+		<!-- <text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
 			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">本人银行卡</text>
 			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">他人银行卡</text>
-		</view>
+		</view> -->
 
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
@@ -182,9 +182,9 @@
 		let day = date.getDate();
 
 		if (type === 'start') {
-			year = year - 60;
+			year = year - 100;
 		} else if (type === 'end') {
-			year = year + 2;
+			year = year + 100;
 		}
 		month = month > 9 ? month : '0' + month;
 		day = day > 9 ? day : '0' + day;
@@ -249,16 +249,13 @@
 		shiName.value = '';
 		ifJiesuan.value = false;
 
-		if (index === 0) {
+		// 切换到“他人银行卡”，重置相关输入
+		otherName.value = '';
+		otherCertNo.value = '';
+		date.value = '';
+		date2.value = '';
+		idLicenseYxlx.value = 0;
 
-		} else {
-			// 切换到“他人银行卡”，重置相关输入
-			otherName.value = '';
-			otherCertNo.value = '';
-			date.value = '';
-			date2.value = '';
-			idLicenseYxlx.value = 0;
-		}
 	}
 
 	const clickBack = () => {
@@ -275,7 +272,7 @@
 	};
 	// 处理选项选择
 	const handleOptionSelected = (obj) => {
-		console.log("obj: " + JSON.stringify(obj));
+		// console.log("obj: " + JSON.stringify(obj));
 		areaAll.value = obj.areaAll;
 		shengCode.value = obj.shengCode;
 		shengName.value = obj.shengName;
@@ -341,10 +338,14 @@
 		};
 		console.log("params: " + JSON.stringify(params));
 
+
+
 		addBankCard(params).then(res => {
 			if (res.code == 200) {
 				toast('保存成功');
-				uni.navigateBack({ delta: 1 });
+				uni.navigateBack({
+					delta: 1
+				});
 			} else {
 				toast(res.msg || '保存失败');
 			}

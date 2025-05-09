@@ -87,12 +87,12 @@
 					<view>出售</view>
 				</view>
 				<view class="center-style view-cs-qg-rate">
-					<view>20.00%</view>
+					<view>{{purchasePct}}</view>
 					<view class="center-style" style="flex: 1; margin: 0 4rpx;">
-						<view class="line-blue" style="width: 20%;"></view>
-						<view class="line-red" style="width: 80%;"></view>
+						<view class="line-blue" :style="{width: purchasePct}"></view>
+						<view class="line-red" :style="{width: sellPct}"></view>
 					</view>
-					<view>80.00%</view>
+					<view>{{sellPct}}</view>
 				</view>
 			</view>
 
@@ -150,6 +150,8 @@
 	const productName = ref('');
 	const productCategoryType = ref('');
 	const panPublishVo = ref(null);
+	const purchasePct = ref(null);
+	const sellPct = ref(null);
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -480,7 +482,9 @@
 				} else {
 					ifUp.value = 2;
 				};
-				productCategoryType.value = obj.productCategoryType;;
+				productCategoryType.value = obj.productCategoryType;
+				purchasePct.value = obj.purchasePct;
+				sellPct.value = obj.sellPct;
 				openDesc.value = obj.dayK.f1;
 				closeDesc.value = obj.dayK.f2;
 				lowestDesc.value = obj.dayK.f4;

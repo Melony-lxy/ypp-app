@@ -127,3 +127,19 @@ export function queryAccountFlow(data) {
 		data: data
 	})
 }
+// 更改默认银行卡
+export function changeDefaultBankCard(data) {
+	return request({
+		url: '/pay/pays/user/changeDefaultBankCard',
+		method: 'post',
+		data: data
+	})
+}
+// 解绑银行卡
+export function unlinkBankCard(data) {
+	return request({
+		url: '/pay/pays/user/unlinkBankCard',
+		method: 'post',
+		data: data
+	})
+}

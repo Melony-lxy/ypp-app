@@ -2,12 +2,8 @@
 
 艺品会安卓/iOS项目
 
-
-
 架构 
 vue3  scss  组合式编程   uniapp
-
-
 
 代码提交
 git add .
@@ -33,7 +29,6 @@ git branch -D test_ys
 git push origin --delete test_ys
 
 
-
 前端接入三方功能与插件：
 1.汇付天下支付
 2.openinstall app裂变分享
@@ -50,3 +45,9 @@ npm install mitt
 2.安装腾讯云聊天
 npm init -y
 npm i @tencentcloud/chat-uikit-uniapp unplugin-vue2-script-setup
+
+
+常用方法
+1.加密解密
+let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
+panPublishVo.value = JSON.parse(decodeURIComponent(options.panPublishVo));

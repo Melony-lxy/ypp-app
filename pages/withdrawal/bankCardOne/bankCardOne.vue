@@ -1,30 +1,70 @@
 <template>
 	<view class="view-bankcard-one">
 		<view class="view-head">
-			<image class="image-back" src="/static/images/head/back_image.png"></image>
+			<image class="image-back" @click="clickBack" src="/static/images/head/back_image.png"></image>
 			<view class="view-txyhk">提现银行卡</view>
-			<view class="view-jcbd">解除绑定</view>
+			<view class="view-jcbd" @click="clickUnbind">解除绑定</view>
 		</view>
-		<view class="view-ka">
-			<label class="label-mrtxk">默认提现卡</label>
+		<view class="view-ka" :style="{background: bankVo?.backgroundColor}">
+			<label class="label-mrtxk" v-if="isSettleDefault">默认提现卡</label>
 			<view class="view-yhbz">
-				<image class="image-yhb"></image>
+				<image class="image-yhb" :src="bankVo?.backgroundImageUrl"></image>
 				<view>招商银行</view>
 			</view>
 			<view class="view-cxk">储蓄卡</view>
-			<view class="view-kh">•••• •••• •••• •••• 6788</view>
+			<view class="view-kh" v-if="!ifSHowWan">•••• •••• •••• {{bankVo?.cardNo.slice(-4)}}</view>
+			<view class="view-kh" v-if="ifSHowWan">{{ bankVo?.cardNo ? bankVo.cardNo.replace(/(.{4})/g, '$1 ') : '' }}</view>
+			<image :src="bankVo?.backgroundImageUrl" class="image-bank-biao" mode="heightFix"></image>
 		</view>
-		<view class="view-mr">
-			<image class="image-dui" src="/static/images/pay/dui_select.png"></image>
+		<view class="view-mr" v-if="!isSettleDefault" @click="clickSetDefault">
 			<image class="image-dui" src="/static/images/pay/yuan_unselect.png"></image>
 			<view class="view-sztxk">设置为默认提现卡</view>
 		</view>
-		<view class="view-ckkh">查看完整卡号</view>
+		<view class="view-ckkh" @click="clickOpenKh">查看完整卡号</view>
 	</view>
 </template>
 
 <script setup>
+	import { ref, computed } from 'vue';
+	import { onShow, onLoad } from "@dcloudio/uni-app";
+	import { changeDefaultBankCard, unlinkBankCard } from '@/api/pay/pay.js';
 
+	const bankVo = ref(null);
+	const ifSHowWan = ref(false);
+	const isSettleDefault = ref(false);
+
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		})
+	};
+
+	const clickSetDefault = () => {
+		changeDefaultBankCard({ cardNo: bankVo.value.cardNo }).then(res => {
+			if (res.code == 200) {
+				isSettleDefault.value = true;
+			}
+		})
+	};
+	const clickUnbind = () => {
+		if (isSettleDefault.value) {
+			uni.showToast({ icon: 'none', title: '默认卡不能解绑' });
+			return;
+		}
+		unlinkBankCard({ cardNo: bankVo.value.cardNo }).then(res => {
+			if (res.code == 200) {
+				clickBack();
+			}
+		})
+	};
+	const clickOpenKh = () => {
+		ifSHowWan.value = true;
+	};
+	onLoad((options) => {
+		bankVo.value = JSON.parse(decodeURIComponent(options.bankStr));
+		isSettleDefault.value = bankVo.value.isSettleDefault == 'Y' ? true : false;
+		console.log("bankVo.value: " + JSON.stringify(bankVo.value));
+	});
 </script>
 
 <style scoped lang="scss">
@@ -95,6 +135,7 @@
 				position: absolute;
 				right: 0;
 				top: 0;
+				z-index: 10;
 			}
 
 			.view-yhbz {
@@ -111,7 +152,9 @@
 					width: 64rpx;
 					height: 64rpx;
 					margin-right: 16rpx;
-					border: 1rpx solid;
+					// border: 1rpx solid;
+					border-radius: 100%;
+					background: #FFFFFF;
 				}
 			}
 
@@ -134,6 +177,16 @@
 				line-height: 34rpx;
 				display: flex;
 				align-items: center;
+			}
+
+			.image-bank-biao {
+				position: absolute;
+				height: 140%;
+				opacity: 0.1;
+				right: 20rpx;
+				z-index: 1;
+				top: -20%;
+				filter: brightness(0) invert(1);
 			}
 		}
 

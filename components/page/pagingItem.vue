@@ -11,7 +11,7 @@
 				<image class="image-rmb-big" src="/static/images/realTimeInfo/rmb-big.png" />
 				<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
 				<view class="view-time">{{hotLabel}} {{hotDate}}</view>
-				<label class="label-ckgd" @click="clickJumpPrice">查看更多</label>
+				<label class="label-ckgd" @click="clickJumpPrice">价格表</label>
 			</view>
 			<view v-for="(item,index) in virtualList">
 				<view class="view-box other-image-style" v-if="!item.imageLinks||item.imageLinks.length===0" @click="goToDetail(item)">
@@ -252,7 +252,7 @@
 			border-radius: 24rpx;
 			font-weight: 600;
 			font-size: 24rpx;
-			color: #FFFFFF;
+			color: #FF5500;
 			line-height: 24rpx;
 			display: flex;
 			align-items: center;

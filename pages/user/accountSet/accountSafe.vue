@@ -164,14 +164,20 @@
 	};
 
 	const clickBdyhk = () => {
-		if (!finishLevel.value || finishLevel.value == 1) {
-			popupYhk.value.open()
-		} else {
-			uni.navigateTo({
-				// url: '/pages/information/personalBankCard/index'
-				url: '/pages/withdrawal/bankCardMany/bankCardMany'
-			});
-		}
+		uni.navigateTo({
+			url: '/pages/withdrawal/bankCardMany/bankCardMany'
+		});
+		// if (!finishLevel.value || finishLevel.value == 1) {
+		// 	popupYhk.value.open()
+		// } else if (finishLevel.value == 3) {
+		// 	uni.navigateTo({
+		// 		url: '/pages/withdrawal/bankCardMany/bankCardMany'
+		// 	});
+		// } else if (finishLevel.value == 2) {
+		// 	uni.navigateTo({
+		// 		url: '/pages/information/personalBankCard/index'
+		// 	});
+		// }
 	};
 
 	const clickOpenPhone = (e) => {
