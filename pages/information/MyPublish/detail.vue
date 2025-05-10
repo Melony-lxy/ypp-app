@@ -159,7 +159,7 @@
 						</view>
 					</template>
 
-					<view class="section-card" v-if="tabCategoryType === 'paper_money' && [1,2,4,8,16].includes(orderType)">
+					<view class="section-card" v-if="tabCategoryType === 'paper_money' && [1,4,8,16].includes(orderType)">
 						<view class="title-h2" style="margin-top: 26rpx;">鉴定机构</view>
 						<BanknoteEvaluate ref="banknoteEvaluateDom" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 					</view>
@@ -260,7 +260,7 @@
 				</view>
 
 				<view class="section-card" style="padding-bottom: 4rpx;">
-					<view class="title-h1" style="margin-bottom: 0;">{{ orderType == 2 ? '求购详情' : '发货详情'}}</view>
+					<view class="title-h1" style="margin-bottom: 0;">发货详情</view>
 
 					<view class="fh-item">
 						<view class="left">
@@ -312,11 +312,11 @@
 						</view>
 					</view>
 					<view class="fh-item" v-else>
-						<view class="left">{{ orderType == 2 ? '收货地址' : '发货地区' }}</view>
+						<view class="left">发货地区</view>
 						<view class="right">
 							<view class="select-btn" @click="clickAreaOpen">
 								<text v-if="formData.shippingProvince" style="color: #333;">{{ formData.shippingProvince }} {{ formData.shippingCity }}</text>
-								<text v-else>选择{{ orderType == 2 ? '收货地址' : '发货地区' }}</text>
+								<text v-else>选择发货地区</text>
 								<uni-icons color="#C2C2C2" custom-prefix="custom-icon" type="right" size="18"></uni-icons>
 							</view>
 						</view>
@@ -442,7 +442,7 @@
 	const quIndex = ref(null)
 	const isShowEdit = ref(false)
 	const id = ref('')
-	const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布  2:求购  4:金币的普通发布  8：大盘出售 16大盘求购
+	const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布  4:金币的普通发布  8：大盘出售 16大盘求购
 	const _tradingMarginRatio = ref(5)
 	const initParams = ref(null)
 	const authPopDom = ref(null)
