@@ -60,7 +60,7 @@ const coinList = ref([])
 const _SELECT_INDEX = ref(0) //当前选中的index
 const selectSouvenir = () => {
   uni.navigateTo({
-    url: '/pages/information/MyPublish/souvenirCoin'
+    url: '/pages/publish/myPublish/souvenirCoin'
   })
 }
 const props = defineProps({

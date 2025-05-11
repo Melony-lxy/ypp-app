@@ -241,7 +241,7 @@ const closeHandle = () => {
 
 const goToPublishDetail = () => {
   const { publishId, buyerUserId, sellerUserId, orderStatus } = data.value
-  const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+  const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
   uni.navigateTo({ url })
 }
 

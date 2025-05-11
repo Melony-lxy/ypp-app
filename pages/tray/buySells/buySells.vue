@@ -65,7 +65,7 @@
 	}
 	const clickJumpDetail = (publishId) => {
 		uni.navigateTo({
-			url: `/pages/information/goodsDetail/index?id=${publishId}`
+			url: `/pages/publish/goodsDetail/index?id=${publishId}`
 		})
 	}
 

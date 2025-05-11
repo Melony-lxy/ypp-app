@@ -104,7 +104,7 @@
 						我的议价
 						<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
 					</view>
-					<view class="view-jiayi-little-box" @click="clickJump('/pages/information/MyPublish/index')">
+					<view class="view-jiayi-little-box" @click="clickJump('/pages/publish/myPublish/index')">
 						<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
 						我的发布
 					</view>
@@ -440,11 +440,11 @@
 	const goToProductDetail = (id) => {
 		if (tabType.value === 1) {
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/index?id=${id}`
+				url: `/pages/publish/goodsDetail/index?id=${id}`
 			})
 		} else if (tabType.value === 2) {
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/purchaseIndex?id=${id}`
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${id}`
 			})
 		}
 		

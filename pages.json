@@ -402,67 +402,67 @@
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/index",
+			"path": "pages/publish/myPublish/index",
 			"style": {
 				"navigationBarTitleText": "我的发布"
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/publishSuccess",
+			"path": "pages/publish/myPublish/publishSuccess",
 			"style": {
 				"navigationBarTitleText": "发布成功"
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/detail",
+			"path": "pages/publish/myPublish/detail",
 			"style": {
 				"navigationBarTitleText": "发布详情"
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/purchaseDetail",
+			"path": "pages/publish/myPublish/purchaseDetail",
 			"style": {
 				"navigationBarTitleText": "发布求购"
 			}
 		},
 		{
-			"path": "pages/information/goodsDetail/purchaseIndex",
+			"path": "pages/publish/goodsDetail/purchaseIndex",
 			"style": {
 				"navigationBarTitleText": "求购详情"
 			}
 		},
 		{
-			"path": "pages/information/MyPublish/souvenirCoin",
+			"path": "pages/publish/myPublish/souvenirCoin",
 			"style": {
 				"navigationBarTitleText": "选择纪念币"
 			}
 		},
 		{
-			"path": "pages/information/goodsDetail/index",
+			"path": "pages/publish/goodsDetail/index",
 			"style": {
 				"navigationBarTitleText": "商品详情"
 			}
 		},
 		{
-			"path": "pages/information/goodsDetail/orderConfirm",
+			"path": "pages/publish/goodsDetail/orderConfirm",
 			"style": {
 				"navigationBarTitleText": "确认购买"
 			}
 		},
 		{
-			"path": "pages/information/goodsDetail/saleConfirm",
+			"path": "pages/publish/goodsDetail/saleConfirm",
 			"style": {
 				"navigationBarTitleText": "确认出售"
 			}
 		},
 		{
-			"path": "pages/information/goodsDetail/grailConfirm",
+			"path": "pages/publish/goodsDetail/grailConfirm",
 			"style": {
 				"navigationBarTitleText": "确认大盘内发布"
 			}
 		},
 		{
-			"path": "pages/information/store/index",
+			"path": "pages/publish/store/index",
 			"style": {
 				"navigationBarTitleText": "他的店铺",
 				"enablePullDownRefresh": true

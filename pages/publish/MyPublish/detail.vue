@@ -962,13 +962,13 @@
 		isLoading.value = false
 		uni.hideLoading()
 		if (orderType.value == 8 || orderType.value == 16) {
-			uni.reLaunch({ url: `/pages/information/goodsDetail/grailConfirm?id=${id}` })
+			uni.reLaunch({ url: `/pages/publish/goodsDetail/grailConfirm?id=${id}` })
 			return
 		}
 		if (id.value) {
 			uni.navigateBack({ delta: 1 })
 		} else {
-			uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess` })
+			uni.reLaunch({ url: `/pages/publish/myPublish/publishSuccess` })
 		}
 	}
 
@@ -1059,8 +1059,8 @@
 		}
 		// getPurchaseDetailHandle(1909093542508695552)
 		/**
-		 * 普通订单 pages/information/MyPublish/detail?orderType=1
-		 * 求购 pages/information/MyPublish/detail?orderType=6
+		 * 普通订单 pages/publish/myPublish/detail?orderType=1
+		 * 求购 pages/publish/myPublish/detail?orderType=6
 		 */
 		if (!e.id && orderType.value !== 16) queryCacheCityAndProvinceHandle()
 

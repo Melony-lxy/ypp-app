@@ -355,8 +355,8 @@ import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue'
 import EditPrice from '../components/EditPrice.vue'
-import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
-import GoldCoinNumbersLabels from '../../information/goodsDetail/components/GoldCoinNumbersLabels.vue'
+import BankNotes from "../../publish/goodsDetail/components/BankNotes.vue"
+import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoinNumbersLabels.vue'
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 import { computed, reactive, ref, nextTick } from 'vue'
@@ -658,13 +658,13 @@ const getOrderDetailHandle = async(orderCode) => {
 
 const goToPublishDetail = () => {
 	const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
 
 const goToPurchaseDetail = () => {
 	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
 const getCrownNumbers = (arr = []) => {

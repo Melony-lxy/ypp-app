@@ -23,7 +23,7 @@
   onLoad((e) => {
 	type.value = e.type || 0
 	jumpUrl.value = (e.type == 1) ?  `/pages/order/mySold/index`
-								  : `/pages/information/MyPublish/index?tabId=${e.tabId || 0}`
+								  : `/pages/publish/myPublish/index?tabId=${e.tabId || 0}`
   })
 </script>
 <style scoped lang="scss">

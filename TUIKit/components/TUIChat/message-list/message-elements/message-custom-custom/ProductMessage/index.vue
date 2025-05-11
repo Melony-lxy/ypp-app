@@ -27,11 +27,11 @@
 	const clickNowDetail = () => {
 		const _map = {
 			'3': props.customData.jumpDetailUrl, //订单
-			'2': `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}` //求购
+			'2': `/pages/publish/goodsDetail/purchaseIndex?id=${props.customData.id}` //求购
 		}
-		const url = _map[props.customData.pageType] || `/pages/information/goodsDetail/index?id=${props.customData.id}`
-		// const url = props.customData.pageType == 2 ? `/pages/information/goodsDetail/purchaseIndex?id=${props.customData.id}`
-		// 	: `/pages/information/goodsDetail/index?id=${props.customData.id}`
+		const url = _map[props.customData.pageType] || `/pages/publish/goodsDetail/index?id=${props.customData.id}`
+		// const url = props.customData.pageType == 2 ? `/pages/publish/goodsDetail/purchaseIndex?id=${props.customData.id}`
+		// 	: `/pages/publish/goodsDetail/index?id=${props.customData.id}`
 		uni.navigateTo({ url })
 	}
 </script>

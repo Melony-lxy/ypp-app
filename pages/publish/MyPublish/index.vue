@@ -37,7 +37,7 @@
           <!-- 下架 -->
           <template v-if="current == 1">
             <template v-if="item.purchaseOrderInfoVO">
-              <navigator :url="`/pages/information/goodsDetail/purchaseIndex?id=${item.id}`">
+              <navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}`">
                 <view class="pro-info">
                   <view class="img-box">
                     <image class="img" v-if="item.purchaseOrderInfoVO.productCategoryType === 'gold_coin'" :src="item.purchaseOrderInfoVO.specItemList[0].imageUrl" mode="aspectFit"></image>
@@ -67,7 +67,7 @@
 			  </view>
             </template>
             <template v-if="item.getPublishPackageOrderPageRespDTO">
-              <navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+              <navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
                 <view class="pro-info">
                   <view class="img-box">
                     <image class="img"
@@ -99,7 +99,7 @@
 			
 			<!-- 大盘撤单 -->
 		   <template v-if="currentPurchaseMenu==1">
-			<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+			<navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
 			  <view class="pro-info">
 				<view class="img-box">
 				  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
@@ -133,7 +133,7 @@
           <!-- 求购 -->
           <template v-if="current == 2">
 			<template v-if="currentPurchaseMenu == 0">
-				<navigator :url="`/pages/information/goodsDetail/purchaseIndex?id=${item.id}`">
+				<navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}`">
 				  <view class="pro-info">
 					<view class="img-box">
 					  <image class="img" v-if="item.productCategoryType === 'gold_coin'"
@@ -160,7 +160,7 @@
 				</view>
 			</template>
 			<template v-else>
-				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				<navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
 				  <view class="pro-info">
 					<view class="img-box">
 					  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
@@ -206,7 +206,7 @@
           <!-- 出售 -->
           <template v-if="current == 0">
 			<template v-if="currentPurchaseMenu ==0">
-				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				<navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
 				  <view class="pro-info">
 					<view class="img-box">
 					  <image class="img"
@@ -232,7 +232,7 @@
 				</view>
 			</template>
 			<template v-else>
-				<navigator :url="`/pages/information/goodsDetail/index?id=${item.id}`">
+				<navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
 				  <view class="pro-info">
 					<view class="img-box">
 					  <image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
@@ -407,20 +407,20 @@ const tabClick = (id) => {
 }
 const goPay = (id) => {
 	uni.navigateTo({
-		url: `/pages/information/goodsDetail/grailConfirm?id=${id}`
+		url: `/pages/publish/goodsDetail/grailConfirm?id=${id}`
 	})
 }
 
 const editPage = (item, orderType) => {
 	const { id } = item
 	uni.navigateTo({
-		url: `/pages/information/MyPublish/detail?id=${id}&orderType=${orderType}`
+		url: `/pages/publish/myPublish/detail?id=${id}&orderType=${orderType}`
 	})
 }
 const editPurPage = (item) => {
 	const { id, orderType } = item
 	uni.navigateTo({
-		url: `/pages/information/MyPublish/purchaseDetail?id=${id}`
+		url: `/pages/publish/myPublish/purchaseDetail?id=${id}`
 	})	
 }
 //下架

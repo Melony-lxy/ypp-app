@@ -105,10 +105,10 @@
 <script setup>
 import { ref, watchEffect, computed } from 'vue'
 import { getSellerOrderDetail, getBuyerOrderDetail } from '@/api/order/order.js'
-import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+import BankNotes from "../../publish/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import GoldCoinNumbersLabels from '../../information/goodsDetail/components/GoldCoinNumbersLabels.vue'
+import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoinNumbersLabels.vue'
 import { getPublishPackageItemDTOList, makePhoneCall, getMoneyImgUrl } from '@/utils/common.js'
 import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 const dataInfo = ref(null)
@@ -192,13 +192,13 @@ const copyClipboar = async (value) => {
 }
 const goToPublishDetail = () => {
 	const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
 	uni.navigateTo({ url })
 }
 
 const goToPurchaseDetail = () => {
 	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+	const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
 	uni.navigateTo({ url })
 }
 

@@ -112,7 +112,7 @@
 import { ref, watchEffect } from 'vue'
 import { getSellerOrderDetail, getBuyerOrderDetail, shipOrderItems, returnShipment } from '@/api/order/order.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import BankNotes from "../../information/goodsDetail/components/BankNotes.vue"
+import BankNotes from "../../publish/goodsDetail/components/BankNotes.vue"
 import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 import { createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 const dataInfo = ref(null)
@@ -166,12 +166,12 @@ const submitHandle = async () => {
 }
 const goToPurchaseDetail = () => {
 	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
 const goToPublishDetail = () => {
   const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-  const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+  const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
   uni.navigateTo({ url })
 }
 const copyClipboar = async(value) => {

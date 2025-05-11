@@ -210,8 +210,8 @@
 	import { classify } from '@/api/file/file.js';
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
-	import imageList from '@/pages/information/store/components/imageList.vue'
-	import { data } from '@/pages/information/store/components/data.js'
+	import imageList from '@/pages/publish/store/components/imageList.vue'
+	import { data } from '@/pages/publish/store/components/data.js'
 	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';

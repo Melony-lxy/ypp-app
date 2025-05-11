@@ -256,7 +256,7 @@ function handleAvatarClick(fromID: string) {
 	// console.log('fromID是：-------------------'+fromID)
   // emits('onAvatarClick', fromID);
   uni.navigateTo({
-  	url: `/pages/information/store/index?chatId=${fromID}`
+  	url: `/pages/publish/store/index?chatId=${fromID}`
   })
 }
 </script>

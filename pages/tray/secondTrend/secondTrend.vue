@@ -252,7 +252,7 @@
 		// console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
 		let objVo = encodeURIComponent(JSON.stringify(panPublishVo.value))
 		uni.navigateTo({
-			url: `/pages/information/MyPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
+			url: `/pages/publish/myPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
 		})
 	}
 	const clickJumpBuySell = (objVo, productCategoryType) => {

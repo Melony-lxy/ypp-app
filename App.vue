@@ -108,7 +108,7 @@
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/warehouse/numberDefaultDetail/index',
 					'/pages/warehouse/myWarehouse/index',
-					'/pages/information/MyPublish/detail',
+					'/pages/publish/myPublish/detail',
 					'/pages/first/searchNumber/searchNumber'
 				]
 				let ifContain = false;

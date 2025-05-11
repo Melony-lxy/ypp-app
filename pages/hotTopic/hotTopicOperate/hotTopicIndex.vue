@@ -283,15 +283,15 @@
 	const goToDetail = (item) => {
 		if (selectTab.value === 1) {
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
+				url: `/pages/publish/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
 			});
 		} else if (selectTab.value === 2) {
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
 			});
 		} else if (selectTab.value === 3) {
 			uni.navigateTo({
-				url: `/pages/information/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
+				url: `/pages/publish/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
 			});
 		}
 	}
@@ -320,16 +320,16 @@
 					consecutiveNumType = -1;
 					mType = 'san';
 				}
-				url = `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
+				url = `/pages/publish/myPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
 			} else {
-				url = `/pages/information/MyPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`;
+				url = `/pages/publish/myPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`;
 			}
 			uni.navigateTo({
 				url
 			})
 		} else {
 			uni.navigateTo({
-				url: `/pages/information/MyPublish/purchaseDetail?coinPublishVo=${coinPublishVo.value}`
+				url: `/pages/publish/myPublish/purchaseDetail?coinPublishVo=${coinPublishVo.value}`
 			})
 		}
 
@@ -339,7 +339,7 @@
 			publishWayRef.value.open();
 		} else {
 			uni.navigateTo({
-				url: `/pages/information/MyPublish/detail?orderType=1&coinPublishVo=${coinPublishVo.value}`
+				url: `/pages/publish/myPublish/detail?orderType=1&coinPublishVo=${coinPublishVo.value}`
 			})
 		}
 	};
@@ -363,9 +363,9 @@
 				consecutiveNumType = -1;
 				mType = 'san';
 			}
-			url = `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`;
+			url = `/pages/publish/myPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`;
 		} else {
-			url = `/pages/information/MyPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`;
+			url = `/pages/publish/myPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`;
 		}
 		uni.navigateTo({
 			url

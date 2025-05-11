@@ -703,9 +703,9 @@
 		isLoading.value = false
 		uni.hideLoading()
 		if (id.value) {
-			uni.navigateTo({ url: '/pages/information/MyPublish/index?tabId=2' })
+			uni.navigateTo({ url: '/pages/publish/myPublish/index?tabId=2' })
 		} else {
-			uni.reLaunch({ url: `/pages/information/MyPublish/publishSuccess?tabId=2` })
+			uni.reLaunch({ url: `/pages/publish/myPublish/publishSuccess?tabId=2` })
 		}
 	}
 

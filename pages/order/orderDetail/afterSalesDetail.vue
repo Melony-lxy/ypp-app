@@ -551,12 +551,12 @@ const getOrderDetailHandle = async (orderCode) => {
 
 const goToPublishDetail = () => {
   const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-  const url = `/pages/information/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+  const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
   uni.navigateTo({ url })
 }
 const goToPurchaseDetail = () => {
 	const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-	const url = `/pages/information/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+	const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 	uni.navigateTo({ url })
 }
 //申请售后

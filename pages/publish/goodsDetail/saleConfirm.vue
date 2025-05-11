@@ -159,7 +159,7 @@ const submitHandle = async () => {
   uni.showLoading({ title: '', mask: true })
   const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
   uni.navigateTo({
-  	url: `/pages/information/MyPublish/publishSuccess?type=1`
+  	url: `/pages/publish/myPublish/publishSuccess?type=1`
   })
   uni.hideLoading()
 }
