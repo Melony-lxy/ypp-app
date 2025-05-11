@@ -61,7 +61,7 @@
 <script setup>
 import { ref, computed, watchEffect } from 'vue'
 import { onLoad } from "@dcloudio/uni-app"
-import { getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js' 
+import { getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js' 
 const props = defineProps({
   coinList: {
     type: Array,

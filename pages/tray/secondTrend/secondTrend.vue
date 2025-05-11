@@ -127,7 +127,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
-	import { getClosedDayDetail, getCategory } from '@/api/information/publish.js';
+	import { getClosedDayDetail, getCategory } from '@/api/publish/publish.js';
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);

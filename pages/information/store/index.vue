@@ -59,7 +59,7 @@
   import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'
-  import { myPublishList, getUserIdByChatId, getPurchaseOrderList } from '@/api/information/publish.js'
+  import { myPublishList, getUserIdByChatId, getPurchaseOrderList } from '@/api/publish/publish.js'
   import { createChatEvent } from '@/utils/common.js'
   import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
   import customNomore from '@/components/custom-nomore/custom-nomore.vue'

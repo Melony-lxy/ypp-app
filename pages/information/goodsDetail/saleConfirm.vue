@@ -78,7 +78,7 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { getPurchaseDetail, purchaseOrderSave, gePublishDetail } from '@/api/information/publish.js'
+import { getPurchaseDetail, purchaseOrderSave, gePublishDetail } from '@/api/publish/publish.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import config from '@/config.js'
 import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'

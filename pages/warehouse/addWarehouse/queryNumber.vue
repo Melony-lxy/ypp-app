@@ -91,7 +91,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import ClassificationSelect from '@/components/classificationSelect2/ClassificationSelect2.vue';
 	import { warehousing, imageRecognitionText } from '@/api/product/productTemp.js';
-	import { tail8SameNumbers } from '@/api/information/publish.js';
+	import { tail8SameNumbers } from '@/api/publish/publish.js';
 	import { classify } from '@/api/file/file.js';
 	import { ConsecutiveNumTypeEnum } from "/enum/ConsecutiveNumTypeEnum";
 	import { uploadToCloud } from '@/utils/uploadHelper';

@@ -53,7 +53,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getClosedDay } from '@/api/information/publish.js';
+	import { getClosedDay } from '@/api/publish/publish.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
 	const sortPic = ref('/static/images/tray/sort_default.png');

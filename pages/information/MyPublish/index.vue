@@ -331,7 +331,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/information/publish.js'
+import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/publish/publish.js'
 import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'

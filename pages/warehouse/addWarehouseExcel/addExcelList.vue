@@ -53,7 +53,7 @@
 <script setup>
 	import { ref } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
-	import { uploadDraft } from '@/api/information/publish.js';
+	import { uploadDraft } from '@/api/publish/publish.js';
 
 	const draftId = ref('');
 	const lineCount = ref(0);

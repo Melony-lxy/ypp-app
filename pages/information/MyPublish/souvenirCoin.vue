@@ -98,7 +98,7 @@
 import { computed, ref, reactive, getCurrentInstance, nextTick } from "vue"
 import emitter from '@/utils/emitter'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { goldcoinYears, goldCoinCategory } from '@/api/information/publish.js'
+import { goldcoinYears, goldCoinCategory } from '@/api/publish/publish.js'
 const emits = defineEmits(['callBack', '_changeNavi'])
 const { proxy } = getCurrentInstance()
 const popup = ref(null)

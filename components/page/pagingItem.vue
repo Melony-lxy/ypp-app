@@ -64,7 +64,7 @@
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getRealTimeInfo, getHotPrice } from '@/api/information/publish.js';
+	import { getRealTimeInfo, getHotPrice } from '@/api/publish/publish.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 
 	const instance = getCurrentInstance();

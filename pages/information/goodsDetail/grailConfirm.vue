@@ -59,7 +59,7 @@
 
 <script setup>
 import { computed, ref, reactive } from "vue"
-import { gePublishDetail, purchaseOrderSave } from '@/api/information/publish.js'
+import { gePublishDetail, purchaseOrderSave } from '@/api/publish/publish.js'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import config from '@/config.js'
 import { statisticsOrderCountAndAmount } from '@/api/order/order.js'

@@ -237,7 +237,7 @@
 <script setup>
 import { computed, ref, reactive, nextTick } from "vue"
 import BankNotes from './components/BankNotes.vue'
-import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/information/publish.js'
+import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js'
 import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 import { createChatEvent, goToNameAuth } from '@/utils/common.js'

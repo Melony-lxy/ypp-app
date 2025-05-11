@@ -212,7 +212,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/information/store/components/imageList.vue'
 	import { data } from '@/pages/information/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/information/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'

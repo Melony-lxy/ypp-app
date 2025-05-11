@@ -25,7 +25,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { onLoad, onUnload } from "@dcloudio/uni-app"
-import { goldCoinPackageType } from '@/api/information/publish.js'
+import { goldCoinPackageType } from '@/api/publish/publish.js'
 const emits = defineEmits(['callBack'])
 const props = defineProps(['modelValue'])
 

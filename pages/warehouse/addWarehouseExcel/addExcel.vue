@@ -67,7 +67,7 @@
 	import { ref } from 'vue';
 	import { onLoad, onBackPress } from "@dcloudio/uni-app";
 	import { uploadToCloud } from '@/utils/uploadHelper';
-	import { batchImport } from '@/api/information/publish.js';
+	import { batchImport } from '@/api/publish/publish.js';
 	const lemonjkFileSelect = uni.requireNativePlugin('lemonjk-FileSelect');
 	const FileShare = uni.requireNativePlugin('life-FileShare');
 

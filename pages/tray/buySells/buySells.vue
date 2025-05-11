@@ -43,7 +43,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getGrailPublishList } from '@/api/information/publish.js';
+	import { getGrailPublishList } from '@/api/publish/publish.js';
 
 	const pagingBuySell = ref(null);
 	const dataList = ref([]);

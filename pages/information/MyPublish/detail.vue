@@ -1,45 +1,46 @@
 <template>
 	<view class="container">
+		<!-- 0:打包发布订单（默认）,从我的仓库号码列表进入   1:纸币普通发布   4:金币的普通发布    8：大盘出售    16大盘求购 -->
 		<block v-if="isAuthenticationBank">
-			<!-- custom-nav-bar -->
 			<custom-nav-bar> {{ (orderType == 16 ) ? '发布求购' : '发布出售' }}</custom-nav-bar>
 			<view class="view-body">
-				<view class="section-card" v-if="orderType == 0">
-					<view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
-				</view>
-				<view class="section-card" v-if="orderType == 0">
-					<view class="title-h1">打包出售包含冠号</view>
-					<view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
-						<view class="pro-info">
-							<view class="img-box">
-								<image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
-							</view>
-							<view class="right-info">
-								<view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}{{ getUnitByNumType(item.consecutiveNumType) }}</text></view>
-								<view class="desc" style="white-space: pre-line;">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
-								<view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
-								<view class="action-row">
-									<view class="price">¥{{ item.transactionUnitPrice }}</view>
-									<view class="btn-group">
-										<button class="btn" @click="deletePublishPackage(i)" v-if="(publishPackageItemDTOList.length > 1)">删除</button>
-										<button class="btn btn-confirm" @click="openEditPop(item, i)">编辑</button>
+				<template v-if="orderType == 0">
+					<view class="section-card">
+						<view class="collection-name"><text>藏品名称</text> <text>{{ formData.productName || (initParams && initParams.productName )}}</text></view>
+					</view>
+					<view class="section-card">
+						<view class="title-h1">打包出售包含冠号</view>
+						<view class="pack-cell" v-for="(item, i) in publishPackageItemDTOList" :key="`p-${i}`">
+							<view class="pro-info">
+								<view class="img-box">
+									<image class="img" :src="item.imageUrls" mode="aspectFit" @tap="previewImage" :data-src="item.imageUrls"></image>
+								</view>
+								<view class="right-info">
+									<view class="title ver-mid">{{ item.bankNoteNumberTags }}<text class="total-num">数量:{{ item.productQuantity }}{{ getUnitByNumType(item.consecutiveNumType) }}</text></view>
+									<view class="desc" style="white-space: pre-line;">{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}</view>
+									<view class="reference-price">参考价:¥{{ item.referencePrice }}</view>
+									<view class="action-row">
+										<view class="price">¥{{ item.transactionUnitPrice }}</view>
+										<view class="btn-group">
+											<button class="btn" @click="deletePublishPackage(i)" v-if="(publishPackageItemDTOList.length > 1)">删除</button>
+											<button class="btn btn-confirm" @click="openEditPop(item, i)">编辑</button>
+										</view>
 									</view>
 								</view>
 							</view>
 						</view>
-					</view>
-					<view class="bottom-summary">
-						<view class="summary-title ver-mid">
-							<view>识别数量:{{ summary.identifyQuantity }}张</view>
-							<view>出售总价</view>
+						<view class="bottom-summary">
+							<view class="summary-title ver-mid">
+								<view>识别数量:{{ summary.identifyQuantity }}张</view>
+								<view>出售总价</view>
+							</view>
+							<view class="summary-value ver-mid">
+								<view class="label">参考总价:¥{{ summary.referenceTotalPrice }}</view>
+								<view class="value">¥{{ summary.totalSellingPrice }}</view>
+							</view>
 						</view>
-						<view class="summary-value ver-mid">
-							<view class="label">参考总价:¥{{ summary.referenceTotalPrice }}</view>
-							<view class="value">¥{{ summary.totalSellingPrice }}</view>
-						</view>
 					</view>
-				</view>
-
+				</template>
 				<template v-if="[1,4, 8, 16].includes(orderType)">
 					<view class="section-card">
 						<view class="title-h1">分类/鉴定机构</view>
@@ -442,7 +443,7 @@
 	const quIndex = ref(null)
 	const isShowEdit = ref(false)
 	const id = ref('')
-	const orderType = ref(0) //0:打包发布订单（默认） 1:纸币普通发布  4:金币的普通发布  8：大盘出售 16大盘求购
+	const orderType = ref(0)
 	const _tradingMarginRatio = ref(5)
 	const initParams = ref(null)
 	const authPopDom = ref(null)

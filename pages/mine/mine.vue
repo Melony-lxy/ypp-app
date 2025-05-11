@@ -206,7 +206,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe, purchaseOrderPage } from '@/api/information/publish.js';
+	import { publishOrderMe, purchaseOrderPage } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';

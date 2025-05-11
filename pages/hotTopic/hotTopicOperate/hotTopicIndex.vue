@@ -141,7 +141,7 @@
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
 	import store from '@/store';
 	import { getCalculateRatio } from '@/utils/common';
-	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/information/publish.js';
+	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/publish/publish.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
 

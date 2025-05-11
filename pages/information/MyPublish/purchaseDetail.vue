@@ -5,16 +5,13 @@
 			<!-- custom-nav-bar -->
 			<custom-nav-bar>发布求购</custom-nav-bar>
 			<view class="view-body">
-				<!-- 	tabCategoryType{{ tabCategoryType }}
-			<view>{{ formData }}</view> -->
 				<view class="section-card">
 					<view class="title-h2">分类</view>
 
-					<BanknotesCategory v-if="fininshedLoading" :disabled="!!id" :otherArg="{ isEdit: !!id || isHotGoldCoin, productCategoryId: formData.productCategoryId, orderType}" @paperCallBack="paperCallBack" @tabChange="categoryChange">
-					</BanknotesCategory>
+					<BanknotesCategory v-if="fininshedLoading" :disabled="!!id" :otherArg="{ isEdit: !!id || isHotGoldCoin, productCategoryId: formData.productCategoryId, orderType}" @paperCallBack="paperCallBack" @tabChange="categoryChange" />
 
 					<view v-show="formData.productCategoryId === 'dc2456b4c0c246eeadfa8161e394f96a' || orderType == 4">
-						<CoinList ref="coinListDom" :isCanChangePro="!isHotGoldCoin" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true"></CoinList>
+						<CoinList ref="coinListDom" :isCanChangePro="!isHotGoldCoin" @updateParentCoinList="updateCoinArgList" :isCanEdit="id ? false : true" />
 					</view>
 				</view>
 				<view class="section-card">
