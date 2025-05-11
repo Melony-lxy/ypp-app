@@ -122,10 +122,14 @@
 		margin-top: 15px;
 		margin-left: 70px;
 	}
-	
+
 	.noImg {
-	  .text-black, .text-grey1, .text-red, .view-button-box {
-		  margin-left: 0 !important;
-	  }	
+
+		.text-black,
+		.text-grey1,
+		.text-red,
+		.view-button-box {
+			margin-left: 0 !important;
+		}
 	}
 </style>
