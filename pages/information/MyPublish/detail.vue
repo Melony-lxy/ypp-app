@@ -424,7 +424,7 @@
 	import SelectMark from './components/SelectMark.vue'
 	import CoinList from './components/CoinList.vue'
 	import SelectUnit from './components/SelectUnit.vue'
-	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/information/publish.js'
+	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js'
 	import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 	import ClassificationSelect2 from '@/components/classificationSelect2/ClassificationSelect2.vue'
 	import ChangePaperArg from './components/ChangePaperArg.vue'

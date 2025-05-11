@@ -287,7 +287,7 @@
 	import SelectMark from './components/SelectMark.vue'
 	import CoinList from './components/CoinList.vue'
 	import SelectUnit from './components/SelectUnit.vue'
-	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/information/publish.js'
+	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/publish/publish.js'
 	import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue'
 	import AddressPop from '@/components/addressPop/AddressPop.vue'
 	import config from '@/config.js'
