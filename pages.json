@@ -416,13 +416,25 @@
 		{
 			"path": "pages/publish/myPublish/detail",
 			"style": {
-				"navigationBarTitleText": "发布详情"
+				"navigationBarTitleText": "发布出售"
 			}
 		},
 		{
 			"path": "pages/publish/myPublish/purchaseDetail",
 			"style": {
 				"navigationBarTitleText": "发布求购"
+			}
+		},
+		{
+			"path": "pages/publish/myPublish/detail111",
+			"style": {
+				"navigationBarTitleText": "发布出售111"
+			}
+		},
+		{
+			"path": "pages/publish/myPublish/purchaseDetail111",
+			"style": {
+				"navigationBarTitleText": "发布求购111"
 			}
 		},
 		{

@@ -109,6 +109,7 @@
 					'/pages/warehouse/numberDefaultDetail/index',
 					'/pages/warehouse/myWarehouse/index',
 					'/pages/publish/myPublish/detail',
+					'/pages/publish/myPublish/purchaseDetail',
 					'/pages/first/searchNumber/searchNumber'
 				]
 				let ifContain = false;
