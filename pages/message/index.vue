@@ -26,7 +26,6 @@
 <script setup>
 	import { computed, ref, reactive } from "vue";
 	import { onHide, onShow, onLoad, onUnload } from '@dcloudio/uni-app';
-	import TencentCloudChat from '@tencentcloud/chat';
 	const textMsg = ref('');
 	const clickJumpNotification = () => {
 		uni.showToast({
@@ -35,8 +34,11 @@
 		})
 	}
 	const clickJumpTUIConversation = () => {
+		// uni.navigateTo({
+		// 	url: '/TUIKit/components/TUIConversation/index'
+		// })
 		uni.navigateTo({
-			url: '/TUIKit/components/TUIConversation/index'
+			url: '/pages/message/ChatConversationList/ChatConversationList'
 		})
 	}
 	const reloadGeShuCount = (data) => {
@@ -66,8 +68,8 @@
 
 <style scoped lang="scss">
 	.container-message {
-		width: 750rpx;
-		margin-left: calc(50vw - 375rpx);
+		width: 100vw;
+		// margin-left: calc(50vw - 375rpx);
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -75,7 +77,7 @@
 		background: #F8F8F8;
 
 		.view-head {
-			width: 750rpx;
+			width: 100vw;
 			height: 206rpx;
 			background: #FFFFFF;
 			display: flex;
@@ -91,24 +93,22 @@
 		}
 
 		.view-line {
-			width: 750rpx;
+			width: 100vw;
 			height: 2rpx;
-			border: 2rpx solid #F8F8F8;
+			border: 1rpx solid #F8F8F8;
 		}
 
 		.view-body {
 			flex: 1;
-			width: 750rpx;
+			width: 100vw;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: column;
-			align-items: center;
+			// align-items: center;
 
 			.view-message-box {
-				width: 694rpx;
 				height: 98rpx;
-				// border: 1rpx solid;
-				margin: 28rpx 0;
+				margin: 30rpx 28rpx 28rpx;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
@@ -167,8 +167,10 @@
 			}
 
 			.view-little-line {
-				width: 654rpx;
-				height: 2rpx;
+				display: block;
+				width: auto;
+				margin: 0 48rpx;
+				height: 1rpx;
 				border: 1rpx solid #F3F3F3;
 			}
 

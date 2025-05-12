@@ -627,6 +627,20 @@
 			{
 				"navigationBarTitleText" : ""
 			}
+		},
+		{
+			"path" : "pages/message/ChatConversationList/ChatConversationList",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/message/ChatConversation/ChatConversation",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 
@@ -730,7 +744,6 @@
 				"text": "消息"
 			},
 			{
-				// "pagePath": "pages/warehouse/myWarehouse/index",
 				"pagePath": "pages/mine/mine",
 				"iconPath": "/static/images/tabbar/mine.png",
 				"selectedIconPath": "/static/images/tabbar/mine_.png",

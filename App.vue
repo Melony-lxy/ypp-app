@@ -1,7 +1,8 @@
 <script setup>
-	import { TUIChatKit } from './TUIKit';
-	import { TUILogin } from '@tencentcloud/tui-core';
+	// import { TUIChatKit } from './TUIKit';
+	// import { TUILogin } from '@tencentcloud/tui-core';
 	import TencentCloudChat from '@tencentcloud/chat';
+	import TIMUploadPlugin from 'tim-upload-plugin';
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	import { onLoad, onLaunch, onShow, onHide } from "@dcloudio/uni-app";
 	import { ref, computed } from 'vue';
@@ -21,10 +22,13 @@
 	const flag = ref(0);
 	const textMsg = ref('');
 
-	TUIChatKit.init();
+	// TUIChatKit.init();
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
 	});
+	chat.setLogLevel(0); // 0普通级别，日志量较多，接入时建议使用     1release 级别，SDK 输出关键信息，生产环境时建议使用
+	// 注册腾讯云即时通信 IM 上传插件
+	chat.registerPlugin({ 'tim-upload-plugin': TIMUploadPlugin });
 	const onTotalUnreadMessageCountUpdated = (event) => {
 		let count = event.data ? event.data : 0;
 		if (count == 0) {
@@ -50,7 +54,7 @@
 			});
 		}
 	}
-	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
+	// chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
 	// #ifdef APP-PLUS
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// 监听通知栏点击事件，获取推送扩展信息
@@ -142,14 +146,25 @@
 		});
 
 		if (ifLogin.value) {
-			TUILogin.login({
-					SDKAppID: config.appInfo.SDKAppID,
-					userID: chatId.value,
-					userSig: userSign.value,
-					useUploadPlugin: true,
-					framework: `vue3`
-				})
-				.catch(() => {});
+			// TUILogin.login({
+			// 		SDKAppID: config.appInfo.SDKAppID,
+			// 		userID: chatId.value,
+			// 		userSig: userSign.value,
+			// 		useUploadPlugin: true,
+			// 		framework: `vue3`
+			// 	})
+			// 	.catch(() => {});
+			// 登录 Chat
+			let promise = chat.login({ userID: chatId.value, userSig: userSign.value });
+			promise.then(function(imResponse) {
+				console.log('---------成功登陆：' + JSON.stringify(imResponse)); // 登录成功
+				if (imResponse.data.repeatLogin === true) {
+					// 标识账号已登录，本次登录操作为重复登录。
+					console.log('---------重复登陆：' + imResponse.data.errorInfo);
+				}
+			}).catch(function(imError) {
+				console.warn('login error:', imError); // 登录失败的相关信息
+			});
 		}
 
 		// #ifdef APP-PLUS

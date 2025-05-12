@@ -72,7 +72,7 @@
 	const timer = ref(null);
 	const agreePop = ref(null);
 
-	import { TUILogin } from '@tencentcloud/tui-core';
+	// import { TUILogin } from '@tencentcloud/tui-core';
 	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
@@ -176,13 +176,13 @@
 			await store.dispatch('GetIOSInfo');
 
 			// IM登录
-			await TUILogin.login({
-				SDKAppID: globalConfig.value.appInfo.SDKAppID,
-				userID: chatId.value,
-				userSig: userSign.value,
-				useUploadPlugin: true,
-				framework: 'vue3'
-			});
+			// await TUILogin.login({
+			// 	SDKAppID: globalConfig.value.appInfo.SDKAppID,
+			// 	userID: chatId.value,
+			// 	userSig: userSign.value,
+			// 	useUploadPlugin: true,
+			// 	framework: 'vue3'
+			// });
 
 			// #ifdef APP-PLUS
 			// 推送注册
