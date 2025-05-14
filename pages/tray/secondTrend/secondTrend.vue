@@ -54,7 +54,7 @@
 					<view class="between-column-style">
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
-							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}张</text>
+							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{danWei}}</text>
 						</view>
 					</view>
 				</view>
@@ -152,6 +152,7 @@
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
+	const danWei = ref(null);
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -184,7 +185,7 @@
 		for (let i = 0; i < rawData.length; i++) {
 			categoryData.push(rawData[i].splice(0, 1)[0]);
 			values.push(rawData[i]);
-			volumes.push([i, rawData[i][4], rawData[i][0] < rawData[i][1] ? 1 : -1]);
+			volumes.push([i, rawData[i][4], rawData[i][0] <= rawData[i][1] ? 1 : -1]);
 		}
 		return {
 			categoryData,
@@ -213,7 +214,7 @@
 	const handleDataIndexChange = (dataIndex) => {
 		// console.log('最终 dataIndex:', dataIndex);
 		let obj = shuJuList.value[dataIndex];
-		if (obj.f1 < obj.f9) {
+		if (obj.f1 <= obj.f9) {
 			ifUp.value = 1;
 		} else {
 			ifUp.value = 2;
@@ -477,7 +478,7 @@
 		}).then(res => {
 			if (res.code == 200) {
 				let obj = res.data;
-				if (obj.dayK.f1 < obj.dayK.f9) {
+				if (obj.dayK.f1 <= obj.dayK.f9) {
 					ifUp.value = 1;
 				} else {
 					ifUp.value = 2;
@@ -492,6 +493,9 @@
 				volumeDesc.value = obj.dayK.f7;
 				tradeTime.value = obj.dayK.date;
 				volumeLastest.value = obj.dayK.f0;
+				
+				
+				
 				// chgPrice.value = obj.dayK.f6;
 				// chaPercentage.value = obj.dayK.f5;
 				if (obj.dayK.f6 > 0) {
@@ -553,6 +557,12 @@
 		consecutiveType.value = Number(options.consecutiveType || '');
 		productName.value = options.productName || '';
 		tagName.value = options.tagNameVo || '';
+		const _map = {
+			1: '张',
+			2: '组',
+			3: '刀'
+		};
+		danWei.value=_map[consecutiveType.value]
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {
