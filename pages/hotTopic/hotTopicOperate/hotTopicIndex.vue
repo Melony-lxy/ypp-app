@@ -320,16 +320,16 @@
 					consecutiveNumType = -1;
 					mType = 'san';
 				}
-				url = `/pages/publish/myPublish/purchaseDetail?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`
+				url = `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}&consecutiveNumType=${consecutiveNumType}`
 			} else {
-				url = `/pages/publish/myPublish/purchaseDetail?productCategoryId=${productCategoryId.value}`;
+				url = `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${productCategoryId.value}`;
 			}
 			uni.navigateTo({
 				url
 			})
 		} else {
 			uni.navigateTo({
-				url: `/pages/publish/myPublish/purchaseDetail?coinPublishVo=${coinPublishVo.value}`
+				url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code}&coinPublishVo=${coinPublishVo.value}`
 			})
 		}
 
@@ -339,7 +339,7 @@
 			publishWayRef.value.open();
 		} else {
 			uni.navigateTo({
-				url: `/pages/publish/myPublish/detail?orderType=1&coinPublishVo=${coinPublishVo.value}`
+				url: `/pages/publish2/detailNew/detailNew?productCategoryId=${BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code}&orderType=1&coinPublishVo=${coinPublishVo.value}`
 			})
 		}
 	};
@@ -363,9 +363,9 @@
 				consecutiveNumType = -1;
 				mType = 'san';
 			}
-			url = `/pages/publish/myPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}$consecutiveNumType=${consecutiveNumType}`;
+			url = `/pages/publish2/detailNew/detailNew?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}&consecutiveNumType=${consecutiveNumType}`;
 		} else {
-			url = `/pages/publish/myPublish/detail?orderType=1&productCategoryId=${productCategoryId.value}`;
+			url = `/pages/publish2/detailNew/detailNew?orderType=1&productCategoryId=${productCategoryId.value}`;
 		}
 		uni.navigateTo({
 			url

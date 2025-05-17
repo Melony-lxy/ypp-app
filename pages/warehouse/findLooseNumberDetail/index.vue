@@ -220,7 +220,7 @@
 		deleteForm.value.numbers = [...saleNumberList];
 		// console.log(JSON.stringify(deleteForm.value))
 		uni.navigateTo({
-			url: '/pages/publish/myPublish/detail?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
+			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
 	}
 	const clickOpenPoupSc = () => {

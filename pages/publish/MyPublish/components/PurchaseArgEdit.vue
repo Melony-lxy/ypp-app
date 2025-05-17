@@ -36,9 +36,9 @@
 				<text style="font-size: 34rpx; color: #FF5500; font-weight: 600;">¥{{ (data.transactionUnitPrice*data.identifyQuantity).toFixed(2) }}</text>
 			  </view>
 			</view>
-			<view class="total-summary">
+			<!-- <view class="total-summary">
 				¥{{ data.transactionUnitPrice }}/{{ data.unit }} x{{ data.identifyQuantity }}{{ data.unit }}
-			</view>
+			</view> -->
 		</block>
       </view>
 	  

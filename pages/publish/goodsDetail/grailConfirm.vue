@@ -53,7 +53,7 @@
       <button class="btn-submit" @click="submitHandle">支付保证金</button>
     </view>
 	
-	<PayPop v-if="payHave" @close="closePayPop" :type="2" :orderCode="id" :price="dataObj.tradingMarginAmount" />
+	<PayPop v-if="payHave" @close="closePayPop" :type="2" :orderCode="id" :orderPageStatus="pageType" :price="dataObj.tradingMarginAmount" />
   </view>
 </template>
 
@@ -75,7 +75,7 @@ const payHave = ref(false)
 const orderCode = ref('')
 const id = ref('')
 const addressInfo = ref(null)
-const pageType= ref(1)
+const pageType= ref(8)
 const authPopDom = ref(null)
 const statisticsInfo = ref('')
 
@@ -105,6 +105,8 @@ const gePublishDetailHandle = async(publishOrderId) => {
   identifyQuantity.value = _obj.minimumConfirmationQuantity
   const { productCategoryType, productCategoryId, labelInfos } = _obj
   const { specItemList } = _obj
+  pageType.value=_obj.orderType
+  console.log("pageType.value: " + JSON.stringify(pageType.value));
   tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
   if(productCategoryType === 'gold_coin') {
 	coinList.value = specItemList

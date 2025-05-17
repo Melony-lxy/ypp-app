@@ -18,16 +18,55 @@
 				</label>
 			</view>
 		</view>
-		<view class="view-content-jin" v-if="currentCode === 'coins_money'">
-			
+		<view class="view-content-jin" v-if="currentCode === 'gold_coin'">
+			<view class="between-style" style="margin-bottom: 30rpx;">
+				<text class="text-gjsxz">贵金属纪念币选择</text>
+				<view class="between-style" @click="selectSouvenir" v-if="props.operateType=='add'&&specItemShowList&&specItemShowList.length>0">
+					<text class="text-ghsp">更换商品</text>
+					<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+				</view>
+			</view>
+			<view class="view-tjsp" v-if="!specItemShowList||specItemShowList.length==0" @click="selectSouvenir">
+				<text class="text-tjsp">添加商品</text>
+				<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+			</view>
+			<view v-else>
+				<view class="view-jb-box" v-for="(item,index) in specItemShowList">
+					<image class="image-coin-pic" mode="aspectFit" :src="item.imageUrl"></image>
+					<view class="view-nr">
+						<view class="view-jnbmc">{{item.specificationsName}}</view>
+						<view class="row-center-style" v-if="props.operateType=='add'&&!item.packageType && item.packageType !== 0" @click="openCertificate(item,index)">
+							<text class="text-zzzs">请选择装帧证书</text>
+							<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+						</view>
+						<view class="view-zs-box" v-if="item.packageType || item.packageType === 0" @click="openCertificate(item,index)">
+							<view style="margin-right: 16rpx;flex-grow: 0; flex-shrink: 0;">
+								<view class="text-grey">装帧类型</view>
+								<view class="text-black">{{ MAP_TYPE[item.packageType] }}</view>
+							</view>
+							<view style="margin-right: 16rpx;flex-grow: 0; flex-shrink: 0;">
+								<view class="text-grey">评级级别</view>
+								<view class="text-black">{{ item.packageType == 1 ? item.packageCompany : item.packageRating }}</view>
+							</view>
+							<view style="flex: 1; overflow: hidden;">
+								<view class="text-grey">证书编号</view>
+								<view class="text-black-sl">{{ item.certificateNo ? item.certificateNo : '无证书编号' }}</view>
+							</view>
+							<image v-if="props.operateType=='add'" src="/static/images/mine/extend-light-grey.png" style="width: 16rpx; height: 24rpx; flex-grow: 0; flex-shrink: 0;"></image>
+						</view>
+					</view>
+				</view>
+			</view>
 		</view>
+		<BindingCertificate ref="bindingCertificateDom" @callBack="updateCoinArgList" />
 	</view>
 </template>
 
 <script setup>
 	import { ref, watch } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onUnload, onShow } from "@dcloudio/uni-app";
 	import { getMoneyItemList } from '@/api/product/select.js';
+	import BindingCertificate from './BindingCertificate.vue';
 
 	const props = defineProps({
 		classificationId: {
@@ -44,53 +83,146 @@
 		}
 	});
 
-	const categoryList = ref([{ name: '纸币', code: 'paper_money' }, { name: '贵金属纪念币', code: 'coins_money' }]);
+	const emits = defineEmits(['tabChange', 'paperCallBack', 'coinCallBackArgList', 'coinCallBackInfo']);
+
+	const MAP_TYPE = ref({
+		0: '无封装',
+		1: '封装',
+		2: '评级'
+	});
+
+	const categoryList = ref([{ name: '纸币', code: 'paper_money' }, { name: '贵金属纪念币', code: 'gold_coin' }]);
 	const currentCode = ref('');
+
+	const bindingCertificateDom = ref('');
+	const specItemIndex = ref(0);
 
 	const biaoqian2 = ref([]);
 	const biaoqian3 = ref([]);
 	const selectedLabelIndex2 = ref(null);
 	const selectedLabelIndex3 = ref(null);
 
+	const coinInfo = ref({});
+	const specItemShowList = ref([]);
+
 	const checkCategory = (code) => {
-		if (props.operateType == 'update') return;
+		console.log("code: " + JSON.stringify(code));
+		if (props.operateType == 'upadte') return;
 		if (currentCode.value == code) return;
 		currentCode.value = code;
-		if(code==''){
-			
+		if (code === 'gold_coin') {
+			biaoqian3.value = [];
+			selectedLabelIndex2.value = '';
+			selectedLabelIndex3.value = '';
 		}
+		emits('tabChange', code)
 	};
 
 	const clickClass2 = (index) => {
+		if (props.operateType == 'upadte') return;
 		selectedLabelIndex2.value = index;
 		selectedLabelIndex3.value = null;
 		biaoqian3.value = biaoqian2.value[index].childList;
 	};
 	const clickClass3 = (index, id, name) => {
+		if (props.operateType == 'upadte') return;
 		selectedLabelIndex3.value = index;
+		emits('paperCallBack', { id, name, type: 'paper_money' })
+	};
+
+	//选择证书
+	const openCertificate = (item, index) => {
+		if (props.operateType == 'upadte') return;
+		bindingCertificateDom.value.openPop(item);
+		specItemIndex.value = index;
+	};
+	const updateCoinArgList = (obj) => {
+		const _obj = JSON.parse(obj);
+		// console.log("------++++++obj: " + JSON.stringify(_obj));
+		const { isMatchAll } = _obj
+		if (isMatchAll) { // 匹配所有
+			specItemShowList.value.forEach((item) => {
+				const _imageUrl = item.imageUrl
+				const _specificationsName = item.specificationsName
+				item = Object.assign(item, _obj, { imageUrl: _imageUrl, specificationsName: _specificationsName })
+			})
+		} else {
+			const _item = specItemShowList.value[specItemIndex.value]
+			specItemShowList.value[specItemIndex.value] = Object.assign(_item, _obj)
+		}
+		emits('coinCallBackArgList', specItemShowList.value);
+	};
+
+	//选择金币类型
+	const selectSouvenir = () => {
+		uni.navigateTo({
+			url: '/pages/publish/myPublish/souvenirCoin'
+		})
+	};
+	const dealCoinInfo = (obj) => {
+		// console.log("-----obj111: " + JSON.stringify(obj));
+		specItemShowList.value = obj.specItemList || [];
+		emits('coinCallBackInfo', obj);
 	};
 
 	onLoad(() => {
+		uni.$on('getCoinInfo', dealCoinInfo);
 		if (props.tabCategoryType == 'paper_money') {
 			categoryList.value = [{ name: '纸币', code: 'paper_money' }];
 			currentCode.value = 'paper_money';
-		} else if (props.tabCategoryType == 'coins_money') {
-			categoryList.value = [{ name: '贵金属纪念币', code: 'coins_money' }];
-			currentCode.value = 'coins_money';
+		} else if (props.tabCategoryType == 'gold_coin') {
+			categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
+			currentCode.value = 'gold_coin';
 		} else {};
-
 
 		if (props.tabCategoryType == 'paper_money' || props.tabCategoryType == 'all') {
 			getMoneyItemList().then(res => {
-				console.log("res: " + JSON.stringify(res));
+				// console.log("res: " + JSON.stringify(res));
 				biaoqian2.value = res.data[0].childList;
+				if (props.classificationId) {
+					// console.log("props.classificationId: " + JSON.stringify(props.classificationId));
+					for (let j = 0; j < biaoqian2.value.length; j++) {
+						const biaoqianLittleFor3 = biaoqian2.value[j].childList;
+						for (let k = 0; k < biaoqianLittleFor3.length; k++) {
+							let thirdVo = biaoqianLittleFor3[k];
+							if (thirdVo.id == props.classificationId) {
+								selectedLabelIndex2.value = j;
+								selectedLabelIndex3.value = k;
+								biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+							}
+						}
+					}
+				}
 			});
-		};
+		} else if (props.tabCategoryType == 'gold_coin') {
 
+		}
 	});
+
+	onUnload(() => {
+		uni.$off('getCoinInfo')
+	})
+
+	const setCoinList = (list) => {
+		specItemShowList.value = [...list];
+	}
+
+	defineExpose({ setCoinList })
 </script>
 
 <style scoped lang="scss">
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.row-center-style {
+		display: flex;
+		align-items: center;
+	}
+
+
 	.view-classification {
 		width: 100%;
 		font-family: PingFangSC, PingFang SC;
@@ -148,13 +280,12 @@
 
 		.view-content-zhi {
 			width: 100%;
-			// height: 100rpx;
 			display: flex;
 			background: #F8F8F8;
 			flex-direction: column;
 			padding: 0 20rpx;
 			border-radius: 12rpx;
-			
+
 
 			.view-rate-little {
 				width: 100%;
@@ -163,7 +294,6 @@
 				flex-direction: row;
 				align-items: flex-start;
 				overflow-x: scroll;
-				// border: 1rpx solid;
 
 				.label-common {
 					height: 50rpx;
@@ -195,11 +325,113 @@
 
 		.view-content-jin {
 			width: 100%;
-			height: 300rpx;
 			display: flex;
 			background: #F8F8F8;
 			flex-direction: column;
-			padding: 40rpx 20rpx 24rpx;
+			padding: 30rpx 20rpx 0;
+			border-radius: 12rpx;
+
+			.text-gjsxz {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+			}
+
+			.text-ghsp {
+				font-weight: 600;
+				font-size: 26rpx;
+				color: #BF7D00;
+				line-height: 26rpx;
+			}
+
+			.view-tjsp {
+				height: 88rpx;
+				margin-bottom: 20rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				.text-tjsp {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #BF7D00;
+					line-height: 28rpx;
+				}
+			}
+
+			.view-jb-box {
+				padding: 30rpx 16rpx;
+				margin-bottom: 20rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				display: flex;
+				align-items: center;
+
+				.image-coin-pic {
+					width: 124rpx;
+					height: 124rpx;
+					margin-right: 8rpx;
+					flex-grow: 0;
+					flex-shrink: 0;
+				}
+
+				.view-nr {
+					flex: 1;
+					overflow: hidden;
+
+					.view-jnbmc {
+						margin-bottom: 12rpx;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #2C2E3A;
+						line-height: 38rpx;
+					}
+
+					.text-zzzs {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #BF7D00;
+						line-height: 24rpx;
+					}
+
+					.view-zs-box {
+						display: flex;
+						overflow: hidden;
+						width: auto;
+
+						.text-black {
+							font-weight: 400;
+							font-size: 22rpx;
+							color: #2C2E3A;
+							line-height: 22rpx;
+						}
+
+						.text-grey {
+							font-weight: 400;
+							font-size: 22rpx;
+							color: #ABABAB;
+							line-height: 22rpx;
+							margin-bottom: 10rpx;
+						}
+
+						.text-black-sl {
+							font-weight: 400;
+							font-size: 22rpx;
+							color: #2C2E3A;
+							line-height: 22rpx;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							white-space: nowrap;
+						}
+					}
+
+
+				}
+			}
+
 		}
 	}
 </style>

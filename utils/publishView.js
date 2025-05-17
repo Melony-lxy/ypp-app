@@ -100,7 +100,7 @@ function publishPopupView() {
 			maskPublish.hide()
 			popupView.hide()
 			uni.navigateTo({
-				url: '/pages/publish/myPublish/purchaseDetail'
+				url: '/pages/publish2/purchaseDetailNew/purchaseDetailNew?orderType=2'
 			});
 			// uni.showToast({
 			// 	icon: 'none',
@@ -112,7 +112,7 @@ function publishPopupView() {
 			maskPublish.hide()
 			popupView.hide()
 			uni.navigateTo({
-				url: '/pages/publish/myPublish/detail?orderType=1'
+				url: '/pages/publish2/detailNew/detailNew?orderType=1'
 			})
 		}
 		if (clientX >= 340 * rate && clientX <= 420 * rate && clientY >= 302 * rate && clientY <= 332 * rate) {

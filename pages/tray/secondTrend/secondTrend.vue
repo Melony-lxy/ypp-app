@@ -6,7 +6,7 @@
 				{{productName}}/{{tagName}}
 			</view>
 			<view class="view-tab-box">
-				<view class="tab-column" :class="spec===item.spec?'text-select':'text-unselect'" @click="checkSpec(item.spec)" v-for="(item,index) in specList">
+				<view class="tab-column" :class="spec===item.spec?'text-select':'text-unselect'" @click="checkSpec(item.spec,item.desc)" v-for="(item,index) in specList">
 					{{item.spec}}
 					<view v-if="spec===item.spec" class="view-select-yellow"></view>
 				</view>
@@ -21,7 +21,7 @@
 			</template>
 			<!-- <view class="view-body "> -->
 			<view class="view-ms-tou">
-				<view class="between-style text-grey">标准含义:{{tagName}}</view>
+				<view class="between-style text-grey" v-if="desc">{{spec}}含义:{{desc}}</view>
 				<view class="between-style" style="margin-top: 10rpx;">
 					<view class="between-style">
 						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
@@ -144,6 +144,7 @@
 	const chgPrice = ref('');
 	const chaPercentage = ref('');
 	const spec = ref('');
+	const desc = ref('');
 	const specList = ref([]);
 	const banknoteType = ref(0);
 	const consecutiveType = ref(1);
@@ -244,17 +245,25 @@
 			delta: 1
 		})
 	}
-	const checkSpec = (specVo) => {
+	const checkSpec = (specVo, descVo) => {
 		spec.value = specVo;
+		desc.value = descVo;
 		pagingSecondTrend.value.reload();
 	}
 	const clickPublish = (orderType, productCategoryType) => {
 		panPublishVo.value.productCategoryType = productCategoryType;
 		// console.log("panPublishVo.value: " + JSON.stringify(panPublishVo.value));
 		let objVo = encodeURIComponent(JSON.stringify(panPublishVo.value))
-		uni.navigateTo({
-			url: `/pages/publish/myPublish/detail?orderType=${orderType}&panPublishVo=${objVo}`
-		})
+		if (orderType == 8) {
+			uni.navigateTo({
+				url: `/pages/publish2/detailNew/detailNew?orderType=${orderType}&panPublishVo=${objVo}`
+			})
+		}
+		if (orderType == 16) {
+			uni.navigateTo({
+				url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?orderType=${orderType}&panPublishVo=${objVo}`
+			})
+		}
 	}
 	const clickJumpBuySell = (objVo, productCategoryType) => {
 		if (objVo == null) return;
@@ -493,9 +502,9 @@
 				volumeDesc.value = obj.dayK.f7;
 				tradeTime.value = obj.dayK.date;
 				volumeLastest.value = obj.dayK.f0;
-				
-				
-				
+
+
+
 				// chgPrice.value = obj.dayK.f6;
 				// chaPercentage.value = obj.dayK.f5;
 				if (obj.dayK.f6 > 0) {
@@ -553,6 +562,7 @@
 	})
 	onLoad((options) => {
 		spec.value = options.spec || '';
+		desc.value = options.desc || '';
 		banknoteType.value = options.banknoteType || '';
 		consecutiveType.value = Number(options.consecutiveType || '');
 		productName.value = options.productName || '';
@@ -562,7 +572,7 @@
 			2: '组',
 			3: '刀'
 		};
-		danWei.value=_map[consecutiveType.value]
+		danWei.value = _map[consecutiveType.value]
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {

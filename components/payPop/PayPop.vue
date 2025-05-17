@@ -26,7 +26,7 @@
 					<image v-if="payType==1" class="image-select" src="/static/images/pay/dui_select.png"></image>
 					<image v-else class="image-select" src="/static/images/pay/yuan_unselect.png"></image>
 				</view>
-				<label class="label-zhifu">立即支付11</label>
+				<label class="label-zhifu">立即支付</label>
 				<button class="btn-submit" :loading="isLoading" :disabled="isLoading" @click="goPay">立即支付</button>
 			</view>
 		</uni-popup>
@@ -46,22 +46,10 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
-	import {
-		payScan,
-		getPayChannelConfig,
-		grailAccessMarginPaymentPage,
-		accessMarginPaymentPage
-	} from '@/api/pay/pay.js';
-	import {
-		getToken
-	} from '@/utils/auth'
+	import { ref, onMounted } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage } from '@/api/pay/pay.js';
+	import { getToken } from '@/utils/auth'
 	const selectType = ref(0);
 	const popZhifu = ref(null);
 	const popConfirmZhifu = ref(null);
@@ -72,8 +60,8 @@
 
 	const props = defineProps({
 		type: {
-		  type: Number,
-		  default: 0
+			type: Number,
+			default: 0
 		},
 		orderCode: {
 			type: String,
@@ -83,7 +71,8 @@
 			type: Number,
 			default: 0,
 		},
-		orderPageStatus: { // 1: 我买到了 2:我卖出的
+		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购
+
 			type: Number,
 			default: 1
 		}
@@ -108,7 +97,16 @@
 		popConfirmZhifu.value.close();
 	};
 	const clickWyzf = () => {
-		const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
+		// const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
+		// const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
+		const _map = {
+			1: '/pages/order/myBought/index',
+			2: '/pages/order/mySold/index',
+			8: '/pages/publish/MyPublish/index?tabId=0&tabSecondId=1',
+			16: '/pages/publish/MyPublish/index?tabId=2&tabSecondId=1',
+		}
+		let url = _map[props.orderPageStatus]
+
 		uni.redirectTo({ url })
 	};
 	const goPay = () => {
@@ -152,32 +150,32 @@
 			// "orderCode": props.orderCode || '',
 			"payType": "ALIPAY"
 		};
-		
-		if(props.type==2) {
+
+		if (props.type == 2) {
 			objData.publishOrderId = props.orderCode
 		} else {
 			objData.orderCode = props.orderCode
 		}
 		isLoading.value = true
-		
+
 		const _map = {
-		  0: payScan,
-		  1: accessMarginPaymentPage,
-		  2: grailAccessMarginPaymentPage
+			0: payScan,
+			1: accessMarginPaymentPage,
+			2: grailAccessMarginPaymentPage
 		}
-		
+
 		const ajaxUrl = _map[props.type]
 		const res = await ajaxUrl(objData).catch(() => { isLoading.value = false })
 		// const res = (props.type === 1) ? await accessMarginPaymentPage(objData).catch(() => { isLoading.value = false })
 		// 							   : await payScan(objData).catch(() => { isLoading.value = false })
-		
+
 		setTimeout(() => {
 			isLoading.value = false
 		}, 200)
 		// console.log(JSON.stringify(res))
 		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
-		
+
 		if (uni.getSystemInfoSync().platform == "ios") {
 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
 		}
@@ -251,9 +249,8 @@
 </script>
 
 <style scoped lang="scss">
-	.btn-submit {
-		
-	}
+	.btn-submit {}
+
 	.pop-zhifu-class {
 		width: 750rpx;
 		height: 894rpx;
@@ -338,7 +335,8 @@
 			}
 		}
 
-		.label-zhifu, .btn-submit {
+		.label-zhifu,
+		.btn-submit {
 			width: 694rpx;
 			height: 90rpx;
 			background: #FF5500;

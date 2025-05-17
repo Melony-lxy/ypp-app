@@ -322,7 +322,6 @@ import RelatedBargainingRecords from '../components/RelatedBargainingRecords.vue
 import StepAfterSale from '../components/StepAfterSale.vue'
 import AgreeRefundPop from '../components/AgreeRefundPop.vue'
 import Refuse from '../components/Refuse.vue'
-import PayPop from '@/components/payPop/PayPop.vue'
 import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
 import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 import { createChatEvent, getPublishPackageItemDTOList, deepCopy, getMoneyImgUrl } from '@/utils/common.js'

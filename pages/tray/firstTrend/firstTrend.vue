@@ -664,7 +664,7 @@
 
 	const clickJump = (item) => {
 		uni.navigateTo({
-			url: `/pages/tray/secondTrend/secondTrend?spec=${item.spec}&tagNameVo=${item.tagName}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&productName=${productName.value}`
+			url: `/pages/tray/secondTrend/secondTrend?spec=${item.spec}&desc=${item.desc}&tagNameVo=${item.tagName}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&productName=${productName.value}`
 		})
 	}
 	const checkTab = (selectTabVo) => {

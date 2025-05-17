@@ -125,7 +125,7 @@ export default function publishPopupViewH5() {
 		// 	title: '该功能暂未开放敬请期待…'
 		// });
 		uni.navigateTo({
-			url: '/pages/publish/myPublish/purchaseDetail'
+			url: '/pages/publish2/purchaseDetailNew/purchaseDetailNew?orderType=2'
 		});
 		maskPublishMain.style.display = 'none';
 		uni.showTabBar(); // 显示底部 tabbar
@@ -133,7 +133,7 @@ export default function publishPopupViewH5() {
 
 	sellButton.addEventListener('click', () => {
 		uni.navigateTo({
-			url: '/pages/publish/myPublish/detail?orderType=1'
+			url: '/pages/publish2/detailNew/detailNew?orderType=1'
 		});
 		maskPublishMain.style.display = 'none';
 		uni.showTabBar(); // 显示底部 tabbar

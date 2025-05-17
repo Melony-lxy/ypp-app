@@ -64,9 +64,15 @@
 		})
 	}
 	const clickJumpDetail = (publishId) => {
-		uni.navigateTo({
-			url: `/pages/publish/goodsDetail/index?id=${publishId}`
-		})
+		if(productCategoryType.value==='grail_purchase'){
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=16`
+			})
+		}else if(productCategoryType.value==='grail_sell'){
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/index?id=${publishId}`
+			})
+		}
 	}
 
 	const queryList = (pageNo, pageSize) => {

@@ -13,13 +13,12 @@ export const BanknoteCaregoryEnum = {
 		code: 'dc2456b4c0c246eeadfa8161e394f95a',
 		info: '龙蛇贺岁纪念钞(8同号)'
 	},
-	LOONG_2024_SILVER_COIN: {
-		code: 'customize000001',
-		info: '2024中国甲辰(龙)年150克银币',
-		
+	GOLD_SILVER_COINS_GENERAL: {
+		code: 'dc2456b4c0c246eeadfa8161e394f96a',
+		info: '金银币泛指大类',
 	},
-	
-	
+
+
 	CHINA_50_YEAR_BANKNOTE: {
 		code: '025631c2164849b2b6cea6b2b9200a97',
 		info: '中华人民共和国成立50周年纪念钞'

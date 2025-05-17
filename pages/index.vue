@@ -1188,7 +1188,7 @@
 						font-size: 22rpx;
 						color: #ABABAB;
 						line-height: 32rpx;
-						text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
+						// text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
 						margin-top: 2rpx;
 					}
 
