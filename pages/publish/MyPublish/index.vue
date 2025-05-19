@@ -2,6 +2,10 @@
 	<view class="container">
 		<!-- custom-nav-bar -->
 		<custom-nav-bar>我的发布</custom-nav-bar>
+		<view class="view-hsy" @click="goIndexPage">
+			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+			<view class="text-hsy">去首页</view>
+		</view>
 		<view class="scroll-tab-menu">
 			<view class="menu-item" v-for="(item, i) in tabMenuList" :class="current === item.id && 'active'" @click="tabClick(item.id)" :key='`menu-${i}`'>
 				<text class="name">{{ item.name }}</text>
@@ -351,6 +355,12 @@
 		1: { second: ['普通下架', '大盘撤单'], third: [{ name: '全部', id: '' }, { name: '出售撤单', id: 8 }, { name: '求购撤单', id: 16 }] }
 	})
 
+	const goIndexPage = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
+	}
+
 	const togglePop = (e) => {
 		e.stopPropagation()
 		currentPurchaseMenu.value = 1
@@ -503,6 +513,35 @@
 </script>
 <style scoped lang="scss">
 	@import "@/static/scss/orderCommon.scss";
+
+	// <view class="view-hsy">
+	// 	<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+	// 	<view class="text-hsy">回首页</view>
+	// </view>
+
+	.view-hsy {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: fixed;
+		right: 28rpx;
+		top: 108rpx;
+		z-index: 999;
+
+		.image-sy {
+			width: 40rpx;
+			height: 40rpx;
+		}
+
+		.text-hsy {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #ABABAB;
+			line-height: 22rpx;
+		}
+	}
+
 
 	.container {
 		width: 750rpx;

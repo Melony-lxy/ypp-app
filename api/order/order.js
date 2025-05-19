@@ -69,6 +69,14 @@ export function shipOrderItems(data) {
 		data: data
 	})
 }
+//取消发货
+export function cancelShipOrderItems(data) {
+	return request({
+		url: '/order/orderSeller/cancelShipOrderItems',
+		method: 'post',
+		data: data
+	})
+}
 //保存议价订单
 export function saveBargainOrder(data) {
 	return request({

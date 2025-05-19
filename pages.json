@@ -413,18 +413,18 @@
 				"navigationBarTitleText": "发布成功"
 			}
 		},
-		{
-			"path": "pages/publish/myPublish/detail/detail",
-			"style": {
-				"navigationBarTitleText": "发布出售"
-			}
-		},
-		{
-			"path": "pages/publish/myPublish/purchaseDetail/purchaseDetail",
-			"style": {
-				"navigationBarTitleText": "发布求购"
-			}
-		},
+		// {
+		// 	"path": "pages/publish/myPublish/detail/detail",
+		// 	"style": {
+		// 		"navigationBarTitleText": "发布出售"
+		// 	}
+		// },
+		// {
+		// 	"path": "pages/publish/myPublish/purchaseDetail/purchaseDetail",
+		// 	"style": {
+		// 		"navigationBarTitleText": "发布求购"
+		// 	}
+		// },
 		{
 			"path": "pages/publish/goodsDetail/purchaseIndex",
 			"style": {

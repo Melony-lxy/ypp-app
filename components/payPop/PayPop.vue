@@ -72,7 +72,6 @@
 			default: 0,
 		},
 		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购
-
 			type: Number,
 			default: 1
 		}

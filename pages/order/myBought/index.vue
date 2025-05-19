@@ -2,7 +2,10 @@
 <template>
 	<view class="container">
 		<custom-nav-bar>我买到的</custom-nav-bar>
-
+		<view class="view-hsy" @click="goIndexPage">
+			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+			<view class="text-hsy">去首页</view>
+		</view>
 		<view class="scroll-tab-menu">
 			<view class="menu-item" v-for="(item, i) in tabMenuList" :class="currentTabStatus === item.code && 'active'" @click="tabClick(i, item)" :key='`menu-${i}`'>
 				<text class="name">{{ item.name }}</text>
@@ -116,8 +119,8 @@
 								<text v-else class="time">支付已超时</text>
 							</view>
 							<view>
-								<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消订单</button>
-								<button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">继续支付</button>
+								<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
+								<button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
 							</view>
 						</view>
 					</block>
@@ -276,7 +279,7 @@
 		</custom-confirm>
 		<!-- 取消订单pop -->
 		<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
-			卖家没支付保证金之前都可以取消订单，是否确定取消该订单？
+			{{clickOrderSource==='005'?'该订单双方已支付保证金，取消订单将赔付给对方保证金，请确认是否取消？':'卖家没支付保证金之前都可以取消订单，是否确定取消该订单？'}}
 		</custom-confirm>
 		<custom-confirm ref="receiveOrderConfirm" title="确认收到货了吗" @sumitEvent="receiveOrderItemsHandle">
 			<view>
@@ -411,6 +414,12 @@
 		'004': 'purchaseOrderInfoVO',
 		'006': 'grailPublishOrderInfoVO', //大盘出售
 		'005': 'grailPurchaseOrderInfoVO' //大盘求购
+	}
+
+	const goIndexPage = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
 	}
 
 	const timeup = () => {
@@ -742,6 +751,29 @@
 
 <style scoped lang="scss">
 	@import "@/static/scss/orderCommon.scss";
+
+	.view-hsy {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: fixed;
+		right: 28rpx;
+		top: 108rpx;
+		z-index: 999;
+
+		.image-sy {
+			width: 40rpx;
+			height: 40rpx;
+		}
+
+		.text-hsy {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #ABABAB;
+			line-height: 22rpx;
+		}
+	}
 
 	.container {
 		width: 750rpx;

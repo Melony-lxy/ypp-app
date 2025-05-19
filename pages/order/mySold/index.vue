@@ -2,7 +2,10 @@
 <template>
 	<view class="container">
 		<custom-nav-bar>我卖出的</custom-nav-bar>
-
+		<view class="view-hsy" @click="goIndexPage">
+			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+			<view class="text-hsy">去首页</view>
+		</view>
 		<view class="scroll-tab-menu">
 			<view class="menu-item" v-for="(item, i) in tabMenuList" :class="currentTabStatus === item.code && 'active'" @click="tabClick(i, item)" :key='`menu-${i}`'>
 				<text class="name">{{ item.name }}</text>
@@ -97,10 +100,7 @@
 						<view class="time-row" style="padding-top: 0;">
 							<view class="time">
 								买家支付剩余时间:
-								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" 
-								:show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" 
-								:minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" 
-								:second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
 								<text v-else>已超时</text>
 							</view>
 							<view v-if="!['005','006'].includes(item.orderSource)"><button class="btn btn-confirm" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button></view>
@@ -128,6 +128,7 @@
 								<button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button>
 							</view>
 							<view v-else>
+								<button v-if="item.orderSource==='006'" class="btn" @click="clickQxfh(item[idefOrderInfoVO(item.orderSource)].marginAmount,item.orderCode)">取消发货</button>
 								<navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
 									<button class="btn btn-confirm">去发货</button>
 								</navigator>
@@ -142,7 +143,7 @@
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 9&&item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === -1">
 						<view class="action-row">
-							<button class="btn btn-confirm"  @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
 						</view>
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
@@ -270,6 +271,9 @@
 		<custom-confirm ref="interceptionShipmentPop" title="售后确认" @sumitEvent="interceptionShipmentHanle">
 			请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
 		</custom-confirm>
+		<custom-confirm ref="cancleFahuoPop" title="取消发货" @sumitEvent="cancleFahuoHanle">
+			买家已付款，由于您未正常发货，将<text>扣除您支付该商品的保证金¥{{panMarginAmount}}</text>，您确定要取消发货吗？
+		</custom-confirm>
 		<!-- 同意pop -->
 		<custom-confirm ref="agreeConfirmPop" title="同意售后" @sumitEvent="agreeSetting">
 			<view class="reason-box">
@@ -300,7 +304,7 @@
 <script setup>
 	import { ref, nextTick } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
-	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment } from '@/api/order/order.js'
+	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, cancelShipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment } from '@/api/order/order.js'
 	import EditPrice from '../components/EditPrice.vue'
 	import Refuse from '../components/Refuse.vue'
 	import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -356,6 +360,11 @@
 			'005': 'grailPurchaseOrderInfoVO' //大盘求购
 		}
 		return map[orderSource]
+	}
+	const goIndexPage = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
 	}
 	const invalidMarginPay = () => {
 		uni.showToast({
@@ -569,6 +578,28 @@
 		}
 	}
 
+	//取消发货
+	const cancleFahuoPop = ref(null);
+	const panMarginAmount = ref('');
+	const panOrderCode = ref('');
+	const clickQxfh = (marginAmountVo, orderCodeVo) => {
+		panMarginAmount.value = marginAmountVo;
+		panOrderCode.value = orderCodeVo;
+		cancleFahuoPop.value.open();
+	}
+	const cancleFahuoHanle = async () => {
+		const res = await cancelShipOrderItems({ orderCode: panOrderCode.value })
+
+		if (res.code === 200) {
+			uni.showToast({
+				title: '取消发货成功',
+				duration: 2000
+			})
+			cancleFahuoPop.value.close();
+			paging.value.reload()
+		}
+	}
+
 	//售后同意
 	const clickItemObj = ref(null)
 	const agreeRefundDom = ref(null)
@@ -712,6 +743,29 @@
 
 <style scoped lang="scss">
 	@import "@/static/scss/orderCommon.scss";
+
+	.view-hsy {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: fixed;
+		right: 28rpx;
+		top: 108rpx;
+		z-index: 999;
+
+		.image-sy {
+			width: 40rpx;
+			height: 40rpx;
+		}
+
+		.text-hsy {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #ABABAB;
+			line-height: 22rpx;
+		}
+	}
 
 	.container {
 		width: 750rpx;
