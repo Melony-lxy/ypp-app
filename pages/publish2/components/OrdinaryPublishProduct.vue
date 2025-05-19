@@ -180,7 +180,6 @@
 				// console.log("res: " + JSON.stringify(res));
 				biaoqian2.value = res.data[0].childList;
 				if (props.classificationId) {
-					// console.log("props.classificationId: " + JSON.stringify(props.classificationId));
 					for (let j = 0; j < biaoqian2.value.length; j++) {
 						const biaoqianLittleFor3 = biaoqian2.value[j].childList;
 						for (let k = 0; k < biaoqianLittleFor3.length; k++) {
@@ -204,10 +203,32 @@
 	})
 
 	const setCoinList = (list) => {
+		console.log("------------------------近俩了 ");
+		currentCode.value = 'gold_coin';
 		specItemShowList.value = [...list];
 	}
 
-	defineExpose({ setCoinList })
+	const setClassificationId = (idTemp) => {
+		console.log("--------------------idTemp: " + JSON.stringify(idTemp));
+		// console.log("biaoqian2.value: " + JSON.stringify(biaoqian2.value));
+		currentCode.value = 'paper_money';
+		getMoneyItemList().then(res => {
+			biaoqian2.value = res.data[0].childList;
+			for (let j = 0; j < biaoqian2.value.length; j++) {
+				const biaoqianLittleFor3 = biaoqian2.value[j].childList;
+				for (let k = 0; k < biaoqianLittleFor3.length; k++) {
+					let thirdVo = biaoqianLittleFor3[k];
+					if (thirdVo.id == idTemp) {
+						selectedLabelIndex2.value = j;
+						selectedLabelIndex3.value = k;
+						biaoqian3.value = biaoqian2.value[selectedLabelIndex2.value].childList;
+					}
+				}
+			}
+		});
+	}
+
+	defineExpose({ setCoinList, setClassificationId })
 </script>
 
 <style scoped lang="scss">

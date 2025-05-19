@@ -122,7 +122,8 @@
 							<view class="action-row">
 								<view>
 									<button class="btn" @tap="deleteItem(item)">删除</button>
-									<button class="btn btn-confirm" @tap="editPage(item, item.orderType)">重新发布</button>
+									<button v-if="item.orderType==8" class="btn btn-confirm" @tap="editPage(item, item.orderType)">重新发布</button>
+									<button v-if="item.orderType==16" class="btn btn-confirm" @tap="editPanQiuPage(item)">重新发布</button>
 								</view>
 							</view>
 						</template>
@@ -156,7 +157,7 @@
 							</view>
 						</template>
 						<template v-else>
-							<navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}`">
+							<navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}&orderType=16`">
 								<view class="pro-info">
 									<view class="img-box">
 										<image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
@@ -404,6 +405,12 @@
 		const { id, orderType } = item
 		uni.navigateTo({
 			url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${id}`
+		})
+	}
+	const editPanQiuPage = (item) => {
+		const { id, orderType } = item
+		uni.navigateTo({
+			url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${id}&orderType=16`
 		})
 	}
 	//下架

@@ -99,10 +99,19 @@
 					price: temp.loongBanknoteTagGroupVo.price
 				}))
 			}));
+			// priceList.forEach(priceVo=>{
+			// 	console.log(" priceVo.name: " + JSON.stringify( priceVo.name));
+			// 		 priceVo.secondTagList.forEach(temp => {
+						
+			// 			console.log(" temp.loongBanknoteTagGroupVo.id: " + JSON.stringify( temp.loongBanknoteTagGroupVo.id));
+			// 			console.log(" temp.loongBanknoteTagGroupVo.price: " + JSON.stringify( temp.loongBanknoteTagGroupVo.price));
+			// 		})
+			// })
 
 			// 计算表格宽度
 			bigWidth.value = 240 + rowHeaderList.value.length * 200;
 		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
 			uni.showToast({
 				title: '加载失败',
 				icon: 'none'

@@ -70,7 +70,7 @@
 				<view class="title-h1" style="margin-bottom: 20rpx;">鉴定机构</view>
 				<BanknoteEvaluate :disabled="operateType==='update'" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 			</view>
-			<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType !== 16">
+			<view class="section-card" style="padding-bottom: 4rpx;">
 				<view class="title-h1">添加图片详情</view>
 				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx; margin-top: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 				<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
@@ -314,7 +314,6 @@
 	import PackagePublishProduct from '../components/PackagePublishProduct.vue';
 	import Recognition from '@/components/recognition/Recognition.vue';
 	import SelectUnit from '../components/SelectUnit.vue';
-	// import AreaSelect2 from '@/components/areaSelect2/AreaSelect2.vue';
 	import AddressPop from '@/components/addressPop/AddressPop.vue'
 	import ChangePaperArg from '../components/ChangePaperArg.vue';
 	import PurchaseArgEdit from '../components/PurchaseArgEdit.vue';
@@ -323,6 +322,7 @@
 	const globalConfig = ref(config);
 
 	const isLoading = ref(false)
+	const fininshedLoading = ref(false)
 
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel));
 	const userId = computed(() => store.state.user.userId);
@@ -636,8 +636,56 @@
 			submitPurchaseHanle();
 		}
 	}
+	// 必填项校验
+	const formDataVerificationA2 = () => {
+		let flag = true
+		let _MUST_MAP_list = []
+		const { agreeMarginRules, shippingProvince, agreeDeal, pictureDetails, productCategoryId, productName, validityPeriod, validityPeriodUnit } = formData.value
+		const MAX_HOUR = 72
+		const MAX_DAY = 3 * 30
+		let periodErrorMsg = ''
+
+		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
+		const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
+		const _identifyQuantity = normalOtherData.value.identifyQuantity
+		const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
+		_MUST_MAP_list = [
+			{ value: productCategoryId, msg: '请选择分类' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice, msg: '请输入商品单价' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity, msg: '请输入商品数量' },
+			// { value: (tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
+			{ value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
+
+			{ value: (tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
+			{ value: agreeMarginRules, msg: '请同意保证金规则' },
+			{ value: shippingProvince, msg: '请选择收货地址' },
+			{ value: validityPeriod, msg: '请输入有效期时间' },
+			{ value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
+		]
+
+		for (const key in _MUST_MAP_list) {
+			const item = _MUST_MAP_list[key]
+			const { value, msg } = item
+			if (!value) {
+				uni.showToast({ title: msg, icon: 'none', duration: 2000 })
+				flag = false
+				return false
+			}
+		}
+
+		if (validityPeriodUnit === 0 && (validityPeriod > MAX_HOUR)) periodErrorMsg = `有效期最长${MAX_HOUR}小时`
+		if (validityPeriodUnit === 1 && (validityPeriod > MAX_DAY)) periodErrorMsg = `有效期最长${MAX_DAY}天`
+		if (periodErrorMsg) {
+			uni.showToast({ title: periodErrorMsg, icon: 'none', duration: 2000 })
+			flag = false
+		}
+		return flag
+	}
 	//新建
 	const submitHandle = async () => {
+		const verResult = formDataVerificationA2()
+		if (!verResult) return
 		const _id = id.value
 		let params = {
 			...formData.value,
@@ -665,10 +713,57 @@
 		console.log("大盘发布params: " + JSON.stringify(params));
 	}
 
+	// 必填项校验
+	const formDataVerificationA = () => {
+		let flag = true
+		let _MUST_MAP_list = []
+		const { agreeMarginRules, shippingProvince, agreeDeal, pictureDetails, productCategoryId, productName, validityPeriod, validityPeriodUnit } = formData.value
+		const MAX_HOUR = 72
+		const MAX_DAY = 3 * 30
+		let periodErrorMsg = ''
+
+		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
+		const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
+		const _identifyQuantity = normalOtherData.value.identifyQuantity
+		const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
+		_MUST_MAP_list = [
+			{ value: productCategoryId, msg: '请选择分类' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice, msg: '请输入商品单价' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity, msg: '请输入商品数量' },
+			{ value: (tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
+			{ value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
+
+			{ value: (tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
+			{ value: agreeMarginRules, msg: '请同意保证金规则' },
+			{ value: shippingProvince, msg: '请选择收货地址' },
+			{ value: validityPeriod, msg: '请输入有效期时间' },
+			{ value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
+		]
+
+		for (const key in _MUST_MAP_list) {
+			const item = _MUST_MAP_list[key]
+			const { value, msg } = item
+			if (!value) {
+				uni.showToast({ title: msg, icon: 'none', duration: 2000 })
+				flag = false
+				return false
+			}
+		}
+
+		if (validityPeriodUnit === 0 && (validityPeriod > MAX_HOUR)) periodErrorMsg = `有效期最长${MAX_HOUR}小时`
+		if (validityPeriodUnit === 1 && (validityPeriod > MAX_DAY)) periodErrorMsg = `有效期最长${MAX_DAY}天`
+		if (periodErrorMsg) {
+			uni.showToast({ title: periodErrorMsg, icon: 'none', duration: 2000 })
+			flag = false
+		}
+		return flag
+	}
+
 	// 发布求购
 	const submitPurchaseHanle = async () => {
-		// const verResult = formDataVerificationA()
-		// if (!verResult) return
+		const verResult = formDataVerificationA()
+		if (!verResult) return
 
 		isLoading.value = true
 		uni.showLoading({ title: '', mask: true })
@@ -763,10 +858,10 @@
 	// 分割线----------------下面是初始加载方法
 	const queryCacheCityAndProvinceHandle = async () => {
 		const res = await addressList();
-		console.log("--------地址res: " + JSON.stringify(res));
+		// console.log("--------地址res: " + JSON.stringify(res));
 		if (res.data && res.data.length > 0) {
 			res.data.forEach(p => {
-				console.log("p: " + JSON.stringify(p));
+				// console.log("p: " + JSON.stringify(p));
 				if (p.isDefault) {
 					const { province, city, id } = p
 					formData.value.shippingProvince = province
@@ -780,7 +875,7 @@
 
 
 
-
+	//获取大盘求购详情
 	const gePublishPanDetailHandle = async (id) => {
 		uni.showLoading({ title: '' })
 		const res = await gePublishDetail(id)
@@ -806,6 +901,9 @@
 			tabCategoryType.value = 'paper_money'
 			grailCategoryDTO.value = _labelInfos
 		}
+		if (ordinaryPBRef.value) {
+			ordinaryPBRef.value.setClassificationId(formData.value.productCategoryId)
+		}
 		formData.value.agreeDeal = true
 		formData.value.appraisalInstitutionId = data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 	}
@@ -814,6 +912,7 @@
 	const getPurchaseDetailHandle = async (id) => {
 		uni.showLoading({ title: '' })
 		const res = await getPurchaseDetail(id)
+		console.log("res: " + JSON.stringify(res));
 		fininshedLoading.value = true
 		uni.hideLoading()
 		const data = res.data
@@ -826,6 +925,7 @@
 		formData.value.appraisalInstitutionId = appraisalInstitutionId
 		formData.value.appraisalInstitutionName = appraisalInstitutionName
 		formData.value.descriptionDetails = descriptionDetails
+		formData.value.productCategoryId = data.productCategoryId || ''
 		purchaseOrderItemId.value = purchaseOrderItemVOS[0].purchaseOrderItemId
 		tabCategoryType.value = productCategoryType === 'gold_coin' ? 'gold_coin' : 'paper_money'
 		selectTagsList.value = labelInfos
@@ -837,13 +937,17 @@
 			}
 			const _publishGoldCoinObj = { specItemList, year, categoryId, category }
 			publishGoldCoinObj.value = _publishGoldCoinObj
-			if (coinListDom.value) {
-				coinListDom.value.setCoinList([..._publishGoldCoinObj.specItemList])
+			if (ordinaryPBRef.value) {
+				ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
 			}
 		} else { //纸币
 			for (const key in normalOtherData.value) {
 				normalOtherData.value[key] = purchaseOrderItemVOS[0][key]
 			}
+			if (ordinaryPBRef.value) {
+				ordinaryPBRef.value.setClassificationId(formData.value.productCategoryId)
+			}
+
 		}
 
 	}
@@ -880,17 +984,14 @@
 				ifEditCategory.value = 'noUpdate';
 				tabCategoryType.value = (e.productCategoryId === BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code) ? 'gold_coin' : 'paper_money'
 				formData.value.productCategoryId = e.productCategoryId
+				formData.value.productCategoryType = tabCategoryType.value
 				const c_Map = {
 					'dc2456b4c0c246eeadfa8161e394f93a': '2024龙年贺岁纪念钞',
 					'dc2456b4c0c246eeadfa8161e394f94a': '2025蛇年贺岁纪念钞'
 				}
 				formData.value.productName = c_Map[e.productCategoryId]
 			}
-		} else if (operateType.value === 'update' && orderType.value === 1) {
-			tabCategoryType.value = 'paper_money';
-		} else if (operateType.value === 'update' && orderType.value === 4) {
-			tabCategoryType.value = 'gold_coin';
-		};
+		} 
 		if (orderType.value === 2) {
 			if (e.selectTagsListStr) {
 				let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));
@@ -958,8 +1059,13 @@
 		};
 		if (operateType.value === 'update') {
 			console.log('进来打包发布更新了');
-			gePublishDetailHandle(e.id);
+			if (orderType.value === 16) {
+				gePublishPanDetailHandle(e.id);
+			} else {
+				getPurchaseDetailHandle(e.id);
+			}
 		};
+
 
 
 	});

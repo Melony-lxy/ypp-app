@@ -76,7 +76,7 @@
 			<button v-if="orderType===16" class="btn-submit" @click="submitBzjHandle">支付保证金</button>
 			<button v-else class="btn-submit" @click="submitHandle">提交订单</button>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :type="1" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="16" :type="1" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
 	</view>
 </template>
 

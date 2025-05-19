@@ -102,8 +102,8 @@
 		const _map = {
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
-			8: '/pages/publish/MyPublish/index?tabId=0&tabSecondId=1',
-			16: '/pages/publish/MyPublish/index?tabId=2&tabSecondId=1',
+			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
+			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 		}
 		let url = _map[props.orderPageStatus]
 

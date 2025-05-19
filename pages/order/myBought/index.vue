@@ -314,8 +314,6 @@
 		</custom-confirm>
 		<!-- 支付 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
-		<!-- 大盘付保证金 -->
-		<PayPop v-if="payDPBzjHave" @close="payDPBzjHave=false" :type="1" :orderCode="orderDPBzjCode" :price="dpBzjPrice" />
 		<!-- 选择售后类型pop -->
 		<SelectAfterSalesTypePop v-if="isShowAfterSales" ref="selectAfterSalesDom" @callBack="afterSalesCallBack" @closePop="isShowAfterSales=false" />
 
@@ -413,15 +411,6 @@
 		'004': 'purchaseOrderInfoVO',
 		'006': 'grailPublishOrderInfoVO', //大盘出售
 		'005': 'grailPurchaseOrderInfoVO' //大盘求购
-	}
-
-	const payDPBzjHave = ref(false);
-	const orderDPBzjCode = ref('');
-	const dpBzjPrice = ref('');
-	const clickdpBzjOpen = (code, price) => {
-		payDPBzjHave.value = true;
-		orderDPBzjCode.value = code;
-		dpBzjPrice.value = price;
 	}
 
 	const timeup = () => {
