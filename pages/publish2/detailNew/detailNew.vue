@@ -6,7 +6,7 @@
 		</view>
 		<view class="view-body">
 			<template v-if="orderType===0">
-				<PackagePublishProduct ref="packagePBRef" :publishPackageItemDTOList="publishPackageItemDTOList" :productName="initParams.productName" @updatePackageList="updatePackageListMethod" />
+				<PackagePublishProduct ref="packagePBRef" :publishPackageItemDTOList="publishPackageItemDTOList" :productName="initParams?.productName||''" @updatePackageList="updatePackageListMethod" />
 			</template>
 			<template v-if="[1,4,8].includes(orderType)">
 				<view class="section-card" style="padding-bottom: 28rpx; margin-top: 20rpx;">
@@ -933,6 +933,10 @@
 				ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
 			}
 		}
+		if ([1, 8].includes(orderType.value)) {
+			ordinaryPBRef.value.setClassificationId(formData.value.productCategoryId)
+		}
+
 		formData.value.agreeDeal = true
 		formData.value.appraisalInstitutionId = data.appraisalInstitutionId ? data.appraisalInstitutionId : data.productCondition
 	}

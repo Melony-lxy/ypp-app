@@ -40,7 +40,7 @@
 								<view class="title ver-mid line1">{{ _markInfo || markInfo }}</view>
 								<view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
 									<text style="margin-right: 10rpx;">数量:{{ normalOtherData.identifyQuantity }}{{ normalOtherData.unit}}</text>
-									<text>最小确认数量:{{ normalOtherData.minimumConfirmationQuantity }}{{ normalOtherData.unit }}</text>
+									<text v-if="orderType!=16">最小确认数量:{{ normalOtherData.minimumConfirmationQuantity }}{{ normalOtherData.unit }}</text>
 								</view>
 								<view class="action-row">
 									<view class="price" style="line-height: 1;">
@@ -100,6 +100,13 @@
 						<view class="label">数量</view>
 						<view class="value ver-mid">
 							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.identifyQuantity" placeholder="请输入大于0的整数">
+							<text> {{ normalOtherData.unit }}</text>
+						</view>
+					</view>
+					<view class="cell-row">
+						<view class="label">最小确认数量</view>
+						<view class="value ver-mid">
+							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入">
 							<text> {{ normalOtherData.unit }}</text>
 						</view>
 					</view>
@@ -285,7 +292,7 @@
 			</view>
 		</uni-popup>
 		<!-- 标签参数修改 -->
-		<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
+		<PurchaseArgEdit v-if="isShowPurchaseEdit" :showMinimum="orderType!=16" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
 		<!-- 更改属性 -->
 		<ChangePaperArg ref="changePaperArgDom" @openRecognition="(v) => openRecognition(v)" @filterMark="filterMark"></ChangePaperArg>
 		<!-- 选择单位 -->
@@ -646,17 +653,16 @@
 		let periodErrorMsg = ''
 
 		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
-		const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
+		const purchaseArg = transactionUnitPrice && identifyQuantity && unit
 		const _identifyQuantity = normalOtherData.value.identifyQuantity
-		const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
+		// const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
 		_MUST_MAP_list = [
 			{ value: productCategoryId, msg: '请选择分类' },
 			{ value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
 			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice, msg: '请输入商品单价' },
 			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity, msg: '请输入商品数量' },
 			// { value: (tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-			{ value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
-
+			// { value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
 			{ value: (tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
 			{ value: agreeMarginRules, msg: '请同意保证金规则' },
 			{ value: shippingProvince, msg: '请选择收货地址' },
@@ -692,10 +698,11 @@
 			tradingMarginRatio: _tradingMarginRatio.value / 100,
 		}
 		if (_id) params.id = _id
-		const { transactionUnitPrice, identifyQuantity, unit } = normalOtherData.value
+		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
 		params.transactionUnitPrice = transactionUnitPrice
 		params.identifyQuantity = identifyQuantity
 		params.unit = unit
+		params.minimumConfirmationQuantity = minimumConfirmationQuantity
 		//大盘
 		params.grailCategoryDTO = grailCategoryDTO.value
 		params.labelInfos = JSON.stringify(selectTagsList.value)
@@ -887,11 +894,11 @@
 		}
 		_tradingMarginRatio.value = data.tradingMarginRatio * 100
 		if ([2, 16].includes(orderType.value)) {
-			const { identifyQuantity, transactionUnitPrice, unit } = data
+			const { identifyQuantity, transactionUnitPrice, unit, minimumConfirmationQuantity } = data
 			normalOtherData.value.identifyQuantity = identifyQuantity
 			normalOtherData.value.transactionUnitPrice = transactionUnitPrice
 			normalOtherData.value.unit = unit
-
+			normalOtherData.value.minimumConfirmationQuantity = minimumConfirmationQuantity
 			currentCargoIndex.value = (data.lastSentDate) ? 1 : 0
 		}
 		if ([16].includes(orderType.value)) {
@@ -991,7 +998,7 @@
 				}
 				formData.value.productName = c_Map[e.productCategoryId]
 			}
-		} 
+		}
 		if (orderType.value === 2) {
 			if (e.selectTagsListStr) {
 				let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));

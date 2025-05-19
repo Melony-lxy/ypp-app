@@ -119,20 +119,20 @@
 	};
 
 	const clickClass2 = (index) => {
-		if (props.operateType == 'upadte') return;
+		if (props.operateType == 'update') return;
 		selectedLabelIndex2.value = index;
 		selectedLabelIndex3.value = null;
 		biaoqian3.value = biaoqian2.value[index].childList;
 	};
 	const clickClass3 = (index, id, name) => {
-		if (props.operateType == 'upadte') return;
+		if (props.operateType == 'update') return;
 		selectedLabelIndex3.value = index;
 		emits('paperCallBack', { id, name, type: 'paper_money' })
 	};
 
 	//选择证书
 	const openCertificate = (item, index) => {
-		if (props.operateType == 'upadte') return;
+		if (props.operateType == 'update') return;
 		bindingCertificateDom.value.openPop(item);
 		specItemIndex.value = index;
 	};
@@ -205,6 +205,7 @@
 	const setCoinList = (list) => {
 		console.log("------------------------近俩了 ");
 		currentCode.value = 'gold_coin';
+		categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
 		specItemShowList.value = [...list];
 	}
 
@@ -212,6 +213,7 @@
 		console.log("--------------------idTemp: " + JSON.stringify(idTemp));
 		// console.log("biaoqian2.value: " + JSON.stringify(biaoqian2.value));
 		currentCode.value = 'paper_money';
+		categoryList.value = [{ name: '纸币', code: 'paper_money' }];
 		getMoneyItemList().then(res => {
 			biaoqian2.value = res.data[0].childList;
 			for (let j = 0; j < biaoqian2.value.length; j++) {

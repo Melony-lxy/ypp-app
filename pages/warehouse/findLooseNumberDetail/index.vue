@@ -219,7 +219,7 @@
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...saleNumberList];
 		// console.log(JSON.stringify(deleteForm.value))
-		uni.navigateTo({
+		uni.redirectTo({
 			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
 	}
