@@ -36,7 +36,7 @@
 		    </view>
 		  </view>
 		</block> 
-		<block v-if="orderSource === '006'">
+		<block v-if="orderSource === '006'||orderSource === '005'">
 		  <view class="publish-pro-info" @click="goToPublishDetail">
 		    <view class="img-box">
 		     <image class="img" :src="dataInfo.itemImageUrl" mode="aspectFit"></image>
