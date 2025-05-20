@@ -634,6 +634,36 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+		{
+			"path": "pages/consignmentWarehouse/takeDelivery/takeDelivery",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/consignmentWarehouse/takeDeliverySuccess/takeDeliverySuccess",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/consignmentWarehouse/detail/detail",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/consignmentWarehouse/record/record",
+			"style": {
+				"navigationBarTitleText": ""
+			}
 		}
 	],
 
