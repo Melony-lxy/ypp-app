@@ -840,24 +840,27 @@
 	}
 
 
-	const submitAfter = (id = '') => {
-		if (id.value) {
-			uni.showToast({
-				title: '操作成功',
-				duration: 2000
-			})
-		}
+	const submitAfter = (idMid = '') => {
+		uni.showToast({
+			title: '操作成功',
+			duration: 2000
+		})
 		isLoading.value = false
 		uni.hideLoading()
 		if (orderType.value == 16) {
-			uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${id}` })
-			return
-		}
-		if (id.value) {
-			uni.navigateBack({ delta: 1 })
+			if (id.value) {
+				uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${id.value}` })
+			} else {
+				uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${idMid}` })
+			}
 		} else {
-			uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+			if (id.value) {
+				uni.navigateBack({ delta: 1 })
+			} else {
+				uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+			}
 		}
+
 	}
 
 
@@ -964,6 +967,7 @@
 		queryCacheCityAndProvinceHandle();
 		if (e.id) {
 			operateType.value = 'update';
+			id.value = e.id;
 		} else {
 			operateType.value = 'add';
 		};

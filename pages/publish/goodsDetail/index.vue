@@ -195,7 +195,7 @@
 						</navigator>
 					</view>
 				</view>
-				<navigator style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+				<navigator v-if="dataObj.orderType != 8" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
 					<button class="btn-submit">编辑</button>
 				</navigator>
 				<!-- <button class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button> -->

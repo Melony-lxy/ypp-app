@@ -785,10 +785,8 @@
 				params.grailCategoryDTO = grailCategoryDTO.value
 			}
 
-			// console.log(params)
 			if (tabCategoryType.value === 'paper_money') {
 				params.numbers = recognitionNumbers.value
-				//params.numbers ='J002908401、J002908402、J002908403、J002908404、J002908405、J002908406、J002908407、J002908408、J002908409、J002908410、J002908433'
 				params.labelInfos = JSON.stringify(selectTagsList.value)
 			}
 			if (formData.value.productCategoryId === BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code) {
@@ -804,10 +802,8 @@
 				isLoading.value = false
 				uni.hideLoading()
 			})
-
 			if (res.code !== 200) return
 			submitAfter(res.data.publishOrderId || res.data)
-			console.log("普通发布params: " + JSON.stringify(params));
 		} else { //打包发布
 			isLoading.value = true
 			uni.showLoading({ title: '', mask: true })
@@ -820,30 +816,28 @@
 			})
 			if (res.code !== 200) return
 			submitAfter()
-
-			let obj = { ...params, ...initParams.value };
-			console.log("打包发布params: " + JSON.stringify(obj));
-			// console.log('params.tradingMarginRatio: ',params.tradingMarginRatio);
 		}
 	}
 
-	const submitAfter = (id = '') => {
-		if (id.value) {
-			uni.showToast({
-				title: '操作成功',
-				duration: 2000
-			})
-		}
+	const submitAfter = (idMid = '') => {
+		uni.showToast({
+			title: '操作成功',
+			duration: 2000
+		})
 		isLoading.value = false
 		uni.hideLoading()
 		if (orderType.value == 8) {
-			uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${id}` })
-			return
-		}
-		if (id.value) {
-			uni.navigateBack({ delta: 1 })
+			if (id.value) {
+				uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${id.value}` })
+			} else {
+				uni.redirectTo({ url: `/pages/publish/goodsDetail/grailConfirm?id=${idMid}` })
+			}
 		} else {
-			uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+			if (id.value) {
+				uni.navigateBack({ delta: 1 })
+			} else {
+				uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+			}
 		}
 	}
 
@@ -946,6 +940,7 @@
 		queryCacheCityAndProvinceHandle();
 		if (e.id) {
 			operateType.value = 'update';
+			id.value = e.id;
 		} else {
 			operateType.value = 'add';
 		};
