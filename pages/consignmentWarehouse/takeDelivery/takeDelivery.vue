@@ -95,7 +95,7 @@
 	const tihuoType = ref(0);
 	const quantity = ref(0);
 	const isShowAddressPop = ref(false);
-	const isShowDay30Pop = ref(false);
+	const isShowDay30Pop = ref(true);
 	const address = ref(null);
 	const backClick = () => {
 		uni.navigateBack({
@@ -335,8 +335,6 @@
 				}
 
 				.view-bq {
-					// width: 144rpx;
-					// height: 58rpx;
 					padding: 16rpx 20rpx;
 					background: #FFF0DC;
 					border-radius: 12rpx;
@@ -410,7 +408,6 @@
 			}
 
 		}
-
 
 	}
 </style>

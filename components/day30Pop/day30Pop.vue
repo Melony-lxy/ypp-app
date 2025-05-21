@@ -11,7 +11,7 @@
 						<view class="text-30day">近30天日期</view>
 						<view class="text-jt">今天</view>
 					</view>
-					<scroll-view :scroll-x="true" style="height: 112rpx; white-space: nowrap;">
+					<scroll-view :scroll-x="true" style=" white-space: nowrap;">
 						<view class="view-riqi-box">
 							<view v-for="(item,index) in day30List" class="view-dan-riqi" @click="item.selected=!item.selected">
 								<view class="text-zhou">{{item.weekDay}}</view>
@@ -19,8 +19,25 @@
 							</view>
 						</view>
 					</scroll-view>
+					<view class="view-line"></view>
+					<view class="view-yysj-name between-style">
+						<view class="text-kyysd">可预约时段</view>
+						<view class="center-style">
+							<image class="image-i-i" src="/static/images/consignmentWarehouse/image-i.png"></image>
+							<view class="text-hsmk">灰色模块时间段已约满</view>
+						</view>
+					</view>
+					<view class="view-sjd-box">
+						<view class="view-sjd-ge" :class="getDatClassSjd(item)" v-for="(item,index) in timeList">{{item.label}}</view>
+					</view>
 				</view>
-				<view class="view-foot"></view>
+				<view class="view-foot">
+					<view>
+						<view class="text-yythsj">预约提货时间:</view>
+						<view class="text-thsjz">2025-05-20 11:30～12:00</view>
+					</view>
+					<button :disabled="false" @tap="tapConfirm">确定</button>
+				</view>
 			</view>
 		</uni-popup>
 	</view>
@@ -57,6 +74,9 @@
 	const emit = defineEmits(['close', 'updateDay']);
 
 
+	const tapConfirm = () => {
+		console.log('几哪里了');
+	};
 	const clickSelect = (item, index) => {
 		selectId.value = item.id;
 		// emit('updateAddress', item);
@@ -85,6 +105,17 @@
 					return 'text-unselect'
 				}
 
+			}
+		}
+	}
+	const getDatClassSjd = (item) => {
+		if (!item.enabled) {
+			return 'text-sjd-sx'
+		} else {
+			if (item.selected) {
+				return 'text-sjd-select'
+			} else {
+				return 'text-sjd-unselect'
 			}
 		}
 	}
@@ -186,6 +217,7 @@
 		.view-body {
 			flex: 1;
 			padding: 50rpx 30rpx;
+			overflow-y: auto;
 			// border: 1rpx solid;
 
 			.text-30day {
@@ -252,8 +284,71 @@
 					}
 
 					.text-sx {
-						color: #17171A;
+						color: #ABABAB;
 					}
+				}
+			}
+
+			.view-line {
+				margin-top: 36rpx;
+				border-bottom: 2rpx solid #D8D8D8;
+			}
+
+			.view-yysj-name {
+				margin-top: 36rpx;
+
+				.text-kyysd {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+				}
+
+				.image-i-i {
+					width: 26rpx;
+					height: 26rpx;
+				}
+
+				.text-hsmk {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 34rpx;
+				}
+			}
+
+			.view-sjd-box {
+				display: flex;
+				flex-wrap: wrap;
+				margin-top: 32rpx;
+				row-gap: 44rpx;
+				column-gap: 30rpx;
+
+				.view-sjd-ge {
+					width: 210rpx;
+					height: 76rpx;
+					border-radius: 6rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					font-weight: 400;
+					font-size: 28rpx;
+					line-height: 40rpx;
+				}
+
+				.text-sjd-select {
+					background: #FFC400;
+					color: #FFFFFF;
+				}
+
+				.text-sjd-unselect {
+					border: 2rpx solid #FFC400;
+					color: #2C2E3A;
+				}
+
+				.text-sjd-sx {
+					background: #EDEDED;
+					color: #ABABAB;
 				}
 			}
 		}
@@ -263,6 +358,52 @@
 			height: 172rpx;
 			background: #FFFFFF;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			padding: 26rpx 28rpx 0;
+			display: flex;
+			justify-content: space-between;
+
+			.text-yythsj {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 30rpx;
+			}
+
+			.text-thsjz {
+				font-weight: 400;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+				margin-top: 20rpx;
+			}
+
+
+			button {
+				width: 200rpx;
+				height: 80rpx;
+				background: #FFC400;
+				border-radius: 40rpx;
+				margin: 0;
+
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
+			}
+
 		}
 	}
 </style>

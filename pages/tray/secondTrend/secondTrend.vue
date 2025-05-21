@@ -186,13 +186,26 @@
 		for (let i = 0; i < rawData.length; i++) {
 			categoryData.push(rawData[i].splice(0, 1)[0]);
 			values.push(rawData[i]);
-			volumes.push([i, rawData[i][4], rawData[i][0] <= rawData[i][1] ? 1 : -1]);
-		}
+			let bizhiCode = 0;
+			let dayKVo = shuJuList.value[i];
+			if (Number(dayKVo.f9) < Number(dayKVo.f1)) {
+				bizhiCode = -1;
+			} else if (Number(dayKVo.f9) > Number(dayKVo.f1)) {
+				bizhiCode = 1;
+			} else {
+				if (Number(dayKVo.f9) >= Number(dayKVo.f2)) {
+					bizhiCode = 1;
+				} else {
+					bizhiCode = -1;
+				}
+			}
+			volumes.push([i, rawData[i][4], bizhiCode]);
+		};
 		return {
 			categoryData,
 			values,
 			volumes
-		};
+		}
 	}
 
 	// 计算移动平均线
@@ -213,26 +226,31 @@
 	}
 
 	const handleDataIndexChange = (dataIndex) => {
-		// console.log('最终 dataIndex:', dataIndex);
 		let obj = shuJuList.value[dataIndex];
-		if (obj.f1 <= obj.f9) {
+		if (Number(obj.f9) < Number(obj.f1)) {
+			ifUp.value = 2;
+		} else if (Number(obj.f9) > Number(obj.f1)) {
 			ifUp.value = 1;
 		} else {
-			ifUp.value = 2;
-		};
+			if (Number(obj.f9) >= Number(obj.f2)) {
+				ifUp.value = 1;
+			} else {
+				ifUp.value = 2;
+			}
+		}
 		openDesc.value = obj.f1;
 		closeDesc.value = obj.f2;
 		lowestDesc.value = obj.f4;
 		highestDesc.value = obj.f3;
 		volumeDesc.value = obj.f7;
-		tradeTime.value = obj.date;
+		tradeTime.value = obj.t0;
 		volumeLastest.value = obj.f0;
-		if (obj.f6 > 0) {
+		if (Number(obj.f6) > 0) {
 			chgPrice.value = '+' + obj.f6;
 		} else {
 			chgPrice.value = obj.f6;
 		}
-		if (obj.f5 > 0) {
+		if (Number(obj.f5) > 0) {
 			chaPercentage.value = '+' + obj.f5;
 		} else {
 			chaPercentage.value = obj.f5;
@@ -487,11 +505,17 @@
 		}).then(res => {
 			if (res.code == 200) {
 				let obj = res.data;
-				if (obj.dayK.f1 <= obj.dayK.f9) {
+				if (Number(obj.dayK.f9) < Number(obj.dayK.f1)) {
+					ifUp.value = 2;
+				} else if (Number(obj.dayK.f9) > Number(obj.dayK.f1)) {
 					ifUp.value = 1;
 				} else {
-					ifUp.value = 2;
-				};
+					if (Number(obj.dayK.f9) >= Number(obj.dayK.f2)) {
+						ifUp.value = 1;
+					} else {
+						ifUp.value = 2;
+					}
+				}
 				productCategoryType.value = obj.productCategoryType;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
@@ -500,19 +524,15 @@
 				lowestDesc.value = obj.dayK.f4;
 				highestDesc.value = obj.dayK.f3;
 				volumeDesc.value = obj.dayK.f7;
-				tradeTime.value = obj.dayK.date;
+				tradeTime.value = obj.dayK.t0;
 				volumeLastest.value = obj.dayK.f0;
 
-
-
-				// chgPrice.value = obj.dayK.f6;
-				// chaPercentage.value = obj.dayK.f5;
-				if (obj.dayK.f6 > 0) {
+				if (Number(obj.dayK.f6) > 0) {
 					chgPrice.value = '+' + obj.dayK.f6;
 				} else {
 					chgPrice.value = obj.dayK.f6;
 				}
-				if (obj.dayK.f5 > 0) {
+				if (Number(obj.dayK.f5) > 0) {
 					chaPercentage.value = '+' + obj.dayK.f5;
 				} else {
 					chaPercentage.value = obj.dayK.f5;
@@ -529,7 +549,6 @@
 					issuePrice: obj.issuePrice
 				};
 
-
 				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
 				const mergedList = [];
 				for (let i = 0; i < maxLength; i++) {
@@ -544,12 +563,11 @@
 
 				let tempDataList = [];
 				obj.dayKList.forEach(p => {
-					let tempKList = [p.t1, p.f1, p.f9, p.f4, p.f3, p.f7];
+					let tempKList = [p.t1, Number(p.f1), Number(p.f9), Number(p.f4), Number(p.f3), Number(p.f7)];
 					tempDataList.push(tempKList);
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
-				// console.log("option.value: " + JSON.stringify(option.value));
 				pagingSecondTrend.value.completeByNoMore(mergedList, true);
 			}
 		}).catch(res => {
