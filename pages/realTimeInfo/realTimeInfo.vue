@@ -255,7 +255,7 @@
 		.view-body-box {
 			flex: 1;
 			width: 100vw;
-			height: 800rpx;
+			// height: 800rpx;
 			overflow: hidden;
 			background: #F8F8F8;
 

@@ -81,6 +81,18 @@
 				<uc-charts :option="option" style="width: 100%; height: 100%;">
 				</uc-charts>
 			</view>
+			<view class="view-cjl" @click="clickJumpCj">
+				<image style="width: 142rpx; height: 80rpx;" src="/static/images/tray/image-zxcj.png"></image>
+				<swiper class="swiper-cj" :autoplay="true" :vertical="true">
+					<swiper-item v-for="(cj,index) in cjList" class="swiper-item-cj">
+						<text class="text-jg">¥{{cj.f0}}</text>
+						<text class="text-dw">/张</text>
+						<text class="text-sl">{{cj.quantity}}张</text>
+						<text class="text-sj">{{cj.t0}}</text>
+					</swiper-item>
+				</swiper>
+				<image style="width: 16rpx; height: 24rpx; margin-right: 18rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+			</view>
 			<view class="view-nian-tou">
 				<view class="between-style view-cs-qg">
 					<view>求购</view>
@@ -127,10 +139,11 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
-	import { getClosedDayDetail, getCategory } from '@/api/publish/publish.js';
+	import { getClosedDayDetail, getCategory, getCjRecords } from '@/api/publish/publish.js';
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);
+	const cjList = ref([]);
 
 	const ifUp = ref(0);
 	const tagName = ref('');
@@ -261,6 +274,18 @@
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
+		})
+	}
+	const clickJumpCj = () => {
+		let obj = {
+			type: banknoteType.value,
+			consecutiveType: consecutiveType.value,
+			spec: spec.value,
+			tagName: tagName.value
+		};
+		let objStr = encodeURIComponent(JSON.stringify(obj))
+		uni.navigateTo({
+			url: `/pages/tray/transacted/transacted?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&tagName=${tagName.value}`
 		})
 	}
 	const checkSpec = (specVo, descVo) => {
@@ -572,7 +597,116 @@
 			}
 		}).catch(res => {
 			pagingSecondTrend.value.complete(false);
-		})
+		});
+
+		try {
+			getCjRecords({
+				type: banknoteType.value,
+				consecutiveType: consecutiveType.value,
+				spec: spec.value,
+				tagName: tagName.value
+			}).then(res => {
+				console.log("res: " + JSON.stringify(res));
+				// res.data = [{
+				// 		"orderId": 10001,
+				// 		"publishId": 20001,
+				// 		"orderCode": "ORD20240601001",
+				// 		"productName": "2024龙年纪念钞",
+				// 		"quantity": 2,
+				// 		"f0": 98.5,
+				// 		"t0": "2024-06-01 10:15:23"
+				// 	},
+				// 	{
+				// 		"orderId": 10002,
+				// 		"publishId": 20002,
+				// 		"orderCode": "ORD20240601002",
+				// 		"productName": "2025蛇年纪念钞",
+				// 		"quantity": 1,
+				// 		"f0": 105.0,
+				// 		"t0": "2024-06-01 11:20:45"
+				// 	},
+				// 	{
+				// 		"orderId": 10003,
+				// 		"publishId": 20003,
+				// 		"orderCode": "ORD20240601003",
+				// 		"productName": "龙凤呈祥纪念币",
+				// 		"quantity": 5,
+				// 		"f0": 88.0,
+				// 		"t0": "2024-06-01 12:30:10"
+				// 	},
+				// 	{
+				// 		"orderId": 10004,
+				// 		"publishId": 20004,
+				// 		"orderCode": "ORD20240601004",
+				// 		"productName": "生肖鼠纪念钞",
+				// 		"quantity": 3,
+				// 		"f0": 92.5,
+				// 		"t0": "2024-06-01 13:45:00"
+				// 	},
+				// 	{
+				// 		"orderId": 10005,
+				// 		"publishId": 20005,
+				// 		"orderCode": "ORD20240601005",
+				// 		"productName": "奥运纪念钞",
+				// 		"quantity": 1,
+				// 		"f0": 120.0,
+				// 		"t0": "2024-06-01 14:10:35"
+				// 	},
+				// 	{
+				// 		"orderId": 10006,
+				// 		"publishId": 20006,
+				// 		"orderCode": "ORD20240601006",
+				// 		"productName": "建国70周年纪念币",
+				// 		"quantity": 4,
+				// 		"f0": 76.8,
+				// 		"t0": "2024-06-01 15:22:18"
+				// 	},
+				// 	{
+				// 		"orderId": 10007,
+				// 		"publishId": 20007,
+				// 		"orderCode": "ORD20240601007",
+				// 		"productName": "航天纪念钞",
+				// 		"quantity": 2,
+				// 		"f0": 110.0,
+				// 		"t0": "2024-06-01 16:05:50"
+				// 	},
+				// 	{
+				// 		"orderId": 10008,
+				// 		"publishId": 20008,
+				// 		"orderCode": "ORD20240601008",
+				// 		"productName": "熊猫金币",
+				// 		"quantity": 1,
+				// 		"f0": 150.0,
+				// 		"t0": "2024-06-01 17:30:00"
+				// 	},
+				// 	{
+				// 		"orderId": 10009,
+				// 		"publishId": 20009,
+				// 		"orderCode": "ORD20240601009",
+				// 		"productName": "生肖牛纪念钞",
+				// 		"quantity": 3,
+				// 		"f0": 99.9,
+				// 		"t0": "2024-06-01 18:12:34"
+				// 	},
+				// 	{
+				// 		"orderId": 10010,
+				// 		"publishId": 20010,
+				// 		"orderCode": "ORD20240601010",
+				// 		"productName": "建党百年纪念币",
+				// 		"quantity": 2,
+				// 		"f0": 85.0,
+				// 		"t0": "2024-06-01 19:00:00"
+				// 	}
+				// ];
+
+				cjList.value = res.data;
+			})
+		
+		
+		} catch (error) {
+			console.log(error);
+		};
+
 	}
 
 	onMounted(() => {
@@ -821,7 +955,57 @@
 				// padding: 0 2%;
 				display: flex;
 				flex-direction: column;
+			}
 
+			.view-cjl {
+				margin: 0 28rpx;
+				height: 84rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				display: flex;
+				align-items: center;
+
+				.swiper-cj {
+					flex: 1;
+					// border: 1rpx solid;
+					height: 84rpx;
+
+					.swiper-item-cj {
+						display: flex;
+						align-items: center;
+
+						.text-jg {
+							font-weight: 600;
+							font-size: 24rpx;
+							color: #FF5500;
+							line-height: 28rpx;
+							margin-left: 6rpx;
+						}
+
+						.text-dw {
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
+						}
+
+						.text-sl {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #2C2E3A;
+							line-height: 26rpx;
+							margin-left: 20rpx;
+						}
+
+						.text-sj {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #ABABAB;
+							line-height: 26rpx;
+							margin-left: 50rpx;
+						}
+					}
+				}
 			}
 
 			.view-nian-tou {

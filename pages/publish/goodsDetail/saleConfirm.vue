@@ -76,7 +76,7 @@
 			<button v-if="orderType===16" class="btn-submit" @click="submitBzjHandle">支付保证金</button>
 			<button v-else class="btn-submit" @click="submitHandle">提交订单</button>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="16" :type="1" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="16" :type="1" :orderCode="orderCode" :price="dataObj.tradingMarginAmount" />
 	</view>
 </template>
 
@@ -145,6 +145,7 @@
 	const gePublishDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
 		const res = await gePublishDetail(publishOrderId)
+		console.log("res: " + JSON.stringify(res));
 		uni.hideLoading()
 		if (res.code !== 200) return
 		dataObj.value = res.data
@@ -219,7 +220,7 @@
 
 	onLoad((e) => {
 		_params.value = e
-		if (e.orderType) orderType.value = e.orderType * 1 || 0
+		orderType.value = e.orderType * 1 || 0
 		id.value = e.id
 		if (orderType.value === 16) {
 			gePublishDetailHandle(e.id)

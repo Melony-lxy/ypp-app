@@ -3,27 +3,30 @@
 		<view class="view-my">
 			<image @click="clickBack" class="image-back" src="/static/images/head/back_image.png"></image>
 			<text class="text-my-title">我的仓库</text>
-			<view v-if="isRuku==2&&ifSpecial==1" class="view-bmd" @click="clickGoPei8t">
+			<view v-if="ifSpecial==1" class="view-bmd" @click="clickGoPei8t">
 				<image class="image-bmd" src="/static/images/warehouse/pei_8t.png"></image>
 				<text class="text-bmd">白名单</text>
 			</view>
-			<view v-if="isRuku==2" class="view-tjbb" @click="jumpAdd()">
+			<view class="view-tjbb" @click="jumpAdd()">
 				<image class="image-tjbb" src="/static/images/warehouse/baoxiang.png"></image>
 				<text class="text-tjbb">添加宝贝</text>
 			</view>
 		</view>
 
 		<view class="view-page-warehouse">
-			<image v-if="isRuku==1" class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
-			<text v-if="isRuku==1" class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
-			<label @click="jumpAdd2()" v-if="isRuku==1" class="label-add-baby">添加宝贝</label>
-
-			<z-paging v-show="isRuku==0||isRuku==2" ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
+			<z-paging ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :empty-view-center="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
+				</template>
+				<template #empty>
+					<view class="view-empty">
+						<image class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
+						<text class="text-shp">仓库里还没宝贝呢，立马上新好品吧</text>
+						<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
+					</view>
 				</template>
 				<view v-for="item in items" :key="item.id">
 					<view v-if="[BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code,BanknoteCaregoryEnum.LOONG_SNAKE_BANKNOTE.code].includes(item.productCategoryId)" class="loong-view">
@@ -150,7 +153,7 @@
 				</image>
 			</uni-popup>
 		</view>
-		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" :productName="productName" :productCategoryId="productCategoryId"/>
+		<Pei8Tong v-if="popupPeihao8t" @close="clickClosePeihao8t" :tail8SameList="tail8SameList" :productName="productName" :productCategoryId="productCategoryId" />
 		<AddBaby v-if="showAddBabyPop" @close="clickCloseAddBabyPop" />
 		<view>
 			<uni-popup ref="popXuanRuku" type="right" mask-background-color="rgba(248, 248, 248, 0)">
@@ -212,7 +215,6 @@
 		warehouseStatistic().then(res => {
 			if (res.code == 200) {
 				if (!res.data.every(item => item === null)) {
-					isRuku.value = 2;
 					const newItems = res.data.filter(item => item !== null);
 					newItems.forEach(item => {
 						item.crownType = '1';
@@ -220,7 +222,7 @@
 					})
 					pagingWarehouse.value.completeByNoMore(newItems, true);
 				} else {
-					isRuku.value = 1;
+
 				}
 			}
 		}).catch(res => {
@@ -503,42 +505,50 @@
 			padding-top: 22rpx;
 			z-index: 99;
 			background: #F8F8F8;
+			// border: 1rpx solid;
 		}
 
-		.image-placeholder {
-			width: 268rpx;
-			height: 218rpx;
-			margin-top: 54rpx;
-		}
-
-		.text-shp {
-			width: 448rpx;
-			height: 28rpx;
-			font-weight: 400;
-			font-size: 28rpx;
-			color: #2C2E3A;
-			line-height: 28rpx;
-			text-align: center;
-			font-style: normal;
-			margin-top: 6rpx;
-		}
-
-		.label-add-baby {
-			width: 296rpx;
-			height: 76rpx;
-			background: #FFC400;
-			border-radius: 40rpx;
-			margin-top: 80rpx;
+		.view-empty {
 			display: flex;
-			justify-content: center;
+			flex-direction: column;
 			align-items: center;
-			font-weight: 600;
-			font-size: 30rpx;
-			color: #FFFFFF;
-			line-height: 30rpx;
-			text-align: center;
-			font-style: normal;
+			margin-top: 84rpx;
+
+			.image-placeholder {
+				width: 268rpx;
+				height: 218rpx;
+			}
+
+			.text-shp {
+				width: 448rpx;
+				height: 28rpx;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				text-align: center;
+				font-style: normal;
+				margin-top: 6rpx;
+			}
+
+			.label-add-baby {
+				width: 296rpx;
+				height: 76rpx;
+				background: #FFC400;
+				border-radius: 40rpx;
+				margin-top: 80rpx;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				text-align: center;
+				font-style: normal;
+			}
 		}
+
 
 		.loong-view {
 			width: 694rpx;

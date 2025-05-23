@@ -2,10 +2,11 @@
 	<view>
 		<uni-popup ref="popupAddBaby" type="bottom" @change="changePop" :safeArea="false">
 			<view class="view-popup-add-baby">
-				<view class="header-title">
+				<view class="header-title11">
 					请选择添加方式
+					<image class="image-add-type" src="/static/images/head/close_grey.png" @click="closePopup1"></image>
 				</view>
-				<image class="image-add-type" src="/static/images/head/close_grey.png" @click="closePopup"></image>
+
 
 				<view class="view-box" @click="jumpAddIamge">
 					<image class="image-qian1" src="/static/images/warehouse/addWarehouseExcel/photo_import.png"></image>
@@ -61,7 +62,8 @@
 		});
 	};
 
-	const closePopup = () => {
+	const closePopup1 = () => {
+		console.log('进来关闭111');
 		popupAddBaby.value.close()
 	}
 	const changePop = (e) => {
@@ -72,16 +74,15 @@
 </script>
 <style scoped lang="scss">
 	.view-popup-add-baby {
-		width: 750rpx;
+		width: 100vw;
 		height: 350rpx;
 		background: #FFFFFF;
 		border-radius: 32rpx 32rpx 0rpx 0rpx;
 		overflow: hidden;
-		position: relative;
 		font-family: PingFangSC, PingFang SC;
 
-		.header-title {
-			width: 750rpx;
+		.header-title11 {
+			width: 100vw;
 			height: 112rpx;
 			border-bottom: 2rpx solid #F9F9F9;
 			font-weight: 500;
@@ -91,18 +92,22 @@
 			display: flex;
 			justify-content: center;
 			align-items: center;
+			position: relative;
+
+			.image-add-type {
+				width: 34rpx;
+				height: 34rpx;
+				margin: 30rpx 0;
+				position: absolute;
+				right: 28rpx;
+				pointer-events: auto;
+			}
 		}
 
-		.image-add-type {
-			width: 34rpx;
-			height: 34rpx;
-			position: absolute;
-			right: 26rpx;
-			top: 40rpx;
-		}
+
 
 		.view-box {
-			width: 750rpx;
+			width: 100vw;
 			height: 112rpx;
 			// border: 1rpx solid;
 			display: flex;

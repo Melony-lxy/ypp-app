@@ -349,6 +349,14 @@ export function getClosedDayDetail(data) {
 		data
 	})
 }
+//二级页面列表
+export function getCjRecords(data) {
+	return request({
+		url: '/publish/grail/noToken/records',
+		method: 'post',
+		data
+	})
+}
 //获取分类
 export function getCategory(data) {
 	return request({
@@ -365,4 +373,3 @@ export function getGrailPublishList(data) {
 		data
 	})
 }
-

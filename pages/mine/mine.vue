@@ -447,7 +447,7 @@
 				url: `/pages/publish/goodsDetail/purchaseIndex?id=${id}`
 			})
 		}
-		
+
 	};
 
 	const initData = () => {
@@ -465,9 +465,13 @@
 			totalAmount.value = res.data.totalAmount;
 			totalCount.value = res.data.totalCount;
 		});
-		balanceQuery({ userId: userId.value }).then(res => {
-			balanceAmt.value = res.data.accountVOS[0].balanceAmt;
-		});
+
+		const isAuthentication = store.state.user.finishLevel >= 2
+		if (isAuthentication) {
+			balanceQuery({ userId: userId.value }).then(res => {
+				balanceAmt.value = res.data.accountVOS[0].balanceAmt;
+			});
+		}
 		getWarehouseAssets().then(res => {
 			warehouseAssets.value = res.data || 0;
 		});
@@ -913,7 +917,7 @@
 				align-items: center;
 				justify-content: space-between;
 				height: 44rpx;
-				width: 60rpx;
+				// width: 50rpx;
 
 				.view-sale-select {
 					font-weight: 600;

@@ -167,7 +167,7 @@
 		});
 	});
 	onMounted(() => {
-		const query = uni.createSelectorQuery().in(this);
+		const query = uni.createSelectorQuery().in(instance);
 		query
 			.select("#touId")
 			.boundingClientRect((data) => {
