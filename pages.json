@@ -719,74 +719,74 @@
 
 
 
-	"subPackages": [{
-		"root": "TUIKit",
-		"pages": [{
-				"path": "components/TUIConversation/index",
-				"style": {
-					"navigationBarTitleText": "聊天消息",
-					"navigationStyle": "default"
-				}
-			},
-			{
-				"path": "components/TUIChat/index",
-				"style": {
-					"navigationBarTitleText": "聊天",
-					"navigationStyle": "default",
-					"app-plus": {
-						"softinputMode": "adjustResize",
-						"titleNView": {
-							"buttons": [{
-								"type": "menu"
-							}]
-						}
-					},
-					"h5": {
-						"titleNView": {
-							"buttons": []
-						}
-					}
-				}
-			},
-			// 集成 chat 组件，必须配置该路径: 视频播放
-			{
-				"path": "components/TUIChat/video-play",
-				"style": {
-					"navigationBarTitleText": "视频"
-				}
-			},
-			{
-				"path": "components/TUIChat/web-view",
-				"style": {
-					"navigationBarTitleText": "浏览器"
-				}
-			},
-			{
-				"path": "components/TUIContact/index",
-				"style": {
-					"navigationBarTitleText": "联系人"
-				}
-			},
-			{
-				"path": "components/TUIGroup/index",
-				"style": {
-					"navigationBarTitleText": "群组"
-				}
-			},
-			{
-				"path": "components/TUISearch/index",
-				"style": {
-					"navigationBarTitleText": "聊天记录"
-				}
-			}
-		]
-	}],
-	"preloadRule": {
-		"pages/index/index": {
-			"network": "all",
-			"packages": ["TUIKit"]
-		}
-	},
+	// "subPackages": [{
+	// 	"root": "TUIKit",
+	// 	"pages": [{
+	// 			"path": "components/TUIConversation/index",
+	// 			"style": {
+	// 				"navigationBarTitleText": "聊天消息",
+	// 				"navigationStyle": "default"
+	// 			}
+	// 		},
+	// 		{
+	// 			"path": "components/TUIChat/index",
+	// 			"style": {
+	// 				"navigationBarTitleText": "聊天",
+	// 				"navigationStyle": "default",
+	// 				"app-plus": {
+	// 					"softinputMode": "adjustResize",
+	// 					"titleNView": {
+	// 						"buttons": [{
+	// 							"type": "menu"
+	// 						}]
+	// 					}
+	// 				},
+	// 				"h5": {
+	// 					"titleNView": {
+	// 						"buttons": []
+	// 					}
+	// 				}
+	// 			}
+	// 		},
+	// 		// 集成 chat 组件，必须配置该路径: 视频播放
+	// 		{
+	// 			"path": "components/TUIChat/video-play",
+	// 			"style": {
+	// 				"navigationBarTitleText": "视频"
+	// 			}
+	// 		},
+	// 		{
+	// 			"path": "components/TUIChat/web-view",
+	// 			"style": {
+	// 				"navigationBarTitleText": "浏览器"
+	// 			}
+	// 		},
+	// 		{
+	// 			"path": "components/TUIContact/index",
+	// 			"style": {
+	// 				"navigationBarTitleText": "联系人"
+	// 			}
+	// 		},
+	// 		{
+	// 			"path": "components/TUIGroup/index",
+	// 			"style": {
+	// 				"navigationBarTitleText": "群组"
+	// 			}
+	// 		},
+	// 		{
+	// 			"path": "components/TUISearch/index",
+	// 			"style": {
+	// 				"navigationBarTitleText": "聊天记录"
+	// 			}
+	// 		}
+	// 	]
+	// }],
+	// "preloadRule": {
+	// 	"pages/index/index": {
+	// 		"network": "all",
+	// 		"packages": ["TUIKit"]
+	// 	}
+	// },
 
 
 

@@ -17,7 +17,7 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-box" v-for="(item,index) in dataList" @click="clickJumpDetail(item.publishId)">
+			<view class="view-box" v-for="(item,index) in dataList" @click="clickJumpDetail(item)">
 				<view class="between-style">
 					<view class="between-style">
 						<text class="text-black">{{item.productName}}</text>
@@ -61,16 +61,10 @@
 			delta: 1
 		})
 	}
-	const clickJumpDetail = (publishId) => {
-		if (productCategoryType.value === 'grail_purchase') {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=16`
-			})
-		} else if (productCategoryType.value === 'grail_sell') {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${publishId}`
-			})
-		}
+	const clickJumpDetail = (item) => {
+		uni.navigateTo({
+			url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3`
+		})
 	}
 
 	const queryList = (pageNo, pageSize) => {
@@ -172,8 +166,8 @@
 			// 		"t0": "2024-06-01 19:00:00"
 			// 	}
 			// ];
-			
-			
+
+
 			pagingBuySell.value.completeByNoMore(res.data, true);
 		}).catch(res => {
 			pagingBuySell.value.complete(false);

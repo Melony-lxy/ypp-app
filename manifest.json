@@ -256,10 +256,10 @@
             "bundleName" : "ypp.huawei.com",
             "signingConfigs" : {
                 "default" : {
-                    "certpath" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1747981265459.cer",
+                    "certpath" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.cer",
                     "keyAlias" : "debugKey",
                     "keyPassword" : "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF",
-                    "profile" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1747981265459.p7b",
+                    "profile" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.p7b",
                     "signAlg" : "SHA256withECDSA",
                     "storeFile" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1747981265459.p12",
                     "storePassword" : "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF"
