@@ -505,6 +505,7 @@
 		uni.showLoading({ title: '', mask: true })
 		const res = await interceptionShipment({ afterSaleCode: _afterSaleInfoVO.value.afterSaleCode })
 		if (res.code !== 200) return
+		uni.hideLoading();
 		afterSalesCallBack('操作成功', 4)
 	}
 
@@ -634,6 +635,7 @@
 		uni.showLoading({ title: '', mask: true })
 		const res = await confirmAfterSales(params)
 		if (res.code !== 200) return
+		uni.hideLoading();
 		uni.showToast({
 			title: '操作成功',
 			duration: 2000

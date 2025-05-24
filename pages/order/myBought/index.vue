@@ -669,6 +669,7 @@
 		const res = await receiveOrderItems({ orderCode: currentOrderCode.value })
 		if (res.code !== 200) return
 		cancelOrderPopDom.value.close()
+		uni.hideLoading();
 		uni.showToast({
 			title: '操作成功',
 			duration: 2000,
