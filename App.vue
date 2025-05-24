@@ -1,19 +1,32 @@
 <script setup>
-	import { TUIChatKit } from './TUIKit';
-	import { TUILogin } from '@tencentcloud/tui-core';
-	import TencentCloudChat from '@tencentcloud/chat';
-	import TIMUploadPlugin from 'tim-upload-plugin';
-	import * as Push from '@/uni_modules/TencentCloud-Push';
 	import { onLoad, onLaunch, onShow, onHide } from "@dcloudio/uni-app";
 	import { ref, computed } from 'vue';
 	import { getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
+	import config from '@/config.js';
+	import TencentCloudChat from '@tencentcloud/chat';
+
+
+	// #ifndef APP-HARMONY 
+	import { TUIChatKit } from './TUIKit';
+	import { TUILogin } from '@tencentcloud/tui-core';
+	TUIChatKit.init();
+	// #endif 
+
+	// #ifdef APP-HARMONY 
+	import TIMUploadPlugin from 'tim-upload-plugin';
+	// #endif 
+
+	// #ifdef APP-PLUS
 	import publishView from '@/utils/publishView.js';
-	import publishViewH5 from '@/utils/publishViewH5.js';
 	import forceUpdateView from '@/utils/forceUpdateView.js';
 	import disableUserView from '@/utils/disableUserView.js';
 	import splashScreenView from '@/utils/splashScreenView.js';
-	import config from '@/config.js';
+	// #endif
+
+	// #ifdef H5
+	import publishViewH5 from '@/utils/publishViewH5.js';
+	// #endif
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const chatId = computed(() => store.state.user.chatId);
@@ -22,13 +35,15 @@
 	const flag = ref(0);
 	const textMsg = ref('');
 
-	TUIChatKit.init();
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
 	});
-	// chat.setLogLevel(0); // 0普通级别，日志量较多，接入时建议使用     1release 级别，SDK 输出关键信息，生产环境时建议使用
+	chat.setLogLevel(0); // 0普通级别，日志量较多，接入时建议使用     1release 级别，SDK 输出关键信息，生产环境时建议使用
+	// #ifdef APP-HARMONY 
 	// 注册腾讯云即时通信 IM 上传插件
-	// chat.registerPlugin({ 'tim-upload-plugin': TIMUploadPlugin });
+	chat.registerPlugin({ 'tim-upload-plugin': TIMUploadPlugin });
+	// #endif
+
 	const onTotalUnreadMessageCountUpdated = (event) => {
 		let count = event.data ? event.data : 0;
 		if (count == 0) {
@@ -56,6 +71,7 @@
 	}
 	chat.on(TencentCloudChat.EVENT.TOTAL_UNREAD_MESSAGE_COUNT_UPDATED, onTotalUnreadMessageCountUpdated);
 	// #ifdef APP-PLUS
+	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
 	// 监听通知栏点击事件，获取推送扩展信息
 	Push.addPushListener(Push.EVENT.NOTIFICATION_CLICKED, (res) => {
@@ -146,6 +162,7 @@
 		});
 
 		if (ifLogin.value) {
+			// #ifdef APP-PLUS || H5
 			TUILogin.login({
 					SDKAppID: config.appInfo.SDKAppID,
 					userID: chatId.value,
@@ -154,17 +171,21 @@
 					framework: `vue3`
 				})
 				.catch(() => {});
+			// #endif
+
+			// #ifdef APP-HARMONY 
 			// 登录 Chat
-			// let promise = chat.login({ userID: chatId.value, userSig: userSign.value });
-			// promise.then(function(imResponse) {
-			// 	console.log('---------成功登陆：' + JSON.stringify(imResponse)); // 登录成功
-			// 	if (imResponse.data.repeatLogin === true) {
-			// 		// 标识账号已登录，本次登录操作为重复登录。
-			// 		console.log('---------重复登陆：' + imResponse.data.errorInfo);
-			// 	}
-			// }).catch(function(imError) {
-			// 	console.warn('login error:', imError); // 登录失败的相关信息
-			// });
+			let promise = chat.login({ userID: chatId.value, userSig: userSign.value });
+			promise.then(function(imResponse) {
+				console.log('---------成功登陆：' + JSON.stringify(imResponse)); // 登录成功
+				if (imResponse.data.repeatLogin === true) {
+					// 标识账号已登录，本次登录操作为重复登录。
+					console.log('---------重复登陆：' + imResponse.data.errorInfo);
+				}
+			}).catch(function(imError) {
+				console.warn('login error:', imError); // 登录失败的相关信息
+			});
+			// #endif
 		}
 
 		// #ifdef APP-PLUS
@@ -192,6 +213,12 @@
 			publishView()
 			// #endif
 
+			// #ifdef APP-HARMONY
+			uni.navigateTo({
+				url: '/pages/globalPage/publishMenu/publishMenu'
+			})
+			// #endif
+
 			// #ifdef H5
 			uni.hideTabBar()
 			publishViewH5()
@@ -209,12 +236,25 @@
 			disableUserView();
 		}
 
-
 		getQiangGeng().then(res => {
-			// console.log(JSON.stringify(res))
+			console.log(JSON.stringify(res))
 			flag.value = res.data;
 			// flag.value = 1;
+			// #ifdef APP-PLUS
 			forceUpdateView(flag.value)
+			// #endif
+
+			// #ifdef APP-HARMONY
+			if (flag.value == 2) {
+				uni.reLaunch({
+					url: '/pages/globalPage/updateVersion/updateVersion'
+				})
+			} else if (flag.value == 1) {
+				uni.navigateTo({
+					url: '/pages/globalPage/updateVersion/updateVersion'
+				})
+			}
+			// #endif
 		});
 	})
 

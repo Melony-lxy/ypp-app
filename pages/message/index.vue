@@ -34,12 +34,17 @@
 		})
 	}
 	const clickJumpTUIConversation = () => {
+		// #ifndef APP-HARMONY 
 		uni.navigateTo({
 			url: '/TUIKit/components/TUIConversation/index'
 		})
-		// uni.navigateTo({
-		// 	url: '/pages/message/ChatConversationList/ChatConversationList'
-		// })
+		// #endif 
+
+		// #ifdef APP-HARMONY 
+		uni.navigateTo({
+			url: '/pages/message/ChatConversationList/ChatConversationList'
+		})
+		// #endif 
 	}
 	const reloadGeShuCount = (data) => {
 		// console.log(JSON.stringify(data))

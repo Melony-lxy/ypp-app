@@ -55,9 +55,6 @@
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
 
-	const chat = TencentCloudChat.create({
-		SDKAppID: config.appInfo.SDKAppID,
-	});
 	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
 	const selectEnabled = ref(false);
@@ -75,9 +72,13 @@
 	});
 	const timer = ref(null);
 	const agreePop = ref(null);
-
+	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
+	// #endif
 	import TencentCloudChat from '@tencentcloud/chat';
+	const chat = TencentCloudChat.create({
+		SDKAppID: config.appInfo.SDKAppID,
+	});
 	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
 	const openinstall = uni.requireNativePlugin('openinstall-plugin');
@@ -180,6 +181,7 @@
 			// 获取用户信息
 			await store.dispatch('GetIOSInfo');
 
+			// #ifdef APP-PLUS||H5
 			// IM登录
 			await TUILogin.login({
 				SDKAppID: globalConfig.value.appInfo.SDKAppID,
@@ -188,16 +190,19 @@
 				useUploadPlugin: true,
 				framework: 'vue3'
 			});
+			// #endif
 
-			// try {
-			// 	const imResponse = await chat.login({ userID: chatId.value, userSig: userSign.value });
-			// 	console.log('---------成功登陆：' + JSON.stringify(imResponse));
-			// 	if (imResponse.data.repeatLogin === true) {
-			// 		console.log('---------重复登陆：' + imResponse.data.errorInfo);
-			// 	}
-			// } catch (imError) {
-			// 	console.warn('login error:', imError);
-			// }
+			// #ifdef APP-HARMONY
+			try {
+				const imResponse = await chat.login({ userID: chatId.value, userSig: userSign.value });
+				console.log('---------成功登陆：' + JSON.stringify(imResponse));
+				if (imResponse.data.repeatLogin === true) {
+					console.log('---------重复登陆：' + imResponse.data.errorInfo);
+				}
+			} catch (imError) {
+				console.warn('login error:', imError);
+			}
+			// #endif
 
 			// #ifdef APP-PLUS
 			// 推送注册

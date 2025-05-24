@@ -59,9 +59,18 @@
 	import config from '@/config.js';
 	import store from '@/store';
 	const globalConfig = ref(config);
+	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
+	// #endif
 	// #ifdef APP-PLUS
 	import * as Push from '@/uni_modules/TencentCloud-Push';
+	// #endif
+
+	// #ifdef APP-HARMONY
+	import TencentCloudChat from '@tencentcloud/chat';
+	const chat = TencentCloudChat.create({
+		SDKAppID: config.appInfo.SDKAppID,
+	});
 	// #endif
 
 	const popupOut = ref(null);
@@ -83,7 +92,19 @@
 
 			// 退出 TUI 登录
 			try {
+				// #ifdef APP-PLUS||H5
 				await TUILogin.logout();
+				// #endif
+
+				// #ifdef APP-HARMONY
+				try {
+					const imResponse = await chat.logout();
+					console.log(imResponse.data); // 登出成功
+				} catch (imError) {
+					console.warn('logout error:', imError);
+				}
+				// #endif
+
 				// #ifdef APP-PLUS
 				// 取消注册推送
 				Push.unRegisterPush(
@@ -92,7 +113,6 @@
 					},
 					(errCode, errMsg) => {
 						console.error('unRegisterPush failed', errCode, errMsg);
-						// 处理错误...
 					}
 				);
 				// #endif

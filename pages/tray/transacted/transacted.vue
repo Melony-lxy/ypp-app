@@ -63,7 +63,7 @@
 	}
 	const clickJumpDetail = (item) => {
 		uni.navigateTo({
-			url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3`
+			url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}`
 		})
 	}
 

@@ -49,6 +49,19 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
+
+	// #ifdef APP-HARMONY
+	// 新增：遍历config.data，将其中的数组（list）用JSON.stringify序列化
+	if (config.data && typeof config.data === 'object') {
+		Object.keys(config.data).forEach(key => {
+			if (Array.isArray(config.data[key])) {
+				config.data[key] = JSON.stringify(config.data[key]);
+			}
+		});
+	}
+	// #endif
+
+
 	return new Promise((resolve, reject) => {
 		uni.request({
 				method: config.method || 'get',
