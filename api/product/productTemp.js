@@ -57,7 +57,7 @@ export function getNumDetail(data, ifLogin, productType) {
 	return request({
 		url: url,
 		method: 'post',
-		data,
+		data: JSON.stringify(data),
 		productType
 	})
 }
@@ -68,7 +68,7 @@ export function warehousing(data, productType) {
 	return request({
 		url: '/product/productTemp/warehousing2',
 		method: 'post',
-		data,
+		data: JSON.stringify(data),
 		productType
 	})
 }
@@ -136,7 +136,7 @@ export function updateRate(data, productType) {
 	return request({
 		url: '/product/loongBanknote/updateRate',
 		method: 'post',
-		data,
+		data: JSON.stringify(data),
 		productType
 	})
 }
@@ -165,7 +165,7 @@ export function matchNumber(params, data, ifLogin, productType) {
 	return request({
 		url: url,
 		method: 'post',
-		data: data,
+		data: JSON.stringify(data),
 		params,
 		productType
 	})
@@ -174,7 +174,7 @@ export function matchNumber3(data, productType) {
 	return request({
 		url: '/product/loongBanknote/noToken/matchNumber3',
 		method: 'post',
-		data: data,
+		data: JSON.stringify(data),
 		productType
 	})
 }

@@ -50,17 +50,6 @@ const request = config => {
 		config.url = url
 	}
 
-	// #ifdef APP-HARMONY
-	// 新增：遍历config.data，将其中的数组（list）用JSON.stringify序列化
-	if (config.data && typeof config.data === 'object') {
-		Object.keys(config.data).forEach(key => {
-			if (Array.isArray(config.data[key])) {
-				config.data[key] = JSON.stringify(config.data[key]);
-			}
-		});
-	}
-	// #endif
-
 
 	return new Promise((resolve, reject) => {
 		uni.request({
@@ -71,9 +60,9 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				console.log('URL:' + (config.baseUrl || baseUrl + config.url) + '----------------header-productType:' + config.header['productType'])
-				// console.log('auth:'+JSON.stringify(config.header))
-				console.log('data:'+JSON.stringify(config.data))
+				console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				console.log('auth:' + JSON.stringify(config.header))
+				console.log('data:' + JSON.stringify(config.data))
 				// console.log('------------------------header是：' + JSON.stringify(config.header))
 				// console.log('response:'+JSON.stringify(response))
 				// let [error, res] = response
