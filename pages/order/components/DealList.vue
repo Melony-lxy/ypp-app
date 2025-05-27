@@ -72,7 +72,7 @@
 		}
 
 		numbers = numbers.replace(/\n/g, '');
-		console.log("numbers: " + JSON.stringify(numbers));
+		// console.log("numbers: " + JSON.stringify(numbers));
 		return {
 			tagNameList: tagNameList.length ? tagNameList : labelInfosList,
 			numbers,

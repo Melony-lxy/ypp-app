@@ -60,9 +60,9 @@ const request = config => {
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				console.log('URL:' + (config.baseUrl || baseUrl + config.url))
-				console.log('auth:' + JSON.stringify(config.header))
-				console.log('data:' + JSON.stringify(config.data))
+				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				// console.log('auth:' + JSON.stringify(config.header))
+				// console.log('data:' + JSON.stringify(config.data))
 				// console.log('------------------------header是：' + JSON.stringify(config.header))
 				// console.log('response:'+JSON.stringify(response))
 				// let [error, res] = response

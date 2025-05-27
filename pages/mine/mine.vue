@@ -55,6 +55,9 @@
 				</view>
 			</view>
 			<view class="view-count">
+				<view class="view-zc" @click="clickViewBalance">资产
+					<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
+				</view>
 				<view class="view-count-row1">
 					<view class="view-black">{{totalAmount}}</view>
 					<view class="view-grey">交易金额(元)</view>
@@ -64,24 +67,57 @@
 				<view class="view-count-row2">
 					<view class="view-wallet-warehouse view-wallet">
 						<view class="text-wdqb">我的钱包</view>
-						<view class="text-wsjs">{{ifWalletLook?balanceAmt:'*****'}}</view>
-						<view @click="clickViewBalance" class="text-zhye">账户余额(元)
-							<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
+						<view v-if="isAuthentication" class="text-wsjs">{{ifWalletLook?balanceAmt:'****'}}</view>
+						<view v-else class="text-wsjs">- -</view>
+						<view class="text-zhye">账户余额(元)
 						</view>
-						<view class="view-go-tixian" @click="withdrawalHandle">
+						<view class="view-go-tixian" @click="withdrawalHandle" v-if="isAuthentication">
 							去提现
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+						</view>
+						<view class="view-go-tixian" @click="openPopAuth" v-else>
+							去认证
 							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 						</view>
 					</view>
 					<view class="view-wallet-warehouse view-warehouse">
 						<view class="text-wdqb">我的仓库</view>
-						<view class="text-wsjs">{{ifWarehouseLook?warehouseAssets:'*****'}}</view>
-						<view @click="ifWarehouseLook=!ifWarehouseLook" class="text-zhye">总库存估值(元)
-							<image class="image-eye" :src="ifWarehouseLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
+						<view class="text-wsjs">{{ifWalletLook?warehouseAssets:'****'}}</view>
+						<view class="text-zhye">总库存估值(元)
 						</view>
 						<view class="view-go-tixian" @click="gotoWarehouse">
 							查看宝贝
 							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+						</view>
+					</view>
+				</view>
+				<view class="view-jsck">
+					<view style="display: flex; align-items: flex-end; justify-content: space-between;">
+						<view class="text-jsck">
+							寄售仓库
+							<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
+						</view>
+						<view class="text-ckbb" v-if="isAuthentication" @click="gotoJsWarehouse">
+							查看仓库
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+						</view>
+						<view class="text-ckbb" v-else @click="openPopAuth">
+							去认证
+							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+						</view>
+					</view>
+					<view style="display: flex; margin-top: 16rpx;">
+						<view style="display: flex; flex-direction: column;">
+							<view v-if="isAuthentication" class="text-kczy-zhi">{{ifWalletLook?warehouseAssets:'****'}}</view>
+							<view v-else class="text-kczy-zhi">- -</view>
+							<view class="text-kczj">库存总计(元)</view>
+						</view>
+						<view style="display: flex; flex-direction: column; margin-left: 100rpx;" v-if="isAuthentication&&ifWalletLook">
+							<view class="view-up">
+								<image class="image-jt" src="/static/images/consignmentWarehouse/up.png"></image>
+								<text>12000.00(-12.20%)</text>
+							</view>
+							<view class="text-jryk">今日盈亏(元)</view>
 						</view>
 					</view>
 				</view>
@@ -179,8 +215,8 @@
 					<view class="view-wdck">
 						<view class="text-wdqb">我的仓库</view>
 						<view class="text-wsjs">*****</view>
-						<view @click="ifWarehouseLook=!ifWarehouseLook" class="text-zhye">总库存估值(元)
-							<image class="image-eye" src="/static/images/mine/close-eye.png"></image>
+						<view class="text-zhye">总库存估值(元)
+							<!-- <image class="image-eye" src="/static/images/mine/close-eye.png"></image> -->
 						</view>
 						<view class="view-go-tixian">
 							查看宝贝
@@ -222,6 +258,8 @@
 	const rewardPoint = computed(() => store.state.user.rewardPoint);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 	const userId = computed(() => store.state.user.userId);
+	const isAuthentication = computed(() => [2, 3].includes(store.state.user.finishLevel));
+	const ifWalletLook = ref(false);
 
 	const topVo = ref(0);
 
@@ -259,23 +297,28 @@
 	const popupCkZhiyin = ref(null);
 
 	const withdrawalHandle = () => {
-		const isAuthentication = store.state.user.finishLevel >= 2
-		if (!isAuthentication) {
-			authenticationPopDom.value.open()
-			return
-		}
 		uni.navigateTo({
 			url: '/pages/withdrawal/account'
 		})
 	};
+	const gotoWarehouse = () => {
+		uni.navigateTo({
+			url: '/pages/warehouse/myWarehouse/index'
+		});
+	};
+	const gotoJsWarehouse = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/myWarehouse/myWarehouse'
+		});
+	};
+
 	const clickViewBalance = () => {
-		const isAuthentication = store.state.user.finishLevel >= 2
-		if (!isAuthentication) {
-			authenticationPopDom.value.open()
-			return
-		}
 		ifWalletLook.value = !ifWalletLook.value;
 	};
+
+	const openPopAuth = () => {
+		authenticationPopDom.value.open()
+	}
 	const goToAuth = () => {
 		uni.navigateTo({
 			url: '/pages/information/personalNmaeAuth/index'
@@ -361,9 +404,7 @@
 	//伸缩头部
 	const ifLittleHead = ref(false);
 
-	//查看金额
-	const ifWalletLook = ref(false);
-	const ifWarehouseLook = ref(false);
+
 
 	//切换tab
 	const tabType = ref(1);
@@ -431,11 +472,7 @@
 		showMemberInvite.value = false;
 		uni.showTabBar();
 	};
-	const gotoWarehouse = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/myWarehouse/index'
-		});
-	};
+
 
 	const goToProductDetail = (id) => {
 		if (tabType.value === 1) {
@@ -736,11 +773,27 @@
 		}
 
 		.view-count {
-			height: 240rpx;
+			// height: 240rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			margin: 28rpx 20rpx 0;
 			padding: 28rpx 20rpx;
+
+			.view-zc {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				margin-bottom: 20rpx;
+
+				.image-eye {
+					width: 24rpx;
+					margin-left: 12rpx;
+				}
+			}
+
 
 			.view-count-row1 {
 				display: flex;
@@ -769,6 +822,8 @@
 				height: 134rpx;
 				margin-top: 22rpx;
 
+
+
 				.view-wallet-warehouse {
 					height: 134rpx;
 					width: 48%;
@@ -779,6 +834,7 @@
 					padding: 20rpx 16rpx;
 					position: relative;
 				}
+
 
 				.view-wallet {
 					background-image: url('/static/images/mine/my-wallet-background.png');
@@ -812,10 +868,7 @@
 					display: inline-flex;
 					align-items: center;
 
-					.image-eye {
-						width: 24rpx;
-						margin-left: 4rpx;
-					}
+
 				}
 
 				.view-go-tixian {
@@ -835,6 +888,81 @@
 						margin-left: 4rpx;
 					}
 				}
+			}
+
+			.view-jsck {
+				margin: 20rpx 0 0;
+				padding: 8rpx 16rpx 0;
+				height: 134rpx;
+				background: url('/static/images/mine/jsck-background.png');
+				background-repeat: no-repeat;
+				background-size: 100% 100%;
+				// border: 1rpx solid;
+
+				.text-jsck {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+				}
+
+				.text-ckbb {
+					font-weight: 600;
+					font-size: 22rpx;
+					color: #FFC400;
+					line-height: 22rpx;
+					display: flex;
+					align-items: center;
+
+					.image-grey-extend {
+						width: 12rpx;
+						height: 20rpx;
+						margin-left: 4rpx;
+					}
+				}
+
+				.text-kczy-zhi {
+					font-weight: bold;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
+
+				.text-kczj {
+					font-weight: 400;
+					font-size: 20rpx;
+					color: #ABABAB;
+					line-height: 20rpx;
+					margin-top: 8rpx;
+				}
+
+				.view-up {
+					font-family: DINAlternate, DINAlternate;
+					font-weight: bold;
+					font-size: 26rpx;
+					// color: #29C96E;
+					color: #FF5500;
+					line-height: 26rpx;
+					display: flex;
+					align-items: center;
+
+					.image-jt {
+						width: 14rpx;
+						height: 20rpx;
+						margin-right: 4rpx;
+					}
+				}
+
+
+
+				.text-jryk {
+					font-weight: 400;
+					font-size: 20rpx;
+					color: #ABABAB;
+					line-height: 20rpx;
+					margin-top: 8rpx;
+				}
+
 			}
 		}
 
@@ -1123,7 +1251,7 @@
 			}
 
 			.view-go-tixian {
-				font-weight: 400;
+				font-weight: 600;
 				font-size: 22rpx;
 				color: #FFC400;
 				line-height: 22rpx;

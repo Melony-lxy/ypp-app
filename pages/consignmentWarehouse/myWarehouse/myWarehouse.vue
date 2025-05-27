@@ -1,0 +1,432 @@
+<template>
+	<view class="view-jsck">
+		<view class="view-head-box">
+			<view class="head-tou">
+				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
+				<view class="text-jsck">寄售仓库</view>
+			</view>
+			<image class="image-fz" mode="heightFix" src="/static/images/consignmentWarehouse/js-add-dong.png"></image>
+		</view>
+
+		<view class="view-js-tou">
+			<view class="between-style" style="margin: 28rpx 18rpx  0 24rpx;">
+				<view class="text-jsjy">
+					寄售交易<text style="font-size: 22rpx;">(人民币CNY)</text>
+				</view>
+				<view class="center-style">
+					<text class="text-jsgz">寄售规则</text>
+					<image style="width: 16rpx; height: 24rpx;" src="/static/images/head/brown_kuozhan.png"></image>
+				</view>
+			</view>
+			<view class="view-bai">
+				<view class="center-style">
+					<view style="display: flex; flex-direction: column;">
+						<view class="text-kczj">库存总计(元)</view>
+						<view class="text-kczy-zhi">1234567.00</view>
+					</view>
+					<view style="display: flex; flex-direction: column; margin-left: 100rpx;">
+						<view class="text-jryk">今日盈亏(元)</view>
+						<view class="view-up">
+							<image class="image-jt" src="/static/images/consignmentWarehouse/up.png"></image>
+							<text>12000.00(-12.20%)</text>
+						</view>
+					</view>
+				</view>
+				<view class="between-style">
+					<view class="center-style" @click="clickBought">
+						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
+						<text class="text-mdd">我买到的</text>
+						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+					</view>
+					<view class="center-style" @click="clickSold">
+						<image class="image-maidao" src="/static/images/mine/maichu.png"></image>
+						<text class="text-mdd">我卖出的</text>
+						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+					</view>
+					<view class="center-style" @click="clickPublish">
+						<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
+						<text class="text-mdd">我的发布</text>
+						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+					</view>
+				</view>
+			</view>
+		</view>
+		<z-paging class="view-page-warehouse" ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :empty-view-center="false">
+			<template #refresher="{refresherStatus}">
+				<customRefresher :status="refresherStatus" />
+			</template>
+			<template #empty>
+				<view class="view-empty">
+					<image class="image-jsck-no" src="/static/images/consignmentWarehouse/js-ck-no.png"></image>
+					<label class="view-tjbb">添加宝贝</label>
+					<view style="display: flex; align-items: center; margin-top: 28rpx;">
+						<view class="view-jsgz">寄售规则</view>
+						<image style="width: 16rpx; height: 24rpx; margin-left: 2rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+					</view>
+				</view>
+			</template>
+			<view v-for="item in items" :key="item.id">
+				<view class="loong-big">
+					<image class="image-loong" :src="item.imageUrls[0]"></image>
+					<view class="loong-right">
+						<view class="loong-text-category">{{item.productName}}</view>
+						<view class="loong-text-stock">总库存:{{item.stock}}</view>
+						<view class="loong-text-price">
+							<text style="color: #ABABAB;">总计价格:</text>
+							<text style="color: #FF5500;">¥{{item.asset}}</text>
+						</view>
+						<view class="view-button-box">
+							<label class="loong-label">查看记录</label>
+							<label class="loong-label-yellow">查看详情</label>
+						</view>
+					</view>
+				</view>
+			</view>
+		</z-paging>
+	</view>
+</template>
+
+<script setup>
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import { ref, computed, onMounted } from "vue";
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
+	import { warehouseStatistic } from '@/api/product/productTemp.js';
+
+	//分页相关参数
+	const items = ref([]);
+	const pagingWarehouse = ref(null);
+
+
+
+	const queryList = (pageNo, pageSize) => {
+		warehouseStatistic().then(res => {
+			if (res.code == 200) {
+				if (!res.data.every(item => item === null)) {
+					const newItems = res.data.filter(item => item !== null);
+					newItems.forEach(item => {
+						item.crownType = '1';
+						item.tagLittleList = item.jsonObject.san.countList;
+					})
+					// pagingWarehouse.value.completeByNoMore([newItems[0]], true);
+					pagingWarehouse.value.completeByNoMore([], true);
+				} else {
+
+				}
+			}
+		}).catch(res => {
+			pagingWarehouse.value.complete(false);
+		})
+
+	};
+
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+
+	const clickBought = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/myBought/myBought'
+		})
+	}
+	const clickSold = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/mySold/mySold'
+		})
+	}
+	const clickPublish = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/myPublish/myPublish'
+		})
+	}
+</script>
+
+<style scoped lang="scss">
+	.between-style {
+		display: flex;
+		justify-content: space-between;
+	}
+
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.view-jsck {
+		display: flex;
+		flex-direction: column;
+		width: 100vw;
+		height: 100vh;
+		background: #F8F8F8;
+		font-family: PingFangSC, PingFang SC;
+
+		.view-head-box {
+			width: 100vw;
+			height: 491rpx;
+			background: url(/static/images/consignmentWarehouse/jsck-background.png);
+			background-size: contain;
+
+			.head-tou {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-top: 120rpx;
+				position: relative;
+
+				.image-back {
+					width: 48rpx;
+					height: 48rpx;
+					position: absolute;
+					left: 16rpx;
+				}
+
+				.text-jsck {
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+				}
+			}
+
+			.image-fz {
+				height: 54rpx;
+				position: fixed;
+				top: 110rpx;
+				right: 60rpx;
+			}
+		}
+
+		.view-js-tou {
+			margin: -286rpx 28rpx 0;
+			height: 312rpx;
+			background: url(/static/images/consignmentWarehouse/ck-jc-di.png);
+			background-size: contain;
+			display: flex;
+			flex-direction: column;
+
+			.text-jsjy {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #BF7D2B;
+				line-height: 28rpx;
+			}
+
+			.text-jsgz {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #BF7D2B;
+				line-height: 24rpx;
+			}
+
+
+
+			.view-bai {
+				height: 224rpx;
+				background: #FFFFFF;
+				border-radius: 38rpx 12rpx 38rpx 12rpx;
+				margin: 20rpx 12rpx;
+				padding: 36rpx 20rpx 30rpx;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+
+				.text-kczy-zhi {
+					font-weight: bold;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
+
+				.text-kczj {
+					font-weight: 400;
+					font-size: 20rpx;
+					color: #ABABAB;
+					line-height: 20rpx;
+					margin-bottom: 8rpx;
+				}
+
+				.text-jryk {
+					font-weight: 400;
+					font-size: 20rpx;
+					color: #ABABAB;
+					line-height: 20rpx;
+					margin-bottom: 8rpx;
+				}
+
+				.view-up {
+					font-family: DINAlternate, DINAlternate;
+					font-weight: bold;
+					font-size: 26rpx;
+					// color: #29C96E;
+					color: #FF5500;
+					line-height: 26rpx;
+					display: flex;
+					align-items: center;
+
+					.image-jt {
+						width: 14rpx;
+						height: 20rpx;
+						margin-right: 4rpx;
+					}
+				}
+
+				.image-maidao {
+					width: 34rpx;
+					height: 34rpx;
+				}
+
+				.text-mdd {
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #2C2E3A;
+					line-height: 22rpx;
+					margin-left: 4rpx;
+				}
+
+				.image-extend {
+					width: 12rpx;
+					height: 20rpx;
+					margin-left: 4rpx;
+				}
+			}
+		}
+
+		.view-page-warehouse {
+			flex: 1;
+			display: flex;
+			margin-top: 20rpx;
+			background: #FFFFFF;
+			border-radius: 32rpx 32rpx 0rpx 0rpx;
+			overflow-y: scroll;
+			padding-top: 20rpx;
+
+			.view-empty {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				margin-top: 84rpx;
+
+				.image-jsck-no {
+					width: 552rpx;
+					height: 410rpx;
+				}
+
+				.view-tjbb {
+					width: 296rpx;
+					height: 76rpx;
+					background: #FFC400;
+					border-radius: 40rpx;
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #FFFFFF;
+					line-height: 30rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					margin-top: 54rpx;
+				}
+
+				.view-jsgz {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 26rpx;
+				}
+			}
+
+
+
+			.loong-big {
+				height: 284rpx;
+				background: #FFFFFF;
+				// box-shadow: 0rpx 6rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
+				border-radius: 12rpx;
+				display: flex;
+				flex-direction: row;
+				margin: 0 28rpx 30rpx;
+				border-bottom: 2rpx solid #F3F3F3;
+
+				.image-loong {
+					width: 160rpx;
+					height: 160rpx;
+					border-radius: 12rpx;
+					margin-left: 20rpx;
+					margin-top: 32rpx;
+				}
+
+				.loong-right {
+					margin-left: 16rpx;
+					margin-top: 32rpx;
+					width: 500rpx;
+
+					.loong-text-category {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #2C2E3A;
+						line-height: 30rpx;
+					}
+
+					.loong-text-stock {
+						margin-top: 20rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #C46200;
+						line-height: 24rpx;
+					}
+
+					.loong-text-price {
+						margin-top: 36rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						line-height: 28rpx;
+					}
+
+					.view-button-box {
+						margin-top: 34rpx;
+						display: flex;
+						flex-direction: row;
+						justify-content: flex-end;
+						// font-weight: 400;
+						// font-size: 28rpx;
+						// color: #2C2E3A;
+						// line-height: 28rpx;
+
+						.loong-label {
+							display: flex;
+							justify-content: center;
+							align-items: center;
+
+							width: 168rpx;
+							height: 56rpx;
+							border-radius: 28rpx;
+							border: 2rpx solid #D8D8D8;
+							font-weight: 400;
+							font-size: 28rpx;
+							color: #2C2E3A;
+							line-height: 28rpx;
+							margin-right: 24rpx;
+						}
+
+						.loong-label-yellow {
+							display: flex;
+							justify-content: center;
+							align-items: center;
+
+
+							width: 168rpx;
+							height: 56rpx;
+							background: #FFC400;
+							border-radius: 28rpx;
+							font-weight: 600;
+							font-size: 28rpx;
+							color: #FFFFFF;
+							line-height: 28rpx;
+						}
+					}
+				}
+			}
+
+
+		}
+	}
+</style>

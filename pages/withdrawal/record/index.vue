@@ -57,7 +57,7 @@ import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 const tabMenuList = ref([
   { name: '提现记录', value: 2 },
   { name: '交易记录', value: 1 },
-  { name: '保证金记录', value: 4 }
+  { name: '赔付记录', value: 4 }
 ])
 const current = ref(0)
 const dataList = ref([])

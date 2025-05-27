@@ -57,9 +57,10 @@
 	const ifImage = ref(false);
 
 	const previewImageClick = (index) => {
+		let urls = [...imageLinks.value];
 		uni.previewImage({
-			current: imageLinks.value[index],
-			urls: imageLinks.value
+			current: urls[index],
+			urls: urls
 		});
 	};
 	const clickBack = () => {

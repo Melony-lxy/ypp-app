@@ -49,7 +49,7 @@
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
-					<view class="view-bq-no center-style">标十对(非尾41)</view>
+					<view class="view-qgsl">标十对(非尾41)</view>
 					<view class="view-shu-add">
 						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract"></image>
 						<view>{{quantity}}</view>
