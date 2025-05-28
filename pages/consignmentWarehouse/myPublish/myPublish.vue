@@ -71,8 +71,8 @@
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="center-style">
 								<view class="view-black">龙蛇全同号</view>
-								<image style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
-								<image style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
+								<image v-if="index%2===0" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
+								<image v-if="index%2===1" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
 							</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
 							<view class="between-style">

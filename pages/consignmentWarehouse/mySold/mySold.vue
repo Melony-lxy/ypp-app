@@ -19,10 +19,21 @@
 			</template>
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box">
-					<!-- <view class="view-jycg">交易成功</view> -->
-					<view class="center-style zou-tou">
+					<template v-if="tabIndex==2">
+						<view class="view-jycg">交易成功</view>
+						<view class="text-shijian">2025-11-27 12:10:10</view>
+					</template>
+					<!-- //该订单未及时支付，系统已自动关闭该订单 -->
+					<view v-if="tabIndex==3&&index%2==0" class="view-jycg">对方违约</view>
+					<view v-if="tabIndex==3&&index%2==1" class="view-jycg">主动违约</view>
+					<view class="center-style zou-tou" v-if="tabIndex==3">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
-						<view class="text-ytj">已提交</view>
+						<view v-if="index%2==0" class="text-ytj">对方违约</view>
+						<view v-if="index%2==1" class="text-ytj">主动违约</view>
+					</view>
+					<view class="center-style zou-tou" v-if="tabIndex==1">
+						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/waitPaying.png"></image>
+						<view class="text-ytj">待买家支付</view>
 					</view>
 					<view class="between-style">
 						<view class="center-style">
@@ -52,19 +63,26 @@
 							</view>
 						</view>
 					</view>
-					<view class="center-style" style=" margin-top: 16rpx;">
+					<view class="center-style" style=" margin-top: 16rpx;" v-if="tabIndex==1">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="notice-text">买家支付剩余时间:0:09:59</view>
 					</view>
-					<view class="between-style">
+					<view class="between-style" v-if="tabIndex==3&&index%2==0">
 						<view class="center-style" style=" margin-top: 16rpx;">
 							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
-							<view class="notice-text">买家取消订单，您将收到¥3.5保证金补偿</view>
+							<view class="notice-text">因您主动取消订单，¥3.5保证金已赔付给对方</view>
+						</view>
+						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
+					</view>
+					<view class="between-style" v-if="tabIndex==3&&index%2==1">
+						<view class="center-style" style=" margin-top: 16rpx;">
+							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
+							<view class="notice-text">因对方取消订单，¥3.5保证金已赔付到您的账户</view>
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 
-					<view class="view-button-box">
+					<view class="view-button-box" v-if="tabIndex==1">
 						<label class="label-yellow">提醒付款</label>
 						<label class="label-white">取消订单</label>
 					</view>
@@ -80,7 +98,11 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 
-	const tabList = ref([{ name: '全部订单', code: 1, count: 0 }, { name: '已提交', code: 2, count: 0 }, { name: '交易成功', code: 3, count: 0 }, { name: '交易关闭', code: 4, count: 0 }]);
+	const tabList = ref([{ name: '全部订单', code: 1, count: 0 },
+		{ name: '待买家支付', code: 2, count: 0 },
+		{ name: '交易成功', code: 3, count: 0 },
+		{ name: '违约订单', code: 4, count: 0 },
+	]);
 	const tabIndex = ref(0);
 
 	const pagingSold = ref(null);
@@ -169,6 +191,8 @@
 				display: flex;
 				flex-direction: column;
 				align-items: center;
+				flex-grow: 0;
+				flex-shrink: 0;
 			}
 
 			.text-ge {
@@ -236,6 +260,16 @@
 					line-height: 28rpx;
 				}
 
+				.text-shijian {
+					position: absolute;
+					right: 20rpx;
+					top: 32rpx;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+				}
+
 				.zou-tou {
 					position: absolute;
 					left: 0;
@@ -252,10 +286,6 @@
 						margin-left: 8rpx;
 					}
 				}
-
-
-
-
 
 				.nickname-text {
 					font-weight: 400;
@@ -309,7 +339,7 @@
 				.deposit-text {
 					font-weight: 400;
 					font-size: 26rpx;
-					color: #2C2E3A;
+					color: #FF5500;
 					line-height: 26rpx;
 				}
 

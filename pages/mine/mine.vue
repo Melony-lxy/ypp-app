@@ -872,7 +872,7 @@
 				}
 
 				.view-go-tixian {
-					font-weight: 400;
+					font-weight: 600;
 					font-size: 22rpx;
 					color: #FFC400;
 					line-height: 22rpx;

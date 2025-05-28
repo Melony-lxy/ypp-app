@@ -5,7 +5,7 @@
 				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
 				<view class="text-jsck">寄售仓库</view>
 			</view>
-			<image class="image-fz" mode="heightFix" src="/static/images/consignmentWarehouse/js-add-dong.png"></image>
+			<image @click="clickAdd" class="image-fz" mode="heightFix" src="/static/images/consignmentWarehouse/js-add-dong.png"></image>
 		</view>
 
 		<view class="view-js-tou">
@@ -32,6 +32,7 @@
 						</view>
 					</view>
 				</view>
+				<view style="border-bottom: 2rpx solid #F3F3F3;"></view>
 				<view class="between-style">
 					<view class="center-style" @click="clickBought">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
@@ -124,6 +125,11 @@
 		uni.navigateBack({ delta: 1 })
 	}
 
+	const clickAdd = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
+		})
+	}
 	const clickBought = () => {
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/myBought/myBought'
@@ -192,7 +198,7 @@
 				height: 54rpx;
 				position: fixed;
 				top: 110rpx;
-				right: 60rpx;
+				right: 40rpx;
 			}
 		}
 

@@ -29,8 +29,6 @@
 								<text class="text-redian-shijian">{{item.createTime}}</text>
 							</swiper-item>
 						</swiper>
-
-
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 				</view>
@@ -60,48 +58,72 @@
 						</view>
 					</view>
 				</view>
-				<!-- 仓库管理 -->
-				<!-- <view class="warehouse-title">
-					<image class="warehouse-title-image" src="/static/images/home/warehouse-title.png"></image>
-				</view>
-				<view class="section-box">
-					<view class="warehouse" @click="clickManage">
-						<image class="image-ai" src="/static/images/first/AISmart.png"></image>
-					</view>
-					<view @click="clickManage" class="warehouse-info">
-						<view>一键管理号码，大数据配号，助力价值飞跃提升！</view>
-						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
-					</view>
-				</view> -->
 
 				<view class="view-pan" v-if="ifShowPan">
-					<view class="view-snake-pan" @click="clickJumpPan(1,'2024龙年贺岁纪念钞')">
-						<view class="view-pan-name">
-							2024龙年贺岁纪念钞
-							<view class="view-yellow"></view>
-						</view>
-						<view class="view-pan-jieshi">
-							<view class="view-jieshi-jt">
-								<view>龙跃云津掌市脉</view>
-								<view>首轮生肖掀金潮</view>
-							</view>
-							<image src="/static/images/first/loong_pan.png"></image>
-						</view>
-						<label class="label-pan-btn">点击查看</label>
+					<view class="view-pan-select">
+						<view :class="showPanType==0?'text-pan-yes':'text-pan-no'" @click="showPanType=0">龙蛇纪念钞大盘</view>
+						<view :class="showPanType==1?'text-pan-yes':'text-pan-no'" @click="showPanType=1">龙蛇全同号大盘</view>
+						<image class="image-jsqp" src="/static/images/first/js-qp.png"></image>
 					</view>
-					<view class="view-snake-pan" @click="clickJumpPan(2,'2025蛇年贺岁纪念钞')">
-						<view class="view-pan-name">
-							2025蛇年贺岁纪念钞
-							<view class="view-yellow"></view>
-						</view>
-						<view class="view-pan-jieshi">
-							<view class="view-jieshi-jt">
-								<view>灵蛇盘金开财窦</view>
-								<view>蜕纹暗合市道玄</view>
+					<view class="between-style" v-if="showPanType==0">
+						<view class="view-no-js-pan-box" @click="clickJumpPan(1,'2024龙年贺岁纪念钞')">
+							<view class="view-pan-name">
+								2024龙年贺岁纪念钞
 							</view>
-							<image src="/static/images/first/snake_pan.png"></image>
+							<view class="between-style" style="margin-top: 12rpx;">
+								<view>
+									<view class="text-grey-dl">龙跃云津掌市脉</view>
+									<view class="text-grey-dl">首轮生肖掀金潮</view>
+								</view>
+								<image class="image-pan" src="/static/images/first/loong_pan.png"></image>
+							</view>
+							<label class="label-pan-btn">点击查看</label>
 						</view>
-						<label class="label-pan-btn">点击查看</label>
+						<view class="view-no-js-pan-box" @click="clickJumpPan(2,'2025蛇年贺岁纪念钞')">
+							<view class="view-pan-name">
+								2025蛇年贺岁纪念钞
+							</view>
+							<view class="between-style" style="margin-top: 12rpx;">
+								<view>
+									<view class="text-grey-dl">灵蛇盘金开财窦</view>
+									<view class="text-grey-dl">蜕纹暗合市道玄</view>
+								</view>
+								<image class="image-pan" src="/static/images/first/snake_pan.png"></image>
+							</view>
+							<label class="label-pan-btn">点击查看</label>
+						</view>
+					</view>
+					<view v-if="showPanType==1" class="view-js-pan-box" @click="clickJumpJsPan">
+						<view class="between-style">
+							<view class="center-style">
+								<view class="view-pan-name">
+									龙蛇全同号
+								</view>
+								<view class="text-grey-dl" style="margin: 0 0 0 6rpx;">龙驭天时｜蛇盘地利｜一脉同号定坤仪</view>
+							</view>
+							<image style="width: 16rpx; height: 24rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+						</view>
+						<view class="between-style" style="margin-top: 20rpx;">
+							<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
+							<view class="view-pan-bq">
+								<view class="text-bq-tou">通货散对</view>
+								<view class="center-style" style="margin-top: 10rpx;">
+									<image class="image-trend" src="/static/images/consignmentWarehouse/down.png"></image>
+									<view class="text-big-green">390.00</view>
+								</view>
+								<view class="text-little-green" style="margin-top: 8rpx;">-10.00 -2.50%</view>
+							</view>
+							<view class="view-pan-bq">
+								<view class="text-bq-tou">
+									通货标十对(非尾41)
+								</view>
+								<view class="center-style" style="margin-top: 10rpx;">
+									<image class="image-trend" src="/static/images/consignmentWarehouse/up.png"></image>
+									<view class="text-big-red">401.00</view>
+								</view>
+								<view class="text-little-red" style="margin-top: 8rpx;">+10.00 +0.25%</view>
+							</view>
+						</view>
 					</view>
 				</view>
 
@@ -237,6 +259,7 @@
 	const souvenirCategoryVOList = ref([]);
 	const ifExpectMore = ref(false);
 	const ifShowPan = ref(false);
+	const showPanType = ref(0);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -430,14 +453,14 @@
 			uni.hideLoading();
 		}
 	};
-	const clickManage = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/myWarehouse/index'
-		});
-	}
 	const clickJumpPan = (banknoteType, productName) => {
 		uni.navigateTo({
 			url: `/pages/tray/firstTrend/firstTrend?banknoteType=${banknoteType}&productName=${productName}`
+		});
+	}
+	const clickJumpJsPan = () => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
 		});
 	}
 	const jumpUpdateUser = () => {
@@ -505,6 +528,23 @@
 </script>
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.search-match-panel {
 		display: flex;
 		justify-content: space-between;
@@ -1125,101 +1165,200 @@
 			}
 		}
 
-		.warehouse-title {
-			margin: 20rpx 0 18rpx 22rpx;
-			flex-shrink: 0;
-			flex-grow: 0;
-			height: 56rpx;
-			// width: 750rpx;
-			// border: 1rpx solid red;
-
-			.warehouse-title-image {
-				width: 176rpx;
-				height: 56rpx;
-			}
-		}
-
 		.view-pan {
 			width: 694rpx;
-			height: 308rpx;
+			height: 392rpx;
 			margin: 20rpx 28rpx 0;
-			padding-top: 72rpx;
+			padding: 76rpx 16rpx 0;
 			background: url('/static/images/first/big_pan_di.png');
 			background-repeat: no-repeat;
 			background-size: contain;
 			display: flex;
-			justify-content: center;
+			flex-direction: column;
 
-			.view-snake-pan {
+			.view-pan-select {
+				width: 662rpx;
+				height: 70rpx;
+				padding: 0 6rpx;
+				margin-bottom: 16rpx;
+				background: #FFF8EF;
+				border-radius: 36rpx;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				position: relative;
+
+				.text-pan-yes {
+					width: 308rpx;
+					height: 58rpx;
+					background: #FFDAAD;
+					border-radius: 28rpx;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #B16908;
+					line-height: 26rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.text-pan-no {
+					width: 308rpx;
+					height: 58rpx;
+					border-radius: 28rpx;
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 26rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.image-jsqp {
+					width: 96rpx;
+					height: 42rpx;
+					position: absolute;
+					right: 22rpx;
+					top: -22rpx;
+				}
+			}
+
+
+
+
+			.view-no-js-pan-box {
 				width: 336rpx;
 				height: 230rpx;
 				background: url('/static/images/first/pan_little_di.png');
 				background-repeat: no-repeat;
 				background-size: contain;
+				padding: 32rpx 26rpx 0;
+			}
 
-				.view-pan-name {
-					margin-top: 38rpx;
-					margin-left: 24rpx;
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-					text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
+			.view-js-pan-box {
+				width: 662rpx;
+				height: 214rpx;
+				background: url('/static/images/first/js-pan-background.png');
+				background-size: contain;
+				padding: 26rpx 20rpx 20rpx;
 
-					.view-yellow {
-						width: 124rpx;
-						height: 10rpx;
-						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
-						box-shadow: 0rpx 2rpx 8rpx 0rpx rgba(164, 78, 7, 0.3);
-						border-radius: 6rpx;
-						margin-top: -10rpx;
-					}
-				}
+			}
 
-				.view-pan-jieshi {
-					display: flex;
-					justify-content: space-between;
-					padding-left: 24rpx;
-					padding-right: 16rpx;
-					margin-top: 10rpx;
+			.image-pan {
+				width: 86rpx;
+				height: 86rpx;
+			}
 
-					.view-jieshi-jt {
-						font-weight: 400;
-						font-size: 22rpx;
-						color: #ABABAB;
-						line-height: 32rpx;
-						// text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
-						margin-top: 2rpx;
-					}
+			.image-pan-js {
+				width: 120rpx;
+				height: 120rpx;
+			}
 
-					image {
-						width: 86rpx;
-						height: 86rpx;
-						margin-left: 20rpx;
-						flex-grow: 0;
-						flex-shrink: 0;
-					}
-				}
+			.view-pan-name {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				position: relative;
+				z-index: 1;
 
-				.label-pan-btn {
-					width: 136rpx;
-					height: 44rpx;
-					margin-left: 24rpx;
-					margin-top: -10rpx;
-					background: #FACF9A;
-					box-shadow: 0rpx 2rpx 8rpx 0rpx rgba(164, 78, 7, 0.3), 0rpx 8rpx 8rpx 0rpx #F6EADC;
-					border-radius: 24rpx;
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #774400;
-					line-height: 24rpx;
-					text-shadow: 0px 2px 8px rgba(164, 78, 7, 0.3);
-					display: flex;
-					align-items: center;
-					justify-content: center;
+				&::before {
+					content: '';
+					width: 80rpx;
+					height: 10rpx;
+					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+					border-radius: 6rpx;
+					position: absolute;
+					bottom: 0;
+					left: 0;
+					z-index: -1;
 				}
 			}
 
+			.text-grey-dl {
+				font-weight: 400;
+				font-size: 22rpx;
+				color: #ABABAB;
+				line-height: 22rpx;
+				margin-bottom: 13rpx;
+			}
+
+			.label-pan-btn {
+				width: 136rpx;
+				height: 44rpx;
+				background: #FACF9A;
+				box-shadow: 0rpx 8rpx 8rpx 0rpx #F6EADC;
+				border-radius: 24rpx;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #774400;
+				line-height: 24rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-pan-bq {
+				width: 234rpx;
+				height: 120rpx;
+				border-radius: 12rpx;
+				background: #F8F8F8;
+				padding: 16rpx 10rpx;
+
+				.text-bq-tou {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+				}
+
+				.text-big-red {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FF5500;
+					line-height: 24rpx;
+				}
+
+				.text-little-red {
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #FF5500;
+					line-height: 22rpx;
+				}
+
+				.text-big-green {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #29C96E;
+					line-height: 24rpx;
+				}
+
+				.text-little-green {
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #29C96E;
+					line-height: 22rpx;
+				}
+
+				.image-trend {
+					width: 14rpx;
+					height: 18rpx;
+					margin-right: 4rpx;
+				}
+			}
+
+			// <view class="view-pan-name">
+			// 	2024龙年贺岁纪念钞
+			// </view>
+			// <view class="between-style">
+			// 	<view class="shu-center-style">
+			// 		<view>龙跃云津掌市脉</view>
+			// 		<view>首轮生肖掀金潮</view>
+			// 	</view>
+			// 	<image class="image-pan" src="/static/images/first/loong_pan.png"></image>
+			// </view>
+			// <label class="label-pan-btn">点击查看</label>
 		}
 
 
@@ -1228,32 +1367,6 @@
 			border-radius: 12rpx;
 			margin: 0 28rpx 20rpx;
 			padding: 20rpx;
-		}
-
-		.warehouse {
-			background: url('/static/images/home/warehouse_manage01.png') no-repeat;
-			background-size: 100% auto;
-			position: relative;
-			height: 230rpx;
-
-			.image-ai {
-				position: absolute;
-				top: 24rpx;
-				left: 12rpx;
-				width: 151rpx;
-				height: 48rpx;
-			}
-
-		}
-
-		.warehouse-info {
-			font-weight: 400;
-			font-size: 26rpx;
-			color: #2C2E3A;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding: 24rpx 0 6rpx;
 		}
 
 		.view-beian {
