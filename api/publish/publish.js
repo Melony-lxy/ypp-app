@@ -349,7 +349,7 @@ export function getClosedDayDetail(data) {
 		data
 	})
 }
-//二级页面列表
+//二级页面成交列表
 export function getCjRecords(data) {
 	return request({
 		url: '/publish/grail/noToken/records',
@@ -371,5 +371,76 @@ export function getGrailPublishList(data) {
 		url: '/publish/grail/noToken/grailPublishList',
 		method: 'post',
 		data
+	})
+}
+
+
+
+//一级页面列表
+export function getConsignClosedDay(data) {
+	return request({
+		url: '/publish/grailConsign/noToken/closedDay',
+		method: 'post',
+		data
+	})
+}
+//二级页面列表
+export function getConsignClosedDayDetail(data) {
+	return request({
+		url: '/publish/grailConsign/noToken/closedDayDetail',
+		method: 'post',
+		data
+	})
+}
+//二级页面成交列表
+export function getConsignCjRecords(data) {
+	return request({
+		url: '/publish/grailConsign/noToken/records',
+		method: 'post',
+		data
+	})
+}
+//获取分类
+export function getConsignCategory(data) {
+	return request({
+		url: '/publish/grailConsign/noToken/category',
+		method: 'post',
+		data
+	})
+}
+//三级页面列表
+export function getConsignGrailPublishList(data) {
+	return request({
+		url: '/publish/grailConsign/noToken/consignPublishList',
+		method: 'post',
+		data
+	})
+}
+//我的寄售仓库
+export function getInventoryList() {
+	return request({
+		url: '/publish/inventory/my',
+		method: 'get'
+	})
+}
+//寄售仓库详情
+export function consignDetail() {
+	return request({
+		url: '/publish/inventory/consignDetail',
+		method: 'get'
+	})
+}
+//寄售仓库-记录-入库记录
+export function consignRecordIn() {
+	return request({
+		url: '/publish/inventory/consignRecordIn',
+		method: 'get'
+	})
+}
+//寄售仓库-记录-提货记录
+export function consignRecordOut() {
+	return request({
+		url: '/publish/inventory/consignRecordOut',
+		method: 'get'
 	})
 }

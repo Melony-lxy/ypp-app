@@ -59,6 +59,7 @@
 					</view>
 				</view>
 
+				<!-- <view class="view-pan" v-if="ifShowPan"> -->
 				<view class="view-pan" v-if="ifShowPan">
 					<view class="view-pan-select">
 						<view :class="showPanType==0?'text-pan-yes':'text-pan-no'" @click="showPanType=0">龙蛇纪念钞大盘</view>
@@ -1228,8 +1229,8 @@
 
 
 			.view-no-js-pan-box {
-				width: 336rpx;
-				height: 230rpx;
+				width: 320rpx;
+				height: 214rpx;
 				background: url('/static/images/first/pan_little_di.png');
 				background-repeat: no-repeat;
 				background-size: contain;

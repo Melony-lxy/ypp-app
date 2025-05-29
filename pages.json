@@ -717,13 +717,6 @@
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/tagDetail/tagDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
-			}
-		},
-		{
 			"path" : "pages/consignmentWarehouse/myPublish/myPublish",
 			"style" : 
 			{
@@ -788,6 +781,27 @@
 		},
 		{
 			"path" : "pages/consignmentWarehouse/secondTrend/secondTrend",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/consignmentWarehouse/buySells/buySells",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/consignmentWarehouse/transacted/transacted",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/consignmentWarehouse/successPage/successPage",
 			"style" : 
 			{
 				"navigationBarTitleText" : ""

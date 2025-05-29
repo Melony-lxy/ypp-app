@@ -22,13 +22,13 @@
 				<view class="center-style">
 					<view style="display: flex; flex-direction: column;">
 						<view class="text-kczj">库存总计(元)</view>
-						<view class="text-kczy-zhi">1234567.00</view>
+						<view class="text-kczy-zhi">{{amount}}</view>
 					</view>
 					<view style="display: flex; flex-direction: column; margin-left: 100rpx;">
 						<view class="text-jryk">今日盈亏(元)</view>
 						<view class="view-up">
-							<image class="image-jt" src="/static/images/consignmentWarehouse/up.png"></image>
-							<text>12000.00(-12.20%)</text>
+							<image class="image-jt" :src="profitAndLossRate>=0?'/static/images/consignmentWarehouse/up.png':'/static/images/consignmentWarehouse/down.png'"></image>
+							<text :style="{color: profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{profitAndLossAmount}}({{profitAndLossRate>=0?'+':''}}{{profitAndLossRate}}%)</text>
 						</view>
 					</view>
 				</view>
@@ -59,7 +59,7 @@
 			<template #empty>
 				<view class="view-empty">
 					<image class="image-jsck-no" src="/static/images/consignmentWarehouse/js-ck-no.png"></image>
-					<label class="view-tjbb">添加宝贝</label>
+					<label class="view-tjbb" @click="clickAdd">添加宝贝</label>
 					<view style="display: flex; align-items: center; margin-top: 28rpx;">
 						<view class="view-jsgz">寄售规则</view>
 						<image style="width: 16rpx; height: 24rpx; margin-left: 2rpx;" src="/static/images/mine/extend-light-grey.png"></image>
@@ -68,17 +68,17 @@
 			</template>
 			<view v-for="item in items" :key="item.id">
 				<view class="loong-big">
-					<image class="image-loong" :src="item.imageUrls[0]"></image>
+					<image class="image-loong" :src="item.imageUrl"></image>
 					<view class="loong-right">
 						<view class="loong-text-category">{{item.productName}}</view>
 						<view class="loong-text-stock">总库存:{{item.stock}}</view>
 						<view class="loong-text-price">
 							<text style="color: #ABABAB;">总计价格:</text>
-							<text style="color: #FF5500;">¥{{item.asset}}</text>
+							<text style="color: #FF5500;">¥{{item.amount}}</text>
 						</view>
 						<view class="view-button-box">
-							<label class="loong-label">查看记录</label>
-							<label class="loong-label-yellow">查看详情</label>
+							<label class="loong-label" @click="clickRecord">查看记录</label>
+							<label class="loong-label-yellow" @click="clickDetail">查看详情</label>
 						</view>
 					</view>
 				</view>
@@ -92,27 +92,24 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
-	import { warehouseStatistic } from '@/api/product/productTemp.js';
+	import { getInventoryList } from '@/api/publish/publish.js';
 
 	//分页相关参数
 	const items = ref([]);
 	const pagingWarehouse = ref(null);
 
-
+	const profitAndLossAmount = ref(0);
+	const profitAndLossRate = ref(0);
+	const amount = ref(0);
 
 	const queryList = (pageNo, pageSize) => {
-		warehouseStatistic().then(res => {
+		getInventoryList().then(res => {
 			if (res.code == 200) {
-				if (!res.data.every(item => item === null)) {
-					const newItems = res.data.filter(item => item !== null);
-					newItems.forEach(item => {
-						item.crownType = '1';
-						item.tagLittleList = item.jsonObject.san.countList;
-					})
-					// pagingWarehouse.value.completeByNoMore([newItems[0]], true);
-					pagingWarehouse.value.completeByNoMore([], true);
-				} else {
-
+				if (res.data) {
+					profitAndLossAmount.value = res.data.profitAndLossAmount;
+					profitAndLossRate.value = res.data.profitAndLossRate;
+					amount.value = res.data.amount;
+					pagingWarehouse.value.completeByNoMore([res.data], true);
 				}
 			}
 		}).catch(res => {
@@ -123,6 +120,17 @@
 
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
+	}
+
+	const clickDetail = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/productTagList/productTagList'
+		})
+	}
+	const clickRecord = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/record/record'
+		})
 	}
 
 	const clickAdd = () => {
@@ -263,8 +271,6 @@
 					font-family: DINAlternate, DINAlternate;
 					font-weight: bold;
 					font-size: 26rpx;
-					// color: #29C96E;
-					color: #FF5500;
 					line-height: 26rpx;
 					display: flex;
 					align-items: center;
@@ -392,10 +398,6 @@
 						display: flex;
 						flex-direction: row;
 						justify-content: flex-end;
-						// font-weight: 400;
-						// font-size: 28rpx;
-						// color: #2C2E3A;
-						// line-height: 28rpx;
 
 						.loong-label {
 							display: flex;

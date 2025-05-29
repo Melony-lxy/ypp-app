@@ -1,32 +1,72 @@
 <template>
 	<view class="page-ls8t">
 		<view class="view-head">
-			<image style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
-			<view class="view-name">龙/蛇贺岁纪念钞(8同号)</view>
-		</view>
-		<view class="view-tag-box">
-			<view class="text-black">标签-通货散对</view>
-			<view class="text-grey">单价:¥400 数量:20对备份</view>
-			<view class="text-red">总价值:¥<text style="font-size: 34rpx;">8000</text></view>
-			<view class="view-label-zu">
-				<label class="label-th">提货</label>
-				<label class="label-fbcs">发布出售</label>
+			<view style="display: flex; align-items: center;">
+				<image @click="backClick" style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
+				<view class="view-name">龙/蛇贺岁纪念钞(8同号)</view>
+			</view>
+			<view style="display: flex; align-items: center; margin-top: 16rpx;">
+				<image style="width: 30rpx; height: 20rpx; margin-left: 80rpx; margin-right: 2rpx;" src="/static/images/consignmentWarehouse/red-flag.png"></image>
+				<view class="view-rmb">人民币CNY</view>
 			</view>
 		</view>
-		<view class="view-tag-box">
-			<view class="text-black">标签-标十对(非尾41)</view>
-			<view class="text-grey">单价:¥400 数量:20对备份</view>
-			<view class="text-red">总价值:¥<text style="font-size: 34rpx;">8000</text></view>
-			<view class="view-label-zu">
-				<label class="label-th">提货</label>
-				<label class="label-fbcs">发布出售</label>
+		<z-paging class="view-paging" ref="pagingTag" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
+			<template #refresher="{ refresherStatus }">
+				<customRefresher :status="refresherStatus" />
+			</template>
+			<view class="view-tag-box" v-for="(item,index) in dataList">
+				<view style="display: flex;align-items: center;">
+					<text class="text-thsd">{{item.tagName}}</text>
+					<image style="width: 18rpx; height: 24rpx; margin: 0 2rpx  0 12rpx;" :src="`/static/images/consignmentWarehouse/${item.f5>=0?'up':'down'}.png`"></image>
+					<text :class="item.f5>=0?'text-red':'text-green'">{{item.f0}}({{item.f5>=0?'+':''}}{{item.f5}}%)</text>
+				</view>
+				<view style="display: flex; justify-content: space-between; margin-top: 28rpx;">
+					<view style="display: flex; flex-direction: column;">
+						<text class="text-grey">持仓｜市值</text>
+						<text class="text-big-black" style="margin-top: 20rpx;">{{item.stock}}对(冻结:{{item.freezeStock}})</text>
+						<text class="text-little-black" style="margin-top: 16rpx;">{{item.totalAmount}}</text>
+					</view>
+					<view style="display: flex; flex-direction: column;">
+						<text class="text-grey">当前价｜成本</text>
+						<text class="text-big-black" style="margin-top: 20rpx;">{{item.currentPrice}}</text>
+						<text class="text-little-grey" style="margin-top: 16rpx;">{{item.costPrice}}</text>
+					</view>
+					<view style="display: flex; flex-direction: column;">
+						<text class="text-grey">未实现盈亏</text>
+						<text :class="item.profitAndLossAmount>=0?'text-red':'text-green'" style="margin-top: 20rpx;">{{item.profitAndLossAmount>=0?'+':''}}{{item.profitAndLossAmount}}</text>
+						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
+					</view>
+				</view>
+				<view class="view-label-zu">
+					<label class="label-fbcs">卖出</label>
+					<label class="label-fbcs">买入</label>
+					<label class="label-th">提货</label>
+				</view>
 			</view>
-		</view>
+		</z-paging>
 	</view>
 </template>
 
 <script setup>
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import { consignDetail } from '@/api/publish/publish.js';
 
+	const pagingTag = ref(null);
+	const dataList = ref([]);
+
+	const queryList = (pageNo, pageSize) => {
+		consignDetail().then(res => {
+			console.log("res: " + JSON.stringify(res));
+			pagingTag.value.completeByNoMore(res.data.consignStockDetailDTOList, true);
+		}).catch(res => {
+			pagingTag.value.complete(false);
+		});
+	}
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
 </script>
 
 <style scoped lang="scss">
@@ -37,14 +77,15 @@
 		flex-direction: column;
 		background: #F8F8F8;
 		font-family: PingFangSC, PingFang SC;
+		overflow-y: hidden;
 
 		.view-head {
 			width: 100vw;
 			height: 206rpx;
 			background: #FFFFFF;
 			display: flex;
-			align-items: center;
-			padding-top: 80rpx;
+			flex-direction: column;
+			padding-top: 118rpx;
 
 			.view-name {
 				font-weight: 500;
@@ -53,6 +94,18 @@
 				line-height: 34rpx;
 				margin-left: 16rpx;
 			}
+
+			.view-rmb {
+				font-weight: 500;
+				font-size: 22rpx;
+				color: #ABABAB;
+				line-height: 22rpx;
+			}
+		}
+
+		.view-paging {
+			flex: 1;
+			width: 100vw;
 		}
 
 		.view-tag-box {
@@ -65,7 +118,7 @@
 			flex-direction: column;
 			position: relative;
 
-			.text-black {
+			.text-thsd {
 				font-weight: 500;
 				font-size: 30rpx;
 				color: #2C2E3A;
@@ -74,25 +127,70 @@
 
 			.text-grey {
 				font-weight: 400;
-				font-size: 26rpx;
+				font-size: 24rpx;
 				color: #ABABAB;
-				line-height: 26rpx;
-				margin-top: 24rpx;
+				line-height: 24rpx;
+			}
+
+			.text-little-grey {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+			}
+
+			.text-big-black {
+				font-weight: 500;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+			}
+
+			.text-little-black {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+			}
+
+			.text-green {
+				font-weight: 500;
+				font-size: 28rpx;
+				color: #29C96E;
+				line-height: 28rpx;
+			}
+
+			.text-little-green {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #29C96E;
+				line-height: 24rpx;
 			}
 
 			.text-red {
-				font-weight: 600;
-				font-size: 24rpx;
+				font-weight: 500;
+				font-size: 28rpx;
 				color: #FF5500;
-				line-height: 34rpx;
-				margin-top: 24rpx;
+				line-height: 28rpx;
 			}
 
+			.text-little-red {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #FF5500;
+				line-height: 24rpx;
+			}
+
+
+
+
 			.view-label-zu {
-				position: absolute;
-				right: 20rpx;
-				bottom: 30rpx;
 				display: flex;
+				flex-direction: row-reverse;
+				margin-top: 28rpx;
+				padding-top: 24rpx;
+				border-top: 2rpx solid #F3F3F3;
+				column-gap: 24rpx;
 
 
 				.label-th {
@@ -107,7 +205,7 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					margin-right: 20rpx;
+					// margin-right: 20rpx;
 				}
 
 				.label-fbcs {

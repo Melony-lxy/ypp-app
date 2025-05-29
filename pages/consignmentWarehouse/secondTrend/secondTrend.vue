@@ -3,13 +3,10 @@
 		<view class="view-first-header ">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				{{productName}}/{{tagName}}
+				龙蛇全同号
 			</view>
 			<view class="view-tab-box">
-				<view class="tab-column" :class="spec===item.spec?'text-select':'text-unselect'" @click="checkSpec(item.spec,item.desc)" v-for="(item,index) in specList">
-					{{item.spec}}
-					<view v-if="spec===item.spec" class="view-select-yellow"></view>
-				</view>
+				<view class="tab-column text-select">{{tagName}}</view>
 			</view>
 		</view>
 		<z-paging class="view-body" ref="pagingSecondTrend" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
@@ -21,7 +18,6 @@
 			</template>
 			<!-- <view class="view-body "> -->
 			<view class="view-ms-tou">
-				<view class="between-style text-grey" v-if="desc">{{spec}}含义:{{desc}}</view>
 				<view class="between-style" style="margin-top: 10rpx;">
 					<view class="between-style">
 						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
@@ -140,7 +136,7 @@
 				<image class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
 			</view>
 		</uni-popup>
-		<publishPurchase />
+		<!-- <publishPurchase /> -->
 		<!-- <publishSell /> -->
 	</view>
 </template>
@@ -153,7 +149,7 @@
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
-	import { getClosedDayDetail, getCategory, getCjRecords } from '@/api/publish/publish.js';
+	import { getConsignClosedDayDetail, getConsignCjRecords } from '@/api/publish/publish.js';
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);
@@ -174,12 +170,9 @@
 	const volumeLastest = ref('');
 	const chgPrice = ref('');
 	const chaPercentage = ref('');
-	const spec = ref('');
-	const desc = ref('');
 	const specList = ref([]);
 	const banknoteType = ref(0);
 	const consecutiveType = ref(1);
-	const productName = ref('');
 	const productCategoryType = ref('');
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
@@ -296,20 +289,13 @@
 	}
 	const clickJumpCj = () => {
 		let obj = {
-			type: banknoteType.value,
 			consecutiveType: consecutiveType.value,
-			spec: spec.value,
 			tagName: tagName.value
 		};
 		let objStr = encodeURIComponent(JSON.stringify(obj))
 		uni.navigateTo({
-			url: `/pages/tray/transacted/transacted?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&tagName=${tagName.value}`
+			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}`
 		})
-	}
-	const checkSpec = (specVo, descVo) => {
-		spec.value = specVo;
-		desc.value = descVo;
-		pagingSecondTrend.value.reload();
 	}
 	const clickPublish = (orderType, productCategoryType) => {
 		nonePopRef.value.open();
@@ -318,7 +304,7 @@
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
-			url: `/pages/tray/buySells/buySells?spec=${spec.value}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagName=${tagName.value}&productCategoryType=${productCategoryType}`
+			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}`
 		})
 	}
 
@@ -524,14 +510,13 @@
 				}
 			]
 		};
-
 	}
 
+	// const deal 
+
 	const queryList = (a, b) => {
-		getClosedDayDetail({
-			type: banknoteType.value,
+		getConsignClosedDayDetail({
 			consecutiveType: consecutiveType.value,
-			spec: spec.value,
 			tagName: tagName.value
 		}).then(res => {
 			if (res.code == 200) {
@@ -570,16 +555,6 @@
 				}
 				specList.value = obj.specList;
 
-				panPublishVo.value = {
-					productCategoryId: obj.productCategoryId,
-					consecutiveType: obj.consecutiveType,
-					tagName: obj.tagName,
-					spec: obj.spec,
-					desc: obj.desc,
-					productCategoryType: '',
-					issuePrice: obj.issuePrice
-				};
-
 				const maxLength = Math.max(obj.purchaseList.length, obj.sellList.length);
 				const mergedList = [];
 				for (let i = 0; i < maxLength; i++) {
@@ -606,10 +581,8 @@
 		});
 
 		try {
-			getCjRecords({
-				type: banknoteType.value,
+			getConsignCjRecords({
 				consecutiveType: consecutiveType.value,
-				spec: spec.value,
 				tagName: tagName.value
 			}).then(res => {
 				console.log("res: " + JSON.stringify(res));
@@ -626,11 +599,7 @@
 		// queryList();
 	})
 	onLoad((options) => {
-		spec.value = options.spec || '';
-		desc.value = options.desc || '';
-		banknoteType.value = options.banknoteType || '';
 		consecutiveType.value = Number(options.consecutiveType || '');
-		productName.value = options.productName || '';
 		tagName.value = options.tagNameVo || '';
 		const _map = {
 			1: '张',

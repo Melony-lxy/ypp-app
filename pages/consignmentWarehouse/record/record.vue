@@ -2,7 +2,7 @@
 	<view class="page-record">
 		<view class="view-head">
 			<view class="view-tou">
-				<image class="image-back" src="/static/images/head/back_image.png"></image>
+				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
 				<view class="view-tou-name">记录</view>
 			</view>
 			<view class="view-xuan">
@@ -24,23 +24,46 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box">
+				<view class="view-record-box" v-if="xuanType===0" @click="jumpRecordInDetail(item.publishId)">
 					<view style="display: flex;">
-						<image class="image-ls"></image>
+						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
-							<view class="view-black">龙/蛇贺岁纪念钞(8同号)</view>
-							<view class="view-grey">数量:10对</view>
-							<view class="view-grey">标签:通货散对</view>
-							<view class="view-little-grey">2025-05-19 12:12:35</view>
+							<view class="view-black">{{item.productName}}</view>
+							<view class="view-grey">数量:{{item.count}}对</view>
+							<view class="view-grey">标签:{{item.tagName}}</view>
+							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="index%7==0" class="image-zhang" src="/static/images/consignmentWarehouse/yi-ruku.png" mode="heightFix"></image>
-					<image v-if="index%7==0" class="image-left-tou" src="/static/images/consignmentWarehouse/wai-dai-fahuo.png" mode="heightFix"></image>
-					<view class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
-					<view class="text-cs">预约已超时</view>
+					<image v-if="[53,55,59].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[50,51,52].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
+					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
-						<label class="label-yellow">完成提货</label>
-						<label class="label-white">查看物流</label>
+						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow">查看物流</label>
+						<label v-if="[50].includes(item.consignStatus)" class="label-yellow">去发货</label>
+						<label v-if="[50].includes(item.consignStatus)" class="label-white">取消</label>
+					</view>
+				</view>
+				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
+					<view style="display: flex;">
+						<image class="image-ls" :src="item.firstItemImageUrl"></image>
+						<view style="display: flex; flex-direction: column;">
+							<view class="view-black">{{item.productName}}</view>
+							<view class="view-grey">数量:{{item.count}}对</view>
+							<view class="view-grey">标签:{{item.tagName}}</view>
+							<view class="view-little-grey">{{item.createTime}}</view>
+						</view>
+					</view>
+					<image v-if="[67].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[60,61,62,63,65,66,67].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
+					<view v-if="[66].includes(item.consignStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime}}</view>
+					<view v-if="[63].includes(item.consignStatus)" class="text-24-hour">已发货</view>
+					<view v-if="[62].includes(item.consignStatus)" class="text-24-hour">{{item.pickupTime}}前发货</view>
+					<view v-if="[61].includes(item.consignStatus)" class="text-24-hour">已到预约时间</view>
+					<view v-if="[60].includes(item.consignStatus)" class="text-cs">预约已超时</view>
+					<view class="view-button-box">
+						<label v-if="[61,65].includes(item.consignStatus)" class="label-yellow">完成提货</label>
+						<label v-if="[63,65,67].includes(item.consignStatus)" class="label-yellow">查看物流</label>
+						<label v-if="[60].includes(item.consignStatus)" class="label-white">重新预约</label>
 					</view>
 				</view>
 			</view>
@@ -48,23 +71,84 @@
 	</view>
 </template>
 
+<!-- NONE(0, "无",""),
+    CONSIGN_NO_DELIVERY(50, "待发货",""),
+    CONSIGN_DELIVERING(51, "发货中",""),
+    CONSIGN_AUDITING(52, "审核中",""),
+    CONSIGN_AUDITING_FAILING(53, "审核未通过",""),
+    CONSIGN_IN_STORAGE(55, "已入库",""),
+    CONSIGN_CANCEL(59, "已取消",""),
+    CONSIGN_PICKUP_NO_DELIVERY(60, "待预约","预约已超时"),
+    CONSIGN_PICKUP_DELIVERING(61, "待完成",""),
+    CONSIGN_PICKUP_AUDITING(62, "待邮寄",""),
+    CONSIGN_PICKUP_AUDITING_FAILING(63, "邮寄中",""),
+    CONSIGN_PICKUP_IN_STORAGE(65, "已签收",""),
+    CONSIGN_PICKUP_NO_DELIVERY2(66, "待提货",""),
+    CONSIGN_PICKUP_CANCEL2(67, "已提货",""), -->
+<!-- consignStatus -->
+
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import { consignRecordIn, consignRecordOut } from '@/api/publish/publish.js';
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
+
+	const imageMap = ref({
+		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
+		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+		60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
+		61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
+		62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
+		63: '/static/images/consignmentWarehouse/wai-youji-zhong.png',
+		65: '/static/images/consignmentWarehouse/wai-yi-qianshou.png',
+		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
+	});
+	const imageZhangMap = ref({
+		53: '/static/images/consignmentWarehouse/yi-quxiao.png',
+		55: '/static/images/consignmentWarehouse/yi-ruku.png',
+		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
+		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
+	});
 
 	const checkTab = (type) => {
 		xuanType.value = type;
 		pagingRecord.value.reload();
 	}
 
+	const jumpRecordInDetail = (id) => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/addDetail/addDetail?id=${}'
+		})
+	}
+	const jumpRecordOutDetail = (id) => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?id=${id}'
+		})
+	}
+
 	const queryList = (pageNo, pageSize) => {
-		const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-		pagingRecord.value.completeByNoMore(newItems, false);
+		if (xuanType.value == 0) {
+			consignRecordIn().then(res => {
+				pagingRecord.value.completeByNoMore(res.data.recordInList, true);
+			}).catch(res => {
+				pagingRecord.value.complete(false);
+			});
+		} else if (xuanType.value == 1) {
+			consignRecordOut().then(res => {
+				pagingRecord.value.completeByNoMore(res.data.recordOutList, true);
+			}).catch(res => {
+				pagingRecord.value.complete(false);
+			});
+		}
+	}
+
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
 	}
 </script>
 
@@ -185,7 +269,7 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					border: 1rpx solid;
+					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 
@@ -269,7 +353,6 @@
 						display: inline-flex;
 					}
 				}
-
 			}
 		}
 	}

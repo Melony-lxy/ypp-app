@@ -170,12 +170,6 @@
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 	}
 
-
-	const numberChange = (arg) => {
-		const _v = identifyQuantity.value
-		if (_v <= 1 && (arg === -1)) return
-		identifyQuantity.value = _v + arg
-	}
 	const submitHandle = async () => {
 		if (!agreeMarginRules.value) {
 			uni.showToast({
@@ -189,6 +183,7 @@
 			purchaseOrderId: id.value,
 			quantity: identifyQuantity.value,
 		}
+		// console.log("params: " + JSON.stringify(params));
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
 		uni.navigateTo({
