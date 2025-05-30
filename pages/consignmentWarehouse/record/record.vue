@@ -38,7 +38,7 @@
 					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
-						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow">查看物流</label>
+						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow" @click="jumpLogistics">查看物流</label>
 						<label v-if="[50].includes(item.consignStatus)" class="label-yellow">去发货</label>
 						<label v-if="[50].includes(item.consignStatus)" class="label-white">取消</label>
 					</view>
@@ -62,7 +62,7 @@
 					<view v-if="[60].includes(item.consignStatus)" class="text-cs">预约已超时</view>
 					<view class="view-button-box">
 						<label v-if="[61,65].includes(item.consignStatus)" class="label-yellow">完成提货</label>
-						<label v-if="[63,65,67].includes(item.consignStatus)" class="label-yellow">查看物流</label>
+						<label v-if="[63,65,67].includes(item.consignStatus)" class="label-yellow" @click="jumpLogistics">查看物流</label>
 						<label v-if="[60].includes(item.consignStatus)" class="label-white">重新预约</label>
 					</view>
 				</view>
@@ -121,6 +121,12 @@
 	const checkTab = (type) => {
 		xuanType.value = type;
 		pagingRecord.value.reload();
+	}
+	
+	const jumpLogistics =()=>{
+		uni.navigateTo({
+			url:'/pages/order/orderDetail/logisticsTrail'
+		})
 	}
 
 	const jumpRecordInDetail = (id) => {

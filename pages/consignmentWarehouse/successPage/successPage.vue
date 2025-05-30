@@ -19,7 +19,7 @@
 		<label v-if="jumpType===1" class="label-yellow">去发货</label>
 		<label v-if="jumpType===2" class="label-yellow">查看发货记录</label>
 
-		<view class="view-ckjl" v-if="jumpType===1">
+		<view class="view-ckjl" v-if="jumpType===1" @click="jumpRecord">
 			查看记录列表
 			<image class="image-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 		</view>
@@ -36,6 +36,12 @@
 
 	const titleName = ref('支付成功');
 	const jumpType = ref(1);
+
+	const jumpRecord = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/record/record'
+		})
+	}
 
 	onLoad((options) => {
 		jumpType.value = options.jumpType * 1 || 0;
