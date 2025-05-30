@@ -5,7 +5,7 @@
 				<image @click="backClick" class="image-close" src="/static/images/head/close.png"></image>
 				<view class="text-tjrk">添加入库</view>
 			</view>
-			<button>下一步</button>
+			<button @tap="tapNext">下一步</button>
 		</view>
 		<view class="view-body">
 			<view class="card-box">
@@ -19,9 +19,7 @@
 							<view class="text-label-bq">纸币</view>
 							<view class="view-zhan"></view>
 						</view>
-
 					</view>
-
 					<view class="view-box-bq">
 						<view class="text-label-bq">龙/蛇贺岁纪念钞(8同号)</view>
 					</view>
@@ -40,20 +38,12 @@
 					<view class="text-black">数量</view>
 					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
-				<view class="between-style big-hang">
-					<view class="view-bq center-style">通货散对</view>
+				<view class="between-style big-hang" v-for="(item,index) in tagList">
+					<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'" @click="clickSelect(item)">{{item.tagName}}</view>
 					<view class="view-shu-add">
-						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract"></image>
-						<view>{{quantity}}</view>
-						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd"></image>
-					</view>
-				</view>
-				<view class="between-style" style="margin-top: 36rpx;">
-					<view class="view-qgsl">标十对(非尾41)</view>
-					<view class="view-shu-add">
-						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract"></image>
-						<view>{{quantity}}</view>
-						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd"></image>
+						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
+						<view>{{item.quantity}}</view>
+						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
 					</view>
 				</view>
 			</view>
@@ -66,25 +56,65 @@
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import { consign } from '@/api/publish/publish.js';
 
 	const quantity = ref(0);
+	const tagList = ref([]);
 
 	const backClick = () => {
 		uni.navigateBack({
 			delta: 1
 		})
 	};
-
-	const clickAdd = () => {
-		quantity.value++;
+	const tapNext = () => {
+		let jumpList = [];
+		tagList.value.forEach(p => {
+			if (p.ifSelect) {
+				jumpList.push({
+					productName: p.productName,
+					consignCategoryId: p.id,
+					productCategoryId: p.productCategoryId,
+					consecutiveType: p.consecutiveType,
+					tagName: p.tagName,
+					count: p.quantity,
+					unit: p.unit
+				})
+			}
+		});
+		if (jumpList.length === 0) {
+			uni.showToast({
+				icon: 'none',
+				title: '请至少选择一个标签'
+			})
+			return
+		};
+		let objStr = encodeURIComponent(JSON.stringify(jumpList))
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail?objStr=${objStr}`
+		})
 	};
-	const clickSubtract = () => {
-		quantity.value--;
+
+	const clickSelect = (item) => {
+		item.ifSelect = !item.ifSelect;
+	};
+	const clickAdd = (item) => {
+		item.quantity++;
+	};
+	const clickSubtract = (item) => {
+		if (item.quantity <= 1) return;
+		item.quantity--;
 	};
 
 
 	onLoad(() => {
-
+		consign().then(res => {
+			res.data.forEach(p => {
+				p.quantity = 1;
+				p.ifSelect = false;
+			})
+			tagList.value = res.data;
+			console.log("res: " + JSON.stringify(res));
+		})
 	})
 </script>
 
@@ -218,7 +248,7 @@
 					color: #BF7D2B;
 					line-height: 26rpx;
 				}
-				
+
 				.view-bq-no {
 					padding: 16rpx 20rpx;
 					background: #F8F8F8;

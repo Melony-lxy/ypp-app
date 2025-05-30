@@ -114,8 +114,8 @@
 						</view>
 						<view style="display: flex; flex-direction: column; margin-left: 100rpx;" v-if="isAuthentication&&ifWalletLook">
 							<view class="view-up">
-								<image class="image-jt" src="/static/images/consignmentWarehouse/up.png"></image>
-								<text>12000.00(-12.20%)</text>
+								<image class="image-jt" :src="profitAndLossRate>=0?'/static/images/consignmentWarehouse/up.png':'/static/images/consignmentWarehouse/down.png'"></image>
+								<text :style="{color: profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{profitAndLossAmount}}({{profitAndLossRate>=0?'+':''}}{{profitAndLossRate}}%)</text>
 							</view>
 							<view class="text-jryk">今日盈亏(元)</view>
 						</view>
@@ -242,7 +242,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe, purchaseOrderPage } from '@/api/publish/publish.js';
+	import { publishOrderMe, purchaseOrderPage, getInventoryList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
@@ -271,6 +271,11 @@
 	const totalCount = ref(0);
 	const balanceAmt = ref(0);
 	const warehouseAssets = ref(0);
+
+	//寄售仓库
+	const profitAndLossAmount = ref(0);
+	const profitAndLossRate = ref(0);
+	const amount = ref(0);
 
 	//分页相关参数
 	const dataList = ref([]);
@@ -508,6 +513,15 @@
 			balanceQuery({ userId: userId.value }).then(res => {
 				balanceAmt.value = res.data.accountVOS[0].balanceAmt;
 			});
+			getInventoryList().then(res => {
+				if (res.code == 200) {
+					if (res.data) {
+						profitAndLossAmount.value = res.data.profitAndLossAmount;
+						profitAndLossRate.value = res.data.profitAndLossRate;
+						amount.value = res.data.amount;
+					}
+				}
+			})
 		}
 		getWarehouseAssets().then(res => {
 			warehouseAssets.value = res.data || 0;

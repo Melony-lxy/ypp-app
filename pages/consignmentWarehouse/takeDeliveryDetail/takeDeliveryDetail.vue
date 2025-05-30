@@ -1,19 +1,19 @@
 <template>
 	<view class="page-take">
-		<image class="image-back" src="/static/images/head/product_back.png"></image>
-		<image class="image-product-tou"></image>
+		<image @click="backClick" class="image-back" src="/static/images/head/product_back.png"></image>
+		<image class="image-product-tou" :src="dataObj?.firstItemImageUrl" mode="aspectFit"></image>
 		<view class="view-guige">
 			<view class="between-style">
-				<view class="text-name">龙/蛇贺岁纪念钞(8同号)</view>
+				<view class="text-name">{{dataObj?.productName}}</view>
 				<image class="image-left-tou" src="/static/images/consignmentWarehouse/nei-dai-fahuo.png" mode="heightFix"></image>
 			</view>
-			<view class="text-grey">提货数量: 10对</view>
-			<view class="text-shijian">2025-05-19 20:30:58</view>
+			<view class="text-grey">提货数量: {{dataObj?.count}}对</view>
+			<view class="text-shijian">{{dataObj?.createTime}}</view>
 		</view>
 		<view class="view-xq">
 			<view class="text-bqxq">标签详情</view>
 			<view>
-				<view class="text-thsd">通货散对</view>
+				<view class="text-thsd">{{dataObj?.tagName}}</view>
 			</view>
 		</view>
 		<view class="view-foot">
@@ -45,7 +45,126 @@
 </template>
 
 <script setup>
-
+	import { ref } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
+	import { outDetail } from '@/api/publish/publish.js';
+	const pagingRecord = ref(null);
+	const dataObj = ref(null);
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+	onLoad((options) => {
+		let outList = [{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 1,
+				"consignStatus": 60
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 2,
+				"consignStatus": 61
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 1,
+				"consignStatus": 62
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 2,
+				"consignStatus": 63
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 1,
+				"consignStatus": 65
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 2,
+				"consignStatus": 66
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 1,
+				"consignStatus": 67
+			},
+			{
+				"publishId": "80",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "标十对(非尾41)",
+				"count": 40,
+				"createTime": "2016-06-09 18:23:00",
+				"pickupTime": "1988-01-22 16:22:22",
+				"pickupDate": "2014-03-27 15:12:27",
+				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
+				"pickupMethod": 2,
+				"consignStatus": 61
+			}
+		];
+		let publishId = options.publishId;
+		outDetail({ publishId }).then(res => {
+			dataObj.value = res.data;
+			console.log("res: " + JSON.stringify(res));
+		})
+	})
 </script>
 
 <style scoped lang="scss">
@@ -76,12 +195,14 @@
 			position: fixed;
 			left: 28rpx;
 			top: 108rpx;
+			z-index: 10;
 		}
 
 		.image-product-tou {
 			width: 100vw;
 			height: 762rpx;
-			border: 1rpx solid;
+			background: #FFF8DE;
+			// border: 1rpx solid;
 			flex-grow: 0;
 			flex-shrink: 0;
 		}

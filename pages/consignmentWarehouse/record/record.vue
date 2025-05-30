@@ -35,7 +35,7 @@
 						</view>
 					</view>
 					<image v-if="[53,55,59].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
-					<image v-if="[50,51,52].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
 						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow">查看物流</label>
@@ -75,9 +75,11 @@
     CONSIGN_NO_DELIVERY(50, "待发货",""),
     CONSIGN_DELIVERING(51, "发货中",""),
     CONSIGN_AUDITING(52, "审核中",""),
-    CONSIGN_AUDITING_FAILING(53, "审核未通过",""),
+    CONSIGN_AUDITING_FAILING(53, "审核结束",""),
     CONSIGN_IN_STORAGE(55, "已入库",""),
     CONSIGN_CANCEL(59, "已取消",""),
+	
+	
     CONSIGN_PICKUP_NO_DELIVERY(60, "待预约","预约已超时"),
     CONSIGN_PICKUP_DELIVERING(61, "待完成",""),
     CONSIGN_PICKUP_AUDITING(62, "待邮寄",""),
@@ -101,6 +103,7 @@
 		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
 		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
 		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
 		60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
 		61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
 		62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
@@ -109,7 +112,7 @@
 		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
 	});
 	const imageZhangMap = ref({
-		53: '/static/images/consignmentWarehouse/yi-quxiao.png',
+		
 		55: '/static/images/consignmentWarehouse/yi-ruku.png',
 		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
 		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
@@ -122,12 +125,12 @@
 
 	const jumpRecordInDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/addDetail/addDetail?id=${}'
+			url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
 		})
 	}
 	const jumpRecordOutDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?id=${id}'
+			url: `/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?publishId=${id}`
 		})
 	}
 

@@ -10,35 +10,35 @@
 				<view style="flex: 1;">
 					<view class="between-style">
 						<view class="sh-title">收件人信息</view>
-						<view class="sh-copy">复制</view>
+						<view class="sh-copy" @click="copyAddress">复制</view>
 					</view>
 					<view class="sh-contact">汪先生 15900988808</view>
-					<view class="sh-address">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
+					<view class="sh-address">上海 上海市 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
 				</view>
 			</view>
 			<view class="product-title">寄存商品信息</view>
-			<view class="product-box" v-for="i in 2">
+			<view class="product-box" v-for="(item,index) in consignList">
 				<view class="center-style">
-					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border: 1rpx solid;"></image>
+					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border-radius: 12rpx;" :src="item.imageUrl"></image>
 					<view style="flex: 1;">
 						<view class="product-name">龙/蛇贺岁纪念钞(8同号)</view>
-						<view class="product-desc">数量:3对 标签:通货散对</view>
-						<view class="product-price">单价:¥400</view>
+						<view class="product-desc">数量:{{item.count}}对 标签:{{item.tagName}}</view>
+						<view class="product-price">单价:¥{{item.price}}</view>
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 26rpx;">
 					<view class="center-style">
 						<view class="fee-label">鉴定费用</view>
-						<view class="fee-formula">400*3*1%</view>
+						<view class="fee-formula">{{item.price}}*{{item.count}}*{{item.appraisalFeePercent}}%</view>
 					</view>
-					<view class="fee-amount">¥12</view>
+					<view class="fee-amount">¥{{item.appraisalFee}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 26rpx;">
 					<view class="center-style">
 						<view class="fee-label">技术服务费</view>
-						<view class="fee-formula">400*3*1%</view>
+						<view class="fee-formula">{{item.price}}*{{item.count}}*{{item.technicalServiceFeePercent}}%</view>
 					</view>
-					<view class="fee-amount">¥12</view>
+					<view class="fee-amount">¥{{item.technicalServiceFee}}</view>
 				</view>
 			</view>
 			<view class="price-box">
@@ -46,23 +46,23 @@
 				<view class="between-style" style="margin-top: 28rpx;">
 					<view class="center-style">
 						<view class="text-black-name">鉴定费用</view>
-						<view class="text-fenshu">2份</view>
+						<view class="text-fenshu">{{count}}份</view>
 					</view>
-					<view class="text-black-shu">¥390</view>
+					<view class="text-black-shu">¥{{appraisalFee}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="center-style">
 						<view class="text-black-name">技术服务费</view>
-						<view class="text-fenshu">2份</view>
+						<view class="text-fenshu">{{count}}份</view>
 					</view>
-					<view class="text-black-shu">2对</view>
+					<view class="text-black-shu">¥{{technicalServiceFee}}</view>
 				</view>
 				<view class="text-gz">
 					*不合格藏品已缴纳的技术服务费将原路退回支付账户，鉴定费用不予退回。
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">合计</view>
-					<view class="text-red-shu">¥1680</view>
+					<view class="text-red-shu">¥{{totalFee}}</view>
 				</view>
 			</view>
 			<view class="center-style" style="margin:32rpx 28rpx 20rpx;">
@@ -72,13 +72,90 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<label class="label-zf">立即支付¥104</label>
+			<label class="label-zf" @click="createOrder">立即支付¥104</label>
 		</view>
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" />
 	</view>
 </template>
 
 <script setup>
+	import { ref } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
+	import { consign2Pay, consignNextStep } from '@/api/publish/publish.js';
+	import { saveWarehouseOrder } from '@/api/order/order.js';
+	import { toast } from "@/utils/common";
+	import PayPop from '@/components/payPop/PayPop.vue';
 
+	//支付详情
+	const appraisalFee = ref(0);
+	const technicalServiceFee = ref(0);
+	const totalFee = ref(0);
+	const count = ref(0);
+	const consignList = ref([]);
+	const dataObj = ref(null);
+
+	//支付编码相关
+	const orderCode = ref(0);
+	const totalPrice = ref(0);
+	const payHave = ref(false);
+
+	const backClick = () => {
+		uni.navigateBack({
+			delta: 1
+		})
+	};
+	const copyAddress = () => {
+		uni.setClipboardData({
+			data: '汪先生 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
+			success: function() {
+				console.log('success');
+			}
+		});
+	};
+	const closePayPop = () => {
+		payHave.value = false;
+	}
+	const createOrder = async (options) => {
+		try {
+			uni.showLoading({
+				title: '加载中'
+			});
+
+			const res = await consign2Pay(dataObj.value);
+			if (res.code !== 200) {
+				throw new Error('请求失败');
+				toast(res.msg)
+			}
+			let publishId = res.data.publishId;
+
+			const resSave = await saveWarehouseOrder({ publishId });
+			if (resSave.code !== 200) {
+				throw new Error('请求失败');
+				toast(resSave.msg)
+			}
+			orderCode.value = res.data.orderCode;
+			totalPrice.value = res.data.totalPrice;
+
+			payHave.value = true;
+
+		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
+		} finally {
+			uni.hideLoading();
+		}
+	};
+	onLoad((options) => {
+		// let dataBody = JSON.parse(decodeURIComponent(options.objStr));
+		consignNextStep(dataBody).then(res => {
+			let dataVo = res.data;
+			consignList.value = dataVo.consignProductDTOList;
+			appraisalFee.value = dataVo.appraisalFee;
+			technicalServiceFee.value = dataVo.technicalServiceFee;
+			totalFee.value = dataVo.totalFee;
+			count.value = dataVo.count;
+			dataObj.value = dataVo;
+		})
+	})
 </script>
 
 <style scoped lang="scss">

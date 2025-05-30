@@ -173,7 +173,7 @@ export function submitAfterSales(data) {
 		url: '/order/orderBuyer/submitAfterSales',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 //拒绝 同意售后
 export function confirmAfterSales(data) {
@@ -181,7 +181,7 @@ export function confirmAfterSales(data) {
 		url: '/order/orderSeller/confirmAfterSales',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 //更新售后订单
 export function updateAfterSales(data) {
@@ -189,7 +189,7 @@ export function updateAfterSales(data) {
 		url: '/order/orderBuyer/updateAfterSales',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 
 //买方进行退货
@@ -198,7 +198,7 @@ export function returnShipment(data) {
 		url: '/order/orderBuyer/returnShipment',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 //撤销售后
 export function cancelAfterSales(data) {
@@ -206,7 +206,7 @@ export function cancelAfterSales(data) {
 		url: '/order/orderBuyer/cancelAfterSales',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 // 确认买方已退货
 export function confirmReturnItem(data) {
@@ -214,7 +214,7 @@ export function confirmReturnItem(data) {
 		url: '/order/orderSeller/confirmReturnItem',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 
 //关闭非担保订单订单
@@ -223,7 +223,7 @@ export function closeOrder(data) {
 		url: '/order/orderSeller/closeOrder',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 
 //平台介入
@@ -233,7 +233,7 @@ export function platformIntervention(data) {
 		method: 'post',
 		data: data,
 		timeout: 1000 * 60
-	})	
+	})
 }
 //上传举证
 export function uploadEvidence(data) {
@@ -241,7 +241,7 @@ export function uploadEvidence(data) {
 		url: '/order/order/noToken/uploadEvidence',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 //历史举证
 export function queryPlatformAfterSaleEvidence(data) {
@@ -249,7 +249,7 @@ export function queryPlatformAfterSaleEvidence(data) {
 		url: '/order/order/noToken/queryPlatformAfterSaleEvidence',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 
 //提醒售后退货
@@ -258,7 +258,7 @@ export function urgAfterSaleSentItem(data) {
 		url: '/order/orderSeller/urgAfterSaleSentItem',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 //提醒售后收货
 export function urgShipAfterSaleItems(data) {
@@ -266,7 +266,7 @@ export function urgShipAfterSaleItems(data) {
 		url: '/order/orderBuyer/urgShipAfterSaleItems',
 		method: 'post',
 		data: data
-	})	
+	})
 }
 // 对于仅退款，进行发货拦截
 export function interceptionShipment(data) {
@@ -275,7 +275,7 @@ export function interceptionShipment(data) {
 		method: 'post',
 		data: data,
 		timeout: 1000 * 60
-	})	
+	})
 }
 
 //查询物流信息
@@ -284,5 +284,30 @@ export function queryMapView(data) {
 		url: '/order/kd100/noToken/queryMapView',
 		method: 'post',
 		data: data
-	})	
+	})
+}
+
+//保存仓库订单
+export function saveWarehouseOrder(data) {
+	return request({
+		url: '/order/warehouseOrder/saveWarehouseOrder',
+		method: 'post',
+		data: data
+	})
+}
+//仓库退款接口
+export function refundLeftOrderAmount(data) {
+	return request({
+		url: '/order/warehouseOrder/refundLeftOrderAmount',
+		method: 'post',
+		data: data
+	})
+}
+//支付仓库订单金额
+export function payWarehouseOrderAmount(data) {
+	return request({
+		url: '/order/warehouseOrder/payWarehouseOrderAmount',
+		method: 'post',
+		data: data
+	})
 }

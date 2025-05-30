@@ -21,6 +21,7 @@ export function accessMarginPaymentPage(data) {
 	})
 }
 
+//发布支付
 export function grailAccessMarginPaymentPage(data) {
 	return request({
 		url: '/publish/publish_souvenir_coin_order/accessMarginPaymentPage',
@@ -28,6 +29,16 @@ export function grailAccessMarginPaymentPage(data) {
 		data: data
 	})
 }
+
+//寄售支付
+export function payWarehouseOrderAmount(data) {
+	return request({
+		url: '/order/warehouseOrder/payWarehouseOrderAmount',
+		method: 'post',
+		data: data
+	})
+}
+
 
 
 //  个人用户实名认证

@@ -444,3 +444,42 @@ export function consignRecordOut() {
 		method: 'get'
 	})
 }
+//入库详情
+export function inDetail(params) {
+	return request({
+		url: '/publish/inventory/inDetail',
+		method: 'get',
+		params
+	})
+}
+//出库详情
+export function outDetail(params) {
+	return request({
+		url: '/publish/inventory/outDetail',
+		method: 'get',
+		params
+	})
+}
+//添加寄售入口-获取分类信息
+export function consign() {
+	return request({
+		url: '/publish/inventory/consign',
+		method: 'get'
+	})
+}
+//寄售-添加入库-下一步
+export function consignNextStep(data) {
+	return request({
+		url: '/publish/inventory/consignNextStep',
+		method: 'post',
+		data
+	})
+}
+//点击：立即支付
+export function consign2Pay(data) {
+	return request({
+		url: '/publish/inventory/consign2Pay',
+		method: 'post',
+		data
+	})
+}

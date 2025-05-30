@@ -48,7 +48,7 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
-	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage } from '@/api/pay/pay.js';
+	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount } from '@/api/pay/pay.js';
 	import { getToken } from '@/utils/auth'
 	const selectType = ref(0);
 	const popZhifu = ref(null);
@@ -103,6 +103,7 @@
 			2: '/pages/order/mySold/index',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
+			801: '/pages/consignmentWarehouse/successPage/successPage?jumpType=1',
 		}
 		let url = _map[props.orderPageStatus]
 
@@ -160,7 +161,8 @@
 		const _map = {
 			0: payScan,
 			1: accessMarginPaymentPage,
-			2: grailAccessMarginPaymentPage
+			2: grailAccessMarginPaymentPage,
+			3: payWarehouseOrderAmount
 		}
 
 		const ajaxUrl = _map[props.type]

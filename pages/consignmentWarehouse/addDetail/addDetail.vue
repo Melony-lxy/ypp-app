@@ -1,27 +1,27 @@
 <template>
 	<view class="page-add">
-		<image class="image-back" src="/static/images/head/product_back.png"></image>
-		<image class="image-product-tou"></image>
+		<image @click="backClick" class="image-back" src="/static/images/head/product_back.png"></image>
+		<image class="image-product-tou" :src="dataObj?.firstItemImageUrl" mode="aspectFit"></image>
 		<view class="view-guige">
 			<view class="between-style">
-				<view class="text-name">龙/蛇贺岁纪念钞(8同号)</view>
-				<view class="text-shijian">2025-05-19 20:30:58</view>
+				<view class="text-name">{{dataObj?.productName}}</view>
+				<view class="text-shijian">{{dataObj?.createTime}}</view>
 			</view>
-			<view class="text-grey">入库数量: 10对</view>
-			<image class="image-left-tou" src="/static/images/consignmentWarehouse/nei-dai-fahuo.png" mode="heightFix"></image>
-			<view class="text-grey">实际入库数量: 10对</view>
-			<view class="text-grey">退货商品数量: 1对</view>
+			<view class="text-grey">总数量: {{dataObj?.count}}</view>
+			<image v-if="[50,51,52,53].includes(consignStatus)" class="image-left-tou" src="/static/images/consignmentWarehouse/nei-dai-fahuo.png" mode="heightFix"></image>
+			<view class="text-grey">实际入库数量: {{dataObj?.passCount}}对</view>
+			<view class="text-grey">退货商品数量: {{dataObj?.noPassCount}}对</view>
 			<view class="text-yellow">*平台将在72小时内完成藏品的验货与入库</view>
 			<view class=" text-dh">
 				<image src="/static/images/consignmentWarehouse/phone.png" style="width: 24rpx; height: 24rpx; margin-right: 10rpx;"></image>
 				公司电话:18320098989
 			</view>
-			<image class="image-zhang" src="/static/images/consignmentWarehouse/yi-ruku.png" mode="heightFix"></image>
+			<image v-if="[53,55,59].includes(consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-ruku.png" mode="heightFix"></image>
 		</view>
 		<view class="view-xq">
 			<view class="text-bqxq">标签详情</view>
 			<view>
-				<view class="text-thsd">通货散对</view>
+				<view class="text-thsd">{{dataObj?.tagName}}</view>
 			</view>
 		</view>
 		<view class="view-button">
@@ -32,7 +32,117 @@
 </template>
 
 <script setup>
-
+	import { ref } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
+	import { inDetail } from '@/api/publish/publish.js';
+	const dataObj = ref(null);
+	const consignStatus = ref(0);
+	const imageMap = ref({
+		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
+		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
+	});
+	const imageZhangMap = ref({
+		55: '/static/images/consignmentWarehouse/yi-ruku.png',
+		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
+	});
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+	onLoad((options) => {
+		let aaaList = [{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 50,
+				"prompt": "nisi et"
+			},
+			{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 51,
+				"prompt": "nisi et"
+			},
+			{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 52,
+				"prompt": "nisi et"
+			},
+			{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 53,
+				"prompt": "nisi et"
+			},
+			{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 55,
+				"prompt": "nisi et"
+			},
+			{
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 59,
+				"prompt": "nisi et"
+			}
+		]
+		let publishId = options.publishId;
+		inDetail({ publishId }).then(res => {
+			res.data = {
+				"publishId": "48",
+				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=5161574194497607",
+				"productName": "龙/蛇贺岁纪念钞(8同号)",
+				"tagName": "通货散对",
+				"count": 87,
+				"passCount": 87,
+				"noPassCount": 82,
+				"createTime": "2018-08-28 15:43:28",
+				"consignStatus": 50,
+				"prompt": "nisi et"
+			};
+			dataObj.value = res.data;
+			consignStatus.value = res.data.consignStatus;
+			console.log("res: " + JSON.stringify(res));
+		})
+	})
 </script>
 
 <style scoped lang="scss">
@@ -63,13 +173,14 @@
 			position: fixed;
 			left: 28rpx;
 			top: 108rpx;
+			z-index: 10;
 		}
 
 		.image-product-tou {
 			width: 100vw;
 			height: 762rpx;
-			border: 1rpx solid;
-
+			background: #FFF8DE;
+			// border: 1rpx solid;
 		}
 
 		.view-guige {
