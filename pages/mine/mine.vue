@@ -108,7 +108,7 @@
 					</view>
 					<view style="display: flex; margin-top: 16rpx;">
 						<view style="display: flex; flex-direction: column;">
-							<view v-if="isAuthentication" class="text-kczy-zhi">{{ifWalletLook?warehouseAssets:'****'}}</view>
+							<view v-if="isAuthentication" class="text-kczy-zhi">{{ifWalletLook?amount:'****'}}</view>
 							<view v-else class="text-kczy-zhi">- -</view>
 							<view class="text-kczj">库存总计(元)</view>
 						</view>
@@ -516,9 +516,9 @@
 			getInventoryList().then(res => {
 				if (res.code == 200) {
 					if (res.data) {
-						profitAndLossAmount.value = res.data.profitAndLossAmount;
-						profitAndLossRate.value = res.data.profitAndLossRate;
-						amount.value = res.data.amount;
+						profitAndLossAmount.value = res.data.profitAndLossAmount||0;
+						profitAndLossRate.value = res.data.profitAndLossRate||0;
+						amount.value = res.data.amount||0;
 					}
 				}
 			})

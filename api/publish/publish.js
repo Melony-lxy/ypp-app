@@ -483,3 +483,19 @@ export function consign2Pay(data) {
 		data
 	})
 }
+//取消寄售发货
+export function cancelConsignDelivery(params) {
+	return request({
+		url: '/publish/inventory/cancelConsignDelivery',
+		method: 'get',
+		params
+	})
+}
+//寄售发货填物流单号
+export function consignDelivery(data) {
+	return request({
+		url: '/publish/inventory/consignDelivery',
+		method: 'post',
+		data
+	})
+}

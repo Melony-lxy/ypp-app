@@ -460,9 +460,13 @@
 		});
 	}
 	const clickJumpJsPan = () => {
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
-		});
+		uni.showToast({
+			title:'开发中，敬请期待',
+			icon:'none'
+		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
+		// });
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({

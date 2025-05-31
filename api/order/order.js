@@ -286,6 +286,14 @@ export function queryMapView(data) {
 		data: data
 	})
 }
+//查询物流信息
+export function queryTrackingMapView(data) {
+	return request({
+		url: '/order/kd100/noToken/queryTrackingMapView',
+		method: 'post',
+		data: data
+	})
+}
 
 //保存仓库订单
 export function saveWarehouseOrder(data) {

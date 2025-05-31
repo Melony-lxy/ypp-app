@@ -22,18 +22,21 @@
 				<view class="center-style">
 					<view style="display: flex; flex-direction: column;">
 						<view class="text-kczj">库存总计(元)</view>
-						<view class="text-kczy-zhi">{{amount}}</view>
+						<view class="text-kczy-zhi">{{ifHaveContent?amount:'--'}}</view>
 					</view>
 					<view style="display: flex; flex-direction: column; margin-left: 100rpx;">
 						<view class="text-jryk">今日盈亏(元)</view>
-						<view class="view-up">
+						<view class="view-up" v-if="ifHaveContent">
 							<image class="image-jt" :src="profitAndLossRate>=0?'/static/images/consignmentWarehouse/up.png':'/static/images/consignmentWarehouse/down.png'"></image>
 							<text :style="{color: profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{profitAndLossAmount}}({{profitAndLossRate>=0?'+':''}}{{profitAndLossRate}}%)</text>
+						</view>
+						<view class="view-up" v-else>
+							<text style="color: #2C2E3A;">--</text>
 						</view>
 					</view>
 				</view>
 				<view style="border-bottom: 2rpx solid #F3F3F3;"></view>
-				<view class="between-style">
+				<!-- <view class="between-style">
 					<view class="center-style" @click="clickBought">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
 						<text class="text-mdd">我买到的</text>
@@ -49,7 +52,7 @@
 						<text class="text-mdd">我的发布</text>
 						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
-				</view>
+				</view> -->
 			</view>
 		</view>
 		<z-paging class="view-page-warehouse" ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :empty-view-center="false">
@@ -97,6 +100,7 @@
 	//分页相关参数
 	const items = ref([]);
 	const pagingWarehouse = ref(null);
+	const ifHaveContent = ref(false);
 
 	const profitAndLossAmount = ref(0);
 	const profitAndLossRate = ref(0);
@@ -105,12 +109,21 @@
 	const queryList = (pageNo, pageSize) => {
 		getInventoryList().then(res => {
 			if (res.code == 200) {
-				if (res.data) {
-					profitAndLossAmount.value = res.data.profitAndLossAmount;
-					profitAndLossRate.value = res.data.profitAndLossRate;
-					amount.value = res.data.amount;
-					pagingWarehouse.value.completeByNoMore([res.data], true);
-				}
+				// if (res.data && Object.keys(res.data).length > 0) {
+				// 	profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
+				// 	profitAndLossRate.value = res.data.profitAndLossRate || 0;
+				// 	amount.value = res.data.amount || 0;
+				// 	pagingWarehouse.value.completeByNoMore([res.data], true);
+				// 	ifHaveContent.value = true;
+				// } else {
+				// 	pagingWarehouse.value.completeByNoMore([], true);
+				// 	ifHaveContent.value = fale;
+				// }
+				profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
+				profitAndLossRate.value = res.data.profitAndLossRate || 0;
+				amount.value = res.data.amount || 0;
+				pagingWarehouse.value.completeByNoMore([res.data], true);
+				ifHaveContent.value = true;
 			}
 		}).catch(res => {
 			pagingWarehouse.value.complete(false);

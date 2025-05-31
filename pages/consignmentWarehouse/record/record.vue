@@ -5,7 +5,7 @@
 				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
 				<view class="view-tou-name">记录</view>
 			</view>
-			<view class="view-xuan">
+			<!-- <view class="view-xuan">
 				<view class="view-xuan-box" @click="checkTab(0)">
 					<view :class="xuanType===0?'view-xuan-name':'view-no-xuan-name'">入库记录</view>
 					<view :class="xuanType===0?'view-yellow':'view-no-yellow'"></view>
@@ -14,7 +14,7 @@
 					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
 					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
 				</view>
-			</view>
+			</view> -->
 		</view>
 		<z-paging class="view-paging" ref="pagingRecord" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
@@ -38,9 +38,9 @@
 					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
-						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow" @click="jumpLogistics">查看物流</label>
-						<label v-if="[50].includes(item.consignStatus)" class="label-yellow">去发货</label>
-						<label v-if="[50].includes(item.consignStatus)" class="label-white">取消</label>
+						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow" @click="viewLogisticsTrail(item)">查看物流</label>
+						<label v-if="[0,50].includes(item.consignStatus)" class="label-yellow" @click="jumpWantFahuo(item)">去发货</label>
+						<label v-if="[0,50].includes(item.consignStatus)" class="label-white" @click="cancleAdd(item.publishId)">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
@@ -94,7 +94,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { consignRecordIn, consignRecordOut } from '@/api/publish/publish.js';
+	import { consignRecordIn, consignRecordOut, cancelConsignDelivery } from '@/api/publish/publish.js';
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
@@ -112,7 +112,7 @@
 		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
 	});
 	const imageZhangMap = ref({
-		
+
 		55: '/static/images/consignmentWarehouse/yi-ruku.png',
 		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
 		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
@@ -122,17 +122,43 @@
 		xuanType.value = type;
 		pagingRecord.value.reload();
 	}
-	
-	const jumpLogistics =()=>{
+
+	const viewLogisticsTrail = (item) => {
+		// let trackingCompany='shunfeng';
+		// let trackingNumbers='SF0282831574164';
+		// let toAddress='北京';
+		// let phone='15560005678';
+
+		// let trackingCompany='shunfeng';
+		// let trackingNumbers='SF0282831574164';
+		// let toAddress='';
+		// let phone='';
+
+		let trackingCompany = item.trackingCompany;
+		let trackingNumbers = item.trackingNumbers;
+		let toAddress = item.toAddress;
+		let phone = item.phone;
+		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
+		uni.navigateTo({ url })
+	}
+
+	const jumpWantFahuo = (item) => {
+		let objStr = encodeURIComponent(JSON.stringify(item))
 		uni.navigateTo({
-			url:'/pages/order/orderDetail/logisticsTrail'
+			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
+	}
+	const cancleAdd = (publishId) => {
+		cancelConsignDelivery({ publishId }).then(res => {
+			pagingRecord.value.reload();
+		})
+
 	}
 
 	const jumpRecordInDetail = (id) => {
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
-		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
+		// })
 	}
 	const jumpRecordOutDetail = (id) => {
 		uni.navigateTo({

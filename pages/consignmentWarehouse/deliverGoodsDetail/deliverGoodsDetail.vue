@@ -66,7 +66,7 @@
 				</view>
 			</view>
 			<view class="center-style" style="margin:32rpx 28rpx 20rpx;">
-				<image class="image-duihao" :src="1===1?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
+				<image @click="agreeMarginRules=!agreeMarginRules" class="image-duihao" :src="agreeMarginRules?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 				<view class="gou-grey">支付即同意</view>
 				<view class="gou-yellow">《寄售仓库规则》</view>
 			</view>
@@ -87,6 +87,7 @@
 	import PayPop from '@/components/payPop/PayPop.vue';
 
 	//支付详情
+	const agreeMarginRules = ref(false);
 	const appraisalFee = ref(0);
 	const technicalServiceFee = ref(0);
 	const totalFee = ref(0);
@@ -120,7 +121,7 @@
 			uni.showLoading({
 				title: '加载中'
 			});
-
+			dataObj.value.agreeMarginRules = agreeMarginRules.value;
 			const res = await consign2Pay(dataObj.value);
 			if (res.code !== 200) {
 				throw new Error('请求失败');
@@ -133,8 +134,8 @@
 				throw new Error('请求失败');
 				toast(resSave.msg)
 			}
-			orderCode.value = res.data.orderCode;
-			totalPrice.value = res.data.totalPrice;
+			orderCode.value = resSave.data.orderCode;
+			totalPrice.value = resSave.data.totalPrice;
 
 			payHave.value = true;
 
@@ -145,7 +146,7 @@
 		}
 	};
 	onLoad((options) => {
-		// let dataBody = JSON.parse(decodeURIComponent(options.objStr));
+		let dataBody = JSON.parse(decodeURIComponent(options.objStr));
 		consignNextStep(dataBody).then(res => {
 			let dataVo = res.data;
 			consignList.value = dataVo.consignProductDTOList;
