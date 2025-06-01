@@ -89,7 +89,7 @@
 			return
 		};
 		let objStr = encodeURIComponent(JSON.stringify(jumpList))
-		uni.navigateTo({
+		uni.redirectTo({
 			url: `/pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail?objStr=${objStr}`
 		})
 	};

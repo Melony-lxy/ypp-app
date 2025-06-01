@@ -6,15 +6,14 @@
 			<label class="label-qd" @click="clickQd">确定</label>
 		</view>
 		<view class="view-body">
-
 			<view class="product-box">
 				<view class="text-spxx">商品信息</view>
 				<view class="center-style">
 					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx;" :src="firstItemImageUrl"></image>
 					<view style="flex: 1;">
 						<view class="product-name">{{productName}}</view>
-						<view class="product-desc">数量:{{count}}对 标签:{{tagName}}</view>
-						<view class="product-price"> </view>
+						<view class="product-desc">数量:{{count}}对 </view>
+						<view class="product-price">标签:{{tagName}} </view>
 					</view>
 				</view>
 			</view>
@@ -74,7 +73,9 @@
 		}
 		console.log("obj: " + JSON.stringify(obj));
 		consignDelivery(obj).then(res => {
-			uni.navigateBack({ delta: 1 })
+			uni.redirectTo({
+				url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=2'
+			})
 		})
 	}
 	onLoad((options) => {
@@ -296,10 +297,7 @@
 					line-height: 26rpx;
 					margin-top: 24rpx;
 				}
-
-
 			}
-
 		}
 	}
 </style>

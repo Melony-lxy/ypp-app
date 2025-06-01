@@ -74,7 +74,11 @@
 		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购
 			type: Number,
 			default: 1
-		}
+		},
+		objStr: {
+			type: String,
+			default: '',
+		},
 	});
 	const emit = defineEmits(['close']);
 
@@ -103,7 +107,7 @@
 			2: '/pages/order/mySold/index',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
-			801: '/pages/consignmentWarehouse/successPage/successPage?jumpType=1',
+			801: `/pages/consignmentWarehouse/successPage/successPage?jumpType=1&objStr=${props.objStr}`,
 		}
 		let url = _map[props.orderPageStatus]
 
@@ -177,6 +181,7 @@
 		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
 
+		// #ifdef APP-HARMONY || APP-PLUS
 		if (uni.getSystemInfoSync().platform == "ios") {
 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
 		}
@@ -184,6 +189,8 @@
 		plus.runtime.openURL(qr_code_topic, function(error) {
 			console.error('打开第三方应用失败: ' + error.message);
 		})
+		// #endif 
+
 		popConfirmZhifu.value.open();
 	};
 

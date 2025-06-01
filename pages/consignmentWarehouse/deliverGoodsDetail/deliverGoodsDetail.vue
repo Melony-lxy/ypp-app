@@ -22,21 +22,21 @@
 					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border-radius: 12rpx;" :src="item.imageUrl"></image>
 					<view style="flex: 1;">
 						<view class="product-name">龙/蛇贺岁纪念钞(8同号)</view>
-						<view class="product-desc">数量:{{item.count}}对 标签:{{item.tagName}}</view>
+						<view class="product-desc">数量:{{item.count10}}对 标签:{{item.tagName}}</view>
 						<view class="product-price">单价:¥{{item.price}}</view>
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 26rpx;">
 					<view class="center-style">
 						<view class="fee-label">鉴定费用</view>
-						<view class="fee-formula">{{item.price}}*{{item.count}}*{{item.appraisalFeePercent}}%</view>
+						<view class="fee-formula">{{item.price}}*{{item.count10}}*{{item.appraisalFeePercent}}%</view>
 					</view>
 					<view class="fee-amount">¥{{item.appraisalFee}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 26rpx;">
 					<view class="center-style">
 						<view class="fee-label">技术服务费</view>
-						<view class="fee-formula">{{item.price}}*{{item.count}}*{{item.technicalServiceFeePercent}}%</view>
+						<view class="fee-formula">{{item.price}}*{{item.count10}}*{{item.technicalServiceFeePercent}}%</view>
 					</view>
 					<view class="fee-amount">¥{{item.technicalServiceFee}}</view>
 				</view>
@@ -46,14 +46,14 @@
 				<view class="between-style" style="margin-top: 28rpx;">
 					<view class="center-style">
 						<view class="text-black-name">鉴定费用</view>
-						<view class="text-fenshu">{{count}}份</view>
+						<view class="text-fenshu">{{appraisalFeeCount}}份</view>
 					</view>
 					<view class="text-black-shu">¥{{appraisalFee}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="center-style">
 						<view class="text-black-name">技术服务费</view>
-						<view class="text-fenshu">{{count}}份</view>
+						<view class="text-fenshu">{{technicalServiceFeeCount}}份</view>
 					</view>
 					<view class="text-black-shu">¥{{technicalServiceFee}}</view>
 				</view>
@@ -72,9 +72,9 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<label class="label-zf" @click="createOrder">立即支付¥104</label>
+			<label class="label-zf" @click="createOrder">立即支付¥{{totalFee}}</label>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" :objStr="objStr" />
 	</view>
 </template>
 
@@ -91,7 +91,8 @@
 	const appraisalFee = ref(0);
 	const technicalServiceFee = ref(0);
 	const totalFee = ref(0);
-	const count = ref(0);
+	const appraisalFeeCount = ref(0);
+	const technicalServiceFeeCount = ref(0);
 	const consignList = ref([]);
 	const dataObj = ref(null);
 
@@ -99,6 +100,7 @@
 	const orderCode = ref(0);
 	const totalPrice = ref(0);
 	const payHave = ref(false);
+	const objStr = ref('');
 
 	const backClick = () => {
 		uni.navigateBack({
@@ -137,6 +139,18 @@
 			orderCode.value = resSave.data.orderCode;
 			totalPrice.value = resSave.data.totalPrice;
 
+			let firstItemImageUrl = consignList.value[0].imageUrl;
+			let productName = consignList.value[0].productName;
+			let tagName = consignList.value.map(item => item.tagName).join('、');
+			let count = consignList.value.reduce((sum, item) => sum + item.count10, 0);
+			let objVo = {
+				publishId,
+				firstItemImageUrl,
+				productName,
+				tagName,
+				count
+			}
+			objStr.value = encodeURIComponent(JSON.stringify(objVo))
 			payHave.value = true;
 
 		} catch (error) {
@@ -153,7 +167,8 @@
 			appraisalFee.value = dataVo.appraisalFee;
 			technicalServiceFee.value = dataVo.technicalServiceFee;
 			totalFee.value = dataVo.totalFee;
-			count.value = dataVo.count;
+			appraisalFeeCount.value = dataVo.appraisalFeeCount;
+			technicalServiceFeeCount.value = dataVo.technicalServiceFeeCount;
 			dataObj.value = dataVo;
 		})
 	})

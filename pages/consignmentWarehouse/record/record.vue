@@ -144,7 +144,7 @@
 
 	const jumpWantFahuo = (item) => {
 		let objStr = encodeURIComponent(JSON.stringify(item))
-		uni.navigateTo({
+		uni.redirectTo({
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}
@@ -169,7 +169,16 @@
 	const queryList = (pageNo, pageSize) => {
 		if (xuanType.value == 0) {
 			consignRecordIn().then(res => {
-				pagingRecord.value.completeByNoMore(res.data.recordInList, true);
+				let recordInList = res.data.recordInList;
+				recordInList.forEach(p => {
+					let recordInItemList = p.recordInItemList;
+					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
+					p.productName = recordInItemList[0].productName;
+					p.trackingCompany = p.trackingCompany || '';
+					p.count = recordInItemList.reduce((sum, item) => sum + item.count, 0);
+					p.tagName = recordInItemList.map(item => item.tagName).join('、');
+				})
+				pagingRecord.value.completeByNoMore(recordInList, true);
 			}).catch(res => {
 				pagingRecord.value.complete(false);
 			});
