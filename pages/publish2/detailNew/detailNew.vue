@@ -482,7 +482,7 @@
 		return {
 			identifyQuantity: 0,
 			referenceTotalPrice: 0,
-			totalSellingPrice: transactionUnitPrice * identifyQuantity
+			totalSellingPrice: (transactionUnitPrice * identifyQuantity).toFixed(2)
 		}
 	})
 
