@@ -5,7 +5,7 @@
 				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
 				<view class="view-tou-name">记录</view>
 			</view>
-			<!-- <view class="view-xuan">
+			<view class="view-xuan">
 				<view class="view-xuan-box" @click="checkTab(0)">
 					<view :class="xuanType===0?'view-xuan-name':'view-no-xuan-name'">入库记录</view>
 					<view :class="xuanType===0?'view-yellow':'view-no-yellow'"></view>
@@ -14,7 +14,7 @@
 					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
 					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
 				</view>
-			</view> -->
+			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingRecord" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
@@ -29,8 +29,9 @@
 						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">数量:{{item.count}}对</view>
-							<view class="view-grey">标签:{{item.tagName}}</view>
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordInItemList">
+								{{tagVo.tagName}}:{{tagVo.count}}对
+							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
@@ -156,9 +157,9 @@
 	}
 
 	const jumpRecordInDetail = (id) => {
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
-		// })
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
+		})
 	}
 	const jumpRecordOutDetail = (id) => {
 		uni.navigateTo({

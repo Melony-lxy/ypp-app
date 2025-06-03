@@ -142,9 +142,21 @@
 						</view>
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 9&&item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === -1">
-						<view class="action-row">
+						<!-- <view class="action-row">
 							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+						</view> -->
+						<view class="time-row" style="padding-top: 0;">
+							<view class="time">
+								待买家支付剩余时间:
+								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
+						
+								<text v-else>已超时</text>
+							</view>
+							<view>
+								<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+							</view>
 						</view>
+						
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 						<view class="action-row">

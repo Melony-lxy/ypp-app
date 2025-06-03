@@ -31,11 +31,19 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
 			</view>
+			<view class="view-little-many" style="margin-top: 20rpx;">
+				<view class="view-line-box" @click="clickConsign">
+					<view class="view-name">
+						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
+						寄售仓库管理
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+			</view>
 			<view @click="outUser" class="view-out">
 				退出登录
 			</view>
 		</view>
-
 
 		<view>
 			<uni-popup ref="popupOut" type="center">
@@ -149,6 +157,11 @@
 	const clickJumpAbout = () => {
 		uni.navigateTo({
 			url: '/pages/user/accountSet/accountAbout'
+		})
+	};
+	const clickConsign = () => {
+		uni.navigateTo({
+			url: '/pages/audi/consignmentWarehouse/login/login'
 		})
 	};
 	const clickBack = () => {

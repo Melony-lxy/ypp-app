@@ -36,7 +36,7 @@
 					</view>
 				</view>
 				<view style="border-bottom: 2rpx solid #F3F3F3;"></view>
-				<!-- <view class="between-style">
+				<view class="between-style">
 					<view class="center-style" @click="clickBought">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
 						<text class="text-mdd">我买到的</text>
@@ -52,7 +52,7 @@
 						<text class="text-mdd">我的发布</text>
 						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
-				</view> -->
+				</view>
 			</view>
 		</view>
 		<z-paging class="view-page-warehouse" ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :empty-view-center="false">

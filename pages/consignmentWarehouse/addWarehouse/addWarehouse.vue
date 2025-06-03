@@ -39,10 +39,10 @@
 					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
 				<view class="between-style big-hang" v-for="(item,index) in tagList">
-					<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'" @click="clickSelect(item)">{{item.tagName}}</view>
+					<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
 					<view class="view-shu-add">
 						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
-						<view>{{item.quantity}}</view>
+						<view>{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
 						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
 					</view>
 				</view>
@@ -94,22 +94,26 @@
 		})
 	};
 
-	const clickSelect = (item) => {
-		item.ifSelect = !item.ifSelect;
-	};
 	const clickAdd = (item) => {
 		item.quantity++;
+		item.ifSelect = true;
 	};
 	const clickSubtract = (item) => {
-		if (item.quantity <= 1) return;
-		item.quantity--;
+		if (item.quantity <= 0) {
+			return
+		} else {
+			item.quantity--;
+			if (item.quantity === 0) {
+				item.ifSelect = false;
+			}
+		}
 	};
 
 
 	onLoad(() => {
 		consign().then(res => {
 			res.data.forEach(p => {
-				p.quantity = 1;
+				p.quantity = 0;
 				p.ifSelect = false;
 			})
 			tagList.value = res.data;
