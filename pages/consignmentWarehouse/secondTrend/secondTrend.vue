@@ -30,21 +30,21 @@
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最高</text>
-							<text :class="classMiddleMap[ifUp]">{{highestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{highestDesc||'--'}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最低</text>
-							<text :class="classMiddleMap[ifUp]">{{lowestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{lowestDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">今开</text>
-							<text :class="classMiddleMap[ifUp]">{{openDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{openDesc||'--'}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">昨收</text>
-							<text :class="classMiddleMap[ifUp]">{{closeDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{closeDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
@@ -123,21 +123,21 @@
 			<!-- </view> -->
 		</z-paging>
 		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublish(16,'grail_purchase')"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublish(8,'grail_sell')"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
 				<view class="none-pop-title">当前标签暂无库存</view>
 				<view class="none-pop-desc">您可以先入库宝贝再发布，或者直接购买哟～</view>
 				<view class="view-label">
-					<label class="none-pop-btn">添加入库</label>
+					<label class="none-pop-btn" @click="clickAdd">添加入库</label>
 				</view>
-				<image class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
+				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
 			</view>
 		</uni-popup>
-		<!-- <publishPurchase /> -->
-		<!-- <publishSell /> -->
+		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
+		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 	</view>
 </template>
 
@@ -150,14 +150,18 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords } from '@/api/publish/publish.js';
+
+	//发布相关参数
+	const ifPurchase = ref(false);
+	const ifSell = ref(false);
+	const nonePopRef = ref(null);
+	const inventoryCount = ref(10);
+
+
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);
 	const cjList = ref([]);
-
-	const nonePopRef = ref(null);
-	const publishSellRef = ref(false);
-	const publishPurchaseRef = ref(false);
 
 	const ifUp = ref(0);
 	const tagName = ref('');
@@ -173,7 +177,10 @@
 	const specList = ref([]);
 	const banknoteType = ref(0);
 	const consecutiveType = ref(1);
+	const productCategoryId = ref('');
 	const productCategoryType = ref('');
+	const consignCategoryId = ref('');
+	const unit = ref('');
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
@@ -297,8 +304,28 @@
 			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}`
 		})
 	}
-	const clickPublish = (orderType, productCategoryType) => {
-		nonePopRef.value.open();
+	const clickPublishSell = () => {
+		if (!inventoryCount.value || inventoryCount.value == 0) {
+			nonePopRef.value.open();
+		} else {
+			ifSell.value = true;
+		}
+	}
+
+	const clickAdd = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
+		})
+		nonePopRef.value.close()
+	}
+	const clickPublishPurchase = () => {
+		ifPurchase.value = true;
+	}
+	const clickPublishSellClose = () => {
+		ifSell.value = false;
+	}
+	const clickPublishPurchaseClose = () => {
+		ifPurchase.value = false;
 	}
 	const clickJumpBuySell = (objVo, productCategoryType) => {
 		if (objVo == null) return;
@@ -512,7 +539,6 @@
 		};
 	}
 
-	// const deal 
 
 	const queryList = (a, b) => {
 		getConsignClosedDayDetail({
@@ -533,6 +559,9 @@
 					}
 				}
 				productCategoryType.value = obj.productCategoryType;
+				productCategoryId.value = obj.productCategoryId;
+				consignCategoryId.value = obj.consignCategoryId;
+				unit.value = obj.unit;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
 				openDesc.value = obj.dayK.f1;
@@ -594,6 +623,7 @@
 		};
 
 	}
+
 
 	onMounted(() => {
 		// queryList();
@@ -1002,14 +1032,12 @@
 		.view-none-pop {
 			width: 886rpx;
 			height: 786rpx;
-			border: 1rpx solid;
 			background: url('/static/images/consignmentWarehouse/none-bottom.png');
 			background-repeat: no-repeat;
 			background-size: 100% 100%;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			border: 1rpx solid;
 
 			.none-pop-title {
 				font-family: AlibabaPuHuiTi_2_105_Heavy;

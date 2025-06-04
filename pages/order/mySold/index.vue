@@ -71,7 +71,7 @@
 							</view>
 						</view>
 						<!-- 求购 -->
-						<view class="publish-pro-info" v-if="item.orderSource === '004'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+						<view class="publish-pro-info" v-if="item.orderSource === '004'">
 							<view class="img-box">
 								<image class="img" :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId, item.purchaseOrderInfoVO.goldCoinSpecList)" mode="aspectFit"></image>
 							</view>
@@ -83,7 +83,7 @@
 							</view>
 						</view>
 						<!-- 大盘求购或出售 -->
-						<view class="publish-pro-info" v-if="item.orderSource === '005' || item.orderSource === '006'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+						<view class="publish-pro-info" v-if="item.orderSource === '005' || item.orderSource === '006'">
 							<view class="img-box">
 								<image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]" mode="aspectFit"></image>
 							</view>
@@ -149,14 +149,14 @@
 							<view class="time">
 								待买家支付剩余时间:
 								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
-						
+
 								<text v-else>已超时</text>
 							</view>
 							<view>
-								<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+								<button v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
 							</view>
 						</view>
-						
+
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 						<view class="action-row">
@@ -348,7 +348,9 @@
 	const _afterSaleInfoVO = ref({})
 	//跳转到订单详情
 	const goDetailPage = (orderSource, infoVO) => {
-		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
+		console.log("infoVO: " + JSON.stringify(infoVO));
+		const { orderStatus, afterSalesStatus = '', orderCode, isCreateHuiFuOrder } = infoVO
+		if (orderStatus == 9 && isCreateHuiFuOrder == -1) return
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=2`
 		let url = `/pages/order/orderDetail/index?${paramsUrl}`
 		//售后中

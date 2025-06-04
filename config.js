@@ -15,7 +15,7 @@ const config = {
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.5.2",
+		appVersion: "1.6.3",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",
@@ -52,6 +52,10 @@ const config = {
 			{
 				title: "发货说明",
 				url: "https://www.yipinhui.shop/shipping_instructions.html"
+			},
+			{
+				title: "寄售仓库规则",
+				url: "https://mp.weixin.qq.com/s/ZABObhC2iUoW1Ix397kGSQ"
 			}
 		]
 	}

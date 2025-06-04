@@ -74,6 +74,14 @@
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
 				</view>
 				<view class="item-row">
+					<view class="label">单价</view>
+					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text></view>
+				</view>
+				<view class="item-row">
+					<view class="label">个数</view>
+					<view class="value"><text class="value">{{ dataObj.identifyQuantity }}{{ dataObj.unit }}</text></view>
+				</view>
+				<view class="item-row">
 					<view class="label">保证金</view>
 					<view class="value orange">
 						<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>

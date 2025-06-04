@@ -514,6 +514,10 @@
 		});
 		getAudit().then(res => {
 			ifShowPan.value = res.data;
+			// #ifdef APP-HARMONY
+			ifShowPan.value = true;
+			// #endif
+			console.log("ifShowPan.value: " + JSON.stringify(ifShowPan.value));
 		});
 		getHotList().then(res => {
 			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];

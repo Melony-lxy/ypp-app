@@ -14,7 +14,7 @@
 					寄售交易<text style="font-size: 22rpx;">(人民币CNY)</text>
 				</view>
 				<view class="center-style">
-					<text class="text-jsgz">寄售规则</text>
+					<text class="text-jsgz" @click="clickJumpJsgz">寄售规则</text>
 					<image style="width: 16rpx; height: 24rpx;" src="/static/images/head/brown_kuozhan.png"></image>
 				</view>
 			</view>
@@ -36,7 +36,7 @@
 					</view>
 				</view>
 				<view style="border-bottom: 2rpx solid #F3F3F3;"></view>
-				<view class="between-style">
+				<!-- <view class="between-style">
 					<view class="center-style" @click="clickBought">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
 						<text class="text-mdd">我买到的</text>
@@ -52,7 +52,7 @@
 						<text class="text-mdd">我的发布</text>
 						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
-				</view>
+				</view> -->
 			</view>
 		</view>
 		<z-paging class="view-page-warehouse" ref="pagingWarehouse" v-model="items" @query="queryList" :fixed="false" :empty-view-center="false">
@@ -64,7 +64,7 @@
 					<image class="image-jsck-no" src="/static/images/consignmentWarehouse/js-ck-no.png"></image>
 					<label class="view-tjbb" @click="clickAdd">添加宝贝</label>
 					<view style="display: flex; align-items: center; margin-top: 28rpx;">
-						<view class="view-jsgz">寄售规则</view>
+						<view class="view-jsgz" @click="clickJumpJsgz">寄售规则</view>
 						<image style="width: 16rpx; height: 24rpx; margin-left: 2rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
 				</view>
@@ -96,6 +96,8 @@
 	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import { getInventoryList } from '@/api/publish/publish.js';
+	import config from '@/config.js';
+	const globalConfig = ref(config);
 
 	//分页相关参数
 	const items = ref([]);
@@ -164,6 +166,12 @@
 	const clickPublish = () => {
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/myPublish/myPublish'
+		})
+	}
+	const clickJumpJsgz = () => {
+		let site = globalConfig.value.appInfo.agreements[7]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
 		})
 	}
 </script>

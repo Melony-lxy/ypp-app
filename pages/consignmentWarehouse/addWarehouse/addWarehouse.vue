@@ -167,7 +167,7 @@
 			}
 
 			button {
-				width: 140rpx;
+				// width: 140rpx;
 				height: 56rpx;
 				background: #FFC400;
 				border-radius: 28rpx;

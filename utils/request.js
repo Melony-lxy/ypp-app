@@ -10,7 +10,6 @@ const baseUrl = config.baseUrl
 const appInfo = config.appInfo
 
 const request = config => {
-	// console.log('config:'+JSON.stringify(config))
 	// 是否需要设置 token
 	const isToken = (config.headers || {}).isToken === false
 	config.header = config.header || {}
@@ -19,7 +18,6 @@ const request = config => {
 	}
 	uni.getSystemInfo({
 		success: function(res) {
-			// console.log(JSON.stringify(res))
 			config.header['deviceType'] = res.platform
 			config.header['deviceBrand'] = res.brand
 			config.header['deviceId'] = res.deviceId
@@ -27,11 +25,6 @@ const request = config => {
 	});
 	config.header['appVersion'] = appInfo.appVersion
 	config.header['apiVersion'] = appInfo.apiVersion
-
-	// const productType = uni.getStorageSync('productType')
-	// if (productType) {
-	// 	config.header['productType'] = productType
-	// }
 
 	if (config.productType !== undefined) {
 		if (config.productType === null) {

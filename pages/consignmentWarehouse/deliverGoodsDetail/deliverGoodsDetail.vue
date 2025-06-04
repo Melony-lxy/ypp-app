@@ -68,7 +68,7 @@
 			<view class="center-style" style="margin:32rpx 28rpx 20rpx;">
 				<image @click="agreeMarginRules=!agreeMarginRules" class="image-duihao" :src="agreeMarginRules?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 				<view class="gou-grey">支付即同意</view>
-				<view class="gou-yellow">《寄售仓库规则》</view>
+				<view class="gou-yellow" @click="clickJumpJsgz">《寄售仓库规则》</view>
 			</view>
 		</view>
 		<view class="view-foot">
@@ -85,6 +85,8 @@
 	import { saveWarehouseOrder } from '@/api/order/order.js';
 	import { toast } from "@/utils/common";
 	import PayPop from '@/components/payPop/PayPop.vue';
+	import config from '@/config.js';
+	const globalConfig = ref(config);
 
 	//支付详情
 	const agreeMarginRules = ref(false);
@@ -115,6 +117,12 @@
 			}
 		});
 	};
+	const clickJumpJsgz = () => {
+		let site = globalConfig.value.appInfo.agreements[7]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
+		})
+	}
 	const closePayPop = () => {
 		payHave.value = false;
 	}

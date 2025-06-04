@@ -116,7 +116,7 @@
 	const identifyQuantity = ref(1)
 
 	const total = computed(() => {
-		return dataObj.value.transactionUnitPrice * identifyQuantity.value
+		return ( dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
 	})
 
 	const getPurchaseDetailHandle = async (publishOrderId) => {
@@ -149,6 +149,7 @@
 		uni.hideLoading()
 		if (res.code !== 200) return
 		dataObj.value = res.data
+		identifyQuantity.value = dataObj.value.identifyQuantity
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []

@@ -400,6 +400,22 @@ export function getConsignCjRecords(data) {
 		data
 	})
 }
+//寄售发布求购
+export function consignPurchasePublish(data) {
+	return request({
+		url: '/publish/grailConsign/consignPurchasePublish',
+		method: 'post',
+		data
+	})
+}
+//寄售发布出售
+export function consignSalePublish(data) {
+	return request({
+		url: '/publish/grailConsign/consignSalePublish',
+		method: 'post',
+		data
+	})
+}
 //获取分类
 export function getConsignCategory(data) {
 	return request({

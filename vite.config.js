@@ -7,11 +7,11 @@ export default defineConfig(() => {
 			port: '3002',
 			proxy: {
 				//调用mock假数据方便测试
-				'^/apibehind/.*(grailConsign11|inventory11|inDetail).*': {
-					target: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
-					changeOrigin: true,
-					rewrite: (path) => path.replace(/^\/apibehind/, ''),
-				},
+				// '^/apibehind/.*(grailConsign11|consignDetail|inDetail).*': {
+				// 	target: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
+				// 	changeOrigin: true,
+				// 	rewrite: (path) => path.replace(/^\/apibehind/, ''),
+				// },
 				//调用正常后端上线接口
 				'/apibehind': {
 					// target: 'https://www.yipinhui.shop/behind',

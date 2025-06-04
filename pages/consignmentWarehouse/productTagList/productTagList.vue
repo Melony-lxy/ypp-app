@@ -38,12 +38,14 @@
 					</view>
 				</view>
 				<view class="view-label-zu">
-					<label class="label-fbcs">卖出</label>
-					<label class="label-fbcs">买入</label>
-					<label class="label-th">提货</label>
+					<label class="label-fbcs" @click="openSell">卖出</label>
+					<label class="label-fbcs" @click="openPurchase">买入</label>
+					<label class="label-th" @click="clickTakeDelivery">提货</label>
 				</view>
 			</view>
 		</z-paging>
+		<publishPurchase v-if="ifPurchase" />
+		<publishSell v-if="ifSell" />
 	</view>
 </template>
 
@@ -52,9 +54,22 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import { consignDetail } from '@/api/publish/publish.js';
+	import publishSell from '@/components/publish/publishSell.vue';
+	import publishPurchase from '@/components/publish/publishPurchase.vue';
 
 	const pagingTag = ref(null);
 	const dataList = ref([]);
+
+	const ifPurchase = ref(false);
+	const ifSell = ref(false);
+
+	const openPurchase = () => {
+		ifPurchase.value = true;
+	}
+
+	const openSell = () => {
+		ifSell.value = true;
+	}
 
 	const queryList = (pageNo, pageSize) => {
 		consignDetail().then(res => {
@@ -66,6 +81,11 @@
 	}
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
+	}
+	const clickTakeDelivery = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
+		})
 	}
 </script>
 

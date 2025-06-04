@@ -34,21 +34,21 @@
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最高</text>
-							<text :class="classMiddleMap[ifUp]">{{highestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{highestDesc||'--'}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">最低</text>
-							<text :class="classMiddleMap[ifUp]">{{lowestDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{lowestDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">今开</text>
-							<text :class="classMiddleMap[ifUp]">{{openDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{openDesc||'--'}}</text>
 						</view>
 						<view class="between-style">
 							<text class="text-grey" style="margin-right: 14rpx;">昨收</text>
-							<text :class="classMiddleMap[ifUp]">{{closeDesc}}</text>
+							<text :class="classMiddleMap[ifUp]">{{closeDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">

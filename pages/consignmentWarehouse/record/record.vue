@@ -6,14 +6,14 @@
 				<view class="view-tou-name">记录</view>
 			</view>
 			<view class="view-xuan">
-				<view class="view-xuan-box" @click="checkTab(0)">
+				<!-- <view class="view-xuan-box" @click="checkTab(0)">
 					<view :class="xuanType===0?'view-xuan-name':'view-no-xuan-name'">入库记录</view>
 					<view :class="xuanType===0?'view-yellow':'view-no-yellow'"></view>
 				</view>
 				<view class="view-xuan-box" @click="checkTab(1)">
 					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
 					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
-				</view>
+				</view> -->
 			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingRecord" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
@@ -157,9 +157,9 @@
 	}
 
 	const jumpRecordInDetail = (id) => {
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
-		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/addDetail/addDetail?publishId=${id}`
+		// })
 	}
 	const jumpRecordOutDetail = (id) => {
 		uni.navigateTo({

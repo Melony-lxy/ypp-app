@@ -1,10 +1,10 @@
 <template>
 	<view class="view-purchase">
-		<uni-popup ref="purchaseRef" type="bottom" :safe-area="false">
+		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false">
 			<view class="view-purchase-pop">
 				<view class="view-head">
 					<view class="text-fbqg">发布寄售求购</view>
-					<image class="image-close" src="/static/images/head/close_grey.png"></image>
+					<image class="image-close" @click="purchaseRef.close()" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="view-body">
 					<view class="view-cpmc">藏品名称 龙/蛇全同号</view>
@@ -16,29 +16,33 @@
 						</view>
 						<view class="between-style style-line">
 							<view>单位</view>
-							<view class="text-grey">对</view>
+							<view class="text-grey">{{objBody.unit}}</view>
 						</view>
 						<view class="between-style style-line">
 							<view>单价</view>
 							<view class="center-style">
-								<input style="color: #FF5500;" placeholder="请输入" />
-								<view class="text-grey">¥/对</view>
+								<input v-model.number="objBody.transactionUnitPrice" style="color: #FF5500;" type="digit" placeholder="请输入" />
+								<view class="text-grey">¥/{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>求购数量</view>
 							<view class="center-style">
-								<input style="#2C2E3A" placeholder="请输入数量" />
-								<view class="text-grey">对</view>
+								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" />
+								<view class="text-grey">{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>最小求购数量</view>
-							<view>1对</view>
+							<view class="center-style">
+								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" />
+								<view class="text-grey">{{objBody.unit}}</view>
+							</view>
 						</view>
 						<view class="between-style" style="margin-top: 34rpx;">
 							<view>求购总价</view>
-							<view class="text-red">¥5088</view>
+							<view v-if="objBody.totalSellingPrice&&objBody.totalSellingPrice>0" class="text-red">¥{{ objBody.totalSellingPrice}}</view>
+							<view v-else class="text-red">--</view>
 						</view>
 						<view class="center-style" style="margin-top: 36rpx;">
 							<view>交易保证金</view>
@@ -57,20 +61,20 @@
 						</view>
 
 						<view class="center-style" style="margin-top: 32rpx;">
-							<view>保证金总金额<text style="color: #FF5500;">0</text>元</view>
+							<view>保证金总金额<text style="color: #FF5500;">{{objBody.tradingMarginAmount}}</text>元</view>
 							<view class="text-grey">(总价金额*保证金档数)</view>
 						</view>
 						<view class="center-style" style=" margin-top: 32rpx;">
-							<image class="image-duihao" :src="1===1?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
+							<image class="image-duihao" @click="objBody.agreeMarginRules=!objBody.agreeMarginRules" :src="objBody.agreeMarginRules?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 							<view class="text-tybzj">同意保证金规则</view>
 						</view>
 					</view>
 					<view class="center-style" style=" margin-top: 32rpx;">
-						<image class="image-duihao" :src="1===1?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
+						<image class="image-duihao" @click="objBody.agreeDeal=!objBody.agreeDeal" :src="objBody.agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 						<view class="gou-grey">同意</view>
-						<view class="gou-yellow">《艺品品双方买卖协议》</view>
+						<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
 					</view>
-					<label class="label-fb">发布</label>
+					<label class="label-fb" @click="clickPublish">发布</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -78,14 +82,125 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted } from 'vue';
+	import { ref, computed, onMounted, watchEffect } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { consignPurchasePublish } from '@/api/publish/publish.js';
+	import config from '@/config.js';
+	const globalConfig = ref(config);
 
 	const purchaseRef = ref(null);
 	const progressList = ref([10])
 
+	const objBody = ref({
+		consignCategoryId: 0,
+		productCategoryId: '',
+		productCategoryType: 'grailConsignPurchase',
+		consecutiveType: 0,
+		tagName: '',
+		unit: '',
+		imageUrl: '',
+		transactionUnitPrice: null,
+		identifyQuantity: null,
+		minimumConfirmationQuantity: null,
+		totalSellingPrice: null,
+		needTradeMargin: true,
+		agreeDeal: false, //同意买卖协议
+		tradingMarginRatio: 10,
+		tradingMarginAmount: 0,
+		agreeMarginRules: false,
+		validityPeriodBeginTime: '',
+		validityPeriodEndTime: ''
+	});
+
+	watchEffect(() => {
+		objBody.value.totalSellingPrice = (objBody.value.transactionUnitPrice * objBody.value.identifyQuantity).toFixed(2)
+	})
+	watchEffect(() => {
+		objBody.value.tradingMarginAmount = (objBody.value.transactionUnitPrice * objBody.value.identifyQuantity * objBody.value.tradingMarginRatio / 100).toFixed(2)
+	})
+
+	const props = defineProps({
+		consecutiveType: {
+			type: Number,
+			default: 0
+		},
+		consignCategoryId: {
+			type: Number,
+			default: 0
+		},
+		productCategoryId: {
+			type: String,
+			default: '',
+		},
+		tagName: {
+			type: String,
+			default: '',
+		},
+		unit: {
+			type: String,
+			default: '',
+		}
+	});
+
+	const emit = defineEmits(['close']);
+
+	const changePop = (e) => {
+		if (!e.show) {
+			emit('close');
+		}
+	}
+
+	const clickPublish = () => {
+		// console.log("objBody.value: " + JSON.stringify(objBody.value));
+		const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeMarginRules, agreeDeal } = objBody.value;
+
+		if (!transactionUnitPrice || transactionUnitPrice <= 0) {
+			uni.showToast({ title: '请输入有效单价', icon: 'none' });
+			return
+		}
+		if (!identifyQuantity || identifyQuantity <= 0) {
+			uni.showToast({ title: '请输入有效数量', icon: 'none' });
+			return
+		}
+		if (!minimumConfirmationQuantity || minimumConfirmationQuantity <= 0) {
+			uni.showToast({ title: '请输入有效最小求购数量', icon: 'none' });
+			return
+		}
+		if (minimumConfirmationQuantity > identifyQuantity) {
+			uni.showToast({ title: '最小求购数量不能大于求购数量', icon: 'none' });
+			return
+		}
+		if (!agreeDeal) {
+			uni.showToast({ title: '请同意保证金规则', icon: 'none' });
+			return
+		}
+		if (!agreeMarginRules) {
+			uni.showToast({ title: '请同意买卖协议', icon: 'none' });
+			return
+		}
+		consignPurchasePublish(objBody.value).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			purchaseRef.value.close();
+		})
+	}
+
+	const handlePrivacy = (index, title) => {
+		let site = globalConfig.value.appInfo.agreements[index]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${title}&url=${site.url}`
+		})
+	}
+
 	onMounted(() => {
 		purchaseRef.value.open();
+	})
+
+	onLoad(() => {
+		objBody.value.consecutiveType = props.consecutiveType;
+		objBody.value.consignCategoryId = props.consignCategoryId;
+		objBody.value.productCategoryId = props.productCategoryId;
+		objBody.value.tagName = props.tagName;
+		objBody.value.unit = props.unit;
 	})
 </script>
 
@@ -224,8 +339,8 @@
 						align-items: center;
 						justify-content: center;
 					}
-					
-					.text-jsbzjsm{
+
+					.text-jsbzjsm {
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #ABABAB;

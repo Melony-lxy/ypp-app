@@ -177,7 +177,7 @@
 				<navigator v-if="dataObj.orderType != 16" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
 					<button class="btn-submit">编辑</button>
 				</navigator>
-				<!-- <button class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button> -->
+				<button v-if="dataObj.orderType == 16" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
 			</view>
 		</view>
 
@@ -370,7 +370,13 @@
 			title: '下架成功',
 			duration: 2000
 		})
-		getPurchaseDetailHandle(publishOrderId.value)
+		if(dataObj.value.orderType == 16){
+			gePublishDetailHandle(publishOrderId.value)
+		}else{
+			getPurchaseDetailHandle(publishOrderId.value)
+		}
+		
+		
 	}
 
 	//预览
