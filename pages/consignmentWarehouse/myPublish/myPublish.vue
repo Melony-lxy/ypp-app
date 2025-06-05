@@ -101,7 +101,9 @@
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	const customConfirm = ref(null)
+	import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/publish/publish.js'
+
+	const customConfirm = ref(null);
 
 	const tabList = ref([{ name: '在售', code: 1, count: 0 }, { name: '求购', code: 2, count: 0 }, { name: '已撤单', code: 3, count: 0 }]);
 	const tabSecondList = ref([{ name: '全部', code: 1, count: 0 }, { name: '已发布', code: 2, count: 0 }, { name: '待支付', code: 3, count: 0 }]);
@@ -127,8 +129,57 @@
 		tabSecondIndex.value = index
 	}
 	const queryList = (pageNo, pageSize) => {
-		const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-		pagingPublish.value.completeByNoMore(newItems, false);
+		// const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+		// pagingPublish.value.completeByNoMore(newItems, false);
+		
+		//  const _map = {
+		// 0: publishOrderMe, //在售
+		// 2: purchaseOrderPage, //求购
+		// 1: getOffShelfList //下架
+		//  }
+		
+		let params = {
+			pageNum: pageNo,
+			pageSize: pageSize
+		}
+		
+		let _ajaxUrl = ''
+		if (current.value == 0) {
+			if (currentPurchaseMenu.value == 0) { //普通在售
+				params.orderStatus = 0
+				_ajaxUrl = publishOrderMe
+			} else { //大盘在售
+				params.publishOrderStatus = thirdPurchaseValue.value
+				params.userId = userId.value
+				_ajaxUrl = salesGrailPage
+			}
+		} else if (current.value == 2) { //求购
+			if (currentPurchaseMenu.value == 0) {
+				_ajaxUrl = purchaseOrderPage
+			} else {
+				params.publishOrderStatus = thirdPurchaseValue.value
+				params.userId = userId.value
+				_ajaxUrl = grailPage
+			}
+		} else if (current.value == 1) { //下架
+			if (currentPurchaseMenu.value == 0) {
+				params.userId = userId.value
+				_ajaxUrl = getOffShelfList
+			} else {
+				params.orderType = thirdPurchaseValue.value
+				params.userId = userId.value
+				_ajaxUrl = getOffShelfGrailPage
+			}
+		}
+		// console.log(params)
+		// if(current.value == 0) params.orderStatus = 0
+		// if(current.value == 1) params.userId = userId.value
+		// const ajaxUrl = _map[current.value]
+		if (!_ajaxUrl) return
+		uni.showLoading({ title: '' })
+		const res = await _ajaxUrl(params)
+		pagingPublish.value.complete(res.data.rows || [])
+		uni.hideLoading()
 	}
 </script>
 

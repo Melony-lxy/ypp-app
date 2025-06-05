@@ -111,8 +111,8 @@
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
-			9: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
+			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: `/pages/consignmentWarehouse/successPage/successPage?jumpType=1&objStr=${props.objStr}`,
 		}
 		let url = _map[props.orderPageStatus]
