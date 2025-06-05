@@ -24,7 +24,8 @@
 	};
 	const clickLogin = () => {
 		uni.reLaunch({
-			url: '/pages/audi/consignmentWarehouse/consignList/consignList'
+			// url: '/pages/audi/consignmentWarehouse/consignList/consignList?auditType=approve'
+			url: '/pages/audi/consignmentWarehouse/consignList/consignList?auditType=audit'
 		})
 	}
 </script>

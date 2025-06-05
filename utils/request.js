@@ -42,18 +42,18 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
-
+		
 
 	return new Promise((resolve, reject) => {
 		uni.request({
 				method: config.method || 'get',
 				timeout: config.timeout || timeout,
-				url: config.baseUrl || baseUrl + config.url,
+				url: (config.baseUrl || baseUrl) + config.url,
 				data: config.data,
 				header: config.header,
 				dataType: 'json'
 			}).then(response => {
-				// console.log('URL:' + (config.baseUrl || baseUrl + config.url))
+				// console.log('URL:' + ((config.baseUrl || baseUrl) + config.url))
 				// console.log('auth:' + JSON.stringify(config.header))
 				// console.log('data:' + JSON.stringify(config.data))
 				// console.log('------------------------header是：' + JSON.stringify(config.header))

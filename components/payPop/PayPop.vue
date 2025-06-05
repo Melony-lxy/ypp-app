@@ -26,7 +26,6 @@
 					<image v-if="payType==1" class="image-select" src="/static/images/pay/dui_select.png"></image>
 					<image v-else class="image-select" src="/static/images/pay/yuan_unselect.png"></image>
 				</view>
-				<label class="label-zhifu">立即支付</label>
 				<button class="btn-submit" :loading="isLoading" :disabled="isLoading" @click="goPay">立即支付</button>
 			</view>
 		</uni-popup>
@@ -40,6 +39,10 @@
 					<text class="text-qd" @click="clickWyzf">我已支付</text>
 				</view>
 			</view>
+			<view class="view-pay-box" v-if="qrCodeUrl">
+				<image :src="qrCodeUrl"></image>
+			</view>
+
 		</uni-popup>
 	</view>
 
@@ -49,14 +52,16 @@
 	import { ref, onMounted } from 'vue';
 	import { onLoad } from "@dcloudio/uni-app";
 	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount } from '@/api/pay/pay.js';
-	import { getToken } from '@/utils/auth'
+	import { getToken } from '@/utils/auth';
+	import QRCode from 'qrcode-generator';
 	const selectType = ref(0);
 	const popZhifu = ref(null);
 	const popConfirmZhifu = ref(null);
 	const payType = ref(null);
 	const supportWechat = ref('N');
 	const supportAliPay = ref('N');
-	const isLoading = ref(false)
+	const isLoading = ref(false);
+	const qrCodeUrl = ref('');
 
 	const props = defineProps({
 		type: {
@@ -71,7 +76,7 @@
 			type: Number,
 			default: 0,
 		},
-		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购
+		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售
 			type: Number,
 			default: 1
 		},
@@ -106,6 +111,7 @@
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
+			9: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			801: `/pages/consignmentWarehouse/successPage/successPage?jumpType=1&objStr=${props.objStr}`,
 		}
@@ -115,7 +121,6 @@
 	};
 	const goPay = () => {
 		console.log('进来支付了')
-
 		if (payType.value == 0) {
 			gotoWeixin();
 		} else if (payType.value == 1) {
@@ -126,8 +131,6 @@
 				icon: "none",
 			})
 		}
-
-
 	};
 	// const gotoZhifubao = () => {
 	// 	console.log('进来支付了')
@@ -180,16 +183,20 @@
 		// console.log(JSON.stringify(res))
 		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
+		let qr_code = res.data.qr_code
 
 		// #ifdef APP-HARMONY || APP-PLUS
 		if (uni.getSystemInfoSync().platform == "ios") {
 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
 		}
-		// console.log(qr_code_topic)
 		plus.runtime.openURL(qr_code_topic, function(error) {
 			console.error('打开第三方应用失败: ' + error.message);
 		})
 		// #endif 
+
+		// #ifdef H5
+		generateQRCode(qr_code)
+		// #endif
 
 		popConfirmZhifu.value.open();
 	};
@@ -236,7 +243,18 @@
 			}
 		);
 
+	};
 
+	// 生成二维码
+	const generateQRCode = (url) => {
+		return new Promise((resolve) => {
+			const qr = QRCode(0, 'L');
+			qr.addData(url);
+			qr.make();
+			const qrCodeImageUrl = qr.createDataURL(4);
+			qrCodeUrl.value = qrCodeImageUrl;
+			resolve();
+		});
 	};
 
 	const changePop = (e) => {
@@ -257,8 +275,6 @@
 </script>
 
 <style scoped lang="scss">
-	.btn-submit {}
-
 	.pop-zhifu-class {
 		width: 750rpx;
 		height: 894rpx;
@@ -343,7 +359,6 @@
 			}
 		}
 
-		.label-zhifu,
 		.btn-submit {
 			width: 694rpx;
 			height: 90rpx;
@@ -422,5 +437,21 @@
 			}
 		}
 
+	}
+
+	.view-pay-box {
+		width: 654rpx;
+		height: 300rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		image {
+			width: 250rpx;
+			height: 250rpx;
+			display: flex;
+			flex-grow: 0;
+			flex-shrink: 0;
+		}
 	}
 </style>

@@ -324,6 +324,8 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import { getUnitByNumType, diffTime } from '@/utils/common.js'
+	import store from '@/store';
+	const userId = computed(() => store.state.user.userId);
 
 	const paging = ref(null)
 	const tabMenuList = ref([
@@ -331,7 +333,6 @@
 		{ name: '求购', id: 2 },
 		{ name: '已下架', id: 1 }
 	])
-	const vuex_user_Id = ref('')
 	const moneyImgType = ref({
 		'dc2456b4c0c246eeadfa8161e394f93a': '/static/images/information/long-s.png',
 		'dc2456b4c0c246eeadfa8161e394f94a': '/static/images/information/she-s.png'
@@ -473,7 +474,7 @@
 				_ajaxUrl = publishOrderMe
 			} else { //大盘在售
 				params.publishOrderStatus = thirdPurchaseValue.value
-				params.userId = vuex_user_Id.value
+				params.userId = userId.value
 				_ajaxUrl = salesGrailPage
 			}
 		} else if (current.value == 2) { //求购
@@ -481,22 +482,22 @@
 				_ajaxUrl = purchaseOrderPage
 			} else {
 				params.publishOrderStatus = thirdPurchaseValue.value
-				params.userId = vuex_user_Id.value
+				params.userId = userId.value
 				_ajaxUrl = grailPage
 			}
 		} else if (current.value == 1) { //下架
 			if (currentPurchaseMenu.value == 0) {
-				params.userId = vuex_user_Id.value
+				params.userId = userId.value
 				_ajaxUrl = getOffShelfList
 			} else {
 				params.orderType = thirdPurchaseValue.value
-				params.userId = vuex_user_Id.value
+				params.userId = userId.value
 				_ajaxUrl = getOffShelfGrailPage
 			}
 		}
 		// console.log(params)
 		// if(current.value == 0) params.orderStatus = 0
-		// if(current.value == 1) params.userId = vuex_user_Id.value
+		// if(current.value == 1) params.userId = userId.value
 		// const ajaxUrl = _map[current.value]
 		if (!_ajaxUrl) return
 		uni.showLoading({ title: '' })
@@ -508,7 +509,6 @@
 	onLoad((e) => {
 		current.value = e.tabId * 1 || 0
 		currentPurchaseMenu.value = e.tabSecondId * 1 || 0
-		vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
 	})
 </script>
 <style scoped lang="scss">

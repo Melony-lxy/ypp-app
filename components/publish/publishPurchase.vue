@@ -107,9 +107,7 @@
 		agreeDeal: false, //同意买卖协议
 		tradingMarginRatio: 10,
 		tradingMarginAmount: 0,
-		agreeMarginRules: false,
-		validityPeriodBeginTime: '',
-		validityPeriodEndTime: ''
+		agreeMarginRules: false //同意保证金规则
 	});
 
 	watchEffect(() => {
@@ -170,16 +168,19 @@
 			uni.showToast({ title: '最小求购数量不能大于求购数量', icon: 'none' });
 			return
 		}
-		if (!agreeDeal) {
+		if (!agreeMarginRules) {
 			uni.showToast({ title: '请同意保证金规则', icon: 'none' });
 			return
 		}
-		if (!agreeMarginRules) {
+		if (!agreeDeal) {
 			uni.showToast({ title: '请同意买卖协议', icon: 'none' });
 			return
 		}
 		consignPurchasePublish(objBody.value).then(res => {
 			console.log("res: " + JSON.stringify(res));
+			uni.redirectTo({
+				url: `/pages/publish/goodsDetail/grailConfirm?id=${res.data.publishOrderId}`
+			})
 			purchaseRef.value.close();
 		})
 	}

@@ -12,7 +12,7 @@
 		  <view class="store-section">
 		    <view class="header-info">
 		      <view style="width: 140rpx;"><uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons></view>
-		      <view class="title">{{ vuex_user_Id == otherUserId ? '我的店铺' : '他的店铺' }}</view>
+		      <view class="title">{{ userId == otherUserId ? '我的店铺' : '他的店铺' }}</view>
 			  
 			  <view style="width: 140rpx; text-align: right;">
 				  <view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
@@ -63,8 +63,9 @@
   import { createChatEvent } from '@/utils/common.js'
   import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
   import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+  import store from '@/store';
+  const userId = computed(() => store.state.user.userId);
   
-  const vuex_user_Id = ref('')
   const otherUserId = ref('')
   const tabMenu = ['售卖中', '求购中']
   const currentTabIndex = ref(0)
@@ -139,7 +140,6 @@
 	   statisticsOrderCountAndAmountHandle(otherUserId.value)
 	 }
 	 
-	 vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
   })
 </script>
 <style scoped lang="scss">

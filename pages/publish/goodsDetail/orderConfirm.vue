@@ -1,6 +1,6 @@
 <template>
 	<view class="container">
-		<custom-nav-bar v-if="dataObj">{{ dataObj.orderType == 16 ? '确认出售' : '确认购买'}}</custom-nav-bar>
+		<custom-nav-bar>确认购买</custom-nav-bar>
 
 		<view class="view-body" v-if="dataObj">
 			<template v-if="dataObj.orderType !==16">
@@ -107,10 +107,9 @@
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
 		<view class="fixed-bottom" v-if="dataObj">
-			<button v-if="dataObj.orderType == 16" class="btn-submit" @click="submitGrailPurchase" :loading="isLoading" :disabled="isLoading">提交订单</button>
-			<button v-else class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">{{ dataObj.transactionMode == 0 ? '支付保证金' : '立即支付'}}</button>
+			<button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="(dataObj.transactionMode == 0 )? dataObj.tradingMarginAmount : dataObj.totalSellingPrice" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataObj.totalSellingPrice" />
 		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
 	</view>
 </template>
@@ -181,10 +180,7 @@
 		})
 		uni.hideLoading()
 	}
-	// //大盘出售
-	// const submitGrailSell = async() => {
-	// 	const res = 
-	// }
+
 	const openPayPop = async () => {
 		//实名认证
 		if (!isAuthenticationBank.value) {

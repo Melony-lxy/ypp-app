@@ -515,3 +515,26 @@ export function consignDelivery(data) {
 		data
 	})
 }
+
+//审批列表：approveStatus>50(待发货),进入审核列表
+export function approveList(params) {
+	return request({
+		// #ifdef APP-HARMONY||APP-PLUS
+		baseUrl: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
+		// #endif
+		url: '/publish/consignManager/approveList',
+		method: 'post',
+		params
+	})
+}
+//审核列表
+export function auditList(params) {
+	return request({
+		// #ifdef APP-HARMONY||APP-PLUS
+		baseUrl: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
+		// #endif
+		url: '/publish/consignManager/auditList',
+		method: 'post',
+		params
+	})
+}

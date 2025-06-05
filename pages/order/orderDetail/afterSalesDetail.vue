@@ -327,6 +327,8 @@ import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index
 import { createChatEvent, getPublishPackageItemDTOList, deepCopy, getMoneyImgUrl } from '@/utils/common.js'
 import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 import { computed, reactive, ref, nextTick } from 'vue'
+import store from '@/store';
+const userId = computed(() => store.state.user.userId);
 const orderStatus = ref('')
 const pageType = ref(1) //1：我买到的 2:我卖出的
 const orderSource = ref('001') // 001 议价订单 002 发布订单
@@ -614,8 +616,7 @@ onLoad((e) => {
   if(e.pageType) { pageType.value = e.pageType * 1 }
   if(e.orderSource) { orderSource.value = e.orderSource }
   if(e.sellerUserId) {
-	const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
-	pageType.value = (e.sellerUserId == vuex_user_Id) ? 2 : 1  
+	pageType.value = (e.sellerUserId == userId.value) ? 2 : 1  
   }	
   orderCode.value = e.orderCode
 

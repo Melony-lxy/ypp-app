@@ -54,6 +54,8 @@ import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { queryAccountFlow } from '@/api/pay/pay.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+import store from '@/store';
+const userId = computed(() => store.state.user.userId);
 const tabMenuList = ref([
   { name: '提现记录', value: 2 },
   { name: '交易记录', value: 1 },
@@ -63,7 +65,6 @@ const current = ref(0)
 const dataList = ref([])
 const paging = ref(null)
 const _accountId = ref('')
-const userId = uni.getStorageSync('storage_data').vuex_user_Id
 const transactionType = ref(2) //1 交易记录。2 提现 0或null 是全部
 
 const tabClick = (i, item) => {
@@ -78,7 +79,7 @@ const queryList = async (pageNo, pageSize) => {
   const params = {
     pageNum: pageNo,
     pageSize,
-    userId,
+    userId:userId.value,
     accountId: _accountId.value,
     transactionType: transactionType.value  //1 分账。2 提现 0或null 是全部
   }

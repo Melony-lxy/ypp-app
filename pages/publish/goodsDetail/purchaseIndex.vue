@@ -150,9 +150,9 @@
 			</view>
 
 		</scroll-view>
-		<!-- v-if="vuex_user_Id !== dataObj.userId" -->
+		<!-- v-if="userId !== dataObj.userId" -->
 		<view class="fixed-bottom" v-if="(dataObj.orderStatus === 0)" @touchmove.prevent>
-			<view class="submit-info" v-if="(vuex_user_Id !== dataObj.userId)">
+			<view class="submit-info" v-if="(userId !== dataObj.userId)">
 				<view class="left">
 					<view class="link">
 						<navigator :url="`/pages/publish/store/index?userId=${dataObj.userId}`">
@@ -251,7 +251,6 @@
 	const _orderStatus = ref('')
 	const buyerData = ref(null)
 	const sellerData = ref(null)
-	const vuex_user_Id = ref('')
 	const confirmPopDom = ref(null)
 	const transactionModePopDom = ref(null)
 	const proInfo = ref(null)
@@ -270,6 +269,7 @@
 
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
+	const userId = computed(() => store.state.user.userId);
 
 	const MAP_TYPE = ref({
 		0: '无封装',
@@ -522,7 +522,6 @@
 			sellerData.value = sellerResult.data
 		}
 
-		vuex_user_Id.value = uni.getStorageSync('storage_data').vuex_user_Id
 
 		nextTick(() => {
 			const query = uni.createSelectorQuery().in(this)

@@ -3,11 +3,12 @@
 		<view class="view-head">
 			<view class="view-tou">
 				<view class="view-tou-name">操作人员:账户名</view>
+				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
 			<view class="view-xuan">
-				<view class="view-xuan-box" v-for="(item,index) in tabList" @click="checkTab(index)">
-					<view :class="xuanType===index?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
-					<view :class="xuanType===index?'view-yellow':'view-yellow-no'"></view>
+				<view class="view-xuan-box" v-for="(item,index) in tabList" @click="checkTab(item.code)">
+					<view :class="tabCode===item.code?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
+					<view :class="tabCode===item.code?'view-yellow':'view-yellow-no'"></view>
 				</view>
 			</view>
 		</view>
@@ -19,12 +20,12 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" @click="jumpRecordInDetail(item.publishId)">
-					<view style="display: flex;">
-						<image class="image-ls" :src="item.firstItemImageUrl"></image>
+				<view class="view-record-box">
+					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
+						<image class="image-ls" :src="item.imageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordInItemList">
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
 								{{tagVo.tagName}}:{{tagVo.count}}对
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
@@ -34,51 +35,35 @@
 					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
-						<button class="label-blue" v-if="[51,55].includes(item.consignStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
+						<button class="label-blue" @click.stop="viewLogisticsTrail(item)">查看物流</button>
 						<button class="label-blue" :disabled="true" v-if="[0,50].includes(item.consignStatus)" @click="jumpWantFahuo(item)">去发货</button>
-						<button class="label-white" :disabled="false" v-if="[0,50].includes(item.consignStatus)" @click="cancleAdd(item.publishId)">取消</button>
+						<!-- <button class="label-white" :disabled="false" v-if="[0,50].includes(item.consignStatus)" @click="cancleAdd(item.publishId)">取消</button> -->
 					</view>
 				</view>
 			</view>
 		</z-paging>
+
+		<self-confirm ref="customConfirm" title="退出账户" @sumitEvent="confirmQuit">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定退出账户？</view>
+		</self-confirm>
 	</view>
 </template>
-
-<!-- NONE(0, "无",""),
-    CONSIGN_NO_DELIVERY(50, "待发货",""),
-    CONSIGN_DELIVERING(51, "发货中",""),
-    CONSIGN_AUDITING(52, "审核中",""),
-    CONSIGN_AUDITING_FAILING(53, "审核结束",""),
-    CONSIGN_IN_STORAGE(55, "已入库",""),
-    CONSIGN_CANCEL(59, "已取消",""),
-	
-	
-    CONSIGN_PICKUP_NO_DELIVERY(60, "待预约","预约已超时"),
-    CONSIGN_PICKUP_DELIVERING(61, "待完成",""),
-    CONSIGN_PICKUP_AUDITING(62, "待邮寄",""),
-    CONSIGN_PICKUP_AUDITING_FAILING(63, "邮寄中",""),
-    CONSIGN_PICKUP_IN_STORAGE(65, "已签收",""),
-    CONSIGN_PICKUP_NO_DELIVERY2(66, "待提货",""),
-    CONSIGN_PICKUP_CANCEL2(67, "已提货",""), -->
-<!-- consignStatus -->
 
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { consignRecordIn, consignRecordOut, cancelConsignDelivery } from '@/api/publish/publish.js';
-	const xuanType = ref(0);
+	import { approveList, auditList } from '@/api/publish/publish.js';
+
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
+	const tabList = ref();
 
-	const tabList = ref([{ name: '全部', code: 1, count: 0 },
-		{ name: '待审核', code: 2, count: 0 },
-		{ name: '审核中', code: 3, count: 0 },
-		{ name: '审核结束', code: 4, count: 0 },
-		{ name: '退货', code: 5, count: 0 },
-	]);
-	const tabIndex = ref(0);
+	const tabCode = ref(0);
+	const auditType = ref('approve');
+
+	const customConfirm = ref(null)
 
 	const imageMap = ref({
 		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
@@ -93,32 +78,40 @@
 		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
 	});
 	const imageZhangMap = ref({
-
 		55: '/static/images/consignmentWarehouse/yi-ruku.png',
 		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
 		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
 	});
 
-	const checkTab = (type) => {
-		xuanType.value = type;
-		// pagingRecord.value.reload();
+	const checkTab = (code) => {
+		tabCode.value = code;
+		pagingRecord.value.reload();
+	}
+
+	const clickQuit = () => {
+		customConfirm.value.open();
+	}
+	const confirmQuit = () => {
+		uni.switchTab({
+			url: '/pages/mine/mine'
+		})
 	}
 
 	const viewLogisticsTrail = (item) => {
-		// let trackingCompany='shunfeng';
-		// let trackingNumbers='SF0282831574164';
-		// let toAddress='北京';
-		// let phone='15560005678';
+		let trackingCompany = 'shunfeng';
+		let trackingNumbers = 'SF0282831574164';
+		let toAddress = '北京';
+		let phone = '15560005678';
 
 		// let trackingCompany='shunfeng';
 		// let trackingNumbers='SF0282831574164';
 		// let toAddress='';
 		// let phone='';
 
-		let trackingCompany = item.trackingCompany;
-		let trackingNumbers = item.trackingNumbers;
-		let toAddress = item.toAddress;
-		let phone = item.phone;
+		// let trackingCompany = item.trackingCompany;
+		// let trackingNumbers = item.trackingNumbers;
+		// let toAddress = item.toAddress;
+		// let phone = item.phone;
 		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
 		uni.navigateTo({ url })
 	}
@@ -129,47 +122,51 @@
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}
-	const cancleAdd = (publishId) => {
-		cancelConsignDelivery({ publishId }).then(res => {
-			pagingRecord.value.reload();
-		})
-
-	}
-
 	const jumpRecordInDetail = (id) => {
 		uni.navigateTo({
 			url: '/pages/audi/consignmentWarehouse/consignDetail/consignDetail'
 		})
 	}
-	
+
 	const queryList = (pageNo, pageSize) => {
-		if (xuanType.value == 0) {
-			consignRecordIn().then(res => {
-				let recordInList = res.data.recordInList;
-				recordInList.forEach(p => {
-					let recordInItemList = p.recordInItemList;
-					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
-					p.productName = recordInItemList[0].productName;
-					p.trackingCompany = p.trackingCompany || '';
-					p.count = recordInItemList.reduce((sum, item) => sum + item.count, 0);
-					p.tagName = recordInItemList.map(item => item.tagName).join('、');
-				})
-				pagingRecord.value.completeByNoMore(recordInList, true);
+		if (auditType.value === 'approve') {
+			approveList({ approveStatus: tabCode.value }).then(res => {
+				// console.log("res: " + JSON.stringify(res));
+				pagingRecord.value.completeByNoMore(res.data, true);
 			}).catch(res => {
 				pagingRecord.value.complete(false);
 			});
-		} else if (xuanType.value == 1) {
-			consignRecordOut().then(res => {
-				pagingRecord.value.completeByNoMore(res.data.recordOutList, true);
+		} else if (auditType.value === 'audit') {
+			auditList({ auditStatus: tabCode.value }).then(res => {
+				// console.log("res: " + JSON.stringify(res));
+				pagingRecord.value.completeByNoMore(res.data, true);
 			}).catch(res => {
 				pagingRecord.value.complete(false);
 			});
 		}
 	}
 
-	const backClick = () => {
-		uni.navigateBack({ delta: 1 })
-	}
+
+	onLoad((options) => {
+		auditType.value = options.auditType;
+		if (auditType.value === 'approve') {
+			tabList.value = [
+				{ name: '全部', code: 0, count: 0 },
+				{ name: '待审核', code: 1, count: 0 },
+				{ name: '审核中', code: 2, count: 0 },
+				{ name: '审核结束', code: 3, count: 0 },
+				{ name: '退货', code: 4, count: 0 },
+			]
+		} else if (auditType.value === 'audit') {
+			tabList.value = [
+				{ name: '全部', code: 0, count: 0 },
+				{ name: '待审核', code: 1, count: 0 },
+				{ name: '审核中', code: 2, count: 0 },
+				{ name: '审核结束', code: 3, count: 0 }
+			]
+		}
+
+	})
 </script>
 
 <style scoped lang="scss">
@@ -381,10 +378,10 @@
 						border: 2rpx solid #D8D8D8;
 					}
 				}
-				
+
 			}
-			
-			
+
+
 		}
 	}
 </style>

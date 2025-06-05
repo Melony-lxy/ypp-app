@@ -105,14 +105,14 @@
 			</view>
 
 			<view class="view-little-box center-style" v-for="(item,index) in dataList">
-				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase,'grail_purchase')">
+				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase,'grailConsignPurchase')">
 					<view class="center-style" v-if="item.purchase">
 						<text class="text-blue">{{item.purchase?.price}}</text>
 						<text class="text-grey">/{{item.purchase?.unit}}</text>
 					</view>
 					<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 				</view>
-				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell,'grail_sell')">
+				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell,'grailConsignSale')">
 					<view class=" center-style" v-if="item.sell">
 						<text class="text-red">{{item.sell?.price}}</text>
 						<text class="text-grey">/{{item.sell?.unit}}</text>

@@ -435,6 +435,7 @@
 	import { getPublishPackageItemDTOList, goToNameAuth, getUnitByNumType, deepCopy } from '@/utils/common.js'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
+	const userId = computed(() => store.state.user.userId);
 	const isLoading = ref(false)
 	const isRemind = ref(false)
 	const isShowRemind = ref(true)
@@ -723,8 +724,7 @@
 	})
 
 	const queryCacheCityAndProvinceHandle = async () => {
-		const vuex_user_Id = uni.getStorageSync('storage_data').vuex_user_Id
-		const res = await queryCacheCityAndProvince(vuex_user_Id)
+		const res = await queryCacheCityAndProvince(userId.value)
 		const { shippingProvince, shippingCity } = res.data
 		formData.value.shippingProvince = shippingProvince
 		formData.value.shippingCity = shippingCity

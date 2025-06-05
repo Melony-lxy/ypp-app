@@ -360,6 +360,8 @@ import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoin
 import PayPop from '@/components/payPop/PayPop.vue'
 import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 import { computed, reactive, ref, nextTick } from 'vue'
+import store from '@/store';
+const userId = computed(() => store.state.user.userId);
 const IS_SHOW_ALL = ref(false)
 const orderStatus = ref('')
 const pageType = ref(1) //1：我买到的 2:我卖出的
@@ -637,8 +639,6 @@ const getOrderDetailHandle = async(orderCode) => {
   const _dataInfo = map[_orderSource]
   dataInfo.value = _dataInfo
   const { itemImageUrl, pictureDetails, buyerUserId, sellerUserId } = dataInfo.value
-  // const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
-  // pageType.value = (sellerUserId == vuex_user_Id) ? 2 : 1
   const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
   const _pictureDetails =  pictureDetails ? pictureDetails.split(',') : []
   imageList.value = [..._itemImageUrl, ..._pictureDetails]
@@ -714,8 +714,7 @@ onLoad((e) => {
   if(e.pageType) { pageType.value = e.pageType * 1 }
   if(e.orderSource) { orderSource.value = e.orderSource }
   if(e.sellerUserId) {
-	const vuex_user_Id  = uni.getStorageSync('storage_data').vuex_user_Id
-	pageType.value = (e.sellerUserId == vuex_user_Id) ? 2 : 1  
+	pageType.value = (e.sellerUserId == userId.value) ? 2 : 1  
   }
   orderCode.value = e.orderCode
   

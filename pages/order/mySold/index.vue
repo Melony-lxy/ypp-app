@@ -326,6 +326,8 @@
 	import PayPop from '@/components/payPop/PayPop.vue'
 	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl } from '@/utils/common.js'
 	import { getReasonMapSeller } from '@/utils/reason.js'
+	import store from '@/store';
+	const userId = computed(() => store.state.user.userId);
 	const inputDialog = ref(null)
 	const isShowLoaing = ref(true)
 	const tabMenuList = ref([])
@@ -693,7 +695,6 @@
 	}
 	const contactFn = (row) => {
 		const { orderSource } = row
-		const vuex_user_Id = uni.getStorageSync('storage_data').vuex_user_Id
 		const item = row[idefOrderInfoVO(orderSource)]
 		const { orderCode, orderStatus, buyerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
 		let _img = ''
@@ -710,9 +711,9 @@
 		}
 
 		if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
-			jumpDetailUrl = `/pages/order/orderDetail/afterSalesDetail?orderCode=${orderCode}&sellerUserId=${vuex_user_Id}`
+			jumpDetailUrl = `/pages/order/orderDetail/afterSalesDetail?orderCode=${orderCode}&sellerUserId=${userId.value}`
 		} else {
-			jumpDetailUrl = `/pages/order/orderDetail/index?orderCode=${orderCode}&sellerUserId=${vuex_user_Id}`
+			jumpDetailUrl = `/pages/order/orderDetail/index?orderCode=${orderCode}&sellerUserId=${userId.value}`
 		}
 
 

@@ -153,6 +153,9 @@
 		}
 		consignSalePublish(objBody.value).then(res => {
 			console.log("res: " + JSON.stringify(res));
+			uni.redirectTo({
+				url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=3'
+			})
 			purchaseRef.value.close();
 		})
 	}

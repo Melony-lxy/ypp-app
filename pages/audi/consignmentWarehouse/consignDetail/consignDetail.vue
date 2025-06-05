@@ -2,7 +2,7 @@
 	<view class="view-detail">
 		<view class="view-head">
 			<view class="view-tou">
-				<image class="image-back" src="/static/images/head/back_white_image.png"></image>
+				<image @click="backClick" class="image-back" src="/static/images/head/back_white_image.png"></image>
 				<view class="view-tou-name">审核详情</view>
 			</view>
 		</view>
@@ -215,7 +215,7 @@
 				</view>
 			</view>
 		</uni-popup>
-		<self-confirm ref="customConfirm" :title="同意入库">
+		<self-confirm ref="customConfirm" title="同意入库">
 			<view class="view-qd-box">
 				<view class="view-grey-box">
 					<view class="center-style">
@@ -266,6 +266,10 @@
 	const clickSubtract = (item) => {
 		quantity.value--;
 	};
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+	
 	onMounted(() => {
 		// popAuditRef.value.open();
 		// popRejectRef.value.open();

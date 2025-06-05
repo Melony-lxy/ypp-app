@@ -51,3 +51,6 @@ npm i @tencentcloud/chat-uikit-uniapp unplugin-vue2-script-setup
 1.加密解密
 let objStr = encodeURIComponent(JSON.stringify(imageForm.value))
 panPublishVo.value = JSON.parse(decodeURIComponent(options.panPublishVo));
+
+import store from '@/store';
+const userId = computed(() => store.state.user.userId);
