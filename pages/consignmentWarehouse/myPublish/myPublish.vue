@@ -5,16 +5,16 @@
 			<view class="text-th">我的发布</view>
 		</view>
 		<view class="view-tab">
-			<view class="view-tab-ge" v-for="(item,index) in tabList" @click="checkTab(index)">
-				<view :class="tabIndex===index?'text-ge':'text-ge-no'">{{item.name}}</view>
-				<view :class="tabIndex===index?'view-yellow':'view-yellow-no'"></view>
+			<view class="view-tab-ge" v-for="(item,index) in tabList" @click="checkTab(item.code)">
+				<view :class="tabCode===item.code?'text-ge':'text-ge-no'">{{item.name}}</view>
+				<view :class="tabCode===item.code?'view-yellow':'view-yellow-no'"></view>
 			</view>
 		</view>
-		<view class="view-secod-tab">
-			<view v-for="(item,index) in tabSecondList" @click="checkSecondTab(index)">
-				<view :class="tabSecondIndex===index?'text-brown-box':'text-grey-box'">{{item.name}}</view>
+		<!-- <view class="view-secod-tab">
+			<view v-for="(item,index) in tabSecondList" @click="checkSecondTab(item.code)">
+				<view :class="tabSecondCode===item.code?'text-brown-box':'text-grey-box'">{{item.name}}</view>
 			</view>
-		</view>
+		</view> -->
 		<z-paging class="view-paging" ref="pagingPublish" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
@@ -23,7 +23,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" v-if="tabIndex===0">
+				<view class="view-record-box" v-if="tabCode===0">
 					<view style="display: flex;">
 						<image class="image-ls"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
@@ -40,7 +40,7 @@
 						<label class="label-yellow">撤单</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="tabIndex===1">
+				<view class="view-record-box" v-if="tabCode===1">
 					<view style="display: flex;">
 						<image class="image-ls"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
@@ -65,7 +65,7 @@
 						<label class="label-white">撤单</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="tabIndex===2">
+				<view class="view-record-box" v-if="tabCode===2">
 					<view style="display: flex;">
 						<image class="image-ls"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
@@ -102,13 +102,14 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/publish/publish.js'
-
+	import store from '@/store';
+	const userId = computed(() => store.state.user.userId);
 	const customConfirm = ref(null);
 
-	const tabList = ref([{ name: '在售', code: 1, count: 0 }, { name: '求购', code: 2, count: 0 }, { name: '已撤单', code: 3, count: 0 }]);
+	const tabList = ref([{ name: '在售', code: 0, count: 0 }, { name: '求购', code: 2, count: 0 }, { name: '下架', code: 1, count: 0 }]);
 	const tabSecondList = ref([{ name: '全部', code: 1, count: 0 }, { name: '已发布', code: 2, count: 0 }, { name: '待支付', code: 3, count: 0 }]);
-	const tabIndex = ref(0);
-	const tabSecondIndex = ref(0);
+	const tabCode = ref(0);
+	const tabSecondCode = ref(0);
 
 	const pagingPublish = ref(null);
 	const dataList = ref([]);
@@ -121,60 +122,44 @@
 	};
 
 	const checkTab = (index) => {
-		if (tabIndex.value === index) return
-		tabIndex.value = index
+		if (tabCode.value === index) return
+		tabCode.value = index
+		pagingPublish.value.reload();
 	}
 	const checkSecondTab = (index) => {
-		if (tabSecondIndex.value === index) return
-		tabSecondIndex.value = index
+		if (tabSecondCode.value === index) return
+		tabSecondCode.value = index
 	}
-	const queryList = (pageNo, pageSize) => {
+	const queryList = async (pageNo, pageSize) => {
 		// const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 		// pagingPublish.value.completeByNoMore(newItems, false);
-		
+
 		//  const _map = {
 		// 0: publishOrderMe, //在售
 		// 2: purchaseOrderPage, //求购
 		// 1: getOffShelfList //下架
 		//  }
-		
+
 		let params = {
 			pageNum: pageNo,
-			pageSize: pageSize
+			pageSize: pageSize,
+			isConsign: true
 		}
-		
+
 		let _ajaxUrl = ''
-		if (current.value == 0) {
-			if (currentPurchaseMenu.value == 0) { //普通在售
-				params.orderStatus = 0
-				_ajaxUrl = publishOrderMe
-			} else { //大盘在售
-				params.publishOrderStatus = thirdPurchaseValue.value
-				params.userId = userId.value
-				_ajaxUrl = salesGrailPage
-			}
-		} else if (current.value == 2) { //求购
-			if (currentPurchaseMenu.value == 0) {
-				_ajaxUrl = purchaseOrderPage
-			} else {
-				params.publishOrderStatus = thirdPurchaseValue.value
-				params.userId = userId.value
-				_ajaxUrl = grailPage
-			}
-		} else if (current.value == 1) { //下架
-			if (currentPurchaseMenu.value == 0) {
-				params.userId = userId.value
-				_ajaxUrl = getOffShelfList
-			} else {
-				params.orderType = thirdPurchaseValue.value
-				params.userId = userId.value
-				_ajaxUrl = getOffShelfGrailPage
-			}
+		if (tabCode.value == 0) {
+			// params.publishOrderStatus = thirdPurchaseValue.value
+			params.userId = userId.value
+			_ajaxUrl = salesGrailPage
+		} else if (tabCode.value == 2) { //求购
+			// params.publishOrderStatus = thirdPurchaseValue.value
+			params.userId = userId.value
+			_ajaxUrl = grailPage
+		} else if (tabCode.value == 1) { //下架
+			// params.orderType = thirdPurchaseValue.value
+			params.userId = userId.value
+			_ajaxUrl = getOffShelfGrailPage
 		}
-		// console.log(params)
-		// if(current.value == 0) params.orderStatus = 0
-		// if(current.value == 1) params.userId = userId.value
-		// const ajaxUrl = _map[current.value]
 		if (!_ajaxUrl) return
 		uni.showLoading({ title: '' })
 		const res = await _ajaxUrl(params)
