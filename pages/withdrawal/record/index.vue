@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { onLoad, onUnload } from "@dcloudio/uni-app"
 import { queryAccountFlow } from '@/api/pay/pay.js'
 import customRefresher from '@/components/custom-refresher/custom-refresher.vue'

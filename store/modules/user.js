@@ -45,8 +45,8 @@ const user = {
 		status: storage.get(constant.status),
 		ifSpecial: storage.get(constant.ifSpecial),
 		rewardPoint: storage.get(constant.rewardPoint),
-		
-		 // 0 -个人 1-商家
+		roles: storage.get(constant.roles),
+		// 0 -个人 1-商家
 		businessType: storage.get(constant.businessType)
 	},
 
@@ -133,6 +133,10 @@ const user = {
 		SET_BUSINESS_TYPE: (state, businessType) => {
 			state.businessType = businessType
 			storage.set(constant.businessType, businessType)
+		},
+		SET_ROLES: (state, roles) => {
+			state.roles = roles
+			storage.set(constant.roles, roles)
 		}
 	},
 
@@ -188,6 +192,7 @@ const user = {
 					const ifSpecial = (userIfNull || user.ifSpecial == "") ? "" : user.ifSpecial
 					const rewardPoint = (userIfNull || user.rewardPoint == null) ? 0 : user.rewardPoint
 					const businessType = (userIfNull || user.businessType === null || user.businessType === undefined) ? -1 : user.businessType
+					const roles = (userIfNull || !Array.isArray(user.roles)) ? [] : user.roles.map(r => r.roleKey);
 
 
 					commit('SET_USER_ID', userId)
@@ -209,6 +214,7 @@ const user = {
 					commit('SET_IF_SPECIAL', ifSpecial)
 					commit('SET_REWARD_POINT', rewardPoint)
 					commit('SET_BUSINESS_TYPE', businessType)
+					commit('SET_ROLES', roles)
 
 
 					resolve(res)
@@ -246,6 +252,7 @@ const user = {
 					commit('SET_IF_SPECIAL', "")
 					commit('SET_REWARD_POINT', 0)
 					commit('SET_BUSINESS_TYPE', "")
+					commit('SET_ROLES', [])
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');
@@ -283,6 +290,7 @@ const user = {
 					commit('SET_IF_SPECIAL', "")
 					commit('SET_REWARD_POINT', 0)
 					commit('SET_BUSINESS_TYPE', "")
+					commit('SET_ROLES', [])
 					removeToken()
 					storage.clean()
 					uni.removeStorageSync('isRuku');

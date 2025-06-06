@@ -696,143 +696,123 @@
 			}
 		},
 		{
-			"path" : "pages/globalPage/updateVersion/updateVersion",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/globalPage/updateVersion/updateVersion",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/globalPage/publishMenu/publishMenu",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/globalPage/publishMenu/publishMenu",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/myWarehouse/myWarehouse",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/myWarehouse/myWarehouse",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/myPublish/myPublish",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/myPublish/myPublish",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/orderDetail/orderDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/orderDetail/orderDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/confirmPurchase/confirmPurchase",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/confirmPurchase/confirmPurchase",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/confirmSale/confirmSale",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/confirmSale/confirmSale",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/purchaseDetail/purchaseDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/purchaseDetail/purchaseDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/saleDetail/saleDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/saleDetail/saleDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/firstTrend/firstTrend",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/firstTrend/firstTrend",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/secondTrend/secondTrend",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/secondTrend/secondTrend",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/buySells/buySells",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/buySells/buySells",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/transacted/transacted",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/transacted/transacted",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/successPage/successPage",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/successPage/successPage",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/logisticsTrail/logisticsTrail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/logisticsTrail/logisticsTrail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/audi/consignmentWarehouse/login/login",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/audit/consignmentWarehouse/changePassword/changePassword",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/audi/consignmentWarehouse/consignList/consignList",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/audit/consignmentWarehouse/consignList/consignList",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/audi/consignmentWarehouse/consignDetail/consignDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/audit/consignmentWarehouse/consignDetail/consignDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
 	],

@@ -63,7 +63,7 @@
 				<view class="view-pan" v-if="ifShowPan">
 					<view class="view-pan-select">
 						<view :class="showPanType==0?'text-pan-yes':'text-pan-no'" @click="showPanType=0">龙蛇纪念钞大盘</view>
-						<view :class="showPanType==1?'text-pan-yes':'text-pan-no'" @click="showPanType=1">龙蛇全同号大盘</view>
+						<view :class="showPanType==1?'text-pan-yes':'text-pan-no'" @click="showPanType=1">寄售商城</view>
 						<image class="image-jsqp" src="/static/images/first/js-qp.png"></image>
 					</view>
 					<view class="between-style" v-if="showPanType==0">

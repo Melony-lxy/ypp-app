@@ -72,23 +72,18 @@
 	</view>
 </template>
 
-<!-- NONE(0, "无",""),
-    CONSIGN_NO_DELIVERY(50, "待发货",""),
-    CONSIGN_DELIVERING(51, "发货中",""),
-    CONSIGN_AUDITING(52, "审核中",""),
-    CONSIGN_AUDITING_FAILING(53, "审核结束",""),
-    CONSIGN_IN_STORAGE(55, "已入库",""),
-    CONSIGN_CANCEL(59, "已取消",""),
-	
-	
-    CONSIGN_PICKUP_NO_DELIVERY(60, "待预约","预约已超时"),
-    CONSIGN_PICKUP_DELIVERING(61, "待完成",""),
-    CONSIGN_PICKUP_AUDITING(62, "待邮寄",""),
-    CONSIGN_PICKUP_AUDITING_FAILING(63, "邮寄中",""),
-    CONSIGN_PICKUP_IN_STORAGE(65, "已签收",""),
-    CONSIGN_PICKUP_NO_DELIVERY2(66, "待提货",""),
-    CONSIGN_PICKUP_CANCEL2(67, "已提货",""), -->
-<!-- consignStatus -->
+<!-- 
+consignStatus
+    CONSIGN_APPROVE_NO_DELIVERY(50, "待发货", "入库未发货", 0),
+    CONSIGN_DELIVERING(51, "发货中", "用户填了发货订单号后|151|251", 0),
+    CONSIGN_AUDITING(52, "审核中", "", 0),
+    //分三种情况入库
+    CONSIGN_AUDITING_PART_SUCCESS(53, "部分退货", "部分入库-》部分退货", 53),
+    CONSIGN_AUDITING_FAILING(54, "待退货", "全部退货-》待退货", 53),
+    CONSIGN_IN_STORAGING(55, "入库中", "全部审核通过入库-待同步入库", 0),
+    //增加入库中，将已入库-》已完成（包含全部入库，部分入库，全部退货三种情况）
+    CONSIGN_IN_STORAGE(56, "已完成", "全部审核通过入库", 0),
+    CONSIGN_CANCEL(59, "已取消", "发货前取消", 0), -->
 
 <script setup>
 	import { ref } from "vue";
@@ -101,22 +96,37 @@
 	const dataList = ref([]);
 
 	const imageMap = ref({
-		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
-		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
-		60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
-		61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
-		62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
-		63: '/static/images/consignmentWarehouse/wai-youji-zhong.png',
-		65: '/static/images/consignmentWarehouse/wai-yi-qianshou.png',
-		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
+		50: '/static/images/consignmentWarehouse/left-fangkuai.png',
+		51: '/static/images/consignmentWarehouse/left-clock.png',
+		52: '/static/images/consignmentWarehouse/left-gth.png',
+		53: '/static/images/consignmentWarehouse/left-gth.png',
+		54: '/static/images/consignmentWarehouse/left-car.png',
+		55: '/static/images/consignmentWarehouse/left-car.png',
+		56: '/static/images/consignmentWarehouse/left-clock.png',
+		59: '/static/images/consignmentWarehouse/left-clock.png'
 	});
-	const imageZhangMap = ref({
 
-		55: '/static/images/consignmentWarehouse/yi-ruku.png',
-		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
-		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
+	const colorMap = ref({
+		151: '#FFC400',
+		152: '#FFC400',
+		153: '#FF5500',
+		154: '#FF5500',
+		156: '#FF5500',
+		251: '#FFC400',
+		252: '#FFC400',
+		253: '#FFC400',
+		262: '#0ECBB3',
+	});
+	const textMap = ref({
+		151: '发货中',
+		152: '审核中',
+		153: '部分退货',
+		154: '待退货',
+		156: '退货中',
+		251: '发货中',
+		252: '审核中',
+		253: '审核中',
+		262: '审核结束',
 	});
 
 	const checkTab = (type) => {

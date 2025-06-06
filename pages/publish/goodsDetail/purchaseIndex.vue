@@ -370,13 +370,13 @@
 			title: '下架成功',
 			duration: 2000
 		})
-		if(dataObj.value.orderType == 16){
+		if (dataObj.value.orderType == 16) {
 			gePublishDetailHandle(publishOrderId.value)
-		}else{
+		} else {
 			getPurchaseDetailHandle(publishOrderId.value)
 		}
-		
-		
+
+
 	}
 
 	//预览
@@ -463,6 +463,9 @@
 			if (_orderType == 8 || _orderType == 16) {
 				const { tagName, spec } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }, { id: '', name: spec }]
+			} else if (_orderType == 18) {
+				const { tagName } = jsonData
+				dataObj.value.labelInfos = [{ id: '', name: tagName }]
 			} else {
 				dataObj.value.labelInfos = jsonData
 			}
@@ -508,7 +511,7 @@
 		publishOrderId.value = e.id
 		isFromIndex.value = !!(e.isFromIndex === '1')
 		console.log("orderType.value: " + JSON.stringify(orderType.value));
-		if (orderType.value === 16) {
+		if (orderType.value === 16 || orderType.value === 18) {
 			gePublishDetailHandle(e.id)
 		} else {
 			getPurchaseDetailHandle(e.id)

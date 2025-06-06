@@ -7,7 +7,7 @@ export default defineConfig(() => {
 			port: '3002',
 			proxy: {
 				//调用mock假数据方便测试
-				'^/apibehind/.*(grailConsign11|consignDetail|inDetail|approveList|auditList).*': {
+				'^/apibehind/.*(consignRecordIn|consignDetail|inDetail|approveList|auditList).*': {
 					target: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
 					changeOrigin: true,
 					rewrite: (path) => path.replace(/^\/apibehind/, ''),

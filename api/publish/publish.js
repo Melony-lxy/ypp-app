@@ -518,9 +518,6 @@ export function consignDelivery(data) {
 //审批列表：approveStatus>50(待发货),进入审核列表
 export function approveList(params) {
 	return request({
-		// #ifdef APP-HARMONY||APP-PLUS
-		baseUrl: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
-		// #endif
 		url: '/publish/consignManager/approveList',
 		method: 'post',
 		params
@@ -529,10 +526,39 @@ export function approveList(params) {
 //审核列表
 export function auditList(params) {
 	return request({
-		// #ifdef APP-HARMONY||APP-PLUS
-		baseUrl: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
-		// #endif
 		url: '/publish/consignManager/auditList',
+		method: 'post',
+		params
+	})
+}
+//判断是否登陆
+export function hasLogin(params) {
+	return request({
+		url: '/publish/inventory/hasLogin',
+		method: 'post',
+		params
+	})
+}
+//重设密码
+export function resetPassword(params) {
+	return request({
+		url: '/publish/inventory/resetPassword',
+		method: 'post',
+		params
+	})
+}
+//新设密码
+export function setPassword(params) {
+	return request({
+		url: '/publish/inventory/setPassword',
+		method: 'post',
+		params
+	})
+}
+//登陆
+export function consignLogin(params) {
+	return request({
+		url: '/publish/inventory/consignLogin',
 		method: 'post',
 		params
 	})

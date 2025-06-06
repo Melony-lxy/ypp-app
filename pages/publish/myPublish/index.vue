@@ -45,7 +45,6 @@
 									<view class="img-box">
 										<image class="img" v-if="item.purchaseOrderInfoVO.productCategoryType === 'gold_coin'" :src="item.purchaseOrderInfoVO.specItemList[0].imageUrl" mode="aspectFit"></image>
 										<image class="img" v-else :src="moneyImgType[item.purchaseOrderInfoVO.productCategoryId]" mode="aspectFit"></image>
-
 									</view>
 									<view class="right-info">
 										<view class="title">{{ item.purchaseOrderInfoVO.productName }}<text v-if="currentPurchaseMenu == 1" class="purchase-icon">求</text></view>
@@ -100,7 +99,7 @@
 
 						<!-- 大盘撤单 -->
 						<template v-if="currentPurchaseMenu==1">
-							<navigator :url="`/pages/publish/goodsDetail/index?id=${item.id}`">
+							<navigator :url="getDetailUrl(item)">
 								<view class="pro-info">
 									<view class="img-box">
 										<image class="img" :src="item.firstItemImageUrl" mode="aspectFit"></image>
@@ -318,7 +317,7 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue'
+	import { ref, computed } from 'vue'
 	import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/publish/publish.js'
 	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -424,6 +423,15 @@
 			url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${id}&orderType=16`
 		})
 	}
+	// script 部分
+	const getDetailUrl = (item) => {
+		if (item.orderType === 8) {
+			return `/pages/publish/goodsDetail/index?id=${item.id}`;
+		} else if (item.orderType === 16) {
+			return `/pages/publish/goodsDetail/purchaseIndex?id=${item.id}&orderType=16`;
+		}
+		return '';
+	};
 	//下架
 	const offShelfHandle = async () => {
 		uni.showLoading({ title: '', mask: true })

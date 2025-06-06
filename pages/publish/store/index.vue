@@ -55,7 +55,7 @@
 </template>
 <script setup>
   import { onLoad } from '@dcloudio/uni-app'
-  import { ref, reactive, getCurrentInstance, nextTick } from 'vue'
+  import { ref, reactive, getCurrentInstance, nextTick, computed } from 'vue'
   import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
   import imageList from './components/imageList.vue'
   import { data } from './components/data.js'

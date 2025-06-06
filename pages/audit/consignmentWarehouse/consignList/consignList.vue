@@ -20,7 +20,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box">
+				<view class="view-record-box" v-if="auditType === 'approve'">
 					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
@@ -31,13 +31,43 @@
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="[53,55,59].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
-					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
-					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
+					<image v-if="[155,157,158].includes(item.approveStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<view v-if="[151,152,153,154,156].includes(item.approveStatus)" class="view-left-tou" :style="{background: colorMap[item.approveStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.approveStatus]"></image>
+						{{textMap[item.approveStatus]}}
+					</view>
+					<view v-if="[152].includes(item.approveStatus)&&[252].includes(item.auditStatus)" class="text-24-hour">*审核人员已拒，请重新操作</view>
+					<view v-if="[153].includes(item.approveStatus)" class="text-24-hour">*货品有部分退货</view>
+					<view v-if="[154].includes(item.approveStatus)" class="text-24-hour">*货品需全部退货</view>
+					<view v-if="[157].includes(item.approveStatus)" class="text-24-hour">*用户签收</view>
+					<view v-if="[158].includes(item.approveStatus)" class="text-24-hour">*超时系统自动签收</view>
 					<view class="view-button-box">
-						<button class="label-blue" @click.stop="viewLogisticsTrail(item)">查看物流</button>
-						<button class="label-blue" :disabled="true" v-if="[0,50].includes(item.consignStatus)" @click="jumpWantFahuo(item)">去发货</button>
-						<!-- <button class="label-white" :disabled="false" v-if="[0,50].includes(item.consignStatus)" @click="cancleAdd(item.publishId)">取消</button> -->
+						<button class="label-blue" v-if="[151].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">开始审核</button>
+						<button class="label-blue" v-if="[151,156].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
+						<button class="label-blue" v-if="[153,154].includes(item.approveStatus)">去退货</button>
+						<button class="label-blue" v-if="[152].includes(item.approveStatus)&&[252].includes(item.auditStatus)">重新审核</button>
+					</view>
+				</view>
+				<view class="view-record-box" v-if="auditType === 'audit'">
+					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
+						<image class="image-ls" :src="item.imageUrl"></image>
+						<view style="display: flex; flex-direction: column;">
+							<view class="view-black">{{item.productName}}</view>
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
+								{{tagVo.tagName}}:{{tagVo.count}}对
+							</view>
+							<view class="view-little-grey">{{item.createTime}}</view>
+						</view>
+					</view>
+					<view v-if="[251,252,253,262].includes(item.auditStatus)" class="view-left-tou" :style="{background: colorMap[item.auditStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.auditStatus]"></image>
+						{{textMap[item.auditStatus]}}
+					</view>
+					<view v-if="[52].includes(item.auditStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
+					<view class="view-button-box">
+						<button class="label-blue" v-if="[251].includes(item.auditStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
+						<button class="label-blue" v-if="[252].includes(item.auditStatus)">同意入库</button>
+						<button class=" label-white" v-if="[252].includes(item.auditStatus)">拒绝</button>
 					</view>
 				</view>
 			</view>
@@ -48,6 +78,27 @@
 		</self-confirm>
 	</view>
 </template>
+
+<!-- //寄售入库状态
+approveStatus
+    //寄售审批状态
+    CONSIGN_APPROVE_DELIVERING(151, "发货中", "用户填了发货订单号后", 0),
+    CONSIGN_APPROVE_AUDITING(152, "审核中", "操作员收到货拍照审核", 0),
+    //分三种情况审核入库
+    CONSIGN_APPROVE_AUDIT_PART_SUCCESS(153, "部分退货", "同意入库-部分入库-》部分退货", 153),
+    CONSIGN_APPROVE_AUDIT_FAILING(154, "待退货", "同意入库-全部退货-》待退货", 153),
+    CONSIGN_APPROVE_OVER(155, "已完成", "同意入库-全部入库-》已完成", 153),
+    CONSIGN_APPROVE_RETURNING(156, "退货中", "操作员填写退货单-查看物流", 0),
+    CONSIGN_APPROVE_RECEIPT(157, "已完成", "用户签收", 157),
+    CONSIGN_APPROVE_RECEIPT_AUTO(158, "已完成", "超时系统自动签收", 157),
+
+auditStatus
+    //寄售审核状态
+    CONSIGN_AUDIT_DELIVERING(251, "发货中", "待审核", 0),
+    CONSIGN_AUDIT_AUDITING(252, "审核中", "可操作：同意入库｜拒绝", 252),
+    CONSIGN_AUDIT_REFUSE(262, "审核中", "拒绝后等待操作人员重新审核", 252),
+    //审核后有三种情况
+    CONSIGN_AUDIT_OVER(253, "审核结束", "同意入库-入库成功", 0), -->
 
 <script setup>
 	import { ref } from "vue";
@@ -66,21 +117,38 @@
 	const customConfirm = ref(null)
 
 	const imageMap = ref({
-		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
-		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
-		60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
-		61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
-		62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
-		63: '/static/images/consignmentWarehouse/wai-youji-zhong.png',
-		65: '/static/images/consignmentWarehouse/wai-yi-qianshou.png',
-		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
+		151: '/static/images/consignmentWarehouse/left-car.png',
+		152: '/static/images/consignmentWarehouse/left-clock.png',
+		153: '/static/images/consignmentWarehouse/left-gth.png',
+		154: '/static/images/consignmentWarehouse/left-gth.png',
+		156: '/static/images/consignmentWarehouse/left-car.png',
+		251: '/static/images/consignmentWarehouse/left-car.png',
+		252: '/static/images/consignmentWarehouse/left-clock.png',
+		253: '/static/images/consignmentWarehouse/left-clock.png',
+		262: '/static/images/consignmentWarehouse/left-guanbi.png',
 	});
-	const imageZhangMap = ref({
-		55: '/static/images/consignmentWarehouse/yi-ruku.png',
-		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
-		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
+
+	const colorMap = ref({
+		151: '#FFC400',
+		152: '#FFC400',
+		153: '#FF5500',
+		154: '#FF5500',
+		156: '#FF5500',
+		251: '#FFC400',
+		252: '#FFC400',
+		253: '#FFC400',
+		262: '#0ECBB3',
+	});
+	const textMap = ref({
+		151: '发货中',
+		152: '审核中',
+		153: '部分退货',
+		154: '待退货',
+		156: '退货中',
+		251: '发货中',
+		252: '审核中',
+		253: '审核中',
+		262: '审核结束',
 	});
 
 	const checkTab = (code) => {
@@ -124,7 +192,7 @@
 	}
 	const jumpRecordInDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/audi/consignmentWarehouse/consignDetail/consignDetail'
+			url: '/pages/audit/consignmentWarehouse/consignDetail/consignDetail'
 		})
 	}
 
@@ -132,14 +200,14 @@
 		if (auditType.value === 'approve') {
 			approveList({ approveStatus: tabCode.value }).then(res => {
 				// console.log("res: " + JSON.stringify(res));
-				pagingRecord.value.completeByNoMore(res.data, true);
+				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
 			}).catch(res => {
 				pagingRecord.value.complete(false);
 			});
 		} else if (auditType.value === 'audit') {
 			auditList({ auditStatus: tabCode.value }).then(res => {
 				// console.log("res: " + JSON.stringify(res));
-				pagingRecord.value.completeByNoMore(res.data, true);
+				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
 			}).catch(res => {
 				pagingRecord.value.complete(false);
 			});
@@ -332,11 +400,27 @@
 					top: 32rpx;
 				}
 
-				.image-left-tou {
+
+
+				.view-left-tou {
 					height: 48rpx;
+					border-radius: 12rpx 0rpx 12rpx 0rpx;
+					padding: 0 12rpx;
+					display: inline-flex;
+					align-items: center;
 					position: absolute;
 					left: 0;
 					top: 0;
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FFFFFF;
+					line-height: 24rpx;
+
+					.image-left-tou {
+						width: 28rpx;
+						height: 28rpx;
+						margin-right: 6rpx;
+					}
 				}
 
 				.view-button-box {
@@ -349,7 +433,7 @@
 						border-radius: 28rpx;
 						margin: 0;
 						font-family: PingFangSC, PingFang SC;
-						font-weight: 600;
+						font-weight: 400;
 						font-size: 28rpx;
 						line-height: 28rpx;
 						display: flex;

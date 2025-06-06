@@ -10,11 +10,11 @@
 				<view :class="tabCode===item.code?'view-yellow':'view-yellow-no'"></view>
 			</view>
 		</view>
-		<!-- <view class="view-secod-tab">
+		<view class="view-secod-tab" v-if="[1,2].includes(tabCode)">
 			<view v-for="(item,index) in tabSecondList" @click="checkSecondTab(item.code)">
 				<view :class="tabSecondCode===item.code?'text-brown-box':'text-grey-box'">{{item.name}}</view>
 			</view>
-		</view> -->
+		</view>
 		<z-paging class="view-paging" ref="pagingPublish" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
@@ -24,8 +24,8 @@
 			</template>
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box" v-if="tabCode===0">
-					<view style="display: flex;">
-						<image class="image-ls"></image>
+					<view style="display: flex;" @click="getDetailUrl(item)">
+						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">龙蛇全同号</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
@@ -37,12 +37,12 @@
 						</view>
 					</view>
 					<view class="view-button-box">
-						<label class="label-yellow">撤单</label>
+						<label class="label-yellow" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="tabCode===1">
-					<view style="display: flex;">
-						<image class="image-ls"></image>
+				<view class="view-record-box" v-if="tabCode===2">
+					<view style="display: flex;" @click="getDetailUrl(item)">
+						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">龙蛇全同号</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
@@ -58,21 +58,24 @@
 					</view>
 					<view style="display: flex; align-items: center; margin-top: 30rpx;">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
-						<view class="text-24-hour">平台将在72小时内完成藏品的验货与入库流程</view>
+						<view class="text-24-hour">支付剩余时间:
+							<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
+							<text v-else>已超时</text>
+						</view>
 					</view>
 					<view class="view-button-box">
-						<label class="label-yellow">去支付</label>
-						<label class="label-white">撤单</label>
+						<label v-if="item.orderStatus==5" class="label-yellow" @click="goPatMargin(item.id)">去支付</label>
+						<label class="label-white" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="tabCode===2">
-					<view style="display: flex;">
-						<image class="image-ls"></image>
+				<view class="view-record-box" v-if="tabCode===1">
+					<view style="display: flex;" @click="getDetailUrl(item)">
+						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="center-style">
 								<view class="view-black">龙蛇全同号</view>
-								<image v-if="index%2===0" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
-								<image v-if="index%2===1" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
+								<image v-if="item.orderType==18" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
+								<image v-if="item.orderType==9" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
 							</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
 							<view class="between-style">
@@ -82,17 +85,13 @@
 							<view class="text-price-black">¥2888.00</view>
 						</view>
 					</view>
-					<view class="view-button-box">
-						<label class="label-yellow">重新发布</label>
-					</view>
 				</view>
 			</view>
 		</z-paging>
-
-
-		<self-confirm ref="customConfirm">
-			由于大盘交易的特殊性，取消订单需要<text style="color:#FF5500">缴纳违约金¥3.5(商品金额*保证金比例)</text>，确定要取消该订单吗？
-		</self-confirm>
+		<!-- 撤单 确认-->
+		<custom-confirm ref="confirmPopDom" title="撤单" @sumitEvent="offShelfHandle">
+			<view style="text-align: center;">是否确定撤单该产品？</view>
+		</custom-confirm>
 	</view>
 </template>
 
@@ -101,15 +100,19 @@
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getOffShelfList, myPublishList, purchaseOrderPage, republish, offShelf, publishOrderMe, deleteShelf, getPurchaseOrderList, grailPage, purchaseOrderList, getOffShelfGrailPage, salesGrailPage } from '@/api/publish/publish.js'
+	import { getUnitByNumType, diffTime } from '@/utils/common.js';
+	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf } from '@/api/publish/publish.js'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
-	const customConfirm = ref(null);
+
+
+	const confirmPopDom = ref(null)
+	const currentId = ref('')
 
 	const tabList = ref([{ name: '在售', code: 0, count: 0 }, { name: '求购', code: 2, count: 0 }, { name: '下架', code: 1, count: 0 }]);
-	const tabSecondList = ref([{ name: '全部', code: 1, count: 0 }, { name: '已发布', code: 2, count: 0 }, { name: '待支付', code: 3, count: 0 }]);
+	const tabSecondList = ref([]);
 	const tabCode = ref(0);
-	const tabSecondCode = ref(0);
+	const tabSecondCode = ref('');
 
 	const pagingPublish = ref(null);
 	const dataList = ref([]);
@@ -121,49 +124,88 @@
 		})
 	};
 
+	const confirmXJ = (id) => {
+		currentId.value = id
+		confirmPopDom.value.open()
+	}
+
+	//下架
+	const offShelfHandle = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await offShelf(currentId.value)
+		confirmPopDom.value.close()
+		if (res.code !== 200) return
+		uni.showToast({
+			title: '下架成功',
+			duration: 2000
+		})
+		setTimeout(() => {
+			pagingPublish.value.reload()
+		}, 700)
+	}
+
+	const goPatMargin = (publishOrderId) => {
+		uni.redirectTo({
+			url: `/pages/publish/goodsDetail/grailConfirm?id=${publishOrderId}`
+		})
+	}
+
+	const getDetailUrl = (item) => {
+		let url = '';
+		if (item.orderType === 9) {
+			url = `/pages/publish/goodsDetail/index?id=${item.id}`;
+		} else if (item.orderType === 18) {
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${item.id}&orderType=18`;
+		} else {
+			url = '';
+		}
+		uni.navigateTo({
+			url: url
+		})
+	};
+
 	const checkTab = (index) => {
 		if (tabCode.value === index) return
 		tabCode.value = index
+		tabSecondCode.value = ''
+		if (tabCode.value == 0) { //在售
+			tabSecondList.value = [];
+		} else if (tabCode.value == 2) { //求购
+			tabSecondList.value = [{ name: '全部', code: '' }, { name: '已发布', code: 0 }, { name: '待支付', code: 5 }];
+		} else if (tabCode.value == 1) { //下架
+			tabSecondList.value = [{ name: '全部', code: '' }, { name: '出售撤单', code: 9 }, { name: '求购撤单', code: 18 }];
+		}
 		pagingPublish.value.reload();
 	}
 	const checkSecondTab = (index) => {
 		if (tabSecondCode.value === index) return
 		tabSecondCode.value = index
+		pagingPublish.value.reload();
 	}
 	const queryList = async (pageNo, pageSize) => {
-		// const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-		// pagingPublish.value.completeByNoMore(newItems, false);
-
-		//  const _map = {
-		// 0: publishOrderMe, //在售
-		// 2: purchaseOrderPage, //求购
-		// 1: getOffShelfList //下架
-		//  }
-
 		let params = {
 			pageNum: pageNo,
 			pageSize: pageSize,
 			isConsign: true
 		}
-
 		let _ajaxUrl = ''
 		if (tabCode.value == 0) {
-			// params.publishOrderStatus = thirdPurchaseValue.value
+			params.publishOrderStatus = tabSecondCode.value
 			params.userId = userId.value
 			_ajaxUrl = salesGrailPage
 		} else if (tabCode.value == 2) { //求购
-			// params.publishOrderStatus = thirdPurchaseValue.value
+			params.publishOrderStatus = tabSecondCode.value
 			params.userId = userId.value
 			_ajaxUrl = grailPage
 		} else if (tabCode.value == 1) { //下架
-			// params.orderType = thirdPurchaseValue.value
+			params.orderType = tabSecondCode.value
 			params.userId = userId.value
 			_ajaxUrl = getOffShelfGrailPage
 		}
 		if (!_ajaxUrl) return
 		uni.showLoading({ title: '' })
 		const res = await _ajaxUrl(params)
-		pagingPublish.value.complete(res.data.rows || [])
+		pagingPublish.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
 		uni.hideLoading()
 	}
 </script>
@@ -267,6 +309,19 @@
 			}
 		}
 
+		.uni-countdown {
+			display: inline-block;
+
+			::v-deep {
+
+				.uni-countdown__number,
+				.uni-countdown__splitor {
+					color: #bf7d2b !important;
+					font-size: 26rpx !important;
+				}
+			}
+		}
+
 		.view-secod-tab {
 			display: flex;
 			width: 100vw;
@@ -320,7 +375,7 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					border: 1rpx solid;
+					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 

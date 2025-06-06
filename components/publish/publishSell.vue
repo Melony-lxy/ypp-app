@@ -19,13 +19,6 @@
 							<view class="text-grey">{{objBody.unit}}</view>
 						</view>
 						<view class="between-style style-line">
-							<view>单价</view>
-							<view class="center-style">
-								<input style="color: #FF5500;" v-model.number="objBody.transactionUnitPrice" type="digit" placeholder="请输入" />
-								<view class="text-grey">¥/{{objBody.unit}}</view>
-							</view>
-						</view>
-						<view class="between-style style-line">
 							<view class="center-style">
 								<view>出售数量</view>
 								<view class="text-grey">&nbsp;库内剩余:{{props.inventoryCount}}{{objBody.unit}}</view>
@@ -40,6 +33,13 @@
 							<view class="center-style">
 								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" />
 								<view class="text-grey">{{objBody.unit}}</view>
+							</view>
+						</view>
+						<view class="between-style style-line">
+							<view>单价</view>
+							<view class="center-style">
+								<input style="color: #FF5500;" v-model.number="objBody.transactionUnitPrice" type="digit" placeholder="请输入" />
+								<view class="text-grey">¥/{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style" style="margin-top: 34rpx; margin-bottom: 222rpx;">

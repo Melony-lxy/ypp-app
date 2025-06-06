@@ -31,11 +31,20 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
 			</view>
-			<view class="view-little-many" style="margin-top: 20rpx;">
-				<view class="view-line-box" @click="clickConsign">
+			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('approve')">
+				<view class="view-line-box" @click="clickConsignApprove">
 					<view class="view-name">
 						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
-						寄售仓库管理
+						操作员管理
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+			</view>
+			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('audit')">
+				<view class="view-line-box" @click="clickConsignAudit">
+					<view class="view-name">
+						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
+						审核员管理
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
@@ -67,6 +76,7 @@
 	import config from '@/config.js';
 	import store from '@/store';
 	const globalConfig = ref(config);
+	const roles = computed(() => store.state.user.roles);
 	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #endif
@@ -159,11 +169,17 @@
 			url: '/pages/user/accountSet/accountAbout'
 		})
 	};
-	const clickConsign = () => {
+	const clickConsignApprove = () => {
 		uni.navigateTo({
-			url: '/pages/audi/consignmentWarehouse/login/login'
+			url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=approve'
 		})
 	};
+	const clickConsignAudit = () => {
+		uni.navigateTo({
+			url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=audit'
+		})
+	};
+	
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1

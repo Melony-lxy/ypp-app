@@ -1,16 +1,17 @@
 <template>
 	<view class="view-login">
 		<view class="view-750-page">
-			<image class="image-close" @click="clickBack" src="/static/images/head/close_grey.png"></image>
 			<view class="view-tu-box">
-				<image style="width: 140rpx; height: 140rpx;" src="/static/images/audit/ypp-tubiao.png"></image>
-				<text class="text-glht">管理后台</text>
+				<image class="image-back" src="/static/images/head/back_image.png"></image>
+				<text class="text-glht">设置寄售仓库密码</text>
 			</view>
-			<view class="text-bt">账户</view>
-			<input class="input-shu" placeholder="请输入账户名" />
+			<view class="text-bt">旧密码</view>
+			<input class="input-shu" maxlength="18" type="safe-password" placeholder="请输入账户名" />
 			<view class="text-bt">密码</view>
-			<input class="input-shu" placeholder="请输入密码" />
-			<label class="label-dl" @click="clickLogin">登录</label>
+			<input class="input-shu" maxlength="18" type="safe-password" placeholder="请输入密码" />
+			<view class="text-bt">确认密码</view>
+			<input class="input-shu" maxlength="18" type="safe-password" placeholder="请输入密码" />
+			<label class="label-dl" @click="clickLogin">确定</label>
 		</view>
 	</view>
 </template>
@@ -24,8 +25,8 @@
 	};
 	const clickLogin = () => {
 		uni.reLaunch({
-			// url: '/pages/audi/consignmentWarehouse/consignList/consignList?auditType=approve'
-			url: '/pages/audi/consignmentWarehouse/consignList/consignList?auditType=audit'
+			url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=approve'
+			// url: '/pages/audi/consignmentWarehouse/consignList/consignList?auditType=audit'
 		})
 	}
 </script>
@@ -45,27 +46,30 @@
 			height: 100vh;
 			display: flex;
 			flex-direction: column;
+			padding-top: 126rpx;
 			// border: 1rpx solid;
 
-			.image-close {
-				width: 36rpx;
-				height: 36rpx;
-				margin-left: 40rpx;
-				margin-top: 114rpx;
-			}
+
 
 			.view-tu-box {
 				display: flex;
 				align-items: center;
-				flex-direction: column;
-				margin-top: 48rpx;
+				justify-content: center;
+				flex-direction: row;
+				position: relative;
+
+				.image-back {
+					width: 48rpx;
+					height: 48rpx;
+					position: absolute;
+					left: 16rpx;
+				}
 
 				.text-glht {
-					font-weight: 300;
-					font-size: 28rpx;
-					color: #656565;
-					line-height: 40rpx;
-					margin-top: 8rpx;
+					font-weight: 500;
+					font-size: 34rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
 				}
 			}
 
@@ -108,7 +112,7 @@
 			.label-dl {
 				width: 670rpx;
 				height: 104rpx;
-				background: #0F6EFF;
+				background: #FFC400;
 				border-radius: 52rpx;
 				font-weight: 600;
 				font-size: 36rpx;

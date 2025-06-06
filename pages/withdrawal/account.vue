@@ -16,7 +16,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { balanceQuery } from '@/api/pay/pay.js'
 import store from '@/store';
 const userId = computed(() => store.state.user.userId);

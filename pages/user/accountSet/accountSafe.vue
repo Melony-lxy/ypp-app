@@ -41,6 +41,11 @@
 				<text class="text-name">注销账号</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
+			
+			<view class="view-out" @click="changePassword">
+				<text class="text-name">寄售仓库密码</text>
+				<image class="image-enter" src="/static/images/user/enter.png"></image>
+			</view>
 		</view>
 
 
@@ -139,6 +144,11 @@
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
 		});
+	};
+	const changePassword = () => {
+		uni.navigateTo({
+			url: '/pages/audit/consignmentWarehouse/changePassword/changePassword'
+		})
 	};
 
 	const jumpCancelUser = () => {

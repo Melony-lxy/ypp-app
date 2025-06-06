@@ -90,13 +90,6 @@
 						</view>
 					</view>
 					<view class="cell-row">
-						<view class="label">单价</view>
-						<view class="value ver-mid">
-							<input style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" v-model.number="normalOtherData.transactionUnitPrice" placeholder="请输入">
-							<text style="color: #ABABAB;" v-if="normalOtherData.unit">¥/{{ normalOtherData.unit }}</text>
-						</view>
-					</view>
-					<view class="cell-row">
 						<view class="label">数量</view>
 						<view class="value ver-mid">
 							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.identifyQuantity" placeholder="请输入大于0的整数">
@@ -108,6 +101,13 @@
 						<view class="value ver-mid">
 							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入">
 							<text> {{ normalOtherData.unit }}</text>
+						</view>
+					</view>
+					<view class="cell-row">
+						<view class="label">单价</view>
+						<view class="value ver-mid">
+							<input style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" v-model.number="normalOtherData.transactionUnitPrice" placeholder="请输入">
+							<text style="color: #ABABAB;" v-if="normalOtherData.unit">¥/{{ normalOtherData.unit }}</text>
 						</view>
 					</view>
 					<block v-if="normalOtherData.identifyQuantity &&  normalOtherData.transactionUnitPrice">
