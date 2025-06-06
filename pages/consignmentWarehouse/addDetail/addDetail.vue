@@ -122,16 +122,6 @@
 	import { inDetail } from '@/api/publish/publish.js';
 	const dataObj = ref(null);
 	const consignStatus = ref(0);
-	const imageMap = ref({
-		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
-		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
-	});
-	const imageZhangMap = ref({
-		55: '/static/images/consignmentWarehouse/yi-ruku.png',
-		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
-	});
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}

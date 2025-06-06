@@ -17,8 +17,8 @@
 						<view class="view-little-grey">2025-06-01 23:16:15</view>
 					</view>
 				</view>
-				<image v-if="[53,55,59].includes(53)" class="image-zhang" :src="imageZhangMap[53]" mode="heightFix"></image>
-				<image v-if="[50,51,52,53].includes(53)" class="image-left-tou" :src="imageMap[53]" mode="heightFix"></image>
+				<!-- <image v-if="[53,55,59].includes(53)" class="image-zhang" :src="imageZhangMap[53]" mode="heightFix"></image>
+				<image v-if="[50,51,52,53].includes(53)" class="image-left-tou" :src="imageMap[53]" mode="heightFix"></image> -->
 				<view v-if="[52].includes(52)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 			</view>
 			<view class="view-mx-box">
@@ -242,23 +242,23 @@
 
 	const quantity = ref(0);
 
-	const imageMap = ref({
-		50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
-		52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
-		53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
-		60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
-		61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
-		62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
-		63: '/static/images/consignmentWarehouse/wai-youji-zhong.png',
-		65: '/static/images/consignmentWarehouse/wai-yi-qianshou.png',
-		66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
-	});
-	const imageZhangMap = ref({
-		55: '/static/images/consignmentWarehouse/yi-ruku.png',
-		59: '/static/images/consignmentWarehouse/yi-quxiao.png',
-		67: '/static/images/consignmentWarehouse/yi-tihuo.png'
-	});
+	// const imageMap = ref({
+	// 	50: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+	// 	51: '/static/images/consignmentWarehouse/wai-fahuo-zhong.png',
+	// 	52: '/static/images/consignmentWarehouse/wai-dai-fahuo.png',
+	// 	53: '/static/images/consignmentWarehouse/wai-shenhe-jieshu.png',
+	// 	60: '/static/images/consignmentWarehouse/wai-dai-yuyue.png',
+	// 	61: '/static/images/consignmentWarehouse/wai-dai-wancheng.png',
+	// 	62: '/static/images/consignmentWarehouse/wai-dai-youji.png',
+	// 	63: '/static/images/consignmentWarehouse/wai-youji-zhong.png',
+	// 	65: '/static/images/consignmentWarehouse/wai-yi-qianshou.png',
+	// 	66: '/static/images/consignmentWarehouse/wai-dai-tihuo.png',
+	// });
+	// const imageZhangMap = ref({
+	// 	55: '/static/images/consignmentWarehouse/yi-ruku.png',
+	// 	59: '/static/images/consignmentWarehouse/yi-quxiao.png',
+	// 	67: '/static/images/consignmentWarehouse/yi-tihuo.png'
+	// });
 
 	const clickAdd = (item) => {
 		quantity.value++;

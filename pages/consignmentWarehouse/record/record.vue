@@ -6,14 +6,18 @@
 				<view class="view-tou-name">记录</view>
 			</view>
 			<view class="view-xuan">
-				<!-- <view class="view-xuan-box" @click="checkTab(0)">
+				<view class="view-xuan-box" @click="checkTab(0)">
 					<view :class="xuanType===0?'view-xuan-name':'view-no-xuan-name'">入库记录</view>
 					<view :class="xuanType===0?'view-yellow':'view-no-yellow'"></view>
 				</view>
 				<view class="view-xuan-box" @click="checkTab(1)">
 					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
 					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
-				</view> -->
+				</view>
+				<view class="view-xuan-box" @click="checkTab(2)">
+					<view :class="xuanType===2?'view-xuan-name':'view-no-xuan-name'">交易记录</view>
+					<view :class="xuanType===2?'view-yellow':'view-no-yellow'"></view>
+				</view>
 			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingRecord" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
@@ -35,13 +39,21 @@
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="[53,55,59].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
-					<image v-if="[50,51,52,53].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[56].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
+					<view v-if="[50,51,52,53,54,55].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>
+						{{textMap[item.consignStatus]}}
+					</view>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
+					<view v-if="[55].includes(item.consignStatus)" class="text-24-hour">*审核已完成，稍后货品会完成入库</view>
+					<view v-if="[53].includes(item.consignStatus)" class="text-24-hour">*货品有部分退货，请点击查看详情</view>
+					<view v-if="[54].includes(item.consignStatus)" class="text-24-hour">*货品未通过审核已全部退回，请点击查看详</view>
 					<view class="view-button-box">
-						<label v-if="[51,55].includes(item.consignStatus)" class="label-yellow" @click="viewLogisticsTrail(item)">查看物流</label>
-						<label v-if="[0,50].includes(item.consignStatus)" class="label-yellow" @click="jumpWantFahuo(item)">去发货</label>
-						<label v-if="[0,50].includes(item.consignStatus)" class="label-white" @click="cancleAdd(item.publishId)">取消</label>
+						<label v-if="[53,54].includes(item.consignStatus)" class="label-yellow">确认收货</label>
+						<label v-if="[51].includes(item.consignStatus)" class="label-yellow" @click="viewLogisticsTrail(item)">查看物流</label>
+						<label v-if="[50].includes(item.consignStatus)" class="label-yellow" @click="jumpWantFahuo(item)">去发货</label>
+						<label v-if="[50].includes(item.consignStatus)" class="label-white" @click="cancleAdd(item.publishId)">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
@@ -54,7 +66,8 @@
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="[67].includes(item.consignStatus)" class="image-zhang" :src="imageZhangMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[56].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
 					<image v-if="[60,61,62,63,65,66,67].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
 					<view v-if="[66].includes(item.consignStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime}}</view>
 					<view v-if="[63].includes(item.consignStatus)" class="text-24-hour">已发货</view>
@@ -101,32 +114,24 @@ consignStatus
 		52: '/static/images/consignmentWarehouse/left-gth.png',
 		53: '/static/images/consignmentWarehouse/left-gth.png',
 		54: '/static/images/consignmentWarehouse/left-car.png',
-		55: '/static/images/consignmentWarehouse/left-car.png',
-		56: '/static/images/consignmentWarehouse/left-clock.png',
-		59: '/static/images/consignmentWarehouse/left-clock.png'
+		55: '/static/images/consignmentWarehouse/left-car.png'
 	});
 
 	const colorMap = ref({
-		151: '#FFC400',
-		152: '#FFC400',
-		153: '#FF5500',
-		154: '#FF5500',
-		156: '#FF5500',
-		251: '#FFC400',
-		252: '#FFC400',
-		253: '#FFC400',
-		262: '#0ECBB3',
+		50: '#FF5500',
+		51: '#FFC400',
+		52: '#FFC400',
+		53: '#FF5500',
+		54: '#FF5500',
+		55: '#FFC400'
 	});
 	const textMap = ref({
-		151: '发货中',
-		152: '审核中',
-		153: '部分退货',
-		154: '待退货',
-		156: '退货中',
-		251: '发货中',
-		252: '审核中',
-		253: '审核中',
-		262: '审核结束',
+		50: '待发货',
+		51: '发货中',
+		52: '审核中',
+		53: '部分退货',
+		54: '待退货',
+		55: '入库中'
 	});
 
 	const checkTab = (type) => {
@@ -186,8 +191,6 @@ consignStatus
 					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
 					p.productName = recordInItemList[0].productName;
 					p.trackingCompany = p.trackingCompany || '';
-					p.count = recordInItemList.reduce((sum, item) => sum + item.count, 0);
-					p.tagName = recordInItemList.map(item => item.tagName).join('、');
 				})
 				pagingRecord.value.completeByNoMore(recordInList, true);
 			}).catch(res => {
@@ -374,11 +377,25 @@ consignStatus
 					top: 32rpx;
 				}
 
-				.image-left-tou {
+				.view-left-tou {
 					height: 48rpx;
+					border-radius: 12rpx 0rpx 12rpx 0rpx;
+					padding: 0 12rpx;
+					display: inline-flex;
+					align-items: center;
 					position: absolute;
 					left: 0;
 					top: 0;
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FFFFFF;
+					line-height: 24rpx;
+
+					.image-left-tou {
+						width: 28rpx;
+						height: 28rpx;
+						margin-right: 6rpx;
+					}
 				}
 
 				.view-button-box {
