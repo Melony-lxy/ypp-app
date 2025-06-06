@@ -42,9 +42,9 @@
 					<view v-if="[157].includes(item.approveStatus)" class="text-24-hour">*用户签收</view>
 					<view v-if="[158].includes(item.approveStatus)" class="text-24-hour">*超时系统自动签收</view>
 					<view class="view-button-box">
-						<button class="label-blue" v-if="[151].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">开始审核</button>
+						<button class="label-blue" v-if="[151].includes(item.approveStatus)" @click="openBeginAudit">开始审核</button>
 						<button class="label-blue" v-if="[151,156].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
-						<button class="label-blue" v-if="[153,154].includes(item.approveStatus)">去退货</button>
+						<button class="label-blue" v-if="[153,154].includes(item.approveStatus)" @click="openDeliverGoods">去退货</button>
 						<button class="label-blue" v-if="[152].includes(item.approveStatus)&&[252].includes(item.auditStatus)">重新审核</button>
 					</view>
 				</view>
@@ -66,15 +66,36 @@
 					<view v-if="[52].includes(item.auditStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
 						<button class="label-blue" v-if="[251].includes(item.auditStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
-						<button class="label-blue" v-if="[252].includes(item.auditStatus)">同意入库</button>
-						<button class=" label-white" v-if="[252].includes(item.auditStatus)">拒绝</button>
+						<button class="label-blue" v-if="[252].includes(item.auditStatus)" @click="customConfirmAdd.open()">同意入库</button>
+						<button class=" label-white" v-if="[252].includes(item.auditStatus)" @click="openRejectAudit">拒绝</button>
 					</view>
 				</view>
 			</view>
 		</z-paging>
-
+		<beginAudit v-if="ifBeginAudit" @close="closeBeginAudit" />
+		<rejectAudit v-if="ifRejectAudit" @close="closeRejectAudit" />
+		<deliverGoods v-if="ifDeliverGoods" @close="closeDeliverGoods" />
 		<self-confirm ref="customConfirm" title="退出账户" @sumitEvent="confirmQuit">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定退出账户？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmAdd" title="同意入库">
+			<view class="view-qd-box">
+				<view class="view-grey-box">
+					<view class="center-style">
+						<view >
+							<view class="text-grey">标签:</view>
+							<view class="text-black">通货散对</view>
+							<view class="text-black">标十对(非尾41)</view>
+						</view>
+						<view class="shu-center-style" style="margin-left: 20rpx;">
+							<view class="text-grey">入库数量:</view>
+							<view class="text-black">8对</view>
+							<view class="text-black">8对</view>
+						</view>
+					</view>
+				</view>
+				<view class="text-sfqd">是否确定入库已审核的数据？</view>
+			</view>
 		</self-confirm>
 	</view>
 </template>
@@ -106,6 +127,9 @@ auditStatus
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { approveList, auditList } from '@/api/publish/publish.js';
+	import beginAudit from '../components/beginAudit.vue';
+	import rejectAudit from '../components/rejectAudit.vue';
+	import deliverGoods from '../components/deliverGoods.vue';
 
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
@@ -114,7 +138,29 @@ auditStatus
 	const tabCode = ref(0);
 	const auditType = ref('approve');
 
-	const customConfirm = ref(null)
+	const customConfirm = ref(null);
+	const customConfirmAdd = ref(null);
+	const ifBeginAudit = ref(false);
+	const openBeginAudit = () => {
+		ifBeginAudit.value = true;
+	}
+	const closeBeginAudit = () => {
+		ifBeginAudit.value = false;
+	}
+	const ifRejectAudit = ref(false);
+	const openRejectAudit = () => {
+		ifRejectAudit.value = true;
+	}
+	const closeRejectAudit = () => {
+		ifRejectAudit.value = false;
+	}
+	const ifDeliverGoods = ref(false);
+	const openDeliverGoods = () => {
+		ifDeliverGoods.value = true;
+	}
+	const closeDeliverGoods = () => {
+		ifDeliverGoods.value = false;
+	}
 
 	const imageMap = ref({
 		151: '/static/images/consignmentWarehouse/left-car.png',
@@ -241,7 +287,7 @@ auditStatus
 	.center-style {
 		display: flex;
 		align-items: center;
-		justify-content: center;
+		// justify-content: center;
 	}
 
 	.shu-center-style {
@@ -466,6 +512,38 @@ auditStatus
 			}
 
 
+		}
+
+		.view-qd-box {
+			.view-grey-box {
+				padding: 28rpx 16rpx 30rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+
+				.text-grey {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+				}
+
+				.text-black {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+					margin-top: 20rpx;
+				}
+
+			}
+
+			.text-sfqd {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+				margin-top: 36rpx;
+			}
 		}
 	}
 </style>
