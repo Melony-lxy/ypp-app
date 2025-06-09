@@ -21,7 +21,7 @@
 			</template>
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box" v-if="auditType === 'approve'">
-					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
+					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
@@ -36,20 +36,21 @@
 						<image class="image-left-tou" :src="imageMap[item.approveStatus]"></image>
 						{{textMap[item.approveStatus]}}
 					</view>
-					<view v-if="[152].includes(item.approveStatus)&&[252].includes(item.auditStatus)" class="text-24-hour">*审核人员已拒，请重新操作</view>
+					<view v-if="[152].includes(item.approveStatus)&&[262].includes(item.auditStatus)" class="text-24-hour">*审核人员已拒，请重新操作</view>
 					<view v-if="[153].includes(item.approveStatus)" class="text-24-hour">*货品有部分退货</view>
 					<view v-if="[154].includes(item.approveStatus)" class="text-24-hour">*货品需全部退货</view>
 					<view v-if="[157].includes(item.approveStatus)" class="text-24-hour">*用户签收</view>
 					<view v-if="[158].includes(item.approveStatus)" class="text-24-hour">*超时系统自动签收</view>
 					<view class="view-button-box">
-						<button class="label-blue" v-if="[151].includes(item.approveStatus)" @click="openBeginAudit">开始审核</button>
-						<button class="label-blue" v-if="[151,156].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
-						<button class="label-blue" v-if="[153,154].includes(item.approveStatus)" @click="openDeliverGoods">去退货</button>
-						<button class="label-blue" v-if="[152].includes(item.approveStatus)&&[252].includes(item.auditStatus)">重新审核</button>
+						<button class="label-blue" v-if="[151].includes(item.approveStatus)" @click="openBeginAudit(item.publishId)">提交审核</button>
+						<button class="label-blue" v-if="[156].includes(item.approveStatus)" @click="viewLogisticsTrailTh(item)">查看物流</button>
+						<button class="label-blue" v-if="[153,154].includes(item.approveStatus)" @click="openDeliverGoods(item.publishId)">去退货</button>
+						<button class="label-blue" v-if="[152].includes(item.approveStatus)&&[262].includes(item.auditStatus)" @click="renewBeginAudit(item.publishId)">重新审核</button>
+						<button class="label-white" v-if="[151].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="auditType === 'audit'">
-					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
+					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
@@ -65,32 +66,27 @@
 					</view>
 					<view v-if="[52].includes(item.auditStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view class="view-button-box">
-						<button class="label-blue" v-if="[251].includes(item.auditStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
-						<button class="label-blue" v-if="[252].includes(item.auditStatus)" @click="customConfirmAdd.open()">同意入库</button>
-						<button class=" label-white" v-if="[252].includes(item.auditStatus)" @click="openRejectAudit">拒绝</button>
+						<button class="label-white" v-if="[251].includes(item.auditStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
+						<button class="label-blue" v-if="[252].includes(item.auditStatus)" @click="openConfirmAdd(item.consignCategoryCountDTOList,item.publishId)">同意</button>
+						<button class=" label-white" v-if="[252].includes(item.auditStatus)" @click="openRejectAudit(item.publishId)">拒绝</button>
 					</view>
 				</view>
 			</view>
 		</z-paging>
-		<beginAudit v-if="ifBeginAudit" @close="closeBeginAudit" />
-		<rejectAudit v-if="ifRejectAudit" @close="closeRejectAudit" />
-		<deliverGoods v-if="ifDeliverGoods" @close="closeDeliverGoods" />
-		<self-confirm ref="customConfirm" title="退出账户" @sumitEvent="confirmQuit">
-			<view style="width: 100%; display: flex; justify-content: center;">是否确定退出账户？</view>
-		</self-confirm>
-		<self-confirm ref="customConfirmAdd" title="同意入库">
+		<beginAudit v-if="ifBeginAudit" :ifFirst="ifFirst" :publishId="publishId" @close="closeBeginAudit" @reloadPage="reloadMethod" />
+		<rejectAudit v-if="ifRejectAudit" :publishId="publishId" @close="closeRejectAudit" @reloadPage="reloadMethod" />
+		<deliverGoods v-if="ifDeliverGoods" :publishId="publishId" @close="closeDeliverGoods" @reloadPage="reloadMethod" />
+		<self-confirm ref="customConfirmAdd" title="同意入库" @sumitEvent="confirmAdd">
 			<view class="view-qd-box">
 				<view class="view-grey-box">
 					<view class="center-style">
-						<view >
+						<view>
 							<view class="text-grey">标签:</view>
-							<view class="text-black">通货散对</view>
-							<view class="text-black">标十对(非尾41)</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.tagName}}</view>
 						</view>
-						<view class="shu-center-style" style="margin-left: 20rpx;">
+						<view class="shu-center-style" style="margin-left: 50rpx;">
 							<view class="text-grey">入库数量:</view>
-							<view class="text-black">8对</view>
-							<view class="text-black">8对</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -119,14 +115,15 @@ auditStatus
     CONSIGN_AUDIT_AUDITING(252, "审核中", "可操作：同意入库｜拒绝", 252),
     CONSIGN_AUDIT_REFUSE(262, "审核中", "拒绝后等待操作人员重新审核", 252),
     //审核后有三种情况
-    CONSIGN_AUDIT_OVER(253, "审核结束", "同意入库-入库成功", 0), -->
+    CONSIGN_AUDIT_OVER(253, "审核结束", "同意入库-入库成功", 0), 
+-->
 
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { approveList, auditList } from '@/api/publish/publish.js';
+	import { approveList, auditList, auditAgree } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
@@ -138,24 +135,53 @@ auditStatus
 	const tabCode = ref(0);
 	const auditType = ref('approve');
 
-	const customConfirm = ref(null);
+	const publishId = ref('');
+
 	const customConfirmAdd = ref(null);
+	const consignCategoryCountDTOList = ref([]);
+	const openConfirmAdd = (consignCategoryCountDTOTempList, id) => {
+		consignCategoryCountDTOList.value = consignCategoryCountDTOTempList;
+		publishId.value = id;
+		customConfirmAdd.value.open();
+	}
+	const confirmAdd = () => {
+		auditAgree({ publishId: publishId.value }).then(res => {
+			customConfirmAdd.value.close();
+			pagingRecord.value.reload();
+		})
+
+	}
+
 	const ifBeginAudit = ref(false);
-	const openBeginAudit = () => {
+	const ifFirst = ref(true);
+	const openBeginAudit = (id) => {
+		publishId.value = id;
+		ifFirst.value = true;
+		ifBeginAudit.value = true;
+	}
+	const renewBeginAudit = (id) => {
+		publishId.value = id;
+		ifFirst.value = false;
 		ifBeginAudit.value = true;
 	}
 	const closeBeginAudit = () => {
 		ifBeginAudit.value = false;
 	}
+	const reloadMethod = () => {
+		pagingRecord.value.reload();
+	}
+
 	const ifRejectAudit = ref(false);
-	const openRejectAudit = () => {
+	const openRejectAudit = (id) => {
+		publishId.value = id;
 		ifRejectAudit.value = true;
 	}
 	const closeRejectAudit = () => {
 		ifRejectAudit.value = false;
 	}
 	const ifDeliverGoods = ref(false);
-	const openDeliverGoods = () => {
+	const openDeliverGoods = (id) => {
+		publishId.value = id;
 		ifDeliverGoods.value = true;
 	}
 	const closeDeliverGoods = () => {
@@ -170,8 +196,8 @@ auditStatus
 		156: '/static/images/consignmentWarehouse/left-car.png',
 		251: '/static/images/consignmentWarehouse/left-car.png',
 		252: '/static/images/consignmentWarehouse/left-clock.png',
-		253: '/static/images/consignmentWarehouse/left-clock.png',
-		262: '/static/images/consignmentWarehouse/left-guanbi.png',
+		253: '/static/images/consignmentWarehouse/left-guanbi',
+		262: '/static/images/consignmentWarehouse/left-clock.png',
 	});
 
 	const colorMap = ref({
@@ -182,8 +208,8 @@ auditStatus
 		156: '#FF5500',
 		251: '#FFC400',
 		252: '#FFC400',
-		253: '#FFC400',
-		262: '#0ECBB3',
+		253: '#0ECBB3',
+		262: '#FFC400 ',
 	});
 	const textMap = ref({
 		151: '发货中',
@@ -193,8 +219,8 @@ auditStatus
 		156: '退货中',
 		251: '发货中',
 		252: '审核中',
-		253: '审核中',
-		262: '审核结束',
+		253: '审核结束',
+		262: '审核中',
 	});
 
 	const checkTab = (code) => {
@@ -203,29 +229,23 @@ auditStatus
 	}
 
 	const clickQuit = () => {
-		customConfirm.value.open();
-	}
-	const confirmQuit = () => {
-		uni.switchTab({
-			url: '/pages/mine/mine'
-		})
+		uni.navigateBack({ delta: 1 })
 	}
 
 	const viewLogisticsTrail = (item) => {
-		let trackingCompany = 'shunfeng';
-		let trackingNumbers = 'SF0282831574164';
-		let toAddress = '北京';
-		let phone = '15560005678';
+		let trackingCompany = '';
+		let trackingNumbers = item.trackingNumber || '';
+		let toAddress = item.consignReceiverAddress || '';
+		let phone = item.consignReceiverPhone || '';
+		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
+		uni.navigateTo({ url })
+	}
 
-		// let trackingCompany='shunfeng';
-		// let trackingNumbers='SF0282831574164';
-		// let toAddress='';
-		// let phone='';
-
-		// let trackingCompany = item.trackingCompany;
-		// let trackingNumbers = item.trackingNumbers;
-		// let toAddress = item.toAddress;
-		// let phone = item.phone;
+	const viewLogisticsTrailTh = (item) => {
+		let trackingCompany = '';
+		let trackingNumbers = item.returnTrackingNumber || '';
+		let toAddress = item.returnAddress || '';
+		let phone = item.returnPhone || '';
 		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
 		uni.navigateTo({ url })
 	}
@@ -236,9 +256,9 @@ auditStatus
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}
-	const jumpRecordInDetail = (id) => {
+	const jumpRecordDetail = (id) => {
 		uni.navigateTo({
-			url: '/pages/audit/consignmentWarehouse/consignDetail/consignDetail'
+			url: `/pages/audit/consignmentWarehouse/consignDetail/consignDetail?publishId=${id}&auditType=${auditType.value}`
 		})
 	}
 

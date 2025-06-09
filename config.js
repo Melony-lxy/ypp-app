@@ -3,9 +3,9 @@ const config = {
 
 	// #ifdef APP-PLUS||APP-HARMONY
 	//测试环境url地址
-	baseUrl: 'http://1.15.232.172:8080',
+	// baseUrl: 'http://1.15.232.172:8080',
 	//正式环境url地址
-	// baseUrl: 'https://yipinhui.shop/behind',
+	baseUrl: 'https://yipinhui.shop/behind',
 	// #endif
 
 	// #ifdef H5
@@ -15,7 +15,7 @@ const config = {
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.5.1",
+		appVersion: "1.5.2",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",

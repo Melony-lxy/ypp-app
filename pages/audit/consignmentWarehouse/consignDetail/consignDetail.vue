@@ -9,52 +9,67 @@
 		<view class="view-body">
 			<view class="view-record-box">
 				<view style="display: flex;">
-					<image class="image-ls" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg"></image>
+					<image class="image-ls" :src="imageUrl"></image>
 					<view style="display: flex; flex-direction: column;">
-						<view class="view-black">龙/蛇全同号</view>
-						<view class="view-grey">数量:4对</view>
-						<view class="view-grey">标签:通货散对</view>
+						<view class="view-black">{{productName}}</view>
+						<view class="view-grey" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
+							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
+						</view>
 						<view class="view-little-grey">2025-06-01 23:16:15</view>
 					</view>
 				</view>
-				<!-- <image v-if="[53,55,59].includes(53)" class="image-zhang" :src="imageZhangMap[53]" mode="heightFix"></image>
-				<image v-if="[50,51,52,53].includes(53)" class="image-left-tou" :src="imageMap[53]" mode="heightFix"></image> -->
+				<image v-if="auditType==='approve'&&[155,157,158].includes(approveStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+				<view v-if="auditType==='approve'&&[151,152,153,154,156].includes(approveStatus)" class="view-left-tou" :style="{background: colorMap[approveStatus]}">
+					<image class="image-left-tou" :src="imageMap[approveStatus]"></image>
+					{{textMap[approveStatus]}}
+				</view>
+				<view v-if="auditType==='audit'&&[251,252,253,262].includes(auditStatus)" class="view-left-tou" :style="{background: colorMap[auditStatus]}">
+					<image class="image-left-tou" :src="imageMap[auditStatus]"></image>
+					{{textMap[auditStatus]}}
+				</view>
 				<view v-if="[52].includes(52)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 			</view>
-			<view class="view-mx-box">
-				<view class="text-zmx">总明细</view>
-				<view class="text-sl">总数量:10对 实际入库数量:8对</view>
-				<view class="text-thsl">退回数量:2对</view>
+			<view class="view-mx-box" v-if="auditRefusalReason||auditRefusalReason2">
+				<view class="center-style">
+					<image style="width: 44rpx; height: 32rpx;" src="/static/images/consignmentWarehouse/detail-tou.png"></image>
+					<view class="text-zmx">审核人员拒绝原因如下</view>
+				</view>
+				<view class="text-sl" v-if="auditRefusalReason">{{auditRefusalReason}}</view>
+				<image v-if="auditRefusalImages" class="image-reject" :src="auditRefusalImages"></image>
+				<view class="text-sl" v-if="auditRefusalReason2">{{auditRefusalReason2}}</view>
+				<image v-if="auditRefusalImages2" class="image-reject" :src="auditRefusalImages2"></image>
 			</view>
 			<view class="view-record-box">
 				<view class="center-style">
-					<image class="image-avatar" src="/static/images/profile.png"></image>
+					<image class="image-avatar" :src="userInfo?.avatar"></image>
 					<view>
-						<view class="text-user-name">用户名称9866</view>
+						<view class="text-user-name">{{userInfo?.userName}}</view>
 						<image class="bussiness-iamge" :src="1===1 ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 					</view>
 				</view>
 				<view class="title-name" style="margin-top: 20rpx;">
 					入库明细
 				</view>
+				<view class="view-tab-box" style="background: #F8F8F8; margin-top: 16rpx;">
+					<view class="view-tab-ge">
+						<view class="text-grey">标签</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.tagName}}</view>
+					</view>
+					<view class="view-tab-ge">
+						<view class="text-grey">总数量</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.count}}{{tagVo.unit}}</view>
+					</view>
+					<view class="view-tab-ge">
+						<view class="text-grey">合格数量</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveQualifiedCount}}{{tagVo.unit}}</view>
+					</view>
+					<view class="view-tab-ge">
+						<view class="text-grey">不合格数量</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveNoQualifiedCount||0}}{{tagVo.unit}}</view>
+					</view>
+				</view>
 				<view class="view-grey-box">
 					<view class="between-style">
-						<view>标签:</view>
-						<view class="text-black">通货散对</view>
-					</view>
-					<view class="between-style" style="margin-top: 32rpx;">
-						<view>总数量:</view>
-						<view class="text-black">8对</view>
-					</view>
-					<view class="between-style text-yellow" style="margin-top: 32rpx;">
-						<view>合格数量:</view>
-						<view>6对</view>
-					</view>
-					<view class="between-style text-red" style="margin-top: 32rpx;">
-						<view>不合格数量:</view>
-						<view>2对</view>
-					</view>
-					<view class="between-style" style="margin-top: 32rpx;">
 						<view>创建时间:</view>
 						<view class="text-black">2025-05-21 12:20:20</view>
 					</view>
@@ -65,96 +80,284 @@
 					<view class="between-style" style="margin-top: 32rpx;">
 						<view>订单编号：</view>
 						<view class="center-style">
-							<view>8123456783828474858&nbsp;|&nbsp;</view>
-							<view class="text-black">复制</view>
+							<view>{{publishOrderNo}}&nbsp;|&nbsp;</view>
+							<view class="text-black" @click="copyClipboar(publishOrderNo)">复制</view>
 						</view>
 					</view>
 				</view>
-				<view class="title-name" style="margin-top: 20rpx;">
-					已上传图片
-				</view>
-				<view class="center-style" style="margin-top: 16rpx;">
-					<image style="width: 134rpx; height: 134rpx; border-radius: 12rpx; border: 1rpx solid;"></image>
-				</view>
-				<view class="title-name" style="margin-top: 20rpx;">
-					备注
-				</view>
-				<view class="text-bznr">
-					操作人员填写的内容
-				</view>
+				<template v-if="approveRemark||approveRemark2">
+					<view class="title-name" style="margin-top: 20rpx;">
+						操作人员意见
+					</view>
+					<view class="text-sl" v-if="approveRemark">{{approveRemark}}</view>
+					<image v-if="approveImages" class="image-reject" :src="approveImages"></image>
+					<view class="text-sl" v-if="approveRemark2">{{approveRemark2}}</view>
+					<image v-if="approveImages2" class="image-reject" :src="approveImages2"></image>
+				</template>
 			</view>
-			<view class="view-record-box">
+			<view class="view-record-box" v-if="returnTrackingNumber">
 				<view class="between-style">
 					<view class="title-name">
 						退货明细
 					</view>
-					<view class="text-zdqs">用户自动签收</view>
+					<view v-if="[157].includes(approveStatus)" class="text-zdqs">用户自动签收</view>
+					<view v-if="[158].includes(approveStatus)" class="text-zdqs">*超时系统自动签收</view>
+				</view>
+				<view class="view-tab-box" style="background: #F8F8F8; margin-top: 16rpx;">
+					<view class="view-tab-ge">
+						<view class="text-grey">标签</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.tagName}}</view>
+					</view>
+					<view class="view-tab-ge">
+						<view class="text-grey">退货数量</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveNoQualifiedCount||0}}{{tagVo.unit}}</view>
+					</view>
 				</view>
 				<view class="view-grey-box">
-					<view class="center-style">
-						<view>标签:</view>
-						<view class="text-black">通货散对</view>
-						<view style="margin-left: 44rpx;">退货数量:</view>
-						<view class="text-black">8对</view>
-					</view>
-					<view class="between-style" style="margin-top: 34rpx;">
+					<view class="between-style">
 						<view>快递单号：</view>
 						<view class="center-style">
-							<view>8123456783828474858&nbsp;|&nbsp;</view>
-							<view class="text-black">复制</view>
+							<view>{{returnTrackingNumber}}&nbsp;|&nbsp;</view>
+							<view class="text-black" @click="copyClipboar(returnTrackingNumber)">复制</view>
 						</view>
 					</view>
 				</view>
 				<view class="title-name" style="margin-top: 20rpx;">
 					已上传图片
 				</view>
-				<view class="center-style" style="margin-top: 16rpx;">
-					<image style="width: 134rpx; height: 134rpx; border-radius: 12rpx; border: 1rpx solid;"></image>
-				</view>
+				<image v-if="returnImages" class="image-reject" :src="returnImages"></image>
 			</view>
-			<view class="button-big">
-				<button :disabled="false">退货发货</button>
+			<view class="button-big" v-if="auditType==='approve'">
+				<view class="between-style" style="width: 100%;">
+					<label class="label-white" v-if="[151].includes(approveStatus)" @click="viewLogisticsTrail()">查看物流</label>
+					<label class="label-blue" v-if="[151].includes(approveStatus)" @click="openBeginAudit()">提交审核</label>
+					<label class="label-blue-big" v-if="[156].includes(approveStatus)" @click="viewLogisticsTrailTh()">查看物流</label>
+					<label class="label-blue-big" v-if="[153,154].includes(approveStatus)" @click="openDeliverGoods()">去退货</label>
+					<label class="label-blue-big" v-if="[152].includes(approveStatus)&&[262].includes(auditStatus)" @click="renewBeginAudit()">重新审核</label>
+				</view>
+				<view class="text-ts">*工作人员需在72小时内完成全部审核</view>
+			</view>
+			<view class="button-big" v-if="auditType==='audit'">
+				<view class="between-style" style="width: 100%;">
+					<label class="label-white-big" v-if="[251].includes(auditStatus)" @click="viewLogisticsTrail()">查看物流</label>
+					<label class="label-white" v-if="[252].includes(auditStatus)" @click="openRejectAudit()">拒绝</label>
+					<label class="label-blue" v-if="[252].includes(auditStatus)" @click="openConfirmAdd()">同意</label>
+				</view>
 				<view class="text-ts">*工作人员需在72小时内完成全部审核</view>
 			</view>
 		</view>
 
-
-		<self-confirm ref="customConfirm" title="同意入库">
+		<beginAudit v-if="ifBeginAudit" :ifFirst="ifFirst" :publishId="publishId" @close="closeBeginAudit" @reloadPage="reloadMethod" />
+		<rejectAudit v-if="ifRejectAudit" :publishId="publishId" @close="closeRejectAudit" @reloadPage="reloadMethod" />
+		<deliverGoods v-if="ifDeliverGoods" :publishId="publishId" @close="closeDeliverGoods" @reloadPage="reloadMethod" />
+		<self-confirm ref="customConfirmAdd" title="同意入库" @sumitEvent="confirmAdd">
 			<view class="view-qd-box">
 				<view class="view-grey-box">
 					<view class="center-style">
-						<view class="text-grey">标签:</view>
-						<view class="text-black">通货散对</view>
-						<view class="text-grey" style="margin-left: 44rpx;">总数量:</view>
-						<view class="text-black">8对</view>
+						<view>
+							<view class="text-grey">标签:</view>
+							<view class="text-black2" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.tagName}}</view>
+						</view>
+						<view class="shu-center-style" style="margin-left: 50rpx;">
+							<view class="text-grey">入库数量:</view>
+							<view class="text-black2" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.unit}}</view>
+						</view>
 					</view>
 				</view>
 				<view class="text-sfqd">是否确定入库已审核的数据？</view>
 			</view>
 		</self-confirm>
+
 	</view>
 </template>
 
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import { approveDetail,auditAgree } from '@/api/publish/publish.js';
+	import beginAudit from '../components/beginAudit.vue';
+	import rejectAudit from '../components/rejectAudit.vue';
+	import deliverGoods from '../components/deliverGoods.vue';
+
+	// const beginApproveDTO = ref(null);
+	const productName = ref('');
+	const imageUrl = ref('');
+	const consignCategoryApproveDTOList = ref([]);
+	const approveStatus = ref(null);
+	const auditStatus = ref(null);
+	const userInfo = ref(null);
+	const auditRefusalReason = ref('');
+	const auditRefusalReason2 = ref('');
+	const auditRefusalImages = ref('');
+	const auditRefusalImages2 = ref('');
+	const approveRemark = ref('');
+	const approveRemark2 = ref('');
+	const approveImages = ref('');
+	const approveImages2 = ref('');
+	const publishOrderNo = ref('');
+
+	const returnImages = ref('');
+	const returnTrackingNumber = ref('');
+	const returnAddress = ref('');
+	const returnPhone = ref('');
+
+	const trackingNumber = ref('');
+	const consignReceiverAddress = ref('');
+	const consignReceiverPhone = ref('');
 
 
+	const auditType = ref('');
+	const publishId = ref('');
+	const customConfirmAdd = ref(null);
+	const consignCategoryCountDTOList = ref([]);
+	const openConfirmAdd = () => {
+		consignCategoryCountDTOList.value = consignCategoryApproveDTOList.value;
+		customConfirmAdd.value.open();
+	}
+	const confirmAdd = () => {
+		auditAgree({ publishId: publishId.value }).then(res => {
+			customConfirmAdd.value.close();
+			getDetail();
+		})
+	}
 
+	const ifBeginAudit = ref(false);
+	const ifFirst = ref(true);
+	const openBeginAudit = () => {
+		ifFirst.value = true;
+		ifBeginAudit.value = true;
+	}
+	const renewBeginAudit = () => {
+		ifFirst.value = false;
+		ifBeginAudit.value = true;
+	}
+	const closeBeginAudit = () => {
+		ifBeginAudit.value = false;
+	}
+	const reloadMethod = () => {
+		getDetail();
+	}
 
-	const customConfirm = ref(null)
+	const ifRejectAudit = ref(false);
+	const openRejectAudit = () => {
+		ifRejectAudit.value = true;
+	}
+	const closeRejectAudit = () => {
+		ifRejectAudit.value = false;
+	}
+	const ifDeliverGoods = ref(false);
+	const openDeliverGoods = () => {
+		ifDeliverGoods.value = true;
+	}
+	const closeDeliverGoods = () => {
+		ifDeliverGoods.value = false;
+	}
 
+	const imageMap = ref({
+		151: '/static/images/consignmentWarehouse/left-car.png',
+		152: '/static/images/consignmentWarehouse/left-clock.png',
+		153: '/static/images/consignmentWarehouse/left-gth.png',
+		154: '/static/images/consignmentWarehouse/left-gth.png',
+		156: '/static/images/consignmentWarehouse/left-car.png',
+		251: '/static/images/consignmentWarehouse/left-car.png',
+		252: '/static/images/consignmentWarehouse/left-clock.png',
+		253: '/static/images/consignmentWarehouse/left-guanbi',
+		262: '/static/images/consignmentWarehouse/left-clock.png',
+	});
+	
+	const colorMap = ref({
+		151: '#FFC400',
+		152: '#FFC400',
+		153: '#FF5500',
+		154: '#FF5500',
+		156: '#FF5500',
+		251: '#FFC400',
+		252: '#FFC400',
+		253: '#0ECBB3',
+		262: '#FFC400 ',
+	});
+	const textMap = ref({
+		151: '发货中',
+		152: '审核中',
+		153: '部分退货',
+		154: '待退货',
+		156: '退货中',
+		251: '发货中',
+		252: '审核中',
+		253: '审核结束',
+		262: '审核中',
+	});
+	
 
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
 
-	onMounted(() => {
-		// popAuditRef.value.open();
-		// popRejectRef.value.open();
-		// popFahuoRef.value.open();
+	const viewLogisticsTrail = () => {
+		let trackingCompany = '';
+		let trackingNumbers = trackingNumber.value;
+		let toAddress = consignReceiverAddress.value;
+		let phone = consignReceiverPhone.value;
+		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
+		uni.navigateTo({ url })
+	}
 
-		// customConfirm.value.open();
+	const viewLogisticsTrailTh = () => {
+		let trackingCompany = '';
+		let trackingNumbers = returnTrackingNumber.value;
+		let toAddress = returnAddress.value;
+		let phone = returnPhone.value;
+		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
+		uni.navigateTo({ url })
+	}
+
+	// 复制
+	const copyClipboar = async (value) => {
+		uni.setClipboardData({
+			data: value,
+			success: function() {
+				// console.log('success')
+			}
+		})
+	}
+
+	const getDetail = () => {
+		approveDetail({ publishId: publishId.value }).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			let dataObj = res.data;
+			auditStatus.value = dataObj.auditStatus;
+			auditRefusalReason.value = dataObj.auditRefusalReason;
+			auditRefusalReason2.value = dataObj.auditRefusalReason2;
+			auditRefusalImages.value = dataObj.auditRefusalImages;
+			auditRefusalImages2.value = dataObj.auditRefusalImages2;
+			returnImages.value = dataObj.returnImages;
+			returnTrackingNumber.value = dataObj.returnTrackingNumber;
+			returnAddress.value = dataObj.returnAddress;
+			returnPhone.value = dataObj.returnPhone;
+			publishOrderNo.value = dataObj.publishOrderNo;
+
+			let auditPageDTO = dataObj.auditPageDTO;
+			let beginApproveDTO = auditPageDTO.beginApproveDTO;
+			approveStatus.value = auditPageDTO.approveStatus;
+			approveRemark.value = auditPageDTO.approveRemark;
+			approveRemark2.value = auditPageDTO.approveRemark2;
+			approveImages.value = auditPageDTO.approveImages;
+			approveImages2.value = auditPageDTO.approveImages2;
+
+			consignCategoryApproveDTOList.value = beginApproveDTO.consignCategoryApproveDTOList;
+			userInfo.value = beginApproveDTO.userInfo;
+			imageUrl.value = beginApproveDTO.imageUrl;
+			productName.value = beginApproveDTO.productName;
+			trackingNumber.value = beginApproveDTO.trackingNumber;
+			consignReceiverAddress.value = beginApproveDTO.consignReceiverAddress;
+			consignReceiverPhone.value = beginApproveDTO.consignReceiverPhone;
+		})
+	}
+
+	onLoad((options) => {
+		publishId.value = options.publishId;
+		auditType.value = options.auditType;
+		getDetail();
 	})
 </script>
 
@@ -223,6 +426,22 @@
 			padding: 0 28rpx;
 			overflow-y: auto;
 
+			.text-sl {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #BF7D2B;
+				line-height: 28rpx;
+				margin-top: 22rpx;
+			}
+
+			.image-reject {
+				width: 134rpx;
+				height: 134rpx;
+				border-radius: 12rpx;
+				margin-top: 8rpx;
+			}
+
+
 			.view-record-box {
 				background: #FFFFFF;
 				box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 59, 0.05);
@@ -285,11 +504,25 @@
 					top: 32rpx;
 				}
 
-				.image-left-tou {
+				.view-left-tou {
 					height: 48rpx;
+					border-radius: 12rpx 0rpx 12rpx 0rpx;
+					padding: 0 12rpx;
+					display: inline-flex;
+					align-items: center;
 					position: absolute;
 					left: 0;
 					top: 0;
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FFFFFF;
+					line-height: 24rpx;
+
+					.image-left-tou {
+						width: 28rpx;
+						height: 28rpx;
+						margin-right: 6rpx;
+					}
 				}
 
 
@@ -297,6 +530,7 @@
 					width: 88rpx;
 					height: 88rpx;
 					margin-right: 8rpx;
+					border-radius: 100%;
 				}
 
 				.text-user-name {
@@ -364,7 +598,42 @@
 						color: #FF5500;
 						line-height: 24rpx;
 					}
+
 				}
+
+				.view-tab-box {
+					display: flex;
+					align-items: center;
+					overflow-x: auto;
+					padding: 24rpx 20rpx;
+					column-gap: 50rpx;
+					border-radius: 12rpx;
+					// border: 1rpx solid;
+
+					.text-black {
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #2C2E3A;
+						line-height: 26rpx;
+					}
+
+					.text-grey {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+					}
+
+					.view-tab-ge {
+						// margin-right: 30rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						// flex-wrap: nowrap;
+						white-space: nowrap;
+					}
+				}
+
 			}
 
 			.view-mx-box {
@@ -380,13 +649,6 @@
 					line-height: 26rpx;
 				}
 
-				.text-sl {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #BF7D2B;
-					line-height: 28rpx;
-					margin-top: 22rpx;
-				}
 
 				.text-thsl {
 					font-weight: 400;
@@ -395,6 +657,8 @@
 					line-height: 28rpx;
 					margin-top: 20rpx;
 				}
+
+
 			}
 
 			.button-big {
@@ -403,13 +667,11 @@
 				flex-direction: column;
 				align-items: center;
 
-				button {
-					width: 628rpx;
+				.label-blue {
+					width: 296rpx;
 					height: 90rpx;
 					background: #0F6EFF;
 					border-radius: 42rpx;
-					margin: 0;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 32rpx;
 					color: #FFFFFF;
@@ -417,16 +679,50 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-
-					&:after {
-						display: none;
-					}
 				}
 
-				::v-deep {
-					uni-button[disabled] {
-						opacity: 0.3;
-					}
+				.label-blue-big {
+					width: 100%;
+					height: 90rpx;
+					background: #0F6EFF;
+					border-radius: 42rpx;
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #FFFFFF;
+					line-height: 32rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-white {
+					width: 296rpx;
+					height: 90rpx;
+					background: #FFFFFF;
+					border-radius: 42rpx;
+					border: 2rpx solid #CCCBCF;
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.label-white-big {
+					width: 100%;
+					height: 90rpx;
+					background: #FFFFFF;
+					border-radius: 42rpx;
+					border: 2rpx solid #CCCBCF;
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
 
 				.text-ts {
@@ -454,11 +750,12 @@
 					line-height: 24rpx;
 				}
 
-				.text-black {
+				.text-black2{
 					font-weight: 400;
 					font-size: 26rpx;
 					color: #2C2E3A;
 					line-height: 26rpx;
+					margin-top: 10rpx;
 				}
 
 			}

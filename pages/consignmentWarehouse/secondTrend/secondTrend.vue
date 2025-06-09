@@ -331,7 +331,7 @@
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}`
+			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}&consignCategoryId=${consignCategoryId.value}`
 		})
 	}
 
@@ -542,8 +542,7 @@
 
 	const queryList = (a, b) => {
 		getConsignClosedDayDetail({
-			consecutiveType: consecutiveType.value,
-			tagName: tagName.value
+			consignCategoryId: consignCategoryId.value
 		}).then(res => {
 			if (res.code == 200) {
 				let obj = res.data;
@@ -561,6 +560,7 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
+				inventoryCount.value = obj.userStock;
 				unit.value = obj.unit;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
@@ -611,8 +611,7 @@
 
 		try {
 			getConsignCjRecords({
-				consecutiveType: consecutiveType.value,
-				tagName: tagName.value
+				consignCategoryId: consignCategoryId.value
 			}).then(res => {
 				console.log("res: " + JSON.stringify(res));
 				cjList.value = res.data;
@@ -631,6 +630,7 @@
 	onLoad((options) => {
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
+		consignCategoryId.value = options.consignCategoryId || '';
 		const _map = {
 			1: '张',
 			2: '组',

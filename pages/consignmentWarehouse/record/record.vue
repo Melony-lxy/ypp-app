@@ -50,10 +50,10 @@
 					<view v-if="[53].includes(item.consignStatus)" class="text-24-hour">*货品有部分退货，请点击查看详情</view>
 					<view v-if="[54].includes(item.consignStatus)" class="text-24-hour">*货品未通过审核已全部退回，请点击查看详</view>
 					<view class="view-button-box">
-						<label v-if="[53,54].includes(item.consignStatus)" class="label-yellow">确认收货</label>
+						<label v-if="[53,54].includes(item.consignStatus)" class="label-yellow" @click="customConfirmSh.open();publishId=item.publishId;">确认收货</label>
 						<label v-if="[51].includes(item.consignStatus)" class="label-yellow" @click="viewLogisticsTrail(item)">查看物流</label>
 						<label v-if="[50].includes(item.consignStatus)" class="label-yellow" @click="jumpWantFahuo(item)">去发货</label>
-						<label v-if="[50].includes(item.consignStatus)" class="label-white" @click="cancleAdd(item.publishId)">取消</label>
+						<label v-if="[50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
@@ -82,6 +82,13 @@
 				</view>
 			</view>
 		</z-paging>
+
+		<self-confirm ref="customConfirmSh" title="确认收货" @sumitEvent="confirmTh">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定收货？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="cancleAdd">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消入库？</view>
+		</self-confirm>
 	</view>
 </template>
 
@@ -103,7 +110,7 @@ consignStatus
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { consignRecordIn, consignRecordOut, cancelConsignDelivery } from '@/api/publish/publish.js';
+	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery } from '@/api/publish/publish.js';
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
@@ -134,13 +141,17 @@ consignStatus
 		55: '入库中'
 	});
 
+	const customConfirmSh = ref(null);
+	const customConfirmQx = ref(null);
+	const publishId = ref('');
+
 	const checkTab = (type) => {
 		xuanType.value = type;
 		pagingRecord.value.reload();
 	}
 
 	const viewLogisticsTrail = (item) => {
-		// let trackingCompany='shunfeng';
+		// let trackingCompany='';
 		// let trackingNumbers='SF0282831574164';
 		// let toAddress='北京';
 		// let phone='15560005678';
@@ -150,7 +161,7 @@ consignStatus
 		// let toAddress='';
 		// let phone='';
 
-		let trackingCompany = item.trackingCompany;
+		let trackingCompany = '';
 		let trackingNumbers = item.trackingNumbers;
 		let toAddress = item.toAddress;
 		let phone = item.phone;
@@ -164,9 +175,17 @@ consignStatus
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}
-	const cancleAdd = (publishId) => {
-		cancelConsignDelivery({ publishId }).then(res => {
+	const cancleAdd = () => {
+		cancelConsignDelivery({ publishId: publishId.value }).then(res => {
 			pagingRecord.value.reload();
+			customConfirmQx.value.close();
+		})
+
+	}
+	const confirmTh = () => {
+		confirmReturnDelivery({ publishId: publishId.value }).then(res => {
+			pagingRecord.value.reload();
+			customConfirmSh.value.close();
 		})
 
 	}
@@ -185,9 +204,9 @@ consignStatus
 	const queryList = (pageNo, pageSize) => {
 		if (xuanType.value == 0) {
 			consignRecordIn().then(res => {
-				let recordInList = res.data.recordInList;
+				let recordInList = res.data.recordInList || [];
 				recordInList.forEach(p => {
-					let recordInItemList = p.recordInItemList;
+					let recordInItemList = p.recordInItemList || [];
 					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
 					p.productName = recordInItemList[0].productName;
 					p.trackingCompany = p.trackingCompany || '';

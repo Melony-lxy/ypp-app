@@ -9,14 +9,14 @@
 				<view class="view-pop-body">
 					<view class="op-box">
 						<view class="text-wlxx">添加拒绝原因</view>
-						<textarea class="input-jjyy" v-model="trackingNumber" placeholder="请填写拒绝原因" />
+						<textarea class="input-jjyy" v-model="auditRefusalReason" placeholder="请填写拒绝原因" />
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
-							<view class="text-zdsc">*最多上传5张图片</view>
+							<!-- <view class="text-zdsc">*最多上传5张图片</view> -->
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="1" />
 					</view>
-					<label class="label-blue">确定</label>
+					<label class="label-blue" @click="clickJj">确定拒绝</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -26,14 +26,39 @@
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import { auditRefuse } from '@/api/publish/publish.js';
 	const popRejectRef = ref(null);
+	const auditImages = ref('');
+	const auditRefusalReason = ref('');
 
-	const emit = defineEmits(['close']);
+	const emit = defineEmits(['close', 'reloadPage']);
+	const props = defineProps({
+		publishId: {
+			type: String,
+			default: '',
+		}
+	});
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
 		}
 	}
+	const getUploadImg = (uploadedImgUrlList) => {
+		auditImages.value = uploadedImgUrlList[0];
+	};
+	const clickJj = () => {
+		let dataBody = {
+			publishId: props.publishId,
+			auditImages: auditImages.value,
+			auditRefusalReason: auditRefusalReason.value
+		}
+
+		auditRefuse(dataBody).then(res => {
+			popRejectRef.value.close();
+			emit('reloadPage');
+		})
+
+	};
 	onMounted(() => {
 		popRejectRef.value.open();
 	})

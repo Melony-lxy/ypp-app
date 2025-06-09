@@ -77,8 +77,7 @@
 
 	const queryList = (pageNo, pageSize) => {
 		getConsignGrailPublishList({
-			consecutiveType: consecutiveType.value,
-			tagName: tagName.value,
+			consignCategoryId: consignCategoryId.value,
 			productCategoryType: productCategoryType.value,
 			grailPublishStatisticDTO: grailPublishStatisticDTO.value
 		}).then(res => {
@@ -93,6 +92,7 @@
 	onLoad((options) => {
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
+		consignCategoryId.value = options.consignCategoryId || '';
 		productCategoryType.value = options.productCategoryType || '';
 		grailPublishStatisticDTO.value = JSON.parse(decodeURIComponent(options.grailPublishStatisticDTO));
 		price.value = grailPublishStatisticDTO.value.price;

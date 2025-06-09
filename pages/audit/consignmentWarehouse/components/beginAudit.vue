@@ -3,101 +3,142 @@
 		<uni-popup ref="popAuditRef" type="bottom" :safe-area="false" @change="changePop">
 			<view class="view-pop">
 				<view class="view-pop-head">
-					<text class="text-tou-name">开始审核</text>
+					<text class="text-tou-name">提交审核</text>
 					<image @click="popAuditRef.close()" class="image-close" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="view-pop-body">
 					<view class="op-box">
 						<view class="text-wlxx">入库明细</view>
-						<view class="view-grey-box">
+						<view class="view-grey-box" v-for="(item,index) in consignCategoryApproveDTOList">
 							<view class="center-style">
 								<view class="text-grey">标签:</view>
-								<view class="text-black">通货散对</view>
+								<view class="text-black">{{item.tagName}}</view>
 								<view class="text-grey" style="margin-left: 44rpx;">总数量:</view>
-								<view class="text-black">8对</view>
+								<view class="text-black">{{item.count}}{{item.consecutiveType==2&&item.count>0?'0':''}}{{item.unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 32rpx;">
 								<view class="shu-center-style">
 									<view class="center-style text-yellow">合格数量</view>
 									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
-										<view>{{quantity}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
+										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item,true)"></image>
+										<view>{{item.approveQualifiedCount}}{{item.consecutiveType==2&&item.approveQualifiedCount>0?'0':''}}</view>
+										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item,true)"></image>
 									</view>
 								</view>
 								<view class="shu-center-style">
 									<view class="center-style text-yellow">不合格数量</view>
 									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
-										<view>{{quantity}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
-									</view>
-								</view>
-							</view>
-						</view>
-						<view class="view-grey-box">
-							<view class="center-style">
-								<view class="text-grey">标签:</view>
-								<view class="text-black">标十非尾41</view>
-								<view class="text-grey" style="margin-left: 44rpx;">总数量:</view>
-								<view class="text-black">8对</view>
-							</view>
-							<view class="between-style" style="margin-top: 32rpx;">
-								<view class="shu-center-style">
-									<view class="center-style text-yellow">合格数量</view>
-									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
-										<view>{{quantity}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
-									</view>
-								</view>
-								<view class="shu-center-style">
-									<view class="center-style text-yellow">不合格数量</view>
-									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
-										<view>{{quantity}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
+										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item,false)"></image>
+										<view>{{item.approveNoQualifiedCount}}{{item.consecutiveType==2&&item.approveNoQualifiedCount>0?'0':''}}</view>
+										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item,false)"></image>
 									</view>
 								</view>
 							</view>
 						</view>
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
-							<view class="text-zdsc">*最多上传5张图片</view>
+							<!-- <view class="text-zdsc">*最多上传5张图片</view> -->
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="1" />
 						<view class="text-wlxx" style="margin-top: 30rpx;">添加备注补充(非必填)</view>
-						<textarea class="input-jjyy" v-model="trackingNumber" placeholder="可以写点什么，比如为什么不合格～" />
+						<textarea class="input-jjyy" v-model="approveRemark" placeholder="可以写点什么，比如为什么不合格～" />
 					</view>
-					<label class="label-blue">开始审核</label>
+					<label class="label-blue" @click="clickAudit">提交审核</label>
 				</view>
 			</view>
 		</uni-popup>
-
 	</view>
 </template>
 
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import { beginApprove, approveSubmit, renewApprove } from '@/api/publish/publish.js';
+	const props = defineProps({
+		publishId: {
+			type: String,
+			default: '',
+		},
+		ifFirst: {
+			type: Boolean,
+			default: true,
+		}
+	});
 	const popAuditRef = ref(null);
-	const emit = defineEmits(['close']);
+	const emit = defineEmits(['close', 'reloadPage']);
 	const quantity = ref(0);
 
-	const clickAdd = (item) => {
-		quantity.value++;
+	const approveImages = ref('');
+	const approveRemark = ref('');
+
+	const consignCategoryApproveDTOList = ref([]);
+
+	const clickAdd = (item, ifQualified) => {
+		let count = item.count;
+		if (ifQualified) {
+			if (item.approveQualifiedCount < count) {
+				item.approveQualifiedCount++;
+				item.approveNoQualifiedCount--;
+			}
+		} else {
+			if (item.approveNoQualifiedCount < count) {
+				item.approveNoQualifiedCount++;
+				item.approveQualifiedCount--;
+			}
+		}
 	};
-	const clickSubtract = (item) => {
-		quantity.value--;
+	const clickSubtract = (item, ifQualified) => {
+		let count = item.count;
+		if (ifQualified) {
+			if (item.approveQualifiedCount > 0) {
+				item.approveQualifiedCount--;
+				item.approveNoQualifiedCount++;
+			}
+		} else {
+			if (item.approveNoQualifiedCount > 0) {
+				item.approveNoQualifiedCount--;
+				item.approveQualifiedCount++;
+			}
+		}
+	};
+	const getUploadImg = (uploadedImgUrlList) => {
+		approveImages.value = uploadedImgUrlList[0];
 	};
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
 		}
-	}
+	};
+	const clickAudit = () => {
+		let dataBody = {
+			publishId: props.publishId,
+			consignCategoryApproveDTOList: consignCategoryApproveDTOList.value,
+			approveImages: approveImages.value,
+			approveRemark: approveRemark.value
+		}
+		if (props.ifFirst) {
+			approveSubmit(dataBody).then(res => {
+				popAuditRef.value.close();
+				emit('reloadPage');
+			})
+		} else {
+			renewApprove(dataBody).then(res => {
+				popAuditRef.value.close();
+				emit('reloadPage');
+			})
+		}
+	};
 	onMounted(() => {
 		popAuditRef.value.open();
-	})
+	});
+	onLoad(() => {
+		beginApprove({ publishId: props.publishId }).then(res => {
+			consignCategoryApproveDTOList.value = res.data.consignCategoryApproveDTOList;
+			consignCategoryApproveDTOList.value.forEach(p => {
+				p.approveNoQualifiedCount = p.count - p.approveQualifiedCount;
+			})
+		})
+	});
 </script>
 
 <style scoped lang="scss">

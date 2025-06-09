@@ -14,29 +14,29 @@
 								<view class="text-shr-red">*</view>
 								<view class="text-shr-black">收货人姓名</view>
 							</view>
-							<input class="input-shr" placeholder="请输入真实姓名" />
+							<input v-model="returnName" class="input-shr" placeholder="请输入真实姓名" />
 						</view>
 						<view class="between-style" style="padding: 42rpx 0; border-bottom: 2rpx solid #F3F3F3;">
 							<view class="center-style">
 								<text class="text-shr-red">*</text>
 								<text class="text-shr-black">手机号</text>
 							</view>
-							<input class="input-shr" placeholder="请输入手机号" />
+							<input v-model="returnPhone" maxlength="11" type="tel" class="input-shr" placeholder="请输入手机号" />
 						</view>
 						<view class="center-style" style="padding-top: 42rpx;">
 							<text class="text-shr-red">*</text>
 							<text class="text-shr-black">详细地址</text>
 						</view>
-						<textarea class="input-jjyy" placeholder="请填写详细地址" />
+						<textarea v-model="returnAddress" class="input-jjyy" placeholder="请填写详细地址" />
 						<view class="text-wlxx" style="margin-top: 48rpx;">物流信息</view>
-						<input class="input-kdh" placeholder="请填写快递单号" />
+						<input v-model="returnTrackingNumber" class="input-kdh" placeholder="请填写快递单号" />
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
-							<view class="text-zdsc">*最多上传5张图片</view>
+							<!-- <view class="text-zdsc">*最多上传5张图片</view> -->
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="1" />
 					</view>
-					<label class="label-blue">确定</label>
+					<label class="label-blue" @click="clickTh">确定</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -46,16 +46,47 @@
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import { returnDeliverySubmit } from '@/api/publish/publish.js';
 	const popFahuoRef = ref(null);
-	const emit = defineEmits(['close']);
+	const returnName = ref('');
+	const returnPhone = ref('');
+	const returnAddress = ref('');
+	const returnTrackingNumber = ref('');
+	const returnImages = ref('');
+	const emit = defineEmits(['close', 'reloadPage']);
+	const props = defineProps({
+		publishId: {
+			type: String,
+			default: '',
+		}
+	});
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
 		}
-	}
+	};
+	const getUploadImg = (uploadedImgUrlList) => {
+		returnImages.value = uploadedImgUrlList[0];
+	};
+	const clickTh = () => {
+		let dataBody = {
+			publishId: props.publishId,
+			returnName: returnName.value,
+			returnPhone: returnPhone.value,
+			returnAddress: returnAddress.value,
+			returnTrackingNumber: returnTrackingNumber.value,
+			returnImages: returnImages.value
+		}
+
+		returnDeliverySubmit(dataBody).then(res => {
+			popFahuoRef.value.close();
+			emit('reloadPage');
+		})
+
+	};
 	onMounted(() => {
 		popFahuoRef.value.open();
-	})
+	});
 </script>
 
 

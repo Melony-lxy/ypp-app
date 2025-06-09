@@ -514,11 +514,27 @@ export function consignDelivery(data) {
 		data
 	})
 }
+//寄售仓库-记录-退货确认收货
+export function confirmReturnDelivery(params) {
+	return request({
+		url: '/publish/inventory/confirmReturnDelivery',
+		method: 'post',
+		params
+	})
+}
 
 //审批列表：approveStatus>50(待发货),进入审核列表
 export function approveList(params) {
 	return request({
 		url: '/publish/consignManager/approveList',
+		method: 'post',
+		params
+	})
+}
+//审批/审核详情
+export function approveDetail(params) {
+	return request({
+		url: '/publish/consignManager/approveDetail',
 		method: 'post',
 		params
 	})
@@ -531,6 +547,56 @@ export function auditList(params) {
 		params
 	})
 }
+//开始审批
+export function beginApprove(params) {
+	return request({
+		url: '/publish/consignManager/beginApprove',
+		method: 'post',
+		params
+	})
+}
+//提交审批
+export function approveSubmit(data) {
+	return request({
+		url: '/publish/consignManager/approveSubmit',
+		method: 'post',
+		data
+	})
+}
+//重新审批
+export function renewApprove(data) {
+	return request({
+		url: '/publish/consignManager/renewApprove',
+		method: 'post',
+		data
+	})
+}
+//退货发货提交
+export function returnDeliverySubmit(data) {
+	return request({
+		url: '/publish/consignManager/returnDeliverySubmit',
+		method: 'post',
+		data
+	})
+}
+//audit同意
+export function auditAgree(data) {
+	return request({
+		url: '/publish/consignManager/auditAgree',
+		method: 'post',
+		data
+	})
+}
+//audit拒绝
+export function auditRefuse(data) {
+	return request({
+		url: '/publish/consignManager/auditRefuse',
+		method: 'post',
+		data
+	})
+}
+
+
 //判断是否登陆
 export function hasLogin(params) {
 	return request({
