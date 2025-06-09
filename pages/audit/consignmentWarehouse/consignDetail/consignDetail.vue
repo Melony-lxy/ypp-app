@@ -15,7 +15,7 @@
 						<view class="view-grey" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
 							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
 						</view>
-						<view class="view-little-grey">2025-06-01 23:16:15</view>
+						<view class="view-little-grey">{{createTime}}</view>
 					</view>
 				</view>
 				<image v-if="auditType==='approve'&&[155,157,158].includes(approveStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
@@ -71,11 +71,11 @@
 				<view class="view-grey-box">
 					<view class="between-style">
 						<view>创建时间:</view>
-						<view class="text-black">2025-05-21 12:20:20</view>
+						<view class="text-black">{{createTime}}</view>
 					</view>
 					<view class="between-style" style="margin-top: 32rpx;">
 						<view>发货时间:</view>
-						<view class="text-black">2025-05-22 12:20:20</view>
+						<view class="text-black">{{deliveryTime}}</view>
 					</view>
 					<view class="between-style" style="margin-top: 32rpx;">
 						<view>订单编号：</view>
@@ -174,7 +174,7 @@
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
-	import { approveDetail,auditAgree } from '@/api/publish/publish.js';
+	import { approveDetail, auditAgree } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
@@ -182,6 +182,8 @@
 	// const beginApproveDTO = ref(null);
 	const productName = ref('');
 	const imageUrl = ref('');
+	const createTime = ref('');
+	const deliveryTime = ref('');
 	const consignCategoryApproveDTOList = ref([]);
 	const approveStatus = ref(null);
 	const auditStatus = ref(null);
@@ -264,7 +266,7 @@
 		253: '/static/images/consignmentWarehouse/left-guanbi',
 		262: '/static/images/consignmentWarehouse/left-clock.png',
 	});
-	
+
 	const colorMap = ref({
 		151: '#FFC400',
 		152: '#FFC400',
@@ -287,7 +289,7 @@
 		253: '审核结束',
 		262: '审核中',
 	});
-	
+
 
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
@@ -351,6 +353,8 @@
 			trackingNumber.value = beginApproveDTO.trackingNumber;
 			consignReceiverAddress.value = beginApproveDTO.consignReceiverAddress;
 			consignReceiverPhone.value = beginApproveDTO.consignReceiverPhone;
+			createTime.value = beginApproveDTO.createTime;
+			deliveryTime.value = beginApproveDTO.deliveryTime;
 		})
 	}
 
@@ -750,7 +754,7 @@
 					line-height: 24rpx;
 				}
 
-				.text-black2{
+				.text-black2 {
 					font-weight: 400;
 					font-size: 26rpx;
 					color: #2C2E3A;
