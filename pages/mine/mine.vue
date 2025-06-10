@@ -97,7 +97,7 @@
 							寄售仓库
 							<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
 						</view>
-						<view class="text-ckbb" v-if="isAuthentication" @click="gotoJsWarehouse">
+						<view class="text-ckbb" v-if="isAuthentication" @click="openPassword">
 							查看仓库
 							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 						</view>
@@ -231,6 +231,7 @@
 
 			</uni-popup>
 		</view>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="gotoJsWarehouse"/>
 	</view>
 </template>
 
@@ -240,6 +241,7 @@
 	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
 	import { publishOrderMe, purchaseOrderPage, getInventoryList } from '@/api/publish/publish.js';
@@ -300,6 +302,15 @@
 
 	//仓库指引
 	const popupCkZhiyin = ref(null);
+	
+	//密码校验
+	const ifPassword = ref(false);
+	const closePassword = () => {
+		ifPassword.value = false;
+	}
+	const openPassword = () => {
+		ifPassword.value = true;
+	}
 
 	const withdrawalHandle = () => {
 		uni.navigateTo({
