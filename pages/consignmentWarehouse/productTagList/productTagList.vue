@@ -46,6 +46,7 @@
 		</z-paging>
 		<publishPurchase v-if="ifPurchase" />
 		<publishSell v-if="ifSell" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false"/>
 	</view>
 </template>
 
@@ -56,12 +57,14 @@
 	import { consignDetail } from '@/api/publish/publish.js';
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
+	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 
 	const pagingTag = ref(null);
 	const dataList = ref([]);
 
 	const ifPurchase = ref(false);
 	const ifSell = ref(false);
+	const ifPassword = ref(false);
 
 	const openPurchase = () => {
 		ifPurchase.value = true;
@@ -69,6 +72,10 @@
 
 	const openSell = () => {
 		ifSell.value = true;
+	}
+	
+	const closePassword = () => {
+		ifPassword.value = false;
 	}
 
 	const queryList = (pageNo, pageSize) => {
@@ -82,10 +89,12 @@
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
+	
 	const clickTakeDelivery = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
-		})
+		ifPassword.value = true;
+		// uni.navigateTo({
+		// 	url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
+		// })
 	}
 </script>
 

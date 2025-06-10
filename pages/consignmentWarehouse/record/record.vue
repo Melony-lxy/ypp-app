@@ -41,7 +41,7 @@
 					</view>
 					<image v-if="[56].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
 					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
-					<view v-if="[50,51,52,53,54,55].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
+					<view v-if="[49,50,51,52,53,54,55].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
 						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>
 						{{textMap[item.consignStatus]}}
 					</view>
@@ -52,8 +52,9 @@
 					<view class="view-button-box">
 						<label v-if="[53,54].includes(item.consignStatus)" class="label-yellow" @click="customConfirmSh.open();publishId=item.publishId;">确认收货</label>
 						<label v-if="[51].includes(item.consignStatus)" class="label-yellow" @click="viewLogisticsTrail(item)">查看物流</label>
+						<label v-if="[49].includes(item.consignStatus)" class="label-yellow" @click="jumpPayPop(item)">去支付</label>
 						<label v-if="[50].includes(item.consignStatus)" class="label-yellow" @click="jumpWantFahuo(item)">去发货</label>
-						<label v-if="[50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
+						<label v-if="[49,50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
@@ -61,7 +62,7 @@
 						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">数量:{{item.count}}对</view>
+							<view class="view-grey">数量:{{item.count}}{{item.consecutiveType==2&&tagVo.item>0?'0':''}}{{item.unit}}</view>
 							<view class="view-grey">标签:{{item.tagName}}</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -89,6 +90,7 @@
 		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="cancleAdd">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消入库？</view>
 		</self-confirm>
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" />
 	</view>
 </template>
 
@@ -111,11 +113,27 @@ consignStatus
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery } from '@/api/publish/publish.js';
+	import PayPop from '@/components/payPop/PayPop.vue';
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
+	
+	//支付编码相关
+	const orderCode = ref(0);
+	const totalPrice = ref(0);
+	const payHave = ref(false);
+	
+	const closePayPop = () => {
+		payHave.value = false;
+	}
+	const jumpPayPop=(item)=>{
+		orderCode.value=item.whOrderCodes;
+		totalPrice.value='25';
+		payHave.value=true;
+	}
 
 	const imageMap = ref({
+		49: '/static/images/consignmentWarehouse/left-qianbao.png',
 		50: '/static/images/consignmentWarehouse/left-fangkuai.png',
 		51: '/static/images/consignmentWarehouse/left-clock.png',
 		52: '/static/images/consignmentWarehouse/left-gth.png',
@@ -125,6 +143,7 @@ consignStatus
 	});
 
 	const colorMap = ref({
+		49: '#FFC400',
 		50: '#FF5500',
 		51: '#FFC400',
 		52: '#FFC400',
@@ -133,6 +152,7 @@ consignStatus
 		55: '#FFC400'
 	});
 	const textMap = ref({
+		49: '待支付',
 		50: '待发货',
 		51: '发货中',
 		52: '审核中',

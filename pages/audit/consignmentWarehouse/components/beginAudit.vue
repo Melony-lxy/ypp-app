@@ -20,17 +20,17 @@
 								<view class="shu-center-style">
 									<view class="center-style text-yellow">合格数量</view>
 									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item,true)"></image>
+										<image :src="`/static/images/consignmentWarehouse/subtract${item.approveQualifiedCount==0?'-none':''}.png`" @click="clickSubtract(item,true)"></image>
 										<view>{{item.approveQualifiedCount}}{{item.consecutiveType==2&&item.approveQualifiedCount>0?'0':''}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item,true)"></image>
+										<image :src="`/static/images/consignmentWarehouse/add.png`" @click="clickAdd(item,true)"></image>
 									</view>
 								</view>
 								<view class="shu-center-style">
 									<view class="center-style text-yellow">不合格数量</view>
 									<view class="view-shu-add">
-										<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item,false)"></image>
+										<image :src="`/static/images/consignmentWarehouse/subtract${item.approveNoQualifiedCount==0?'-none':''}.png`" @click="clickSubtract(item,false)"></image>
 										<view>{{item.approveNoQualifiedCount}}{{item.consecutiveType==2&&item.approveNoQualifiedCount>0?'0':''}}</view>
-										<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item,false)"></image>
+										<image :src="`/static/images/consignmentWarehouse/add.png`" @click="clickAdd(item,false)"></image>
 									</view>
 								</view>
 							</view>

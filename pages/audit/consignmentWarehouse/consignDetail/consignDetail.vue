@@ -172,14 +172,13 @@
 </template>
 
 <script setup>
-	import { ref, onMounted } from "vue";
+	import { ref, onMounted,computed } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import { approveDetail, auditAgree } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
 
-	// const beginApproveDTO = ref(null);
 	const productName = ref('');
 	const imageUrl = ref('');
 	const createTime = ref('');
@@ -263,7 +262,7 @@
 		156: '/static/images/consignmentWarehouse/left-car.png',
 		251: '/static/images/consignmentWarehouse/left-car.png',
 		252: '/static/images/consignmentWarehouse/left-clock.png',
-		253: '/static/images/consignmentWarehouse/left-guanbi',
+		253: '/static/images/consignmentWarehouse/left-guanbi.png',
 		262: '/static/images/consignmentWarehouse/left-clock.png',
 	});
 

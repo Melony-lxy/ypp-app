@@ -2,7 +2,7 @@
 	<view class="page-record">
 		<view class="view-head">
 			<view class="view-tou">
-				<view class="view-tou-name">操作人员:账户名</view>
+				<view class="view-tou-name">操作人员:{{nickName}}</view>
 				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
 			<view class="view-xuan">
@@ -26,7 +26,7 @@
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
-								{{tagVo.tagName}}:{{tagVo.count}}对
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -48,6 +48,17 @@
 						<button class="label-blue" v-if="[152].includes(item.approveStatus)&&[262].includes(item.auditStatus)" @click="renewBeginAudit(item.publishId)">重新审核</button>
 						<button class="label-white" v-if="[151].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
 					</view>
+					<template v-if="[151].includes(item.approveStatus)">
+						<view class="center-style" style="margin: 14rpx 0;">
+							<view class="view-ban-yuan" style="margin-left: -42rpx;"></view>
+							<view class="view-line"></view>
+							<view class="view-ban-yuan" style="margin-right: -42rpx;"></view>
+						</view>
+						<view class="between-style">
+							<view class="text-kddh-mz">快递单号:</view>
+							<view class="text-kddh">{{item.trackingNumber}}</view>
+						</view>
+					</template>
 				</view>
 				<view class="view-record-box" v-if="auditType === 'audit'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
@@ -119,7 +130,7 @@ auditStatus
 -->
 
 <script setup>
-	import { ref } from "vue";
+	import { ref, computed } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
@@ -127,6 +138,8 @@ auditStatus
 	import beginAudit from '../components/beginAudit.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
+	import store from '@/store';
+	const nickName = computed(() => store.state.user.nickName);
 
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
@@ -196,7 +209,7 @@ auditStatus
 		156: '/static/images/consignmentWarehouse/left-car.png',
 		251: '/static/images/consignmentWarehouse/left-car.png',
 		252: '/static/images/consignmentWarehouse/left-clock.png',
-		253: '/static/images/consignmentWarehouse/left-guanbi',
+		253: '/static/images/consignmentWarehouse/left-guanbi.png',
 		262: '/static/images/consignmentWarehouse/left-clock.png',
 	});
 
@@ -527,6 +540,43 @@ auditStatus
 						color: #2C2E3A;
 						border: 2rpx solid #D8D8D8;
 					}
+				}
+
+				// <view class="center-style">
+				// 	<view class="view-ban-yuan"></view>
+				// 	<view class="view-line"></view>
+				// 	<view class="view-ban-yuan"></view>
+				// </view>
+				// <view class="between-style">
+				// 	<view class="text-kddh-mz">快递单号:</view>
+				// 	<view class="text-kddh">SF302081127131030</view>
+				// </view>
+				.view-ban-yuan {
+					width: 44rpx;
+					height: 44rpx;
+					background: #F8F8F8;
+					border-radius: 100%;
+				}
+
+				.view-line {
+					flex: 1;
+					height: 1rpx;
+					// border: 2rpx solid #F3F3F3;
+					border-bottom: 2rpx dashed #F3F3F3;
+				}
+
+				.text-kddh-mz {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+				}
+
+				.text-kddh {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
 				}
 
 			}

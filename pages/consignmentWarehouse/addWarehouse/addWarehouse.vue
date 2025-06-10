@@ -39,12 +39,14 @@
 					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
 				<view class="between-style big-hang" v-for="(item,index) in tagList">
-					<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
-					<view class="view-shu-add">
-						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract(item)"></image>
+					<view v-if="item.enabled" class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
+					<view v-if="!item.enabled" class="center-style view-bq-no" style="color: #ABABAB;">{{item.tagName}}</view>
+					<view class="view-shu-add" v-if="item.enabled">
+						<image :src="`/static/images/consignmentWarehouse/subtract${item.quantity==0?'-none':''}.png`" @click="clickSubtract(item)"></image>
 						<view>{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
 						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
 					</view>
+					<view v-if="!item.enabled" style="font-size: 22rpx;">*当前标签未开通入库</view>
 				</view>
 			</view>
 			<view class="text-jxcpfh">*寄售藏品需符合：</view>
@@ -116,6 +118,7 @@
 				p.quantity = 0;
 				p.ifSelect = false;
 			})
+			res.data[1].enabled = false;
 			tagList.value = res.data;
 			console.log("res: " + JSON.stringify(res));
 		})

@@ -441,6 +441,9 @@ export function getInventoryList() {
 //寄售仓库详情
 export function consignDetail() {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/inventory/consignDetail',
 		method: 'get'
 	})
@@ -598,16 +601,21 @@ export function auditRefuse(data) {
 
 
 //判断是否登陆
-export function hasLogin(params) {
+export function hasLogin() {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/inventory/hasLogin',
-		method: 'post',
-		params
+		method: 'post'
 	})
 }
 //重设密码
 export function resetPassword(params) {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/inventory/resetPassword',
 		method: 'post',
 		params
@@ -616,6 +624,9 @@ export function resetPassword(params) {
 //新设密码
 export function setPassword(params) {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/inventory/setPassword',
 		method: 'post',
 		params
@@ -624,6 +635,9 @@ export function setPassword(params) {
 //登陆
 export function consignLogin(params) {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/inventory/consignLogin',
 		method: 'post',
 		params

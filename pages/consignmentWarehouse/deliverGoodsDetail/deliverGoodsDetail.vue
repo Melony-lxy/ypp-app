@@ -74,7 +74,7 @@
 		<view class="view-foot">
 			<label class="label-zf" @click="createOrder">立即支付¥{{totalFee}}</label>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" :objStr="objStr" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" />
 	</view>
 </template>
 

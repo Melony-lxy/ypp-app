@@ -79,11 +79,7 @@
 		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售
 			type: Number,
 			default: 1
-		},
-		objStr: {
-			type: String,
-			default: '',
-		},
+		}
 	});
 	const emit = defineEmits(['close']);
 
@@ -113,7 +109,7 @@
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
-			801: `/pages/consignmentWarehouse/successPage/successPage?jumpType=1&objStr=${props.objStr}`,
+			801: '/pages/consignmentWarehouse/record/record',
 		}
 		let url = _map[props.orderPageStatus]
 
