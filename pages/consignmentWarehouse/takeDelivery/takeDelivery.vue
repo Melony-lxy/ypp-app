@@ -3,17 +3,15 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">提货</view>
-			<view class="text-jl" @click="jumpDetail">记录</view>
+			<!-- <view class="text-jl" @click="jumpDetail">记录</view> -->
 		</view>
 		<view class="view-body">
 			<view class="card-box">
 				<view class="name-h1">商品信息</view>
 				<view style="display: flex; margin-top: 28rpx; margin-bottom: 32rpx;">
-					<image class="image-cp"></image>
+					<image class="image-cp" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg"></image>
 					<view>
 						<view class="text-8th">龙/蛇贺岁纪念钞(8同号)</view>
-						<view class="text-zsl">总数量:1.5万张</view>
-						<view class="text-zsl">标签:通货散对</view>
 					</view>
 				</view>
 			</view>
@@ -27,15 +25,18 @@
 					<view class="text-grey">对</view>
 				</view>
 				<view class="between-style" style="margin-top: 34rpx;">
-					<view class="text-black">数量</view>
+					<view class="text-black">标签/数量</view>
 					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
-				<view class="between-style" style="margin-top: 22rpx;">
-					<view class="view-bq center-style">通货散对</view>
-					<view class="view-shu-add">
-						<image src="/static/images/consignmentWarehouse/subtract.png" @click="clickSubtract"></image>
-						<view>{{quantity}}</view>
-						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd"></image>
+				<view class="between-style big-hang" v-for="(item,index) in tagList">
+					<view class="between-style">
+						<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
+						<view class="text-sy">剩余:{{item.remaining}}</view>
+					</view>
+					<view class="view-shu-add" v-if="item.enabled">
+						<image :src="`/static/images/consignmentWarehouse/subtract${item.quantity==0?'-none':''}.png`" @click="clickSubtract(item)"></image>
+						<view>{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
+						<image :src="`/static/images/consignmentWarehouse/add${item.quantity>=item.remaining?'-none':''}.png`" @click="clickAdd(item)"></image>
 					</view>
 				</view>
 			</view>
@@ -55,13 +56,14 @@
 					<view class="between-style big-hang">
 						<view class="text-black">提货时间</view>
 						<view class="between-style" @click="isShowDay30Pop=true">
-							<view class="text-grey">请选择提货时间</view>
+							<view class="text-black" v-if="deliveryTime">{{deliveryTime}}</view>
+							<view class="text-grey" v-else>请选择提货时间</view>
 							<image class="image-extend-grey" src="/static/images/mine/extend-light-grey.png" style="margin-left: 2rpx;"></image>
 						</view>
 					</view>
 					<view class="between-style" style="margin-top: 36rpx;">
 						<view class="text-black">提货地址</view>
-						<view class="text-yellow">复制</view>
+						<view class="text-yellow" @click="copyAddress">复制</view>
 					</view>
 					<view class="text-black" style="margin-top: 20rpx;">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品科技有限公司</view>
 					<view class="text-mzsj">汪航 15900988808</view>
@@ -82,7 +84,7 @@
 			<label class="label-tijiao center-style">提交</label>
 		</view>
 		<AddressPop v-if="isShowAddressPop" @close="isShowAddressPop=false" @updateAddress="updateAddress" />
-		<day30Pop v-if="isShowDay30Pop" @close="isShowDay30Pop=false" @updateAddress="updateDay" />
+		<day30Pop v-if="isShowDay30Pop" @close="isShowDay30Pop=false" @updateDay="updateDay" />
 	</view>
 </template>
 
@@ -95,8 +97,50 @@
 	const tihuoType = ref(0);
 	const quantity = ref(0);
 	const isShowAddressPop = ref(false);
-	const isShowDay30Pop = ref(true);
+	const isShowDay30Pop = ref(false);
 	const address = ref(null);
+	const deliveryTime = ref(null);
+
+	const tagList = ref([{
+			"id": 1,
+			"productCategoryId": "dc2456b4c0c246eeadfa8161e394f95a",
+			"productName": "龙/蛇贺岁纪念钞(八同号)",
+			"consecutiveType": 1,
+			"tagName": "通货散对",
+			"sort": 1,
+			"price": 2.0,
+			"unit": "对",
+			"deleted": 0,
+			"quantity": 0,
+			"remaining": 5,
+			"imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg",
+			"enabled": true
+		},
+		{
+			"id": 2,
+			"productCategoryId": "dc2456b4c0c246eeadfa8161e394f95a",
+			"productName": "龙/蛇贺岁纪念钞(八同号)",
+			"consecutiveType": 2,
+			"tagName": "通货标十对",
+			"sort": 1,
+			"price": 2.0,
+			"unit": "对",
+			"deleted": 0,
+			"quantity": 0,
+			"remaining": 50,
+			"imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg",
+			"enabled": true
+		}
+	]);
+
+	const copyAddress = () => {
+		uni.setClipboardData({
+			data: '汪航 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
+			success: function() {
+				console.log('success');
+			}
+		});
+	};
 	const backClick = () => {
 		uni.navigateBack({
 			delta: 1
@@ -107,11 +151,22 @@
 			url: '/pages/consignmentWarehouse/record/record'
 		})
 	};
-	const clickAdd = () => {
-		quantity.value++;
+	const clickAdd = (item) => {
+		if (item.quantity >= item.remaining) {
+			return
+		}
+		item.quantity++;
+		item.ifSelect = true;
 	};
-	const clickSubtract = () => {
-		quantity.value--;
+	const clickSubtract = (item) => {
+		if (item.quantity <= 0) {
+			return
+		} else {
+			item.quantity--;
+			if (item.quantity === 0) {
+				item.ifSelect = false;
+			}
+		}
 	};
 	const checkFhType = (type) => {
 		tihuoType.value = type;
@@ -119,8 +174,9 @@
 	const updateAddress = (item) => {
 		address.value = item;
 	};
-	const updateDay = (obj) => {
-		console.log("obj: " + JSON.stringify(obj));
+	const updateDay = (datetimeVo) => {
+		console.log("datetimeVo: " + JSON.stringify(datetimeVo));
+		deliveryTime.value = datetimeVo;
 	};
 
 	const queryCacheCityAndProvinceHandle = async () => {
@@ -246,10 +302,11 @@
 				}
 
 				.image-cp {
-					width: 160rpx;
-					height: 160rpx;
+					width: 114rpx;
+					height: 114rpx;
 					margin-right: 16rpx;
-					border: 1rpx solid;
+					border-radius: 12rpx;
+					// border: 1rpx solid;
 				}
 
 				.text-8th {
@@ -342,6 +399,24 @@
 					font-size: 26rpx;
 					color: #BF7D2B;
 					line-height: 26rpx;
+				}
+
+				.view-bq-no {
+					padding: 16rpx 20rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
+
+				.text-sy {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+					margin-left: 8rpx;
 				}
 
 				.view-shu-add {

@@ -29,7 +29,9 @@
 				<view style="display: flex; justify-content: space-between; margin-top: 28rpx;">
 					<view style="display: flex; flex-direction: column;">
 						<text class="text-grey">持仓｜市值</text>
-						<text class="text-big-black" style="margin-top: 20rpx;">{{item.stock}}对(冻结:{{item.freezeStock}})</text>
+						<text class="text-big-black" style="margin-top: 20rpx;">
+							{{item.stock}}{{item.consecutiveType==2&&item.stock>0?'0':''}}{{item.unit}}(冻结:{{item.freezeStock}}){{item.consecutiveType==2&&item.freezeStock>0?'0':''}}
+						</text>
 						<text class="text-little-black" style="margin-top: 16rpx;">{{item.totalAmount}}</text>
 					</view>
 					<view style="display: flex; flex-direction: column;">
@@ -44,7 +46,7 @@
 					</view>
 				</view>
 				<!-- <view class="view-label-zu">
-					<label class="label-fbcs" @click="openSell(item.userFloatStock)">卖出</label>
+					<label class="label-fbcs" @click="openSell(item)">卖出</label>
 					<label class="label-th" @click="openPurchase">买入</label>
 				</view> -->
 			</view>
@@ -85,8 +87,8 @@
 		ifPurchase.value = true;
 	}
 	const openSell = (item) => {
+		console.log("item: " + JSON.stringify(item));
 		inventoryCount.value = item.userFloatStock;
-
 		consecutiveType.value = item.consecutiveType;
 		productCategoryId.value = item.productCategoryId;
 		consignCategoryId.value = item.consignCategoryId;

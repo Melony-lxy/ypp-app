@@ -39,17 +39,17 @@
 		});
 	};
 	const clickQd = () => {
-		if (!oldPassword.value) {
-			uni.showToast({ icon: 'none', title: '旧密码不能为空' })
-		}
 		if (!newPassword.value) {
 			uni.showToast({ icon: 'none', title: '新密码不能为空' })
+			return
 		}
 		if (!confirmPassword.value) {
 			uni.showToast({ icon: 'none', title: '确认密码不能为空' })
+			return
 		}
 		if (confirmPassword.value != newPassword.value) {
 			uni.showToast({ icon: 'none', title: '两次密码输入不一致' })
+			return
 		}
 
 		setPassword({ password: newPassword.value, password2: confirmPassword.value }).then(res => {
@@ -62,14 +62,21 @@
 
 	}
 	const clickXg = () => {
+		if (!oldPassword.value) {
+			uni.showToast({ icon: 'none', title: '旧密码不能为空' })
+			return
+		}
 		if (!newPassword.value) {
 			uni.showToast({ icon: 'none', title: '新密码不能为空' })
+			return
 		}
 		if (!confirmPassword.value) {
 			uni.showToast({ icon: 'none', title: '确认密码不能为空' })
+			return
 		}
 		if (confirmPassword.value != newPassword.value) {
 			uni.showToast({ icon: 'none', title: '两次密码输入不一致' })
+			return
 		}
 		resetPassword({ oldPassword: oldPassword.value, newPassword: newPassword.value }).then(res => {
 			if (res.data) {

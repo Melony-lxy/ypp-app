@@ -4,16 +4,16 @@
 			<view class="pop-day-class">
 				<view class="view-header">
 					<view class="view-yysj">预约提货时间</view>
-					<image class="image-close" src="/static/images/head/close_grey.png"></image>
+					<image class="image-close" @click="day30Pop.close()" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="view-body">
 					<view class="between-style">
 						<view class="text-30day">近30天日期</view>
-						<view class="text-jt">今天</view>
+						<view class="text-jt" @click="clickTody">今天</view>
 					</view>
-					<scroll-view :scroll-x="true" style=" white-space: nowrap;">
+					<scroll-view :scroll-x="true" style="white-space: nowrap; width: 100%;" :scrollLeft="scrollLeft" @scroll="scrollMethod">
 						<view class="view-riqi-box">
-							<view v-for="(item,index) in day30List" class="view-dan-riqi" @click="item.selected=!item.selected">
+							<view v-for="(item,index) in day30List" class="view-dan-riqi" @click="selectDay(index)">
 								<view class="text-zhou">{{item.weekDay}}</view>
 								<view class="text-ri" :class="getDatClass(item,index)">{{item.day}}</view>
 							</view>
@@ -28,13 +28,13 @@
 						</view>
 					</view>
 					<view class="view-sjd-box">
-						<view class="view-sjd-ge" :class="getDatClassSjd(item)" v-for="(item,index) in timeList">{{item.label}}</view>
+						<view class="view-sjd-ge" :class="getDatClassSjd(item)" v-for="(item,index) in timeList" @click="selectTime(index)">{{item.label}}</view>
 					</view>
 				</view>
 				<view class="view-foot">
 					<view>
 						<view class="text-yythsj">预约提货时间:</view>
-						<view class="text-thsjz">2025-05-20 11:30～12:00</view>
+						<view class="text-thsjz">{{dateStr?dateStr:'--'}} {{timeStr?timeStr:'--'}}</view>
 					</view>
 					<button :disabled="false" @tap="tapConfirm">确定</button>
 				</view>
@@ -49,14 +49,13 @@
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 
 	const day30Pop = ref(null);
-
 	const day30List = ref([]);
-	const timeList = [
+	const timeList = ref([
 		{ label: "9:30~10:00", enabled: false, selected: false },
 		{ label: "10:00~10:30", enabled: true, selected: false },
 		{ label: "10:30~11:00", enabled: true, selected: false },
 		{ label: "11:00~11:30", enabled: true, selected: false },
-		{ label: "11:30~12:00", enabled: true, selected: true },
+		{ label: "11:30~12:00", enabled: true, selected: false },
 		{ label: "12:00~12:30", enabled: true, selected: false },
 		{ label: "12:30~13:00", enabled: false, selected: false },
 		{ label: "13:00~13:30", enabled: true, selected: false },
@@ -69,23 +68,56 @@
 		{ label: "17:00~17:30", enabled: true, selected: false },
 		{ label: "17:30~18:00", enabled: true, selected: false },
 		{ label: "18:00~18:30", enabled: true, selected: false }
-	];
+	]);
 
 	const emit = defineEmits(['close', 'updateDay']);
 
+	const scrollLeft = ref(0);
+	const dateStr = ref('');
+	const timeStr = ref('');
 
+
+	const scrollMethod = (e) => {
+		scrollLeft.value = e.detail.scrollLeft;
+	};
+	const clickTody = () => {
+		scrollLeft.value = 0;
+		selectDay(0);
+	};
+	const selectDay = (index) => {
+		let dayVo = day30List.value[index];
+		if (!dayVo.enabled || dayVo.selected) return;
+
+		for (let i = 0; i < day30List.value.length; i++) {
+			day30List.value[i].selected = false;
+		}
+		day30List.value[index].selected = true;
+		dateStr.value = dayVo.date;
+	};
+
+	const selectTime = (index) => {
+		let timeVo = timeList.value[index];
+		if (!timeVo.enabled || timeVo.selected) return;
+
+		for (let i = 0; i < timeList.value.length; i++) {
+			timeList.value[i].selected = false;
+		}
+		timeList.value[index].selected = true;
+		timeStr.value = timeVo.label;
+	};
 	const tapConfirm = () => {
-		console.log('几哪里了');
-	};
-	const clickSelect = (item, index) => {
-		selectId.value = item.id;
-		// emit('updateAddress', item);
-		// emit('close');
-	};
-
-	const clickClosePop = () => {
+		if (!dateStr.value) {
+			uni.showToast({ icon: 'none', title: '请选择日期' })
+			return
+		}
+		if (!timeStr.value) {
+			uni.showToast({ icon: 'none', title: '请选择时间' })
+			return
+		}
+		emit('updateDay', dateStr.value + ' ' + timeStr.value);
 		day30Pop.value.close();
 	};
+
 
 	const changePop = (e) => {
 		if (!e.show) {
@@ -138,26 +170,27 @@
 
 			result.push({
 				date: `${year}-${month}-${day}`,
-				monthDay: `${month}-${day}`,
+				// monthDay: `${month}-${day}`,
 				day: day,
 				weekDay: weekDays[date.getDay()],
-				isToday: i === 0,
 				selected: false, // 默认未选中
 				enabled: !isWeekend // 示例：周末不可选，其他日期可选
 			});
 		};
 
 		day30List.value = result;
-		console.log("result: " + JSON.stringify(result));
+
 	};
 
 	onShow(() => {
 		get30Days();
+
+		console.log("day30List: " + JSON.stringify(day30List.value));
+		console.log("timeList: " + JSON.stringify(timeList.value));
 	})
 
 	onMounted(() => {
 		day30Pop.value.open();
-
 	})
 </script>
 
@@ -237,7 +270,7 @@
 			.view-riqi-box {
 				display: flex;
 				flex-wrap: nowrap;
-				overflow-x: auto;
+				// overflow-x: auto;
 				// border: 1rpx solid;
 				// height: 112rpx;
 				column-gap: 36rpx;
@@ -268,6 +301,8 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
+						flex-grow: 0;
+						flex-shrink: 0;
 					}
 
 					.text-dt {

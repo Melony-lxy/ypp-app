@@ -233,11 +233,9 @@ consignStatus
 				pagingRecord.value.complete(false);
 			});
 		} else if (xuanType.value == 1) {
-			consignRecordOut().then(res => {
-				pagingRecord.value.completeByNoMore(res.data.recordOutList, true);
-			}).catch(res => {
-				pagingRecord.value.complete(false);
-			});
+			pagingRecord.value.completeByNoMore([], true);
+		} else if (xuanType.value == 2) {
+			pagingRecord.value.completeByNoMore([], true);
 		}
 	}
 

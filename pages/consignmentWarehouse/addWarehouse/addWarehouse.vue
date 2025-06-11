@@ -35,7 +35,7 @@
 					<view class="text-grey">对</view>
 				</view>
 				<view class="between-style" style="margin-top: 34rpx;">
-					<view class="text-black">数量</view>
+					<view class="text-black">标签/数量</view>
 					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
 				<view class="between-style big-hang" v-for="(item,index) in tagList">

@@ -356,7 +356,7 @@
 
 	const getDetail = () => {
 		approveDetail({ publishId: publishId.value }).then(res => {
-			console.log("res: " + JSON.stringify(res));
+			// console.log("res: " + JSON.stringify(res));
 			let dataObj = res.data;
 			auditStatus.value = dataObj.auditStatus;
 			auditRefusalReason.value = dataObj.auditRefusalReason;
@@ -382,13 +382,13 @@
 			imageUrl.value = beginApproveDTO.imageUrl;
 			productName.value = beginApproveDTO.productName;
 			trackingNumber.value = beginApproveDTO.trackingNumber;
-			beginApproveDTO.imageUrls = [
-				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
-				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
-				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
-				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
-				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg'
-			];
+			// beginApproveDTO.imageUrls = [
+			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
+			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
+			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
+			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
+			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg'
+			// ];
 			trackingImages.value = beginApproveDTO.imageUrls;
 			consignReceiverAddress.value = beginApproveDTO.consignReceiverAddress;
 			consignReceiverPhone.value = beginApproveDTO.consignReceiverPhone;
