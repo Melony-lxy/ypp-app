@@ -32,7 +32,7 @@
 				</view>
 			</view>
 			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('approve')">
-				<view class="view-line-box" @click="clickConsignApprove">
+				<view class="view-line-box" @click="openPassword('approve')">
 					<view class="view-name">
 						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
 						操作员管理
@@ -41,7 +41,7 @@
 				</view>
 			</view>
 			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('audit')">
-				<view class="view-line-box" @click="clickConsignAudit">
+				<view class="view-line-box" @click="openPassword('audit')">
 					<view class="view-name">
 						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
 						审核员管理
@@ -65,7 +65,7 @@
 				</view>
 			</uni-popup>
 		</view>
-
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="callSuccess" />
 	</view>
 
 </template>
@@ -92,13 +92,34 @@
 	// #endif
 
 	const popupOut = ref(null);
-
 	const outUser = (e) => {
 		popupOut.value.open()
 	};
 	const closePopupOut = () => {
 		popupOut.value.close()
 	}
+
+	//密码校验
+	const ifPassword = ref(false);
+	const auditType = ref('');
+	const callSuccess = () => {
+		uni.navigateTo({
+			url: `/pages/audit/consignmentWarehouse/consignList/consignList?auditType=${auditType.value}`
+		})
+	}
+	const openPassword = (type) => {
+		auditType.value = type;
+		ifPassword.value = true;
+	}
+	// const clickConsignApprove = () => {
+
+	// };
+	// const clickConsignAudit = () => {
+	// 	uni.navigateTo({
+	// 		url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=audit'
+	// 	})
+	// };
+
 	const clickuserOut = async () => {
 		try {
 			uni.showLoading({
@@ -169,17 +190,7 @@
 			url: '/pages/user/accountSet/accountAbout'
 		})
 	};
-	const clickConsignApprove = () => {
-		uni.navigateTo({
-			url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=approve'
-		})
-	};
-	const clickConsignAudit = () => {
-		uni.navigateTo({
-			url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=audit'
-		})
-	};
-	
+
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1

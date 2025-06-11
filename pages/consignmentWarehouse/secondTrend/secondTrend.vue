@@ -560,7 +560,7 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
-				inventoryCount.value = obj.userStock;
+				inventoryCount.value = obj.userFloatStock;
 				unit.value = obj.unit;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;

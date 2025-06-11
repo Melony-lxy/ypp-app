@@ -34,7 +34,7 @@
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordInItemList">
-								{{tagVo.tagName}}:{{tagVo.count}}对
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -62,7 +62,7 @@
 						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">数量:{{item.count}}{{item.consecutiveType==2&&tagVo.item>0?'0':''}}{{item.unit}}</view>
+							<view class="view-grey">数量:{{item.count}}{{item.consecutiveType==2&&item.count>0?'0':''}}{{item.unit}}</view>
 							<view class="view-grey">标签:{{item.tagName}}</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -96,6 +96,7 @@
 
 <!-- 
 consignStatus
+    CONSIGN_APPROVE_NO_DELIVERY(49, "待支付", "", 0),
     CONSIGN_APPROVE_NO_DELIVERY(50, "待发货", "入库未发货", 0),
     CONSIGN_DELIVERING(51, "发货中", "用户填了发货订单号后|151|251", 0),
     CONSIGN_AUDITING(52, "审核中", "", 0),
@@ -117,19 +118,19 @@ consignStatus
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
-	
+
 	//支付编码相关
 	const orderCode = ref(0);
 	const totalPrice = ref(0);
 	const payHave = ref(false);
-	
+
 	const closePayPop = () => {
 		payHave.value = false;
 	}
-	const jumpPayPop=(item)=>{
-		orderCode.value=item.whOrderCodes;
-		totalPrice.value='25';
-		payHave.value=true;
+	const jumpPayPop = (item) => {
+		orderCode.value = item.whOrderCodes;
+		totalPrice.value = item.totalFee;
+		payHave.value = true;
 	}
 
 	const imageMap = ref({
@@ -171,16 +172,6 @@ consignStatus
 	}
 
 	const viewLogisticsTrail = (item) => {
-		// let trackingCompany='';
-		// let trackingNumbers='SF0282831574164';
-		// let toAddress='北京';
-		// let phone='15560005678';
-
-		// let trackingCompany='shunfeng';
-		// let trackingNumbers='SF0282831574164';
-		// let toAddress='';
-		// let phone='';
-
 		let trackingCompany = '';
 		let trackingNumbers = item.trackingNumbers;
 		let toAddress = item.toAddress;
@@ -196,16 +187,22 @@ consignStatus
 		})
 	}
 	const cancleAdd = () => {
+		uni.showLoading({ title: '取消中' })
 		cancelConsignDelivery({ publishId: publishId.value }).then(res => {
 			pagingRecord.value.reload();
 			customConfirmQx.value.close();
+		}).finally(res => {
+			uni.hideLoading();
 		})
 
 	}
 	const confirmTh = () => {
+		uni.showLoading({ title: '确认中' })
 		confirmReturnDelivery({ publishId: publishId.value }).then(res => {
 			pagingRecord.value.reload();
 			customConfirmSh.value.close();
+		}).finally(res => {
+			uni.hideLoading();
 		})
 
 	}
@@ -229,7 +226,7 @@ consignStatus
 					let recordInItemList = p.recordInItemList || [];
 					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
 					p.productName = recordInItemList[0].productName;
-					p.trackingCompany = p.trackingCompany || '';
+
 				})
 				pagingRecord.value.completeByNoMore(recordInList, true);
 			}).catch(res => {

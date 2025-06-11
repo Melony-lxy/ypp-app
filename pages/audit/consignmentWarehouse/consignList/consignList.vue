@@ -2,7 +2,7 @@
 	<view class="page-record">
 		<view class="view-head">
 			<view class="view-tou">
-				<view class="view-tou-name">操作人员:{{nickName}}</view>
+				<view class="view-tou-name">{{nameType}}:{{nickName}}</view>
 				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
 			<view class="view-xuan">
@@ -66,7 +66,7 @@
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
-								{{tagVo.tagName}}:{{tagVo.count}}对
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -97,7 +97,7 @@
 						</view>
 						<view class="shu-center-style" style="margin-left: 50rpx;">
 							<view class="text-grey">入库数量:</view>
-							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.unit}}</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.consecutiveType==2&&tag.count>0?'0':''}}{{tag.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -140,7 +140,7 @@ auditStatus
 	import deliverGoods from '../components/deliverGoods.vue';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
-
+	const nameType = ref('');
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
 	const tabList = ref();
@@ -297,6 +297,7 @@ auditStatus
 	onLoad((options) => {
 		auditType.value = options.auditType;
 		if (auditType.value === 'approve') {
+			nameType.value='操作人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
 				{ name: '待审核', code: 1, count: 0 },
@@ -305,6 +306,7 @@ auditStatus
 				{ name: '退货', code: 4, count: 0 },
 			]
 		} else if (auditType.value === 'audit') {
+			nameType.value='审核人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
 				{ name: '待审核', code: 1, count: 0 },

@@ -8,12 +8,13 @@
 		<view class="view-body">
 			<view class="product-box">
 				<view class="text-spxx">商品信息</view>
-				<view class="center-style">
+				<view style="display: flex;">
 					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx;" :src="firstItemImageUrl"></image>
-					<view style="flex: 1;">
+					<view style="display: flex; flex: 1; flex-direction: column;">
 						<view class="product-name">{{productName}}</view>
-						<view class="product-desc">数量:{{count}}对 </view>
-						<view class="product-price">标签:{{tagName}} </view>
+						<view class="product-desc" v-for="(tagVo,index) in recordInItemList">
+							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+						</view>
 					</view>
 				</view>
 			</view>
@@ -25,7 +26,7 @@
 							<view class="sh-title">收件人信息</view>
 							<view class="sh-copy">复制</view>
 						</view>
-						<view class="sh-contact">汪先生 15900988808</view>
+						<view class="sh-contact">汪航 15900988808</view>
 						<view class="sh-address">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
 					</view>
 				</view>
@@ -52,8 +53,7 @@
 
 	const firstItemImageUrl = ref('');
 	const productName = ref('');
-	const tagName = ref('');
-	const count = ref(0);
+	const recordInItemList = ref([]);
 	const publishId = ref('');
 	const trackingNumber = ref('');
 
@@ -81,10 +81,9 @@
 	onLoad((options) => {
 		let obj = JSON.parse(decodeURIComponent(options.objStr));
 		console.log("obj: " + JSON.stringify(obj));
-		firstItemImageUrl.value = obj.firstItemImageUrl;
-		productName.value = obj.productName;
-		tagName.value = obj.tagName;
-		count.value = obj.count;
+		recordInItemList.value = obj.recordInItemList;
+		firstItemImageUrl.value = recordInItemList.value[0].firstItemImageUrl;
+		productName.value = recordInItemList.value[0].productName;
 		publishId.value = obj.publishId;
 	})
 </script>

@@ -35,9 +35,9 @@
 					<view class="text-zmx">审核人员拒绝原因如下</view>
 				</view>
 				<view class="text-sl" v-if="auditRefusalReason">{{auditRefusalReason}}</view>
-				<image v-if="auditRefusalImages" class="image-reject" :src="auditRefusalImages"></image>
+				<image v-if="auditRefusalImages" class="image-reject" :src="auditRefusalImages" @click="previewImageClick([auditRefusalImages],auditRefusalImages)"></image>
 				<view class="text-sl" v-if="auditRefusalReason2">{{auditRefusalReason2}}</view>
-				<image v-if="auditRefusalImages2" class="image-reject" :src="auditRefusalImages2"></image>
+				<image v-if="auditRefusalImages2" class="image-reject" :src="auditRefusalImages2" @click="previewImageClick([auditRefusalImages2],auditRefusalImages2)"></image>
 			</view>
 			<view class="view-record-box">
 				<view class="center-style">
@@ -57,17 +57,30 @@
 					</view>
 					<view class="view-tab-ge">
 						<view class="text-grey">总数量</view>
-						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.count}}{{tagVo.unit}}</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
+							{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+						</view>
 					</view>
 					<view class="view-tab-ge">
 						<view class="text-grey">合格数量</view>
-						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveQualifiedCount}}{{tagVo.unit}}</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
+							{{tagVo.approveQualifiedCount}}{{tagVo.consecutiveType==2&&tagVo.approveQualifiedCount>0?'0':''}}{{tagVo.unit}}
+						</view>
 					</view>
 					<view class="view-tab-ge">
 						<view class="text-grey">不合格数量</view>
-						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveNoQualifiedCount||0}}{{tagVo.unit}}</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
+							{{tagVo.approveNoQualifiedCount||0}}{{tagVo.consecutiveType==2&&tagVo.approveNoQualifiedCount>0?'0':''}}{{tagVo.unit}}
+						</view>
 					</view>
 				</view>
+				<view class="title-name" style="margin-top: 20rpx;">
+					用户已上传图片
+				</view>
+				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="trackingImages&&trackingImages.length>0">
+					<image v-for="(imageVo,index) in trackingImages" class="image-reject" style="margin-right: 10rpx;" :src="imageVo" @click="previewImageClick(trackingImages,imageVo)"></image>
+				</view>
+				<view v-else style="margin-top: 10rpx;">暂无图片</view>
 				<view class="view-grey-box">
 					<view class="between-style">
 						<view>创建时间:</view>
@@ -84,15 +97,22 @@
 							<view class="text-black" @click="copyClipboar(publishOrderNo)">复制</view>
 						</view>
 					</view>
+					<view class="between-style" style="margin-top: 32rpx;">
+						<view>快递单号：</view>
+						<view class="center-style">
+							<view>{{trackingNumber}}&nbsp;|&nbsp;</view>
+							<view class="text-black" @click="copyClipboar(trackingNumber)">复制</view>
+						</view>
+					</view>
 				</view>
 				<template v-if="approveRemark||approveRemark2">
 					<view class="title-name" style="margin-top: 20rpx;">
 						操作人员意见
 					</view>
 					<view class="text-sl" v-if="approveRemark">{{approveRemark}}</view>
-					<image v-if="approveImages" class="image-reject" :src="approveImages"></image>
+					<image v-if="approveImages" class="image-reject" :src="approveImages" @click="previewImageClick([approveImages],approveImages)"></image>
 					<view class="text-sl" v-if="approveRemark2">{{approveRemark2}}</view>
-					<image v-if="approveImages2" class="image-reject" :src="approveImages2"></image>
+					<image v-if="approveImages2" class="image-reject" :src="approveImages2" @click="previewImageClick([approveImages2],approveImages2)"></image>
 				</template>
 			</view>
 			<view class="view-record-box" v-if="returnTrackingNumber">
@@ -110,7 +130,9 @@
 					</view>
 					<view class="view-tab-ge">
 						<view class="text-grey">退货数量</view>
-						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.approveNoQualifiedCount||0}}{{tagVo.unit}}</view>
+						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
+							{{tagVo.approveNoQualifiedCount||0}}{{tagVo.consecutiveType==2&&tagVo.approveNoQualifiedCount>0?'0':''}}{{tagVo.unit}}
+						</view>
 					</view>
 				</view>
 				<view class="view-grey-box">
@@ -125,7 +147,7 @@
 				<view class="title-name" style="margin-top: 20rpx;">
 					已上传图片
 				</view>
-				<image v-if="returnImages" class="image-reject" :src="returnImages"></image>
+				<image v-if="returnImages" class="image-reject" :src="returnImages" @click="previewImageClick([returnImages],returnImages)"></image>
 			</view>
 			<view class="button-big" v-if="auditType==='approve'">
 				<view class="between-style" style="width: 100%;">
@@ -172,7 +194,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted,computed } from "vue";
+	import { ref, onMounted, computed } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import { approveDetail, auditAgree } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
@@ -202,9 +224,19 @@
 	const returnAddress = ref('');
 	const returnPhone = ref('');
 
+	const trackingImages = ref([]);
 	const trackingNumber = ref('');
 	const consignReceiverAddress = ref('');
 	const consignReceiverPhone = ref('');
+
+
+	const previewImageClick = (list, currentModel) => {
+		let urls = [...list];
+		uni.previewImage({
+			current: currentModel,
+			urls: urls
+		});
+	};
 
 
 	const auditType = ref('');
@@ -350,6 +382,14 @@
 			imageUrl.value = beginApproveDTO.imageUrl;
 			productName.value = beginApproveDTO.productName;
 			trackingNumber.value = beginApproveDTO.trackingNumber;
+			beginApproveDTO.imageUrls = [
+				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
+				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
+				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
+				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
+				'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg'
+			];
+			trackingImages.value = beginApproveDTO.imageUrls;
 			consignReceiverAddress.value = beginApproveDTO.consignReceiverAddress;
 			consignReceiverPhone.value = beginApproveDTO.consignReceiverPhone;
 			createTime.value = beginApproveDTO.createTime;
@@ -442,6 +482,8 @@
 				height: 134rpx;
 				border-radius: 12rpx;
 				margin-top: 8rpx;
+				flex-grow: 0;
+				flex-shrink: 0;
 			}
 
 

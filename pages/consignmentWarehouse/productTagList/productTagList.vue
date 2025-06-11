@@ -1,9 +1,15 @@
 <template>
 	<view class="page-ls8t">
 		<view class="view-head">
-			<view style="display: flex; align-items: center;">
-				<image @click="backClick" style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
-				<view class="view-name">龙/蛇贺岁纪念钞(8同号)</view>
+			<view style="display: flex; align-items: center; justify-content: space-between;">
+				<view style="display: flex; align-items: center;">
+					<image @click="backClick" style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
+					<view class="view-name">龙/蛇贺岁纪念钞(8同号)</view>
+				</view>
+				<!-- <view @click="clickTakeDelivery" style="display: flex; align-items: center; margin-right: 28rpx;">
+					<image style="width: 34rpx; height: 34rpx; margin-right: 6rpx;" src="/static/images/consignmentWarehouse/tihuo.png"></image>
+					<view class="view-tihuo">提货</view>
+				</view> -->
 			</view>
 			<view style="display: flex; align-items: center; margin-top: 16rpx;">
 				<image style="width: 30rpx; height: 20rpx; margin-left: 80rpx; margin-right: 2rpx;" src="/static/images/consignmentWarehouse/red-flag.png"></image>
@@ -37,16 +43,14 @@
 						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
 					</view>
 				</view>
-				<view class="view-label-zu">
-					<label class="label-fbcs" @click="openSell">卖出</label>
-					<label class="label-fbcs" @click="openPurchase">买入</label>
-					<label class="label-th" @click="clickTakeDelivery">提货</label>
-				</view>
+				<!-- <view class="view-label-zu">
+					<label class="label-fbcs" @click="openSell(item.userFloatStock)">卖出</label>
+					<label class="label-th" @click="openPurchase">买入</label>
+				</view> -->
 			</view>
 		</z-paging>
-		<publishPurchase v-if="ifPurchase" />
-		<publishSell v-if="ifSell" />
-		
+		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
+		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 	</view>
 </template>
 
@@ -57,24 +61,47 @@
 	import { consignDetail } from '@/api/publish/publish.js';
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
-	
+
 
 	const pagingTag = ref(null);
 	const dataList = ref([]);
 
 	const ifPurchase = ref(false);
 	const ifSell = ref(false);
-	
+	const inventoryCount = ref(0);
+	const consecutiveType = ref(1);
+	const productCategoryId = ref('');
+	const consignCategoryId = ref('');
+	const unit = ref('');
+	const tagName = ref('');
 
-	const openPurchase = () => {
+
+	const openPurchase = (item) => {
+		consecutiveType.value = item.consecutiveType;
+		productCategoryId.value = item.productCategoryId;
+		consignCategoryId.value = item.consignCategoryId;
+		tagName.value = item.tagName;
+		unit.value = item.unit;
 		ifPurchase.value = true;
 	}
+	const openSell = (item) => {
+		inventoryCount.value = item.userFloatStock;
 
-	const openSell = () => {
+		consecutiveType.value = item.consecutiveType;
+		productCategoryId.value = item.productCategoryId;
+		consignCategoryId.value = item.consignCategoryId;
+		tagName.value = item.tagName;
+		unit.value = item.unit;
 		ifSell.value = true;
 	}
-	
-	
+	const clickPublishSellClose = () => {
+		ifSell.value = false;
+	}
+	const clickPublishPurchaseClose = () => {
+		ifPurchase.value = false;
+	}
+
+
 
 	const queryList = (pageNo, pageSize) => {
 		consignDetail().then(res => {
@@ -87,12 +114,11 @@
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
-	
+
 	const clickTakeDelivery = () => {
-		// ifPassword.value = true;
-		// uni.navigateTo({
-		// 	url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
-		// })
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
+		})
 	}
 </script>
 
@@ -120,6 +146,13 @@
 				color: #2C2E3A;
 				line-height: 34rpx;
 				margin-left: 16rpx;
+			}
+
+			.view-tihuo {
+				font-weight: 500;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
 			}
 
 			.view-rmb {
@@ -221,7 +254,8 @@
 
 
 				.label-th {
-					width: 112rpx;
+					// width: 112rpx;
+					width: 168rpx;
 					height: 56rpx;
 					border-radius: 28rpx;
 					border: 2rpx solid #D8D8D8;

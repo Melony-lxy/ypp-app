@@ -12,7 +12,7 @@
 						<view class="sh-title">收件人信息</view>
 						<view class="sh-copy" @click="copyAddress">复制</view>
 					</view>
-					<view class="sh-contact">汪先生 15900988808</view>
+					<view class="sh-contact">汪航 15900988808</view>
 					<view class="sh-address">上海 上海市 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
 				</view>
 			</view>
@@ -111,7 +111,7 @@
 	};
 	const copyAddress = () => {
 		uni.setClipboardData({
-			data: '汪先生 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
+			data: '汪航 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
 			success: function() {
 				console.log('success');
 			}
@@ -131,34 +131,38 @@
 			uni.showLoading({
 				title: '加载中'
 			});
-			dataObj.value.agreeMarginRules = agreeMarginRules.value;
-			const res = await consign2Pay(dataObj.value);
-			if (res.code !== 200) {
-				throw new Error('请求失败');
-				toast(res.msg)
-			}
-			let publishId = res.data.publishId;
+			
+			//如果已经创建订单，就不用重复创建了，直接拉取支付就行
+			if (!orderCode.value) {
+				dataObj.value.agreeMarginRules = agreeMarginRules.value;
+				const res = await consign2Pay(dataObj.value);
+				if (res.code !== 200) {
+					throw new Error('请求失败');
+					toast(res.msg)
+				}
+				let publishId = res.data.publishId;
 
-			const resSave = await saveWarehouseOrder({ publishId });
-			if (resSave.code !== 200) {
-				throw new Error('请求失败');
-				toast(resSave.msg)
-			}
-			orderCode.value = resSave.data.orderCode;
-			totalPrice.value = resSave.data.totalPrice;
+				const resSave = await saveWarehouseOrder({ publishId });
+				if (resSave.code !== 200) {
+					throw new Error('请求失败');
+					toast(resSave.msg)
+				}
+				orderCode.value = resSave.data.orderCode;
+				totalPrice.value = resSave.data.totalPrice;
 
-			let firstItemImageUrl = consignList.value[0].imageUrl;
-			let productName = consignList.value[0].productName;
-			let tagName = consignList.value.map(item => item.tagName).join('、');
-			let count = consignList.value.reduce((sum, item) => sum + item.count10, 0);
-			let objVo = {
-				publishId,
-				firstItemImageUrl,
-				productName,
-				tagName,
-				count
+				let firstItemImageUrl = consignList.value[0].imageUrl;
+				let productName = consignList.value[0].productName;
+				let tagName = consignList.value.map(item => item.tagName).join('、');
+				let count = consignList.value.reduce((sum, item) => sum + item.count10, 0);
+				let objVo = {
+					publishId,
+					firstItemImageUrl,
+					productName,
+					tagName,
+					count
+				}
+				objStr.value = encodeURIComponent(JSON.stringify(objVo))
 			}
-			objStr.value = encodeURIComponent(JSON.stringify(objVo))
 			payHave.value = true;
 
 		} catch (error) {

@@ -441,9 +441,6 @@ export function getInventoryList() {
 //寄售仓库详情
 export function consignDetail() {
 	return request({
-		// #ifdef APP-HARMONY || APP-PLUS
-		baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
-		// #endif
 		url: '/publish/inventory/consignDetail',
 		method: 'get'
 	})
@@ -593,6 +590,9 @@ export function auditAgree(data) {
 //audit拒绝
 export function auditRefuse(data) {
 	return request({
+		// #ifdef APP-HARMONY || APP-PLUS
+		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
+		// #endif
 		url: '/publish/consignManager/auditRefuse',
 		method: 'post',
 		data
@@ -603,9 +603,6 @@ export function auditRefuse(data) {
 //判断是否登陆
 export function hasLogin() {
 	return request({
-		// #ifdef APP-HARMONY || APP-PLUS
-		// baseUrl:'http://192.168.1.66:4523/m1/4941976-4599558-default',
-		// #endif
 		url: '/publish/inventory/hasLogin',
 		method: 'post'
 	})

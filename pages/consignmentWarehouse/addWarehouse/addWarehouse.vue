@@ -118,7 +118,7 @@
 				p.quantity = 0;
 				p.ifSelect = false;
 			})
-			res.data[1].enabled = false;
+			// res.data[1].enabled = false;
 			tagList.value = res.data;
 			console.log("res: " + JSON.stringify(res));
 		})
