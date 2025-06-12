@@ -7,12 +7,12 @@
 					<image @click="popRejectRef.close()" class="image-close" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="view-pop-body">
-					<view class="view-zh">账户：{{phonenumber}}</view>
-					<view class="text-bt">密码</view>
+					<!-- <view class="view-zh">账户：{{phonenumber}}</view> -->
+					<!-- <view class="text-bt">密码</view> -->
 					<view class="input-easyinput">
-						<uni-easyinput v-model="realValue" :disabled="disable" :inputBorder="false" type="password" maxlength="18" primaryColor="#FFC400" placeholder="请输入密码"></uni-easyinput>
+						<uni-easyinput v-model="realValue" :inputBorder="false" type="password" maxlength="18" primaryColor="#FFC400" placeholder="请输入密码"></uni-easyinput>
 					</view>
-					<button :disabled="disable" @click="clickLogin">确定</button>
+					<button @click="clickLogin">确定</button>
 					<view class="center-style" style="justify-content: center; width: 100%; margin-top: 28rpx;" v-if="disable">
 						<view class="text-wsz">还未设置密码？</view>
 						<view class="text-qsz" @click="clickTosz">去设置</view>
@@ -77,12 +77,13 @@
 		hasLogin().then(res => {
 			console.log("res: " + JSON.stringify(res));
 			if (res.data == 1) {
-				emit('callSuccess');
-				emit('close');
+
 			} else if (res.data == 2) {
 				popRejectRef.value.open();
 			} else if (res.data == 3) {
-				popRejectRef.value.open();
+				uni.navigateTo({
+					url: '/pages/audit/consignmentWarehouse/changePassword/changePassword'
+				})
 			}
 		}).catch((error) => {
 			emit('close');
@@ -96,7 +97,11 @@
 	onShow(() => {
 		hasLogin().then(res => {
 			console.log("res: " + JSON.stringify(res));
-			if (res.data == 2) {
+			if (res.data == 1) {
+				emit('callSuccess');
+				emit('close');
+				disable.value = false;
+			} else if (res.data == 2) {
 				disable.value = false;
 			} else if (res.data == 3) {
 				disable.value = true;

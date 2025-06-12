@@ -114,7 +114,9 @@ consignStatus
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery } from '@/api/publish/publish.js';
+	import { saveWarehouseOrder } from '@/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
+	import { toast } from "@/utils/common";
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
@@ -127,9 +129,18 @@ consignStatus
 	const closePayPop = () => {
 		payHave.value = false;
 	}
-	const jumpPayPop = (item) => {
-		orderCode.value = item.whOrderCodes;
-		totalPrice.value = item.totalFee;
+	const jumpPayPop = async (item) => {
+		orderCode.value = item.whOrderCodes || '';
+		totalPrice.value = item.totalFee || '';
+		if (!orderCode.value) {
+			const resSave = await saveWarehouseOrder({ publishId: item.publishId });
+			if (resSave.code !== 200) {
+				toast(resSave.msg)
+				return
+			}
+			orderCode.value = resSave.data.orderCode;
+			totalPrice.value = resSave.data.totalPrice;
+		}
 		payHave.value = true;
 	}
 

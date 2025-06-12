@@ -36,7 +36,6 @@
 					<view class="text-sczp">上传照片</view>
 					<view class="text-zdsc">*最多上传5张图片</view>
 				</view>
-				<!-- <image class="image-zp" src="/static/images/consignmentWarehouse/image-xj.png"></image> -->
 				<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
 			</view>
 		</view>
@@ -62,16 +61,32 @@
 		console.log("imgList: " + JSON.stringify(imgList));
 		uploadedImgUrlList.value = imgList;
 	}
+
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
 	const clickQd = () => {
+		// 校验快递单号是否为空
+		if (!trackingNumber.value) {
+			uni.showToast({ title: '请输入快递单号', icon: 'none' })
+			return
+		}
+		// 校验快递单号格式（只能包含字母和数字）
+		if (!/^[a-zA-Z0-9]+$/.test(trackingNumber.value)) {
+			uni.showToast({ title: '快递单号只能包含字母和数字', icon: 'none' })
+			return
+		}
+		// 校验是否上传了图片
+		if (uploadedImgUrlList.value.length === 0) {
+			uni.showToast({ title: '请至少上传一张图片', icon: 'none' })
+			return
+		}
 		let obj = {
 			publishId: publishId.value,
 			trackingNumber: trackingNumber.value,
 			imageUrls: uploadedImgUrlList.value
 		}
-		console.log("obj: " + JSON.stringify(obj));
+		// console.log("obj: " + JSON.stringify(obj));
 		consignDelivery(obj).then(res => {
 			uni.redirectTo({
 				url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=2'
@@ -80,7 +95,7 @@
 	}
 	onLoad((options) => {
 		let obj = JSON.parse(decodeURIComponent(options.objStr));
-		console.log("obj: " + JSON.stringify(obj));
+		// console.log("obj: " + JSON.stringify(obj));
 		recordInItemList.value = obj.recordInItemList;
 		firstItemImageUrl.value = recordInItemList.value[0].firstItemImageUrl;
 		productName.value = recordInItemList.value[0].productName;
