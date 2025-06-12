@@ -24,24 +24,22 @@
 								<view class="text-grey">&nbsp;库内剩余:{{props.inventoryCount}}{{objBody.unit}}</view>
 							</view>
 							<view class="center-style">
-								<input style="color:#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" />
-								<view class="view-bu0" v-if="props.consecutiveType==2&&objBody.identifyQuantity>0">0</view>
-								<view class="text-grey">{{objBody.unit}}</view>
+								<input style="color:#2C2E3A; width: 200rpx;" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" />
+								<view class="text-grey" v-if="objBody.identifyQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>最小出售数量</view>
 							<view class="center-style">
 								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" />
-								<view class="view-bu0" v-if="props.consecutiveType==2&&objBody.minimumConfirmationQuantity>0">0</view>
-								<view class="text-grey">{{objBody.unit}}</view>
+								<view class="text-grey" v-if="objBody.minimumConfirmationQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>单价</view>
 							<view class="center-style">
 								<input style="color: #FF5500;" v-model.number="objBody.transactionUnitPrice" type="digit" placeholder="请输入" />
-								<view class="text-grey">¥/{{objBody.unit}}</view>
+								<view class="text-grey" v-if="objBody.transactionUnitPrice>0">¥/{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style" style="margin-top: 34rpx; margin-bottom: 222rpx;">
@@ -312,14 +310,14 @@
 						align-items: center;
 						justify-content: center;
 					}
-					
-					.view-bu0{
+
+					.view-bu0 {
 						font-weight: 600;
 						font-size: 28rpx;
 						color: #2C2E3A;
 						line-height: 28rpx;
 					}
-					
+
 					::v-deep {
 						.input-placeholder {
 							font-family: PingFangSC, PingFang SC;

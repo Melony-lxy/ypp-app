@@ -30,7 +30,7 @@
 					<view style="display: flex; flex-direction: column;">
 						<text class="text-grey">持仓｜市值</text>
 						<text class="text-big-black" style="margin-top: 20rpx;">
-							{{item.stock}}{{item.consecutiveType==2&&item.stock>0?'0':''}}{{item.unit}}(冻结:{{item.freezeStock}}){{item.consecutiveType==2&&item.freezeStock>0?'0':''}}
+							{{item.stock}}{{item.unit}}(冻结:{{item.freezeStock}})
 						</text>
 						<text class="text-little-black" style="margin-top: 16rpx;">{{item.totalAmount}}</text>
 					</view>
@@ -45,10 +45,10 @@
 						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
 					</view>
 				</view>
-				<!-- <view class="view-label-zu">
+				<view class="view-label-zu">
 					<label class="label-fbcs" @click="openSell(item)">卖出</label>
-					<label class="label-th" @click="openPurchase">买入</label>
-				</view> -->
+					<label class="label-th" @click="openPurchase(item)">买入</label>
+				</view>
 			</view>
 		</z-paging>
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
@@ -87,7 +87,6 @@
 		ifPurchase.value = true;
 	}
 	const openSell = (item) => {
-		console.log("item: " + JSON.stringify(item));
 		inventoryCount.value = item.userFloatStock;
 		consecutiveType.value = item.consecutiveType;
 		productCategoryId.value = item.productCategoryId;
@@ -107,7 +106,7 @@
 
 	const queryList = (pageNo, pageSize) => {
 		consignDetail().then(res => {
-			console.log("res: " + JSON.stringify(res));
+			// console.log("res: " + JSON.stringify(res));
 			pagingTag.value.completeByNoMore(res.data.consignStockDetailDTOList, true);
 		}).catch(res => {
 			pagingTag.value.complete(false);

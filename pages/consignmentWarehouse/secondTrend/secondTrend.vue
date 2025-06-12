@@ -124,7 +124,7 @@
 		</z-paging>
 		<view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="openPassword"></image>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -138,6 +138,7 @@
 		</uni-popup>
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublishSell" />
 	</view>
 </template>
 
@@ -149,6 +150,7 @@
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
+	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords } from '@/api/publish/publish.js';
 
 	//发布相关参数
@@ -162,6 +164,15 @@
 	const dataList = ref([]);
 	const selectTab = ref(1);
 	const cjList = ref([]);
+
+	//密码校验
+	const ifPassword = ref(false);
+	const closePassword = () => {
+		ifPassword.value = false;
+	}
+	const openPassword = () => {
+		ifPassword.value = true;
+	}
 
 	const ifUp = ref(0);
 	const tagName = ref('');

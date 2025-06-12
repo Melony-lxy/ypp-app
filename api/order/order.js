@@ -28,6 +28,24 @@ export function getSellerOrderDetail(data) {
 	})
 }
 
+//获取买方用户寄售仓库订单列表
+export function storageBuyerOrderList(data) {
+	return request({
+		url: '/order/orderBuyer/storageOrderList',
+		method: 'post',
+		data: data
+	})
+}
+
+//获取卖方用户寄售仓库订单列表
+export function storageSellerOrderList(data) {
+	return request({
+		url: '/order/orderSeller/storageOrderList',
+		method: 'post',
+		data: data
+	})
+}
+
 //订单列表 卖家
 export function getOrderSellerList(data) {
 	return request({

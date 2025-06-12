@@ -23,6 +23,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
+				<!-- 出售 -->
 				<view class="view-record-box" v-if="tabCode===0">
 					<view style="display: flex;" @click="getDetailUrl(item)">
 						<image class="image-ls" :src="item.pictureDetails"></image>
@@ -40,6 +41,7 @@
 						<label class="label-yellow" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
+				<!-- 求购 -->
 				<view class="view-record-box" v-if="tabCode===2">
 					<view style="display: flex;" @click="getDetailUrl(item)">
 						<image class="image-ls" :src="item.pictureDetails"></image>
@@ -56,7 +58,7 @@
 							</view>
 						</view>
 					</view>
-					<view style="display: flex; align-items: center; margin-top: 30rpx;">
+					<view style="display: flex; align-items: center; margin-top: 30rpx;"  v-if="item.orderStatus==5">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="text-24-hour">支付剩余时间:
 							<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
@@ -68,6 +70,7 @@
 						<label class="label-white" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
+				<!-- 下架 -->
 				<view class="view-record-box" v-if="tabCode===1">
 					<view style="display: flex;" @click="getDetailUrl(item)">
 						<image class="image-ls" :src="item.pictureDetails"></image>

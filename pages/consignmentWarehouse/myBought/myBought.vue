@@ -5,9 +5,9 @@
 			<view class="text-th">我买到的</view>
 		</view>
 		<view class="view-tab">
-			<view class="view-tab-ge" v-for="(item,index) in tabList" @click="checkTab(index)">
-				<view :class="tabIndex===index?'text-ge':'text-ge-no'">{{item.name}}</view>
-				<view :class="tabIndex===index?'view-yellow':'view-yellow-no'"></view>
+			<view class="view-tab-ge" v-for="(item,index) in tabList" @click="checkTab(item.code)">
+				<view :class="tabCode===item.code?'text-ge':'text-ge-no'">{{item.name}}</view>
+				<view :class="tabCode===item.code?'view-yellow':'view-yellow-no'"></view>
 			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingSold" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
@@ -19,27 +19,24 @@
 			</template>
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box">
-					<template v-if="tabIndex==2">
-						<view class="view-jycg">交易成功</view>
+					<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">
+						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 						<view class="text-shijian">2025-11-27 12:10:10</view>
 					</template>
-					<view v-if="tabIndex==4" class="view-jycg">已关闭</view>
+					<view v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==92" class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 					<!-- //该订单未及时支付，系统已自动关闭该订单 -->
-					<view v-if="tabIndex==3&&index%2==0" class="view-jycg">对方违约</view>
-					<view v-if="tabIndex==3&&index%2==1" class="view-jycg">主动违约</view>
-					<view class="center-style zou-tou" v-if="tabIndex==3">
+					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
-						<view v-if="index%2==0" class="text-ytj">对方违约</view>
-						<view v-if="index%2==1" class="text-ytj">主动违约</view>
+						<view class="text-ytj">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 					</view>
-					<view class="center-style zou-tou" v-if="tabIndex==1">
+					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/waitPaying.png"></image>
 						<view class="text-ytj">待支付</view>
 					</view>
 					<view class="between-style">
 						<view class="center-style">
-							<image style="width: 56rpx; height: 56rpx; border: 1rpx solid; margin-right: 8rpx;"></image>
-							<view class="nickname-text">对方昵称</view>
+							<image class="image-avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'"></image>
+							<view class="nickname-text">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
 						</view>
 						<view class="center-style">
 							<view class="contact-text">联系卖家</view>
@@ -47,31 +44,35 @@
 						</view>
 					</view>
 					<view class="center-style" style="margin-top: 20rpx;">
-						<image class="image-ls"></image>
+						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="center-style">
-								<view class="product-name">龙/蛇全同号</view>
+								<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
 								<view class="mode-text">寄售模式</view>
 							</view>
 							<view class="between-style" style="margin-top: 20rpx;">
-								<view class="tag-text">标签:通货散对</view>
-								<view class="quantity-text">数量:10对</view>
+								<view class="tag-text">标签:{{JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).tagName}}</view>
+								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
 							</view>
-							<view class="between-style" style="margin-top: 28rpx;" v-if="index%2==0">
-								<view class="price-text">¥1680</view>
-								<view class="deposit-text">保证金:¥3.5</view>
+							<view class="between-style" style="margin-top: 28rpx;">
+								<view class="price-text">¥{{item[idefOrderInfoVO(item.orderSource)].totalPrice}}</view>
+								<view class="deposit-text" v-if="item.orderSource=='007'">保证金:¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}</view>
 							</view>
 						</view>
 					</view>
-					<view class="center-style" style=" margin-top: 16rpx;" v-if="tabIndex==1&index%2==0">
+					<view class="center-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
-						<view class="notice-text">支付剩余时间:8:09:59</view>
+						<view class="notice-text">支付剩余时间:</view>
+						<view v-if="dateFun(item)">
+							<uni-countdown :show-day="false" :hour="dateFun(item).h" :minute="dateFun(item).m" :second="dateFun(item).s" />
+						</view>
+						<text v-else class="notice-text">支付已超时</text>
 					</view>
-					<view class="center-style" style=" margin-top: 16rpx;" v-if="tabIndex==1&index%2==1">
+					<!-- <view class="center-style" style=" margin-top: 16rpx;" v-if="tabIndex==1&index%2==1">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="notice-text">支付剩余时间:0:09:59</view>
-					</view>
+					</view> -->
 					<view class="between-style" v-if="tabIndex==3&&index%2==0">
 						<view class="center-style" style=" margin-top: 16rpx;">
 							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
@@ -87,8 +88,8 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 
-					<view class="view-button-box" v-if="tabIndex==1">
-						<label class="label-yellow">立即支付</label>
+					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+						<label class="label-yellow" v-if="dateFun(item)">立即支付</label>
 						<label class="label-white">取消订单</label>
 					</view>
 				</view>
@@ -102,33 +103,74 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import { storageBuyerOrderList } from '@/api/order/order.js';
+	import { diffTime } from '@/utils/common.js';
 
-	const tabList = ref([{ name: '全部订单', code: 1, count: 0 },
-		{ name: '待支付', code: 2, count: 0 },
-		{ name: '交易成功', code: 3, count: 0 },
-		// { name: '交易关闭', code: 4, count: 0 },
-		{ name: '违约订单', code: 4, count: 0 },
-		{ name: '关闭订单', code: 5, count: 0 },
+	const orderInfo_map = {
+		'001': 'bargainOrderInfoVO',
+		'002': 'packageOrderInfoVO',
+		'003': 'commonOrderInfoVO',
+		'004': 'purchaseOrderInfoVO',
+		'005': 'grailPurchaseOrderInfoVO', //大盘求购
+		'006': 'grailPublishOrderInfoVO', //大盘出售
+		'007': 'storagePurchaseOrderInfoVO', //寄售求购
+		'008': 'storagePublishOrderInfoVO', //寄售出售
+	};
+	const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource];
+
+	const tabList = ref([{ name: '全部订单', code: 0, count: 0 },
+		{ name: '待支付', code: 1, count: 0 },
+		{ name: '交易成功', code: 4, count: 0 },
+		{ name: '违约订单', code: 91, count: 0 },
+		{ name: '关闭订单', code: 92, count: 0 },
 	]);
 	const tabIndex = ref(0);
+	const tabCode = ref(0);
 
 	const pagingSold = ref(null);
 	const dataList = ref([]);
 
 
+	//倒计时
+	const dateFun = (item) => {
+		const { bargainOrderInfoVO, packageOrderInfoVO, commonOrderInfoVO, purchaseOrderInfoVO, grailPublishOrderInfoVO, grailPurchaseOrderInfoVO, storagePurchaseOrderInfoVO, storagePublishOrderInfoVO } = item
+		const map = {
+			'001': bargainOrderInfoVO,
+			'002': packageOrderInfoVO,
+			'003': commonOrderInfoVO,
+			'004': purchaseOrderInfoVO,
+			'006': grailPublishOrderInfoVO, //大盘出售
+			'005': grailPurchaseOrderInfoVO, //大盘求购
+			'007': storagePurchaseOrderInfoVO, //寄售求购
+			'008': storagePublishOrderInfoVO, //寄售出售
+		}
+		const InfoVO = map[item.orderSource]
+		const { nowTimeStamp = 0, payExpireTimeStamp = 0 } = InfoVO
+		const diffStamp = payExpireTimeStamp - nowTimeStamp
+		return diffTime(nowTimeStamp, payExpireTimeStamp)
+	}
 	const backClick = () => {
 		uni.navigateBack({
 			delta: 1
 		})
 	};
 
-	const checkTab = (index) => {
-		if (tabIndex.value === index) return
-		tabIndex.value = index
+	const checkTab = (code) => {
+		if (tabCode.value === code) return
+		tabCode.value = code
+		pagingSold.value.reload()
 	}
 	const queryList = (pageNo, pageSize) => {
-		const newItems = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-		pagingSold.value.completeByNoMore(newItems, false);
+		let body = {
+			pageNum: pageNo,
+			pageSize: pageSize,
+			orderStatus: tabCode.value
+		}
+		storageBuyerOrderList(body).then(res => {
+			pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+		}).catch(() => {
+			pagingSold.value.complete(false);
+		})
 	}
 </script>
 
@@ -251,7 +293,7 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					border: 1rpx solid;
+					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 
@@ -299,6 +341,13 @@
 					font-size: 28rpx;
 					color: #656565;
 					line-height: 28rpx;
+				}
+
+				.image-avatar {
+					width: 56rpx;
+					height: 56rpx;
+					margin-right: 8rpx;
+					border-radius: 100%;
 				}
 
 				.contact-text {
@@ -356,6 +405,20 @@
 					color: #BF7D2B;
 					line-height: 28rpx;
 				}
+
+				.uni-countdown {
+					display: inline-block;
+
+					::v-deep {
+
+						.uni-countdown__number,
+						.uni-countdown__splitor {
+							color: #bf7d2b !important;
+							font-size: 26rpx !important;
+						}
+					}
+				}
+
 
 
 				.view-button-box {
