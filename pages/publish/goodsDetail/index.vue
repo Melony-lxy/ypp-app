@@ -82,7 +82,7 @@
 						<view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
 					</view>
 				</view>
-				<view class="row">
+				<view class="row" v-if="dataObj.orderType != 9">
 					<view class="label">发货</view>
 					<view class="value">
 						{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}
@@ -195,10 +195,10 @@
 						</navigator>
 					</view>
 				</view>
-				<navigator v-if="dataObj.orderType != 8" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+				<navigator v-if="dataObj.orderType != 8&&dataObj.orderType != 9" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
 					<button class="btn-submit">编辑</button>
 				</navigator>
-				<button  v-if="dataObj.orderType == 8" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
+				<button v-if="dataObj.orderType == 8" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
 			</view>
 		</view>
 
@@ -287,7 +287,7 @@
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const userId = computed(() => store.state.user.userId);
 	const bookNoteNumberInfoDetailList = ref([])
-
+	const orderType = ref(0);
 	const MAP_TYPE = ref({
 		0: '无封装',
 		1: '封装',
@@ -446,11 +446,15 @@
 			getPublishSouvenirCoinOrderDetailsHandle()
 		}
 		const _orderType = res.data.orderType
+		orderType.value = res.data.orderType
 		if (res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
 			const jsonData = JSON.parse(res.data.labelInfos)
 			if (_orderType == 8 || _orderType == 16) {
 				const { tagName, spec } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }, { id: '', name: spec }]
+			} else if (_orderType == 9) {
+				const { tagName } = jsonData
+				dataObj.value.labelInfos = [{ id: '', name: tagName }]
 			} else {
 				dataObj.value.labelInfos = jsonData
 			}

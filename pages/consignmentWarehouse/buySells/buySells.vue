@@ -3,7 +3,7 @@
 		<view class="view-header">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				{{tagName}}/{{productCategoryType==='grail_sell'?'出售':'求购'}}
+				{{tagName}}/{{productCategoryType==='grailConsignSale'?'出售':'求购'}}
 			</view>
 			<view class="center-style view-price-box">
 				<text>单价</text>
@@ -50,6 +50,7 @@
 	// const spec = ref('');
 	const productCategoryType = ref('');
 	const tagName = ref('');
+	const consignCategoryId = ref('');
 	// const banknoteType = ref(0);
 	const consecutiveType = ref(1);
 	const grailPublishStatisticDTO = ref({});
@@ -64,11 +65,11 @@
 		})
 	}
 	const clickJumpDetail = (publishId) => {
-		if (productCategoryType.value === 'grail_purchase') {
+		if (productCategoryType.value === 'grailConsignPurchase') {
 			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=16`
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
 			})
-		} else if (productCategoryType.value === 'grail_sell') {
+		} else if (productCategoryType.value === 'grailConsignSale') {
 			uni.navigateTo({
 				url: `/pages/publish/goodsDetail/index?id=${publishId}`
 			})

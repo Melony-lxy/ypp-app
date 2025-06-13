@@ -78,8 +78,8 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-						<label class="label-yellow" v-if="dateFun(item)">立即支付</label>
-						<label class="label-white">取消订单</label>
+						<button class="label-yellow" v-if="dateFun(item)">立即支付</button>
+						<button class="label-white">取消订单</button>
 					</view>
 				</view>
 			</view>
@@ -417,25 +417,35 @@
 					margin-top: 10rpx;
 
 					.label-yellow {
-						padding: 14rpx 28rpx;
-						background: #FFC400;
-						border-radius: 28rpx;
-						font-weight: 400;
-						font-size: 28rpx;
+						background: #FFC400 !important;
 						color: #FFFFFF;
-						line-height: 28rpx;
-						display: inline-flex;
 					}
 
 					.label-white {
+						border: 2rpx solid #D8D8D8;
+						background: #FFFFFF !important;
+						color: #2C2E3A;
+					}
+
+					button {
+						background: none !important;
 						padding: 14rpx 28rpx;
 						border-radius: 28rpx;
-						border: 2rpx solid #D8D8D8;
+						margin: 0;
+						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
-						color: #2C2E3A;
 						line-height: 28rpx;
-						display: inline-flex;
+
+						&:after {
+							display: none;
+						}
+					}
+
+					::v-deep {
+						uni-button[disabled] {
+							opacity: 0.3;
+						}
 					}
 				}
 

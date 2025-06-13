@@ -80,7 +80,7 @@
 						<view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
 					</view>
 				</view>
-				<view class="row">
+				<view class="row" v-if="dataObj.orderType != 18">
 					<view class="label">发货</view>
 					<view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
 				</view>
@@ -174,7 +174,7 @@
 						</navigator>
 					</view>
 				</view>
-				<navigator v-if="dataObj.orderType != 16" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
+				<navigator v-if="dataObj.orderType != 16&&dataObj.orderType != 18" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
 					<button class="btn-submit">编辑</button>
 				</navigator>
 				<button v-if="dataObj.orderType == 16" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
@@ -323,8 +323,8 @@
 		const _publishOrderId = publishOrderId.value
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
-		if (orderType.value === 16) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=16`
+		if (orderType.value === 16 || orderType.value === 18) {
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
 		} else {
 			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 		}
@@ -340,8 +340,8 @@
 		}
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
-		if (orderType.value === 16) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=16`
+		if (orderType.value === 16 || orderType.value === 18) {
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
 		} else {
 			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 		}

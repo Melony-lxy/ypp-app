@@ -20,10 +20,10 @@
 				<view class="item-row">
 					<view class="label">出售数量</view>
 					<view class="value" style="display: flex; align-items: center;">
-						<view class="number-change-cell" v-if="orderType!==16">
+						<view class="number-change-cell" v-if="orderType!==16&&orderType!==18">
 							<uni-number-box :min="dataObj.minimumConfirmationQuantity" :max="dataObj.identifyQuantity" v-model="identifyQuantity" />
 						</view>
-						<text style="margin-left: 20rpx;">{{orderType===16? dataObj.identifyQuantity:'' }}{{ dataObj.unit }}</text>
+						<text style="margin-left: 20rpx;">{{orderType===16||orderType===18? dataObj.identifyQuantity:'' }}{{ dataObj.unit }}</text>
 					</view>
 				</view>
 				<view class="item-row">
@@ -38,7 +38,7 @@
 					<view class="label">商品总价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ total }}</text></view>
 				</view>
-				<view class="item-row">
+				<view class="item-row" v-if="orderType!==18">
 					<view class="label">保证金</view>
 					<view class="value orange">
 						<block v-if="dataObj.needTradeMargin">
@@ -51,7 +51,7 @@
 				<view class="text-jinggao" v-if="orderType===16">
 					*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。
 				</view>
-				<view v-if="orderType!==16">
+				<view v-if="orderType!==16&&orderType!==18">
 					<label class="check-box" :class="agreeMarginRules && 'active'" @click="agreeMarginRules = !agreeMarginRules">
 						<text class="check-icon"></text>
 						<text style="color: #00B0F9;">同意保证金规则</text>
@@ -60,7 +60,7 @@
 						<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#ccc" type="help" size="22"></uni-icons></text>
 					</view>
 				</view>
-				<view class="item-row">
+				<view class="item-row" v-if="orderType!==18">
 					<view class="label">邮费</view>
 					<view class="value">包邮</view>
 					<!-- <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view> -->
@@ -116,7 +116,7 @@
 	const identifyQuantity = ref(1)
 
 	const total = computed(() => {
-		return ( dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
+		return (dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
 	})
 
 	const getPurchaseDetailHandle = async (publishOrderId) => {
@@ -218,7 +218,7 @@
 		_params.value = e
 		orderType.value = e.orderType * 1 || 0
 		id.value = e.id
-		if (orderType.value === 16) {
+		if (orderType.value === 16 || orderType.value === 18) {
 			gePublishDetailHandle(e.id)
 		} else {
 			getPurchaseDetailHandle(e.id)
