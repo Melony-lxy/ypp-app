@@ -23,7 +23,6 @@
 						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 						<view class="text-shijian">2025-11-27 12:10:10</view>
 					</template>
-					<!-- //该订单未及时支付，系统已自动关闭该订单 -->
 					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
 						<view class="text-ytj">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
@@ -72,23 +71,17 @@
 						</view>
 						<text v-else class="notice-text">支付已超时</text>
 					</view>
-					<view class="between-style" v-if="tabIndex==3&&index%2==0">
-						<view class="center-style" style=" margin-top: 16rpx;">
+					<view class="between-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
+						<view class="center-style">
 							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
-							<view class="notice-text">因您主动取消订单，¥3.5保证金已赔付给对方</view>
+							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
+							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">对方超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
-					<view class="between-style" v-if="tabIndex==3&&index%2==1">
-						<view class="center-style" style=" margin-top: 16rpx;">
-							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
-							<view class="notice-text">因对方取消订单，¥3.5保证金已赔付到您的账户</view>
-						</view>
-						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
-					</view>
-
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-						<label class="label-yellow" v-if="dateFun(item)">提醒付款</label>
+						<!-- <label class="label-yellow" v-if="dateFun(item)">提醒付款</label> -->
 						<label class="label-white">取消订单</label>
 					</view>
 				</view>

@@ -147,7 +147,9 @@
 				<view class="title-name" style="margin-top: 20rpx;">
 					已上传图片
 				</view>
-				<image v-if="returnImages" class="image-reject" :src="returnImages" @click="previewImageClick([returnImages],returnImages)"></image>
+				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="returnImages&&returnImages.length>0">
+					<image v-for="(imageVo,index) in returnImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" @click="previewImageClick(returnImages,imageVo)"></image>
+				</view>
 			</view>
 			<view class="button-big" v-if="auditType==='approve'">
 				<view class="between-style" style="width: 100%;">
@@ -182,7 +184,7 @@
 						</view>
 						<view class="shu-center-style" style="margin-left: 50rpx;">
 							<view class="text-grey">入库数量:</view>
-							<view class="text-black2" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.unit}}</view>
+							<view class="text-black2" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.approveQualifiedCount}}{{tag.consecutiveType==2&&tag.approveQualifiedCount>0?'0':''}}{{tag.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -219,7 +221,7 @@
 	const approveImages2 = ref('');
 	const publishOrderNo = ref('');
 
-	const returnImages = ref('');
+	const returnImages = ref([]);
 	const returnTrackingNumber = ref('');
 	const returnAddress = ref('');
 	const returnPhone = ref('');
@@ -363,7 +365,7 @@
 			auditRefusalReason2.value = dataObj.auditRefusalReason2;
 			auditRefusalImages.value = dataObj.auditRefusalImages;
 			auditRefusalImages2.value = dataObj.auditRefusalImages2;
-			returnImages.value = dataObj.returnImages;
+			returnImages.value = dataObj.returnImages.split(',');
 			returnTrackingNumber.value = dataObj.returnTrackingNumber;
 			returnAddress.value = dataObj.returnAddress;
 			returnPhone.value = dataObj.returnPhone;

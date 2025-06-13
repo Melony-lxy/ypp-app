@@ -97,7 +97,7 @@
 						</view>
 						<view class="shu-center-style" style="margin-left: 50rpx;">
 							<view class="text-grey">入库数量:</view>
-							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.consecutiveType==2&&tag.count>0?'0':''}}{{tag.unit}}</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.approveQualifiedCount}}{{tag.consecutiveType==2&&tag.approveQualifiedCount>0?'0':''}}{{tag.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -297,7 +297,7 @@ auditStatus
 	onLoad((options) => {
 		auditType.value = options.auditType;
 		if (auditType.value === 'approve') {
-			nameType.value='操作人员';
+			nameType.value = '操作人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
 				{ name: '待审核', code: 1, count: 0 },
@@ -306,7 +306,7 @@ auditStatus
 				{ name: '退货', code: 4, count: 0 },
 			]
 		} else if (auditType.value === 'audit') {
-			nameType.value='审核人员';
+			nameType.value = '审核人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
 				{ name: '待审核', code: 1, count: 0 },

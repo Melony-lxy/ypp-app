@@ -32,9 +32,9 @@
 						<input v-model="returnTrackingNumber" class="input-kdh" placeholder="请填写快递单号" />
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
-							<!-- <view class="text-zdsc">*最多上传5张图片</view> -->
+							<view class="text-zdsc">*最多上传5张图片</view>
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="1" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
 					</view>
 					<label class="label-blue" @click="clickTh">确定</label>
 				</view>
@@ -66,9 +66,42 @@
 		}
 	};
 	const getUploadImg = (uploadedImgUrlList) => {
-		returnImages.value = uploadedImgUrlList[0];
+		// console.log("uploadedImgUrlList: " + JSON.stringify(uploadedImgUrlList));
+		// returnImages.value = uploadedImgUrlList[0];
+		returnImages.value = uploadedImgUrlList.join(',');
 	};
 	const clickTh = () => {
+		// 校验快递单号是否为空
+		if (!returnName.value) {
+			uni.showToast({ title: '收货人姓名不能为空', icon: 'none' })
+			return
+		}
+		// 校验快递单号是否为空
+		if (!returnPhone.value) {
+			uni.showToast({ title: '手机号不能为空', icon: 'none' })
+			return
+		}
+		// 校验快递单号是否为空
+		if (!returnAddress.value) {
+			uni.showToast({ title: '收货地址不能为空', icon: 'none' })
+			return
+		}
+		// 校验快递单号是否为空
+		if (!returnImages.value) {
+			uni.showToast({ title: '请至少上传一张图片', icon: 'none' })
+			return
+		}
+		
+		// 校验快递单号是否为空
+		if (!returnTrackingNumber.value) {
+			uni.showToast({ title: '请输入快递单号', icon: 'none' })
+			return
+		}
+		// 校验快递单号格式（只能包含字母和数字）
+		if (!/^[a-zA-Z0-9]+$/.test(returnTrackingNumber.value)) {
+			uni.showToast({ title: '快递单号只能包含字母和数字', icon: 'none' })
+			return
+		}
 		let dataBody = {
 			publishId: props.publishId,
 			returnName: returnName.value,
@@ -77,7 +110,7 @@
 			returnTrackingNumber: returnTrackingNumber.value,
 			returnImages: returnImages.value
 		}
-
+		console.log("dataBody: " + JSON.stringify(dataBody));
 		returnDeliverySubmit(dataBody).then(res => {
 			popFahuoRef.value.close();
 			emit('reloadPage');
