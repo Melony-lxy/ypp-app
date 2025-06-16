@@ -106,15 +106,15 @@
 						</view>
 						<view class="between-style" style="margin-top: 20rpx;">
 							<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
-							<view class="view-pan-bq">
-								<view class="text-bq-tou">通货散对</view>
+							<view class="view-pan-bq" v-for="(item,index) in consignDayKList">
+								<view class="text-bq-tou">{{item.tagName}}</view>
 								<view class="center-style" style="margin-top: 10rpx;">
-									<image class="image-trend" src="/static/images/consignmentWarehouse/down.png"></image>
-									<view class="text-big-green">390.00</view>
+									 <image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
+									 <view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}</view>
 								</view>
-								<view class="text-little-green" style="margin-top: 8rpx;">-10.00 -2.50%</view>
+								<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
 							</view>
-							<view class="view-pan-bq">
+							<!-- <view class="view-pan-bq">
 								<view class="text-bq-tou">
 									通货标十对(非尾41)
 								</view>
@@ -123,7 +123,7 @@
 									<view class="text-big-red">401.00</view>
 								</view>
 								<view class="text-little-red" style="margin-top: 8rpx;">+10.00 +0.25%</view>
-							</view>
+							</view> -->
 						</view>
 					</view>
 				</view>
@@ -235,7 +235,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/publish/store/components/imageList.vue'
 	import { data } from '@/pages/publish/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList, getHotList } from '@/api/publish/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -261,6 +261,7 @@
 	const ifExpectMore = ref(false);
 	const ifShowPan = ref(false);
 	const showPanType = ref(0);
+	const consignDayKList = ref([]);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -524,6 +525,10 @@
 			souvenirCategoryVOList.value = res.data.souvenirCategoryVOList || [];
 			ifExpectMore.value = (banknoteCategoryVOList.value.length + souvenirCategoryVOList.value.length) % 2 !== 0
 		});
+		getConsignClosedDay({}).then(res => {
+			consignDayKList.value = res.data;
+		})
+
 	}
 	onLoad(() => {
 		initData();

@@ -76,7 +76,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" />
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName"  :productCategoryId="productCategoryId"/>
 		<sliderQRcode />
 	</view>
 </template>
@@ -178,7 +178,7 @@
 		// console.log('222');
 		selectIndex.value = index;
 		productCategoryId.value = matchSelectList.value[index].productCategoryId;
-		uni.setStorageSync('productType', productCategoryId.value);
+		// uni.setStorageSync('productType', productCategoryId.value);
 		productName.value = matchSelectList.value[index].productName;
 		dataList.value = [];
 	}
