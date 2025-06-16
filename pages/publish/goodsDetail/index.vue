@@ -483,6 +483,8 @@
 			img: bannerList.value[0],
 			descriptionDetails: res.data.descriptionDetails,
 			type: "product",
+			pageType: 1, //出售
+			orderType: _orderType,
 			id: publishOrderId
 		}
 		if (numbers) {

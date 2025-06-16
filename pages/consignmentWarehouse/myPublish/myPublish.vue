@@ -28,13 +28,13 @@
 					<view style="display: flex;" @click="getDetailUrl(item)">
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="view-black">龙蛇全同号</view>
+							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
 							<view class="between-style">
-								<view class="view-little-grey">单价:¥1444</view>
-								<view class="view-little-grey">数量:2张</view>
+								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
+								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
 							</view>
-							<view class="text-price-red">¥2888.00</view>
+							<view class="text-price-red">¥{{item.totalSellingPrice}}</view>
 						</view>
 					</view>
 					<view class="view-button-box">
@@ -46,19 +46,19 @@
 					<view style="display: flex;" @click="getDetailUrl(item)">
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
-							<view class="view-black">龙蛇全同号</view>
+							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
 							<view class="between-style">
-								<view class="view-little-grey">单价:¥1444</view>
-								<view class="view-little-grey">数量:2张</view>
+								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
+								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
 							</view>
 							<view class="between-style">
-								<view class="text-price-red">¥2888.00</view>
-								<view class="text-bzj">保证金:¥288.8</view>
+								<view class="text-price-red">¥{{item.totalSellingPrice}}</view>
+								<view class="text-bzj">保证金:¥{{item.tradingMarginAmount}}</view>
 							</view>
 						</view>
 					</view>
-					<view style="display: flex; align-items: center; margin-top: 30rpx;"  v-if="item.orderStatus==5">
+					<view style="display: flex; align-items: center; margin-top: 30rpx;" v-if="item.orderStatus==5">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="text-24-hour">支付剩余时间:
 							<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
@@ -76,16 +76,16 @@
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="center-style">
-								<view class="view-black">龙蛇全同号</view>
+								<view class="view-black">{{item.productName}}</view>
 								<image v-if="item.orderType==18" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
 								<image v-if="item.orderType==9" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
 							</view>
 							<view class="view-grey">通货标十对(非尾41)</view>
 							<view class="between-style">
-								<view class="view-little-grey">单价:¥1444</view>
-								<view class="view-little-grey">数量:2张</view>
+								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
+								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
 							</view>
-							<view class="text-price-black">¥2888.00</view>
+							<view class="text-price-black">¥{{item.totalSellingPrice}}</view>
 						</view>
 					</view>
 				</view>

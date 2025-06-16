@@ -105,7 +105,7 @@
 		totalSellingPrice: null,
 		needTradeMargin: true,
 		agreeDeal: false, //同意买卖协议
-		tradingMarginRatio: 10,
+		tradingMarginRatio: 0.1,
 		tradingMarginAmount: 0,
 		agreeMarginRules: false //同意保证金规则
 	});
@@ -114,7 +114,7 @@
 		objBody.value.totalSellingPrice = (objBody.value.transactionUnitPrice * objBody.value.identifyQuantity).toFixed(2)
 	})
 	watchEffect(() => {
-		objBody.value.tradingMarginAmount = (objBody.value.transactionUnitPrice * objBody.value.identifyQuantity * objBody.value.tradingMarginRatio / 100).toFixed(2)
+		objBody.value.tradingMarginAmount = (objBody.value.transactionUnitPrice * objBody.value.identifyQuantity * objBody.value.tradingMarginRatio).toFixed(2)
 	})
 
 	const props = defineProps({

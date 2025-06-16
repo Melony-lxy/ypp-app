@@ -45,10 +45,10 @@
 						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
 					</view>
 				</view>
-				<view class="view-label-zu">
+				<!-- <view class="view-label-zu">
 					<label class="label-fbcs" @click="openSell(item)">卖出</label>
 					<label class="label-th" @click="openPurchase(item)">买入</label>
-				</view>
+				</view> -->
 			</view>
 		</z-paging>
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />

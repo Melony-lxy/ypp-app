@@ -95,7 +95,7 @@
 									<view class="title ver-mid line1">{{ _markInfo || markInfo }}</view>
 									<view style="margin-bottom: 20rpx; color: #ABABAB; font-size: 24rpx;">
 										<text style="margin-right: 10rpx;">数量:{{ normalOtherData.identifyQuantity }}{{ normalOtherData.unit}}</text>
-										<!-- <text>最小确认数量:{{ normalOtherData.minimumConfirmationQuantity }}{{ normalOtherData.unit }}</text> -->
+										<text>最小确认数量:{{ normalOtherData.minimumConfirmationQuantity }}{{ normalOtherData.unit }}</text>
 									</view>
 									<view class="action-row">
 										<view class="price" style="line-height: 1;">
@@ -149,6 +149,13 @@
 						<view class="label">数量</view>
 						<view class="value ver-mid">
 							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.identifyQuantity" placeholder="请输入大于0的整数">
+							<text> {{ normalOtherData.unit }}</text>
+						</view>
+					</view>
+					<view class="cell-row">
+						<view class="label">最小确认数量</view>
+						<view class="value ver-mid">
+							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入">
 							<text> {{ normalOtherData.unit }}</text>
 						</view>
 					</view>
@@ -341,7 +348,7 @@
 			</view>
 		</uni-popup>
 		<!-- 标签参数修改 -->
-		<PurchaseArgEdit v-if="isShowPurchaseEdit" :showMinimum="false" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
+		<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
 		<AreaSelect2 v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" />
 		<!-- 更改属性 -->
 		<ChangePaperArg ref="changePaperArgDom" @openRecognition="(v) => openRecognition(v)" @filterMark="filterMark"></ChangePaperArg>
@@ -461,7 +468,8 @@
 	const normalOtherData = ref({
 		transactionUnitPrice: '',
 		identifyQuantity: '',
-		unit: ''
+		unit: '',
+		minimumConfirmationQuantity: ''
 	});
 
 	//大盘出售、求购
@@ -709,7 +717,7 @@
 		let flag = true
 		let _MUST_MAP_list = []
 		const { agreeMarginRules, shippingProvince, agreeDeal, pictureDetails, productCategoryId, productName, validityPeriod, validityPeriodUnit } = formData.value
-		const { transactionUnitPrice, identifyQuantity, unit } = normalOtherData.value
+		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
 		const MAX_HOUR = 72
 		const MAX_DAY = 3 * 30
 		let periodErrorMsg = ''
@@ -726,6 +734,7 @@
 				{ value: transactionUnitPrice, msg: '请输入单价' },
 				{ value: typeof(transactionUnitPrice) === 'number', msg: '请输入正确的单价' },
 				{ value: identifyQuantity, msg: '请输入数量' },
+				{ value: minimumConfirmationQuantity, msg: '请输入最小数量' },
 				{ value: productName, msg: '' },
 				{ value: agreeMarginRules, msg: '请同意保证金规则' },
 				{ value: (formData.value.currentCargoStatus == 1) ? (formData.value.lastSentDays || formData.value.lastSentDate) : true, msg: '请输入预售最晚发货天数或时间' },
@@ -776,10 +785,11 @@
 		}
 		if (_id) params.id = _id
 		if ([1, 4, 8].includes(orderType.value)) { //1: 普通订单纸币  4: 普通发布金币
-			const { transactionUnitPrice, identifyQuantity, unit } = normalOtherData.value
+			const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
 			params.transactionUnitPrice = transactionUnitPrice
 			params.identifyQuantity = identifyQuantity
 			params.unit = unit
+			params.minimumConfirmationQuantity = minimumConfirmationQuantity
 			//大盘
 			if ([8].includes(orderType.value)) {
 				params.grailCategoryDTO = grailCategoryDTO.value
@@ -900,6 +910,7 @@
 			normalOtherData.value.identifyQuantity = identifyQuantity
 			normalOtherData.value.transactionUnitPrice = transactionUnitPrice
 			normalOtherData.value.unit = unit
+			normalOtherData.value.minimumConfirmationQuantity = minimumConfirmationQuantity
 
 			currentCargoIndex.value = (data.lastSentDate) ? 1 : 0
 		}

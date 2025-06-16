@@ -78,12 +78,14 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-						<button class="label-yellow" v-if="dateFun(item)">立即支付</button>
+						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
 						<button class="label-white">取消订单</button>
 					</view>
 				</view>
 			</view>
 		</z-paging>
+		<!-- 支付 -->
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="11" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -94,6 +96,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { storageBuyerOrderList } from '@/api/order/order.js';
 	import { diffTime } from '@/utils/common.js';
+	import PayPop from '@/components/payPop/PayPop.vue';
 
 	const orderInfo_map = {
 		'001': 'bargainOrderInfoVO',
@@ -119,6 +122,12 @@
 	const pagingSold = ref(null);
 	const dataList = ref([]);
 
+	const payInfo = ref({
+		payHave: false,
+		orderCode: '',
+		price: ''
+	})
+
 
 	//倒计时
 	const dateFun = (item) => {
@@ -143,6 +152,15 @@
 			delta: 1
 		})
 	};
+
+	/** 支付 */
+	const toPay = (item) => {
+		const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
+		const { totalPrice, orderCode, marginAmount, transactionMode } = item[idefOrderInfoVO(item.orderSource)]
+		payInfo.value.orderCode = orderCode
+		payInfo.value.price = totalPrice
+		payInfo.value.payHave = true
+	}
 
 	const checkTab = (code) => {
 		if (tabCode.value === code) return

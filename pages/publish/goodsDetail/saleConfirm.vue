@@ -30,7 +30,7 @@
 					<view class="label">交易单价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text>/{{ dataObj.unit }}</view>
 				</view>
-				<view class="item-row" v-if="orderType!==16">
+				<view class="item-row" v-if="orderType">
 					<view class="label">最小确认数量</view>
 					<view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity }}</text>/{{ dataObj.unit }}</view>
 				</view>
@@ -187,9 +187,16 @@
 		// console.log("params: " + JSON.stringify(params));
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
-		uni.navigateTo({
-			url: `/pages/publish/myPublish/publishSuccess?type=1`
-		})
+		if(orderType.value===18){
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/mySold/mySold'
+			})
+		}else{
+			uni.navigateTo({
+				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
+			})
+		}
+		
 		uni.hideLoading()
 	}
 	const submitBzjHandle = async () => {

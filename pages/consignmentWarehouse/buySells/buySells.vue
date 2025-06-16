@@ -80,7 +80,7 @@
 		getConsignGrailPublishList({
 			consignCategoryId: consignCategoryId.value,
 			productCategoryType: productCategoryType.value,
-			grailPublishStatisticDTO: grailPublishStatisticDTO.value
+			consignPublishStatisticDTO: grailPublishStatisticDTO.value
 		}).then(res => {
 			if (res.code == 200) {
 				const newItems = res.data || [];
@@ -99,7 +99,6 @@
 		price.value = grailPublishStatisticDTO.value.price;
 		count.value = grailPublishStatisticDTO.value.count;
 		countUnit.value = grailPublishStatisticDTO.value.countUnit;
-		// console.log("grailPublishStatisticDTO.value: " + JSON.stringify(grailPublishStatisticDTO.value));
 	});
 </script>
 

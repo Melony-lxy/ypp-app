@@ -110,7 +110,7 @@
 			<button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
 		</view>
 		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataObj.totalSellingPrice" />
-		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
+		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" :orderPageStatus="orderPageStatus" @updateAddress="updateAddress" />
 	</view>
 </template>
 
@@ -139,6 +139,7 @@
 	const _params = ref(null)
 	const authPopDom = ref(null)
 	const isLoading = ref(false)
+	const orderPageStatus = ref(1)
 
 	const gePublishDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
@@ -158,6 +159,9 @@
 		})
 		if (orderType == 8 || orderType == 16) {
 			imageUrls = [getMoneyImgUrl(productCategoryId, [])]
+		}
+		if (orderType == 9) {
+			orderPageStatus.value = 11;
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 	}

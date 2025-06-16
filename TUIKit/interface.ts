@@ -70,6 +70,7 @@ export interface ICustomMessagePayload {
   descriptionDetails?: string;
   jumpDetailUrl?: string;
   pageType?: number;
+  orderType?: number;
   img?: string;
   payUrl?: string;
   totalSellingPrice?: number;

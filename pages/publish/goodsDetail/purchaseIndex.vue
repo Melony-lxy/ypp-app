@@ -418,6 +418,7 @@
 
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = { ...res.data, ...purchaseOrderItemVOS[0] }
+		const _orderType = res.data.orderType
 		dataObj.value = _obj
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj
@@ -438,7 +439,8 @@
 			img: _img,
 			descriptionDetails: _obj.descriptionDetails,
 			type: "product",
-			pageType: 2, //出售
+			pageType: 2, //求购
+			orderType: _orderType,
 			id: publishOrderId,
 			// detailUrl: `/pages/publish/goodsDetail/purchaseIndex?id=${res.data.id}`
 		}
@@ -494,6 +496,8 @@
 			img: bannerList.value[0],
 			descriptionDetails: res.data.descriptionDetails,
 			type: "product",
+			pageType: 2, //求购
+			orderType: _orderType,
 			id: publishOrderId
 		}
 		if (numbers) {
