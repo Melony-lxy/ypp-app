@@ -365,7 +365,12 @@
 			auditRefusalReason2.value = dataObj.auditRefusalReason2;
 			auditRefusalImages.value = dataObj.auditRefusalImages;
 			auditRefusalImages2.value = dataObj.auditRefusalImages2;
-			returnImages.value = dataObj.returnImages.split(',');
+			if(dataObj.returnImages){
+				returnImages.value = dataObj.returnImages.split(',');
+			}else{
+				returnImages.value = [];
+			}
+
 			returnTrackingNumber.value = dataObj.returnTrackingNumber;
 			returnAddress.value = dataObj.returnAddress;
 			returnPhone.value = dataObj.returnPhone;

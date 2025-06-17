@@ -42,7 +42,7 @@
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 						</view>
 					</view>
-					<view class="center-style" style="margin-top: 20rpx;">
+					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="center-style">
@@ -51,7 +51,7 @@
 								<view class="mode-text">寄售模式</view>
 							</view>
 							<view class="between-style" style="margin-top: 20rpx;">
-								<view class="tag-text">标签:{{JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).tagName}}</view>
+								<view class="tag-text">标签:{{(JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos)).tagName}}</view>
 								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 28rpx;">
@@ -71,19 +71,28 @@
 					<view class="between-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
 						<view class="center-style">
 							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
-							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
-							<view class="notice-text" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">对方超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
+							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">对方超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+					<!-- <view class="view-button-box"> -->
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
-						<button class="label-white">取消订单</button>
+						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
 				</view>
 			</view>
 		</z-paging>
+		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="canclOrderCallBack">
+			<view style="width: 100%;" v-if="orderSource=='007'">
+				由于大盘交易的特殊性，取消订单需要
+				<text style="color: #FF5500;">将您的保证金¥{{marginAmount}}赔付给对方</text>
+				，确定要取消该订单吗？
+			</view>
+			<view style="width: 100%; display: flex; justify-content: center;" v-if="orderSource=='008'">确定要取消该订单吗？</view>
+		</self-confirm>
 		<!-- 支付 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="11" :price="payInfo.price" />
 	</view>
@@ -94,9 +103,14 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageBuyerOrderList } from '@/api/order/order.js';
+	import { storageBuyerOrderList, cancelOrder } from '@/api/order/order.js';
 	import { diffTime } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
+
+	const orderSource = ref('');
+	const currentOrderCode = ref('');
+	const marginAmount = ref(0);
+	const customConfirmQx = ref(null);
 
 	const orderInfo_map = {
 		'001': 'bargainOrderInfoVO',
@@ -152,6 +166,32 @@
 			delta: 1
 		})
 	};
+	const cancleOrder = (source, item) => {
+		orderSource.value = source;
+		marginAmount.value = item.marginAmount
+		currentOrderCode.value = item.orderCode
+		customConfirmQx.value.open();
+	}
+	const canclOrderCallBack = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await cancelOrder({ orderCode: currentOrderCode.value })
+		customConfirmQx.value.close()
+		uni.hideLoading()
+		uni.showToast({
+			title: '订单已取消',
+			duration: 2000
+		})
+		// reLoadPage()	
+		pagingSold.value.reload()
+	}
+
+	//跳转到订单详情
+	const goDetailPage = (orderSource, infoVO) => {
+		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
+		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
+		let url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+		uni.navigateTo({ url })
+	}
 
 	/** 支付 */
 	const toPay = (item) => {
@@ -411,6 +451,13 @@
 					font-size: 28rpx;
 					color: #BF7D2B;
 					line-height: 28rpx;
+				}
+				
+				.notice-text2 {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
 				}
 
 				.uni-countdown {

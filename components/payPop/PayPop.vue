@@ -72,6 +72,10 @@
 			type: String,
 			default: '',
 		},
+		jumpUrlParams: {
+			type: String,
+			default: '',
+		},
 		price: {
 			type: Number,
 			default: 0,
@@ -111,8 +115,10 @@
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: '/pages/consignmentWarehouse/record/record',
+			13: '/pages/consignmentWarehouse/orderDetail/orderDetail',
 		}
 		let url = _map[props.orderPageStatus]
+		url += props.jumpUrlParams
 
 		uni.redirectTo({ url })
 	};

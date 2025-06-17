@@ -44,7 +44,21 @@
 					</view>
 					<!-- <GoldCoinNumbersLabels :coinList="dataInfo.goldCoinSpecList"></GoldCoinNumbersLabels> -->
 				</block>
-				<block v-else-if="orderSource === '005' || orderSource === '006'">
+				<block v-else-if="orderSource === '005'">
+					<view class="publish-pro-info" @click="goToPurchaseDetail">
+						<view class="img-box">
+							<image class="img" :src="imageList[0]" mode="aspectFit"></image>
+						</view>
+						<view class="right-info">
+							<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
+							</view>
+							<view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+							<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
+						</view>
+					</view>
+				</block>
+				<block v-else-if="orderSource === '006'">
 					<view class="publish-pro-info" @click="goToPublishDetail">
 						<view class="img-box">
 							<image class="img" :src="imageList[0]" mode="aspectFit"></image>
@@ -199,6 +213,11 @@
 	const goToPurchaseDetail = () => {
 		const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
 		const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+		if (orderSource.value == '005') {
+			url += '&orderType=16'
+		} else if (orderSource.value == '007') {
+			url += '&orderType=18'
+		}
 		uni.navigateTo({ url })
 	}
 

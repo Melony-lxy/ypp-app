@@ -5,71 +5,73 @@
 			<view class="text-th">订单详情</view>
 		</view>
 		<view class="view-body">
-			<view class="view-tishi-box">
-				<view class="text-tip-name">交易已关闭</view>
-				<view class="text-tip-desc">由于买家超时未支付订单产生违约，补偿保证金¥3.5已转至您的账户。</view>
+			<view class="view-tishi-box" v-if="orderStatus==91||orderStatus==4">
+				<view class="text-tip-name" v-if="orderStatus==91">交易已关闭</view>
+				<view class="text-tip-name" v-if="orderStatus==4">交易已成功</view>
+				<view class="text-tip-desc">{{getTitleDesc()}}</view>
 			</view>
 			<view class="view-detail-box">
 				<view class="center-style">
-					<image style="width: 56rpx; height: 56rpx; border: 1rpx solid; margin-right: 8rpx;"></image>
-					<view class="nickname-text">对方昵称</view>
+					<image style="width: 56rpx; height: 56rpx; margin-right: 8rpx; border-radius: 100%;" :src="getAvatar || '/static/images/profile.png'"></image>
+					<view class="nickname-text">{{ pageType === 1 ? dataInfo?.sellerNickName : dataInfo?.buyerNickName }}</view>
 				</view>
-				<view class="center-style" style="margin-top: 20rpx;">
-					<image class="image-ls"></image>
+				<view class="center-style" style="margin-top: 20rpx;" @click="goToProductDetail">
+					<image class="image-ls" :src="imageList[0]"></image>
 					<view style="display: flex; flex-direction: column; flex: 1;">
 						<view class="between-style">
 							<view class="center-style">
-								<view class="product-name">龙/蛇全同号</view>
+								<view class="product-name">{{ dataInfo?.productName}}</view>
 								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
 								<view class="mode-text">寄售模式</view>
 							</view>
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 						</view>
 						<view class="between-style" style="margin-top: 20rpx;">
-							<view class="tag-text">标签:通货散对</view>
-							<view class="quantity-text">数量:10对</view>
+							<view class="tag-text" v-if="dataInfo&&dataInfo.labelInfos">标签:{{ `${JSON.parse(dataInfo.labelInfos).tagName}` }}</view>
+							<view class="quantity-text">数量:{{dataInfo?.totalCount}}{{unit}}</view>
 						</view>
 						<view class="between-style" style="margin-top: 28rpx;">
-							<view class="price-text">¥1680</view>
+							<view class="price-text">¥{{dataInfo?.totalPrice}}</view>
+							<view class="price-bzj">保证金：¥{{dataInfo?.marginAmount}}</view>
 						</view>
 					</view>
 				</view>
 				<view class="text-gmghbq">商品详情</view>
-				<view class="view-yellow-box">
-					<view class="product-tag-content">通货标十对(非尾41)</view>
-					<view class="purchase-quantity">求购数量:9对</view>
+				<!-- <view class="view-yellow-box">
+					<view class="product-tag-content" v-if="dataInfo&&dataInfo.labelInfos">{{ `${JSON.parse(dataInfo.labelInfos).tagName}` }}</view>
+					<view class="purchase-quantity">数量:{{dataInfo?.totalCount}}{{unit}}</view>
 					<view class="center-style" style="margin-top: 24rpx;">
 						<view class="price-label">单价:</view>
 						<view class="price-value">¥390</view>
 					</view>
-				</view>
+				</view> -->
 
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">订单编号:</view>
 					<view class="center-style">
-						<text class="text-grey-zhi">8123456783828474858 | </text>
-						<text class="text-black-name" style="margin-left: 8rpx;">复制</text>
+						<text class="text-grey-zhi">{{ orderCode }}&nbsp;|&nbsp;</text>
+						<text class="text-black-name" @click="copyClipboar(orderCode)">复制</text>
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">创建时间:</view>
-					<view class="text-grey-zhi">2024-11-27&nbsp;12:10:37</view>
+					<view class="text-grey-zhi">{{ dataInfo?.createTime }}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
-					<view class="text-black-name">购买数量:</view>
-					<view class="text-black-zhi">9对</view>
+					<view class="text-black-name">数量:</view>
+					<view class="text-black-zhi">{{dataInfo?.totalCount}}{{unit}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">交易单价:</view>
-					<view class="text-black-zhi">¥390</view>
+					<view class="text-black-zhi">¥{{(dataInfo?.totalPrice/dataInfo?.totalCount).toFixed(2)}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">成交总价:</view>
-					<view class="text-red-zhi">¥1680</view>
+					<view class="text-red-zhi">¥{{dataInfo?.totalPrice}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 36rpx;">
 					<view class="text-black-name">保证金:</view>
-					<view class="text-red-zhi">¥3.5</view>
+					<view class="text-red-zhi">¥{{dataInfo?.marginAmount}}</view>
 				</view>
 				<view class="text-grey-duan">*为保障交易的公平与效率，特制定以下保证金使用规则：</view>
 				<view class="text-grey-duan">支付时限规定：若您未在规定时间内完成货款支付，系统将自动关闭订单，所缴纳的保证金将不予退还。</view>
@@ -87,35 +89,234 @@
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</view>
-				<view class="shu-center-style" style="margin-right: 48rpx;">
+				<view class="shu-center-style" style="margin-right: 48rpx;" v-if="pageType==1" @click="customConfirmQx.open()">
 					<image src="/static/images/order/cancel.png"></image>
 					取消
 				</view>
 			</view>
 
-			<!-- <view class="center-style">
-				<label class="label-white" style="margin-right: 24rpx;">取消订单</label>
-				<label class="label-yellow">提醒付款</label>
-			</view> -->
+			<view class="center-style" v-if="pageType==2">
+				<button :disabled="Boolean(diffTime(dataInfo?.nowTimeStamp, dataInfo?.marginCoolingOffTimeStamp))" class="label-white" style="margin-right: 24rpx;" @click="payMarginHandle()">取消订单</button>
+				<button class="label-yellow">提醒付款</button>
+			</view>
 
 
 			<!-- <view class="center-style">
 				<label class="label-yellow">查看仓库</label>
 			</view> -->
-
-			<view class="shu-center-style view-qzf">
-				<view class="text-qzf">去支付</view>
-				<view class="center-style">
-					<view class="text-sy">剩余</view>
-					<uni-countdown :show-day="false" :hour="12" :minute="12" :second="12"></uni-countdown>
+			<view class="center-style" v-if="pageType==1">
+				<view class="shu-center-style" style="margin-right: 16rpx;">
+					<view>合计:</view>
+					<view class="text-price1">¥{{dataInfo?.totalPrice}}</view>
+				</view>
+				<view class="shu-center-style view-qzf" @click="toPay()">
+					<view class="text-qzf">去支付</view>
+					<view class="center-style">
+						<view class="text-sy">剩余</view>
+						<uni-countdown :show-day="false" :hour="12" :minute="12" :second="12"></uni-countdown>
+					</view>
 				</view>
 			</view>
 		</view>
+
+		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="canclOrderCallBack">
+			<view style="width: 100%;" v-if="orderSource=='007'">
+				由于大盘交易的特殊性，取消订单需要
+				<text style="color: #FF5500;">将您的保证金¥{{marginAmount}}赔付给对方</text>
+				，确定要取消该订单吗？
+			</view>
+			<view style="width: 100%; display: flex; justify-content: center;" v-if="orderSource=='008'">确定要取消该订单吗？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmFq" title="确认收货" confirmText="去支付" @sumitEvent="payInfo.payHave=true">
+			<view style="width: 100%;">
+				由于大盘交易的特殊性，取消订单需要
+				<text style="color: #FF5500;">缴纳违约金¥{{payInfo.price}}(商品金额*保证金比例)</text>
+				，确定要取消该订单吗？
+			</view>
+		</self-confirm>
+		<!-- 支付 -->
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
 
 <script setup>
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { computed, reactive, ref, nextTick } from 'vue';
+	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder } from '@/api/order/order.js'
+	import { diffTime } from '@/utils/common.js';
+	import PayPop from '@/components/payPop/PayPop.vue';
+	import store from '@/store';
+	const userId = computed(() => store.state.user.userId);
 
+
+	const orderStatus = ref('')
+	const pageType = ref(1) //1：我买到的 2:我卖出的
+	const orderSource = ref('001') // 001 议价订单 002 发布订单
+	const isCreateHuiFuOrder = ref(0)
+	const marginAmount = ref(0)
+	const orderCode = ref('')
+	const unit = ref('')
+	const dataInfo = ref(null)
+	const payHave = ref(false)
+	const imageList = ref([])
+	const jumpUrlParams = ref('')
+
+	const customConfirmQx = ref(null);
+	const customConfirmFq = ref(null);
+
+	const payInfo = ref({
+		payHave: false,
+		orderCode: '',
+		type: 0,
+		price: ''
+	})
+
+	const getAvatar = computed(() => {
+		return ((pageType.value === 1) ? dataInfo.value?.sellerAvatar : dataInfo.value?.buyerAvatar) || '/static/images/profile.png';
+	})
+
+	const backClick = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+
+	// 复制
+	const copyClipboar = async (value) => {
+		uni.setClipboardData({
+			data: value,
+			success: function() {
+				// console.log('success')
+			}
+		})
+	}
+
+	const cancleOrder = () => {
+		customConfirmQx.value.open();
+	}
+
+	/** 支付 */
+	const toPay = () => {
+		console.log('进来支付了');
+		payInfo.value.orderCode = orderCode.value
+		payInfo.value.price = dataInfo.value.totalPrice
+		payInfo.value.payHave = true
+		console.log('进来支付2了');
+	}
+
+	const payMarginHandle = async () => {
+		payInfo.value.orderCode = orderCode.value
+		payInfo.value.price = marginAmount.value
+		payInfo.value.type = 1
+		customConfirmFq.value.open();
+		// payInfo.value.payHave = true
+	}
+
+	const canclOrderCallBack = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await cancelOrder({ orderCode: orderCode.value })
+		customConfirmQx.value.close()
+		uni.hideLoading()
+		uni.showToast({
+			title: '订单已取消',
+			duration: 2000
+		})
+		// reLoadPage()	
+		getOrderDetailHandle(orderCode.value)
+	}
+
+	const getTitleDesc = () => {
+		if (orderStatus.value == 4) {
+			if (pageType.value == 1) {
+				return '此订单为寄售模式，该商品已转入您的寄售仓库。'
+			} else if (pageType.value == 2) {
+				return '此订单为寄售模式，该商品已从您的寄售仓库转出。'
+			}
+		} else if (orderStatus.value == 91) {
+			if (pageType.value == 1) {
+				if (isCreateHuiFuOrder.value == 2) {
+					return `因对方取消订单，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == 3) {
+					return `因您取消订单，¥{{marginAmount.value}}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder.value == 4) {
+					return `对方超时未支付，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+				}
+			} else if (pageType.value == 2) {
+				if (isCreateHuiFuOrder.value == 3) {
+					return `因对方取消订单，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == 2) {
+					return `因您取消订单，¥{{marginAmount.value}}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder.value == 4) {
+					return `对方超时未支付，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+				}
+			}
+		}
+	}
+
+	const goToProductDetail = () => {
+		if (orderStatus != 4) {
+			return
+		}
+		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+		let url = '';
+		if (orderSource.value == '007') {
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}&orderType=18`
+		} else if (orderSource.value == '008') {
+			url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+		}
+		uni.navigateTo({ url })
+	}
+
+	const getOrderDetailHandle = async (orderCode) => {
+		uni.showLoading({ title: '', mask: true })
+		const res = (pageType.value == 1) ? await getBuyerOrderDetail({ orderCode }) : await getSellerOrderDetail({ orderCode })
+		uni.hideLoading()
+		if (res.code !== 200) return
+		const _data = res.data
+		const { bargainDetailOrderInfoVO, packageDetailOrderInfoVO, commonDetailOrderInfoVO, purchaseDetailOrderInfoVO, grailPublishDetailOrderInfoVO, grailPurchaseDetailOrderInfoVO, storagePurchaseDetailOrderInfoVO, storagePublishDetailOrderInfoVO } = _data
+		const _orderSource = res.data.orderSource
+		orderSource.value = _orderSource
+		const map = {
+			'001': bargainDetailOrderInfoVO,
+			'002': packageDetailOrderInfoVO,
+			'003': commonDetailOrderInfoVO,
+			'004': purchaseDetailOrderInfoVO,
+			'006': grailPublishDetailOrderInfoVO, //大盘出售
+			'005': grailPurchaseDetailOrderInfoVO, //大盘求购
+			'007': storagePurchaseDetailOrderInfoVO, //寄售求购
+			'008': storagePublishDetailOrderInfoVO, //寄售出售
+		}
+		const _dataInfo = map[_orderSource]
+		dataInfo.value = _dataInfo
+		// console.log('dataInfo.value', dataInfo.value)
+		const { itemImageUrl = '', pictureDetails = [], buyerUserId, sellerUserId } = dataInfo.value
+		const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
+		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
+		imageList.value = [..._itemImageUrl, ..._pictureDetails]
+		orderStatus.value = dataInfo.value.orderStatus
+		isCreateHuiFuOrder.value = dataInfo.value.isCreateHuiFuOrder
+		marginAmount.value = dataInfo.value.marginAmount || 0
+		unit.value = res.data.unit
+	}
+	onLoad((e) => {
+		orderCode.value = e.orderCode
+		jumpUrlParams.value = `?orderCode=${orderCode.value}`;
+		if (e.orderStatus) {
+			orderStatus.value = e.orderStatus * 1
+			jumpUrlParams.value += `&orderStatus=${orderStatus.value}`
+		}
+		if (e.pageType) {
+			pageType.value = e.pageType * 1
+			jumpUrlParams.value += `&pageType=${pageType.value}`
+		}
+		if (e.orderSource) {
+			orderSource.value = e.orderSource
+			jumpUrlParams.value += `&orderSource=${orderSource.value}`
+		}
+		if (e.sellerUserId) {
+			pageType.value = (e.sellerUserId == userId.value) ? 2 : 1
+			jumpUrlParams.value += `&sellerUserId=${sellerUserId.value}`
+		}
+		getOrderDetailHandle(e.orderCode)
+	})
 </script>
 
 <style scoped lang="scss">
@@ -215,7 +416,7 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					border: 1rpx solid;
+					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 
@@ -266,6 +467,13 @@
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
+				}
+
+				.price-bzj {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
 				}
 
 				.deposit-text {
@@ -373,6 +581,13 @@
 			display: flex;
 			justify-content: space-between;
 
+			.text-price1 {
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #FF5500;
+				line-height: 34rpx;
+			}
+
 			image {
 				width: 44rpx;
 				height: 44rpx;
@@ -380,25 +595,35 @@
 			}
 
 			.label-yellow {
-				padding: 24rpx 40rpx;
-				background: #FFC400;
-				border-radius: 46rpx;
-				font-weight: 400;
-				font-size: 28rpx;
+				background: #FFC400 !important;
 				color: #FFFFFF;
-				line-height: 28rpx;
-				display: inline-flex;
 			}
 
 			.label-white {
+				border: 2rpx solid #D8D8D8;
+				background: #FFFFFF !important;
+				color: #2C2E3A;
+			}
+
+			button {
+				background: none !important;
 				padding: 24rpx 40rpx;
 				border-radius: 46rpx;
-				border: 2rpx solid #D8D8D8;
+				margin: 0;
+				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
-				color: #2C2E3A;
 				line-height: 28rpx;
-				display: inline-flex;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
 			}
 
 			.view-qzf {
