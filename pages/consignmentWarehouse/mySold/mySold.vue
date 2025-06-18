@@ -40,7 +40,7 @@
 							<image class="image-avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar || '/static/images/profile.png'"></image>
 							<view class="nickname-text">{{ item[idefOrderInfoVO(item.orderSource)].buyerNickName }}</view>
 						</view>
-						<view class="center-style">
+						<view class="center-style" @click="contactFn(item)">
 							<view class="contact-text">联系买家</view>
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 						</view>
@@ -81,7 +81,7 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-					<!-- <view class="view-button-box"> -->
+						<!-- <view class="view-button-box"> -->
 						<!-- <button :disabled="true" class="label-yellow">提醒付款</button> -->
 						<button :disabled="Boolean(diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp))" v-if="item.orderSource==='007'" class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 						<!-- <button class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button> -->
@@ -107,7 +107,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { storageSellerOrderList } from '@/api/order/order.js';
-	import { diffTime } from '@/utils/common.js';
+	import { diffTime, createChatEvent } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	const customConfirmFq = ref(null);
 
@@ -174,6 +174,31 @@
 		let url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
 		uni.navigateTo({ url })
 	}
+
+	const contactFn = (row) => {
+		const { orderSource } = row
+		const item = row[idefOrderInfoVO(orderSource)]
+		const { orderCode, orderStatus, buyerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
+		let _img = ''
+		let jumpDetailUrl = ''
+		let crownNumbers = ''
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+		jumpDetailUrl = `/pages/consignmentWarehouse/mySold/mySold?orderCode=${orderCode}&sellerUserId=${userId.value}`
+		const _obj = {
+			productName,
+			totalSellingPrice: totalPrice,
+			img: _img,
+			descriptionDetails: item.descriptionDetails,
+			type: "product",
+			pageType: 3, //2: 求购 3:订单
+			numStrs: crownNumbers,
+			id: orderCode,
+			jumpDetailUrl
+		}
+
+		createChatEvent(buyerUserId, _obj)
+	}
+
 
 	//支付保证金
 	const payMarginHandle = async (item) => {
@@ -434,7 +459,7 @@
 					color: #BF7D2B;
 					line-height: 28rpx;
 				}
-				
+
 				.notice-text2 {
 					font-weight: 400;
 					font-size: 24rpx;

@@ -673,7 +673,7 @@
 		if (orderSource.value === '001') {
 			crownNumbers = getCrownNumbers(dataInfo.value.crownNumbers)
 		}
-		if (['002', '003'].includes(orderSource.value)) {
+		if (['002', '003', '005', '006'].includes(orderSource.value)) {
 			_img = itemImageUrl || pictureDetails.split(',')[0]
 		}
 		if (orderSource.value === '004') {

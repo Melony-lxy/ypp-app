@@ -37,7 +37,7 @@
 							<image class="image-avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'"></image>
 							<view class="nickname-text">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
 						</view>
-						<view class="center-style">
+						<view class="center-style" @click="contactFn(item)">
 							<view class="contact-text">联系卖家</view>
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 						</view>
@@ -78,7 +78,7 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-					<!-- <view class="view-button-box"> -->
+						<!-- <view class="view-button-box"> -->
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
 						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
@@ -104,7 +104,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { storageBuyerOrderList, cancelOrder } from '@/api/order/order.js';
-	import { diffTime } from '@/utils/common.js';
+	import { diffTime, createChatEvent } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 
 	const orderSource = ref('');
@@ -191,6 +191,33 @@
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
 		let url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
 		uni.navigateTo({ url })
+	}
+
+	const contactFn = (row) => {
+		const { orderSource } = row
+		const item = row[idefOrderInfoVO(orderSource)]
+		const { orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
+		let _img = ''
+		let jumpDetailUrl = ''
+		let crownNumbers = ''
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+
+
+		jumpDetailUrl = `/pages/consignmentWarehouse/myBought/myBought?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+
+		const _obj = {
+			productName,
+			totalSellingPrice: totalPrice,
+			img: _img,
+			descriptionDetails: item.descriptionDetails,
+			type: "product",
+			pageType: 3, //2: 求购 3:订单
+			numStrs: crownNumbers,
+			id: orderCode,
+			jumpDetailUrl
+		}
+
+		createChatEvent(sellerUserId, _obj)
 	}
 
 	/** 支付 */
@@ -452,7 +479,7 @@
 					color: #BF7D2B;
 					line-height: 28rpx;
 				}
-				
+
 				.notice-text2 {
 					font-weight: 400;
 					font-size: 24rpx;

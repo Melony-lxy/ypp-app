@@ -85,7 +85,7 @@
 					<image src="/static/images/order/contact.png"></image>
 					联系
 				</view>
-				<view class="shu-center-style" style="margin-right: 48rpx;">
+				<view class="shu-center-style" style="margin-right: 48rpx;" @click="makePhoneCall((pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</view>
@@ -143,7 +143,7 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { computed, reactive, ref, nextTick } from 'vue';
 	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder } from '@/api/order/order.js'
-	import { diffTime } from '@/utils/common.js';
+	import { diffTime, createChatEvent } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
@@ -250,6 +250,38 @@
 			}
 		}
 	}
+
+	const contactFn = () => {
+		const { orderCode, orderStatus, sellerUserId, buyerUserId, descriptionDetails, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = dataInfo.value
+		let _img = ''
+		let jumpDetailUrl = ''
+		let crownNumbers = ''
+		_img = itemImageUrl || pictureDetails.split(',')[0]
+		jumpDetailUrl = `/pages/consignmentWarehouse/orderDetail/orderDetail?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+
+		const _obj = {
+			productName,
+			totalSellingPrice: totalPrice,
+			img: _img,
+			descriptionDetails,
+			type: "product",
+			pageType: 3, //2: 求购 3:订单
+			numStrs: crownNumbers,
+			id: orderCode,
+			jumpDetailUrl
+		}
+
+		createChatEvent((pageType.value == 1) ? sellerUserId : buyerUserId, _obj)
+	}
+	
+	const makePhoneCall = async (phoneNumber) => {
+		uni.makePhoneCall({
+			phoneNumber, // 电话号码
+			success: function() {},
+			fail: function() {}
+		})
+	}
+	
 
 	const goToProductDetail = () => {
 		if (orderStatus != 4) {
