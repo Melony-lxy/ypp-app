@@ -23,11 +23,15 @@
 					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 					<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice ||  (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber || dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 				</view>
-				<view class="title" v-if="!isFixedBanner">
-					{{ dataObj.productName }}
-					<text class="purchase-icon" v-if="dataObj.productCategoryType === 'grail_purchase'">求</text>
-					<text class="sales-icon" v-else>售</text>
+				<view v-if="!isFixedBanner" style="display: flex; align-items: center; margin-bottom: 10rpx;">
+					<text class="title" style="margin-bottom: 0;">{{ dataObj.productName }}</text>
+					<text class="sales-icon">售</text>
+					<template v-if="dataObj.orderType===9">
+						<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+						<view class="mode-text">寄售模式</view>
+					</template>
 				</view>
+
 				<view class="guarantee-row" v-if="!isFixedBanner">
 					<view class="cell">
 						<image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -61,6 +65,10 @@
 				<view class="row">
 					<view class="label">有效期</view>
 					<view class="value">{{dataObj.validityPeriodBeginTime}}—{{dataObj.validityPeriodEndTime}}</view>
+				</view>
+				<view class="row">
+					<view class="label">最小确认数量</view>
+					<view class="value"> {{ dataObj.minimumConfirmationQuantity || 1 }}{{ dataObj.unit ? dataObj.unit : '张' }}</view>
 				</view>
 				<view class="row">
 					<view class="label">价格模式</view>
@@ -184,8 +192,8 @@
 					</view>
 				</view>
 
-				<button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="buyHandle">立即出售</button>
-				<button class="btn-submit" v-else @click="buyHandle">立即购买</button>
+				<!-- <button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="buyHandle">立即出售</button> -->
+				<button class="btn-submit" @click="buyHandle">立即购买</button>
 			</view>
 			<view v-else class="submit-info">
 				<view class="left">
@@ -896,7 +904,7 @@
 			padding: 10rpx 0;
 
 			.label {
-				width: 130rpx;
+				width: 180rpx;
 				color: #ABABAB;
 			}
 
@@ -1015,6 +1023,13 @@
 			font-size: 32rpx;
 			color: #2C2E3A;
 			margin-bottom: 18rpx;
+		}
+
+		.mode-text {
+			font-weight: 500;
+			font-size: 28rpx;
+			color: #FFC400;
+			line-height: 28rpx;
 		}
 
 		.sub-info {

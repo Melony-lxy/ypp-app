@@ -42,7 +42,6 @@
 			<view class="view-pay-box" v-if="qrCodeUrl">
 				<image :src="qrCodeUrl"></image>
 			</view>
-
 		</uni-popup>
 	</view>
 
@@ -80,7 +79,7 @@
 			type: Number,
 			default: 0,
 		},
-		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售  11:寄售仓库我买到的  12:寄售仓库我卖出的
+		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售  11:寄售仓库我买到的  12:寄售仓库我卖出的 13:寄售仓库订单详情
 			type: Number,
 			default: 1
 		}

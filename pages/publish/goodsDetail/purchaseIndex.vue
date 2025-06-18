@@ -19,10 +19,19 @@
 			<view class="pro-header" :class="isFixedBanner && 'fixed'">
 				<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
 				<view class="price-row">
-					<view><text class="unit">¥</text><text class="price">{{ dataObj.transactionUnitPrice * dataObj.identifyQuantity }}</text></view>
+					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 					<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice  }}</text><text>数量:{{ dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 				</view>
-				<view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
+				<!-- <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
+				 -->
+				<view v-if="!isFixedBanner" style="display: flex; align-items: center; margin-bottom: 10rpx;">
+					<text class="title" style="margin-bottom: 0;">{{ dataObj.productName }}</text>
+					<text class="purchase-icon">求</text>
+					<template v-if="dataObj.orderType===18">
+						<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+						<view class="mode-text">寄售模式</view>
+					</template>
+				</view>
 				<view class="guarantee-row" v-if="!isFixedBanner">
 					<view class="cell">
 						<image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -1020,6 +1029,13 @@
 			font-size: 32rpx;
 			color: #2C2E3A;
 			margin-bottom: 18rpx;
+		}
+
+		.mode-text {
+			font-weight: 500;
+			font-size: 28rpx;
+			color: #FFC400;
+			line-height: 28rpx;
 		}
 
 		.sub-info {

@@ -292,7 +292,7 @@
 			</view>
 		</uni-popup>
 		<!-- 标签参数修改 -->
-		<PurchaseArgEdit v-if="isShowPurchaseEdit" :showMinimum="orderType!=16" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
+		<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
 		<!-- 更改属性 -->
 		<ChangePaperArg ref="changePaperArgDom" @openRecognition="(v) => openRecognition(v)" @filterMark="filterMark"></ChangePaperArg>
 		<!-- 选择单位 -->

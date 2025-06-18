@@ -860,6 +860,7 @@
 					.image-avatar {
 						width: 56rpx;
 						height: 56rpx;
+						border-radius: 100%;
 					}
 
 					.text-nc {

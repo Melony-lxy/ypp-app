@@ -13,12 +13,16 @@
 					</view>
 					<view class="right-info">
 						<view class="title">{{ dataObj.productName }}</view>
-						<view class="sub-info">保证金: {{ dataObj.tradingMarginAmount }}</view>
-						<view class="sub-info">单价: ¥{{ dataObj.transactionUnitPrice }}</view>
-						<view><text style="font-size: 24rpx;">¥</text><text style="font-weight: bold;">{{ dataObj.totalSellingPrice }}</text></view>
+						<view class="sub-info">保证金: <text style="color: #FF5500;">¥{{ dataObj.tradingMarginAmount }}</text></view>
+						<view class="sub-info">单价: ¥{{ dataObj.transactionUnitPrice }}&nbsp;&nbsp;&nbsp;&nbsp;总数量: {{dataObj.identifyQuantity}}{{dataObj.unit}}</view>
+						<view><text style="font-size: 24rpx;">总价：</text><text style="font-weight: bold;">¥{{ dataObj.totalSellingPrice }}</text></view>
 					</view>
 				</view>
-				<view>标签：<template v-if="dataObj.labelInfos.name || dataObj.labelInfos.tagName">{{dataObj.labelInfos.name || dataObj.labelInfos.tagName}}、</template>{{dataObj.labelInfos.spec}}</view>
+				<view>标签：
+					<template v-if="dataObj.labelInfos.name || dataObj.labelInfos.tagName">{{dataObj.labelInfos.name || dataObj.labelInfos.tagName}}</template>
+					{{dataObj.labelInfos.spec}}
+				</view>
+				<view style="margin-top: 28rpx;">最小确认数量：{{dataObj.minimumConfirmationQuantity}}{{dataObj.unit}}</view>
 			</view>
 			<view class="card-section goods-panel price-detail">
 				<view style="font-weight: 600;font-size: 28rpx;">价格明细</view>
@@ -27,7 +31,7 @@
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
 				</view>
 				<view class="item-row">
-					<view class="label">保证金</view>
+					<view class="label">保证金({{dataObj.tradingMarginRatio*100}}%)</view>
 					<view class="value orange">
 						<block v-if="dataObj.needTradeMargin">
 							<text class="unit">¥</text>
@@ -41,7 +45,7 @@
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></view>
 				</view>
 				<view style="color: #ABABAB; font-size: 26rpx;">
-					*发布大盘内数据需要先支付保证金金额，当设置的有效期超时，保证金将原路返还至您的账户。
+					*发布大盘内数据需要先支付保证金，当有效期超时，保证金将原路返还至您的账户。
 				</view>
 			</view>
 		</view>
