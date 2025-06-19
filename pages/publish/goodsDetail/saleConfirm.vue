@@ -43,6 +43,10 @@
 						<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
 					</view>
 				</view>
+				<view class="item-row" v-if="orderType===18">
+					<view class="label">我的库存</view>
+					<view class="value">266{{ dataObj.unit }}</view>
+				</view>
 				<view class="item-row">
 					<view class="label">交易单价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text>/{{ dataObj.unit }}</view>

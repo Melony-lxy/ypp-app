@@ -109,12 +109,14 @@
 		const _map = {
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
-			11: '/pages/consignmentWarehouse/successPage/successPage?jumpType=6',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
+			11: '/pages/consignmentWarehouse/successPage/successPage?jumpType=6',
+			12: '/pages/consignmentWarehouse/mySold/mySold',
+			13: '/pages/consignmentWarehouse/orderDetail/orderDetail',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: '/pages/consignmentWarehouse/record/record',
-			13: '/pages/consignmentWarehouse/orderDetail/orderDetail',
+
 		}
 		let url = _map[props.orderPageStatus]
 		url += props.jumpUrlParams

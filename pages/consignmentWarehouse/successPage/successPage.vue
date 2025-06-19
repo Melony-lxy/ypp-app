@@ -58,14 +58,28 @@
 		})
 	}
 	const jumpMyPublish = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/myPublish/myPublish'
-		})
+		if (jumpType.value == 3) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=0'
+			})
+		} else if (jumpType.value == 4) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=2'
+			})
+		}
+
 	}
 	const jumpMyPublish2 = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/mySold/mySold'
-		})
+		if (jumpType.value == 5) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/mySold/mySold'
+			})
+		} else if (jumpType.value == 6) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myBought/myBought'
+			})
+		}
+		
 	}
 	const jumpIndex = () => {
 		uni.switchTab({
@@ -94,7 +108,7 @@
 			titleName.value = '支付成功';
 		} else if (jumpType.value === 5) {
 			titleName.value = '提交成功';
-		}else if (jumpType.value === 6) {
+		} else if (jumpType.value === 6) {
 			titleName.value = '支付成功';
 		}
 	})

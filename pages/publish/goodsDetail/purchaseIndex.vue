@@ -73,7 +73,7 @@
 					<view class="label">价格模式</view>
 					<view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
 				</view>
-				<view class="row">
+				<view class="row" v-if="dataObj.orderType !== 18">
 					<view class="label">品相评级</view>
 					<view class="value">
 						<text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text>
@@ -173,7 +173,17 @@
 					</view>
 				</view>
 
-				<button class="btn-submit btn-blue" @click="saleConfirm">立即出售</button>
+				<!-- <button class="btn-submit btn-blue" @click="saleConfirm">立即出售</button> -->
+				<button class="btn-submit btn-blue" style="display: flex; align-items: center; justify-content: center;" @click="saleConfirm">
+					立即出售
+					<template v-if="orderType==18">
+						<view class="view-white-line"></view>
+						<view class="view-kucun">
+							<text>我的库存</text>
+							<text>1000对</text>
+						</view>
+					</template>
+				</button>
 			</view>
 			<view v-else class="submit-info">
 				<view class="left">
@@ -674,6 +684,24 @@
 					}
 				}
 			}
+		}
+
+		.view-white-line {
+			height: 50rpx;
+			width: 1rpx;
+			border: 1rpx solid #FFFFFF;
+			margin: 0 26rpx 0 34rpx;
+		}
+
+		.view-kucun {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #FFFFFF;
+			line-height: 28rpx;
 		}
 	}
 

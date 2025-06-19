@@ -4,6 +4,10 @@
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">我卖出的</view>
 		</view>
+		<view class="view-hsy" @click="goIndexPage">
+			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+			<view class="text-hsy">去首页</view>
+		</view>
 		<view class="view-tab">
 			<view class="view-tab-ge" v-for="(item,index) in tabList" @click="checkTab(item.code)">
 				<view :class="tabCode===item.code?'text-ge':'text-ge-no'">{{item.name}}</view>
@@ -102,13 +106,15 @@
 </template>
 
 <script setup>
-	import { ref } from "vue";
+	import { ref, computed } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { storageSellerOrderList } from '@/api/order/order.js';
 	import { diffTime, createChatEvent } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
+	import store from '@/store';
+	const userId = computed(() => store.state.user.userId);
 	const customConfirmFq = ref(null);
 
 	const orderInfo_map = {
@@ -164,6 +170,12 @@
 			delta: 1
 		})
 	};
+
+	const goIndexPage = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
+	}
 
 	//跳转到订单详情
 	const goDetailPage = (orderSource, infoVO) => {
@@ -246,6 +258,30 @@
 		align-items: center;
 		justify-content: space-between;
 	}
+
+	.view-hsy {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: fixed;
+		right: 28rpx;
+		top: 115rpx;
+		z-index: 999;
+
+		.image-sy {
+			width: 40rpx;
+			height: 40rpx;
+		}
+
+		.text-hsy {
+			font-family: PingFangSC, PingFang SC;
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #ABABAB;
+			line-height: 22rpx;
+		}
+	}
+
 
 	.view-sold {
 		width: 100vw;

@@ -81,7 +81,7 @@
 		</view>
 		<view class="view-foot">
 			<view class="center-style">
-				<view class="shu-center-style" style="margin-right: 48rpx;">
+				<view class="shu-center-style" style="margin-right: 48rpx;" @click="contactFn">
 					<image src="/static/images/order/contact.png"></image>
 					联系
 				</view>
@@ -89,22 +89,22 @@
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</view>
-				<view class="shu-center-style" style="margin-right: 48rpx;" v-if="pageType==1" @click="customConfirmQx.open()">
+				<view class="shu-center-style" style="margin-right: 48rpx;" v-if="pageType==1&&dataInfo?.orderStatus==1" @click="customConfirmQx.open()">
 					<image src="/static/images/order/cancel.png"></image>
 					取消
 				</view>
 			</view>
 
-			<view class="center-style" v-if="pageType==2">
+			<view class="center-style" v-if="pageType==2&&dataInfo?.orderStatus==1&&orderSource=='007'">
 				<button :disabled="Boolean(diffTime(dataInfo?.nowTimeStamp, dataInfo?.marginCoolingOffTimeStamp))" class="label-white" style="margin-right: 24rpx;" @click="payMarginHandle()">取消订单</button>
-				<button class="label-yellow">提醒付款</button>
+				<!-- <button class="label-yellow">提醒付款</button> -->
 			</view>
 
 
 			<!-- <view class="center-style">
 				<label class="label-yellow">查看仓库</label>
 			</view> -->
-			<view class="center-style" v-if="pageType==1">
+			<view class="center-style" v-if="pageType==1&&dataInfo?.orderStatus==1">
 				<view class="shu-center-style" style="margin-right: 16rpx;">
 					<view>合计:</view>
 					<view class="text-price1">¥{{dataInfo?.totalPrice}}</view>
@@ -135,7 +135,7 @@
 			</view>
 		</self-confirm>
 		<!-- 支付 -->
-		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="1" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -273,7 +273,7 @@
 
 		createChatEvent((pageType.value == 1) ? sellerUserId : buyerUserId, _obj)
 	}
-	
+
 	const makePhoneCall = async (phoneNumber) => {
 		uni.makePhoneCall({
 			phoneNumber, // 电话号码
@@ -281,13 +281,13 @@
 			fail: function() {}
 		})
 	}
-	
+
 
 	const goToProductDetail = () => {
+		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
 		if (orderStatus != 4) {
 			return
 		}
-		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
 		let url = '';
 		if (orderSource.value == '007') {
 			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}&orderType=18`
@@ -345,7 +345,7 @@
 		}
 		if (e.sellerUserId) {
 			pageType.value = (e.sellerUserId == userId.value) ? 2 : 1
-			jumpUrlParams.value += `&sellerUserId=${sellerUserId.value}`
+			jumpUrlParams.value += `&sellerUserId=${e.sellerUserId}`
 		}
 		getOrderDetailHandle(e.orderCode)
 	})

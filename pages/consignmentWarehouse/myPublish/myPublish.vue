@@ -29,7 +29,7 @@
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">通货标十对(非尾41)</view>
+							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -47,7 +47,7 @@
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">通货标十对(非尾41)</view>
+							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -66,7 +66,7 @@
 						</view>
 					</view>
 					<view class="view-button-box">
-						<label v-if="item.orderStatus==5" class="label-yellow" @click="goPatMargin(item.id)">去支付</label>
+						<label v-if="item.orderStatus==5&&diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" class="label-yellow" @click="goPatMargin(item.id)">去支付</label>
 						<label class="label-white" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
@@ -80,7 +80,7 @@
 								<image v-if="item.orderType==18" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
 								<image v-if="item.orderType==9" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
 							</view>
-							<view class="view-grey">通货标十对(非尾41)</view>
+							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -211,6 +211,11 @@
 		pagingPublish.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
 		uni.hideLoading()
 	}
+	onLoad((e) => {
+		let tabId = e.tabId * 1 || 0
+		console.log("tabSecondList.value: " + JSON.stringify(tabSecondList.value));
+		checkTab(tabId);
+	})
 </script>
 
 <style scoped lang="scss">

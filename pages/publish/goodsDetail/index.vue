@@ -74,7 +74,7 @@
 					<view class="label">价格模式</view>
 					<view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
 				</view>
-				<view class="row" v-if="dataObj.orderType !== 4">
+				<view class="row" v-if="dataObj.orderType !== 4&&dataObj.orderType !== 9">
 					<view class="label">品相评级</view>
 					<view class="value">
 						<text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text>

@@ -69,6 +69,24 @@
 							<view class="text-tybzj">同意保证金规则</view>
 						</view>
 					</view>
+					<view class="view-sp-box">
+						<view class="view-tou-name">其他</view>
+						<view class="center-style" style="margin-top: 24rpx;">
+							<view style="margin-right: 28rpx;">有效期</view>
+							<view :class="validityType==0?'validity-select':'validity-no-select'" style="margin-right: 40rpx;" @click="checkValidityType(0)">当天有效</view>
+							<view :class="validityType==1?'validity-select':'validity-no-select'" @click="checkValidityType(1)">指定时间前有效</view>
+						</view>
+						<view class="between-style" style="margin-top: 46rpx;" v-if="validityType==1">
+							<view class="center-style">
+								<view>时间</view>
+								<view class="text-grey">(最长90天)</view>
+							</view>
+							<view class="center-style">
+								<input style="#2C2E3A" v-model.number="objBody.validityPeriod" type="digit" placeholder="请输入天数" />
+								<image src="/static/images/mine/extend-light-grey.png" style="width: 12rpx; height: 20rpx; margin-left: 8rpx;"></image>
+							</view>
+						</view>
+					</view>
 					<view class="center-style" style=" margin-top: 32rpx;">
 						<image class="image-duihao" @click="objBody.agreeDeal=!objBody.agreeDeal" :src="objBody.agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 						<view class="gou-grey">同意</view>
@@ -91,6 +109,8 @@
 	const purchaseRef = ref(null);
 	const progressList = ref([10])
 
+	const validityType = ref(0);
+
 	const objBody = ref({
 		consignCategoryId: 0,
 		productCategoryId: '',
@@ -107,6 +127,8 @@
 		agreeDeal: false, //同意买卖协议
 		tradingMarginRatio: 0.1,
 		tradingMarginAmount: 0,
+		validityPeriodUnit: 1, //代表天
+		validityPeriod: '0', //代表多少天
 		agreeMarginRules: false //同意保证金规则
 	});
 
@@ -145,6 +167,16 @@
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
+		}
+	}
+
+	const checkValidityType = (type) => {
+		if (validityType.value == type) return
+		validityType.value = type
+		if (type == 0) {
+			objBody.value.validityPeriod = '0'
+		} else if (type == 1) {
+			objBody.value.validityPeriod = ''
 		}
 	}
 
@@ -414,6 +446,36 @@
 								margin-left: -10rpx !important;
 							}
 						}
+					}
+
+					.validity-no-select {
+						padding: 12rpx 14rpx;
+						background: #F8F8F8;
+						border-radius: 12rpx;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #2C2E3A;
+						line-height: 26rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						flex-grow: 0;
+						flex-shrink: 0;
+					}
+
+					.validity-select {
+						padding: 12rpx 14rpx;
+						background: #FFF0DC;
+						border-radius: 12rpx;
+						font-weight: 600;
+						font-size: 26rpx;
+						color: #BF7D2B;
+						line-height: 26rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						flex-grow: 0;
+						flex-shrink: 0;
 					}
 				}
 
