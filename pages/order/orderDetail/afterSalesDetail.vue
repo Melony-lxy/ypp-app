@@ -547,8 +547,8 @@
 		uni.navigateTo({ url })
 	}
 	const goToPurchaseDetail = () => {
-		const { purchaseOrderId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		const url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+		const { purchaseOrderId, publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
+		let url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId||publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
 		if (orderSource.value == '005') {
 			url += '&orderType=16'
 		} else if (orderSource.value == '007') {
