@@ -180,7 +180,7 @@
 						<view class="view-white-line"></view>
 						<view class="view-kucun">
 							<text>我的库存</text>
-							<text>1000对</text>
+							<text>{{userFloatStock}}{{ dataObj.unit }}</text>
 						</view>
 					</template>
 				</button>
@@ -244,7 +244,7 @@
 	import { computed, ref, reactive, nextTick } from "vue"
 	import BankNotes from './components/BankNotes.vue'
 	import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
-	import { getPurchaseDetail, offShelf, gePublishDetail, purchaseOrderSave } from '@/api/publish/publish.js'
+	import { getPurchaseDetail, offShelf, gePublishDetail, purchaseOrderSave, queryUserFloatStock } from '@/api/publish/publish.js'
 	import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 	import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 	import { createChatEvent, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
@@ -285,6 +285,8 @@
 	const markInfo = ref('')
 	// orderStatus 0 可以购买 1下架
 	const orderType = ref(0)
+
+	const userFloatStock = ref(0)
 
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -352,6 +354,20 @@
 	}
 
 	const saleConfirm = () => {
+		// if (userFloatStock.value <= 0) {
+		// 	uni.showToast({
+		// 		icon: 'none',
+		// 		title: '库存为0，不能出售'
+		// 	})
+		// 	return
+		// }
+		// if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
+		// 	uni.showToast({
+		// 		icon: 'none',
+		// 		title: '库存不能小于最小确认量'
+		// 	})
+		// 	return
+		// }
 		const _publishOrderId = publishOrderId.value
 		if (dataObj.value.transactionMode === 0) {
 			transactionModePopDom.value.open()
@@ -487,6 +503,9 @@
 			} else if (_orderType == 18) {
 				const { tagName } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }]
+				// queryUserFloatStock({ consignCategoryId: jsonData.consignCategoryId }).then(res => {
+				// 	userFloatStock.value = res.data.userFloatStock;
+				// })
 			} else {
 				dataObj.value.labelInfos = jsonData
 			}
@@ -525,7 +544,6 @@
 			recognitionTotalNums.value = numbers.split('、').length
 		}
 		if (!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
-
 	}
 	onLoad(async (e) => {
 		orderType.value = e.orderType * 1 || 0;
@@ -697,7 +715,7 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			
+
 			font-weight: 400;
 			font-size: 22rpx;
 			color: #FFFFFF;

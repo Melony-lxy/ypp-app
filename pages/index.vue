@@ -225,7 +225,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/publish/store/components/imageList.vue'
 	import { data } from '@/pages/publish/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -234,6 +234,7 @@
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
+	const userId = computed(() => store.state.user.userId);
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
@@ -250,6 +251,7 @@
 	const souvenirCategoryVOList = ref([]);
 	const ifExpectMore = ref(false);
 	const ifShowPan = ref(false);
+	const ifShowJsPan = ref(true);
 	const showPanType = ref(0);
 	const consignDayKList = ref([]);
 	const queryList = async (pageNo, pageSize) => {
@@ -451,10 +453,20 @@
 		});
 	}
 	const clickJumpJsPan = () => {
-		// uni.showToast({
-		// 	title:'开发中，敬请期待',
-		// 	icon:'none'
-		// })
+		// if (!ifLogin.value) {
+		// 	uni.showToast({
+		// 		title: '请先登录',
+		// 		icon: 'none'
+		// 	})
+		// 	return
+		// }
+		// if (!ifShowJsPan.value) {
+		// 	uni.showToast({
+		// 		title: '暂无体验权限',
+		// 		icon: 'none'
+		// 	})
+		// 	return
+		// }
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
 		});
@@ -479,7 +491,11 @@
 	};
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {});
+		store.dispatch('GetIOSInfo').then(res => {
+			// grailConsignShow().then(res => {
+			// 	ifShowJsPan.value = res.data || false;
+			// })
+		}).finally(() => {});
 	}
 	// onTabItemTap((e) => {
 	// 	console.log(e)

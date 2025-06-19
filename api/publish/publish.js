@@ -374,7 +374,13 @@ export function getGrailPublishList(data) {
 }
 
 
-
+//是否可以进入寄售仓库
+export function grailConsignShow() {
+	return request({
+		url: '/publish/grailConsign/isShow',
+		method: 'post'
+	})
+}
 //一级页面列表
 export function getConsignClosedDay(data) {
 	return request({
@@ -436,6 +442,14 @@ export function getInventoryList() {
 	return request({
 		url: '/publish/inventory/my',
 		method: 'get'
+	})
+}
+//查看库存
+export function queryUserFloatStock(params) {
+	return request({
+		url: '/publish/inventory/queryUserFloatStock',
+		method: 'post',
+		params
 	})
 }
 //寄售仓库详情

@@ -45,7 +45,7 @@
 				</view>
 				<view class="item-row" v-if="orderType===18">
 					<view class="label">我的库存</view>
-					<view class="value">266{{ dataObj.unit }}</view>
+					<view class="value">{{userFloatStock}}{{ dataObj.unit }}</view>
 				</view>
 				<view class="item-row">
 					<view class="label">交易单价</view>
@@ -114,7 +114,7 @@
 
 <script setup>
 	import { computed, ref, reactive } from "vue"
-	import { getPurchaseDetail, purchaseOrderSave, gePublishDetail } from '@/api/publish/publish.js'
+	import { getPurchaseDetail, purchaseOrderSave, gePublishDetail, queryUserFloatStock } from '@/api/publish/publish.js'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import config from '@/config.js'
 	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
@@ -139,6 +139,8 @@
 	const coinList = ref([])
 	const markInfo = ref('')
 	const orderType = ref('')
+
+	const userFloatStock = ref(0)
 
 	const moneyImgType = ref({
 		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
@@ -208,14 +210,9 @@
 		if (res.code !== 200) return
 		dataObj.value = res.data
 		const _obj = res.data
-		// dataObj.value.minimumConfirmationQuantity=2
-		// dataObj.value.identifyQuantity=10
 		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
 		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
 		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
-		// if(_obj.labelInfos){
-		// 	dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
-		// }
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
@@ -235,6 +232,16 @@
 			markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
+
+		// if (orderType == 18) {
+		// 	queryUserFloatStock({ consignCategoryId: labelInfoStr.consignCategoryId }).then(res => {
+		// 		let stock = res.data.userFloatStock;
+		// 		userFloatStock.value = stock;
+		// 		if (stock < maxConfirmationQuantity.value) {
+		// 			maxConfirmationQuantity.value = stock;
+		// 		}
+		// 	})
+		// }
 	}
 
 	const submitHandle = async () => {
