@@ -110,7 +110,7 @@
 											<text v-if="item.orderType==16" class="purchase-icon">求</text>
 											<text v-if="item.orderType==8" class="sales-icon">售</text>
 										</view>
-										<view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+										<view class="desc">{{ dealLabelInfos(item.labelInfos) }}</view>
 										<view class="price-q">
 											<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
 											<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
@@ -167,7 +167,7 @@
 									</view>
 									<view class="right-info">
 										<view class="title">{{ item.productName }}</view>
-										<view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+										<view class="desc">{{ dealLabelInfos(item.labelInfos) }}</view>
 										<view class="price-q">
 											<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
 											<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
@@ -232,7 +232,7 @@
 									</view>
 									<view class="right-info">
 										<view class="title">{{ item.productName }}</view>
-										<view class="desc">{{ item.labelInfos ? `${JSON.parse(item.labelInfos).tagName}、${JSON.parse(item.labelInfos).spec}` : ''}}</view>
+										<view class="desc">{{ dealLabelInfos(item.labelInfos) }}</view>
 										<view class="price-q">
 											<view>单价:¥{{ (item.totalSellingPrice / item.souvenirCoinNumber).toFixed(2) }}</view>
 											<view>数量:{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</view>
@@ -432,6 +432,24 @@
 		}
 		return '';
 	};
+	const dealLabelInfos = (labelInfos) => {
+		if (!labelInfos) return '';
+		let labelInfoVo = labelInfos;
+		try {
+			if (typeof labelInfos === 'string') {
+				labelInfoVo = JSON.parse(labelInfos);
+			}
+			if (typeof labelInfoVo === 'object' && labelInfoVo !== null) {
+				return `${ labelInfoVo.tagName || labelInfoVo.name || ''}、${labelInfoVo.spec || ''}`;
+			}
+			if (Array.isArray(labelInfoVo) && labelInfoVo.length > 0) {
+				return labelInfo.map(info => info.tagName || info.name || '').filter(name => name);;
+			}
+
+		} catch (error) {
+			return '';
+		}
+	}
 	//下架
 	const offShelfHandle = async () => {
 		uni.showLoading({ title: '', mask: true })
@@ -510,6 +528,7 @@
 		if (!_ajaxUrl) return
 		uni.showLoading({ title: '' })
 		const res = await _ajaxUrl(params)
+
 		paging.value.complete(res.data.rows || [])
 		uni.hideLoading()
 	}

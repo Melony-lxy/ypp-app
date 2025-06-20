@@ -354,19 +354,21 @@
 	}
 
 	const saleConfirm = () => {
-		if (userFloatStock.value <= 0) {
-			uni.showToast({
-				icon: 'none',
-				title: '库存为0，不能出售'
-			})
-			return
-		}
-		if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
-			uni.showToast({
-				icon: 'none',
-				title: '库存不能小于最小确认量'
-			})
-			return
+		if (orderType.value === 18) {
+			if (userFloatStock.value <= 0) {
+				uni.showToast({
+					icon: 'none',
+					title: '库存为0，不能出售'
+				})
+				return
+			}
+			if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
+				uni.showToast({
+					icon: 'none',
+					title: '库存不能小于最小确认量'
+				})
+				return
+			}
 		}
 		const _publishOrderId = publishOrderId.value
 		if (dataObj.value.transactionMode === 0) {
