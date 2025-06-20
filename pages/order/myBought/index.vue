@@ -345,7 +345,7 @@
 	const paging = ref(null)
 	/**
 	 * 买家 订单状态
-	 * 【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】
+	 * 【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】、【11-待卖家支付保证金】
 	 **/
 
 	/** 保证金加入后，有5个超时  
@@ -473,7 +473,7 @@
 		if (orderSource === '001') {
 			crownNumbers = getCrownNumbers(item.crownNumbers)
 		}
-		if (['002', '003'].includes(orderSource)) {
+		if (['002', '003', '005', '006'].includes(orderSource)) {
 			_img = itemImageUrl || pictureDetails.split(',')[0]
 		}
 		if (orderSource === '004') {

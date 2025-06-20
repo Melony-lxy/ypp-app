@@ -19,10 +19,19 @@
 			<view class="pro-header" :class="isFixedBanner && 'fixed'">
 				<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
 				<view class="price-row">
-					<view><text class="unit">¥</text><text class="price">{{ dataObj.transactionUnitPrice * dataObj.identifyQuantity }}</text></view>
+					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 					<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice  }}</text><text>数量:{{ dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 				</view>
-				<view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
+				<!-- <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
+				 -->
+				<view v-if="!isFixedBanner" style="display: flex; align-items: center; margin-bottom: 10rpx;">
+					<text class="title" style="margin-bottom: 0;">{{ dataObj.productName }}</text>
+					<text class="purchase-icon">求</text>
+					<template v-if="dataObj.orderType===18">
+						<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+						<view class="mode-text">寄售模式</view>
+					</template>
+				</view>
 				<view class="guarantee-row" v-if="!isFixedBanner">
 					<view class="cell">
 						<image class="icon" src="/static/images/information/pjb.png" mode="heightFix"></image>
@@ -64,7 +73,7 @@
 					<view class="label">价格模式</view>
 					<view class="value"> {{ map_priceMode[dataObj.priceModel]}}</view>
 				</view>
-				<view class="row">
+				<view class="row" v-if="dataObj.orderType !== 18">
 					<view class="label">品相评级</view>
 					<view class="value">
 						<text class="mark" v-if="dataObj.appraisalInstitutionName">{{ dataObj.appraisalInstitutionName }}</text>
@@ -80,7 +89,7 @@
 						<view class="guarantee-desc" v-if="dataObj.needTradeMargin">*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。</view>
 					</view>
 				</view>
-				<view class="row">
+				<view class="row" v-if="dataObj.orderType != 18">
 					<view class="label">发货</view>
 					<view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
 				</view>
@@ -164,7 +173,17 @@
 					</view>
 				</view>
 
-				<button class="btn-submit btn-blue" @click="saleConfirm">立即出售</button>
+				<!-- <button class="btn-submit btn-blue" @click="saleConfirm">立即出售</button> -->
+				<button class="btn-submit btn-blue" style="display: flex; align-items: center; justify-content: center;" @click="saleConfirm">
+					立即出售
+					<template v-if="orderType==18">
+						<view class="view-white-line"></view>
+						<view class="view-kucun">
+							<text>我的库存</text>
+							<text>{{userFloatStock}}{{ dataObj.unit }}</text>
+						</view>
+					</template>
+				</button>
 			</view>
 			<view v-else class="submit-info">
 				<view class="left">
@@ -174,7 +193,7 @@
 						</navigator>
 					</view>
 				</view>
-				<navigator v-if="dataObj.orderType != 16" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
+				<navigator v-if="dataObj.orderType != 16&&dataObj.orderType != 18" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
 					<button class="btn-submit">编辑</button>
 				</navigator>
 				<button v-if="dataObj.orderType == 16" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
@@ -225,7 +244,7 @@
 	import { computed, ref, reactive, nextTick } from "vue"
 	import BankNotes from './components/BankNotes.vue'
 	import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
-	import { getPurchaseDetail, offShelf, gePublishDetail, purchaseOrderSave } from '@/api/publish/publish.js'
+	import { getPurchaseDetail, offShelf, gePublishDetail, purchaseOrderSave, queryUserFloatStock } from '@/api/publish/publish.js'
 	import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
 	import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 	import { createChatEvent, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
@@ -266,6 +285,8 @@
 	const markInfo = ref('')
 	// orderStatus 0 可以购买 1下架
 	const orderType = ref(0)
+
+	const userFloatStock = ref(0)
 
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -323,8 +344,8 @@
 		const _publishOrderId = publishOrderId.value
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
-		if (orderType.value === 16) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=16`
+		if (orderType.value === 16 || orderType.value === 18) {
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
 		} else {
 			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 		}
@@ -333,6 +354,22 @@
 	}
 
 	const saleConfirm = () => {
+		if (orderType.value === 18) {
+			if (userFloatStock.value <= 0) {
+				uni.showToast({
+					icon: 'none',
+					title: '库存为0，不能出售'
+				})
+				return
+			}
+			if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
+				uni.showToast({
+					icon: 'none',
+					title: '库存不能小于最小确认量'
+				})
+				return
+			}
+		}
 		const _publishOrderId = publishOrderId.value
 		if (dataObj.value.transactionMode === 0) {
 			transactionModePopDom.value.open()
@@ -340,8 +377,8 @@
 		}
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
-		if (orderType.value === 16) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=16`
+		if (orderType.value === 16 || orderType.value === 18) {
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
 		} else {
 			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
 		}
@@ -418,6 +455,7 @@
 
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = { ...res.data, ...purchaseOrderItemVOS[0] }
+		const _orderType = res.data.orderType
 		dataObj.value = _obj
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj
@@ -438,7 +476,8 @@
 			img: _img,
 			descriptionDetails: _obj.descriptionDetails,
 			type: "product",
-			pageType: 2, //出售
+			pageType: 2, //求购
+			orderType: _orderType,
 			id: publishOrderId,
 			// detailUrl: `/pages/publish/goodsDetail/purchaseIndex?id=${res.data.id}`
 		}
@@ -466,6 +505,9 @@
 			} else if (_orderType == 18) {
 				const { tagName } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }]
+				queryUserFloatStock({ consignCategoryId: jsonData.consignCategoryId }).then(res => {
+					userFloatStock.value = res.data.remainingStock;
+				})
 			} else {
 				dataObj.value.labelInfos = jsonData
 			}
@@ -494,6 +536,8 @@
 			img: bannerList.value[0],
 			descriptionDetails: res.data.descriptionDetails,
 			type: "product",
+			pageType: 2, //求购
+			orderType: _orderType,
 			id: publishOrderId
 		}
 		if (numbers) {
@@ -502,7 +546,6 @@
 			recognitionTotalNums.value = numbers.split('、').length
 		}
 		if (!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
-
 	}
 	onLoad(async (e) => {
 		orderType.value = e.orderType * 1 || 0;
@@ -661,6 +704,25 @@
 					}
 				}
 			}
+		}
+
+		.view-white-line {
+			height: 50rpx;
+			width: 1rpx;
+			border: 1rpx dashed #FFFFFF;
+			opacity: 0.4;
+			margin: 0 26rpx 0 34rpx;
+		}
+
+		.view-kucun {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+
+			font-weight: 400;
+			font-size: 22rpx;
+			color: #FFFFFF;
+			line-height: 28rpx;
 		}
 	}
 
@@ -1016,6 +1078,13 @@
 			font-size: 32rpx;
 			color: #2C2E3A;
 			margin-bottom: 18rpx;
+		}
+
+		.mode-text {
+			font-weight: 500;
+			font-size: 28rpx;
+			color: #FFC400;
+			line-height: 28rpx;
 		}
 
 		.sub-info {

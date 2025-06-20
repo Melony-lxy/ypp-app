@@ -42,7 +42,6 @@
 			<view class="view-pay-box" v-if="qrCodeUrl">
 				<image :src="qrCodeUrl"></image>
 			</view>
-
 		</uni-popup>
 	</view>
 
@@ -72,11 +71,15 @@
 			type: String,
 			default: '',
 		},
+		jumpUrlParams: {
+			type: String,
+			default: '',
+		},
 		price: {
 			type: Number,
 			default: 0,
 		},
-		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售
+		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售  11:寄售仓库我买到的  12:寄售仓库我卖出的 13:寄售仓库订单详情
 			type: Number,
 			default: 1
 		}
@@ -107,11 +110,16 @@
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
 			8: '/pages/publish/myPublish/index?tabId=0&tabSecondId=1',
+			11: '/pages/consignmentWarehouse/successPage/successPage?jumpType=6',
+			12: '/pages/consignmentWarehouse/mySold/mySold',
+			13: '/pages/consignmentWarehouse/orderDetail/orderDetail',
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: '/pages/consignmentWarehouse/record/record',
+
 		}
 		let url = _map[props.orderPageStatus]
+		url += props.jumpUrlParams
 
 		uni.redirectTo({ url })
 	};

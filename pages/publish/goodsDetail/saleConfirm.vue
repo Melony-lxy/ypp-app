@@ -13,29 +13,50 @@
 						<image class="img" :src="bannerList[0]" mode="heightFix"></image>
 					</view>
 					<view class="right-info">
-						<view class="title">{{ dataObj.productName }}</view>
-						<view class="sub-info">{{ dataObj.descriptionDetails }}</view>
+						<view style="display: flex; align-items: center; margin-bottom: 10rpx;">
+							<view class="title-product">{{ dataObj.productName }}</view>
+							<template v-if="orderType===18">
+								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+								<view class="mode-text">寄售模式</view>
+							</template>
+						</view>
+						<view class="sub-info">
+							总数量:{{dataObj.identifyQuantity}}{{dataObj.unit}}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{dataObj.transactionUnitPrice}}
+						</view>
+						<view class="price"><text class="unit">总价: </text><text class="value">¥{{ dataObj.totalSellingPrice }}</text></view>
 					</view>
+				</view>
+				<view class="sub-desc" v-if="dataObj.descriptionDetails">
+					{{dataObj.descriptionDetails}}
+				</view>
+				<view class="sub-desc" v-if="markInfo">
+					标签：{{markInfo}}
 				</view>
 				<view class="item-row">
 					<view class="label">出售数量</view>
 					<view class="value" style="display: flex; align-items: center;">
-						<view class="number-change-cell" v-if="orderType!==16">
-							<uni-number-box :min="dataObj.minimumConfirmationQuantity" :max="dataObj.identifyQuantity" v-model="identifyQuantity" />
+						<view class="view-shu-add">
+							<image :src="`/static/images/consignmentWarehouse/subtract${identifyQuantity<=minimumConfirmationQuantity?'-none':''}.png`" @click="clickSubtract()"></image>
+							<view>{{identifyQuantity}}</view>
+							<image :src="`/static/images/consignmentWarehouse/add${identifyQuantity>=maxConfirmationQuantity?'-none':''}.png`" @click="clickAdd()"></image>
 						</view>
-						<text style="margin-left: 20rpx;">{{orderType===16? dataObj.identifyQuantity:'' }}{{ dataObj.unit }}</text>
+						<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
 					</view>
+				</view>
+				<view class="item-row" v-if="orderType===18">
+					<view class="label">我的库存</view>
+					<view class="value">{{userFloatStock}}{{ dataObj.unit }}</view>
 				</view>
 				<view class="item-row">
 					<view class="label">交易单价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text>/{{ dataObj.unit }}</view>
 				</view>
-				<view class="item-row" v-if="orderType!==16">
+				<view class="item-row" v-if="orderType">
 					<view class="label">最小确认数量</view>
-					<view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity }}</text>/{{ dataObj.unit }}</view>
+					<view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity }}</text>{{ dataObj.unit }}</view>
 				</view>
 				<view class="item-row">
-					<view class="label">商品总价</view>
+					<view class="label">出售总价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ total }}</text></view>
 				</view>
 				<view class="item-row">
@@ -43,7 +64,7 @@
 					<view class="value orange">
 						<block v-if="dataObj.needTradeMargin">
 							<text class="unit">¥</text>
-							<text class="value">{{ (total*dataObj.tradingMarginRatio).toFixed(2) }}</text>
+							<text class="value">{{ marginAmount }}</text>
 						</block>
 						<block v-else>无</block>
 					</view>
@@ -51,7 +72,18 @@
 				<view class="text-jinggao" v-if="orderType===16">
 					*此商品采用保证金交易:为保护买卖双方的利益，双方都需要缴纳保证金。如有违约行为，违约方将被扣除保证金。
 				</view>
-				<view v-if="orderType!==16">
+				<template v-if="orderType===18">
+					<view class="text-jinggao">
+						*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+					</view>
+					<view class="text-jinggao">
+						1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+					</view>
+					<view class="text-jinggao">
+						2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+					</view>
+				</template>
+				<view v-if="orderType!==16&&orderType!==18">
 					<label class="check-box" :class="agreeMarginRules && 'active'" @click="agreeMarginRules = !agreeMarginRules">
 						<text class="check-icon"></text>
 						<text style="color: #00B0F9;">同意保证金规则</text>
@@ -60,7 +92,7 @@
 						<text class="help-info"><uni-icons custom-prefix="custom-icon" color="#ccc" type="help" size="22"></uni-icons></text>
 					</view>
 				</view>
-				<view class="item-row">
+				<view class="item-row" v-if="orderType!==18">
 					<view class="label">邮费</view>
 					<view class="value">包邮</view>
 					<!-- <view class="value orange"><text class="unit">¥</text><text class="value">0</text></view> -->
@@ -76,13 +108,13 @@
 			<button v-if="orderType===16" class="btn-submit" @click="submitBzjHandle">支付保证金</button>
 			<button v-else class="btn-submit" @click="submitHandle">提交订单</button>
 		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="16" :type="1" :orderCode="orderCode" :price="dataObj.tradingMarginAmount" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="2" :type="1" :orderCode="orderCode" :price="marginAmount" />
 	</view>
 </template>
 
 <script setup>
 	import { computed, ref, reactive } from "vue"
-	import { getPurchaseDetail, purchaseOrderSave, gePublishDetail } from '@/api/publish/publish.js'
+	import { getPurchaseDetail, purchaseOrderSave, gePublishDetail, queryUserFloatStock } from '@/api/publish/publish.js'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import config from '@/config.js'
 	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
@@ -108,16 +140,37 @@
 	const markInfo = ref('')
 	const orderType = ref('')
 
+	const userFloatStock = ref(0)
+
 	const moneyImgType = ref({
 		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
 		'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
 	})
 
 	const identifyQuantity = ref(1)
+	const minimumConfirmationQuantity = ref(1)
+	const maxConfirmationQuantity = ref(1)
 
 	const total = computed(() => {
-		return ( dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
+		return (dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
 	})
+	const marginAmount = computed(() => {
+		return (dataObj.value.transactionUnitPrice * identifyQuantity.value * dataObj.value.tradingMarginRatio).toFixed(2)
+	})
+
+	const clickAdd = () => {
+		if (identifyQuantity.value >= maxConfirmationQuantity.value) {
+			return
+		}
+		identifyQuantity.value++;
+
+	};
+	const clickSubtract = () => {
+		if (identifyQuantity.value <= minimumConfirmationQuantity.value) {
+			return
+		}
+		identifyQuantity.value--;
+	};
 
 	const getPurchaseDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
@@ -129,7 +182,14 @@
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = { ...res.data, ...purchaseOrderItemVOS[0] }
 		dataObj.value = _obj
-		identifyQuantity.value = _obj.minimumConfirmationQuantity
+		// dataObj.value.minimumConfirmationQuantity=2
+		// dataObj.value.identifyQuantity=10
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
+		if (_obj.labelInfos) {
+			dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
+		}
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj
 		tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
@@ -145,11 +205,14 @@
 	const gePublishDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
 		const res = await gePublishDetail(publishOrderId)
-		console.log("res: " + JSON.stringify(res));
+		// console.log("res: " + JSON.stringify(res));
 		uni.hideLoading()
 		if (res.code !== 200) return
 		dataObj.value = res.data
-		identifyQuantity.value = dataObj.value.identifyQuantity
+		const _obj = res.data
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
@@ -166,9 +229,19 @@
 		let labelInfoStr = res.data.labelInfos;
 		let labelInfos = JSON.parse(labelInfoStr);
 		if (labelInfoStr) {
-			markInfo.value = labelInfos.tagName + '、' + labelInfos.spec
+			markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
+
+		if (orderType == 18) {
+			queryUserFloatStock({ consignCategoryId: labelInfos.consignCategoryId }).then(res => {
+				let stock = res.data.remainingStock;
+				userFloatStock.value = stock;
+				if (stock < maxConfirmationQuantity.value) {
+					maxConfirmationQuantity.value = stock;
+				}
+			})
+		}
 	}
 
 	const submitHandle = async () => {
@@ -187,14 +260,22 @@
 		// console.log("params: " + JSON.stringify(params));
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
-		uni.navigateTo({
-			url: `/pages/publish/myPublish/publishSuccess?type=1`
-		})
+		if (orderType.value === 18) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/mySold/mySold'
+			})
+		} else {
+			uni.navigateTo({
+				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
+			})
+		}
+
 		uni.hideLoading()
 	}
 	const submitBzjHandle = async () => {
 		const params = {
-			purchaseOrderId: id.value
+			purchaseOrderId: id.value,
+			quantity: identifyQuantity.value,
 		}
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
@@ -218,7 +299,7 @@
 		_params.value = e
 		orderType.value = e.orderType * 1 || 0
 		id.value = e.id
-		if (orderType.value === 16) {
+		if (orderType.value === 16 || orderType.value === 18) {
 			gePublishDetailHandle(e.id)
 		} else {
 			getPurchaseDetailHandle(e.id)
@@ -238,13 +319,6 @@
 		background: #F8F8F8;
 	}
 
-	::v-deep {
-		.uni-numbox-btns {
-			background: #fff !important;
-			border-radius: 8rpx;
-		}
-	}
-
 	.view-body {
 		flex: 1;
 		overflow-y: scroll;
@@ -262,54 +336,24 @@
 		}
 	}
 
-	// <view class="number-change-cell">
-	// 			<view class="minus-cell">--</view>
-	// 			<view class="input-cell"><input class="input" type="number" v-model="dataObj.identifyQuantity"></view>
-	// 			<view class="plus-cell"><uni-icons type="plusempty" size="20"></uni-icons></view>
-	// 		</view> 
-	.number-change-cell {
-		height: 60rpx;
-		width: 214rpx;
-		background: #F3F3F3;
-		border-radius: 12rpx;
+	.view-shu-add {
 		display: flex;
 		align-items: center;
-		padding: 10rpx 8rpx;
+		justify-content: space-between;
+		width: 214rpx;
+		height: 60rpx;
+		background: #F8F8F8;
+		// border: 1rpx solid;
+		border-radius: 12rpx;
+		padding: 0 8rpx;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		line-height: 28rpx;
 
-		.minus-cell,
-		.plus-cell {
-			display: inline-block;
+		image {
 			width: 40rpx;
 			height: 40rpx;
-			background: #fff;
-			border-radius: 10rpx;
-			text-align: center;
-			line-height: 40rpx;
-		}
-
-		.minus-cell {
-			letter-spacing: -10rpx;
-			text-align: left;
-			padding-left: 8rpx;
-
-			&.gray {
-				color: #ccc;
-			}
-		}
-
-		.plus-cell {
-			font-size: 36rpx;
-			line-height: 35rpx;
-		}
-
-		.input-cell {
-			flex: 1;
-			text-align: center;
-			font-weight: 600;
-			font-size: 28rpx;
-			color: #2C2E3A;
-			line-height: 28rpx;
-			text-align: center;
 		}
 	}
 
@@ -419,11 +463,11 @@
 			}
 
 			.right-info {
-				.title {
+				.title-product {
 					font-weight: 600;
 					font-size: 30rpx;
 					color: #2C2E3A;
-					margin-bottom: 10rpx;
+					// margin-bottom: 10rpx;
 				}
 
 				.sub-info {
@@ -431,6 +475,13 @@
 					color: #ABABAB;
 					margin-bottom: 10rpx;
 					font-weight: 400;
+				}
+
+				.mode-text {
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #FFC400;
+					line-height: 28rpx;
 				}
 
 				.price {

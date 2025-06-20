@@ -372,6 +372,8 @@
 		tag100AddedList.value = options.tag100AddedList ? JSON.parse(decodeURIComponent(options.tag100AddedList)) : [];
 		tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
 		tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
+		
+		console.log("tail8SameList.value: " + JSON.stringify(tail8SameList.value));
 		let msg = options.msg || '';
 		if (tail8SameList.value.length > 0) {
 			popupPeihao8t.value = true;

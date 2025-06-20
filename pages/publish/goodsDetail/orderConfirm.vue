@@ -3,7 +3,7 @@
 		<custom-nav-bar>确认购买</custom-nav-bar>
 
 		<view class="view-body" v-if="dataObj">
-			<template v-if="dataObj.orderType !==16">
+			<template v-if="dataObj.orderType !==9">
 				<view class="card-section address-panel" v-if="addressInfo" @click="openAddressPop">
 					<view class="address">{{ addressInfo.province}} {{ addressInfo.city}} {{ addressInfo.district}}</view>
 					<view class="user-info"><text class="nickName">{{ addressInfo.receiverName }}</text><text>{{ addressInfo.receiverPhone }}</text></view>
@@ -26,34 +26,45 @@
 						<image class="img" :src="bannerList[0]" mode="aspectFit"></image>
 					</view>
 					<view class="right-info">
-						<view class="title">{{ dataObj.productName }}</view>
-						<view class="sub-info">保证金:
-							<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
-							<block v-else>无</block>
+						<view style="display: flex; align-items: center; margin-bottom: 10rpx;">
+							<view class="title">{{ dataObj.productName }}</view>
+							<template v-if="dataObj.orderType===9">
+								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+								<view class="mode-text">寄售模式</view>
+							</template>
 						</view>
-						<view class="price"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+						
+						<view class="sub-info">
+							总数量:{{dataObj.identifyQuantity}}{{dataObj.unit}}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{dataObj.transactionUnitPrice}}
+						</view>
+						<view class="price"><text class="unit">总价: </text><text class="value">¥{{ dataObj.totalSellingPrice }}</text></view>
 					</view>
 				</view>
 
-				<view class="sub-desc">
+				<view class="sub-desc" v-if="dataObj.itemDTOList&&dataObj.itemDTOList.length>0">
 					<block v-for="(item, i) in dataObj.itemDTOList">
 						<view class="title">{{ item.horizontalTagName }}</view>
 						<view class="content" style="white-space: pre-line;">
 							{{ getPublishPackageItemDTOList(item.consecutiveNumType, item.headTailBookNoteNumDetailsList) }}
 						</view>
 					</block>
-
 				</view>
-				<view class="post-info">
+				<view class="sub-desc" v-if="dataObj.descriptionDetails">
+					{{dataObj.descriptionDetails}}
+				</view>
+				<view class="sub-desc" v-if="markInfo">
+					标签：{{markInfo}}
+				</view>
+				<!-- <view class="post-info">
 					<view class="label">邮费</view>
 					<view class="value">包邮</view>
-				</view>
+				</view> -->
 			</view>
 			<!-- 非担保交易有保证金 -->
 			<view class="card-section price-detail" v-if="dataObj.transactionMode == 0">
 				<view style="font-weight: 600;font-size: 28rpx;color: #2C2E3A; margin-bottom: 10rpx;">价格明细</view>
 				<view class="item-row">
-					<view class="label">藏品总价</view>
+					<view class="label">出售总价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
 				</view>
 				<view class="item-row">
@@ -71,7 +82,7 @@
 			<view class="card-section price-detail" v-if="dataObj.transactionMode">
 				<view class="item-row">
 					<view class="label">藏品总价</view>
-					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+					<view class="value"><text class="unit">¥</text><text class="value">{{ total }}</text></view>
 				</view>
 				<view class="item-row">
 					<view class="label">单价</view>
@@ -79,12 +90,19 @@
 				</view>
 				<view class="item-row">
 					<view class="label">个数</view>
-					<view class="value"><text class="value">{{ dataObj.identifyQuantity }}{{ dataObj.unit }}</text></view>
+					<view class="value" style="display: flex; align-items: center;">
+						<view class="view-shu-add">
+							<image :src="`/static/images/consignmentWarehouse/subtract${identifyQuantity<=minimumConfirmationQuantity?'-none':''}.png`" @click="clickSubtract()"></image>
+							<view>{{identifyQuantity}}</view>
+							<image :src="`/static/images/consignmentWarehouse/add${identifyQuantity>=maxConfirmationQuantity?'-none':''}.png`" @click="clickAdd()"></image>
+						</view>
+						<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
+					</view>
 				</view>
 				<view class="item-row">
 					<view class="label">保证金</view>
 					<view class="value orange">
-						<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ dataObj.tradingMarginAmount }}</text></block>
+						<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ marginAmount }}</text></block>
 						<block v-else>无</block>
 					</view>
 				</view>
@@ -94,22 +112,22 @@
 				</view>
 				<view class="item-row">
 					<view class="label">合计</view>
-					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.totalSellingPrice }}</text></view>
+					<view class="value"><text class="unit">¥</text><text class="value">{{ total }}</text></view>
 				</view>
 				<view class="tip">
-					*当前商品交易为保证金交易，将以部分货款<text class="orange">（共{{ dataObj.tradingMarginAmount }}元）</text>做为商品交易的保证金。
+					*当前商品交易为保证金交易，将以部分货款<text class="orange">（共{{ marginAmount }}元）</text>做为商品交易的保证金。
 				</view>
 			</view>
-
 		</view>
+		<view class="fixed-bottom" v-if="dataObj">
+			<button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
+		</view>
+
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
-		<view class="fixed-bottom" v-if="dataObj">
-			<button class="btn-submit" @click="openPayPop" :loading="isLoading" :disabled="isLoading">立即支付</button>
-		</view>
-		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="dataObj.totalSellingPrice" />
+		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :orderPageStatus="orderPageStatus" :price="total" />
 		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
 	</view>
 </template>
@@ -139,6 +157,35 @@
 	const _params = ref(null)
 	const authPopDom = ref(null)
 	const isLoading = ref(false)
+	const orderPageStatus = ref(1)
+
+	const ifNeedAddress = ref(true);
+	const markInfo = ref('');
+
+	const total = computed(() => {
+		return (dataObj.value.transactionUnitPrice * identifyQuantity.value).toFixed(2)
+	})
+	const marginAmount = computed(() => {
+		return (dataObj.value.transactionUnitPrice * identifyQuantity.value * dataObj.value.tradingMarginRatio).toFixed(2)
+	})
+
+	const identifyQuantity = ref(1)
+	const minimumConfirmationQuantity = ref(1)
+	const maxConfirmationQuantity = ref(1)
+
+	const clickAdd = () => {
+		if (identifyQuantity.value >= maxConfirmationQuantity.value) {
+			return
+		}
+		identifyQuantity.value++;
+
+	};
+	const clickSubtract = () => {
+		if (identifyQuantity.value <= minimumConfirmationQuantity.value) {
+			return
+		}
+		identifyQuantity.value--;
+	};
 
 	const gePublishDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
@@ -146,6 +193,12 @@
 		uni.hideLoading()
 		if (res.code !== 200) return
 		dataObj.value = res.data
+		const _obj = res.data
+		// dataObj.value.minimumConfirmationQuantity=2
+		// dataObj.value.identifyQuantity=10
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
+		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
@@ -158,6 +211,15 @@
 		})
 		if (orderType == 8 || orderType == 16) {
 			imageUrls = [getMoneyImgUrl(productCategoryId, [])]
+		}
+		if (orderType == 9) {
+			orderPageStatus.value = 11;
+			ifNeedAddress.value = false;
+		}
+		let labelInfoStr = res.data.labelInfos;
+		let labelInfos = JSON.parse(labelInfoStr);
+		if (labelInfoStr) {
+			markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 	}
@@ -187,7 +249,7 @@
 			authPopDom.value.open()
 			return
 		}
-		if (!addressInfo.value) {
+		if (!addressInfo.value && ifNeedAddress.value) {
 			uni.showToast({
 				title: '请选择收货地址',
 				icon: 'none',
@@ -199,6 +261,7 @@
 		const res = await savePublishOrder({
 			publishId: id.value,
 			userAddressId: addressInfo.value.id,
+			quantity: identifyQuantity.value,
 		}).catch(() => isLoading.value = false)
 		setTimeout(() => {
 			isLoading.value = false
@@ -257,6 +320,28 @@
 			}
 		}
 	}
+
+	.view-shu-add {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 214rpx;
+		height: 60rpx;
+		background: #F8F8F8;
+		// border: 1rpx solid;
+		border-radius: 12rpx;
+		padding: 0 8rpx;
+		font-weight: 600;
+		font-size: 28rpx;
+		color: #2C2E3A;
+		line-height: 28rpx;
+
+		image {
+			width: 40rpx;
+			height: 40rpx;
+		}
+	}
+
 
 	.card-section {
 		background: #fff;
@@ -345,13 +430,20 @@
 					font-weight: 600;
 					font-size: 30rpx;
 					color: #2C2E3A;
-					margin-bottom: 10rpx;
+					// margin-bottom: 10rpx;
 				}
 
 				.sub-info {
 					font-size: 26rpx;
 					color: #ABABAB;
 					margin-bottom: 10rpx;
+				}
+				
+				.mode-text{
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #FFC400;
+					line-height: 28rpx;
 				}
 
 				.price {

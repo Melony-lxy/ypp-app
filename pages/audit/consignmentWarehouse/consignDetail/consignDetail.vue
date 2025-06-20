@@ -13,7 +13,7 @@
 					<view style="display: flex; flex-direction: column;">
 						<view class="view-black">{{productName}}</view>
 						<view class="view-grey" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
-							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
+							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.approveQualifiedCount>0?'0':''}}{{tagVo.unit}}
 						</view>
 						<view class="view-little-grey">{{createTime}}</view>
 					</view>
@@ -365,16 +365,16 @@
 			auditRefusalReason2.value = dataObj.auditRefusalReason2;
 			auditRefusalImages.value = dataObj.auditRefusalImages;
 			auditRefusalImages2.value = dataObj.auditRefusalImages2;
-			if(dataObj.returnImages){
+			if (dataObj.returnImages) {
 				returnImages.value = dataObj.returnImages.split(',');
-			}else{
+			} else {
 				returnImages.value = [];
 			}
-			
+
 			returnTrackingNumber.value = dataObj.returnTrackingNumber;
 			returnAddress.value = dataObj.returnAddress;
 			returnPhone.value = dataObj.returnPhone;
-			publishOrderNo.value = dataObj.publishOrderNo;
+			publishOrderNo.value = BigInt(dataObj.publishOrderNo).toString();
 
 			let auditPageDTO = dataObj.auditPageDTO;
 			let beginApproveDTO = auditPageDTO.beginApproveDTO;
@@ -389,13 +389,6 @@
 			imageUrl.value = beginApproveDTO.imageUrl;
 			productName.value = beginApproveDTO.productName;
 			trackingNumber.value = beginApproveDTO.trackingNumber;
-			// beginApproveDTO.imageUrls = [
-			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
-			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
-			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg',
-			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/4bcbf346-fcb0-4ceb-843e-81f34cc797e2.jpg',
-			// 	'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/06/09/82b27476-05fc-451e-90d1-d34e7da565e3.jpg'
-			// ];
 			trackingImages.value = beginApproveDTO.imageUrls;
 			consignReceiverAddress.value = beginApproveDTO.consignReceiverAddress;
 			consignReceiverPhone.value = beginApproveDTO.consignReceiverPhone;

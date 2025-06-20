@@ -4,7 +4,7 @@
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">{{titleName}}</view>
 		</view>
-		
+
 		<view class="success-box">
 			<view class="text-yellow-title">{{titleName}}</view>
 			<template v-if="jumpType===1">
@@ -15,12 +15,13 @@
 				<view class="text-little-yellow">您的藏品已成功发布至大盘</view>
 			</template>
 		</view>
-		
-		
+
+
 		<label v-if="jumpType===0" class="label-yellow">查看预约记录</label>
 		<label v-if="jumpType===1" class="label-yellow" @click="jumpWantFahuo()">去发货</label>
 		<label v-if="jumpType===2" class="label-yellow" @click="jumpRecord">查看发货记录</label>
 		<label v-if="jumpType===3||jumpType===4" class="label-yellow" @click="jumpMyPublish">查看我的发布</label>
+		<label v-if="jumpType===5||jumpType===6" class="label-yellow" @click="jumpMyPublish2">查看订单列表</label>
 
 		<view class="view-ckjl" v-if="jumpType===1" @click="jumpRecord">
 			查看记录列表
@@ -57,9 +58,28 @@
 		})
 	}
 	const jumpMyPublish = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/myPublish/myPublish'
-		})
+		if (jumpType.value == 3) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=0'
+			})
+		} else if (jumpType.value == 4) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=2'
+			})
+		}
+
+	}
+	const jumpMyPublish2 = () => {
+		if (jumpType.value == 5) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/mySold/mySold'
+			})
+		} else if (jumpType.value == 6) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myBought/myBought'
+			})
+		}
+		
 	}
 	const jumpIndex = () => {
 		uni.switchTab({
@@ -85,6 +105,10 @@
 		} else if (jumpType.value === 3) {
 			titleName.value = '发布成功';
 		} else if (jumpType.value === 4) {
+			titleName.value = '支付成功';
+		} else if (jumpType.value === 5) {
+			titleName.value = '提交成功';
+		} else if (jumpType.value === 6) {
 			titleName.value = '支付成功';
 		}
 	})

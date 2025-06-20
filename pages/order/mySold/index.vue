@@ -96,6 +96,7 @@
 							</view>
 						</view>
 					</view>
+					<!-- 待支付 -->
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
 						<view class="time-row" style="padding-top: 0;">
 							<view class="time">
@@ -141,13 +142,13 @@
 							</view>
 						</view>
 					</block>
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 9&&item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === -1">
+					<block v-if="item.orderSource === '005'&&item[idefOrderInfoVO(item.orderSource)].orderStatus === 9&&item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === -1">
 						<!-- <view class="action-row">
 							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
 						</view> -->
 						<view class="time-row" style="padding-top: 0;">
 							<view class="time">
-								待买家支付剩余时间:
+								支付保证金剩余时间:
 								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
 
 								<text v-else>已超时</text>
@@ -348,6 +349,12 @@
 		price: ''
 	})
 	const _afterSaleInfoVO = ref({})
+
+	/**
+	 * 卖家 订单状态
+	 * 【1-已提交】、【2-待发货】 、【3-已发货】、【4-交易成功】、【9-异常】、【11-待卖家支付保证金】
+	 **/
+
 	//跳转到订单详情
 	const goDetailPage = (orderSource, infoVO) => {
 		console.log("infoVO: " + JSON.stringify(infoVO));
@@ -703,7 +710,7 @@
 		if (orderSource === '001') {
 			crownNumbers = getCrownNumbers(item.crownNumbers)
 		}
-		if (['002', '003'].includes(orderSource)) {
+		if (['002', '003', '005', '006'].includes(orderSource)) {
 			_img = itemImageUrl || pictureDetails.split(',')[0]
 		}
 		if (orderSource === '004') {

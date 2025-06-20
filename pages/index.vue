@@ -109,21 +109,11 @@
 							<view class="view-pan-bq" v-for="(item,index) in consignDayKList">
 								<view class="text-bq-tou">{{item.tagName}}</view>
 								<view class="center-style" style="margin-top: 10rpx;">
-									 <image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
-									 <view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}</view>
+									<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
+									<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}</view>
 								</view>
 								<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
 							</view>
-							<!-- <view class="view-pan-bq">
-								<view class="text-bq-tou">
-									通货标十对(非尾41)
-								</view>
-								<view class="center-style" style="margin-top: 10rpx;">
-									<image class="image-trend" src="/static/images/consignmentWarehouse/up.png"></image>
-									<view class="text-big-red">401.00</view>
-								</view>
-								<view class="text-little-red" style="margin-top: 8rpx;">+10.00 +0.25%</view>
-							</view> -->
 						</view>
 					</view>
 				</view>
@@ -235,7 +225,7 @@
 	import store from '@/store';
 	import imageList from '@/pages/publish/store/components/imageList.vue'
 	import { data } from '@/pages/publish/store/components/data.js'
-	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js'
+	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
@@ -244,6 +234,7 @@
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
+	const userId = computed(() => store.state.user.userId);
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
 	const oneKeyTimes = ref(0);
@@ -260,6 +251,7 @@
 	const souvenirCategoryVOList = ref([]);
 	const ifExpectMore = ref(false);
 	const ifShowPan = ref(false);
+	const ifShowJsPan = ref(true);
 	const showPanType = ref(0);
 	const consignDayKList = ref([]);
 	const queryList = async (pageNo, pageSize) => {
@@ -461,13 +453,23 @@
 		});
 	}
 	const clickJumpJsPan = () => {
-		uni.showToast({
-			title:'开发中，敬请期待',
-			icon:'none'
-		})
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
-		// });
+		if (!ifLogin.value) {
+			uni.showToast({
+				title: '请先登录',
+				icon: 'none'
+			})
+			return
+		}
+		if (!ifShowJsPan.value) {
+			uni.showToast({
+				title: '暂无体验权限',
+				icon: 'none'
+			})
+			return
+		}
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
+		});
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({
@@ -489,7 +491,11 @@
 	};
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {});
+		store.dispatch('GetIOSInfo').then(res => {
+			grailConsignShow().then(res => {
+				ifShowJsPan.value = res.data || false;
+			})
+		}).finally(() => {});
 	}
 	// onTabItemTap((e) => {
 	// 	console.log(e)
@@ -528,7 +534,6 @@
 		getConsignClosedDay({}).then(res => {
 			consignDayKList.value = res.data;
 		})
-
 	}
 	onLoad(() => {
 		initData();

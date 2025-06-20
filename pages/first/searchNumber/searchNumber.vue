@@ -76,7 +76,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName"  :productCategoryId="productCategoryId"/>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId"/>
 		<sliderQRcode />
 	</view>
 </template>

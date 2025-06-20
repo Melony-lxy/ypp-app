@@ -21,6 +21,10 @@
 					<text class="value">{{ item.totalSellingPrice }}</text>
 				</view>
 			</view>
+			<view class="view-user-row">
+				<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
+				<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
+			</view>
 		</view>
 	</view>
 </template>
@@ -201,6 +205,26 @@
 
 				.value {
 					font-size: 34rpx;
+				}
+			}
+
+			.view-user-row {
+				display: flex;
+				align-items: center;
+				margin-top: 16rpx;
+
+				.ima-avatar {
+					width: 36rpx;
+					height: 36rpx;
+					border-radius: 100%;
+					margin-right: 4rpx;
+				}
+
+				.text-nc {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
 				}
 			}
 		}
