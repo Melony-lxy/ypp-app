@@ -354,20 +354,20 @@
 	}
 
 	const saleConfirm = () => {
-		// if (userFloatStock.value <= 0) {
-		// 	uni.showToast({
-		// 		icon: 'none',
-		// 		title: '库存为0，不能出售'
-		// 	})
-		// 	return
-		// }
-		// if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
-		// 	uni.showToast({
-		// 		icon: 'none',
-		// 		title: '库存不能小于最小确认量'
-		// 	})
-		// 	return
-		// }
+		if (userFloatStock.value <= 0) {
+			uni.showToast({
+				icon: 'none',
+				title: '库存为0，不能出售'
+			})
+			return
+		}
+		if (userFloatStock.value < dataObj.value.minimumConfirmationQuantity) {
+			uni.showToast({
+				icon: 'none',
+				title: '库存不能小于最小确认量'
+			})
+			return
+		}
 		const _publishOrderId = publishOrderId.value
 		if (dataObj.value.transactionMode === 0) {
 			transactionModePopDom.value.open()
@@ -503,9 +503,9 @@
 			} else if (_orderType == 18) {
 				const { tagName } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }]
-				// queryUserFloatStock({ consignCategoryId: jsonData.consignCategoryId }).then(res => {
-				// 	userFloatStock.value = res.data.userFloatStock;
-				// })
+				queryUserFloatStock({ consignCategoryId: jsonData.consignCategoryId }).then(res => {
+					userFloatStock.value = res.data.remainingStock;
+				})
 			} else {
 				dataObj.value.labelInfos = jsonData
 			}
@@ -707,7 +707,8 @@
 		.view-white-line {
 			height: 50rpx;
 			width: 1rpx;
-			border: 1rpx solid #FFFFFF;
+			border: 1rpx dashed #FFFFFF;
+			opacity: 0.4;
 			margin: 0 26rpx 0 34rpx;
 		}
 

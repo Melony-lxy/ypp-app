@@ -93,7 +93,7 @@
 				</view>
 			</view>
 		</z-paging>
-		<self-confirm ref="customConfirmFq" title="确认收货" confirmText="去支付" @sumitEvent="payInfo.payHave=true">
+		<self-confirm ref="customConfirmFq" title="确认取消" confirmText="去支付" @sumitEvent="payInfo.payHave=true">
 			<view style="width: 100%;">
 				由于大盘交易的特殊性，取消订单需要
 				<text style="color: #FF5500;">缴纳违约金¥{{payInfo.price}}(商品金额*保证金比例)</text>

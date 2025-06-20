@@ -233,15 +233,15 @@
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 
-		// if (orderType == 18) {
-		// 	queryUserFloatStock({ consignCategoryId: labelInfoStr.consignCategoryId }).then(res => {
-		// 		let stock = res.data.userFloatStock;
-		// 		userFloatStock.value = stock;
-		// 		if (stock < maxConfirmationQuantity.value) {
-		// 			maxConfirmationQuantity.value = stock;
-		// 		}
-		// 	})
-		// }
+		if (orderType == 18) {
+			queryUserFloatStock({ consignCategoryId: labelInfos.consignCategoryId }).then(res => {
+				let stock = res.data.remainingStock;
+				userFloatStock.value = stock;
+				if (stock < maxConfirmationQuantity.value) {
+					maxConfirmationQuantity.value = stock;
+				}
+			})
+		}
 	}
 
 	const submitHandle = async () => {

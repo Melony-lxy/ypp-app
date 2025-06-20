@@ -453,20 +453,20 @@
 		});
 	}
 	const clickJumpJsPan = () => {
-		// if (!ifLogin.value) {
-		// 	uni.showToast({
-		// 		title: '请先登录',
-		// 		icon: 'none'
-		// 	})
-		// 	return
-		// }
-		// if (!ifShowJsPan.value) {
-		// 	uni.showToast({
-		// 		title: '暂无体验权限',
-		// 		icon: 'none'
-		// 	})
-		// 	return
-		// }
+		if (!ifLogin.value) {
+			uni.showToast({
+				title: '请先登录',
+				icon: 'none'
+			})
+			return
+		}
+		if (!ifShowJsPan.value) {
+			uni.showToast({
+				title: '暂无体验权限',
+				icon: 'none'
+			})
+			return
+		}
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
 		});
@@ -492,9 +492,9 @@
 	const loginSuccess = () => {
 		// 设置用户信息
 		store.dispatch('GetIOSInfo').then(res => {
-			// grailConsignShow().then(res => {
-			// 	ifShowJsPan.value = res.data || false;
-			// })
+			grailConsignShow().then(res => {
+				ifShowJsPan.value = res.data || false;
+			})
 		}).finally(() => {});
 	}
 	// onTabItemTap((e) => {
