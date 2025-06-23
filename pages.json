@@ -642,12 +642,6 @@
 			}
 		},
 		{
-			"path": "pages/consignmentWarehouse/takeDeliverySuccess/takeDeliverySuccess",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail",
 			"style": {
 				"navigationBarTitleText": ""
@@ -726,18 +720,6 @@
 			}
 		},
 		{
-			"path": "pages/consignmentWarehouse/confirmPurchase/confirmPurchase",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/confirmSale/confirmSale",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods",
 			"style": {
 				"navigationBarTitleText": ""
@@ -745,18 +727,6 @@
 		},
 		{
 			"path": "pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/purchaseDetail/purchaseDetail",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/saleDetail/saleDetail",
 			"style": {
 				"navigationBarTitleText": ""
 			}

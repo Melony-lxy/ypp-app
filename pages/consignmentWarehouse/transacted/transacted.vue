@@ -45,6 +45,7 @@
 	const pagingBuySell = ref(null);
 	const dataList = ref([]);
 	const productCategoryType = ref('');
+	const consignCategoryId = ref('');
 	const tagName = ref('');
 	const consecutiveType = ref(1);
 	const grailPublishStatisticDTO = ref({});
@@ -59,15 +60,20 @@
 		})
 	}
 	const clickJumpDetail = (item) => {
-		uni.navigateTo({
-			url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}`
-		})
+		if (item.productCategoryType == 'grailConsignSale') {
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderType=9`
+			})
+		} else if (item.productCategoryType == 'grailConsignPurchase') {
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderType=18`
+			})
+		}
 	}
 
 	const queryList = (pageNo, pageSize) => {
 		getConsignCjRecords({
-			consecutiveType: consecutiveType.value,
-			tagName: tagName.value
+			consignCategoryId: consignCategoryId.value
 		}).then(res => {
 			console.log("res: " + JSON.stringify(res));
 			pagingBuySell.value.completeByNoMore(res.data, true);
@@ -79,6 +85,7 @@
 	onLoad((options) => {
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
+		consignCategoryId.value = options.consignCategoryId || '';
 
 	});
 </script>

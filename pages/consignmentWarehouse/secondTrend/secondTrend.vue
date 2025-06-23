@@ -50,7 +50,7 @@
 					<view class="between-column-style">
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
-							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{danWei}}</text>
+							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{unit}}</text>
 						</view>
 					</view>
 				</view>
@@ -82,8 +82,8 @@
 				<swiper class="swiper-cj" :autoplay="true" :vertical="true">
 					<swiper-item v-for="(cj,index) in cjList" class="swiper-item-cj">
 						<text class="text-jg">¥{{cj.f0}}</text>
-						<text class="text-dw">/张</text>
-						<text class="text-sl">{{cj.quantity}}张</text>
+						<text class="text-dw">/{{cj.unit}}</text>
+						<text class="text-sl">{{cj.quantity}}{{cj.unit}}</text>
 						<text class="text-sj">{{cj.t0}}</text>
 					</swiper-item>
 				</swiper>
@@ -195,7 +195,6 @@
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
-	const danWei = ref(null);
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -642,12 +641,6 @@
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
-		const _map = {
-			1: '张',
-			2: '组',
-			3: '刀'
-		};
-		danWei.value = _map[consecutiveType.value]
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {

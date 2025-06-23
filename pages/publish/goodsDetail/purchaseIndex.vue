@@ -19,7 +19,7 @@
 			<view class="pro-header" :class="isFixedBanner && 'fixed'">
 				<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
 				<view class="price-row">
-					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
+					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice||dataObj.totalPrice||0 }}</text></view>
 					<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice  }}</text><text>数量:{{ dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
 				</view>
 				<!-- <view class="title" v-if="!isFixedBanner">{{ dataObj.productName }} <text class="purchase-icon">求</text></view>
