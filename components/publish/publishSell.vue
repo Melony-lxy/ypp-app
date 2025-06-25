@@ -99,7 +99,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: null,
+		minimumConfirmationQuantity: 1,
 		totalSellingPrice: null,
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天

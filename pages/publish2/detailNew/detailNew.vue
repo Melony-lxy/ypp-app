@@ -366,11 +366,11 @@
 </template>
 
 <script setup>
-	import { ref, reactive, computed, nextTick } from 'vue';
-	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app";
+	import { ref, computed, nextTick } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 	import store from '@/store';
-	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
-	import { getPublishPackageItemDTOList, getUnitByNumType, deepCopy } from '@/utils/common.js';
+	import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
+	import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
 

@@ -308,12 +308,11 @@
 </template>
 
 <script setup>
-	import { ref, reactive, computed, nextTick } from 'vue';
-	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app";
+	import { ref, computed, nextTick } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 	import store from '@/store';
-	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
+	import { getPurchaseDetail, gePublishDetail, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/publish/publish.js';
 	import { addressList } from '/api/trade/trade.js';
-	import { getPublishPackageItemDTOList, getUnitByNumType, deepCopy } from '@/utils/common.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
 

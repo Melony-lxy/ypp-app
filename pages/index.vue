@@ -214,8 +214,8 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
-	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
+	import { ref, computed } from "vue";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -223,7 +223,6 @@
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
 	import imageList from '@/pages/publish/store/components/imageList.vue'
-	import { data } from '@/pages/publish/store/components/data.js'
 	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';

@@ -121,7 +121,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: null,
+		minimumConfirmationQuantity: 1,
 		totalSellingPrice: null,
 		needTradeMargin: true,
 		agreeDeal: false, //同意买卖协议

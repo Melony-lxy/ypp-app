@@ -12,7 +12,6 @@
 </template>
 <script setup>
 	import { onLoad } from '@dcloudio/uni-app'
-	import { data } from './data.js'
 	import { ref, reactive, getCurrentInstance, watchEffect, watch } from 'vue'
 	import { myPublishList } from '@/api/publish/publish.js'
 	import childItem from './child-item.vue'
