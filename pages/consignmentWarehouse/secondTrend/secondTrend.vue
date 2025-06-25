@@ -311,7 +311,7 @@
 		};
 		let objStr = encodeURIComponent(JSON.stringify(obj))
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}`
+			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}&consignCategoryId=${consignCategoryId.value}`
 		})
 	}
 	const clickPublishSell = () => {

@@ -62,11 +62,11 @@
 	const clickJumpDetail = (item) => {
 		if (item.productCategoryType == 'grailConsignSale') {
 			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderType=9`
+				url: `/pages/publish/goodsDetail/index?id=${item.publishId}&orderCode=${item.orderCode}&orderType=9`
 			})
 		} else if (item.productCategoryType == 'grailConsignPurchase') {
 			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.publishId}&finished=1&orderStatus=3&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderType=18`
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.publishId}&orderCode=${item.orderCode}&orderType=18`
 			})
 		}
 	}

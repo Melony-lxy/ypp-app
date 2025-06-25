@@ -469,7 +469,7 @@
 		transactionUnitPrice: '',
 		identifyQuantity: '',
 		unit: '',
-		minimumConfirmationQuantity: ''
+		minimumConfirmationQuantity: '1'
 	});
 
 	//大盘出售、求购

@@ -23,7 +23,7 @@
 						<view class="sub-info">
 							总数量:{{dataObj.identifyQuantity}}{{dataObj.unit}}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{dataObj.transactionUnitPrice}}
 						</view>
-						<view class="price"><text class="unit">总价: </text><text class="value">¥{{ dataObj.totalSellingPrice }}</text></view>
+						<view class="price"><text class="unit">总价: </text><text class="value">¥{{ dataObj.totalSellingPrice||dataObj.totalPrice||0 }}</text></view>
 					</view>
 				</view>
 				<view class="sub-desc" v-if="dataObj.descriptionDetails">
@@ -117,7 +117,7 @@
 	import { getPurchaseDetail, purchaseOrderSave, gePublishDetail, queryUserFloatStock } from '@/api/publish/publish.js'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import config from '@/config.js'
-	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store'
 	import PayPop from '@/components/payPop/PayPop.vue'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -172,6 +172,7 @@
 		identifyQuantity.value--;
 	};
 
+
 	const getPurchaseDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
 		//const ajaxUrl = gePublishDetail getPurchaseDetail 
@@ -182,13 +183,12 @@
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = { ...res.data, ...purchaseOrderItemVOS[0] }
 		dataObj.value = _obj
-		// dataObj.value.minimumConfirmationQuantity=2
-		// dataObj.value.identifyQuantity=10
 		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
 		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
 		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
 		if (_obj.labelInfos) {
-			dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
+			markInfo.value = dealLabelInfos(_obj.labelInfos)
+			console.log("markInfo.value: " + JSON.stringify(markInfo.value));
 		}
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj
@@ -199,8 +199,9 @@
 		} else {
 			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
 			bannerList.value = [imgUrl]
-			markInfo.value = labelInfos.map(item => item.name).join('、')
+			// markInfo.value = labelInfos.map(item => item.name).join('、')
 		}
+
 	}
 	const gePublishDetailHandle = async (publishOrderId) => {
 		uni.showLoading({ title: '' })
@@ -226,10 +227,13 @@
 		if (orderType == 8 || orderType == 16) {
 			imageUrls = [getMoneyImgUrl(productCategoryId, [])]
 		}
-		let labelInfoStr = res.data.labelInfos;
-		let labelInfos = JSON.parse(labelInfoStr);
-		if (labelInfoStr) {
-			markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
+		// let labelInfoStr = res.data.labelInfos;
+		// let labelInfos = JSON.parse(labelInfoStr);
+		// if (labelInfoStr) {
+		// 	markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
+		// }
+		if (_obj.labelInfos) {
+			markInfo.value = dealLabelInfos(_obj.labelInfos)
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 

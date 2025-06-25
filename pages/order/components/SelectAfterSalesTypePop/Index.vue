@@ -237,8 +237,11 @@
 	}
 
 	const goToPublishDetail = () => {
-		const { publishId, buyerUserId, sellerUserId, orderStatus } = data.value
-		const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = data.value
+		let url = `/pages/publish/goodsDetail/index?id=${publishId}`
+		if ([2,3,4,10].includes(orderStatus)) {
+			url+=`&orderCode=${orderCode}`
+		}
 		uni.navigateTo({ url })
 	}
 

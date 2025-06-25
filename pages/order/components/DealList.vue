@@ -3,43 +3,32 @@
 	<view class="deal-list">
 		<view class="item-row" v-for="item in props.dataList" @tap="goToDetail(item)">
 			<view class="top-info">
-				<view class="title">{{ item.productName }}</view>
+				<view class="center-style" style="margin-right: 40rpx;">
+					<view class="title">{{ item.productName }}</view>
+					<text v-if="['004'].includes(item.orderSource)" class="purchase-icon">求</text>
+					<text v-if="['001','002','003'].includes(item.orderSource)" class="sales-icon">售</text>
+				</view>
 				<view class="count">{{ item.totalCount }}{{ item.orderUnit || '张'}}</view>
 				<view class="price">¥{{ (item.totalPrice/item.totalCount).toFixed(2) || 0 }}</view>
 			</view>
-			<template v-if="getNumbersInfo(item).hasValue">
+			<view class="view-tag-box" v-if="getNumbersInfo(item).hasTagNameList">
+				<view class="text-tag-zx" v-for="(tag,tagIndex) in getNumbersInfo(item).tagNameList">{{tag}}</view>
+			</view>
+			<template v-if="getNumbersInfo(item).hasNumbers">
 				<view class="view-hang">
-					<text class="view-hang-little">
-						<text class="tags-row" v-if="getNumbersInfo(item).tagNameList.length">
-							{{ getNumbersInfo(item).tagNameList.filter(Boolean).join('、') }}
-						</text>
+					<view class="view-hang-little">
 						<text class="crownNumbers" v-if="getNumbersInfo(item).numbers">{{ getNumbersInfo(item).numbers }}</text>
-					</text>
+					</view>
 				</view>
 			</template>
 			<template v-else>
-				<view class="view-hang">
-					<view class="descDetails" v-if="item.descDetails">{{ item.descDetails }}</view>
+				<view class="view-hang" v-if="item.descDetails">
+					<view class="view-hang-little">
+						<text class="descDetails">{{ item.descDetails }}</text>
+					</view>
 				</view>
 			</template>
 			<view class="view-time">{{item.timeSpan}}</view>
-			<!--    <view class="role-panel">
-        <view class="role-cell">
-          <view class="avatar">
-            <text class="mark">卖</text>
-            <image class="img" :src="item.sellerAvatar || '/static/images/profile.png'"></image>
-          </view>
-          <view class="nick-name">{{ item.sellerNickName }}</view>
-        </view>
-        <image class="handshakeIcon" src="/static/images/home/handshake.png"></image>
-        <view class="role-cell">
-          <view class="avatar">
-            <text class="mark buyer">买</text>
-            <image class="img" :src="item.buyerAvatar || '/static/images/profile.png'"></image>
-          </view>
-          <view class="nick-name">{{ item.buyerNickName }}</view>
-        </view>
-      </view> -->
 		</view>
 	</view>
 </template>
@@ -63,7 +52,7 @@
 	const getNumbersInfo = (item) => {
 		const { crownNumbers = [], labelInfos = '' } = item
 		let numbers = ''
-		const tagNameList = crownNumbers.map(item => item.tagName)
+		const tagNameList = crownNumbers.map(item => item.tagName).filter(tagName => tagName);
 		const labelInfosList = labelInfos ? JSON.parse(labelInfos).map(item => item.name) : []
 		for (let i = 0; i < crownNumbers.length; i++) {
 			const row = crownNumbers[i]
@@ -73,17 +62,32 @@
 
 		numbers = numbers.replace(/\n/g, '');
 		// console.log("numbers: " + JSON.stringify(numbers));
+
+		// console.log("tagNameList: " + JSON.stringify(tagNameList));
+		// console.log("labelInfosList: " + JSON.stringify(labelInfosList));
 		return {
 			tagNameList: tagNameList.length ? tagNameList : labelInfosList,
 			numbers,
-			hasValue: tagNameList.length || labelInfosList.length || numbers
+			// hasValue: tagNameList.length || labelInfosList.length || numbers,
+			hasNumbers: numbers.length,
+			hasTagNameList: tagNameList.length || labelInfosList.length
 		}
 	}
 
 	const goToDetail = (item) => {
-		const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus } = item
-		const url = props.tabValue == 0 ? `/pages/publish/goodsDetail/index?id=${publishId}&finished=1&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}` :
-			`/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
+		const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus, orderSource } = item
+		// let url = props.tabValue == 0 ? `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}` :
+		// 	`/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
+		let url = '';
+		if (props.tabValue == 0) {
+			if (orderSource === '002' || orderSource === '003') {
+				url = `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}`
+			} else if (orderSource === '004') {
+				url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderCode=${orderCode}`
+			}
+		} else {
+			url = `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
+		}
 		uni.navigateTo({ url })
 	}
 </script>
@@ -93,6 +97,23 @@
 		text-align: center;
 		padding: 50rpx 0;
 		color: #ccc;
+	}
+
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 	}
 
 	.deal-list {
@@ -120,7 +141,29 @@
 				overflow: hidden;
 			}
 
+			.view-tag-box {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10rpx;
+				margin-top: 16rpx;
+			}
 
+			.text-tag-zx {
+				// height: 46rpx;
+				width: auto;
+				padding: 12rpx 14rpx;
+				background: #FFF7EF;
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				justify-content: center;
+				flex-wrap: nowrap;
+				font-weight: 400;
+				font-size: 22rpx;
+				color: #D38400;
+				line-height: 22rpx;
+			}
 
 			.descDetails {
 				font-weight: 400;
@@ -178,7 +221,7 @@
 
 
 				.title {
-					width: calc(50% + 15rpx);
+					width: 35vw;
 					margin-right: 10rpx;
 					font-weight: 400;
 					font-size: 28rpx;
@@ -205,72 +248,24 @@
 				}
 			}
 
-			// .role-panel {
-			// 	display: flex;
-			// 	align-items: center;
+			.purchase-icon,
+			.sales-icon {
+				background: #43a3f3;
+				color: #fff;
+				font-size: 20rpx;
+				display: inline-block;
+				width: 42rpx;
+				height: 30rpx;
+				line-height: 30rpx;
+				border-radius: 6rpx;
+				text-align: center;
+				vertical-align: middle;
+				// margin: -4rpx 0 0 6rpx;
+			}
 
-			// 	.handshakeIcon {
-			// 		width: 36rpx;
-			// 		height: 26rpx;
-			// 		margin: 0 20rpx;
-			// 	}
-
-			// 	.role-cell {
-			// 		flex: 1;
-			// 		display: flex;
-			// 		justify-content: space-between;
-			// 		align-items: center;
-			// 		max-width: 50%;
-
-			// 		.avatar {
-			// 			position: relative;
-			// 			width: 36rpx;
-			// 			height: 36rpx;
-			// 			margin-right: 10rpx;
-
-			// 			.img {
-			// 				width: 36rpx;
-			// 				height: 36rpx;
-			// 				border-radius: 50%;
-			// 			}
-
-			// 			.mark {
-			// 				width: 28rpx;
-			// 				height: 28rpx;
-			// 				background: #FF5500;
-			// 				border-radius: 16rpx;
-			// 				text-align: center;
-			// 				border-radius: 50%;
-			// 				color: #fff;
-			// 				font-size: 18rpx;
-			// 				line-height: 28rpx;
-			// 				position: absolute;
-			// 				z-index: 1;
-			// 				right: -14rpx;
-			// 				top: -14rpx;
-
-			// 				&.buyer {
-			// 					background: #00B0F9;
-			// 				}
-			// 			}
-			// 		}
-
-			// 		.nick-name {
-			// 			height: 30rpx;
-			// 			line-height: 30rpx;
-			// 			overflow: hidden;
-			// 			text-overflow: ellipsis;
-			// 			display: -webkit-box;
-			// 			-webkit-line-clamp: 1;
-			// 			font-weight: 400;
-			// 			font-size: 24rpx;
-			// 			color: #ABABAB;
-			// 			-webkit-box-orient: vertical;
-			// 			flex: 1;
-			// 		}
-
-			// 	}
-			// }
+			.sales-icon {
+				background: #FF5500;
+			}
 		}
 	}
 </style>

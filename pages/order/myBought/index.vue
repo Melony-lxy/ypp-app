@@ -102,12 +102,19 @@
 						</view>
 						<view class="right-info">
 							<view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-							<view class="desc">{{ `${JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).tagName}、${JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos).spec}` }}</view>
-							<view class="desc" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
+							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
 							</view>
 						</view>
 					</view>
+					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1&&item.orderSource==='005'">
+						<view class="time-row" style="padding-top: 0;">
+							<view class="time">
+								取消订单将扣除该保证金
+							</view>
+						</view>
+					</block>
 					<!-- 待支付 -->
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
 						<view class="time-row">
@@ -337,7 +344,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 	import PayPop from '@/components/payPop/PayPop.vue'
-	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl } from '@/utils/common.js'
+	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import { getCurrentInstance } from 'vue'
 	const { proxy } = getCurrentInstance()
 	const isShowLoaing = ref(true)

@@ -418,6 +418,7 @@
 		}
 
 		imageRecognitionText(imageForm.value, addForm.value.productCategoryId).then(res => {
+			// console.log(JSON.stringify(imageForm.value));
 			// console.log(JSON.stringify(res));
 			isFirstClick.value = false;
 			let backObj = res.data;

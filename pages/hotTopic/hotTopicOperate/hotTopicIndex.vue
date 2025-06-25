@@ -283,16 +283,22 @@
 	const goToDetail = (item) => {
 		if (selectTab.value === 1) {
 			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${item.hotId}&isFromIndex=1`
+				url: `/pages/publish/goodsDetail/index?id=${item.hotId}`
 			});
 		} else if (selectTab.value === 2) {
 			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.hotId}&isFromIndex=1`
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.hotId}`
 			});
 		} else if (selectTab.value === 3) {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${item.hotId}&finished=1&buyerUserId=${item.buyerUserId}&sellerUserId=${item.sellerUserId}&orderStatus=4`
-			});
+			if (item.orderSource === '002' || item.orderSource === '003') {
+				uni.navigateTo({
+					url: `/pages/publish/goodsDetail/index?id=${item.hotId}&orderCode=${item.orderCode}`
+				});
+			} else if (item.orderSource === '004') {
+				uni.navigateTo({
+					url: `/pages/publish/goodsDetail/purchaseIndex?id=${item.hotId}&orderCode=${item.orderCode}`
+				});
+			}
 		}
 	}
 
