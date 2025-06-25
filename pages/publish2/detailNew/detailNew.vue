@@ -906,7 +906,7 @@
 			selectTagsList.value = JSON.parse(data.labelInfos)
 		}
 		if ([1, 4, 8, 16].includes(orderType.value)) {
-			const { identifyQuantity, transactionUnitPrice, unit } = data
+			const { identifyQuantity, transactionUnitPrice, unit, minimumConfirmationQuantity } = data
 			normalOtherData.value.identifyQuantity = identifyQuantity
 			normalOtherData.value.transactionUnitPrice = transactionUnitPrice
 			normalOtherData.value.unit = unit
