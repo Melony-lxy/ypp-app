@@ -1,10 +1,6 @@
 <template>
 	<view>
 		<live-pusher id="livePusher" ref="livePusherRef" url="" mode="HD" :muted="true" :enable-camera="true" :auto-focus="true" :beauty="1" whiteness="2" aspect="9:16" @statechange="statechange" @netstatus="netstatus" @error="error"></live-pusher>
-		<button @click="start">开始推流</button>
-		<button @click="pause">暂停推流</button>
-		<button @click="resume">resume</button>
-		<button @click="stop">停止推流</button>
 		<button @click="snapshot">快照</button>
 		<button @click="startPreview">开启摄像头预览</button>
 		<button @click="stopPreview">关闭摄像头预览</button>
@@ -13,13 +9,13 @@
 </template>
 
 <script setup>
-	import { onReady } from '@dcloudio/uni-app'
+	import { onReady, onLoad } from '@dcloudio/uni-app'
 	import { ref, getCurrentInstance, onMounted } from 'vue'
-
 	let context = null
+	const currentInstance = getCurrentInstance().proxy;
 
 	onMounted(() => {
-		context = uni.createLivePusherContext("livePusher", getCurrentInstance())
+		context = uni.createLivePusherContext("livePusher", currentInstance)
 	})
 
 	const statechange = (e) => {
