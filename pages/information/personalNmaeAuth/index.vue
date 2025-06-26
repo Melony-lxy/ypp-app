@@ -5,6 +5,57 @@
 			<text class="title-text">提交个人信息</text>
 		</view>
 		<view class="view-body">
+			<template v-if="1==1">
+				<view class="center-style" style="margin-top: 26rpx;">
+					<text class="text-xing">*</text>
+					<text class="text-zdm">请拍摄并上传身份证</text>
+				</view>
+				<view class="between-style" style="margin-top: 20rpx;">
+					<view class="rx-big-view" @click="clickJumpIdcard(1)">
+						<image src="/static/images/idcard/portrait-placeholder.png" class="image-zw" />
+						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
+						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">人像面</text></view>
+					</view>
+					<view class="rx-big-view" @click="clickJumpIdcard(2)">
+						<image src="/static/images/idcard/nation-placeholder.png" class="image-zw" />
+						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
+						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">国徽面</text></view>
+					</view>
+				</view>
+				<view class="text-psxz" style="margin-top: 26rpx;">
+					拍摄须知
+				</view>
+				<view class="between-style" style="margin-top: 16rpx; margin-bottom: 20rpx;">
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/bzps.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-yes.png" mode="heightFix"></image>
+							<view class="text-wgts">标准拍摄</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/psbq.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄不全</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/psmh.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄模糊</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/sggd.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">闪光过度</view>
+						</view>
+					</view>
+				</view>
+			</template>
 			<view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
@@ -71,6 +122,7 @@
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
+
 			<label class="label-qd" @click="clickJumpName">确定</label>
 			<view class="view-sjqy" @click="clickJumpEnterprise">
 				升级至企业用户
@@ -176,6 +228,11 @@
 	const clickAreaOpen = () => {
 		areaSelectPop.value = true;
 	};
+	const clickJumpIdcard = (photoType) => {
+		uni.navigateTo({
+			url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+		})
+	}
 
 	const clickJumpName = () => {
 		addForm.value.mobileNo = phonenumber.value;
@@ -218,28 +275,49 @@
 </script>
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		background: #FFFFFF;
 		display: flex;
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
+		overflow-y: hidden;
 
 		.view-header {
-			width: 750rpx;
+			width: 100vw;
 			height: 206rpx;
 			padding-top: 80rpx;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: row;
 			align-items: center;
+			justify-content: center;
 			border-bottom: 4rpx solid #F3F3F3;
+			position: relative;
 
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				left: 16rpx;
+				position: absolute;
 			}
 
 			.title-text {
@@ -247,7 +325,7 @@
 				font-size: 34rpx;
 				color: #2C2E3B;
 				line-height: 34rpx;
-				margin-left: 244rpx;
+				// margin-left: 244rpx;
 			}
 		}
 
@@ -256,13 +334,95 @@
 			display: flex;
 			flex-direction: column;
 			padding-left: 28rpx;
+			padding-right: 28rpx;
+			padding-bottom: 80rpx;
+			overflow-y: auto;
+
+			.text-xing {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #FF0039;
+				line-height: 30rpx;
+			}
+
+			.text-zdm {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 30rpx;
+				margin-left: 2rpx;
+			}
+
+			.rx-big-view {
+				width: 332rpx;
+				height: 276rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx 0rpx 12rpx 0rpx #F2F2F2;
+				border-radius: 12rpx;
+				padding: 32rpx 32rpx 24rpx;
+				position: relative;
+				display: flex;
+				flex-direction: column;
+
+				.image-zw {
+					width: 268rpx;
+					height: 174rpx;
+				}
+
+				.image-camera {
+					width: 92rpx;
+					height: 92rpx;
+					position: absolute;
+					left: 120rpx;
+					top: 74rpx;
+				}
+
+				.view-scts {
+					margin: 22rpx auto 0;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+				}
+
+				.text-sc-yellow {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FFC400;
+					line-height: 24rpx;
+				}
+
+			}
+
+			.image-wgts {
+				width: 156rpx;
+				height: 108rpx;
+				margin-bottom: 12rpx;
+			}
+
+			.text-wgts {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-left: 8rpx;
+			}
+
+			.text-psxz {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+			}
 
 			.view-input-box {
-				width: 694rpx;
+				// width: 694rpx;
 				height: 112rpx;
 				border-bottom: 2rpx solid #F3F3F3;
 				display: flex;
 				justify-content: space-between;
+				flex-grow: 0;
+				flex-shrink: 0;
 
 				.view-little-input-box {
 					display: flex;
@@ -270,20 +430,7 @@
 					align-items: center;
 					height: 112rpx;
 
-					.text-xing {
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #FF0039;
-						line-height: 30rpx;
-					}
 
-					.text-zdm {
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #2C2E3B;
-						line-height: 30rpx;
-						margin-left: 2rpx;
-					}
 
 					.text-zhi {
 						font-weight: 400;
@@ -337,7 +484,8 @@
 			.label-qd {
 				width: 670rpx;
 				height: 104rpx;
-				margin-top: 160rpx;
+				// margin-top: 160rpx;
+				margin: 98rpx auto 0;
 				background: #FFC400;
 				border-radius: 52rpx;
 
@@ -349,6 +497,8 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
+				flex-grow: 0;
+				flex-shrink: 0;
 			}
 
 			.view-sjqy {
