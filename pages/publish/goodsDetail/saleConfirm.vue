@@ -51,7 +51,7 @@
 					<view class="label">交易单价</view>
 					<view class="value"><text class="unit">¥</text><text class="value">{{ dataObj.transactionUnitPrice }}</text>/{{ dataObj.unit }}</view>
 				</view>
-				<view class="item-row" v-if="orderType">
+				<view class="item-row">
 					<view class="label">最小确认数量</view>
 					<view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity }}</text>{{ dataObj.unit }}</view>
 				</view>
@@ -183,9 +183,9 @@
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = { ...res.data, ...purchaseOrderItemVOS[0] }
 		dataObj.value = _obj
-		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 1
 		if (_obj.labelInfos) {
 			markInfo.value = dealLabelInfos(_obj.labelInfos)
 			console.log("markInfo.value: " + JSON.stringify(markInfo.value));
@@ -211,9 +211,9 @@
 		if (res.code !== 200) return
 		dataObj.value = res.data
 		const _obj = res.data
-		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 1
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
