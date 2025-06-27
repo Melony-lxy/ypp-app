@@ -124,7 +124,7 @@
 			</view>
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
-			<view class="view-sjqy" @click="clickJumpEnterprise">
+			<view class="view-sjqy" @click="clickJumpEnterprise" v-if="Boolean(finishLevel==2||finishLevel==3)">
 				升级至企业用户
 				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
 			</view>
