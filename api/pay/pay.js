@@ -39,8 +39,6 @@ export function payWarehouseOrderAmount(data) {
 	})
 }
 
-
-
 //  个人用户实名认证
 export function personalAccountOpening(data) {
 	return request({
@@ -150,6 +148,24 @@ export function changeDefaultBankCard(data) {
 export function unlinkBankCard(data) {
 	return request({
 		url: '/pay/pays/user/unlinkBankCard',
+		method: 'post',
+		data: data
+	})
+}
+
+// 身份证正面识别
+export function frontSideIDRecognition(data) {
+	return request({
+		url: '/pay/pays/user/frontSideIDRecognition',
+		method: 'post',
+		data: data
+	})
+}
+
+// 身份证反面识别
+export function backSideIDRecognition(data) {
+	return request({
+		url: '/pay/pays/user/backSideIDRecognition',
 		method: 'post',
 		data: data
 	})

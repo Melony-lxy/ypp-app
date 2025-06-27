@@ -28,6 +28,15 @@ export function getSellerOrderDetail(data) {
 	})
 }
 
+// 获取三方订单详情
+export function getThirdOrderDetail(data) {
+	return request({
+		url: '/order/order/noToken/orderDetail',
+		method: 'post',
+		data
+	})
+}
+
 //获取买方用户寄售仓库订单列表
 export function storageBuyerOrderList(data) {
 	return request({

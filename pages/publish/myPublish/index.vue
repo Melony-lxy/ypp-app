@@ -322,7 +322,7 @@
 	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-	import { getUnitByNumType, diffTime } from '@/utils/common.js'
+	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
@@ -432,24 +432,6 @@
 		}
 		return '';
 	};
-	const dealLabelInfos = (labelInfos) => {
-		if (!labelInfos) return '';
-		let labelInfoVo = labelInfos;
-		try {
-			if (typeof labelInfos === 'string') {
-				labelInfoVo = JSON.parse(labelInfos);
-			}
-			if (typeof labelInfoVo === 'object' && labelInfoVo !== null) {
-				return `${ labelInfoVo.tagName || labelInfoVo.name || ''}、${labelInfoVo.spec || ''}`;
-			}
-			if (Array.isArray(labelInfoVo) && labelInfoVo.length > 0) {
-				return labelInfo.map(info => info.tagName || info.name || '').filter(name => name);;
-			}
-
-		} catch (error) {
-			return '';
-		}
-	}
 	//下架
 	const offShelfHandle = async () => {
 		uni.showLoading({ title: '', mask: true })

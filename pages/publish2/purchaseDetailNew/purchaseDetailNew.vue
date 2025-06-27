@@ -92,21 +92,21 @@
 					<view class="cell-row">
 						<view class="label">数量</view>
 						<view class="value ver-mid">
-							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.identifyQuantity" placeholder="请输入大于0的整数">
+							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="digit" v-model="normalOtherData.identifyQuantity" placeholder="请输入大于0的整数" @input="handleQuantityInput">
 							<text> {{ normalOtherData.unit }}</text>
 						</view>
 					</view>
 					<view class="cell-row">
 						<view class="label">最小确认数量</view>
 						<view class="value ver-mid">
-							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="number" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入">
+							<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="digit" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入" @input="handleMinQuantityInput">
 							<text> {{ normalOtherData.unit }}</text>
 						</view>
 					</view>
 					<view class="cell-row">
 						<view class="label">单价</view>
 						<view class="value ver-mid">
-							<input style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" v-model.number="normalOtherData.transactionUnitPrice" placeholder="请输入">
+							<input style="flex: 1; text-align: right; color: #FF5500; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" type="digit" class="input" v-model.number="normalOtherData.transactionUnitPrice" placeholder="请输入">
 							<text style="color: #ABABAB;" v-if="normalOtherData.unit">¥/{{ normalOtherData.unit }}</text>
 						</view>
 					</view>
@@ -308,12 +308,11 @@
 </template>
 
 <script setup>
-	import { ref, reactive, computed, nextTick } from 'vue';
-	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app";
+	import { ref, computed, nextTick } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 	import store from '@/store';
-	import { getPublishPackageDetails, getPurchaseDetail, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
+	import { getPurchaseDetail, gePublishDetail, saveNormalPublishPackage, updateNormalPublishPackage, savePurchaseOrder } from '@/api/publish/publish.js';
 	import { addressList } from '/api/trade/trade.js';
-	import { getPublishPackageItemDTOList, getUnitByNumType, deepCopy } from '@/utils/common.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
 
@@ -415,7 +414,7 @@
 		transactionUnitPrice: '',
 		identifyQuantity: '',
 		unit: '',
-		minimumConfirmationQuantity: ''
+		minimumConfirmationQuantity: '1'
 	});
 
 	//大盘出售、求购
@@ -636,6 +635,17 @@
 			url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 		})
 	}
+	const handleQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		normalOtherData.value.identifyQuantity = value
+	}
+	const handleMinQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		normalOtherData.value.minimumConfirmationQuantity = value
+	}
+	
 	const submit = () => {
 		if (orderType.value === 16) {
 			submitHandle()

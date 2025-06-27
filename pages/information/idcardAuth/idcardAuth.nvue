@@ -1,0 +1,345 @@
+<template>
+	<view class="view-camera">
+		<live-pusher id="livePusher" ref="livePusherRef" class="pusher-view" url="" mode="HD" device-position="back" :muted="true" :enable-camera="enableCamera" :auto-focus="true" :zoom="true" :beauty="1" whiteness="2" aspect="9:16"></live-pusher>
+
+		<cover-view class="view-gai" :style="{width:screenWidth+'px',height:screenHeight+'px'}">
+			<image ref="imageRangeRef" class="image-range-kuang" :src="`/static/images/idcard/${photoType==1?'portrait':'nation'}-range-box.png`" mode="widthFix"></image>
+			<image @click="clickBack" class="image-close" src="/static/images/idcard/white-closed.png"></image>
+			<view class="view-xxaq">
+				<image class="image-dun" src="/static/images/idcard/safe-dun.png"></image>
+				<text class="text-xxaq">仅用于提交身份信息，保障您的信息安全</text>
+			</view>
+
+			<view class="view-yellow" v-if="photoType==1">
+				<image class="image-yellow" src="/static/images/idcard/portrait-little-tip.png" mode="heightFix"></image>
+				<text class="text-yellow">请调整好光线，将身份证人像面移入框内</text>
+			</view>
+			<view class="view-yellow" v-if="photoType==2">
+				<image class="image-yellow" src="/static/images/idcard/nation-little-tip.png" mode="heightFix"></image>
+				<text class="text-yellow">请调整好光线，将身份证国徽面移入框内</text>
+			</view>
+			<!-- <view class="view-right">
+				<image class="image-right" src="/static/images/idcard/green-right.png"></image>
+				<text class="text-sccg">人像面已上传成功</text>
+			</view> -->
+
+			<!-- <view class="view-turn">
+				<image class="image-reversal" src="/static/images/idcard/reversal.png"></image>
+				<text class="text-qfz">请反转证件</text>
+				<text class="text-qfz">拍摄身份证国徽面</text>
+			</view> -->
+
+			<view class="view-button">
+				<text class="text-ps" @click.stop="snapshot">拍摄</text>
+			</view>
+
+			<view class="view-qhjt" @click.stop="switchCamera">
+				<image class="image-qh" src="/static/images/idcard/device-position-turn.png"></image>
+				<text class="text-qhjt">切换镜头</text>
+			</view>
+
+			<image v-if="tempPic" class="image-temp" :src="tempPic" mode="widthFix"></image>
+		</cover-view>
+
+		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
+	</view>
+</template>
+
+<script setup>
+	import { onReady, onLoad, onUnload } from '@dcloudio/uni-app'
+	import { ref, getCurrentInstance, onMounted } from 'vue'
+
+	let context = null;
+	const currentInstance = getCurrentInstance().proxy;
+	const dom = weex.requireModule("dom");
+	const imageRangeRef = ref(null);
+
+	const photoType = ref(1);
+	const ifTurn = ref(false);
+
+	const platform = ref('');
+	const enableCamera = ref(true);
+	const timer = ref(null);
+	const timer2 = ref(null);
+	const screenWidth = ref(0);
+	const screenHeight = ref(0);
+	const sfzWidth = ref(0);
+	const sfzHeight = ref(0);
+
+	const tempPic = ref('');
+
+	onLoad((options) => {
+		photoType.value = options.photoType;
+		const systemInfo = uni.getSystemInfoSync();
+		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
+		platform.value = systemInfo.platform;
+		if (platform.value == "ios") {
+			enableCamera.value = false;
+		}
+	})
+
+	onUnload(() => {
+		if (timer.value) {
+			clearTimeout(timer.value);
+			timer.value = null;
+		}
+		if (timer2.value) {
+			clearTimeout(timer2.value);
+			timer2.value = null;
+		}
+	})
+	onReady(() => {
+		context = uni.createLivePusherContext("livePusher", currentInstance)
+		if (platform.value === "ios") {
+			timer.value = setTimeout(() => {
+				startPreview();
+			}, 100);
+		} else {
+			startPreview();
+		}
+
+		timer2.value = setTimeout(() => {
+			const result = dom.getComponentRect(imageRangeRef.value, (option) => {
+				sfzWidth.value = option.size.width;
+				sfzHeight.value = option.size.height;
+			});
+		}, 100);
+
+	})
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
+	const snapshot = () => {
+		context.snapshot({
+			success: (e) => {
+				console.log(JSON.stringify(e))
+				tempPic.value = e.message.tempImagePath;
+				let obj = {
+					screenWidth: screenWidth.value,
+					screenHeight: screenHeight.value,
+					sfzWidth: sfzWidth.value,
+					sfzHeight: sfzHeight.value,
+					tempPic: tempPic.value,
+					left: (screenWidth.value - sfzWidth.value) / 2,
+					top: (screenHeight.value - sfzHeight.value) / 2,
+					photoType: photoType.value
+				}
+				uni.$emit('dealSfzPic', obj)
+				uni.navigateBack({ delta: 1 })
+			}
+		})
+	}
+
+
+	const switchCamera = () => {
+		context.switchCamera({
+			success: (a) => {
+				console.log("------------------------------livePusher.switchCamera:" + JSON.stringify(a))
+			}
+		})
+	}
+
+	const startPreview = () => {
+		context.startPreview({
+			success: (a) => {
+				console.log("--------------------------------------livePusher.startPreview:" + JSON.stringify(a))
+			}
+		})
+	}
+</script>
+
+<style scoped lang="scss">
+	.canvas-style {
+		position: fixed;
+		// border: 1rpx solid red;
+		left: 0;
+		top: 0;
+		z-index: 999;
+		// width: 1000px;
+		// height: 1000px;
+	}
+
+	.view-camera {
+		display: flex;
+		flex: 1;
+		position: relative;
+		font-family: PingFangSC, PingFang SC;
+
+		.pusher-view {
+			display: flex;
+			flex: 1;
+		}
+
+		.view-gai {
+			display: flex;
+			position: absolute;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			.image-close {
+				width: 30rpx;
+				height: 30rpx;
+				position: absolute;
+				top: 100rpx;
+				right: 60rpx;
+			}
+
+			.image-range-kuang {
+				width: 508rpx;
+				height: 794rpx;
+				position: absolute;
+				box-shadow: 0 0 1000px rgba(0, 0, 0);
+				overflow: hidden;
+			}
+
+			.view-xxaq {
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				position: absolute;
+				transform: rotate(90deg);
+				left: -150rpx;
+
+				.image-dun {
+					width: 22rpx;
+					height: 26rpx;
+					margin-right: 8rpx;
+				}
+
+				.text-xxaq {
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #FFFFFF;
+					line-height: 32rpx;
+				}
+			}
+
+			.view-yellow {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: nowrap;
+				align-items: center;
+				position: absolute;
+				transform: rotate(90deg);
+				right: -250rpx;
+
+				.image-yellow {
+					height: 32rpx;
+					margin-right: 8rpx;
+				}
+
+				.text-yellow {
+					font-weight: 400;
+					font-size: 34rpx;
+					color: #FFC400;
+					line-height: 46rpx;
+				}
+			}
+
+			.view-right {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: nowrap;
+				align-items: center;
+				position: absolute;
+				transform: rotate(90deg);
+				right: -100rpx;
+
+				.image-right {
+					width: 38rpx;
+					height: 38rpx;
+					margin-right: 8rpx;
+				}
+
+				.text-sccg {
+					font-weight: 400;
+					font-size: 34rpx;
+					color: #0FFF85;
+					line-height: 46rpx;
+				}
+			}
+
+			.view-turn {
+				width: 402rpx;
+				height: 264rpx;
+				border: 1rpx solid;
+				display: flex;
+				align-items: center;
+				background: rgba(23, 23, 26, 0.8);
+				border-radius: 26rpx;
+				transform: rotate(90deg);
+
+				.image-reversal {
+					width: 112rpx;
+					height: 78rpx;
+					margin-top: 34rpx;
+					margin-bottom: 14rpx;
+				}
+
+				.text-qfz {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #FFFFFF;
+					line-height: 48rpx;
+				}
+			}
+
+			.view-button {
+				width: 180rpx;
+				height: 180rpx;
+				// background: radial-gradient( 0% 142% at 50% 50%, #FFFFFF 0%, #8F8F8F 100%);
+				background: #FFFFFF;
+				border-radius: 100%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				position: absolute;
+				bottom: 80rpx;
+				transform: rotate(90deg);
+
+				.text-ps {
+					font-weight: 600;
+					font-size: 15px;
+					color: #2C2E3A;
+					line-height: 20px;
+				}
+			}
+
+			.view-qhjt {
+				display: flex;
+				align-items: center;
+				position: absolute;
+				right: 46rpx;
+				bottom: 144rpx;
+				transform: rotate(90deg);
+
+				.image-qh {
+					width: 52rpx;
+					height: 46rpx;
+				}
+
+				.text-qhjt {
+					font-weight: 400;
+					font-size: 11px;
+					color: #FFFFFF;
+					line-height: 16px;
+					margin-top: 6rpx;
+				}
+			}
+
+			.image-temp {
+
+				width: 400rpx;
+				position: absolute;
+				left: 0;
+				top: 0;
+			}
+
+		}
+
+	}
+</style>

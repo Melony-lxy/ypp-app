@@ -58,7 +58,7 @@
 							<view class="right-info">
 								<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 								</view>
-								<view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+								<view class="desc">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
 								<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 								<view class="price ver-mid">
 									<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
@@ -75,7 +75,7 @@
 							<view class="right-info">
 								<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 								</view>
-								<view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
+								<view class="desc">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
 								<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 								<view class="price ver-mid">
 									<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
@@ -315,7 +315,7 @@
 	import Refuse from '../components/Refuse.vue'
 	import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
 	import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
-	import { createChatEvent, getPublishPackageItemDTOList, deepCopy, getMoneyImgUrl } from '@/utils/common.js'
+	import { createChatEvent, getPublishPackageItemDTOList, deepCopy, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 	import { computed, reactive, ref, nextTick } from 'vue'
 	import store from '@/store';
@@ -542,17 +542,21 @@
 	}
 
 	const goToPublishDetail = () => {
-		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
+		let url = `/pages/publish/goodsDetail/index?id=${publishId}`
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
+		}
 		uni.navigateTo({ url })
 	}
 	const goToPurchaseDetail = () => {
-		const { purchaseOrderId, publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		let url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId||publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+		const { purchaseOrderId, publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
+		let url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId||publishId}`
 		if (orderSource.value == '005') {
 			url += '&orderType=16'
-		} else if (orderSource.value == '007') {
-			url += '&orderType=18'
+		}
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
 	}

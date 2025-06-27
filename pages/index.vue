@@ -96,22 +96,21 @@
 					</view>
 					<view v-if="showPanType==1" class="view-js-pan-box" @click="clickJumpJsPan">
 						<view class="between-style">
-							<view class="center-style">
+							<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
+							<view class="shu-center" style="flex: 1; margin-left: 12rpx; display;">
 								<view class="view-pan-name">
 									龙蛇全同号
 								</view>
-								<view class="text-grey-dl" style="margin: 0 0 0 6rpx;">龙驭天时｜蛇盘地利｜一脉同号定坤仪</view>
-							</view>
-							<image style="width: 16rpx; height: 24rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-						</view>
-						<view class="between-style" style="margin-top: 20rpx;">
-							<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
-							<view class="view-pan-bq" v-for="(item,index) in consignDayKList">
-								<view class="text-bq-tou">{{item.tagName}}</view>
-								<view class="center-style" style="margin-top: 10rpx;">
-									<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
-									<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}</view>
+								<view class="text-grey-dl center-style" style="margin-top: 22rpx;">龙驭天时｜蛇盘地利｜一脉同号定坤仪
+									<image style="width: 16rpx; height: 24rpx; margin-left: 12rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 								</view>
+							</view>
+						</view>
+						<view class="between-style">
+							<view class="view-pan-bq center-style" v-for="(item,index) in consignDayKList">
+								<view class="text-bq-tou">{{item.tagName}}&nbsp;&nbsp;</view>
+								<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
+								<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
 								<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
 							</view>
 						</view>
@@ -215,8 +214,8 @@
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted, computed, nextTick, watch, watchEffect } from "vue";
-	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
+	import { ref, computed } from "vue";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -224,7 +223,6 @@
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
 	import imageList from '@/pages/publish/store/components/imageList.vue'
-	import { data } from '@/pages/publish/store/components/data.js'
 	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js'
 	import DealList from '@/pages/order/components/DealList.vue'
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
@@ -262,7 +260,7 @@
 		}
 
 		const _map = {
-			0: ["002", "003"],
+			0: ["002", "003", "004"],
 			1: ["001"]
 		}
 
@@ -467,9 +465,13 @@
 			})
 			return
 		}
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
+		// });
+		let item = consignDayKList.value[0];
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
-		});
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+		})
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({
@@ -1252,7 +1254,7 @@
 				background: url('/static/images/first/pan_little_di.png');
 				background-repeat: no-repeat;
 				background-size: contain;
-				padding: 32rpx 26rpx 0;
+				padding: 26rpx 20rpx 20rpx;
 			}
 
 			.view-js-pan-box {
@@ -1260,8 +1262,7 @@
 				height: 214rpx;
 				background: url('/static/images/first/js-pan-background.png');
 				background-size: contain;
-				padding: 26rpx 20rpx 20rpx;
-
+				padding: 16rpx;
 			}
 
 			.image-pan {
@@ -1270,8 +1271,8 @@
 			}
 
 			.image-pan-js {
-				width: 120rpx;
-				height: 120rpx;
+				width: 94rpx;
+				height: 94rpx;
 			}
 
 			.view-pan-name {
@@ -1319,11 +1320,12 @@
 			}
 
 			.view-pan-bq {
-				width: 234rpx;
-				height: 120rpx;
+				width: 100%;
+				height: 72rpx;
 				border-radius: 12rpx;
 				background: #F8F8F8;
 				padding: 16rpx 10rpx;
+				margin-top: 12rpx;
 
 				.text-bq-tou {
 					font-weight: 400;

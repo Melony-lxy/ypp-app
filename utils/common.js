@@ -120,14 +120,14 @@ export const createChatEvent = (oppositeUserId, proInfo = null) => {
  * @param consecutiveNumType 1: 散钞 2: 标十 3:标百
  * @return String 
  */
-export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList ,isReturnArr = false) => {
+export const getPublishPackageItemDTOList = (consecutiveNumType, headTailBookNoteNumDetailsList, isReturnArr = false) => {
 	let str = ''
 	let arr = []
 	for (let i = 0; i < headTailBookNoteNumDetailsList.length; i++) {
 		const item = headTailBookNoteNumDetailsList[i]
 		const { firstNumber, lastNumber } = item
-		if (consecutiveNumType === 1) { 
-			str += `、${firstNumber}` 
+		if (consecutiveNumType === 1) {
+			str += `、${firstNumber}`
 			arr.push(firstNumber)
 		} else {
 			str += ((i === 0) ? `、${firstNumber}…${lastNumber}` : `、\n${firstNumber}…${lastNumber}`)
@@ -221,11 +221,36 @@ export const getCalculateRatio = () => {
 }
 
 export const getMoneyImgUrl = (productCategoryId, goldCoinSpecList = []) => {
-	if(goldCoinSpecList.length) return goldCoinSpecList[0].imageUrl
+	if (goldCoinSpecList.length) return goldCoinSpecList[0].imageUrl
 	const map = {
-	  'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loong_bottom.jpg',
-	  'dc2456b4c0c246eeadfa8161e394f94a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/snake_bottom.jpg',
+		'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loong_bottom.jpg',
+		'dc2456b4c0c246eeadfa8161e394f94a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/snake_bottom.jpg',
 	}
 
 	return `${map[productCategoryId]}`
+}
+
+export const dealLabelInfos = (labelInfos) => {
+	if (!labelInfos) return '';
+	let labelInfoVo = labelInfos;
+	try {
+		if (typeof labelInfos === 'string') {
+			labelInfoVo = JSON.parse(labelInfos);
+		}
+		if (Array.isArray(labelInfoVo) && labelInfoVo.length > 0) {
+			const result = labelInfoVo.map(info => {
+				if (typeof info === 'string') return info;
+				return info.tagName || info.name || '';
+			}).join('、');
+			// 去掉末尾的顿号
+			return result.endsWith('、') ? result.slice(0, -1) : result;
+		}
+		if (typeof labelInfoVo === 'object' && labelInfoVo !== null) {
+			const result = `${labelInfoVo.tagName || labelInfoVo.name || ''}、${labelInfoVo.spec || ''}`;
+			// 去掉末尾的顿号
+			return result.endsWith('、') ? result.slice(0, -1) : result;
+		}
+	} catch (error) {
+		return '';
+	}
 }

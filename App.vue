@@ -270,5 +270,8 @@
 </script>
 
 <style lang="scss">
+	//有些样式在nvue中会报错，所以把它排除掉
+	/* #ifndef APP-PLUS-NVUE */
 	@import '@/static/scss/index.scss';
+	/* #endif */
 </style>

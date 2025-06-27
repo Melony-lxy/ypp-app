@@ -50,7 +50,7 @@
 					<view class="between-column-style">
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
-							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{danWei}}</text>
+							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{unit}}</text>
 						</view>
 					</view>
 				</view>
@@ -82,8 +82,8 @@
 				<swiper class="swiper-cj" :autoplay="true" :vertical="true">
 					<swiper-item v-for="(cj,index) in cjList" class="swiper-item-cj">
 						<text class="text-jg">¥{{cj.f0}}</text>
-						<text class="text-dw">/张</text>
-						<text class="text-sl">{{cj.quantity}}张</text>
+						<text class="text-dw">/{{cj.unit}}</text>
+						<text class="text-sl">{{cj.quantity}}{{cj.unit}}</text>
 						<text class="text-sj">{{cj.t0}}</text>
 					</swiper-item>
 				</swiper>
@@ -129,9 +129,10 @@
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
 				<view class="none-pop-title">当前标签暂无库存</view>
-				<view class="none-pop-desc">您可以先入库宝贝再发布，或者直接购买哟～</view>
+				<view class="none-pop-desc">当前标签未开通入库</view>
+				<view class="none-pop-desc">您可以先购买再出售</view>
 				<view class="view-label">
-					<label class="none-pop-btn" @click="clickAdd">添加入库</label>
+					<label class="none-pop-btn" @click="clickAdd">去购买</label>
 				</view>
 				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
 			</view>
@@ -151,7 +152,7 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
-	import { getConsignClosedDayDetail, getConsignCjRecords } from '@/api/publish/publish.js';
+	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
 
 	//发布相关参数
 	const ifPurchase = ref(false);
@@ -195,7 +196,6 @@
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
-	const danWei = ref(null);
 	const classBigMap = {
 		0: 'text-big-black',
 		1: 'text-big-red',
@@ -312,7 +312,7 @@
 		};
 		let objStr = encodeURIComponent(JSON.stringify(obj))
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}`
+			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}&consignCategoryId=${consignCategoryId.value}`
 		})
 	}
 	const clickPublishSell = () => {
@@ -324,10 +324,11 @@
 	}
 
 	const clickAdd = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
-		})
-		nonePopRef.value.close()
+		// uni.navigateTo({
+		// 	url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
+		// })
+		nonePopRef.value.close();
+		pagingSecondTrend.value.scrollToBottom();
 	}
 	const clickPublishPurchase = () => {
 		ifPurchase.value = true;
@@ -571,7 +572,6 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
-				inventoryCount.value = obj.userFloatStock;
 				unit.value = obj.unit;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
@@ -624,8 +624,20 @@
 			getConsignCjRecords({
 				consignCategoryId: consignCategoryId.value
 			}).then(res => {
-				console.log("res: " + JSON.stringify(res));
+
 				cjList.value = res.data;
+			})
+
+		} catch (error) {
+			console.log(error);
+		};
+
+		try {
+			queryUserFloatStock({
+				consignCategoryId: consignCategoryId.value
+			}).then(res => {
+				console.log("res: " + JSON.stringify(res));
+				inventoryCount.value = res.data.remainingStock;
 			})
 
 		} catch (error) {
@@ -642,12 +654,6 @@
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
-		const _map = {
-			1: '张',
-			2: '组',
-			3: '刀'
-		};
-		danWei.value = _map[consecutiveType.value]
 		uni.$on('getDataIndex', handleDataIndexChange)
 	});
 	onUnload(() => {
@@ -1070,7 +1076,7 @@
 			.view-label {
 				width: 442rpx;
 				height: 94rpx;
-				margin-top: 56rpx;
+				margin-top: 10rpx;
 				background: linear-gradient(180deg, #FFFDED 0%, #FFB900 37%, #FFB700 100%);
 				border-radius: 48rpx;
 				border: 4rpx solid #FFFFFF;

@@ -52,8 +52,8 @@
 						<view class="right-info">
 							<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 							</view>
-							<view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
-							<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 						</view>
 					</view>
@@ -66,8 +66,8 @@
 						<view class="right-info">
 							<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 							</view>
-							<view class="desc">{{ `${JSON.parse(dataInfo.labelInfos).tagName}、${JSON.parse(dataInfo.labelInfos).spec}` }}</view>
-							<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
+							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 						</view>
 					</view>
@@ -123,7 +123,7 @@
 	import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoinNumbersLabels.vue'
-	import { getPublishPackageItemDTOList, makePhoneCall, getMoneyImgUrl } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, makePhoneCall, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 	const dataInfo = ref(null)
 	const orderSource = ref('001')
@@ -205,18 +205,22 @@
 		})
 	}
 	const goToPublishDetail = () => {
-		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		const url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
+		let url = `/pages/publish/goodsDetail/index?id=${publishId}`
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
+		}
 		uni.navigateTo({ url })
 	}
 
 	const goToPurchaseDetail = () => {
-		const { purchaseOrderId, publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		let url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId||publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}`
+		const { purchaseOrderId, publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
+		let url = `/pages/publish/goodsDetail/purchaseIndex?id=${purchaseOrderId||publishId}`
 		if (orderSource.value == '005') {
 			url += '&orderType=16'
-		} else if (orderSource.value == '007') {
-			url += '&orderType=18'
+		}
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
 	}

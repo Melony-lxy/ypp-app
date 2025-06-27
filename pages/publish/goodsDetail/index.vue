@@ -21,7 +21,10 @@
 				<view v-if="isFixedBanner" class="title">{{ dataObj.productName }}</view>
 				<view class="price-row">
 					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
-					<view class="right-info"><text>单价:¥{{ dataObj.transactionUnitPrice ||  (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text><text>数量:{{ dataObj.souvenirCoinNumber || dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text></view>
+					<view class="right-info">
+						<text>单价:¥{{ dataObj.transactionUnitPrice ||  (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text>
+						<text>数量:{{ dataObj.souvenirCoinNumber || dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text>
+					</view>
 				</view>
 				<view v-if="!isFixedBanner" style="display: flex; align-items: center; margin-bottom: 10rpx;">
 					<text class="title" style="margin-bottom: 0;">{{ dataObj.productName }}</text>
@@ -50,15 +53,16 @@
 			<view v-if="isFixedBanner" style="height: 200rpx;">&nbsp;</view>
 
 			<view class="section-box pro-detail">
-				<view class="finished-mark" v-if="_orderStatus">
-					<image :src="`/static/images/information/${_orderStatus == 4 ? 'finished-icon.png' : 'ongoing.png'}`" mode="widthFix"></image>
-				</view>
-
-				<view class="finished-mark" v-if="dataObj.orderStatus === 1">
-					<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
-				</view>
+				<template v-if="orderCode">
+					<view class="finished-mark">
+						<image src="/static/images/information/finished-icon.png" mode="widthFix"></image>
+					</view>
+				</template>
 				<template v-else>
-					<view class="finished-mark" v-if="isFromIndex && dataObj.orderStatus !== 0">
+					<view class="finished-mark" v-if="dataObj.orderStatus === 1">
+						<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
+					</view>
+					<view class="finished-mark" v-if="dataObj.orderStatus === 3">
 						<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
 					</view>
 				</template>
@@ -97,14 +101,8 @@
 						<view v-if="dataObj.currentCargoStatus" style="font-size: 24rpx; color: #BF7D2B;">发货时间: {{ dataObj.lastSentDate ? `${dataObj.lastSentDate}之前` : `订单交易后${dataObj.lastSentDays}天内`}}</view>
 					</view>
 				</view>
-
-				<!--        <view class="row">
-          <view class="label">售后</view>
-          <view class="value">退货退款</view>
-          <uni-icons color="#C2C2C2" class="right-icon" type="right" size="16"></uni-icons>
-        </view> -->
 			</view>
-			<view class="section-box user-info" v-if="!isFinishedOrder && statisticsInfo" @click="goToStore(statisticsInfo.userId)">
+			<view class="section-box user-info" v-if="!orderCode && statisticsInfo" @click="goToStore(statisticsInfo.userId)">
 				<view class="avatar-info">
 					<image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
 					<view>
@@ -120,7 +118,7 @@
 				</view>
 			</view>
 
-			<view class="section-box user-info" v-if="isFinishedOrder">
+			<view class="section-box user-info" v-if="orderCode">
 				<view class="h3-title">交易双方
 					<image class="icon" src="/static/images/information/handShake.png" />
 				</view>
@@ -129,7 +127,7 @@
 					<view class="info-right">
 						<view class="user-name">
 							<view>{{ sellerData.nickName }}<text class="role seller">卖家</text></view>
-							<view class="link" @click.stop="createChatEvent(sellerData.userId)">
+							<view class="link" @click.stop="createChatEvent(sellerData.userId, proInfo)">
 								<image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 							</view>
 						</view>
@@ -143,7 +141,7 @@
 					<view class="info-right">
 						<view class="user-name">
 							<view>{{ buyerData.nickName }}<text class="role buyer">买家</text></view>
-							<view class="link" @click.stop="createChatEvent(buyerData.userId)">
+							<view class="link" @click.stop="createChatEvent(buyerData.userId, proInfo)">
 								<image class="icon" src="/static/images/information/contact-icon.png"></image>联系
 							</view>
 						</view>
@@ -178,41 +176,50 @@
 			</view>
 
 		</scroll-view>
-		<!-- v-if="userId !== dataObj.userId" -->
-		<view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) || dataObj.orderStatus === 4" @touchmove.prevent>
-			<view class="submit-info" v-if="(userId !== dataObj.userId)">
-				<view class="left">
-					<view class="link">
-						<navigator :url="`/pages/publish/store/index?userId=${dataObj.userId}`">
-							<image class="icon" src="/static/images/information/store-icon.png"></image>店铺
-						</navigator>
-					</view>
-					<view class="link" @click="createChatEvent(dataObj.userId, {...proInfo, payUrl: getPayUrl()})">
-						<image class="icon" src="/static/images/information/contact-icon.png"></image>联系
-					</view>
-				</view>
 
-				<!-- <button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="buyHandle">立即出售</button> -->
-				<button class="btn-submit" @click="buyHandle">立即购买</button>
+		<template v-if="orderCode">
+			<view class="fixed-bottom">
+				<button class="btn-disabled">已成交</button>
 			</view>
-			<view v-else class="submit-info">
-				<view class="left">
-					<view class="link">
-						<navigator :url="`/pages/publish/store/index?userId=${dataObj.userId}`">
-							<image class="icon" src="/static/images/information/store-icon.png"></image>店铺
-						</navigator>
+		</template>
+		<template v-else>
+			<!-- v-if="userId !== dataObj.userId" -->
+			<view class="fixed-bottom" v-if="(dataObj.orderStatus === 0) || dataObj.orderStatus === 4" @touchmove.prevent>
+				<view class="submit-info" v-if="(userId !== dataObj.userId)">
+					<view class="left">
+						<view class="link">
+							<navigator :url="`/pages/publish/store/index?userId=${dataObj.userId}`">
+								<image class="icon" src="/static/images/information/store-icon.png"></image>店铺
+							</navigator>
+						</view>
+						<view class="link" @click="createChatEvent(dataObj.userId, proInfo)">
+							<image class="icon" src="/static/images/information/contact-icon.png"></image>联系
+						</view>
 					</view>
-				</view>
-				<navigator v-if="dataObj.orderType != 8&&dataObj.orderType != 9" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
-					<button class="btn-submit">编辑</button>
-				</navigator>
-				<button v-if="dataObj.orderType == 8" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
-			</view>
-		</view>
 
-		<view class="fixed-bottom" v-if="_orderStatus">
-			<button class="btn-disabled">{{ _orderStatusMap[_orderStatus] || '交割中' }}</button>
-		</view>
+					<!-- <button class="btn-submit btn-blue" v-if="dataObj.orderType == 16" @click="buyHandle">立即出售</button> -->
+					<button class="btn-submit" @click="buyHandle">立即购买</button>
+				</view>
+				<view v-else class="submit-info">
+					<view class="left">
+						<view class="link">
+							<navigator :url="`/pages/publish/store/index?userId=${dataObj.userId}`">
+								<image class="icon" src="/static/images/information/store-icon.png"></image>店铺
+							</navigator>
+						</view>
+					</view>
+					<navigator v-if="dataObj.orderType != 8&&dataObj.orderType != 9" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
+						<button class="btn-submit btn-gray">编辑</button>
+					</navigator>
+					<button v-if="dataObj.orderType == 8||dataObj.orderType == 9" class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
+				</view>
+			</view>
+			<view class="fixed-bottom" v-if="dataObj.orderStatus === 3">
+				<button class="btn-disabled">已售罄</button>
+			</view>
+		</template>
+
+
 		<!-- 下架 确认-->
 		<custom-confirm ref="confirmPopDom" title="下架" @sumitEvent="offShelfHandle(publishOrderId)">
 			<view style="text-align: center;">是否确定下架该产品？</view>
@@ -254,22 +261,25 @@
 	import { computed, ref, reactive, nextTick } from "vue"
 	import BankNotes from './components/BankNotes.vue'
 	import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js'
-	import { statisticsOrderCountAndAmount, savePublishOrder } from '@/api/order/order.js'
+	import { statisticsOrderCountAndAmount, savePublishOrder, getThirdOrderDetail } from '@/api/order/order.js'
 	import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 	import { createChatEvent, goToNameAuth } from '@/utils/common.js'
 	import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
+	import store from '@/store'
+	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
+	const userId = computed(() => store.state.user.userId);
 	/**
-	 * 黄俊定义的
 	 * orderStatus
-	 * 0：在售 1:已下架 2 锁定 3交易成功
+	 * 0：在售 1:已下架 3售罄
 	 */
 	const current = ref(0)
 	const swiperDotIndex = ref(0)
 	const showAll = ref(false)
 	const publishOrderId = ref('')
 	const bannerList = ref([])
-	const dataObj = ref([])
-	const isFinishedOrder = ref(false)
+	const dataObj = ref({})
+	const dataOrderInfo = ref({})
+	const orderCode = ref('')
 	const bannerHeight = ref(0)
 	const isFixedBanner = ref(false)
 	const statisticsInfo = ref({
@@ -277,23 +287,16 @@
 		businessType: '',
 		nickName: ''
 	})
-	const _orderStatus = ref('')
 	const buyerData = ref(null)
 	const sellerData = ref(null)
 	const confirmPopDom = ref(null)
 	const transactionModePopDom = ref(null)
 	const proInfo = ref(null)
-	const _pageType = ref('')
-	// const publishType = ref(0) //0:未被购买，未成单 1:订单结束 2:订单交割中
 	const coinList = ref(null)
 	const recognitionNumbers = ref('')
 	const recognitionNumbersList = ref([])
-	const isFromIndex = ref(false)
 	const recognitionTotalNums = ref('')
 	const authPopDom = ref(null)
-	import store from '@/store'
-	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
-	const userId = computed(() => store.state.user.userId);
 	const bookNoteNumberInfoDetailList = ref([])
 	const orderType = ref(0);
 	const MAP_TYPE = ref({
@@ -327,9 +330,6 @@
 		0: '包邮'
 	})
 
-	const _orderStatusMap = {
-		4: '已售完'
-	}
 
 	const moneyImgType = ref({
 		'dc2456b4c0c246eeadfa8161e394f93a': 'long-b',
@@ -493,32 +493,47 @@
 			type: "product",
 			pageType: 1, //出售
 			orderType: _orderType,
-			id: publishOrderId
+			id: publishOrderId,
+			jumpDetailUrl: `/pages/publish/goodsDetail/index?id=${publishOrderId}${orderCode.value ? `&orderCode=${orderCode.value}` : ''}`
 		}
 		if (numbers) {
 			// recognitionNumbers.value = numbers
 			recognitionNumbersList.value = numbers.split('、')
 			recognitionTotalNums.value = numbers.split('、').length
 		}
-		if (!isFinishedOrder.value) statisticsOrderCountAndAmountHandle(userId)
-
-	}
-	onLoad(async (e) => {
-		_orderStatus.value = e.orderStatus
-		_pageType.value = e.pageType * 1 || 0
-		publishOrderId.value = e.id
-		isFromIndex.value = !!(e.isFromIndex === '1')
-		gePublishDetailHandle(e.id)
-		isFinishedOrder.value = !!e.finished
-		if (e.finished) {
-			const { buyerUserId = '', sellerUserId = '' } = e
-			const buyerResult = await statisticsOrderCountAndAmount({ userId: buyerUserId })
-			const sellerResult = await statisticsOrderCountAndAmount({ userId: sellerUserId })
-			buyerData.value = buyerResult.data
-			sellerData.value = sellerResult.data
+		if (orderCode.value) {
+			getOrderDetailHandle()
+		} else {
+			statisticsOrderCountAndAmountHandle(userId)
 		}
 
 
+	}
+	const getOrderDetailHandle = async () => {
+		const res = await getThirdOrderDetail({ orderCode: orderCode.value })
+		if (res.code !== 200) return
+		dataOrderInfo.value = res.data;
+		buyerData.value = {
+			userId: dataOrderInfo.value.buyerUserId,
+			userAvatar: dataOrderInfo.value.buyerAvatar,
+			nickName: dataOrderInfo.value.buyerNickName,
+			businessType: dataOrderInfo.value.buyerBusinessType,
+		};
+		sellerData.value = {
+			userId: dataOrderInfo.value.sellerUserId,
+			userAvatar: dataOrderInfo.value.sellerAvatar,
+			nickName: dataOrderInfo.value.sellerNickName,
+			businessType: dataOrderInfo.value.sellerBusinessType,
+		};
+		dataObj.value.totalSellingPrice = dataOrderInfo.value.totalPrice;
+		dataObj.value.souvenirCoinNumber = dataOrderInfo.value.totalCount;
+		// console.log('dataOrderInfo.value', dataOrderInfo.value)
+	}
+
+	onLoad(async (e) => {
+		publishOrderId.value = e.id
+		orderCode.value = e.orderCode || ''
+		gePublishDetailHandle(e.id)
 		nextTick(() => {
 			const query = uni.createSelectorQuery().in(this)
 			query.select('#bannerDom').boundingClientRect(data => {
@@ -626,7 +641,7 @@
 			display: inline-block;
 
 			&.btn-gray {
-				background: #f8f8f8;
+				background: #FFFFFF;
 				color: #000;
 				border: 1px solid #D8D8D8;
 			}

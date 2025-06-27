@@ -12,7 +12,7 @@
 						<view class="view-tou-name">发布出售冠号详情</view>
 						<view class="between-style style-line" style="margin-top: 28rpx;">
 							<view>标签</view>
-							<view class="text-grey">通货标十对(非尾41)</view>
+							<view class="text-grey">{{props.tagName}}</view>
 						</view>
 						<view class="between-style style-line">
 							<view>单位</view>
@@ -21,14 +21,14 @@
 						<view class="between-style style-line">
 							<view>求购数量</view>
 							<view class="center-style">
-								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" />
+								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
 								<view class="text-grey" v-if="objBody.identifyQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>最小求购数量</view>
 							<view class="center-style">
-								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" />
+								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" @input="handleMinQuantityInput" />
 								<view class="text-grey" v-if="objBody.minimumConfirmationQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
@@ -79,7 +79,7 @@
 						<view class="between-style" style="margin-top: 46rpx;" v-if="validityType==1">
 							<view class="center-style">
 								<view>时间</view>
-								<view class="text-grey">(最长90天)</view>
+								<view class="text-grey">(最长5天)</view>
 							</view>
 							<view class="center-style">
 								<input style="#2C2E3A" v-model.number="objBody.validityPeriod" type="digit" placeholder="请输入天数" />
@@ -121,7 +121,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: null,
+		minimumConfirmationQuantity: 1,
 		totalSellingPrice: null,
 		needTradeMargin: true,
 		agreeDeal: false, //同意买卖协议
@@ -208,6 +208,13 @@
 			uni.showToast({ title: '请同意买卖协议', icon: 'none' });
 			return
 		}
+		if (validityType.value == 1) {
+			const validityPeriod = Number(objBody.value.validityPeriod);
+			if (!objBody.value.validityPeriod || validityPeriod < 0 || validityPeriod > 5) {
+				uni.showToast({ title: '有效期天数必须在0-5天之间', icon: 'none' });
+				return
+			}
+		}
 		consignPurchasePublish(objBody.value).then(res => {
 			console.log("res: " + JSON.stringify(res));
 			uni.redirectTo({
@@ -222,6 +229,17 @@
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 		})
+	}
+
+	const handleQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		objBody.value.identifyQuantity = value
+	}
+	const handleMinQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		objBody.value.minimumConfirmationQuantity = value
 	}
 
 	onMounted(() => {

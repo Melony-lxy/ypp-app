@@ -413,18 +413,6 @@
 				"navigationBarTitleText": "发布成功"
 			}
 		},
-		// {
-		// 	"path": "pages/publish/myPublish/detail/detail",
-		// 	"style": {
-		// 		"navigationBarTitleText": "发布出售"
-		// 	}
-		// },
-		// {
-		// 	"path": "pages/publish/myPublish/purchaseDetail/purchaseDetail",
-		// 	"style": {
-		// 		"navigationBarTitleText": "发布求购"
-		// 	}
-		// },
 		{
 			"path": "pages/publish/goodsDetail/purchaseIndex",
 			"style": {
@@ -642,12 +630,6 @@
 			}
 		},
 		{
-			"path": "pages/consignmentWarehouse/takeDeliverySuccess/takeDeliverySuccess",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail",
 			"style": {
 				"navigationBarTitleText": ""
@@ -726,18 +708,6 @@
 			}
 		},
 		{
-			"path": "pages/consignmentWarehouse/confirmPurchase/confirmPurchase",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/confirmSale/confirmSale",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods",
 			"style": {
 				"navigationBarTitleText": ""
@@ -745,18 +715,6 @@
 		},
 		{
 			"path": "pages/consignmentWarehouse/deliverGoodsDetail/deliverGoodsDetail",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/purchaseDetail/purchaseDetail",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/consignmentWarehouse/saleDetail/saleDetail",
 			"style": {
 				"navigationBarTitleText": ""
 			}
@@ -816,10 +774,21 @@
 			}
 		},
 		{
-			"path" : "pages/test/testJson/testJson",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/test/testJson/testJson",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/test/nvueTest/nvueTest",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/information/idcardAuth/idcardAuth",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		}
 	],
@@ -949,8 +918,8 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称
-			// "path": "pages/consignmentWarehouse/secondTrend/secondTrend", //启动页面，必选
-			// "query": "spec=标准&desc=尾41十配一&tagNameVo=带4&banknoteType=1&consecutiveType=2&productName=2024龙年贺岁纪念钞" //启动参数，在页面的onLoad函数里面得到
+			// "path": "pages/information/personalNmaeAuth/index", //启动页面，必选
+			// "query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}
 }

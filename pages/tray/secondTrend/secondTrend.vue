@@ -86,8 +86,8 @@
 				<swiper class="swiper-cj" :autoplay="true" :vertical="true">
 					<swiper-item v-for="(cj,index) in cjList" class="swiper-item-cj">
 						<text class="text-jg">¥{{cj.f0}}</text>
-						<text class="text-dw">/张</text>
-						<text class="text-sl">{{cj.quantity}}张</text>
+						<text class="text-dw">/{{cj.unit}}</text>
+						<text class="text-sl">{{cj.quantity}}{{cj.unit}}</text>
 						<text class="text-sj">{{cj.t0}}</text>
 					</swiper-item>
 				</swiper>
@@ -607,102 +607,10 @@
 				tagName: tagName.value
 			}).then(res => {
 				console.log("res: " + JSON.stringify(res));
-				// res.data = [{
-				// 		"orderId": 10001,
-				// 		"publishId": 20001,
-				// 		"orderCode": "ORD20240601001",
-				// 		"productName": "2024龙年纪念钞",
-				// 		"quantity": 2,
-				// 		"f0": 98.5,
-				// 		"t0": "2024-06-01 10:15:23"
-				// 	},
-				// 	{
-				// 		"orderId": 10002,
-				// 		"publishId": 20002,
-				// 		"orderCode": "ORD20240601002",
-				// 		"productName": "2025蛇年纪念钞",
-				// 		"quantity": 1,
-				// 		"f0": 105.0,
-				// 		"t0": "2024-06-01 11:20:45"
-				// 	},
-				// 	{
-				// 		"orderId": 10003,
-				// 		"publishId": 20003,
-				// 		"orderCode": "ORD20240601003",
-				// 		"productName": "龙凤呈祥纪念币",
-				// 		"quantity": 5,
-				// 		"f0": 88.0,
-				// 		"t0": "2024-06-01 12:30:10"
-				// 	},
-				// 	{
-				// 		"orderId": 10004,
-				// 		"publishId": 20004,
-				// 		"orderCode": "ORD20240601004",
-				// 		"productName": "生肖鼠纪念钞",
-				// 		"quantity": 3,
-				// 		"f0": 92.5,
-				// 		"t0": "2024-06-01 13:45:00"
-				// 	},
-				// 	{
-				// 		"orderId": 10005,
-				// 		"publishId": 20005,
-				// 		"orderCode": "ORD20240601005",
-				// 		"productName": "奥运纪念钞",
-				// 		"quantity": 1,
-				// 		"f0": 120.0,
-				// 		"t0": "2024-06-01 14:10:35"
-				// 	},
-				// 	{
-				// 		"orderId": 10006,
-				// 		"publishId": 20006,
-				// 		"orderCode": "ORD20240601006",
-				// 		"productName": "建国70周年纪念币",
-				// 		"quantity": 4,
-				// 		"f0": 76.8,
-				// 		"t0": "2024-06-01 15:22:18"
-				// 	},
-				// 	{
-				// 		"orderId": 10007,
-				// 		"publishId": 20007,
-				// 		"orderCode": "ORD20240601007",
-				// 		"productName": "航天纪念钞",
-				// 		"quantity": 2,
-				// 		"f0": 110.0,
-				// 		"t0": "2024-06-01 16:05:50"
-				// 	},
-				// 	{
-				// 		"orderId": 10008,
-				// 		"publishId": 20008,
-				// 		"orderCode": "ORD20240601008",
-				// 		"productName": "熊猫金币",
-				// 		"quantity": 1,
-				// 		"f0": 150.0,
-				// 		"t0": "2024-06-01 17:30:00"
-				// 	},
-				// 	{
-				// 		"orderId": 10009,
-				// 		"publishId": 20009,
-				// 		"orderCode": "ORD20240601009",
-				// 		"productName": "生肖牛纪念钞",
-				// 		"quantity": 3,
-				// 		"f0": 99.9,
-				// 		"t0": "2024-06-01 18:12:34"
-				// 	},
-				// 	{
-				// 		"orderId": 10010,
-				// 		"publishId": 20010,
-				// 		"orderCode": "ORD20240601010",
-				// 		"productName": "建党百年纪念币",
-				// 		"quantity": 2,
-				// 		"f0": 85.0,
-				// 		"t0": "2024-06-01 19:00:00"
-				// 	}
-				// ];
-
 				cjList.value = res.data;
 			})
-		
-		
+
+
 		} catch (error) {
 			console.log(error);
 		};

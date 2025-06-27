@@ -27,7 +27,7 @@
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 						</view>
 						<view class="between-style" style="margin-top: 20rpx;">
-							<view class="tag-text" v-if="dataInfo&&dataInfo.labelInfos">标签:{{ `${JSON.parse(dataInfo.labelInfos).tagName}` }}</view>
+							<view class="tag-text" v-if="dataInfo&&dataInfo.labelInfos">标签:{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
 							<view class="quantity-text">数量:{{dataInfo?.totalCount}}{{unit}}</view>
 						</view>
 						<view class="between-style" style="margin-top: 28rpx;">
@@ -143,7 +143,7 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { computed, reactive, ref, nextTick } from 'vue';
 	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder } from '@/api/order/order.js'
-	import { diffTime, createChatEvent } from '@/utils/common.js';
+	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
@@ -284,15 +284,15 @@
 
 
 	const goToProductDetail = () => {
-		const { publishId, buyerUserId, sellerUserId, orderStatus } = dataInfo.value
-		if (orderStatus != 4) {
-			return
-		}
+		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
 		let url = '';
 		if (orderSource.value == '007') {
-			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}&orderType=18`
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
 		} else if (orderSource.value == '008') {
-			url = `/pages/publish/goodsDetail/index?id=${publishId}&finished=2&buyerUserId=${buyerUserId}&sellerUserId=${sellerUserId}&orderStatus=${orderStatus}`
+			url = `/pages/publish/goodsDetail/index?id=${publishId}`
+		}
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
 	}

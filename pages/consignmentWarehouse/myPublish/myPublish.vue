@@ -29,7 +29,7 @@
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
+							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -47,7 +47,7 @@
 						<image class="image-ls" :src="item.pictureDetails"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
+							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -80,7 +80,7 @@
 								<image v-if="item.orderType==18" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/purchase-tou.png"></image>
 								<image v-if="item.orderType==9" style="width: 40rpx; height: 30rpx;" src="/static/images/consignmentWarehouse/sale-tou.png"></image>
 							</view>
-							<view class="view-grey">{{JSON.parse(item.labelInfos).tagName}}</view>
+							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
 							<view class="between-style">
 								<view class="view-little-grey">单价:¥{{(item.totalSellingPrice/item.identifyQuantity).toFixed(2)}}</view>
 								<view class="view-little-grey">数量:{{item.identifyQuantity}}{{item.unit}}</view>
@@ -103,7 +103,7 @@
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getUnitByNumType, diffTime } from '@/utils/common.js';
+	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js';
 	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf } from '@/api/publish/publish.js'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);

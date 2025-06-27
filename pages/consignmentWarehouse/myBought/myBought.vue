@@ -55,7 +55,7 @@
 								<view class="mode-text">寄售模式</view>
 							</view>
 							<view class="between-style" style="margin-top: 20rpx;">
-								<view class="tag-text">标签:{{(JSON.parse(item[idefOrderInfoVO(item.orderSource)].labelInfos)).tagName}}</view>
+								<view class="tag-text">标签:{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
 								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 28rpx;">
@@ -64,6 +64,7 @@
 							</view>
 						</view>
 					</view>
+					<view class="notice-text" style="margin-top: 10rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1&&item.orderSource==='007'">取消订单将扣除该保证金</view>
 					<view class="center-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="notice-text">支付剩余时间:</view>
@@ -108,7 +109,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { storageBuyerOrderList, cancelOrder } from '@/api/order/order.js';
-	import { diffTime, createChatEvent } from '@/utils/common.js';
+	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 
 	const orderSource = ref('');

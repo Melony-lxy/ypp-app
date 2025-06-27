@@ -25,14 +25,22 @@
 		})
 	}
 	const clickNowDetail = () => {
+		let url = '';
 		const _map = {
 			'3': props.customData.jumpDetailUrl, //订单
 			'2': `/pages/publish/goodsDetail/purchaseIndex?id=${props.customData.id}&orderType=${props.customData.orderType || 0}`, //求购
 			'1': `/pages/publish/goodsDetail/index?id=${props.customData.id}&orderType=${props.customData.orderType || 0}`, //出售
 		}
-		const url = _map[props.customData.pageType] || `/pages/publish/goodsDetail/index?id=${props.customData.id}&orderType=${props.customData.orderType || 0}`
+
+		if (props.customData.jumpDetailUrl) {
+			url = props.customData.jumpDetailUrl
+		} else {
+			url = _map[props.customData.pageType] || `/pages/publish/goodsDetail/index?id=${props.customData.id}&orderType=${props.customData.orderType || 0}`
+		}
 		// const url = props.customData.pageType == 2 ? `/pages/publish/goodsDetail/purchaseIndex?id=${props.customData.id}`
 		// 	: `/pages/publish/goodsDetail/index?id=${props.customData.id}`
+		
+		console.log(url);
 		uni.navigateTo({ url })
 	}
 </script>

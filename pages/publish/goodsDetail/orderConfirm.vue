@@ -33,7 +33,7 @@
 								<view class="mode-text">寄售模式</view>
 							</template>
 						</view>
-						
+
 						<view class="sub-info">
 							总数量:{{dataObj.identifyQuantity}}{{dataObj.unit}}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{dataObj.transactionUnitPrice}}
 						</view>
@@ -140,7 +140,7 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import PayPop from '@/components/payPop/PayPop.vue'
 	import AddressPop from '@/components/addressPop/AddressPop.vue'
-	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const addressId = ref('')
@@ -216,10 +216,13 @@
 			orderPageStatus.value = 11;
 			ifNeedAddress.value = false;
 		}
-		let labelInfoStr = res.data.labelInfos;
-		let labelInfos = JSON.parse(labelInfoStr);
-		if (labelInfoStr) {
-			markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
+		// let labelInfoStr = res.data.labelInfos;
+		// let labelInfos = JSON.parse(labelInfoStr);
+		// if (labelInfoStr) {
+		// 	markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
+		// }
+		if (_obj.labelInfos) {
+			markInfo.value = dealLabelInfos(_obj.labelInfos)
 		}
 		bannerList.value = [...imageUrls, ..._pictureDetails]
 	}
@@ -438,8 +441,8 @@
 					color: #ABABAB;
 					margin-bottom: 10rpx;
 				}
-				
-				.mode-text{
+
+				.mode-text {
 					font-weight: 500;
 					font-size: 28rpx;
 					color: #FFC400;

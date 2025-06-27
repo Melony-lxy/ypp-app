@@ -18,9 +18,11 @@
 						<view><text style="font-size: 24rpx;">总价：</text><text style="font-weight: bold;">¥{{ dataObj.totalSellingPrice }}</text></view>
 					</view>
 				</view>
-				<view>标签：
-					<template v-if="dataObj.labelInfos.name || dataObj.labelInfos.tagName">{{dataObj.labelInfos.name || dataObj.labelInfos.tagName}}</template>
-					{{dataObj.labelInfos.spec}}
+				<view class="sub-desc" v-if="dataObj.descriptionDetails">
+					{{dataObj.descriptionDetails}}
+				</view>
+				<view class="sub-desc" v-if="markInfo">
+					标签：{{markInfo}}
 				</view>
 				<view style="margin-top: 28rpx;">最小确认数量：{{dataObj.minimumConfirmationQuantity}}{{dataObj.unit}}</view>
 			</view>
@@ -68,7 +70,7 @@
 	import config from '@/config.js'
 	import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 	import PayPop from '@/components/payPop/PayPop.vue'
-	import { getPublishPackageItemDTOList, goToNameAuth } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, goToNameAuth, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const userId = computed(() => store.state.user.userId);
@@ -107,7 +109,10 @@
 		const { purchaseOrderItemVOS } = res.data
 		const _obj = res.data
 		dataObj.value = _obj
-		dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
+		// dataObj.value.labelInfos = JSON.parse(_obj.labelInfos)
+		if (_obj.labelInfos) {
+			markInfo.value = dealLabelInfos(_obj.labelInfos)
+		}
 		identifyQuantity.value = _obj.minimumConfirmationQuantity
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj

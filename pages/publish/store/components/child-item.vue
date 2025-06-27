@@ -77,7 +77,7 @@
 		//从首页出售中点击如果不是 0 其他都是 “售完了”标
 		const isFromIndex = (props.pageFrom === 'index') ? 1 : 0
 		uni.navigateTo({
-			url: `/pages/publish/goodsDetail/index?id=${item.id}&isFromIndex=${isFromIndex}`
+			url: `/pages/publish/goodsDetail/index?id=${item.id}`
 		})
 	}
 </script>
