@@ -465,9 +465,13 @@
 			})
 			return
 		}
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
+		// });
+		let item = consignDayKList.value[0];
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
-		});
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+		})
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({

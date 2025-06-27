@@ -21,14 +21,14 @@
 						<view class="between-style style-line">
 							<view>求购数量</view>
 							<view class="center-style">
-								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" />
+								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
 								<view class="text-grey" v-if="objBody.identifyQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
 						<view class="between-style style-line">
 							<view>最小求购数量</view>
 							<view class="center-style">
-								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" />
+								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" @input="handleMinQuantityInput" />
 								<view class="text-grey" v-if="objBody.minimumConfirmationQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
@@ -229,6 +229,17 @@
 		uni.navigateTo({
 			url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 		})
+	}
+
+	const handleQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		objBody.value.identifyQuantity = value
+	}
+	const handleMinQuantityInput = (e) => {
+		let value = e.detail.value
+		value = value.replace(/[^\d]/g, '')
+		objBody.value.minimumConfirmationQuantity = value
 	}
 
 	onMounted(() => {

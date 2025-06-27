@@ -2,22 +2,22 @@
 	<view class="view-camera">
 		<live-pusher id="livePusher" ref="livePusherRef" class="pusher-view" url="" mode="HD" device-position="back" :muted="true" :enable-camera="enableCamera" :auto-focus="true" :zoom="true" :beauty="1" whiteness="2" aspect="9:16"></live-pusher>
 
-		<view class="view-gai" :style="{width:screenWidth+'px',height:screenHeight+'px'}">
-			<image class="image-range-kuang" src="/static/images/idcard/portrait-range-box.png" mode="widthFix"></image>
-			<image class="image-close" src="/static/images/idcard/white-closed.png"></image>
+		<cover-view class="view-gai" :style="{width:screenWidth+'px',height:screenHeight+'px'}">
+			<image ref="imageRangeRef" class="image-range-kuang" :src="`/static/images/idcard/${photoType==1?'portrait':'nation'}-range-box.png`" mode="widthFix"></image>
+			<image @click="clickBack" class="image-close" src="/static/images/idcard/white-closed.png"></image>
 			<view class="view-xxaq">
 				<image class="image-dun" src="/static/images/idcard/safe-dun.png"></image>
 				<text class="text-xxaq">仅用于提交身份信息，保障您的信息安全</text>
 			</view>
 
-			<view class="view-yellow">
+			<view class="view-yellow" v-if="photoType==1">
 				<image class="image-yellow" src="/static/images/idcard/portrait-little-tip.png" mode="heightFix"></image>
 				<text class="text-yellow">请调整好光线，将身份证人像面移入框内</text>
 			</view>
-			<!-- <view class="view-yellow">
+			<view class="view-yellow" v-if="photoType==2">
 				<image class="image-yellow" src="/static/images/idcard/nation-little-tip.png" mode="heightFix"></image>
 				<text class="text-yellow">请调整好光线，将身份证国徽面移入框内</text>
-			</view> -->
+			</view>
 			<!-- <view class="view-right">
 				<image class="image-right" src="/static/images/idcard/green-right.png"></image>
 				<text class="text-sccg">人像面已上传成功</text>
@@ -30,29 +30,46 @@
 			</view> -->
 
 			<view class="view-button">
-				<text class="text-ps">拍摄并提交</text>
+				<text class="text-ps" @click.stop="snapshot">拍摄</text>
 			</view>
 
-			<view class="view-qhjt" @click="switchCamera">
+			<view class="view-qhjt" @click.stop="switchCamera">
 				<image class="image-qh" src="/static/images/idcard/device-position-turn.png"></image>
 				<text class="text-qhjt">切换镜头</text>
 			</view>
-		</view>
+
+			<image v-if="tempPic" class="image-temp" :src="tempPic" mode="widthFix"></image>
+		</cover-view>
+
+		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
 	</view>
 </template>
 
 <script setup>
 	import { onReady, onLoad, onUnload } from '@dcloudio/uni-app'
 	import { ref, getCurrentInstance, onMounted } from 'vue'
-	let context = null
+
+	let context = null;
 	const currentInstance = getCurrentInstance().proxy;
+	const dom = weex.requireModule("dom");
+	const imageRangeRef = ref(null);
+
+	const photoType = ref(1);
+	const ifTurn = ref(false);
+
 	const platform = ref('');
 	const enableCamera = ref(true);
 	const timer = ref(null);
+	const timer2 = ref(null);
 	const screenWidth = ref(0);
 	const screenHeight = ref(0);
+	const sfzWidth = ref(0);
+	const sfzHeight = ref(0);
 
-	onLoad(() => {
+	const tempPic = ref('');
+
+	onLoad((options) => {
+		photoType.value = options.photoType;
 		const systemInfo = uni.getSystemInfoSync();
 		screenWidth.value = systemInfo.screenWidth;
 		screenHeight.value = systemInfo.screenHeight;
@@ -61,13 +78,15 @@
 			enableCamera.value = false;
 		}
 	})
-	onMounted(() => {
 
-	})
 	onUnload(() => {
 		if (timer.value) {
 			clearTimeout(timer.value);
 			timer.value = null;
+		}
+		if (timer2.value) {
+			clearTimeout(timer2.value);
+			timer2.value = null;
 		}
 	})
 	onReady(() => {
@@ -79,66 +98,41 @@
 		} else {
 			startPreview();
 		}
+
+		timer2.value = setTimeout(() => {
+			const result = dom.getComponentRect(imageRangeRef.value, (option) => {
+				sfzWidth.value = option.size.width;
+				sfzHeight.value = option.size.height;
+			});
+		}, 100);
+
 	})
-	const statechange = (e) => {
-		console.log("statechange:" + JSON.stringify(e))
-	}
-
-	const netstatus = (e) => {
-		console.log("netstatus:" + JSON.stringify(e))
-	}
-
-	const error = (e) => {
-		console.log("error:" + JSON.stringify(e))
-	}
-
-	const start = () => {
-		context.start({
-			success: (a) => {
-				console.log("livePusher.start:" + JSON.stringify(a))
-			}
-		})
-	}
-
-	const close = () => {
-		context.close({
-			success: (a) => {
-				console.log("livePusher.close:" + JSON.stringify(a))
-			}
-		})
-	}
-
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		});
+	};
 	const snapshot = () => {
 		context.snapshot({
 			success: (e) => {
 				console.log(JSON.stringify(e))
+				tempPic.value = e.message.tempImagePath;
+				let obj = {
+					screenWidth: screenWidth.value,
+					screenHeight: screenHeight.value,
+					sfzWidth: sfzWidth.value,
+					sfzHeight: sfzHeight.value,
+					tempPic: tempPic.value,
+					left: (screenWidth.value - sfzWidth.value) / 2,
+					top: (screenHeight.value - sfzHeight.value) / 2,
+					photoType: photoType.value
+				}
+				uni.$emit('dealSfzPic', obj)
+				uni.navigateBack({ delta: 1 })
 			}
 		})
 	}
 
-	const resume = () => {
-		context.resume({
-			success: (a) => {
-				console.log("livePusher.resume:" + JSON.stringify(a))
-			}
-		})
-	}
-
-	const pause = () => {
-		context.pause({
-			success: (a) => {
-				console.log("livePusher.pause:" + JSON.stringify(a))
-			}
-		})
-	}
-
-	const stop = () => {
-		context.stop({
-			success: (a) => {
-				console.log(JSON.stringify(a))
-			}
-		})
-	}
 
 	const switchCamera = () => {
 		context.switchCamera({
@@ -155,17 +149,19 @@
 			}
 		})
 	}
-
-	const stopPreview = () => {
-		context.stopPreview({
-			success: (a) => {
-				console.log("livePusher.stopPreview:" + JSON.stringify(a))
-			}
-		})
-	}
 </script>
 
 <style scoped lang="scss">
+	.canvas-style {
+		position: fixed;
+		// border: 1rpx solid red;
+		left: 0;
+		top: 0;
+		z-index: 999;
+		// width: 1000px;
+		// height: 1000px;
+	}
+
 	.view-camera {
 		display: flex;
 		flex: 1;
@@ -196,7 +192,7 @@
 				width: 508rpx;
 				height: 794rpx;
 				position: absolute;
-				box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.8);
+				box-shadow: 0 0 1000px rgba(0, 0, 0);
 				overflow: hidden;
 			}
 
@@ -307,9 +303,9 @@
 
 				.text-ps {
 					font-weight: 600;
-					font-size: 20px;
+					font-size: 15px;
 					color: #2C2E3A;
-					line-height: 30px;
+					line-height: 20px;
 				}
 			}
 
@@ -335,7 +331,13 @@
 				}
 			}
 
+			.image-temp {
 
+				width: 400rpx;
+				position: absolute;
+				left: 0;
+				top: 0;
+			}
 
 		}
 

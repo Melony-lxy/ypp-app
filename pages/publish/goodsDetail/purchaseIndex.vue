@@ -196,9 +196,9 @@
 						</view>
 					</view>
 					<navigator v-if="dataObj.orderType != 16&&dataObj.orderType != 18" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
-						<button class="btn-submit">编辑</button>
+						<button class="btn-submit btn-gray">编辑</button>
 					</navigator>
-					<button v-if="dataObj.orderType == 16" class="btn-submit btn-gray" style="width: 260rpx;" @click="confirmPopDom.open()">下架</button>
+					<button v-if="dataObj.orderType == 16||dataObj.orderType == 18" class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
 				</view>
 			</view>
 
@@ -671,7 +671,7 @@
 			display: inline-block;
 
 			&.btn-gray {
-				background: #f8f8f8;
+				background: #FFFFFF;
 				color: #000;
 				border: 1px solid #D8D8D8;
 			}

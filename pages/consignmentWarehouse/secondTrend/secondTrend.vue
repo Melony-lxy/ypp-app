@@ -129,9 +129,10 @@
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
 				<view class="none-pop-title">当前标签暂无库存</view>
-				<view class="none-pop-desc">您可以先入库宝贝再发布，或者直接购买哟～</view>
+				<view class="none-pop-desc">当前标签未开通入库</view>
+				<view class="none-pop-desc">您可以先购买再出售</view>
 				<view class="view-label">
-					<label class="none-pop-btn" @click="clickAdd">添加入库</label>
+					<label class="none-pop-btn" @click="clickAdd">去购买</label>
 				</view>
 				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
 			</view>
@@ -151,7 +152,7 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
-	import { getConsignClosedDayDetail, getConsignCjRecords } from '@/api/publish/publish.js';
+	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
 
 	//发布相关参数
 	const ifPurchase = ref(false);
@@ -323,10 +324,11 @@
 	}
 
 	const clickAdd = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
-		})
-		nonePopRef.value.close()
+		// uni.navigateTo({
+		// 	url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
+		// })
+		nonePopRef.value.close();
+		pagingSecondTrend.value.scrollToBottom();
 	}
 	const clickPublishPurchase = () => {
 		ifPurchase.value = true;
@@ -570,7 +572,6 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
-				inventoryCount.value = obj.userFloatStock;
 				unit.value = obj.unit;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
@@ -623,8 +624,20 @@
 			getConsignCjRecords({
 				consignCategoryId: consignCategoryId.value
 			}).then(res => {
-				console.log("res: " + JSON.stringify(res));
+
 				cjList.value = res.data;
+			})
+
+		} catch (error) {
+			console.log(error);
+		};
+
+		try {
+			queryUserFloatStock({
+				consignCategoryId: consignCategoryId.value
+			}).then(res => {
+				console.log("res: " + JSON.stringify(res));
+				inventoryCount.value = res.data.remainingStock;
 			})
 
 		} catch (error) {
@@ -1063,7 +1076,7 @@
 			.view-label {
 				width: 442rpx;
 				height: 94rpx;
-				margin-top: 56rpx;
+				margin-top: 10rpx;
 				background: linear-gradient(180deg, #FFFDED 0%, #FFB900 37%, #FFB700 100%);
 				border-radius: 48rpx;
 				border: 4rpx solid #FFFFFF;

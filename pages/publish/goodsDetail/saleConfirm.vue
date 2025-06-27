@@ -265,11 +265,11 @@
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
 		if (orderType.value === 18) {
-			uni.navigateTo({
+			uni.redirectTo({
 				url: '/pages/consignmentWarehouse/mySold/mySold'
 			})
 		} else {
-			uni.navigateTo({
+			uni.redirectTo({
 				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
 			})
 		}

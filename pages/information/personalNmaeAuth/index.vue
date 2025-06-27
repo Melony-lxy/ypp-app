@@ -5,19 +5,19 @@
 			<text class="title-text">提交个人信息</text>
 		</view>
 		<view class="view-body">
-			<template v-if="1==1">
+			<template v-if="!Boolean(finishLevel==2||finishLevel==3)">
 				<view class="center-style" style="margin-top: 26rpx;">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">请拍摄并上传身份证</text>
 				</view>
 				<view class="between-style" style="margin-top: 20rpx;">
 					<view class="rx-big-view" @click="clickJumpIdcard(1)">
-						<image src="/static/images/idcard/portrait-placeholder.png" class="image-zw" />
+						<image :src="picPortrait" class="image-zw" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">人像面</text></view>
 					</view>
 					<view class="rx-big-view" @click="clickJumpIdcard(2)">
-						<image src="/static/images/idcard/nation-placeholder.png" class="image-zw" />
+						<image :src="picNation" class="image-zw" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">国徽面</text></view>
 					</view>
@@ -152,16 +152,26 @@
 				</view>
 			</uni-popup>
 		</view>
+		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
+		<!-- <canvas canvas-id="imageCanvas" class="canvas-style"></canvas> -->
 	</view>
 </template>
 
 <script setup>
-	import { ref, computed, onMounted } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
-	import { personalAccountOpeningAndAccountSet, queryRealNameInfo } from '@/api/pay/pay.js';
+	import { ref, computed, onMounted, getCurrentInstance } from 'vue';
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { personalAccountOpeningAndAccountSet, queryRealNameInfo, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	const currentInstance = getCurrentInstance().proxy;
 	import store from '@/store';
 	const phonenumber = computed(() => store.state.user.phonenumber);
 	const finishLevel = computed(() => store.state.user.finishLevel);
+
+	const picPortrait = ref('/static/images/idcard/portrait-placeholder.png');
+	const picNation = ref('/static/images/idcard/nation-placeholder.png');
+	const screenWidth = ref(0);
+	const screenHeight = ref(0);
+	const ifCanvas = ref(false);
 
 	// 获取日期方法
 	const getDate = (type) => {
@@ -193,7 +203,9 @@
 		certValidityType: '0', // 1 长期。 0 短期
 		certBeginDate: '',
 		certEndDate: '',
-		mobileNo: ''
+		mobileNo: '',
+		backSideIDUrl: '',
+		frontSideIDUrl: ''
 	})
 
 	const closePopupCaogao = () => {
@@ -251,11 +263,124 @@
 			url: '/pages/information/enterpriseNmaeAuth/index'
 		})
 	}
+
+	const dealSfzPic = async (obj) => {
+		try {
+			uni.showLoading({
+				title: '正在处理图片...',
+				mask: true
+			});
+
+			// 创建canvas上下文
+			const ctx = uni.createCanvasContext('imageCanvas', currentInstance);
+
+			// 绘制图片到canvas
+			await new Promise((resolve, reject) => {
+				ctx.save();
+				ctx.rotate(270 * Math.PI / 180);
+				ctx.translate(-obj.screenWidth, 0);
+				ctx.drawImage(obj.tempPic, 0, 0, obj.screenWidth, obj.screenHeight);
+				ctx.restore();
+
+				ctx.draw(false, () => {
+					resolve();
+				});
+			});
+
+			// 从canvas导出图片
+			const canvasResult = await new Promise((resolve, reject) => {
+				uni.canvasToTempFilePath({
+					x: obj.top,
+					y: obj.left,
+					width: obj.sfzHeight,
+					height: obj.sfzWidth,
+					destWidth: obj.sfzHeight,
+					destHeight: obj.sfzWidth,
+					canvasId: 'imageCanvas',
+					success: resolve,
+					fail: reject
+				});
+			});
+			console.log("canvasResult: " + JSON.stringify(canvasResult));
+
+			// 上传到云端
+			const cloudUrl = await uploadToCloud(canvasResult.tempFilePath);
+			console.log("cloudUrl: " + cloudUrl);
+
+			// 根据照片类型处理
+			if (obj.photoType == 1) {
+				// 人像面
+				picPortrait.value = cloudUrl;
+				addForm.value.frontSideIDUrl = cloudUrl;
+
+				// 识别身份证信息
+				const recognitionResult = await frontSideIDRecognition({ url: cloudUrl });
+				console.log("recognitionResult1: " + JSON.stringify(recognitionResult));
+				if (recognitionResult.data) {
+					addForm.value.certNo = recognitionResult.data.certNo || '';
+					addForm.value.name = recognitionResult.data.name || '';
+				}
+
+				uni.showToast({
+					title: '人像面识别完成',
+					icon: 'success'
+				});
+
+			} else if (obj.photoType == 2) {
+				// 国徽面
+				picNation.value = cloudUrl;
+				addForm.value.backSideIDUrl = cloudUrl;
+
+				// 识别身份证信息
+				const recognitionResult = await backSideIDRecognition({ url: cloudUrl });
+				console.log("recognitionResult2: " + JSON.stringify(recognitionResult));
+				if (recognitionResult.data) {
+					addForm.value.certValidityType = recognitionResult.data.certValidityType || '0';
+					addForm.value.certBeginDate = recognitionResult.data.certBeginDate || '';
+					addForm.value.certEndDate = recognitionResult.data.certEndDate || '';
+				}
+
+				uni.showToast({
+					title: '国徽面识别完成',
+					icon: 'success'
+				});
+			}
+
+		} catch (error) {
+			console.error('处理身份证图片失败:', error);
+
+			// 显示错误提示
+			uni.showToast({
+				title: '图片处理失败，请重试',
+				icon: 'error'
+			});
+
+		} finally {
+			// 隐藏加载提示
+			uni.hideLoading();
+		}
+	};
+
+
+
 	onMounted(() => {
-		// popupCaogao.value.open();
-		// popupBaocun.value.open();
-	});
+		// let obj = {
+		// 	"screenWidth": 360,
+		// 	"screenHeight": 800,
+		// 	"sfzWidth": 244,
+		// 	"sfzHeight": 381,
+		// 	"tempPic": "/static/images/idcard/test.jpg",
+		// 	"left": 58,
+		// 	"top": 209.5
+		// }
+		// dealSfzPic(obj);
+	})
 	onLoad(() => {
+		const systemInfo = uni.getSystemInfoSync();
+		console.log("systemInfo:", JSON.stringify(systemInfo));
+		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
+		uni.$on('dealSfzPic', dealSfzPic)
 		queryRealNameInfo().then(res => {
 			console.log(JSON.stringify(res))
 			let realNameInfoVO = res.data.realNameInfoVO;
@@ -272,6 +397,9 @@
 			}
 		})
 	});
+	onUnload(() => {
+		// uni.$off('dealSfzPic', dealSfzPic);
+	})
 </script>
 
 <style scoped lang="scss">
@@ -290,6 +418,16 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+	}
+
+	.canvas-style {
+		position: fixed;
+		// border: 1rpx solid red;
+		left: 0;
+		top: 0;
+		z-index: -999;
+		// width: 1000px;
+		// height: 1000px;
 	}
 
 	.container {
