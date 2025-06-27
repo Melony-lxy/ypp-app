@@ -100,6 +100,10 @@
 					</view>
 				</view>
 				<view class="item-row">
+					<view class="label">最小确认数量</view>
+					<view class="value"><text class="value">{{ dataObj.minimumConfirmationQuantity||1 }}</text>{{ dataObj.unit ? dataObj.unit : '张' }}</view>
+				</view>
+				<view class="item-row">
 					<view class="label">保证金</view>
 					<view class="value orange">
 						<block v-if="dataObj.needTradeMargin"><text class="unit">¥</text><text class="value">{{ marginAmount }}</text></block>
@@ -196,9 +200,9 @@
 		const _obj = res.data
 		// dataObj.value.minimumConfirmationQuantity=2
 		// dataObj.value.identifyQuantity=10
-		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		maxConfirmationQuantity.value = dataObj.value.souvenirCoinNumber || dataObj.value.identifyQuantity || 0
+		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 1
+		maxConfirmationQuantity.value = dataObj.value.souvenirCoinNumber || dataObj.value.identifyQuantity || 1
 		if (!dataObj.value.transactionUnitPrice) {
 			dataObj.value.transactionUnitPrice = (dataObj.value.totalSellingPrice / dataObj.value.souvenirCoinNumber).toFixed(2) || 0
 		}
