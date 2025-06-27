@@ -35,7 +35,7 @@
 						</view>
 
 						<view class="sub-info">
-							总数量:{{dataObj.identifyQuantity}}{{dataObj.unit}}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{dataObj.transactionUnitPrice}}
+							总数量:{{ dataObj.souvenirCoinNumber || dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}&nbsp;&nbsp;&nbsp;&nbsp;单价:¥{{ dataObj.transactionUnitPrice }}
 						</view>
 						<view class="price"><text class="unit">总价: </text><text class="value">¥{{ dataObj.totalSellingPrice }}</text></view>
 					</view>
@@ -96,7 +96,7 @@
 							<view>{{identifyQuantity}}</view>
 							<image :src="`/static/images/consignmentWarehouse/add${identifyQuantity>=maxConfirmationQuantity?'-none':''}.png`" @click="clickAdd()"></image>
 						</view>
-						<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
+						<text style="margin-left: 20rpx;">{{ dataObj.unit ? dataObj.unit : '张' }}</text>
 					</view>
 				</view>
 				<view class="item-row">
@@ -198,7 +198,10 @@
 		// dataObj.value.identifyQuantity=10
 		identifyQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
 		minimumConfirmationQuantity.value = dataObj.value.minimumConfirmationQuantity || 0
-		maxConfirmationQuantity.value = dataObj.value.identifyQuantity || 0
+		maxConfirmationQuantity.value = dataObj.value.souvenirCoinNumber || dataObj.value.identifyQuantity || 0
+		if (!dataObj.value.transactionUnitPrice) {
+			dataObj.value.transactionUnitPrice = (dataObj.value.totalSellingPrice / dataObj.value.souvenirCoinNumber).toFixed(2) || 0
+		}
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], orderType, productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
