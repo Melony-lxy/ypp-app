@@ -322,6 +322,14 @@ export function queryTrackingMapView(data) {
 	})
 }
 
+//交易列表
+export function storageJyOrderList(data) {
+	return request({
+		url: '/order/order/storageOrderList',
+		method: 'post',
+		data: data
+	})
+}
 //保存仓库订单
 export function saveWarehouseOrder(data) {
 	return request({
