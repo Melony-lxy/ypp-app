@@ -80,7 +80,7 @@
 							<text style="color: #FF5500;">¥{{item.amount}}</text>
 						</view>
 						<view class="view-button-box">
-							<label class="loong-label" @click="clickRecord">查看记录</label>
+							<label class="loong-label" @click="clickRecord(item?.consignStockDetailWrapper?.consignStockDetailDTOList[0]?.productCategoryId)">查看记录</label>
 							<label class="loong-label-yellow" @click="clickDetail">查看详情</label>
 						</view>
 					</view>
@@ -142,9 +142,9 @@
 			url: '/pages/consignmentWarehouse/productTagList/productTagList'
 		})
 	}
-	const clickRecord = () => {
+	const clickRecord = (productCategoryId) => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/record/record'
+			url: `/pages/consignmentWarehouse/record/record?productCategoryId=${productCategoryId}`
 		})
 	}
 

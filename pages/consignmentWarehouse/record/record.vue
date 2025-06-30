@@ -10,13 +10,13 @@
 					<view :class="xuanType===0?'view-xuan-name':'view-no-xuan-name'">入库记录</view>
 					<view :class="xuanType===0?'view-yellow':'view-no-yellow'"></view>
 				</view>
-				<view class="view-xuan-box" @click="checkTab(1)">
-					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
-					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
-				</view>
 				<view class="view-xuan-box" @click="checkTab(2)">
 					<view :class="xuanType===2?'view-xuan-name':'view-no-xuan-name'">交易记录</view>
 					<view :class="xuanType===2?'view-yellow':'view-no-yellow'"></view>
+				</view>
+				<view class="view-xuan-box" @click="checkTab(1)">
+					<view :class="xuanType===1?'view-xuan-name':'view-no-xuan-name'">提货记录</view>
+					<view :class="xuanType===1?'view-yellow':'view-no-yellow'"></view>
 				</view>
 			</view>
 		</view>
@@ -28,7 +28,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" v-if="xuanType===0" @click="jumpRecordInDetail(item.publishId)">
+				<view class="view-record-box" v-if="xuanType===0">
 					<view style="display: flex;">
 						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
@@ -57,7 +57,7 @@
 						<label v-if="[49,50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
+				<view class="view-record-box" v-if="xuanType===1">
 					<view style="display: flex;">
 						<image class="image-ls" :src="item.firstItemImageUrl"></image>
 						<view style="display: flex; flex-direction: column;">
@@ -79,6 +79,23 @@
 						<label v-if="[61,65].includes(item.consignStatus)" class="label-yellow">完成提货</label>
 						<label v-if="[63,65,67].includes(item.consignStatus)" class="label-yellow" @click="jumpLogistics">查看物流</label>
 						<label v-if="[60].includes(item.consignStatus)" class="label-white">重新预约</label>
+					</view>
+				</view>
+				<view class="view-record-box" v-if="xuanType===2">
+					<view style="display: flex;">
+						<image class="image-ls" :src="item.itemImageUrl"></image>
+						<view style="display: flex; flex-direction: column; flex: 1;">
+							<view class="view-black">{{item.productName}}</view>
+							<view class="between-style">
+								<view class="view-grey">标签:{{dealLabelInfos(item.labelInfos)}}</view>
+								<view :class="item.isBuyer?'view-shul-red':'view-shul-green'">数量:{{item.isBuyer?'+':'-'}}{{item.quantity}}{{item.orderUnit}}</view>
+							</view>
+							<view class="between-style">
+								<view class="view-grey">单价:¥{{(item.total/item.quantity).toFixed(2)}}</view>
+								<view class="view-jine">总金额:¥{{item.total}}</view>
+							</view>
+							<view class="view-little-grey">{{item.finishTime}}</view>
+						</view>
 					</view>
 				</view>
 			</view>
@@ -114,12 +131,13 @@ consignStatus
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery } from '@/api/publish/publish.js';
-	import { saveWarehouseOrder } from '@/api/order/order.js';
+	import { saveWarehouseOrder, storageJyOrderList } from '@/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
-	import { toast } from "@/utils/common";
+	import { toast, dealLabelInfos } from "@/utils/common";
 	const xuanType = ref(0);
 	const pagingRecord = ref(null);
 	const dataList = ref([]);
+	const productCategoryId = ref('');
 
 	//支付编码相关
 	const orderCode = ref(0);
@@ -246,6 +264,11 @@ consignStatus
 		} else if (xuanType.value == 1) {
 			pagingRecord.value.completeByNoMore([], true);
 		} else if (xuanType.value == 2) {
+			storageJyOrderList({ productId: productCategoryId.value, pageNum: pageNo, pageSize: pageSize }).then(res => {
+				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
+			}).catch(res => {
+				pagingRecord.value.complete(false);
+			});
 			pagingRecord.value.completeByNoMore([], true);
 		}
 	}
@@ -253,6 +276,9 @@ consignStatus
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
+	onLoad((options) => {
+		productCategoryId.value = options.productCategoryId || ''
+	})
 </script>
 
 <style scoped lang="scss">
@@ -374,6 +400,27 @@ consignStatus
 					border-radius: 12rpx;
 					// border: 1rpx solid;
 					margin-right: 16rpx;
+				}
+
+				.view-shul-red {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #FF5500;
+					line-height: 26rpx;
+				}
+
+				.view-shul-green {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #29C96E;
+					line-height: 26rpx;
+				}
+
+				.view-jine {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
 				}
 
 				.view-black {
