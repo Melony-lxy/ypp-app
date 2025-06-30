@@ -125,11 +125,6 @@
 					<view class="title-h1" style="margin-bottom: 20rpx;">鉴定机构</view>
 					<BanknoteEvaluate :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 				</view>
-				<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType !== 8">
-					<view class="title-h1">添加图片详情</view>
-					<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx; margin-top: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
-					<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
-				</view>
 			</template>
 
 			<view class="section-card" style="padding-bottom: 40rpx;">
@@ -290,7 +285,7 @@
 				<custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
 			</view>
 
-			<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 8">
+			<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType!=0">
 				<view class="title-h1">添加图片详情</view>
 				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 				<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
@@ -537,25 +532,21 @@
 			const isCoinSet = specItemList[0].coinSet
 			normalOtherData.value.unit = (isCoinSet || specItemList.length > 1) ? '套' : '枚'
 		}
-		formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
 		formData.value.productName = obj.name
-		formData.value.productCategoryType = obj.type || ''
 		publishGoldCoinObj.value = JSON.parse(JSON.stringify(obj))
-		delete publishGoldCoinObj.value.id
 	}
 	const coinCallBackArgListMethod = (list) => {
 		publishGoldCoinObj.value.specItemList = JSON.parse(JSON.stringify(list))
 	}
-	const categoryChange = (type) => {
-		console.log("type: " + JSON.stringify(type));
-		tabCategoryType.value = type
-		if (type === 'paper_money') {
-			formData.value.productCategoryId = ''
-			formData.value.productCategoryType = ''
-		} else {
-			selectTagsList.value = [];
-			formData.value.productCategoryId = BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code;
-		}
+	const categoryChange = (obj) => {
+		tabCategoryType.value = obj.code
+		formData.value.productCategoryId = obj.productCategoryId;
+		formData.value.productCategoryType = obj.code;
+
+		selectTagsList.value = [];
+		formData.value.consecutiveNumType = ''
+		formData.value.appraisalInstitutionId = ''
+		formData.value.appraisalInstitutionName = ''
 		formData.value.productName = ''
 	}
 
@@ -711,7 +702,7 @@
 			url: `/pages/common/webview/index?title=${title}&url=${site.url}`
 		})
 	}
-	
+
 	const handleQuantityInput = (e) => {
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
@@ -722,7 +713,7 @@
 		value = value.replace(/[^\d]/g, '')
 		normalOtherData.value.minimumConfirmationQuantity = value
 	}
-	
+
 
 	// 必填项校验
 	const formDataVerificationA = () => {
@@ -787,8 +778,8 @@
 
 	//新建
 	const submitHandle = async () => {
-		const verResult = formDataVerificationA()
-		if (!verResult) return
+		// const verResult = formDataVerificationA()
+		// if (!verResult) return
 		const _id = id.value
 		let params = {
 			...formData.value,
@@ -811,33 +802,36 @@
 				params.numbers = recognitionNumbers.value
 				params.labelInfos = JSON.stringify(selectTagsList.value)
 			}
-			if (formData.value.productCategoryId === BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code) {
+			if (formData.value.productCategoryId === BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code || formData.value.productCategoryId === BanknoteCaregoryEnum.COMMON_GOLD_SILVER_COINS_GENERAL.code) {
 				params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 			}
 
-			isLoading.value = true
-			uni.showLoading({ title: '', mask: true })
-			const res = id.value ? await updateNormalPublishPackage(params).catch(() => {
-				isLoading.value = false
-				uni.hideLoading()
-			}) : await saveNormalPublishPackage(params).catch(() => {
-				isLoading.value = false
-				uni.hideLoading()
-			})
-			if (res.code !== 200) return
-			submitAfter(res.data.publishOrderId || res.data)
+			// isLoading.value = true
+			// uni.showLoading({ title: '', mask: true })
+			// const res = id.value ? await updateNormalPublishPackage(params).catch(() => {
+			// 	isLoading.value = false
+			// 	uni.hideLoading()
+			// }) : await saveNormalPublishPackage(params).catch(() => {
+			// 	isLoading.value = false
+			// 	uni.hideLoading()
+			// })
+			// if (res.code !== 200) return
+			// submitAfter(res.data.publishOrderId || res.data)
+			console.log("params: \n" + JSON.stringify(params, null, 2));
 		} else { //打包发布
-			isLoading.value = true
-			uni.showLoading({ title: '', mask: true })
-			const res = id.value ? await updatePublishPackage(params).catch(() => {
-				isLoading.value = false
-				uni.hideLoading()
-			}) : await savePublishPackage({ ...params, ...initParams.value }).catch(() => {
-				isLoading.value = false
-				uni.hideLoading()
-			})
-			if (res.code !== 200) return
-			submitAfter()
+			// isLoading.value = true
+			// uni.showLoading({ title: '', mask: true })
+			// const res = id.value ? await updatePublishPackage(params).catch(() => {
+			// 	isLoading.value = false
+			// 	uni.hideLoading()
+			// }) : await savePublishPackage({ ...params, ...initParams.value }).catch(() => {
+			// 	isLoading.value = false
+			// 	uni.hideLoading()
+			// })
+			// if (res.code !== 200) return
+			// submitAfter()
+			console.log("params: " + JSON.stringify({ ...params, ...initParams.value }));
+
 		}
 	}
 

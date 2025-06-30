@@ -29,7 +29,7 @@
 						</view>
 					</view>
 				</view>
-				<view class="title-h3" style="margin-bottom: 8rpx;">
+				<view class="title-h3" style="margin-bottom: 8rpx;" v-if="showZs">
 					证书情况
 					<view class="certificate-tab">
 						<view class="radio-cell" v-for="cf in sameCertificateList" :class="(formData.hasCertificate === cf.value) && 'active'" @click="hasCertificateChange(cf)">{{ cf.name }}</view>
@@ -39,7 +39,7 @@
 					<view style="margin: 8rpx 0 28rpx;"><label class="check-box" :class="formData.sameCertificate && 'active'" @click="formData.sameCertificate = !formData.sameCertificate"><text class="check-icon"></text>套内各币同号</label></view>
 					<!-- <input class="input" v-model="formData.certificateNo" placeholder="请输入证书编号"> -->
 					<view v-for="(cf,_i) in addCertificateList" style="margin-bottom: 24rpx;">
-						<uni-easyinput v-model="cf.name" class="input" :inputBorder="false" @clear="clearRow(_i)" clearable placeholder="请输入证书编号"></uni-easyinput>
+						<uni-easyinput v-model="cf.name" class="input" primaryColor="#FFC400" :inputBorder="false" @clear="clearRow(_i)" clearable placeholder="请输入证书编号"></uni-easyinput>
 					</view>
 
 					<view class="addCertificateBtn" @click="newCertificate"><text class="icon">+</text>添加证书</view>
@@ -84,6 +84,8 @@
 	const SecondPackageList = ref(null) //第二级
 	const packageRatingList = ref(null) //第三级
 
+	const showZs = ref(true);
+
 	const formData = ref({
 		packageType: '', // 封装类型：0=无封装；1=封装；2=评级
 		packageCompanyId: '', // 封装公司Id
@@ -107,9 +109,9 @@
 			addCertificateList.value = []
 		}
 	}
-	const openPop = (v) => {
+	const openPop = (v, ifShowZs) => {
 		formData.value = { ...formData.value, ...v }
-
+		showZs.value = ifShowZs;
 		console.log("formData.value: " + JSON.stringify(formData.value));
 		if (formData.value.certificateNo) {
 			addCertificateList.value = formData.value.certificateNo.split('、').map(name => {
@@ -265,16 +267,50 @@
 		}
 
 		.input {
-			background-color: #F8F8F8;
-			border-radius: 12rpx;
+			// background-color: #F8F8F8;
+			// border-radius: 12rpx;
 			height: 82rpx;
 			padding: 6rpx 0;
 
+			// ::v-deep {
+			// 	.input-placeholder {
+			// 		font-weight: 400;
+			// 		font-size: 26rpx;
+			// 		color: #ABABAB;
+			// 	}
+			// }
+
 			::v-deep {
-				.input-placeholder {
+				.uni-input-input {
+					height: 82rpx;
+					margin: 0;
+				}
+
+				.uni-easyinput__content-input {
+					padding-left: 30rpx !important;
+				}
+
+				.uni-easyinput__content {
+					background: #F8F8F8 !important;
+					// border-radius: 52rpx;
+					border-radius: 12rpx;
+					height: 82rpx;
+				}
+
+				.uni-input-placeholder {
+					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 26rpx;
-					color: #ABABAB;
+					color: #C2C2C2;
+					line-height: 40rpx;
+					margin-left: 20rpx;
+				}
+
+				.uni-input-input {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 26rpx;
+					line-height: 28rpx;
 				}
 			}
 		}

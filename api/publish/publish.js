@@ -169,6 +169,13 @@ export function goldCoinCategory(data) {
 		data
 	})
 }
+export function commonGoldCoinCategory(data) {
+	return request({
+		url: `publish/publish/commoncoins/goldCoinCategory?year=${data.year}`,
+		method: 'post',
+		data
+	})
+}
 //封装类型
 export function goldCoinPackageType(data) {
 	return request({

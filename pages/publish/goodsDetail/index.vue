@@ -457,7 +457,7 @@
 		orderType.value = res.data.orderType
 		if (res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
 			const jsonData = JSON.parse(res.data.labelInfos)
-			if (_orderType == 8 || _orderType == 16) {
+			if (_orderType == 8) {
 				const { tagName, spec } = jsonData
 				dataObj.value.labelInfos = [{ id: '', name: tagName }, { id: '', name: spec }]
 			} else if (_orderType == 9) {
@@ -475,7 +475,7 @@
 		_specItemList.forEach(item => {
 			if (item.imageUrl) imageUrls.push(item.imageUrl)
 		})
-		if (_orderType == 8 || _orderType == 16) {
+		if (_orderType == 8) {
 			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
 			imageUrls = [imgUrl]
 		}

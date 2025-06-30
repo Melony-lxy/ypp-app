@@ -1,7 +1,7 @@
 <template>
 	<view class="view-classification">
 		<view class="view-rate-big">
-			<view class="label-common-big-box" @click="checkCategory(item.code)" v-for="(item, index) in categoryList" :key="index">
+			<view class="label-common-big-box" @click="checkCategory(item.code,item.productCategoryId)" v-for="(item, index) in categoryList" :key="index">
 				<label class="label-common-big" :class="currentCode === item.code ? 'label-rate-selected' : 'label-rate'">{{ item.name }}</label>
 				<image v-if="currentCode === item.code" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 			</view>
@@ -58,6 +58,42 @@
 				</view>
 			</view>
 		</view>
+		<view class="view-content-jin" v-if="currentCode === 'common_coin'">
+			<view class="between-style" style="margin-bottom: 30rpx;">
+				<text class="text-gjsxz">普通金属纪念币选择</text>
+				<view class="between-style" @click="selectSouvenir" v-if="props.operateType=='add'&&specItemShowList&&specItemShowList.length>0">
+					<text class="text-ghsp">更换商品</text>
+					<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+				</view>
+			</view>
+			<view class="view-tjsp" v-if="!specItemShowList||specItemShowList.length==0" @click="selectSouvenir">
+				<text class="text-tjsp">添加商品</text>
+				<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+			</view>
+			<view v-else>
+				<view class="view-jb-box" v-for="(item,index) in specItemShowList">
+					<image class="image-coin-pic" mode="aspectFit" :src="item.imageUrl"></image>
+					<view class="view-nr">
+						<view class="view-jnbmc">{{item.specificationsName}}</view>
+						<view class="row-center-style" v-if="props.operateType=='add'&&!item.packageType && item.packageType !== 0" @click="openCertificate(item,index)">
+							<text class="text-zzzs">请选择装帧类型</text>
+							<image src="/static/images/head/brown_kuozhan.png" style="width: 16rpx; height: 24rpx; margin-left: 4rpx;"></image>
+						</view>
+						<view class="view-zs-box" v-if="item.packageType || item.packageType === 0" @click="openCertificate(item,index)">
+							<view style="margin-right: 16rpx;flex-grow: 0; flex-shrink: 0;">
+								<view class="text-grey">装帧类型</view>
+								<view class="text-black">{{ MAP_TYPE[item.packageType] }}</view>
+							</view>
+							<view style="margin-right: 16rpx;flex-grow: 0; flex-shrink: 0;">
+								<view class="text-grey">评级级别</view>
+								<view class="text-black">{{ item.packageType == 1 ? item.packageCompany : item.packageRating }}</view>
+							</view>
+							<image v-if="props.operateType=='add'" src="/static/images/mine/extend-light-grey.png" style="width: 16rpx; height: 24rpx; flex-grow: 0; flex-shrink: 0;"></image>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
 		<BindingCertificate ref="bindingCertificateDom" @callBack="updateCoinArgList" />
 	</view>
 </template>
@@ -67,6 +103,7 @@
 	import { onLoad, onUnload, onShow } from "@dcloudio/uni-app";
 	import { getMoneyItemList } from '@/api/product/select.js';
 	import BindingCertificate from './BindingCertificate.vue';
+	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 
 	const props = defineProps({
 		classificationId: {
@@ -91,8 +128,13 @@
 		2: '评级'
 	});
 
-	const categoryList = ref([{ name: '纸币', code: 'paper_money' }, { name: '贵金属纪念币', code: 'gold_coin' }]);
+	const categoryList = ref([
+		{ name: '纸币', code: 'paper_money', productCategoryId: '' },
+		{ name: '贵金属纪念币', code: 'gold_coin', productCategoryId: BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code },
+		{ name: '普通金属纪念币', code: 'common_coin', productCategoryId: BanknoteCaregoryEnum.COMMON_GOLD_SILVER_COINS_GENERAL.code }
+	]);
 	const currentCode = ref('');
+	const showZs = ref(true);
 
 	const bindingCertificateDom = ref('');
 	const specItemIndex = ref(0);
@@ -105,17 +147,22 @@
 	const coinInfo = ref({});
 	const specItemShowList = ref([]);
 
-	const checkCategory = (code) => {
+	const checkCategory = (code, productCategoryId) => {
 		console.log("code: " + JSON.stringify(code));
 		if (props.operateType == 'upadte') return;
 		if (currentCode.value == code) return;
 		currentCode.value = code;
-		if (code === 'gold_coin') {
-			biaoqian3.value = [];
-			selectedLabelIndex2.value = '';
-			selectedLabelIndex3.value = '';
+
+		dealCoinInfo({});
+		biaoqian3.value = [];
+		selectedLabelIndex2.value = '';
+		selectedLabelIndex3.value = '';
+		if (currentCode.value == 'gold_coin') {
+			showZs.value = true;
+		} else if (currentCode.value == 'common_coin') {
+			showZs.value = false;
 		}
-		emits('tabChange', code)
+		emits('tabChange', { code, productCategoryId })
 	};
 
 	const clickClass2 = (index) => {
@@ -133,7 +180,7 @@
 	//选择证书
 	const openCertificate = (item, index) => {
 		if (props.operateType == 'update') return;
-		bindingCertificateDom.value.openPop(item);
+		bindingCertificateDom.value.openPop(item, showZs.value);
 		specItemIndex.value = index;
 	};
 	const updateCoinArgList = (obj) => {
@@ -156,7 +203,7 @@
 	//选择金币类型
 	const selectSouvenir = () => {
 		uni.navigateTo({
-			url: '/pages/publish/myPublish/souvenirCoin'
+			url: `/pages/publish/myPublish/souvenirCoin?coinType=${currentCode.value}`
 		})
 	};
 	const dealCoinInfo = (obj) => {
@@ -173,6 +220,9 @@
 		} else if (props.tabCategoryType == 'gold_coin') {
 			categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
 			currentCode.value = 'gold_coin';
+		} else if (props.tabCategoryType == 'common_coin') {
+			categoryList.value = [{ name: '普通金属纪念币', code: 'common_coin' }];
+			currentCode.value = 'common_coin';
 		} else {};
 
 		if (props.tabCategoryType == 'paper_money' || props.tabCategoryType == 'all') {
@@ -193,8 +243,6 @@
 					}
 				}
 			});
-		} else if (props.tabCategoryType == 'gold_coin') {
-
 		}
 	});
 
@@ -203,7 +251,6 @@
 	})
 
 	const setCoinList = (list) => {
-		console.log("------------------------近俩了 ");
 		currentCode.value = 'gold_coin';
 		categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
 		specItemShowList.value = [...list];

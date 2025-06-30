@@ -17,7 +17,10 @@ export const BanknoteCaregoryEnum = {
 		code: 'dc2456b4c0c246eeadfa8161e394f96a',
 		info: '金银币泛指大类',
 	},
-
+	COMMON_GOLD_SILVER_COINS_GENERAL: {
+		code: 'dc2456b4c0c246eeadfa8161e394f97a',
+		info: '普通金银币泛指大类',
+	},
 
 	CHINA_50_YEAR_BANKNOTE: {
 		code: '025631c2164849b2b6cea6b2b9200a97',
