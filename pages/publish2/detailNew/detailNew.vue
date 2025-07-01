@@ -187,7 +187,7 @@
 					<view class="value">
 						<view class="radio-box">
 							<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-							<template v-if="![8,16].includes(orderType)">
+							<template v-if="![8].includes(orderType)">
 								<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
 								<text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
 							</template>
@@ -491,7 +491,7 @@
 
 	//保证金总金额 总价金额*保证金档数
 	const marginTotal = computed(() => {
-		return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
+		return Number(((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0).toFixed(2))
 	})
 
 	const clickBack = () => {
@@ -725,19 +725,20 @@
 		const MAX_DAY = 3 * 30
 		let periodErrorMsg = ''
 
-		if (orderType.value == 1 || orderType.value == 4) {
+		if (orderType.value == 1 || orderType.value == 4 || orderType.value == 8) {
 			// 普通发布订单
 			_MUST_MAP_list = [
 				{ value: productCategoryId, msg: '请选择分类' },
 				//tabCategoryType.value === 'paper_money'
-				{ value: tabCategoryType.value === 'paper_money' ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
-				{ value: (tabCategoryType.value === 'paper_money') ? pictureDetails : true, msg: '请上传图片' },
+				{ value: tabCategoryType.value === 'paper_money' ? true : (publishGoldCoinObj.value && Object.keys(publishGoldCoinObj.value).length > 0), msg: '请添加纪念币商品' },
+				{ value: (tabCategoryType.value === 'paper_money' && orderType.value !== 8) ? pictureDetails : true, msg: '请上传图片' },
 				{ value: productName, msg: '请输入商品名称' },
 				{ value: unit, msg: '请选择单位' },
 				{ value: transactionUnitPrice, msg: '请输入单价' },
 				{ value: typeof(transactionUnitPrice) === 'number', msg: '请输入正确的单价' },
 				{ value: identifyQuantity, msg: '请输入数量' },
 				{ value: minimumConfirmationQuantity, msg: '请输入最小数量' },
+				{ value: identifyQuantity * 1 >= minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
 				{ value: productName, msg: '' },
 				{ value: agreeMarginRules, msg: '请同意保证金规则' },
 				{ value: (formData.value.currentCargoStatus == 1) ? (formData.value.lastSentDays || formData.value.lastSentDate) : true, msg: '请输入预售最晚发货天数或时间' },
@@ -778,8 +779,8 @@
 
 	//新建
 	const submitHandle = async () => {
-		// const verResult = formDataVerificationA()
-		// if (!verResult) return
+		const verResult = formDataVerificationA()
+		if (!verResult) return
 		const _id = id.value
 		let params = {
 			...formData.value,
@@ -806,30 +807,30 @@
 				params.publishGoldCoinItemDTOList = [publishGoldCoinObj.value]
 			}
 
-			// isLoading.value = true
-			// uni.showLoading({ title: '', mask: true })
-			// const res = id.value ? await updateNormalPublishPackage(params).catch(() => {
-			// 	isLoading.value = false
-			// 	uni.hideLoading()
-			// }) : await saveNormalPublishPackage(params).catch(() => {
-			// 	isLoading.value = false
-			// 	uni.hideLoading()
-			// })
-			// if (res.code !== 200) return
-			// submitAfter(res.data.publishOrderId || res.data)
+			isLoading.value = true
+			uni.showLoading({ title: '', mask: true })
+			const res = id.value ? await updateNormalPublishPackage(params).catch(() => {
+				isLoading.value = false
+				uni.hideLoading()
+			}) : await saveNormalPublishPackage(params).catch(() => {
+				isLoading.value = false
+				uni.hideLoading()
+			})
+			if (res.code !== 200) return
+			submitAfter(res.data.publishOrderId || res.data)
 			console.log("params: \n" + JSON.stringify(params, null, 2));
 		} else { //打包发布
-			// isLoading.value = true
-			// uni.showLoading({ title: '', mask: true })
-			// const res = id.value ? await updatePublishPackage(params).catch(() => {
-			// 	isLoading.value = false
-			// 	uni.hideLoading()
-			// }) : await savePublishPackage({ ...params, ...initParams.value }).catch(() => {
-			// 	isLoading.value = false
-			// 	uni.hideLoading()
-			// })
-			// if (res.code !== 200) return
-			// submitAfter()
+			isLoading.value = true
+			uni.showLoading({ title: '', mask: true })
+			const res = id.value ? await updatePublishPackage(params).catch(() => {
+				isLoading.value = false
+				uni.hideLoading()
+			}) : await savePublishPackage({ ...params, ...initParams.value }).catch(() => {
+				isLoading.value = false
+				uni.hideLoading()
+			})
+			if (res.code !== 200) return
+			submitAfter()
 			console.log("params: " + JSON.stringify({ ...params, ...initParams.value }));
 
 		}
@@ -852,7 +853,7 @@
 			if (id.value) {
 				uni.navigateBack({ delta: 1 })
 			} else {
-				uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+				uni.redirectTo({ url: '/pages/publish/myPublish/publishSuccess' })
 			}
 		}
 	}
@@ -908,10 +909,10 @@
 			formData.value[key] = data[key]
 		}
 		_tradingMarginRatio.value = data.tradingMarginRatio * 100
-		if (data.labelInfos && ![8, 16].includes(orderType.value)) {
+		if (data.labelInfos && ![8].includes(orderType.value)) {
 			selectTagsList.value = JSON.parse(data.labelInfos)
 		}
-		if ([1, 4, 8, 16].includes(orderType.value)) {
+		if ([1, 4, 8].includes(orderType.value)) {
 			const { identifyQuantity, transactionUnitPrice, unit, minimumConfirmationQuantity } = data
 			normalOtherData.value.identifyQuantity = identifyQuantity
 			normalOtherData.value.transactionUnitPrice = transactionUnitPrice
@@ -920,7 +921,7 @@
 
 			currentCargoIndex.value = (data.lastSentDate) ? 1 : 0
 		}
-		if ([8, 16].includes(orderType.value)) {
+		if ([8].includes(orderType.value)) {
 			const _labelInfos = JSON.parse(data.labelInfos)
 			const name = _labelInfos.tagName || _labelInfos.name || ''
 			_markInfo.value = `${name}、${_labelInfos.spec}`
@@ -937,11 +938,12 @@
 			}
 		}
 		if (orderType.value == 4) {
-			tabCategoryType.value = 'gold_coin'
+			tabCategoryType.value = data.productCategoryType
+			console.log("tabCategoryType.value: " + JSON.stringify(tabCategoryType.value));
 			const _publishGoldCoinObj = data.publishGoldCoinItemDTOList[0]
 			publishGoldCoinObj.value = _publishGoldCoinObj
 			if (ordinaryPBRef.value) {
-				ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
+				ordinaryPBRef.value.setCoinList(tabCategoryType.value, [..._publishGoldCoinObj.specItemList])
 			}
 		}
 		if ([1, 8].includes(orderType.value)) {
@@ -1037,7 +1039,7 @@
 
 			nextTick(() => {
 				if (ordinaryPBRef.value) {
-					ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
+					ordinaryPBRef.value.setCoinList('gold_coin', [..._publishGoldCoinObj.specItemList])
 				}
 			})
 

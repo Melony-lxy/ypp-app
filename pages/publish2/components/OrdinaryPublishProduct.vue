@@ -250,9 +250,13 @@
 		uni.$off('getCoinInfo')
 	})
 
-	const setCoinList = (list) => {
-		currentCode.value = 'gold_coin';
-		categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
+	const setCoinList = (type, list) => {
+		currentCode.value = type;
+		if (currentCode.value == 'gold_coin') {
+			categoryList.value = [{ name: '贵金属纪念币', code: 'gold_coin' }];
+		} else if (currentCode.value == 'common_coin') {
+			categoryList.value = [{ name: '普通金属纪念币', code: 'common_coin' }];
+		}
 		specItemShowList.value = [...list];
 	}
 

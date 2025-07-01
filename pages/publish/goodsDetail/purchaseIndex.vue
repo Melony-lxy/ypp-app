@@ -60,7 +60,7 @@
 						<image src="/static/images/information/offShelf.png" mode="widthFix"></image>
 					</view>
 					<view class="finished-mark" v-if="dataObj.orderStatus === 3">
-						<image src="/static/images/information/salesOver.png" mode="widthFix"></image>
+						<image src="/static/images/information/buyOver.png" mode="widthFix"></image>
 					</view>
 				</template>
 				<view class="row">
@@ -203,7 +203,7 @@
 			</view>
 
 			<view class="fixed-bottom" v-if="dataObj.orderStatus === 3">
-				<button class="btn-disabled">已售罄</button>
+				<button class="btn-disabled">已购得</button>
 			</view>
 		</template>
 
@@ -452,8 +452,8 @@
 		dataObj.value = _obj
 		const { productCategoryType, productCategoryId, labelInfos, userId } = _obj
 		const { specItemList } = _obj
-		tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
-		if (productCategoryType === 'gold_coin') {
+		tabCategoryType.value = productCategoryType
+		if (productCategoryType === 'gold_coin' || productCategoryType === 'common_coin') {
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {
