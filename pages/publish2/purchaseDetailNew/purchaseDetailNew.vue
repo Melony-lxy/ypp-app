@@ -48,7 +48,7 @@
 										<view>¥{{ normalOtherData.transactionUnitPrice }}</view>
 									</view>
 									<view class="btn-group" style="margin: 0; line-height: 1;">
-										<label class="btn btn-delete" v-if="![8].includes(orderType)" @click="selectTagsList = []">删除</label>
+										<label class="btn btn-delete" v-if="![16].includes(orderType)" @click="selectTagsList = []">删除</label>
 										<label class="btn btn-confirm" @click="openPurchaseEdit()">编辑</label>
 									</view>
 								</view>
@@ -70,15 +70,10 @@
 				<view class="title-h1" style="margin-bottom: 20rpx;">鉴定机构</view>
 				<BanknoteEvaluate :disabled="operateType==='update'" :id="formData.appraisalInstitutionId" @callBack="upateAppraisalIn" />
 			</view>
-			<view class="section-card" style="padding-bottom: 4rpx;">
-				<view class="title-h1">添加图片详情</view>
-				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx; margin-top: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
-				<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
-			</view>
 
 			<view class="section-card" style="padding-bottom: 40rpx;">
-				<view class="title-h1">{{ tabCategoryType === 'gold_coin' ? '价格/库存/等' : '交易机制'}}</view>
-				<block v-if="tabCategoryType === 'gold_coin'">
+				<view class="title-h1">{{ tabCategoryType === 'gold_coin'||tabCategoryType === 'common_coin' ? '价格/库存/等' : '交易机制'}}</view>
+				<block v-if="tabCategoryType === 'gold_coin'||tabCategoryType === 'common_coin'">
 					<view class="cell-row">
 						<view class="label">单位</view>
 						<view class="value ver-mid">
@@ -136,7 +131,7 @@
 					<view class="value">
 						<view class="radio-box">
 							<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-							<template v-if="![8,16].includes(orderType)">
+							<template v-if="![16].includes(orderType)">
 								<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
 								<text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
 							</template>
@@ -227,14 +222,8 @@
 					<view class="right">包邮</view>
 				</view>
 			</view>
-			<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 0">
-				<view class="title-h1" style="margin-bottom: 0;">添加描述详情 <text class="no-need">(选填)</text></view>
-				<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写纪念钞的详细信息，更利于后期成交(100字以内)" />
-				<view style="color: #C2C2C2; margin-bottom: 10rpx;">图片(3/10)</view>
-				<custom-upload-image ref="uploadImg" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="4" />
-			</view>
 
-			<view class="section-card" style="padding-bottom: 4rpx;" v-if="orderType == 8">
+			<view class="section-card" style="padding-bottom: 4rpx;">
 				<view class="title-h1">添加图片详情</view>
 				<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :uploadUrl="formData.pictureDetails" @callBack="getUploadImg" :MAX_COUNT="5" />
 				<uni-easyinput class="spe-textare" type="textarea" v-model="formData.descriptionDetails" placeholder="填写详细信息，更利于后期成交哦(100字以内)" />
@@ -441,7 +430,7 @@
 
 	//保证金总金额 总价金额*保证金档数
 	const marginTotal = computed(() => {
-		return Math.ceil((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0)
+		return Number(((summary.value.totalSellingPrice * _tradingMarginRatio.value / 100) || 0).toFixed(2))
 	})
 
 	const clickBack = () => {
@@ -482,25 +471,21 @@
 			const isCoinSet = specItemList[0].coinSet
 			normalOtherData.value.unit = (isCoinSet || specItemList.length > 1) ? '套' : '枚'
 		}
-		formData.value.productCategoryId = 'dc2456b4c0c246eeadfa8161e394f96a'
 		formData.value.productName = obj.name
-		formData.value.productCategoryType = obj.type || ''
 		publishGoldCoinObj.value = JSON.parse(JSON.stringify(obj))
-		delete publishGoldCoinObj.value.id
 	}
 	const coinCallBackArgListMethod = (list) => {
 		publishGoldCoinObj.value.specItemList = JSON.parse(JSON.stringify(list))
 	}
-	const categoryChange = (type) => {
-		console.log("type: " + JSON.stringify(type));
-		tabCategoryType.value = type
-		if (type === 'paper_money') {
-			formData.value.productCategoryId = ''
-			formData.value.productCategoryType = ''
-		} else {
-			selectTagsList.value = [];
-			formData.value.productCategoryId = BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code;
-		}
+	const categoryChange = (obj) => {
+		tabCategoryType.value = obj.code
+		formData.value.productCategoryId = obj.productCategoryId;
+		formData.value.productCategoryType = obj.code;
+
+		selectTagsList.value = [];
+		formData.value.consecutiveNumType = ''
+		formData.value.appraisalInstitutionId = ''
+		formData.value.appraisalInstitutionName = ''
 		formData.value.productName = ''
 	}
 
@@ -645,7 +630,7 @@
 		value = value.replace(/[^\d]/g, '')
 		normalOtherData.value.minimumConfirmationQuantity = value
 	}
-	
+
 	const submit = () => {
 		if (orderType.value === 16) {
 			submitHandle()
@@ -654,7 +639,7 @@
 		}
 	}
 	// 必填项校验
-	const formDataVerificationA2 = () => {
+	const formDataVerificationA = () => {
 		let flag = true
 		let _MUST_MAP_list = []
 		const { agreeMarginRules, shippingProvince, agreeDeal, pictureDetails, productCategoryId, productName, validityPeriod, validityPeriodUnit } = formData.value
@@ -664,16 +649,15 @@
 
 		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
 		const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
-		const _identifyQuantity = normalOtherData.value.identifyQuantity
-		const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
 		_MUST_MAP_list = [
 			{ value: productCategoryId, msg: '请选择分类' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice, msg: '请输入商品单价' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity, msg: '请输入商品数量' },
-			// { value: (tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-			{ value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
-			{ value: (tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
+			{ value: (tabCategoryType.value === 'paper_money') ? true : (publishGoldCoinObj.value && Object.keys(publishGoldCoinObj.value).length > 0), msg: '请添加纪念币商品' },
+			{ value: (tabCategoryType.value === 'paper_money' && orderType.value !== 16) ? selectTagsList.value.length : true, msg: '请选择标签' },
+			{ value: transactionUnitPrice, msg: '请输入单价' },
+			{ value: typeof(transactionUnitPrice) === 'number', msg: '请输入正确的单价' },
+			{ value: identifyQuantity, msg: '请输入数量' },
+			{ value: minimumConfirmationQuantity, msg: '请输入最小确认数量' },
+			{ value: identifyQuantity * 1 >= minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
 			{ value: agreeMarginRules, msg: '请同意保证金规则' },
 			{ value: shippingProvince, msg: '请选择收货地址' },
 			{ value: validityPeriod, msg: '请输入有效期时间' },
@@ -698,9 +682,11 @@
 		}
 		return flag
 	}
+
+
 	//新建
 	const submitHandle = async () => {
-		const verResult = formDataVerificationA2()
+		const verResult = formDataVerificationA()
 		if (!verResult) return
 		const _id = id.value
 		let params = {
@@ -727,54 +713,7 @@
 		})
 		if (res.code !== 200) return
 		submitAfter(res.data.publishOrderId || res.data)
-		console.log("大盘发布params: " + JSON.stringify(params));
-	}
-
-	// 必填项校验
-	const formDataVerificationA = () => {
-		let flag = true
-		let _MUST_MAP_list = []
-		const { agreeMarginRules, shippingProvince, agreeDeal, pictureDetails, productCategoryId, productName, validityPeriod, validityPeriodUnit } = formData.value
-		const MAX_HOUR = 72
-		const MAX_DAY = 3 * 30
-		let periodErrorMsg = ''
-
-		const { transactionUnitPrice, identifyQuantity, unit, minimumConfirmationQuantity } = normalOtherData.value
-		const purchaseArg = transactionUnitPrice && identifyQuantity && unit && minimumConfirmationQuantity
-		const _identifyQuantity = normalOtherData.value.identifyQuantity
-		const _minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
-		_MUST_MAP_list = [
-			{ value: productCategoryId, msg: '请选择分类' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : publishGoldCoinObj.value, msg: '请添加纪念币商品' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.transactionUnitPrice, msg: '请输入商品单价' },
-			{ value: (tabCategoryType.value === 'paper_money') ? true : normalOtherData.value.identifyQuantity, msg: '请输入商品数量' },
-			{ value: (tabCategoryType.value === 'paper_money') ? selectTagsList.value.length : true, msg: '请选择标签' },
-			{ value: (tabCategoryType.value === 'paper_money') ? identifyQuantity * 1 >= minimumConfirmationQuantity * 1 : _identifyQuantity * 1 >= _minimumConfirmationQuantity * 1, msg: '最小确认数量不能大于商数量' },
-
-			{ value: (tabCategoryType.value === 'paper_money') ? purchaseArg : true, msg: '求购冠号详情中数量、最小确认数量、交易单价、单位不能为空，请在编辑中修改' },
-			{ value: agreeMarginRules, msg: '请同意保证金规则' },
-			{ value: shippingProvince, msg: '请选择收货地址' },
-			{ value: validityPeriod, msg: '请输入有效期时间' },
-			{ value: agreeDeal, msg: '艺品双方买卖协议未勾选' }
-		]
-
-		for (const key in _MUST_MAP_list) {
-			const item = _MUST_MAP_list[key]
-			const { value, msg } = item
-			if (!value) {
-				uni.showToast({ title: msg, icon: 'none', duration: 2000 })
-				flag = false
-				return false
-			}
-		}
-
-		if (validityPeriodUnit === 0 && (validityPeriod > MAX_HOUR)) periodErrorMsg = `有效期最长${MAX_HOUR}小时`
-		if (validityPeriodUnit === 1 && (validityPeriod > MAX_DAY)) periodErrorMsg = `有效期最长${MAX_DAY}天`
-		if (periodErrorMsg) {
-			uni.showToast({ title: periodErrorMsg, icon: 'none', duration: 2000 })
-			flag = false
-		}
-		return flag
+		console.log("大盘发布params: \n" + JSON.stringify(params, null, 2));
 	}
 
 	// 发布求购
@@ -843,7 +782,7 @@
 			agreeDeal,
 			purchaseOrderItemVOS: (tabCategoryType.value === 'paper_money') ? [paperParmas] : [goldCoinParams]
 		}
-		console.log("普通发布params: " + JSON.stringify(params));
+		console.log("普通求购params: \n" + JSON.stringify(params, null, 2));
 		const res = await savePurchaseOrder(params).catch(() => { isLoading.value = false })
 		if (res.code !== 200) return
 		submitAfter()
@@ -867,7 +806,7 @@
 			if (id.value) {
 				uni.navigateBack({ delta: 1 })
 			} else {
-				uni.redirectTo({ url: `/pages/publish/myPublish/publishSuccess` })
+				uni.redirectTo({ url: '/pages/publish/myPublish/publishSuccess?tabId=2' })
 			}
 		}
 
@@ -947,18 +886,18 @@
 		formData.value.descriptionDetails = descriptionDetails
 		formData.value.productCategoryId = data.productCategoryId || ''
 		purchaseOrderItemId.value = purchaseOrderItemVOS[0].purchaseOrderItemId
-		tabCategoryType.value = productCategoryType === 'gold_coin' ? 'gold_coin' : 'paper_money'
+		tabCategoryType.value = productCategoryType
 		selectTagsList.value = labelInfos
 
 		//金币
-		if (productCategoryType === 'gold_coin') {
+		if (productCategoryType === 'gold_coin' || productCategoryType === 'common_coin') {
 			for (const key in normalOtherData.value) {
 				normalOtherData.value[key] = purchaseOrderItemVOS[0][key]
 			}
 			const _publishGoldCoinObj = { specItemList, year, categoryId, category }
 			publishGoldCoinObj.value = _publishGoldCoinObj
 			if (ordinaryPBRef.value) {
-				ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
+				ordinaryPBRef.value.setCoinList(productCategoryType, [..._publishGoldCoinObj.specItemList])
 			}
 		} else { //纸币
 			for (const key in normalOtherData.value) {
@@ -1046,7 +985,7 @@
 
 			nextTick(() => {
 				if (ordinaryPBRef.value) {
-					ordinaryPBRef.value.setCoinList([..._publishGoldCoinObj.specItemList])
+					ordinaryPBRef.value.setCoinList('gold_coin', [..._publishGoldCoinObj.specItemList])
 				}
 			})
 

@@ -43,7 +43,7 @@
 							<navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}`">
 								<view class="pro-info">
 									<view class="img-box">
-										<image class="img" v-if="item.purchaseOrderInfoVO.productCategoryType === 'gold_coin'" :src="item.purchaseOrderInfoVO.specItemList[0].imageUrl" mode="aspectFit"></image>
+										<image class="img" v-if="item.purchaseOrderInfoVO.productCategoryType === 'gold_coin'||item.productCategoryType === 'common_coin'" :src="item.purchaseOrderInfoVO.specItemList[0].imageUrl" mode="aspectFit"></image>
 										<image class="img" v-else :src="moneyImgType[item.purchaseOrderInfoVO.productCategoryId]" mode="aspectFit"></image>
 									</view>
 									<view class="right-info">
@@ -137,7 +137,7 @@
 							<navigator :url="`/pages/publish/goodsDetail/purchaseIndex?id=${item.id}`">
 								<view class="pro-info">
 									<view class="img-box">
-										<image class="img" v-if="item.productCategoryType === 'gold_coin'" :src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
+										<image class="img" v-if="item.productCategoryType === 'gold_coin'||item.productCategoryType === 'common_coin'" :src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
 										<image class="img" v-else :src="moneyImgType[item.productCategoryId]" mode="aspectFit"></image>
 
 									</view>

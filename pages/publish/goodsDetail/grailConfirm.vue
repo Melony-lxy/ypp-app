@@ -118,8 +118,8 @@
 		const { specItemList } = _obj
 		pageType.value = _obj.orderType
 		console.log("pageType.value: " + JSON.stringify(pageType.value));
-		tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
-		if (productCategoryType === 'gold_coin') {
+		// tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
+		if (productCategoryType === 'gold_coin' || productCategoryType === 'common_coin') {
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {

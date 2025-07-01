@@ -30,7 +30,7 @@
 			</view>
 		</uni-popup>
 
-		<uni-popup ref="popConfirmZhifu" type="center">
+		<uni-popup ref="popConfirmZhifu" type="center" @change="changeConfirm">
 			<view class="view-popup-confirm-zhifu">
 				<text class="text-qrjsyj">支付确认</text>
 				<view class="view-yijia-chang">请完成支付，如果您已支付成功，请点击“我已支付”。</view>
@@ -49,7 +49,7 @@
 
 <script setup>
 	import { ref, onMounted } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount } from '@/api/pay/pay.js';
 	import { getToken } from '@/utils/auth';
 	import QRCode from 'qrcode-generator';
@@ -61,6 +61,9 @@
 	const supportAliPay = ref('N');
 	const isLoading = ref(false);
 	const qrCodeUrl = ref('');
+
+	const ifShowConfirm = ref(false);
+	const isConfirmVisible = ref(false);
 
 	const props = defineProps({
 		type: {
@@ -200,9 +203,11 @@
 
 		// #ifdef H5
 		generateQRCode(qr_code)
+		popConfirmZhifu.value.open();
 		// #endif
 
-		popConfirmZhifu.value.open();
+
+		ifShowConfirm.value = true;
 	};
 
 	const gotoWeixin = () => {
@@ -265,17 +270,28 @@
 		if (!e.show) {
 			emit('close');
 		}
-	}
+	};
+	const changeConfirm = (e) => {
+		isConfirmVisible.value = e.show;
+	};
 	onLoad(() => {
 		getPayChannelConfig().then(res => {
 			// console.log(JSON.stringify(res))
 			supportWechat.value = res.data.supportWechat;
 			supportAliPay.value = res.data.supportAliPay;
 		})
-	})
+	});
 	onMounted(() => {
 		popZhifu.value.open();
-	})
+	});
+	onShow(() => {
+		// #ifdef APP-PLUS||APP-HARMONY
+		if (ifShowConfirm.value && !isConfirmVisible.value) {
+			popConfirmZhifu.value.open();
+		}
+		// #endif
+
+	});
 </script>
 
 <style scoped lang="scss">

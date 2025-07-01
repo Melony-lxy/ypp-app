@@ -96,11 +96,11 @@
 
 <script setup>
 	import { computed, ref, reactive, getCurrentInstance, nextTick } from "vue"
-	import emitter from '@/utils/emitter'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
-	import { goldcoinYears, goldCoinCategory } from '@/api/publish/publish.js'
+	import { goldcoinYears, goldCoinCategory, commonGoldCoinCategory } from '@/api/publish/publish.js'
 	const emits = defineEmits(['callBack', '_changeNavi'])
 	const { proxy } = getCurrentInstance()
+	const coinType = ref('gold_coin');
 	const popup = ref(null)
 	const data = ref(null)
 	const boxItem = ref(null)
@@ -177,8 +177,8 @@
 			category: varietyName.value,
 			specItemList: [..._specItemList],
 			name: `${yearValue.value}年${varietyName.value}`,
-			id: 'dc2456b4c0c246eeadfa8161e394f96a',
-			type: 'gold_coin'
+			// id: 'dc2456b4c0c246eeadfa8161e394f96a',
+			// type: 'gold_coin'
 		}
 
 		// console.log(params)
@@ -186,7 +186,7 @@
 		uni.$emit('getCoinInfo', params)
 		uni.navigateBack({ delta: 0 })
 		emits('callBack', params)
-		
+
 		// popup.value.close()
 	}
 	const getYear = () => {
@@ -321,7 +321,12 @@
 
 	const goldCoinCategoryHandle = async (year) => {
 		uni.showLoading({ title: '' })
-		const res = await goldCoinCategory({ year })
+		let res = null;
+		if (coinType.value == 'gold_coin') {
+			res = await goldCoinCategory({ year })
+		} else if (coinType.value == 'common_coin') {
+			res = await commonGoldCoinCategory({ year })
+		}
 		uni.hideLoading()
 		_VARIETY_LIST_.value = res.data
 		nextTick(() => {
@@ -330,7 +335,8 @@
 		})
 	}
 
-	onLoad(() => {
+	onLoad((options) => {
+		coinType.value = options.coinType || ''
 		goldcoinYearsHandle()
 		currentObj.value = specificationList.value[0]
 		_YEAR_LIST.value = getYear()

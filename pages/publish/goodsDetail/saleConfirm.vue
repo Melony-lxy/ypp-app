@@ -192,8 +192,8 @@
 		}
 		const { productCategoryType, productCategoryId, labelInfos } = _obj
 		const { specItemList } = _obj
-		tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
-		if (productCategoryType === 'gold_coin') {
+		// tabCategoryType.value = (productCategoryType === 'gold_coin') ? 'gold_coin' : 'paper_money'
+		if (productCategoryType === 'gold_coin' || productCategoryType === 'common_coin') {
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {
@@ -266,11 +266,11 @@
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
 		if (orderType.value === 18) {
 			uni.redirectTo({
-				url: '/pages/consignmentWarehouse/mySold/mySold'
+				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
 			})
 		} else {
 			uni.redirectTo({
-				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
+				url: '/pages/publish/myPublish/publishSuccess?type=1'
 			})
 		}
 
