@@ -171,7 +171,7 @@ export function goldCoinCategory(data) {
 }
 export function commonGoldCoinCategory(data) {
 	return request({
-		url: `publish/publish/commoncoins/goldCoinCategory?year=${data.year}`,
+		url: `/publish/publish/commoncoins/goldCoinCategory?year=${data.year}`,
 		method: 'post',
 		data
 	})
