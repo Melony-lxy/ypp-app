@@ -464,7 +464,7 @@
 		transactionUnitPrice: '',
 		identifyQuantity: '',
 		unit: '',
-		minimumConfirmationQuantity: '1'
+		minimumConfirmationQuantity: ''
 	});
 
 	//大盘出售、求购
@@ -707,6 +707,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		normalOtherData.value.identifyQuantity = value
+		normalOtherData.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value
@@ -818,7 +819,7 @@
 			})
 			if (res.code !== 200) return
 			submitAfter(res.data.publishOrderId || res.data)
-			console.log("params: \n" + JSON.stringify(params, null, 2));
+			// console.log("params: \n" + JSON.stringify(params, null, 2));
 		} else { //打包发布
 			isLoading.value = true
 			uni.showLoading({ title: '', mask: true })
@@ -939,7 +940,7 @@
 		}
 		if (orderType.value == 4) {
 			tabCategoryType.value = data.productCategoryType
-			console.log("tabCategoryType.value: " + JSON.stringify(tabCategoryType.value));
+			// console.log("tabCategoryType.value: " + JSON.stringify(tabCategoryType.value));
 			const _publishGoldCoinObj = data.publishGoldCoinItemDTOList[0]
 			publishGoldCoinObj.value = _publishGoldCoinObj
 			if (ordinaryPBRef.value) {

@@ -124,7 +124,7 @@
 			</view>
 
 			<label class="label-qd" @click="clickJumpName">确定</label>
-			<view class="view-sjqy" @click="clickJumpEnterprise" v-if="Boolean(finishLevel==2||finishLevel==3)">
+			<view class="view-sjqy" @click="clickJumpEnterprise" v-if="Boolean((finishLevel==2||finishLevel==3)&&businessType==0)">
 				升级至企业用户
 				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
 			</view>
@@ -153,7 +153,6 @@
 			</uni-popup>
 		</view>
 		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
-		<!-- <canvas canvas-id="imageCanvas" class="canvas-style"></canvas> -->
 	</view>
 </template>
 
@@ -165,6 +164,7 @@
 	const currentInstance = getCurrentInstance().proxy;
 	import store from '@/store';
 	const phonenumber = computed(() => store.state.user.phonenumber);
+	const businessType = computed(() => store.state.user.businessType);
 	const finishLevel = computed(() => store.state.user.finishLevel);
 
 	const picPortrait = ref('/static/images/idcard/portrait-placeholder.png');
@@ -381,25 +381,28 @@
 		screenWidth.value = systemInfo.screenWidth;
 		screenHeight.value = systemInfo.screenHeight;
 		uni.$on('dealSfzPic', dealSfzPic)
-		queryRealNameInfo().then(res => {
-			console.log(JSON.stringify(res))
-			let realNameInfoVO = res.data.realNameInfoVO;
-			if (realNameInfoVO) {
-				addForm.value = {
-					cardType: -1,
-					name: realNameInfoVO.name,
-					certNo: realNameInfoVO.certNo,
-					certValidityType: realNameInfoVO.certValidityType, // 1 长期。 0 短期
-					certBeginDate: realNameInfoVO.certBeginDate,
-					certEndDate: realNameInfoVO.certEndDate,
-					mobileNo: realNameInfoVO.mobileNo
+		if (finishLevel.value == 2 || finishLevel.value == 3) {
+			queryRealNameInfo().then(res => {
+				console.log(JSON.stringify(res))
+				let realNameInfoVO = res.data.realNameInfoVO;
+				if (realNameInfoVO) {
+					addForm.value = {
+						cardType: -1,
+						name: realNameInfoVO.name,
+						certNo: realNameInfoVO.certNo,
+						certValidityType: realNameInfoVO.certValidityType, // 1 长期。 0 短期
+						certBeginDate: realNameInfoVO.certBeginDate,
+						certEndDate: realNameInfoVO.certEndDate,
+						mobileNo: realNameInfoVO.mobileNo
+					}
 				}
-			}
-		})
+			})
+		}
+
 	});
 	onUnload(() => {
-		// uni.$off('dealSfzPic', dealSfzPic);
-	})
+		uni.$off('dealSfzPic', dealSfzPic);
+	});
 </script>
 
 <style scoped lang="scss">

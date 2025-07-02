@@ -338,9 +338,9 @@
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
 		if (orderType.value === 16 || orderType.value === 18) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}&orderType=${orderType.value}`
 		} else {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}`
 		}
 
 		return url
@@ -371,9 +371,9 @@
 		const { nickName, businessType } = statisticsInfo.value
 		let url = '';
 		if (orderType.value === 16 || orderType.value === 18) {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${orderType.value}`
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}&orderType=${orderType.value}`
 		} else {
-			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
+			url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}`
 		}
 		uni.navigateTo({ url })
 	}

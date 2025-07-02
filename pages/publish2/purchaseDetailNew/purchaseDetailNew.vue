@@ -403,7 +403,7 @@
 		transactionUnitPrice: '',
 		identifyQuantity: '',
 		unit: '',
-		minimumConfirmationQuantity: '1'
+		minimumConfirmationQuantity: ''
 	});
 
 	//大盘出售、求购
@@ -624,6 +624,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		normalOtherData.value.identifyQuantity = value
+		normalOtherData.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value
@@ -713,7 +714,7 @@
 		})
 		if (res.code !== 200) return
 		submitAfter(res.data.publishOrderId || res.data)
-		console.log("大盘发布params: \n" + JSON.stringify(params, null, 2));
+		// console.log("大盘发布params: \n" + JSON.stringify(params, null, 2));
 	}
 
 	// 发布求购
@@ -782,7 +783,7 @@
 			agreeDeal,
 			purchaseOrderItemVOS: (tabCategoryType.value === 'paper_money') ? [paperParmas] : [goldCoinParams]
 		}
-		console.log("普通求购params: \n" + JSON.stringify(params, null, 2));
+		// console.log("普通求购params: \n" + JSON.stringify(params, null, 2));
 		const res = await savePurchaseOrder(params).catch(() => { isLoading.value = false })
 		if (res.code !== 200) return
 		submitAfter()

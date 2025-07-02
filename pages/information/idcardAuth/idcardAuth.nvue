@@ -38,10 +38,9 @@
 				<text class="text-qhjt">切换镜头</text>
 			</view>
 
-			<image v-if="tempPic" class="image-temp" :src="tempPic" mode="widthFix"></image>
+			<!-- <image v-if="tempPic" class="image-temp" :src="tempPic" mode="widthFix"></image> -->
 		</cover-view>
 
-		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
 	</view>
 </template>
 
@@ -152,16 +151,6 @@
 </script>
 
 <style scoped lang="scss">
-	.canvas-style {
-		position: fixed;
-		// border: 1rpx solid red;
-		left: 0;
-		top: 0;
-		z-index: 999;
-		// width: 1000px;
-		// height: 1000px;
-	}
-
 	.view-camera {
 		display: flex;
 		flex: 1;

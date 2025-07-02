@@ -170,3 +170,12 @@ export function backSideIDRecognition(data) {
 		data: data
 	})
 }
+
+// 经营执照识别
+export function businessLicenseRecognition(data) {
+	return request({
+		url: '/pay/pays/user/businessLicenseRecognition',
+		method: 'post',
+		data: data
+	})
+}
