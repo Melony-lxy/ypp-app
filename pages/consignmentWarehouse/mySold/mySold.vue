@@ -25,7 +25,7 @@
 				<view class="view-record-box">
 					<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">
 						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
-						<view class="text-shijian">2025-11-27 12:10:10</view>
+						<view class="text-shijian">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view>
 					</template>
 					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>

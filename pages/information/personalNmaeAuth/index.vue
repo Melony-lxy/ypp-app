@@ -130,24 +130,17 @@
 			</view>
 		</view>
 
+
 		<view>
-			<uni-popup ref="popupCaogao" type="center">
+			<uni-popup ref="popupConfirmSj" type="center">
 				<view class="view-popup">
-					<text class="text-tuichu">检测到未完成的草稿，是否继续上次申请？</text>
+					<text class="text-tuichu">是否确定升级企业账户</text>
+					<text class="text-tuichu-red">账户余额：{{balanceAmt}}</text>
+					<text class="text-tuichu-red">待买家收货订单数：{{sentStatusOrderCount}}</text>
+					<text class="text-tuichu-red">未到账的提现数：{{noFinishEnashmentCount}}</text>
 					<view class="view-button">
-						<label @click="closePopupCaogao" class="label-quxiao">取消</label>
-						<label @click="clickCaogao" class="label-queding">确定</label>
-					</view>
-				</view>
-			</uni-popup>
-		</view>
-		<view>
-			<uni-popup ref="popupBaocun" type="center">
-				<view class="view-popup">
-					<text class="text-tuichu">是否确定退出当前编辑</text>
-					<view class="view-button">
-						<label @click="closePopupBaocun" class="label-quxiao">存草稿</label>
-						<label @click="clickBaocun" class="label-queding">确定</label>
+						<label class="label-quxiao" @click="popupConfirmSj.close">取消</label>
+						<label class="label-queding" @click="clickJumpSj">确定</label>
 					</view>
 				</view>
 			</uni-popup>
@@ -159,7 +152,8 @@
 <script setup>
 	import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { personalAccountOpeningAndAccountSet, queryRealNameInfo, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
+	import { personalAccountOpeningAndAccountSet, checkAccountInfo, queryRealNameInfo, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
+	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	const currentInstance = getCurrentInstance().proxy;
 	import store from '@/store';
@@ -172,6 +166,10 @@
 	const screenWidth = ref(0);
 	const screenHeight = ref(0);
 	const ifCanvas = ref(false);
+
+	const balanceAmt = ref(0);
+	const sentStatusOrderCount = ref(0);
+	const noFinishEnashmentCount = ref(0);
 
 	// 获取日期方法
 	const getDate = (type) => {
@@ -193,8 +191,7 @@
 	const startDate = computed(() => getDate('start'));
 	const endDate = computed(() => getDate('end'));
 
-	const popupCaogao = ref(null);
-	const popupBaocun = ref(null);
+	const popupConfirmSj = ref(null);
 
 	const addForm = ref({
 		cardType: -1,
@@ -208,12 +205,7 @@
 		frontSideIDUrl: ''
 	})
 
-	const closePopupCaogao = () => {
-		popupCaogao.value.close()
-	}
-	const closePopupBaocun = () => {
-		popupBaocun.value.close()
-	}
+
 
 	const bindDateChange = (e) => {
 		addForm.value.certBeginDate = e.detail.value;
@@ -240,10 +232,20 @@
 	const clickAreaOpen = () => {
 		areaSelectPop.value = true;
 	};
-	const clickJumpIdcard = (photoType) => {
-		uni.navigateTo({
-			url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
-		})
+	const clickJumpIdcard = async (photoType) => {
+		if (platform.value === 'android') {
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			if (ifPass) {
+				uni.navigateTo({
+					url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+				})
+			}
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+			})
+		}
+
 	}
 
 	const clickJumpName = () => {
@@ -259,9 +261,17 @@
 		})
 	};
 	const clickJumpEnterprise = () => {
-		uni.navigateTo({
-			url: '/pages/information/enterpriseNmaeAuth/index'
+		popupConfirmSj.value.open();
+
+	}
+	const clickJumpSj = () => {
+		uni.showToast({
+			icon: 'none',
+			title: '升级需要账户余额等于0，待买家收货订单数等于0'
 		})
+		// uni.navigateTo({
+		// 	url: '/pages/information/enterpriseNmaeAuth/index'
+		// })
 	}
 
 	const dealSfzPic = async (obj) => {
@@ -362,19 +372,6 @@
 	};
 
 
-
-	onMounted(() => {
-		// let obj = {
-		// 	"screenWidth": 360,
-		// 	"screenHeight": 800,
-		// 	"sfzWidth": 244,
-		// 	"sfzHeight": 381,
-		// 	"tempPic": "/static/images/idcard/test.jpg",
-		// 	"left": 58,
-		// 	"top": 209.5
-		// }
-		// dealSfzPic(obj);
-	})
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
 		console.log("systemInfo:", JSON.stringify(systemInfo));
@@ -396,7 +393,13 @@
 						mobileNo: realNameInfoVO.mobileNo
 					}
 				}
-			})
+			});
+			checkAccountInfo({}).then(res => {
+				console.log("res: " + JSON.stringify(res, null, 2));
+				balanceAmt.value = Number(res.data.balanceAmt || 0);
+				sentStatusOrderCount.value = Number(res.data.sentStatusOrderCount || 0);
+				noFinishEnashmentCount.value = Number(res.data.noFinishEnashmentCount || 0);
+			});
 		}
 
 	});
@@ -661,7 +664,7 @@
 
 		.view-popup {
 			width: 654rpx;
-			height: 292rpx;
+			// height: 292rpx;
 			background: #FFFFFF;
 			border-radius: 24rpx;
 			display: flex;
@@ -669,7 +672,7 @@
 
 			.text-tuichu {
 				width: 654rpx;
-				height: 184rpx;
+				// height: 184rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -681,6 +684,23 @@
 				line-height: 34rpx;
 				text-align: left;
 				font-style: normal;
+				margin-top: 50rpx;
+			}
+
+			.text-tuichu-red {
+				width: 654rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #FF5500;
+				line-height: 28rpx;
+				text-align: left;
+				font-style: normal;
+				margin-top: 20rpx;
 			}
 
 
@@ -690,6 +710,7 @@
 				// border-style: dotted;
 				display: flex;
 				flex-direction: row;
+				margin-top: 50rpx;
 
 				.label-quxiao {
 					width: 309rpx;

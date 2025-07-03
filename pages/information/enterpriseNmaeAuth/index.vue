@@ -294,6 +294,7 @@
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
 	import { businessAccountOpeningAndAccountSet, queryRealNameInfo, businessLicenseRecognition, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
 	import { toast } from '@/utils/common';
+	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	const currentInstance = getCurrentInstance().proxy;
 
@@ -306,6 +307,7 @@
 	const picNation = ref('/static/images/idcard/nation-placeholder.png');
 	const screenWidth = ref(0);
 	const screenHeight = ref(0);
+	const platform = ref('');
 	const ifCanvas = ref(false);
 
 	// 获取日期方法
@@ -355,6 +357,10 @@
 	const legalCertEndDate = ref('');
 	// 联系人
 	const contactName = ref('');
+	// 照片信息
+	const backSideIDUrl = ref('');
+	const frontSideIDUrl = ref('');
+	const businessLicenseUrl = ref('');
 
 
 	const bindDateChange = (e) => {
@@ -403,65 +409,27 @@
 
 
 	const clickConfirm = () => {
-		// 1. 表单校验
-		// if (!regName.value) {
-		// 	toast('请输入企业名称');
-		// 	return;
-		// }
-		// if (!licenseCode.value) {
-		// 	toast('请输入营业执照编号');
-		// 	return;
-		// }
-		// if (licenseValidityType.value === 0) {
-		// 	if (!licenseBeginDate.value) {
-		// 		toast('请选择证照有效期起始日');
-		// 		return;
-		// 	}
-		// 	if (!licenseEndDate.value) {
-		// 		toast('请选择证照有效期截止日');
-		// 		return;
-		// 	}
-		// } else {
-		// 	if (!licenseBeginDate.value) {
-		// 		toast('请选择证照有效期起始日');
-		// 		return;
-		// 	}
-		// }
-		// if (!areaAll.value) {
-		// 	toast('请选择注册地址');
-		// 	return;
-		// }
-		// if (!regDetail.value) {
-		// 	toast('请输入注册地址详细信息');
-		// 	return;
-		// }
-		// if (!legalName.value) {
-		// 	toast('请输入法人姓名');
-		// 	return;
-		// }
-		// if (!legalCertNo.value) {
-		// 	toast('请输入法人身份证号码');
-		// 	return;
-		// }
-		// if (legalCertValidityType.value === 0) {
-		// 	if (!legalCertBeginDate.value) {
-		// 		toast('请选择法人证件有效期起始日');
-		// 		return;
-		// 	}
-		// 	if (!legalCertEndDate.value) {
-		// 		toast('请选择法人证件有效期截止日');
-		// 		return;
-		// 	}
-		// } else {
-		// 	if (!legalCertBeginDate.value) {
-		// 		toast('请选择法人证件有效期起始日');
-		// 		return;
-		// 	}
-		// }
-		// if (!contactName.value) {
-		// 	toast('请输入联系人姓名');
-		// 	return;
-		// }
+		// 1. 表单校验规则
+		const validations = [
+			{ value: regName.value, message: '请输入企业名称' },
+			{ value: licenseCode.value, message: '请输入营业执照编号' },
+			{ value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
+			{ value: licenseValidityType.value === 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
+			{ value: areaAll.value, message: '请选择注册地址' },
+			{ value: regDetail.value, message: '请输入注册地址详细信息' },
+			{ value: legalName.value, message: '请输入法人姓名' },
+			{ value: legalCertNo.value, message: '请输入法人身份证号码' },
+			{ value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
+			{ value: legalCertValidityType.value === 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
+			{ value: contactName.value, message: '请输入联系人姓名' },
+		];
+		// 执行校验
+		for (const validation of validations) {
+			if (!validation.value) {
+				toast(validation.message);
+				return;
+			}
+		}
 
 		// 2. 组装参数
 		let params = {
@@ -488,27 +456,46 @@
 		console.log("params: " + JSON.stringify(params));
 
 		// 3. 调用接口
-		// businessAccountOpeningAndAccountSet(params).then(res => {
-		// 	if (res.code == 200) {
-		// 		toast('保存成功');
-		// 		uni.navigateBack({ delta: 1 });
-		// 	} else {
-		// 		toast(res.msg || '保存失败');
-		// 	}
-		// }).catch(() => {
-		// 	toast('网络异常，请稍后重试');
-		// });
+		businessAccountOpeningAndAccountSet(params).then(res => {
+			if (res.code == 200) {
+				toast('保存成功');
+				uni.navigateBack({ delta: 1 });
+			} else {
+				toast(res.msg || '保存失败');
+			}
+		}).catch(() => {
+			toast('网络异常，请稍后重试');
+		});
 	};
 
-	const clickJumpIdcard = (photoType) => {
-		uni.navigateTo({
-			url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
-		})
+	const clickJumpIdcard = async (photoType) => {
+		if (platform.value === 'android') {
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			if (ifPass) {
+				uni.navigateTo({
+					url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+				})
+			}
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+			})
+		}
+
 	}
-	const clickJumpLicense = () => {
-		uni.navigateTo({
-			url: '/pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth'
-		})
+	const clickJumpLicense = async () => {
+		if (platform.value === 'android') {
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			if (ifPass) {
+				uni.navigateTo({
+					url: '/pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth'
+				})
+			}
+		} else {
+			uni.navigateTo({
+				url: '/pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth'
+			})
+		}
 	}
 
 	const dealSfzPic = async (obj) => {
@@ -558,7 +545,7 @@
 			if (obj.photoType == 1) {
 				// 人像面
 				picPortrait.value = cloudUrl;
-				// addForm.value.frontSideIDUrl = cloudUrl;
+				frontSideIDUrl.value = cloudUrl;
 
 				// 识别身份证信息
 				const recognitionResult = await frontSideIDRecognition({ url: cloudUrl });
@@ -576,7 +563,7 @@
 			} else if (obj.photoType == 2) {
 				// 国徽面
 				picNation.value = cloudUrl;
-				// addForm.value.backSideIDUrl = cloudUrl;
+				backSideIDUrl.value = cloudUrl;
 
 				// 识别身份证信息
 				const recognitionResult = await backSideIDRecognition({ url: cloudUrl });
@@ -683,6 +670,7 @@
 			const cloudUrl = await uploadToCloud(tempUrl);
 			console.log("cloudUrl: " + cloudUrl);
 			picEnterprise.value = cloudUrl;
+			businessLicenseUrl.value = cloudUrl;
 
 			// 识别营业执照信息
 			const recognitionResult = await businessLicenseRecognition({ url: cloudUrl });
@@ -731,6 +719,7 @@
 		console.log("systemInfo:", JSON.stringify(systemInfo));
 		screenWidth.value = systemInfo.screenWidth;
 		screenHeight.value = systemInfo.screenHeight;
+		platform.value = systemInfo.platform;
 		uni.$on('dealSfzPic', dealSfzPic)
 		uni.$on('dealYyzzPic', dealYyzzPic)
 		queryRealNameInfo().then(res => {

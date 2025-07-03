@@ -113,6 +113,19 @@ const permisionMap = {
         } catch (e) {
             return Promise.resolve(0)
         }
+    },
+    livePusher: async function() {
+        try {
+            const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+            const status2 = await permisionUtil.requestAndroidPermission('android.permission.RECORD_AUDIO')
+            if (status1 == 1 || status2 == 1) {
+                return Promise.resolve(1)
+            } else {
+                return Promise.resolve(-1)
+            }
+        } catch (e) {
+            return Promise.resolve(0)
+        }
     }
 }
 
@@ -256,6 +269,56 @@ export const addPermisionInterceptor = function(permisionName, content, once) {
             }
         }
     })
+}
+
+/**
+ * @func addPermisionInterceptor
+ * @desc 添加权限申请说明拦截
+ * @param {String} permisionName 要拦截的 uniApi 名称
+ * @param {String} content 申请权限说明信息
+ * @return 无
+ * @Author huiliyi
+ * @Email 1824159241@qq.com
+ */
+export const addPermisionInterceptorOther = async function(permisionName, content) {
+    if (uniPlatform != 'app' || platform != 'android') {
+        return false
+    }
+    
+    const perm = uni.getStorageSync(prefix + permisionName)
+    
+    if (perm == 1) {
+        return true
+    }
+    
+    try {
+        popup.show({ content })
+        let status = 0
+        
+        if (permisionMap[permisionName]) {
+            status = await permisionMap[permisionName]()
+        } else {
+            console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
+            return false  // 未配置的权限直接返回 false
+        }
+        
+        uni.setStorageSync(prefix + permisionName, status)
+        
+        if (status === 1) {
+            return true
+        } else if (status === 0) {
+            return false
+        } else if (status === -1) {
+            // 用户拒绝权限，跳转设置页面
+            gotoAppPermissionSetting()
+            return false
+        }
+    } catch (err) {
+        console.error(err)
+        return false
+    } finally {
+        popup.close()
+    }
 }
 
 /**

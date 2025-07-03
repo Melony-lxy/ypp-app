@@ -72,6 +72,14 @@ export function balanceQuery(data) {
 		data: data
 	})
 }
+//统计用户信息
+export function checkAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/checkAccountInfo',
+		method: 'post',
+		data: data
+	})
+}
 //用户提现
 export function settlementEnashment(data) {
 	return request({
