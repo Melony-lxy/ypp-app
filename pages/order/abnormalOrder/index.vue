@@ -165,15 +165,51 @@
 		 * 对已关闭订单
 		 * allocationMargin 保证金去向： 0:表示不需要保证金或者未支付保证金 1:表示保证金归买家 2保证金归卖家
 		 **/
-		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, matchSpecialCare, marginAmount } = dataInfo.value
+		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, matchSpecialCare, marginAmount, isCreateHuiFuOrder, violationExecuteTime } = dataInfo.value
 		if (orderStatus * 1 !== 9 || !allocationMargin) return ''
 		let msg = ''
-		if (_pageType.value == 1) { // 买家
-			msg = (allocationMargin == 1) ? `当前订单由于卖家违约，已将违约金(${marginAmount}元)赔付至您的账户` : `当前订单由于您违约，已将违约金(${marginAmount}元)赔付至卖家账户`
+		if (orderSource.value == '005' || orderSource.value == '006') {
+			if (isCreateHuiFuOrder == 5) {
+				msg = '双方无责违约。'
+			}
+			if (_pageType.value == 1) {
+				if (isCreateHuiFuOrder == 2) {
+					msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == 3) {
+					msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder == 4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -2) {
+					msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -3) {
+					msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
+				} else if (isCreateHuiFuOrder == -4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				}
+			} else if (_pageType.value == 2) {
+				if (isCreateHuiFuOrder == 3) {
+					msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == 2) {
+					msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder == 4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -3) {
+					msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -2) {
+					msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
+				} else if (isCreateHuiFuOrder == -4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				}
+			}
+		} else {
+			if (_pageType.value == 1) { // 买家
+				msg = (allocationMargin == 1) ? `当前订单由于卖家违约，已将违约金(${marginAmount}元)赔付至您的账户` : `当前订单由于您违约，已将违约金(${marginAmount}元)赔付至卖家账户`
+			}
+			if (_pageType.value == 2) { // 卖家
+				msg = (allocationMargin == 1) ? `当前订单由于您违约，已将违约金(¥${marginAmount}元)赔付至买家账户` : `当前订单由于买家违约，已将违约金(${marginAmount}元)赔付至您的账户`
+			}
 		}
-		if (_pageType.value == 2) { // 卖家
-			msg = (allocationMargin == 1) ? `当前订单由于您违约，已将违约金(¥${marginAmount}元)赔付至买家账户` : `当前订单由于买家违约，已将违约金(${marginAmount}元)赔付至您的账户`
-		}
+
 
 		return msg
 	})

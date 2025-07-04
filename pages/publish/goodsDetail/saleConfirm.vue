@@ -5,7 +5,7 @@
 		<view class="view-body" v-if="dataObj">
 			<view class="card-section goods-panel price-detail">
 				<view class="header-title" v-if="_params">
-					<image class="icon-type" :src="(_params.verificationType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+					<image class="icon-type" :src="(_params.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 					{{ _params.nickName }}
 				</view>
 				<view class="goods-box">

@@ -121,7 +121,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: 1,
+		minimumConfirmationQuantity: null,
 		totalSellingPrice: null,
 		needTradeMargin: true,
 		agreeDeal: false, //同意买卖协议
@@ -235,6 +235,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		objBody.value.identifyQuantity = value
+		objBody.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value

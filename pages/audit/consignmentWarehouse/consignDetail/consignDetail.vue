@@ -44,7 +44,7 @@
 					<image class="image-avatar" :src="userInfo?.avatar"></image>
 					<view>
 						<view class="text-user-name">{{userInfo?.userName}}</view>
-						<image class="bussiness-iamge" :src="1===1 ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
+						<!-- <image class="bussiness-iamge" :src="1===1 ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image> -->
 					</view>
 				</view>
 				<view class="title-name" style="margin-top: 20rpx;">

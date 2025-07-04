@@ -56,6 +56,14 @@ export function personalAccountOpeningAndAccountSet(data) {
 		data: data
 	})
 }
+//  个人用户基本信息修改
+export function updatePersonalAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/updatePersonalAccountInfo',
+		method: 'post',
+		data: data
+	})
+}
 //  企业用户基本信息开户及入驻
 export function businessAccountOpeningAndAccountSet(data) {
 	return request({
@@ -64,10 +72,34 @@ export function businessAccountOpeningAndAccountSet(data) {
 		data
 	})
 }
+//  企业用户基本信息修改
+export function updateBusinessAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/updateBusinessAccountInfo',
+		method: 'post',
+		data
+	})
+}
+//  升级成企业账户
+export function upgradeBusinessAccount(data) {
+	return request({
+		url: '/pay/pays/user/upgradeBusinessAccount',
+		method: 'post',
+		data
+	})
+}
 //账户余额查询
 export function balanceQuery(data) {
 	return request({
 		url: '/pay/pays/user/balanceQuery',
+		method: 'post',
+		data: data
+	})
+}
+//统计用户信息
+export function checkAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/checkAccountInfo',
 		method: 'post',
 		data: data
 	})
@@ -166,6 +198,15 @@ export function frontSideIDRecognition(data) {
 export function backSideIDRecognition(data) {
 	return request({
 		url: '/pay/pays/user/backSideIDRecognition',
+		method: 'post',
+		data: data
+	})
+}
+
+// 经营执照识别
+export function businessLicenseRecognition(data) {
+	return request({
+		url: '/pay/pays/user/businessLicenseRecognition',
 		method: 'post',
 		data: data
 	})

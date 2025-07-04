@@ -348,7 +348,7 @@
 		if (dataObj.value.transactionMode === 0 && !dataObj.value.needTradeMargin) return ''
 		const _publishOrderId = publishOrderId.value
 		const { nickName, verificationType, businessType } = statisticsInfo.value
-		const url = `/pages/publish/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}`
+		const url = `/pages/publish/goodsDetail/orderConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}`
 		return url
 	}
 
@@ -375,7 +375,7 @@
 		const _publishOrderId = publishOrderId.value
 		const { nickName, verificationType, businessType } = statisticsInfo.value
 
-		const url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&verificationType=${businessType}&orderType=${dataObj.value.orderType}`
+		const url = `/pages/publish/goodsDetail/saleConfirm?id=${_publishOrderId}&pageType=1&nickName=${nickName}&businessType=${businessType}&orderType=${dataObj.value.orderType}`
 		uni.navigateTo({ url })
 	}
 

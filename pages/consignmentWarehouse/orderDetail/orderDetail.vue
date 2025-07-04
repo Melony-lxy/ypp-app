@@ -6,9 +6,11 @@
 		</view>
 		<view class="view-body">
 			<view class="view-tishi-box" v-if="orderStatus==91||orderStatus==4">
-				<view class="text-tip-name" v-if="orderStatus==91">交易已关闭</view>
-				<view class="text-tip-name" v-if="orderStatus==4">交易已成功</view>
-				<view class="text-tip-desc">{{getTitleDesc()}}</view>
+				<view class="text-tip-name">{{orderStatusDesc}}</view>
+				<view class="text-tip-desc">{{getTitleDesc()}}如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！</view>
+				<view class="phone-row" @click="makePhoneCall">
+					<image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660
+				</view>
 			</view>
 			<view class="view-detail-box">
 				<view class="center-style">
@@ -85,7 +87,7 @@
 					<image src="/static/images/order/contact.png"></image>
 					联系
 				</view>
-				<view class="shu-center-style" style="margin-right: 48rpx;" @click="makePhoneCall((pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
+				<view class="shu-center-style" style="margin-right: 48rpx;" @click="makePhoneCallOther((pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</view>
@@ -143,17 +145,19 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { computed, reactive, ref, nextTick } from 'vue';
 	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder } from '@/api/order/order.js'
-	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
+	import { diffTime, createChatEvent, dealLabelInfos, makePhoneCall } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
 
 	const orderStatus = ref('')
+	const orderStatusDesc = ref('')
 	const pageType = ref(1) //1：我买到的 2:我卖出的
 	const orderSource = ref('001') // 001 议价订单 002 发布订单
 	const isCreateHuiFuOrder = ref(0)
 	const marginAmount = ref(0)
+	const violationExecuteTime = ref(0)
 	const orderCode = ref('')
 	const unit = ref('')
 	const dataInfo = ref(null)
@@ -231,21 +235,36 @@
 				return '此订单为寄售模式，该商品已从您的寄售仓库转出。'
 			}
 		} else if (orderStatus.value == 91) {
+			if (isCreateHuiFuOrder.value == 5) {
+				return '双方无责违约。'
+			}
 			if (pageType.value == 1) {
 				if (isCreateHuiFuOrder.value == 2) {
-					return `因对方取消订单，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+					return `因对方取消订单，¥${marginAmount.value}保证金已赔付到您的账户。`
 				} else if (isCreateHuiFuOrder.value == 3) {
-					return `因您取消订单，¥{{marginAmount.value}}保证金已赔给对方。`
+					return `因您取消订单，¥${marginAmount.value}保证金已赔给对方。`
 				} else if (isCreateHuiFuOrder.value == 4) {
-					return `对方超时未支付，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+					return `对方超时未支付，¥${marginAmount.value}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == -2) {
+					return `因对方取消订单，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == -3) {
+					return `因您取消订单，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔给对方。`
+				} else if (isCreateHuiFuOrder.value == -4) {
+					return `对方超时未支付，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔付到您的账户。`
 				}
 			} else if (pageType.value == 2) {
 				if (isCreateHuiFuOrder.value == 3) {
-					return `因对方取消订单，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+					return `因对方取消订单，¥${marginAmount.value}保证金已赔付到您的账户。`
 				} else if (isCreateHuiFuOrder.value == 2) {
-					return `因您取消订单，¥{{marginAmount.value}}保证金已赔给对方。`
+					return `因您取消订单，¥${marginAmount.value}保证金已赔给对方。`
 				} else if (isCreateHuiFuOrder.value == 4) {
-					return `对方超时未支付，¥{{marginAmount.value}}保证金已赔付到您的账户。`
+					return `对方超时未支付，¥${marginAmount.value}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == -3) {
+					return `因对方取消订单，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder.value == -2) {
+					return `因您取消订单，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔给对方。`
+				} else if (isCreateHuiFuOrder.value == -4) {
+					return `对方超时未支付，¥${marginAmount.value}保证金将在${violationExecuteTime.value}赔付到您的账户。`
 				}
 			}
 		}
@@ -274,7 +293,7 @@
 		createChatEvent((pageType.value == 1) ? sellerUserId : buyerUserId, _obj)
 	}
 
-	const makePhoneCall = async (phoneNumber) => {
+	const makePhoneCallOther = async (phoneNumber) => {
 		uni.makePhoneCall({
 			phoneNumber, // 电话号码
 			success: function() {},
@@ -324,8 +343,10 @@
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		imageList.value = [..._itemImageUrl, ..._pictureDetails]
 		orderStatus.value = dataInfo.value.orderStatus
+		orderStatusDesc.value = dataInfo.value.orderStatusDesc
 		isCreateHuiFuOrder.value = dataInfo.value.isCreateHuiFuOrder
 		marginAmount.value = dataInfo.value.marginAmount || 0
+		violationExecuteTime.value = dataInfo.value.violationExecuteTime || ''
 		unit.value = res.data.unit
 	}
 	onLoad((e) => {
@@ -412,14 +433,14 @@
 			padding: 0 28rpx;
 
 			.view-tishi-box {
-				height: 204rpx;
+				// height: 204rpx;
 				background: url('/static/images/consignmentWarehouse/order-detail-bottom.png'), linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 100%);
 				background-repeat: no-repeat;
 				background-size: auto 100%;
 				background-position: right;
 				border-radius: 12rpx;
 				margin-top: 20rpx;
-				padding: 28rpx 24rpx 0;
+				padding: 28rpx 24rpx;
 
 				.text-tip-name {
 					font-weight: 600;
@@ -434,6 +455,20 @@
 					color: #BF7D2B;
 					line-height: 40rpx;
 					margin-top: 16rpx;
+				}
+
+				.phone-row {
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					margin-top: 20rpx;
+
+					image {
+						width: 28rpx;
+						height: 28rpx;
+						vertical-align: middle;
+						margin: -4rpx 10rpx 0 0;
+					}
 				}
 			}
 

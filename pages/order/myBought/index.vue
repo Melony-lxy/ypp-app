@@ -178,6 +178,18 @@
 							</block>
 						</view>
 					</block>
+
+					<block v-if="[5,6,7,9].includes(item[idefOrderInfoVO(item.orderSource)].orderStatus)&&['005', '006'].includes(item.orderSource)">
+						<view class="time-row" style="padding-top: 0;">
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
+						</view>
+					</block>
 					<!-- 待卖家支付保证金 11-->
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 						<view class="tradingMargin-info">卖家支付保证金后订单生效</view>

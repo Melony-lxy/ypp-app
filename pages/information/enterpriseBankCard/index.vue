@@ -4,12 +4,12 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定企业银行卡</text>
 		</view>
-		<text class="view-tab-title">选择绑定类型</text>
+		<!-- <text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
 			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">法人银行卡</text>
 			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">非法人银行卡</text>
 			<text class="text-tab-content" :class="tabIndex==2?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(2)">企业银行卡</text>
-		</view>
+		</view> -->
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
 				<view class="view-little-input-box">
@@ -75,7 +75,7 @@
 					<text class="text-zdm">卡号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="cardNo" placeholder="输入卡号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" @input="kaInputMethod" />
+					<input v-model="cardNo" placeholder="输入卡号" type="idcard" maxlength="19" placeholder-style="color: #ABABAB;" class="text-zhi" @input="kaInputMethod" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -445,27 +445,29 @@
 		console.log("params: " + JSON.stringify(params));
 
 		// 调用接口
-		// try {
-		// 	const res = await addBankCard(params);
-		// 	toast('添加成功');
-		// 	// 可根据需要跳转或刷新
-		// 	uni.navigateBack();
-		// } catch (e) {
-		// 	toast(e.message || '添加失败');
-		// }
+		try {
+			uni.showLoading({
+				title: '提交中'
+			})
+			const res = await addBankCard(params);
+			toast('添加成功');
+			// 可根据需要跳转或刷新
+			uni.navigateBack();
+		} catch (e) {
+			// toast(e.message || '添加失败');
+		} finally {
+			uni.hideLoading()
+		}
 	};
-	onMounted(() => {
-		// popupCaogao.value.open();
-		// popupBaocun.value.open();
-	});
+
 	onLoad(() => {
 		queryRealNameInfo().then(res => {
-			let realNameInfoVO = res.data.realNameInfoVO;
-			if (realNameInfoVO) {
-				legalName.value = realNameInfoVO.name;
-				legalCertNo.value = realNameInfoVO.certNo;
-				legalCertBeginDate.value = realNameInfoVO.certBeginDate;
-				legalCertEndDate.value = !realNameInfoVO.certEndDate ? '长期' : realNameInfoVO.certEndDate;
+			let businessInfoVO = res.data.businessInfoVO;
+			if (businessInfoVO && Object.keys(businessInfoVO).length > 0) {
+				legalName.value = businessInfoVO.legalName;
+				legalCertNo.value = businessInfoVO.legalCertNo;
+				legalCertBeginDate.value = businessInfoVO.legalCertBeginDate;
+				legalCertEndDate.value = !businessInfoVO.legalCertEndDate ? '长期' : businessInfoVO.legalCertEndDate;
 			}
 		})
 	});

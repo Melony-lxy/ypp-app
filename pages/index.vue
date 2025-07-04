@@ -131,7 +131,7 @@
 						</view>
 					</view>
 					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
-						<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
+						<image class="img2" :src="item.categoryUrl" mode="heightFix"></image>
 						<view style="height: 32rpx;">&nbsp;</view>
 						<view class="title">{{item.categoryName}}
 							<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
@@ -716,6 +716,8 @@
 			flex-direction: column;
 			align-items: center;
 			padding: 36rpx 0 28rpx 0;
+			// border: 1rpx solid;
+			// max-width: 300rpx;
 
 			&:active {
 				background: #fafafa;
@@ -732,6 +734,14 @@
 
 			.img {
 				height: 232rpx;
+				width: 232rpx;
+				display: block;
+				margin: 0 auto;
+			}
+
+			.img2 {
+				height: 232rpx;
+				width: 300rpx;
 				display: block;
 				margin: 0 auto;
 			}

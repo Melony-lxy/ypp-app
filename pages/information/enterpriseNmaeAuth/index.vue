@@ -5,13 +5,62 @@
 			<text class="title-text">提交企业信息</text>
 		</view>
 		<view class="view-body">
+			<template v-if="shouldShowUploadSection">
+				<view class="center-style" style="margin-top: 26rpx;">
+					<text class="text-xing">*</text>
+					<text class="text-zdm">请拍摄并上传营业执照</text>
+				</view>
+				<view class="center-style" style="margin-top: 20rpx; justify-content: center;">
+					<view class="rx-big-view" style="width: 100%; " @click="clickJumpLicense">
+						<image :src="picEnterprise" style="height: 186rpx;" mode="heightFix" />
+						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
+						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">营业执照</text></view>
+					</view>
+				</view>
+				<view class="text-psxz" style="margin-top: 26rpx;">
+					拍摄须知
+				</view>
+				<view class="between-style" style="margin-top: 16rpx; margin-bottom: 20rpx;">
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/enterprise-bzps.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-yes.png" mode="heightFix"></image>
+							<view class="text-wgts">标准拍摄</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/enterprise-psbq.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄不全</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/enterprise-psmh.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄模糊</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/enterprise-sggd.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">闪光过度</view>
+						</view>
+					</view>
+				</view>
+			</template>
 			<view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">企业名称</text>
 				</view>
-				<view class="view-little-input-box">
-					<input v-model="regName" placeholder="输入名称" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				<view class="view-little-input-box" v-if="!shouldShowUploadSection">
+					<input :placeholder="regName" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 65vw;" />
+				</view>
+				<view class="view-little-input-box" v-else>
+					<input v-model="regName" placeholder="输入名称" type="nickname" maxlength="25" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -21,8 +70,11 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">营业执照编号</text>
 				</view>
-				<view class="view-little-input-box">
-					<input v-model="licenseCode" placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				<view class="view-little-input-box" v-if="!shouldShowUploadSection">
+					<input :placeholder="licenseCode" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				</view>
+				<view class="view-little-input-box" v-else>
+					<input v-model="licenseCode" placeholder="输入编号" :disabled="true" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -84,11 +136,61 @@
 					<text class="text-zdm">注册地址(详细信息)</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="regDetail" placeholder="输入地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="regDetail" placeholder="输入地址" type="nickname" maxlength="50" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-
+			<template v-if="1==1">
+				<view class="center-style" style="margin-top: 26rpx;">
+					<text class="text-xing">*</text>
+					<text class="text-zdm">请拍摄并上传身份证</text>
+				</view>
+				<view class="between-style" style="margin-top: 20rpx;">
+					<view class="rx-big-view" @click="clickJumpIdcard(1)">
+						<image :src="picPortrait" style="height: 174rpx;" mode="heightFix" />
+						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
+						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">人像面</text></view>
+					</view>
+					<view class="rx-big-view" @click="clickJumpIdcard(2)">
+						<image :src="picNation" style="height: 174rpx;" mode="heightFix" />
+						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
+						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">国徽面</text></view>
+					</view>
+				</view>
+				<view class="text-psxz" style="margin-top: 26rpx;">
+					拍摄须知
+				</view>
+				<view class="between-style" style="margin-top: 16rpx; margin-bottom: 20rpx;">
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/bzps.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-yes.png" mode="heightFix"></image>
+							<view class="text-wgts">标准拍摄</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/psbq.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄不全</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/psmh.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">拍摄模糊</view>
+						</view>
+					</view>
+					<view class="shu-center-style">
+						<image class="image-wgts" src="/static/images/idcard/sggd.png"></image>
+						<view class="center-style">
+							<image style="height: 16rpx;" src="/static/images/idcard/photo-no.png" mode="heightFix"></image>
+							<view class="text-wgts">闪光过度</view>
+						</view>
+					</view>
+				</view>
+			</template>
 			<view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
@@ -163,10 +265,9 @@
 		</view>
 		<label class="label-qd" @click="clickConfirm">确定</label>
 
-		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" :quCode="quCode">
-		</AreaSelect>
+		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" :quCode="quCode" />
 
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupCaogao" type="center">
 				<view class="view-popup">
 					<text class="text-tuichu">检测到未完成的草稿，是否继续上次申请？</text>
@@ -187,16 +288,40 @@
 					</view>
 				</view>
 			</uni-popup>
-		</view>
+		</view> -->
+		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
+		<canvas canvas-id="imageCanvas2" class="canvas-style2" :style="{width:screenWidth+'px',height:screenHeight+'px'}"></canvas>
 	</view>
 </template>
 
 <script setup>
-	import { ref, computed, onMounted } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { ref, computed, onMounted, getCurrentInstance } from 'vue';
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
-	import { businessAccountOpeningAndAccountSet, queryRealNameInfo } from '@/api/pay/pay.js';
+	import { businessAccountOpeningAndAccountSet, updateBusinessAccountInfo, upgradeBusinessAccount, queryRealNameInfo, businessLicenseRecognition, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
 	import { toast } from '@/utils/common';
+	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js';
+	import { uploadToCloud } from '@/utils/uploadHelper';
+	const currentInstance = getCurrentInstance().proxy;
+
+	import store from '@/store';
+	const businessType = computed(() => store.state.user.businessType);
+	const finishLevel = computed(() => store.state.user.finishLevel);
+	const phonenumber = computed(() => store.state.user.phonenumber);
+
+	// 封装条件判断方法
+	const shouldShowUploadSection = computed(() => {
+		return ((finishLevel.value == 2 || finishLevel.value == 3) && (!businessType.value || businessType.value == 0)) || (!finishLevel.value || finishLevel.value == 1);
+	});
+
+	const picEnterprise = ref('/static/images/idcard/enterprise-placeholder.png');
+	const picPortrait = ref('/static/images/idcard/portrait-placeholder.png');
+	const picNation = ref('/static/images/idcard/nation-placeholder.png');
+	const screenWidth = ref(0);
+	const screenHeight = ref(0);
+	const platform = ref('');
+	const ifCanvas = ref(false);
+
 	// 获取日期方法
 	const getDate = (type) => {
 		const date = new Date();
@@ -244,6 +369,10 @@
 	const legalCertEndDate = ref('');
 	// 联系人
 	const contactName = ref('');
+	// 照片信息
+	const backSideIDUrl = ref('');
+	const frontSideIDUrl = ref('');
+	const businessLicenseUrl = ref('');
 
 
 	const bindDateChange = (e) => {
@@ -291,141 +420,433 @@
 	};
 
 
-	const clickConfirm = () => {
-		// 1. 表单校验
-		if (!regName.value) {
-			toast('请输入企业名称');
-			return;
-		}
-		if (!licenseCode.value) {
-			toast('请输入营业执照编号');
-			return;
-		}
-		if (licenseValidityType.value === 0) {
-			if (!licenseBeginDate.value) {
-				toast('请选择证照有效期起始日');
-				return;
-			}
-			if (!licenseEndDate.value) {
-				toast('请选择证照有效期截止日');
-				return;
-			}
-		} else {
-			if (!licenseBeginDate.value) {
-				toast('请选择证照有效期起始日');
-				return;
-			}
-		}
-		if (!areaAll.value) {
-			toast('请选择注册地址');
-			return;
-		}
-		if (!regDetail.value) {
-			toast('请输入注册地址详细信息');
-			return;
-		}
-		if (!legalName.value) {
-			toast('请输入法人姓名');
-			return;
-		}
-		if (!legalCertNo.value) {
-			toast('请输入法人身份证号码');
-			return;
-		}
-		if (legalCertValidityType.value === 0) {
-			if (!legalCertBeginDate.value) {
-				toast('请选择法人证件有效期起始日');
-				return;
-			}
-			if (!legalCertEndDate.value) {
-				toast('请选择法人证件有效期截止日');
-				return;
-			}
-		} else {
-			if (!legalCertBeginDate.value) {
-				toast('请选择法人证件有效期起始日');
-				return;
-			}
-		}
-		if (!contactName.value) {
-			toast('请输入联系人姓名');
-			return;
-		}
+	const clickConfirm = async () => {
+		try {
+			uni.showLoading({ title: '正在提交...', mask: true });
 
-		// 2. 组装参数
-		let params = {
-			regName: regName.value,
-			licenseCode: licenseCode.value,
-			licenseValidityType: licenseValidityType.value,
-			licenseBeginDate: licenseBeginDate.value,
-			licenseEndDate: licenseValidityType.value === 1 ? '' : licenseEndDate.value,
-			regProvId: shengCode.value,
-			regAreaId: shiCode.value,
-			regDistrictId: quCode.value,
-			regProvName: shengName.value,
-			regAreaName: shiName.value,
-			regDistrictName: quName.value,
-			regDetail: regDetail.value,
-			legalName: legalName.value,
-			legalCertNo: legalCertNo.value,
-			legalCertValidityType: legalCertValidityType.value,
-			legalCertBeginDate: legalCertBeginDate.value,
-			legalCertEndDate: legalCertValidityType.value === 1 ? '' : legalCertEndDate.value,
-			contactName: contactName.value
-		};
+			// 1. 表单校验规则
+			const validations = [
+				{ value: regName.value, message: '请输入企业名称' },
+				{ value: licenseCode.value, message: '请输入营业执照编号' },
+				{ value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
+				{ value: licenseValidityType.value == 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
+				{ value: areaAll.value, message: '请选择注册地址' },
+				{ value: regDetail.value, message: '请输入注册地址详细信息' },
+				{ value: legalName.value, message: '请输入法人姓名' },
+				{ value: legalCertNo.value, message: '请输入法人身份证号码' },
+				{ value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
+				{ value: legalCertValidityType.value == 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
+				{ value: contactName.value, message: '请输入联系人姓名' },
+			];
 
-		console.log("params: " + JSON.stringify(params));
+			// 执行校验
+			for (const validation of validations) {
+				if (!validation.value) {
+					toast(validation.message);
+					return;
+				}
+			}
 
-		// 3. 调用接口
-		// businessAccountOpeningAndAccountSet(params).then(res => {
-		// 	if (res.code == 200) {
-		// 		toast('保存成功');
-		// 		uni.navigateBack({ delta: 1 });
-		// 	} else {
-		// 		toast(res.msg || '保存失败');
-		// 	}
-		// }).catch(() => {
-		// 	toast('网络异常，请稍后重试');
-		// });
+			// 2. 组装参数
+			let params = {
+				regName: regName.value,
+				licenseCode: licenseCode.value,
+				licenseValidityType: licenseValidityType.value,
+				licenseBeginDate: licenseBeginDate.value,
+				licenseEndDate: licenseValidityType.value == 1 ? '' : licenseEndDate.value,
+				regProvId: shengCode.value,
+				regAreaId: shiCode.value,
+				regDistrictId: quCode.value,
+				regProvName: shengName.value,
+				regAreaName: shiName.value,
+				regDistrictName: quName.value,
+				regDetail: regDetail.value,
+				legalName: legalName.value,
+				legalCertNo: legalCertNo.value,
+				legalCertValidityType: legalCertValidityType.value,
+				legalCertBeginDate: legalCertBeginDate.value,
+				legalCertEndDate: legalCertValidityType.value == 1 ? '' : legalCertEndDate.value,
+				contactName: contactName.value,
+				contactMobile: phonenumber.value,
+				backSideIDUrl: backSideIDUrl.value,
+				frontSideIDUrl: frontSideIDUrl.value,
+				businessLicenseUrl: businessLicenseUrl.value
+			};
+
+			let res;
+			if (finishLevel.value == 2 || finishLevel.value == 3) {
+				if (businessType.value == 1) {
+					delete params.regName;
+					delete params.licenseCode;
+					res = await updateBusinessAccountInfo(params);
+				} else {
+					res = await upgradeBusinessAccount(params);
+				}
+			} else {
+				res = await businessAccountOpeningAndAccountSet(params);
+			}
+
+			if (res.code == 200) {
+				await store.dispatch('GetIOSInfo');
+				uni.navigateBack({ delta: 1 });
+			} else {
+				// toast(res.msg || '操作失败');
+			}
+
+		} catch (error) {
+			console.error('提交企业信息失败:', error);
+			// toast('网络异常，请稍后重试');
+		} finally {
+			uni.hideLoading();
+		}
 	};
 
-	onMounted(() => {
-		// popupCaogao.value.open();
-		// popupBaocun.value.open();
-	});
-	onLoad(() => {
-		queryRealNameInfo().then(res => {
-			console.log(JSON.stringify(res))
-			let realNameInfoVO = res.data.realNameInfoVO;
-			if (realNameInfoVO) {
-
+	const clickJumpIdcard = async (photoType) => {
+		if (platform.value === 'android') {
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			if (ifPass) {
+				uni.navigateTo({
+					url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+				})
 			}
-		})
+		} else {
+			uni.navigateTo({
+				url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`
+			})
+		}
+
+	}
+	const clickJumpLicense = async () => {
+		if (platform.value === 'android') {
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			if (ifPass) {
+				uni.navigateTo({
+					url: '/pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth'
+				})
+			}
+		} else {
+			uni.navigateTo({
+				url: '/pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth'
+			})
+		}
+	}
+
+	const dealSfzPic = async (obj) => {
+		try {
+			uni.showLoading({
+				title: '正在处理图片...',
+				mask: true
+			});
+
+			// 创建canvas上下文
+			const ctx = uni.createCanvasContext('imageCanvas', currentInstance);
+
+			// 绘制图片到canvas
+			await new Promise((resolve, reject) => {
+				ctx.save();
+				ctx.rotate(270 * Math.PI / 180);
+				ctx.translate(-obj.screenWidth, 0);
+				ctx.drawImage(obj.tempPic, 0, 0, obj.screenWidth, obj.screenHeight);
+				ctx.restore();
+
+				ctx.draw(false, () => {
+					resolve();
+				});
+			});
+
+			// 从canvas导出图片
+			const canvasResult = await new Promise((resolve, reject) => {
+				uni.canvasToTempFilePath({
+					x: obj.top,
+					y: obj.left,
+					width: obj.sfzHeight,
+					height: obj.sfzWidth,
+					destWidth: obj.sfzHeight,
+					destHeight: obj.sfzWidth,
+					canvasId: 'imageCanvas',
+					success: resolve,
+					fail: reject
+				});
+			});
+			console.log("canvasResult: " + JSON.stringify(canvasResult));
+
+			// 上传到云端
+			const cloudUrl = await uploadToCloud(canvasResult.tempFilePath);
+			console.log("cloudUrl: " + cloudUrl);
+
+			// 根据照片类型处理
+			if (obj.photoType == 1) {
+				// 人像面
+				picPortrait.value = cloudUrl;
+				frontSideIDUrl.value = cloudUrl;
+
+				// 识别身份证信息
+				const recognitionResult = await frontSideIDRecognition({ url: cloudUrl });
+				console.log("recognitionResult1: " + JSON.stringify(recognitionResult));
+				if (recognitionResult.data) {
+					legalCertNo.value = recognitionResult.data.certNo || '';
+					legalName.value = recognitionResult.data.name || '';
+				}
+
+				uni.showToast({
+					title: '人像面识别完成',
+					icon: 'success'
+				});
+
+			} else if (obj.photoType == 2) {
+				// 国徽面
+				picNation.value = cloudUrl;
+				backSideIDUrl.value = cloudUrl;
+
+				// 识别身份证信息
+				const recognitionResult = await backSideIDRecognition({ url: cloudUrl });
+				console.log("recognitionResult2: " + JSON.stringify(recognitionResult));
+				if (recognitionResult.data) {
+					legalCertValidityType.value = recognitionResult.data.certValidityType || '0';
+					legalCertBeginDate.value = recognitionResult.data.certBeginDate || '';
+					legalCertEndDate.value = recognitionResult.data.certEndDate || '';
+				}
+
+				uni.showToast({
+					title: '国徽面识别完成',
+					icon: 'success'
+				});
+			}
+
+		} catch (error) {
+			console.error('处理身份证图片失败:', error);
+
+			// 显示错误提示
+			uni.showToast({
+				title: '图片处理失败，请重试',
+				icon: 'error'
+			});
+
+		} finally {
+			// 隐藏加载提示
+			uni.hideLoading();
+		}
+	};
+
+	const dealYyzzPic = async (obj) => {
+		console.log("----------------------------------------------obj: " + JSON.stringify(obj));
+		try {
+			uni.showLoading({
+				title: '正在处理图片...',
+				mask: true
+			});
+
+			let tempUrl = '';
+			if (obj.hsType == 1) {
+				// 创建canvas上下文
+				const ctx = uni.createCanvasContext('imageCanvas', currentInstance);
+				// 绘制图片到canvas
+				await new Promise((resolve, reject) => {
+					ctx.save();
+					ctx.rotate(270 * Math.PI / 180);
+					ctx.translate(-obj.screenWidth, 0);
+					ctx.drawImage(obj.tempPic, 0, 0, obj.screenWidth, obj.screenHeight);
+					ctx.restore();
+
+					ctx.draw(false, () => {
+						resolve();
+					});
+				});
+
+				// 从canvas导出图片
+				const canvasResult = await new Promise((resolve, reject) => {
+					uni.canvasToTempFilePath({
+						x: obj.top,
+						y: obj.left,
+						width: obj.sfzHeight,
+						height: obj.sfzWidth,
+						destWidth: obj.sfzHeight,
+						destHeight: obj.sfzWidth,
+						canvasId: 'imageCanvas',
+						success: resolve,
+						fail: reject
+					});
+				});
+				console.log("canvasResult: " + JSON.stringify(canvasResult));
+				tempUrl = canvasResult.tempFilePath;
+			} else if (obj.hsType == 2) {
+				// 创建canvas上下文
+				const ctx = uni.createCanvasContext('imageCanvas2', currentInstance);
+				// 绘制图片到canvas
+				await new Promise((resolve, reject) => {
+					// ctx.save();
+					ctx.drawImage(obj.tempPic, 0, 0, obj.screenWidth, obj.screenHeight);
+					// ctx.restore();
+					ctx.draw(false, () => {
+						resolve();
+					});
+				});
+
+				// 从canvas导出图片
+				const canvasResult = await new Promise((resolve, reject) => {
+					uni.canvasToTempFilePath({
+						x: obj.left,
+						y: obj.top,
+						width: obj.sfzWidth,
+						height: obj.sfzHeight,
+						destWidth: obj.sfzWidth,
+						destHeight: obj.sfzHeight,
+						canvasId: 'imageCanvas2',
+						success: resolve,
+						fail: reject
+					});
+				});
+				console.log("canvasResult222: " + JSON.stringify(canvasResult));
+				tempUrl = canvasResult.tempFilePath;
+			}
+			// 上传到云端
+			const cloudUrl = await uploadToCloud(tempUrl);
+			console.log("cloudUrl: " + cloudUrl);
+			picEnterprise.value = cloudUrl;
+			businessLicenseUrl.value = cloudUrl;
+
+			// 识别营业执照信息
+			const recognitionResult = await businessLicenseRecognition({ url: cloudUrl });
+			console.log("recognitionResult3: " + JSON.stringify(recognitionResult));
+			if (recognitionResult.data) {
+				regName.value = recognitionResult.data.regName || '';
+				legalName.value = recognitionResult.data.legalName || '';
+				licenseCode.value = recognitionResult.data.licenseCode || '';
+				shengCode.value = recognitionResult.data.regProvId || '';
+				shiCode.value = recognitionResult.data.regAreaId || '';
+				quCode.value = recognitionResult.data.regDistrictId || '';
+				shengName.value = recognitionResult.data.regProvName || '';
+				shiName.value = recognitionResult.data.regAreaName || '';
+				quName.value = recognitionResult.data.regDistrictName || '';
+				regDetail.value = recognitionResult.data.regDetail || '';
+				if (shengName.value && shiName.value && quName.value) {
+					areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
+				}
+			}
+
+			uni.showToast({
+				title: '营业执照识别完成',
+				icon: 'success'
+			});
+
+
+
+		} catch (error) {
+			console.error('处理营业执照图片失败:', error);
+
+			// 显示错误提示
+			uni.showToast({
+				title: '图片处理失败，请重试',
+				icon: 'error'
+			});
+
+		} finally {
+			// 隐藏加载提示
+			uni.hideLoading();
+		}
+	};
+
+
+	onLoad(() => {
+		const systemInfo = uni.getSystemInfoSync();
+		console.log("systemInfo:", JSON.stringify(systemInfo));
+		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
+		platform.value = systemInfo.platform;
+		uni.$on('dealSfzPic', dealSfzPic)
+		uni.$on('dealYyzzPic', dealYyzzPic)
+		if (finishLevel.value == 2 || finishLevel.value == 3) {
+			queryRealNameInfo().then(res => {
+				console.log(JSON.stringify(res))
+				let businessInfoVO = res.data.businessInfoVO;
+				if (businessInfoVO && Object.keys(businessInfoVO).length > 0) {
+					regName.value = businessInfoVO.regName;
+					licenseCode.value = businessInfoVO.licenseCode;
+					licenseValidityType.value = businessInfoVO.licenseValidityType;
+					licenseBeginDate.value = businessInfoVO.licenseBeginDate;
+					licenseEndDate.value = businessInfoVO.licenseEndDate;
+					shengCode.value = businessInfoVO.regProvId;
+					shiCode.value = businessInfoVO.regAreaId;
+					quCode.value = businessInfoVO.regDistrictId;
+					shengName.value = businessInfoVO.regProvName;
+					shiName.value = businessInfoVO.regAreaName;
+					quName.value = businessInfoVO.regDistrictName;
+					regDetail.value = businessInfoVO.regDetail;
+					legalName.value = businessInfoVO.legalName;
+					legalCertNo.value = businessInfoVO.legalCertNo;
+					legalCertValidityType.value = businessInfoVO.legalCertValidityType;
+					legalCertBeginDate.value = businessInfoVO.legalCertBeginDate;
+					legalCertEndDate.value = businessInfoVO.legalCertEndDate;
+					contactName.value = businessInfoVO.contactName;
+					if (shengName.value && shiName.value && quName.value) {
+						areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
+					}
+				}
+			})
+		}
+	});
+	onUnload(() => {
+		uni.$off('dealSfzPic', dealSfzPic);
+		uni.$off('dealYyzzPic', dealYyzzPic);
 	});
 </script>
 
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.canvas-style {
+		position: fixed;
+		border: 1rpx solid red;
+		left: 0;
+		top: 0;
+		z-index: -999;
+	}
+
+	.canvas-style2 {
+		position: fixed;
+		border: 1rpx solid red;
+		left: 0;
+		top: 0;
+		z-index: -888;
+	}
+
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		background: #FFFFFF;
 		display: flex;
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
+		overflow-y: hidden;
 
 		.view-header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
-			padding-top: 126rpx;
+			padding-top: 80rpx;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: row;
-			// align-items: center;
+			align-items: center;
 			justify-content: center;
 			border-bottom: 4rpx solid #F3F3F3;
 			position: relative;
-		
+
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
@@ -433,7 +854,7 @@
 				top: 118rpx;
 				position: absolute;
 			}
-		
+
 			.title-text {
 				font-weight: 500;
 				font-size: 34rpx;
@@ -447,10 +868,88 @@
 			display: flex;
 			flex-direction: column;
 			padding-left: 28rpx;
+			padding-right: 28rpx;
 			overflow-y: auto;
 
+			.text-xing {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #FF0039;
+				line-height: 30rpx;
+			}
+
+			.text-zdm {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3B;
+				line-height: 30rpx;
+				margin-left: 2rpx;
+			}
+
+			.rx-big-view {
+				width: 332rpx;
+				height: 276rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx 0rpx 12rpx 0rpx #F2F2F2;
+				border-radius: 12rpx;
+				padding: 32rpx 32rpx 24rpx;
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				// border: 1rpx solid;
+				flex-grow: 0;
+				flex-shrink: 0;
+
+
+				.image-camera {
+					width: 92rpx;
+					height: 92rpx;
+					position: absolute;
+					// left: 120rpx;
+					top: 74rpx;
+				}
+
+				.view-scts {
+					margin: 22rpx auto 0;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+				}
+
+				.text-sc-yellow {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FFC400;
+					line-height: 24rpx;
+				}
+
+			}
+
+			.image-wgts {
+				width: 156rpx;
+				height: 108rpx;
+				margin-bottom: 12rpx;
+			}
+
+			.text-wgts {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-left: 8rpx;
+			}
+
+			.text-psxz {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+			}
+
 			.view-input-box {
-				width: 694rpx;
+				// width: 694rpx;
 				height: 112rpx;
 				border-bottom: 2rpx solid #F3F3F3;
 				display: flex;
@@ -463,20 +962,20 @@
 					height: 112rpx;
 					// border: 1rpx solid;
 
-					.text-xing {
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #FF0039;
-						line-height: 30rpx;
-					}
+					// .text-xing {
+					// 	font-weight: 400;
+					// 	font-size: 30rpx;
+					// 	color: #FF0039;
+					// 	line-height: 30rpx;
+					// }
 
-					.text-zdm {
-						font-weight: 400;
-						font-size: 30rpx;
-						color: #2C2E3B;
-						line-height: 30rpx;
-						margin-left: 2rpx;
-					}
+					// .text-zdm {
+					// 	font-weight: 400;
+					// 	font-size: 30rpx;
+					// 	color: #2C2E3B;
+					// 	line-height: 30rpx;
+					// 	margin-left: 2rpx;
+					// }
 
 					.text-zhi {
 						font-weight: 400;
@@ -538,8 +1037,9 @@
 		.label-qd {
 			width: 670rpx;
 			height: 104rpx;
-			margin-left: 40rpx;
-			margin-bottom: 70rpx;
+			// margin-left: 40rpx;
+			margin: 98rpx auto 70rpx;
+			// margin-bottom: 70rpx;
 			background: #FFC400;
 			border-radius: 52rpx;
 

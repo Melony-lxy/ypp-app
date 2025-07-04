@@ -112,6 +112,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		data.value.identifyQuantity = value
+		data.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value

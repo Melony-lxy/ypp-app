@@ -99,7 +99,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: 1,
+		minimumConfirmationQuantity: null,
 		totalSellingPrice: null,
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
@@ -210,6 +210,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		objBody.value.identifyQuantity = value
+		objBody.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value

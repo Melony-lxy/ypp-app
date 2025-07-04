@@ -339,7 +339,9 @@
 		console.log("params: " + JSON.stringify(params));
 
 
-
+		uni.showLoading({
+			title: '提交中'
+		})
 		addBankCard(params).then(res => {
 			if (res.code == 200) {
 				toast('保存成功');
@@ -350,7 +352,9 @@
 				toast(res.msg || '保存失败');
 			}
 		}).catch(() => {
-			toast('网络异常，请稍后重试');
+			// toast('网络异常，请稍后重试');
+		}).finally(() => {
+			uni.hideLoading();
 		});
 	};
 
