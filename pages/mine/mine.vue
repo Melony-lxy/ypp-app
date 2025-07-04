@@ -205,7 +205,7 @@
 			</custom-waterfalls-flow>
 		</z-paging>
 		<MemberInvite v-if="showMemberInvite" @close="closePopupMember" />
-		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToAuth">
+		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToNameAuth">
 			<view style="text-align: center;">您还未实名认证，请先去实名哦～</view>
 		</custom-confirm>
 		<image v-if="ifShowTop" @click="clickUpTop" class="image-up" src="/static/images/mine/up-to-top.png"></image>
@@ -231,7 +231,7 @@
 
 			</uni-popup>
 		</view>
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="gotoJsWarehouse"/>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="gotoJsWarehouse" />
 	</view>
 </template>
 
@@ -248,7 +248,7 @@
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
-	import { getCalculateRatio, getMoneyImgUrl } from '@/utils/common';
+	import { getCalculateRatio, getMoneyImgUrl, goToNameAuth } from '@/utils/common';
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -302,7 +302,7 @@
 
 	//仓库指引
 	const popupCkZhiyin = ref(null);
-	
+
 	//密码校验
 	const ifPassword = ref(false);
 	const closePassword = () => {
@@ -335,11 +335,6 @@
 	const openPopAuth = () => {
 		authenticationPopDom.value.open()
 	}
-	const goToAuth = () => {
-		uni.navigateTo({
-			url: '/pages/information/personalNmaeAuth/index'
-		})
-	};
 	const clickJump = (url) => {
 		uni.navigateTo({
 			url
@@ -527,9 +522,9 @@
 			getInventoryList().then(res => {
 				if (res.code == 200) {
 					if (res.data) {
-						profitAndLossAmount.value = res.data.profitAndLossAmount||0;
-						profitAndLossRate.value = res.data.profitAndLossRate||0;
-						amount.value = res.data.amount||0;
+						profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
+						profitAndLossRate.value = res.data.profitAndLossRate || 0;
+						amount.value = res.data.amount || 0;
 					}
 				}
 			})

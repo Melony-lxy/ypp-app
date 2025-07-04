@@ -187,7 +187,7 @@
 					<view class="value">
 						<view class="radio-box">
 							<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 1 && 'active'" @click="formData.transactionMode=1">担保交易</view>
-							<template v-if="![8].includes(orderType)">
+							<template v-if="![8].includes(orderType)&&businessType==1">
 								<view class="radio-cell" style="margin-bottom: 0;" :class="formData.transactionMode === 0 && 'active'" @click="formData.transactionMode=0, unTransactionTip()">非担保交易 <text class="tip">!慎选</text></view>
 								<text class="help-info" @click="isShowRemind=false,unTransactionPop.open()"><uni-icons custom-prefix="custom-icon" color="#5C97E0" type="help" size="22"></uni-icons></text>
 							</template>
@@ -365,7 +365,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
-	import { getPublishPackageItemDTOList, getUnitByNumType } from '@/utils/common.js';
+	import { getPublishPackageItemDTOList, getUnitByNumType, goToNameAuth } from '@/utils/common.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
 
@@ -382,6 +382,7 @@
 
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel));
 	const userId = computed(() => store.state.user.userId);
+	const businessType = computed(() => store.state.user.businessType);
 
 	const orderType = ref(-1); //   0:打包发布订单,从我的仓库号码列表进入   1:纸币普通发布   4:金币的普通发布    8：大盘出售
 	const operateType = ref('add'); //add新增 update修改
@@ -602,11 +603,6 @@
 
 	/****** 实名认证弹框 ******/
 	const authPopDom = ref(null)
-	const goToNameAuth = () => {
-		uni.redirectTo({
-			url: '/pages/information/personalNmaeAuth/index'
-		})
-	}
 	const authCancelEvent = () => {
 		uni.reLaunch({
 			url: '/pages/index'

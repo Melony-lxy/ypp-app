@@ -56,10 +56,34 @@ export function personalAccountOpeningAndAccountSet(data) {
 		data: data
 	})
 }
+//  个人用户基本信息修改
+export function updatePersonalAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/updatePersonalAccountInfo',
+		method: 'post',
+		data: data
+	})
+}
 //  企业用户基本信息开户及入驻
 export function businessAccountOpeningAndAccountSet(data) {
 	return request({
 		url: '/pay/pays/user/businessAccountOpeningAndAccountSet',
+		method: 'post',
+		data
+	})
+}
+//  企业用户基本信息修改
+export function updateBusinessAccountInfo(data) {
+	return request({
+		url: '/pay/pays/user/updateBusinessAccountInfo',
+		method: 'post',
+		data
+	})
+}
+//  升级成企业账户
+export function upgradeBusinessAccount(data) {
+	return request({
+		url: '/pay/pays/user/upgradeBusinessAccount',
 		method: 'post',
 		data
 	})

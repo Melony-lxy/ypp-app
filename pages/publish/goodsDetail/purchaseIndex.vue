@@ -92,8 +92,8 @@
 					</view>
 				</view>
 				<view class="row" v-if="dataObj.orderType != 18">
-					<view class="label">发货</view>
-					<view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>发货地:{{ dataObj.shippingProvince }}</view>
+					<view class="label">收货</view>
+					<view class="value">{{ map_currentCargoStatus[dataObj.currentCargoStatus]}}<text class="line">｜</text>{{ map_delivery[dataObj.delivery]}}<text class="line">｜</text>收货地:{{ dataObj.shippingProvince }}</view>
 				</view>
 			</view>
 			<view class="section-box user-info" v-if="!orderCode && statisticsInfo" @click="goToStore(statisticsInfo.userId)">

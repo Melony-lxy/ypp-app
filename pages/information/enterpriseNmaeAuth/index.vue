@@ -5,7 +5,7 @@
 			<text class="title-text">提交企业信息</text>
 		</view>
 		<view class="view-body">
-			<template v-if="1==1">
+			<template v-if="shouldShowUploadSection">
 				<view class="center-style" style="margin-top: 26rpx;">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">请拍摄并上传营业执照</text>
@@ -56,8 +56,11 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">企业名称</text>
 				</view>
-				<view class="view-little-input-box">
-					<input v-model="regName" placeholder="输入名称" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				<view class="view-little-input-box" v-if="!shouldShowUploadSection">
+					<input :placeholder="regName" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 65vw;" />
+				</view>
+				<view class="view-little-input-box" v-else>
+					<input v-model="regName" placeholder="输入名称" type="nickname" maxlength="25" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -67,8 +70,11 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">营业执照编号</text>
 				</view>
-				<view class="view-little-input-box">
-					<input v-model="licenseCode" placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				<view class="view-little-input-box" v-if="!shouldShowUploadSection">
+					<input :placeholder="licenseCode" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
+				</view>
+				<view class="view-little-input-box" v-else>
+					<input v-model="licenseCode" placeholder="输入编号" :disabled="true" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -130,7 +136,7 @@
 					<text class="text-zdm">注册地址(详细信息)</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="regDetail" placeholder="输入地址" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="regDetail" placeholder="输入地址" type="nickname" maxlength="50" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
@@ -261,7 +267,7 @@
 
 		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" :quCode="quCode" />
 
-		<view>
+		<!-- <view>
 			<uni-popup ref="popupCaogao" type="center">
 				<view class="view-popup">
 					<text class="text-tuichu">检测到未完成的草稿，是否继续上次申请？</text>
@@ -282,7 +288,7 @@
 					</view>
 				</view>
 			</uni-popup>
-		</view>
+		</view> -->
 		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
 		<canvas canvas-id="imageCanvas2" class="canvas-style2" :style="{width:screenWidth+'px',height:screenHeight+'px'}"></canvas>
 	</view>
@@ -292,15 +298,21 @@
 	import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import AreaSelect from '@/components/areaSelect/AreaSelect.vue';
-	import { businessAccountOpeningAndAccountSet, queryRealNameInfo, businessLicenseRecognition, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
+	import { businessAccountOpeningAndAccountSet, updateBusinessAccountInfo, upgradeBusinessAccount, queryRealNameInfo, businessLicenseRecognition, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
 	import { toast } from '@/utils/common';
-	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
+	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js';
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	const currentInstance = getCurrentInstance().proxy;
 
 	import store from '@/store';
 	const businessType = computed(() => store.state.user.businessType);
 	const finishLevel = computed(() => store.state.user.finishLevel);
+	const phonenumber = computed(() => store.state.user.phonenumber);
+
+	// 封装条件判断方法
+	const shouldShowUploadSection = computed(() => {
+		return ((finishLevel.value == 2 || finishLevel.value == 3) && (!businessType.value || businessType.value == 0)) || (!finishLevel.value || finishLevel.value == 1);
+	});
 
 	const picEnterprise = ref('/static/images/idcard/enterprise-placeholder.png');
 	const picPortrait = ref('/static/images/idcard/portrait-placeholder.png');
@@ -408,64 +420,85 @@
 	};
 
 
-	const clickConfirm = () => {
-		// 1. 表单校验规则
-		const validations = [
-			{ value: regName.value, message: '请输入企业名称' },
-			{ value: licenseCode.value, message: '请输入营业执照编号' },
-			{ value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
-			{ value: licenseValidityType.value === 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
-			{ value: areaAll.value, message: '请选择注册地址' },
-			{ value: regDetail.value, message: '请输入注册地址详细信息' },
-			{ value: legalName.value, message: '请输入法人姓名' },
-			{ value: legalCertNo.value, message: '请输入法人身份证号码' },
-			{ value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
-			{ value: legalCertValidityType.value === 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
-			{ value: contactName.value, message: '请输入联系人姓名' },
-		];
-		// 执行校验
-		for (const validation of validations) {
-			if (!validation.value) {
-				toast(validation.message);
-				return;
+	const clickConfirm = async () => {
+		try {
+			uni.showLoading({ title: '正在提交...', mask: true });
+
+			// 1. 表单校验规则
+			const validations = [
+				{ value: regName.value, message: '请输入企业名称' },
+				{ value: licenseCode.value, message: '请输入营业执照编号' },
+				{ value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
+				{ value: licenseValidityType.value == 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
+				{ value: areaAll.value, message: '请选择注册地址' },
+				{ value: regDetail.value, message: '请输入注册地址详细信息' },
+				{ value: legalName.value, message: '请输入法人姓名' },
+				{ value: legalCertNo.value, message: '请输入法人身份证号码' },
+				{ value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
+				{ value: legalCertValidityType.value == 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
+				{ value: contactName.value, message: '请输入联系人姓名' },
+			];
+
+			// 执行校验
+			for (const validation of validations) {
+				if (!validation.value) {
+					toast(validation.message);
+					return;
+				}
 			}
-		}
 
-		// 2. 组装参数
-		let params = {
-			regName: regName.value,
-			licenseCode: licenseCode.value,
-			licenseValidityType: licenseValidityType.value,
-			licenseBeginDate: licenseBeginDate.value,
-			licenseEndDate: licenseValidityType.value === 1 ? '' : licenseEndDate.value,
-			regProvId: shengCode.value,
-			regAreaId: shiCode.value,
-			regDistrictId: quCode.value,
-			regProvName: shengName.value,
-			regAreaName: shiName.value,
-			regDistrictName: quName.value,
-			regDetail: regDetail.value,
-			legalName: legalName.value,
-			legalCertNo: legalCertNo.value,
-			legalCertValidityType: legalCertValidityType.value,
-			legalCertBeginDate: legalCertBeginDate.value,
-			legalCertEndDate: legalCertValidityType.value === 1 ? '' : legalCertEndDate.value,
-			contactName: contactName.value
-		};
+			// 2. 组装参数
+			let params = {
+				regName: regName.value,
+				licenseCode: licenseCode.value,
+				licenseValidityType: licenseValidityType.value,
+				licenseBeginDate: licenseBeginDate.value,
+				licenseEndDate: licenseValidityType.value == 1 ? '' : licenseEndDate.value,
+				regProvId: shengCode.value,
+				regAreaId: shiCode.value,
+				regDistrictId: quCode.value,
+				regProvName: shengName.value,
+				regAreaName: shiName.value,
+				regDistrictName: quName.value,
+				regDetail: regDetail.value,
+				legalName: legalName.value,
+				legalCertNo: legalCertNo.value,
+				legalCertValidityType: legalCertValidityType.value,
+				legalCertBeginDate: legalCertBeginDate.value,
+				legalCertEndDate: legalCertValidityType.value == 1 ? '' : legalCertEndDate.value,
+				contactName: contactName.value,
+				contactMobile: phonenumber.value,
+				backSideIDUrl: backSideIDUrl.value,
+				frontSideIDUrl: frontSideIDUrl.value,
+				businessLicenseUrl: businessLicenseUrl.value
+			};
 
-		console.log("params: " + JSON.stringify(params));
+			let res;
+			if (finishLevel.value == 2 || finishLevel.value == 3) {
+				if (businessType.value == 1) {
+					delete params.regName;
+					delete params.licenseCode;
+					res = await updateBusinessAccountInfo(params);
+				} else {
+					res = await upgradeBusinessAccount(params);
+				}
+			} else {
+				res = await businessAccountOpeningAndAccountSet(params);
+			}
 
-		// 3. 调用接口
-		businessAccountOpeningAndAccountSet(params).then(res => {
 			if (res.code == 200) {
-				toast('保存成功');
+				await store.dispatch('GetIOSInfo');
 				uni.navigateBack({ delta: 1 });
 			} else {
-				toast(res.msg || '保存失败');
+				// toast(res.msg || '操作失败');
 			}
-		}).catch(() => {
-			toast('网络异常，请稍后重试');
-		});
+
+		} catch (error) {
+			console.error('提交企业信息失败:', error);
+			// toast('网络异常，请稍后重试');
+		} finally {
+			uni.hideLoading();
+		}
 	};
 
 	const clickJumpIdcard = async (photoType) => {
@@ -722,13 +755,35 @@
 		platform.value = systemInfo.platform;
 		uni.$on('dealSfzPic', dealSfzPic)
 		uni.$on('dealYyzzPic', dealYyzzPic)
-		queryRealNameInfo().then(res => {
-			console.log(JSON.stringify(res))
-			let realNameInfoVO = res.data.realNameInfoVO;
-			if (realNameInfoVO) {
-
-			}
-		})
+		if (finishLevel.value == 2 || finishLevel.value == 3) {
+			queryRealNameInfo().then(res => {
+				console.log(JSON.stringify(res))
+				let businessInfoVO = res.data.businessInfoVO;
+				if (businessInfoVO && Object.keys(businessInfoVO).length > 0) {
+					regName.value = businessInfoVO.regName;
+					licenseCode.value = businessInfoVO.licenseCode;
+					licenseValidityType.value = businessInfoVO.licenseValidityType;
+					licenseBeginDate.value = businessInfoVO.licenseBeginDate;
+					licenseEndDate.value = businessInfoVO.licenseEndDate;
+					shengCode.value = businessInfoVO.regProvId;
+					shiCode.value = businessInfoVO.regAreaId;
+					quCode.value = businessInfoVO.regDistrictId;
+					shengName.value = businessInfoVO.regProvName;
+					shiName.value = businessInfoVO.regAreaName;
+					quName.value = businessInfoVO.regDistrictName;
+					regDetail.value = businessInfoVO.regDetail;
+					legalName.value = businessInfoVO.legalName;
+					legalCertNo.value = businessInfoVO.legalCertNo;
+					legalCertValidityType.value = businessInfoVO.legalCertValidityType;
+					legalCertBeginDate.value = businessInfoVO.legalCertBeginDate;
+					legalCertEndDate.value = businessInfoVO.legalCertEndDate;
+					contactName.value = businessInfoVO.contactName;
+					if (shengName.value && shiName.value && quName.value) {
+						areaAll.value = shengName.value + ',' + shiName.value + ',' + quName.value;
+					}
+				}
+			})
+		}
 	});
 	onUnload(() => {
 		uni.$off('dealSfzPic', dealSfzPic);

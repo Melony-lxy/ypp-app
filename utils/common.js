@@ -159,25 +159,6 @@ export const makePhoneCall = async () => {
 		}
 	})
 }
-//实名认证
-export const personalNmaeAuthEvent = () => {
-	uni.showModal({
-		title: '实名认证',
-		content: '请完成完成实名认证',
-		confirmText: '去实名认证',
-		className: 'define-model',
-		style: '{ background: "pink"}',
-		success: function() {
-			uni.redirectTo({
-				url: '/pages/information/personalNmaeAuth/index'
-			})
-		},
-		complete: function() {
-			// const modal = document.querySelector('.uni-modal')
-			// modal.style.background = 'pink'
-		}
-	})
-}
 // 防抖
 export function debounce(func, wait, immediate) {
 	var timeout, result; // 自由变量空间
@@ -202,8 +183,8 @@ export function debounce(func, wait, immediate) {
 }
 
 export const goToNameAuth = () => {
-	uni.redirectTo({
-		url: '/pages/information/personalNmaeAuth/index'
+	uni.navigateTo({
+		url: '/pages/information/nameAuth/index'
 	})
 }
 

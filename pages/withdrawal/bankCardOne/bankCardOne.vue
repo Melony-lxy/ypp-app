@@ -9,7 +9,7 @@
 			<label class="label-mrtxk" v-if="isSettleDefault">默认提现卡</label>
 			<view class="view-yhbz">
 				<image class="image-yhb" :src="bankVo?.backgroundImageUrl"></image>
-				<view>{{item.bankName}}</view>
+				<view>{{bankVo.bankName}}</view>
 			</view>
 			<view class="view-cxk">储蓄卡</view>
 			<view class="view-kh" v-if="!ifSHowWan">•••• •••• •••• {{bankVo?.cardNo.slice(-4)}}</view>

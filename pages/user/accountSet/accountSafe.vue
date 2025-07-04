@@ -18,7 +18,7 @@
 						<image class="image-enter" src="/static/images/user/enter.png"></image>
 					</view>
 				</view>
-				<view class="view-line-box" @click="clickSmrz">
+				<view class="view-line-box" @click="clickSmrzSelf">
 					<text class="text-name">实名认证</text>
 					<view class="view-bian">
 						<image class="image-dun-dui" v-if="finishLevel==2||finishLevel==3" src="/static/images/user/dun_dui.png"></image>
@@ -41,7 +41,7 @@
 				<text class="text-name">注销账号</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
 			</view>
-			
+
 			<view class="view-out" @click="changePassword">
 				<text class="text-name">寄售仓库密码</text>
 				<image class="image-enter" src="/static/images/user/enter.png"></image>
@@ -168,15 +168,28 @@
 	const clickSmrz = () => {
 		popupYhk.value.close();
 		uni.navigateTo({
-			// url: '/pages/information/nameAuth/index'
-			url: '/pages/information/personalNmaeAuth/index'
+			url: '/pages/information/nameAuth/index'
 		});
+	};
+	const clickSmrzSelf = () => {
+		if (!finishLevel.value || finishLevel.value == 1) {
+			uni.navigateTo({
+				url: '/pages/information/nameAuth/index'
+			});
+		} else if (finishLevel.value == 2 || finishLevel.value == 3) {
+			if (!businessType.value || businessType.value == 0) {
+				uni.navigateTo({
+					url: '/pages/information/personalNmaeAuth/index'
+				})
+			} else if (businessType.value == 1) {
+				uni.navigateTo({
+					url: '/pages/information/enterpriseNmaeAuth/index'
+				})
+			}
+		}
 	};
 
 	const clickBdyhk = () => {
-		// uni.navigateTo({
-		// 	url: '/pages/withdrawal/bankCardMany/bankCardMany'
-		// });
 		if (!finishLevel.value || finishLevel.value == 1) {
 			popupYhk.value.open()
 		} else if (finishLevel.value == 3) {
@@ -184,9 +197,15 @@
 				url: '/pages/withdrawal/bankCardMany/bankCardMany'
 			});
 		} else if (finishLevel.value == 2) {
-			uni.navigateTo({
-				url: '/pages/information/personalBankCard/index'
-			});
+			if (!businessType.value || businessType.value == 0) {
+				uni.navigateTo({
+					url: '/pages/information/personalBankCard/index'
+				})
+			} else if (businessType.value == 1) {
+				uni.navigateTo({
+					url: '/pages/information/enterpriseBankCard/index'
+				})
+			}
 		}
 	};
 

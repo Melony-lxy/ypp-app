@@ -6,18 +6,14 @@
 		</view>
 		<view class="view-body">
 			<view class="view-qxz">请先选择您的角色</view>
-			<view class="view-rz-box" :class="selectType==1?'view-rz-box-selected':'view-rz-box-unselected'"
-				@click="clickSelect(1)">
-				<image class="image-gq"
-					:src="selectType==1?'/static/images/information/personal_selected.png':'/static/images/information/personal_unselected.png'">
+			<view class="view-rz-box" :class="selectType==1?'view-rz-box-selected':'view-rz-box-unselected'" @click="clickSelect(1)">
+				<image class="image-gq" :src="selectType==1?'/static/images/information/personal_selected.png':'/static/images/information/personal_unselected.png'">
 				</image>
 				<text class="text-rz " :class="selectType==1?'text-rz-selected':'text-rz-unselected'">个人用户实名认证</text>
 				<image v-if="selectType==1" class="image-dui" src="/static/images/information/name_select.png"></image>
 			</view>
-			<view class="view-rz-box" :class="selectType==2?'view-rz-box-selected':'view-rz-box-unselected'"
-				@click="clickSelect(2)">
-				<image class="image-gq"
-					:src="selectType==2?'/static/images/information/enterprise_selected.png':'/static/images/information/enterprise_unselected.png'">
+			<view class="view-rz-box" :class="selectType==2?'view-rz-box-selected':'view-rz-box-unselected'" @click="clickSelect(2)">
+				<image class="image-gq" :src="selectType==2?'/static/images/information/enterprise_selected.png':'/static/images/information/enterprise_unselected.png'">
 				</image>
 				<text class="text-rz" :class="selectType==2?'text-rz-selected':'text-rz-unselected'">企业用户实名认证</text>
 				<image v-if="selectType==2" class="image-dui" src="/static/images/information/name_select.png"></image>
@@ -41,15 +37,15 @@
 		selectType.value = typeVo;
 	};
 	const clickJumpName = () => {
-		if(selectType.value==1){
-			uni.navigateTo({
+		if (selectType.value == 1) {
+			uni.redirectTo({
 				url: '/pages/information/personalNmaeAuth/index'
 			});
-		}else if(selectType.value==2){
-			uni.navigateTo({
+		} else if (selectType.value == 2) {
+			uni.redirectTo({
 				url: '/pages/information/enterpriseNmaeAuth/index'
 			});
-		}else{
+		} else {
 			uni.showToast({
 				title: '请先选择实名认证的类型',
 				icon: 'none'
