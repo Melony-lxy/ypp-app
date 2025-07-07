@@ -42,18 +42,35 @@
 				</view>
 			</view>
 		</uni-popup>
+		<uni-popup ref="sliderPop" type="center">
+			<view class="view-slider">
+				<image class="back-image" src="/static/images/verificationCode/back_1.jpg"></image>
+				<image class="back-re" src="/static/images/verificationCode/refresh.png"></image>
+				<image id="lightId" class="puzzle-image-light" src="/static/images/verificationCode/lightPuzzle.png"></image>
+				<view class="view-box-slider">
+					向右拖动滑块填充拼图
+				</view>
+				<movable-area class="area-box">
+					<movable-view direction="horizontal" class="area-view-box" @touchstart="touchstartMethod" @touchmove="touchmoveMethod" @touchend="touchendMethod">
+						<image class="puzzle-image" src="/static/images/verificationCode/darkPuzzle.png"></image>
+						<image class="slider-image" src="/static/images/verificationCode/notSliding.png"></image>
+					</movable-view>
+				</movable-area>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
 <script setup>
 	import { getCodePhone } from '@/api/login'
-	import { ref, computed } from "vue";
+	import { ref, computed, onMounted, getCurrentInstance } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	import store from '@/store';
 	import { toast } from '@/utils/common';
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
+	const instance = getCurrentInstance();
 
 	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
@@ -72,6 +89,8 @@
 	});
 	const timer = ref(null);
 	const agreePop = ref(null);
+	const sliderPop = ref(null);
+	const puzzleX = ref(0);
 	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #endif
@@ -252,7 +271,6 @@
 
 
 	onLoad((options) => {
-
 		console.log(JSON.stringify(options))
 		jumpUrl.value = options.jumpUrl || '';
 		jumpType.value = options.jumpType || '';
@@ -268,11 +286,34 @@
 		);
 		// #endif
 	});
+	const touchstartMethod = (e) => {
+		console.log("----------e开始触摸: " + JSON.stringify(e));
+	}
+	const touchmoveMethod = (e) => {
+		console.log("---------------e触摸中: " + JSON.stringify(e));
+	}
+	const touchendMethod = (e) => {
+		console.log("---------------e结束触摸: " + JSON.stringify(e));
+	}
 	onUnload(() => {
 		if (timer.value) {
 			clearInterval(timer.value);
 		}
 	});
+	onMounted(() => {
+		sliderPop.value.open();
+
+		setTimeout(() => {
+			const query = uni.createSelectorQuery().in(instance);
+			query
+				.select("#lightId")
+				.boundingClientRect((data) => {
+					console.log("data: " + JSON.stringify(data));
+				})
+				.exec();
+		}, 1000)
+
+	})
 </script>
 
 <style lang="scss" scoped>
@@ -300,8 +341,6 @@
 			top: 112rpx;
 			position: absolute;
 		}
-
-
 
 
 		.view-container-login {
@@ -454,8 +493,87 @@
 					justify-content: center;
 				}
 			}
+		}
+
+		.view-slider {
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+			padding: 16rpx 16rpx 30rpx;
+			position: relative;
+			display: flex;
+			flex-direction: column;
 
 
+			.back-image {
+				width: 620rpx;
+				height: 350rpx;
+				border-radius: 12rpx;
+			}
+
+			.back-re {
+				width: 68rpx;
+				height: 68rpx;
+				position: absolute;
+				right: 30rpx;
+				top: 32rpx;
+				z-index: 20;
+			}
+
+			.puzzle-image {
+				width: 112rpx;
+				height: 112rpx;
+			}
+
+			.puzzle-image-light {
+				width: 112rpx;
+				height: 112rpx;
+				position: absolute;
+				top: 150rpx;
+				right: 100rpx;
+				z-index: 20;
+			}
+
+			.slider-image {
+				width: 116rpx;
+				height: 104rpx;
+			}
+
+
+			.view-box-slider {
+				width: 620rpx;
+				height: 104rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				border: 1rpx solid #D8D8D8;
+				margin-top: 30rpx;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.area-box {
+				width: 504rpx;
+				height: 348rpx;
+				position: absolute;
+				top: 150rpx;
+				left: 16rpx;
+				border: 1rpx solid red;
+
+				.area-view-box {
+					height: 348rpx;
+					width: 116rpx;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: space-between;
+					// border: 1rpx solid green;
+				}
+			}
 		}
 	}
 </style>

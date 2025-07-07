@@ -208,10 +208,8 @@
 							</navigator>
 						</view>
 					</view>
-					<navigator v-if="dataObj.orderType != 8&&dataObj.orderType != 9" style="display: inline-block;" :url="`/pages/publish2/detailNew/detailNew?id=${publishOrderId}&orderType=${dataObj.orderType}`">
-						<button class="btn-submit btn-gray">编辑</button>
-					</navigator>
-					<button v-if="dataObj.orderType == 8||dataObj.orderType == 9" class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
+					<button v-if="dataObj.orderType != 8&&dataObj.orderType != 9" @click="jumpEdit" class="btn-submit btn-gray">编辑</button>
+					<button class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
 				</view>
 			</view>
 			<view class="fixed-bottom" v-if="dataObj.orderStatus === 3">
@@ -402,6 +400,12 @@
 			duration: 2000
 		})
 		gePublishDetailHandle(publishOrderId.value)
+	}
+
+	const jumpEdit = () => {
+		uni.navigateTo({
+			url: `/pages/publish2/detailNew/detailNew?id=${publishOrderId.value}&orderType=${dataObj.value.orderType}`
+		})
 	}
 
 	//预览
@@ -644,6 +648,7 @@
 				background: #FFFFFF;
 				color: #000;
 				border: 1px solid #D8D8D8;
+				width: 200rpx;
 			}
 
 			&.btn-blue {

@@ -5,7 +5,8 @@
 		<!-- v-if="dataInfo.orderStatusDesc === '异常'" -->
 		<view class="view-body" v-if="dataInfo">
 			<view class="section-box bg">
-				<view class="title">{{ dataInfo.orderStatusDesc }}订单</view>
+				<view class="title">{{ dataInfo.orderStatusDesc }}订单{{dataInfo.violationType?dataInfo.violationType:'' }}
+				</view>
 				<view class="desc">
 					此订单显示{{ dataInfo.orderStatusDesc }}，{{ getMarginInfo }}如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！
 				</view>
@@ -165,7 +166,7 @@
 		 * 对已关闭订单
 		 * allocationMargin 保证金去向： 0:表示不需要保证金或者未支付保证金 1:表示保证金归买家 2保证金归卖家
 		 **/
-		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, matchSpecialCare, marginAmount, isCreateHuiFuOrder, violationExecuteTime } = dataInfo.value
+		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, matchSpecialCare, marginAmount, isCreateHuiFuOrder, violationExecuteTime, violationType } = dataInfo.value
 		if (orderStatus * 1 !== 9 || !allocationMargin) return ''
 		let msg = ''
 		if (orderSource.value == '005' || orderSource.value == '006') {
