@@ -13,7 +13,7 @@
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
 				<input class="input-style" style="padding-left: 44rpx; width: 410rpx;" v-model="loginForm.code" type="number" placeholder="请输入验证码" placeholder-class="input-placeholder-style" maxlength="6" />
-				<view @click="getCode" class="yzm-style">
+				<view @click="getSlider" class="yzm-style">
 					{{!counting?'获取验证码': `${count}秒后重新获取`  }}
 				</view>
 			</view>
@@ -42,22 +42,7 @@
 				</view>
 			</view>
 		</uni-popup>
-		<uni-popup ref="sliderPop" type="center">
-			<view class="view-slider">
-				<image class="back-image" src="/static/images/verificationCode/back_1.jpg"></image>
-				<image class="back-re" src="/static/images/verificationCode/refresh.png"></image>
-				<image id="lightId" class="puzzle-image-light" src="/static/images/verificationCode/lightPuzzle.png"></image>
-				<view class="view-box-slider">
-					向右拖动滑块填充拼图
-				</view>
-				<movable-area class="area-box">
-					<movable-view direction="horizontal" class="area-view-box" @touchstart="touchstartMethod" @touchmove="touchmoveMethod" @touchend="touchendMethod">
-						<image class="puzzle-image" src="/static/images/verificationCode/darkPuzzle.png"></image>
-						<image class="slider-image" src="/static/images/verificationCode/notSliding.png"></image>
-					</movable-view>
-				</movable-area>
-			</view>
-		</uni-popup>
+		<sliderPop v-if="ifSliderPop" @close="ifSliderPop=false" @dealCode="getCode" />
 	</view>
 </template>
 
@@ -65,6 +50,7 @@
 	import { getCodePhone } from '@/api/login'
 	import { ref, computed, onMounted, getCurrentInstance } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import sliderPop from '@/components/sliderPop/sliderPop.vue';
 	import config from '@/config.js';
 	import store from '@/store';
 	import { toast } from '@/utils/common';
@@ -89,8 +75,10 @@
 	});
 	const timer = ref(null);
 	const agreePop = ref(null);
-	const sliderPop = ref(null);
-	const puzzleX = ref(0);
+
+	const ifSliderPop = ref(false);
+
+
 	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #endif
@@ -131,20 +119,23 @@
 		agreePop.value.close();
 	};
 
+	const getSlider = () => {
+		if (counting.value) return;
+		if (!loginForm.value.phone) {
+			toast('请输入您的手机号');
+			return;
+		}
+		const phoneReg = /^1[3456789]\d{9}$/;
+		if (!phoneReg.test(loginForm.value.phone)) {
+			toast('请输入正确的手机格式');
+			return;
+		}
+		ifSliderPop.value = true;
+	}
+
 	const getCode = async () => {
 		if (counting.value) return;
-
 		try {
-			if (!loginForm.value.phone) {
-				toast('请输入您的手机号');
-				return;
-			}
-			const phoneReg = /^1[3456789]\d{9}$/;
-			if (!phoneReg.test(loginForm.value.phone)) {
-				toast('请输入正确的手机格式');
-				return;
-			}
-
 			counting.value = true;
 			uni.showLoading({
 				title: '获取验证码...'
@@ -286,34 +277,12 @@
 		);
 		// #endif
 	});
-	const touchstartMethod = (e) => {
-		console.log("----------e开始触摸: " + JSON.stringify(e));
-	}
-	const touchmoveMethod = (e) => {
-		console.log("---------------e触摸中: " + JSON.stringify(e));
-	}
-	const touchendMethod = (e) => {
-		console.log("---------------e结束触摸: " + JSON.stringify(e));
-	}
+
 	onUnload(() => {
 		if (timer.value) {
 			clearInterval(timer.value);
 		}
 	});
-	onMounted(() => {
-		sliderPop.value.open();
-
-		setTimeout(() => {
-			const query = uni.createSelectorQuery().in(instance);
-			query
-				.select("#lightId")
-				.boundingClientRect((data) => {
-					console.log("data: " + JSON.stringify(data));
-				})
-				.exec();
-		}, 1000)
-
-	})
 </script>
 
 <style lang="scss" scoped>
@@ -491,87 +460,6 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-				}
-			}
-		}
-
-		.view-slider {
-			background: #FFFFFF;
-			border-radius: 12rpx;
-			backdrop-filter: blur(10px);
-			padding: 16rpx 16rpx 30rpx;
-			position: relative;
-			display: flex;
-			flex-direction: column;
-
-
-			.back-image {
-				width: 620rpx;
-				height: 350rpx;
-				border-radius: 12rpx;
-			}
-
-			.back-re {
-				width: 68rpx;
-				height: 68rpx;
-				position: absolute;
-				right: 30rpx;
-				top: 32rpx;
-				z-index: 20;
-			}
-
-			.puzzle-image {
-				width: 112rpx;
-				height: 112rpx;
-			}
-
-			.puzzle-image-light {
-				width: 112rpx;
-				height: 112rpx;
-				position: absolute;
-				top: 150rpx;
-				right: 100rpx;
-				z-index: 20;
-			}
-
-			.slider-image {
-				width: 116rpx;
-				height: 104rpx;
-			}
-
-
-			.view-box-slider {
-				width: 620rpx;
-				height: 104rpx;
-				background: #F8F8F8;
-				border-radius: 12rpx;
-				border: 1rpx solid #D8D8D8;
-				margin-top: 30rpx;
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 40rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
-
-			.area-box {
-				width: 504rpx;
-				height: 348rpx;
-				position: absolute;
-				top: 150rpx;
-				left: 16rpx;
-				border: 1rpx solid red;
-
-				.area-view-box {
-					height: 348rpx;
-					width: 116rpx;
-					display: flex;
-					flex-direction: column;
-					align-items: center;
-					justify-content: space-between;
-					// border: 1rpx solid green;
 				}
 			}
 		}

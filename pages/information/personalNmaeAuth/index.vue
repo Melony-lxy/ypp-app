@@ -235,7 +235,7 @@
 	};
 	const clickJumpIdcard = async (photoType) => {
 		if (platform.value === 'android') {
-			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机和麦克风权限。不授权上述权限，不影响APP其他功能正常使用。')
+			const ifPass = await addPermisionInterceptorOther('livePusher', '为了识别身份证和企业执照, 我们需要申请您设备的相机、麦克风权限以及访问设备状态信息权限。不授权上述权限，不影响APP其他功能正常使用。')
 			if (ifPass) {
 				uni.navigateTo({
 					url: `/pages/information/idcardAuth/idcardAuth?photoType=${photoType}`

@@ -26,19 +26,15 @@
 		</view>
 	</view>
 	<view class="container-huabu">
-		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;" @touchstart="handleCanvasTouchStart"></canvas>
+		<canvas canvas-id="myCanvas" style="width: 750rpx; height: 750rpx;"></canvas>
 		<image v-if="imagePath" :src="imagePath" style="width: 200rpx; height: 200rpx; border: 1rpx solid red; background: red;" />
 	</view>
 
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad,
-	} from "@dcloudio/uni-app";
+	import { ref } from 'vue';
+	import { onLoad, } from "@dcloudio/uni-app";
 	import { deleteStock } from '@/api/product/productTemp.js';
 	import { uploadPost } from '@/api/file/file.js';
 	const addForm = ref({
@@ -63,15 +59,6 @@
 			return;
 		}
 		let strList = textNt.value.split("、");
-		// strList.forEach(item => {
-		// 	if (!/^J0\d{8}$/.test(item)) {
-		// 		uni.showToast({
-		// 			title: item + '是不合法的',
-		// 			icon: 'none'
-		// 		})
-		// 		return;
-		// 	}
-		// });
 
 		for (const item of strList) {
 			if (!/^J0\d{8}$/.test(item)) {
@@ -101,10 +88,7 @@
 			url: '/pages/warehouse/recordDetail/index'
 		});
 	};
-	const clickDelete = () => {
-		generateImage();
 
-	};
 	const clickNt = () => {
 		uni.getClipboardData({
 			success: function(res) {
@@ -131,98 +115,84 @@
 		return result.slice(0, -1); // 去掉最后一个多余的顿号
 	};
 
+	const clickDelete = async () => {
+		try {
+			popupDelete.value.close();
+			// 显示加载提示
+			uni.showLoading({ title: '删除中...', mask: true });
+			// 1. 生成图片
+			const ctx = uni.createCanvasContext('myCanvas');
+			// 设置背景颜色为白色
+			ctx.setFillStyle('#F8F8F8');
+			ctx.fillRect(0, 0, 750, 750);
+			// 绘制文字
+			ctx.setFillStyle('#2C2E3A'); // 文字颜色
+			ctx.setFontSize(14); // 字体大小
 
-	// 生成图片
-	const generateImage = () => {
-		const ctx = uni.createCanvasContext('myCanvas');
-		// 设置背景颜色为白色
-		ctx.setFillStyle('#F8F8F8');
-		ctx.fillRect(0, 0, 750, 750);
-		// 绘制文字
-		ctx.setFillStyle('#2C2E3A'); // 文字颜色
-		ctx.setFontSize(14); // 字体大小
+			const maxNumbersPerRow = 4; // 每行绘制 4 个号码
+			const margin = 1; // 每个号码之间的间距
+			const numberWidth = 90; // 假设每个号码的宽度为 90rpx
+			const numberHeight = 14; // 假设每个号码的高度为 14rpx
 
-		const maxNumbersPerRow = 4; // 每行绘制 10 个号码
-		const margin = 1; // 每个号码之间的间距
-		const numberWidth = 90; // 假设每个号码的宽度为 50rpx
-		const numberHeight = 14; // 假设每个号码的高度为 30rpx
+			let x = 10; // 文字的起始 x 坐标
+			let y = numberHeight; // 文字的起始 y 坐标
 
-		let x = 10; // 文字的起始 x 坐标
-		let y = numberHeight; // 文字的起始 y 坐标
-
-		for (let i = 0; i < numTemList.value.length; i++) {
-			let str = numTemList.value[i];
-			if (i < (numTemList.value.length - 1)) {
-				str += '、'
-			} else {
-				str += '...'
-			}
-			ctx.fillText(str, x, y); // 绘制每个号码
-
-			x += numberWidth; // 计算下一个号码的 x 坐标
-
-			// 如果当前行已满，换行
-			if ((i + 1) % maxNumbersPerRow === 0) {
-				x = 10; // 重置 x 坐标
-				y += numberHeight + margin; // 增加 y 坐标，换到下一行
-			}
-		}
-
-
-		// 完成绘制后，导出图片
-		ctx.draw(false, () => {
-			uni.canvasToTempFilePath({
-				canvasId: 'myCanvas',
-				success: (res) => {
-					imagePath.value = res.tempFilePath;
-					// console.log(JSON.stringify(res.tempFilePath))
-					uploadPost({
-						name: 'file',
-						filePath: imagePath.value
-					}).then(res => {
-						// console.log(JSON.stringify(res));
-						addForm.value.imageUrls[0] = res.data.url;
-
-						// console.log('addForm:' + JSON.stringify(addForm.value));
-						clickWarehousing();
-					})
-				},
-				fail: (err) => {
-					// console.log('生成图片失败', err);
+			for (let i = 0; i < numTemList.value.length; i++) {
+				let str = numTemList.value[i];
+				if (i < (numTemList.value.length - 1)) {
+					str += '、'
+				} else {
+					str += '...'
 				}
-			});
-		});
+				ctx.fillText(str, x, y); // 绘制每个号码
 
+				x += numberWidth; // 计算下一个号码的 x 坐标
 
-	};
+				// 如果当前行已满，换行
+				if ((i + 1) % maxNumbersPerRow === 0) {
+					x = 10; // 重置 x 坐标
+					y += numberHeight + margin; // 增加 y 坐标，换到下一行
+				}
+			}
 
-
-	const clickWarehousing = () => {
-		// console.log('addForm.value: '+JSON.stringify(addForm.value))
-
-		deleteStock(addForm.value, addForm.value.productCategoryId).then(res => {
-			// console.log('res: ' + JSON.stringify(res));
-			if (res.code == 200) {
-				// uni.reLaunch({
-				// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg
-				// });
-				uni.navigateBack({
-					delta: 1
+			// 2. 导出图片并上传
+			const canvasRes = await new Promise((resolve, reject) => {
+				ctx.draw(false, () => {
+					uni.canvasToTempFilePath({
+						canvasId: 'myCanvas',
+						success: resolve,
+						fail: reject
+					});
 				});
-				const obj = {
-					msg: res.msg
-				};
+			});
+
+			imagePath.value = canvasRes.tempFilePath;
+
+			// 3. 上传图片
+			const uploadRes = await uploadPost({
+				name: 'file',
+				filePath: imagePath.value
+			});
+
+			addForm.value.imageUrls[0] = uploadRes.data.url;
+
+			// 4. 执行删除操作
+			const deleteRes = await deleteStock(addForm.value, addForm.value.productCategoryId);
+
+			// 隐藏加载提示
+			uni.hideLoading();
+
+			if (deleteRes.code == 200) {
+				uni.navigateBack({ delta: 1 });
+				const obj = { msg: deleteRes.msg };
 				uni.$emit('reloadMyWarehouse', obj);
 			}
-		})
+		} catch (error) {
+			// 隐藏加载提示
+			uni.hideLoading();
+			console.error('删除失败:', error);
+		}
 	};
-
-	const handleCanvasTouchStart = () => {
-
-	};
-
-
-
 
 
 
@@ -231,8 +201,6 @@
 			addForm.value.productCategoryId = options.productCategoryId;
 			addForm.value.productTempId = options.productTempId;
 		}
-
-
 	});
 </script>
 
@@ -435,6 +403,6 @@
 		// padding: 20rpx;
 
 		position: fixed;
-		z-index: 999;
+		z-index: -999;
 	}
 </style>

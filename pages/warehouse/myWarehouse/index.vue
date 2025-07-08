@@ -373,7 +373,7 @@
 		tail8SameList.value = options.tail8SameList ? JSON.parse(decodeURIComponent(options.tail8SameList)) : [];
 		tail8SameSelfList.value = options.tail8SameSelfList ? JSON.parse(decodeURIComponent(options.tail8SameSelfList)) : [];
 		
-		console.log("tail8SameList.value: " + JSON.stringify(tail8SameList.value));
+		// console.log("tail8SameList.value: " + JSON.stringify(tail8SameList.value));
 		let msg = options.msg || '';
 		if (tail8SameList.value.length > 0) {
 			popupPeihao8t.value = true;

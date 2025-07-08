@@ -72,7 +72,7 @@
 				<view class="view-popup-sc">
 					<view class="view-tishi-kuang">确定删除{{tishiText}}的纪念钞吗？</view>
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
-					<view class="view-qd" @click="clickWarehousing">确定</view>
+					<view class="view-qd" @click="clickDelete">确定</view>
 				</view>
 			</uni-popup>
 		</view>
@@ -126,24 +126,27 @@
 		});
 	};
 
-	const clickWarehousing = () => {
-		// console.log('addForm.value: ' + JSON.stringify(addForm.value))
+	const clickDelete = async () => {
+		try {
+			// console.log('addForm.value: ' + JSON.stringify(addForm.value))
+			popupDelete.value.close()
 
-		deleteStock(addForm.value, productCategoryId.value).then(res => {
-			console.log('res: ' + JSON.stringify(res));
+			// 显示加载提示
+			uni.showLoading({ title: '删除中...' });
+
+			const res = await deleteStock(addForm.value, productCategoryId.value);
+			// console.log('res: ' + JSON.stringify(res));
+
 			if (res.code == 200) {
-				// uni.reLaunch({
-				// 	url: '/pages/warehouse/myWarehouse/index?msg=' + res.msg
-				// });
-				uni.navigateBack({
-					delta: 1
-				});
-				const obj = {
-					msg: res.msg
-				};
+				uni.navigateBack({ delta: 1 });
+				const obj = { msg: res.msg };
 				uni.$emit('reloadMyWarehouse', obj);
 			}
-		})
+		} catch (error) {
+			console.error('删除失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 	const clickSelect = (index) => {
 		selectIndex.value = index;
@@ -172,29 +175,7 @@
 		addForm.value.productCategoryId = productCategoryId.value;
 		imageForm.value.banknoteType = productCategoryId.value;
 	};
-	// const clickAddImage = () => {
-	// 	uni.chooseImage({
-	// 		count: 1, //默认9
-	// 		sizeType: ['original'], //可以指定是原图还是压缩图，默认二者都有
-	// 		sourceType: ['album', 'camera'], //从相册选择
-	// 		success: function(res) {
-	// 			// console.log(JSON.stringify(res));
-	// 			addImage.value = res.tempFilePaths[0];
-	// 			shibie_image.value = res.tempFilePaths[0];
-	// 			isSHibie.value = true;
-	// 			console.log('开始上传-----------------------------------------------')
-	// 			uni.showLoading({ title: '上传中...' })
-	// 			uploadToCloud(res.tempFilePaths[0])
-	// 				.then(url => {
-	// 					imageForm.value.url = url
-	// 					addForm.value.imageUrls[0] = url;
-	// 				}).finally(() => {
-	// 					uni.hideLoading()
-	// 				})
-	// 		}
-	// 	});
 
-	// };
 	const clickAddImage = async () => {
 		try {
 			// 选择图片
@@ -877,9 +858,6 @@
 				line-height: 48rpx;
 			}
 		}
-
-
-
 
 	}
 </style>

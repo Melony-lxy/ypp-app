@@ -1,332 +1,427 @@
 <template>
-	<view class="container">
-		<!-- 摄像头预览容器 -->
+	<view class="camera-container">
+		<!-- 相机预览容器 -->
 		<view id="camera-container" class="camera-preview"></view>
 
-		<!-- 操作按钮区域 -->
-		<view class="button-group">
-			<button @click="toggleGuide" class="action-btn">{{ showGuide ? '隐藏提示' : '显示提示' }}</button>
-			<button @click="takePhoto" class="action-btn">拍照</button>
-			<button @click="switchCamera" class="action-btn">切换摄像头</button>
+		<!-- 控制按钮 -->
+		<view class="camera-controls">
+			<button @click="startCamera" :disabled="isCameraStarted">开始相机</button>
+			<button @click="stopCamera" :disabled="!isCameraStarted">停止相机</button>
+			<button @click="takePhoto" :disabled="!isCameraStarted">拍照</button>
+			<button @click="switchCamera" :disabled="!isCameraStarted">切换镜头</button>
 		</view>
 
-		<!-- 身份证拍摄指南提示框 -->
-		<view class="overlay-guide" v-if="showGuide">
-			<view class="guide-box">
-				<view class="guide-title">身份证拍摄指南</view>
-				<view class="guide-text">请将身份证放入下方框内</view>
-				<view class="id-card-frame"></view>
-				<view class="guide-tips">• 保持身份证平整</view>
-				<view class="guide-tips">• 避免反光和阴影</view>
-				<view class="guide-tips">• 确保所有信息清晰可见</view>
-			</view>
+		<!-- 状态显示 -->
+		<view class="status-info">
+			<text>相机状态: {{ cameraStatus }}</text>
+			<text v-if="lastPhotoPath">最后拍照: {{ lastPhotoPath }}</text>
 		</view>
 
-		<!-- 拍照结果预览 -->
-		<view class="photo-preview" v-if="photoPath">
-			<image :src="photoPath" mode="aspectFit"></image>
-			<button @click="photoPath = ''" class="preview-btn">返回拍摄</button>
+		<!-- 返回按钮 -->
+		<view class="back-button" @click="goBack">
+			<text>返回</text>
 		</view>
 	</view>
 </template>
 
-<script>
-	export default {
-		data() {
-			return {
-				showGuide: true,
-				camera: null,
-				surfaceView: null,
-				frameLayout: null,
-				cameraId: 0, // 0表示后置摄像头，1表示前置摄像头
-				photoPath: ''
-			}
-		},
-		onLoad() {
-			// 动态申请摄像头权限
-			this.requestCameraPermission();
-		},
-		onReady() {
-			this.initCamera();
-		},
-		beforeDestroy() {
-			this.releaseCamera();
-		},
-		methods: {
-			// 请求摄像头权限
-			requestCameraPermission() {
-				plus.android.requestPermissions(['android.permission.CAMERA'],
-					(e) => {
-						if (e.denied.length > 0) {
-							uni.showModal({
-								title: '权限提示',
-								content: '需要摄像头权限才能使用此功能',
-								confirmText: '去设置',
-								success: (res) => {
-									if (res.confirm) {
-										plus.runtime.openSettings();
-									}
-								}
-							});
-						}
-					},
-					(e) => {
-						console.log('权限申请结果:', e);
-					}
-				);
-			},
+<script setup>
+	import { ref, onMounted, onUnmounted } from 'vue'
 
-			// 初始化摄像头
-			initCamera() {
-				if (plus.os.name !== 'Android') {
-					uni.showToast({ title: '此功能仅支持Android设备', icon: 'none' });
-					return;
+	// 响应式数据
+	const isCameraStarted = ref(false)
+	const cameraStatus = ref('未启动')
+	const lastPhotoPath = ref('')
+	const cameraInstance = ref(null)
+	const overlayView = ref(null)
+
+	// 获取系统信息
+	const systemInfo = uni.getSystemInfoSync()
+	const screenWidth = systemInfo.screenWidth
+	const screenHeight = systemInfo.screenHeight
+
+	// 开始相机
+	const startCamera = () => {
+		if (!plus.camera) {
+			uni.showToast({
+				title: '当前平台不支持相机模块',
+				icon: 'none'
+			})
+			return
+		}
+
+		try {
+			// 获取相机实例
+			cameraInstance.value = plus.camera.getCamera()
+
+			// 开始预览
+			cameraInstance.value.startPreview({
+				container: 'camera-container',
+				success: function() {
+					console.log('相机预览开始成功')
+					cameraStatus.value = '预览中'
+					isCameraStarted.value = true
+
+					// 延迟创建遮挡层，确保相机预览已经显示
+					setTimeout(() => {
+						createOverlay()
+					}, 500)
+				},
+				fail: function(error) {
+					console.error('相机预览失败:', error)
+					cameraStatus.value = '预览失败'
+					uni.showToast({
+						title: '相机预览失败',
+						icon: 'none'
+					})
 				}
+			})
+		} catch (error) {
+			console.error('启动相机失败:', error)
+			cameraStatus.value = '启动失败'
+			uni.showToast({
+				title: '启动相机失败',
+				icon: 'none'
+			})
+		}
+	}
 
-				// 导入必要的Android类
-				const Camera = plus.android.importClass('android.hardware.Camera');
-				const SurfaceView = plus.android.importClass('android.view.SurfaceView');
-				const FrameLayout = plus.android.importClass('android.widget.FrameLayout');
-				const LayoutParams = plus.android.importClass('android.view.ViewGroup$LayoutParams');
+	// 停止相机
+	const stopCamera = () => {
+		if (cameraInstance.value) {
+			try {
+				cameraInstance.value.stopPreview()
+				cameraInstance.value = null
+				isCameraStarted.value = false
+				cameraStatus.value = '已停止'
 
-				// 获取主Activity
-				const main = plus.android.runtimeMainActivity();
-
-				// 创建FrameLayout作为根布局
-				this.frameLayout = new FrameLayout(main);
-				const layoutParams = new LayoutParams(
-					LayoutParams.MATCH_PARENT,
-					LayoutParams.MATCH_PARENT
-				);
-				main.setContentView(this.frameLayout, layoutParams);
-
-				// 创建SurfaceView用于摄像头预览
-				this.surfaceView = new SurfaceView(main);
-				this.frameLayout.addView(this.surfaceView);
-
-				// 打开摄像头
-				this.openCamera(this.cameraId);
-
-				// 将SurfaceView关联到UniApp的DOM
-				const cameraContainer = uni.createSelectorQuery().select('#camera-container');
-				cameraContainer.fields({
-					node: true,
-					size: true
-				}, (res) => {
-					res.node.appendChild(this.frameLayout);
-				}).exec();
-			},
-
-			// 打开指定摄像头
-			openCamera(cameraId) {
-				const Camera = plus.android.importClass('android.hardware.Camera');
-
-				// 先释放已有摄像头
-				if (this.camera) {
-					this.camera.stopPreview();
-					this.camera.release();
+				// 隐藏遮挡层
+				if (overlayView.value) {
+					overlayView.value.hide()
+					overlayView.value = null
 				}
-
-				// 打开指定摄像头
-				this.camera = Camera.open(cameraId);
-
-				// 设置摄像头参数
-				const params = this.camera.getParameters();
-				params.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE);
-				this.camera.setParameters(params);
-
-				// 设置摄像头方向（竖屏）
-				this.camera.setDisplayOrientation(90);
-
-				// 设置SurfaceHolder回调
-				const holder = this.surfaceView.getHolder();
-				plus.android.implements(holder, 'android.view.SurfaceHolder.Callback', {
-					surfaceCreated: (holder) => {
-						try {
-							this.camera.setPreviewDisplay(holder);
-							this.camera.startPreview();
-						} catch (e) {
-							console.error('摄像头预览失败:', e);
-						}
-					},
-					surfaceChanged: (holder, format, width, height) => {
-						// 可以在这里调整预览尺寸
-					},
-					surfaceDestroyed: (holder) => {
-						// 释放资源
-					}
-				});
-			},
-
-			// 拍照
-			takePhoto() {
-				if (!this.camera) return;
-
-				const Camera = plus.android.importClass('android.hardware.Camera');
-
-				this.camera.takePicture(null, null, new plus.android.implements('android.hardware.Camera.PictureCallback', {
-					onPictureTaken: (data, camera) => {
-						// 保存照片到临时文件
-						const filePath = plus.io.convertLocalFileSystemURL(`_doc/camera_${Date.now()}.jpg`);
-						plus.io.resolveLocalFileSystemURL(filePath, (entry) => {
-							entry.createWriter((writer) => {
-								writer.write(data);
-								writer.onwriteend = () => {
-									this.photoPath = filePath;
-									// 重新启动预览
-									this.camera.startPreview();
-								};
-							});
-						});
-					}
-				}));
-			},
-
-			// 切换摄像头
-			switchCamera() {
-				this.cameraId = this.cameraId === 0 ? 1 : 0;
-				this.openCamera(this.cameraId);
-			},
-
-			// 显示/隐藏提示框
-			toggleGuide() {
-				this.showGuide = !this.showGuide;
-			},
-
-			// 释放摄像头资源
-			releaseCamera() {
-				if (this.camera) {
-					this.camera.stopPreview();
-					this.camera.release();
-					this.camera = null;
-				}
-				if (this.frameLayout) {
-					const main = plus.android.runtimeMainActivity();
-					main.removeContentView(this.frameLayout);
-					this.frameLayout = null;
-				}
+			} catch (error) {
+				console.error('停止相机失败:', error)
 			}
 		}
 	}
+
+	// 拍照
+	const takePhoto = () => {
+		if (!cameraInstance.value) {
+			uni.showToast({
+				title: '相机未启动',
+				icon: 'none'
+			})
+			return
+		}
+
+		try {
+			cameraInstance.value.captureImage({
+				success: function(path) {
+					console.log('拍照成功:', path)
+					lastPhotoPath.value = path
+					cameraStatus.value = '拍照成功'
+
+					uni.showToast({
+						title: '拍照成功',
+						icon: 'success'
+					})
+
+					// 可以在这里处理拍照后的图片
+					// 比如上传到服务器或保存到相册
+				},
+				fail: function(error) {
+					console.error('拍照失败:', error)
+					cameraStatus.value = '拍照失败'
+					uni.showToast({
+						title: '拍照失败',
+						icon: 'none'
+					})
+				}
+			})
+		} catch (error) {
+			console.error('拍照异常:', error)
+		}
+	}
+
+	// 切换镜头
+	const switchCamera = () => {
+		if (!cameraInstance.value) {
+			uni.showToast({
+				title: '相机未启动',
+				icon: 'none'
+			})
+			return
+		}
+
+		try {
+			cameraInstance.value.switchCamera()
+			cameraStatus.value = '切换镜头'
+			uni.showToast({
+				title: '切换镜头',
+				icon: 'success'
+			})
+		} catch (error) {
+			console.error('切换镜头失败:', error)
+		}
+	}
+
+	// 创建遮挡层
+	const createOverlay = () => {
+		try {
+			// 创建遮挡层视图
+			overlayView.value = new plus.nativeObj.View('cameraOverlay', {
+				top: '0px',
+				left: '0px',
+				width: '100%',
+				height: '100%',
+				backgroundColor: 'transparent'
+			})
+
+			// 绘制半透明背景
+			overlayView.value.drawRect({
+				color: 'rgba(0, 0, 0, 0.6)',
+				radius: '0px'
+			}, {
+				top: '0px',
+				left: '0px',
+				width: '100%',
+				height: '100%'
+			})
+
+			// 计算取景框尺寸和位置
+			const frameWidth = Math.min(300, screenWidth * 0.8)
+			const frameHeight = frameWidth * 0.6 // 宽高比 5:3
+			const frameLeft = (screenWidth - frameWidth) / 2
+			const frameTop = (screenHeight - frameHeight) / 2
+
+			// 绘制透明取景框（挖空中间区域）
+			overlayView.value.drawRect({
+				color: 'transparent',
+				radius: '0px'
+			}, {
+				top: frameTop + 'px',
+				left: frameLeft + 'px',
+				width: frameWidth + 'px',
+				height: frameHeight + 'px'
+			})
+
+			// 绘制四个角的边框
+			const cornerLength = 30
+			const cornerWidth = 4
+			const cornerColor = '#FFFFFF'
+
+			// 左上角
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: frameTop + 'px',
+				left: frameLeft + 'px',
+				width: cornerLength + 'px',
+				height: cornerWidth + 'px'
+			})
+
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: frameTop + 'px',
+				left: frameLeft + 'px',
+				width: cornerWidth + 'px',
+				height: cornerLength + 'px'
+			})
+
+			// 右上角
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: frameTop + 'px',
+				left: (frameLeft + frameWidth - cornerLength) + 'px',
+				width: cornerLength + 'px',
+				height: cornerWidth + 'px'
+			})
+
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: frameTop + 'px',
+				left: (frameLeft + frameWidth - cornerWidth) + 'px',
+				width: cornerWidth + 'px',
+				height: cornerLength + 'px'
+			})
+
+			// 左下角
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: (frameTop + frameHeight - cornerWidth) + 'px',
+				left: frameLeft + 'px',
+				width: cornerLength + 'px',
+				height: cornerWidth + 'px'
+			})
+
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: (frameTop + frameHeight - cornerLength) + 'px',
+				left: frameLeft + 'px',
+				width: cornerWidth + 'px',
+				height: cornerLength + 'px'
+			})
+
+			// 右下角
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: (frameTop + frameHeight - cornerWidth) + 'px',
+				left: (frameLeft + frameWidth - cornerLength) + 'px',
+				width: cornerLength + 'px',
+				height: cornerWidth + 'px'
+			})
+
+			overlayView.value.drawRect({
+				color: cornerColor,
+				radius: '0px'
+			}, {
+				top: (frameTop + frameHeight - cornerLength) + 'px',
+				left: (frameLeft + frameWidth - cornerWidth) + 'px',
+				width: cornerWidth + 'px',
+				height: cornerLength + 'px'
+			})
+
+			// 添加提示文字
+			overlayView.value.drawText('请将证件放入框内', {
+				top: (frameTop + frameHeight + 20) + 'px',
+				left: '50%',
+				width: '200px',
+				height: '30px'
+			}, {
+				color: '#FFFFFF',
+				size: '16px',
+				weight: 'normal',
+				align: 'center'
+			})
+
+			// 显示遮挡层
+			overlayView.value.show()
+
+			console.log('遮挡层创建成功')
+
+			// 添加点击事件处理（可选）
+			overlayView.value.addEventListener('click', function(e) {
+				console.log('遮挡层点击位置:', e.clientX, e.clientY)
+			})
+
+		} catch (error) {
+			console.error('创建遮挡层失败:', error)
+			uni.showToast({
+				title: '创建遮挡层失败',
+				icon: 'none'
+			})
+		}
+	}
+
+	// 返回上一页
+	const goBack = () => {
+		stopCamera()
+		uni.navigateBack()
+	}
+
+	// 页面卸载时清理资源
+	onUnmounted(() => {
+		stopCamera()
+	})
+
+	// 页面显示时检查权限
+	onMounted(() => {
+		// 检查相机权限
+		// #ifdef APP-PLUS
+		if (plus.os.name === 'Android') {
+			plus.android.requestPermissions(
+				['android.permission.CAMERA'],
+				function(resultObj) {
+					console.log('相机权限申请结果:', resultObj)
+				},
+				function(error) {
+					console.error('相机权限申请失败:', error)
+				}
+			)
+		}
+		// #endif
+	})
 </script>
 
-<style>
-	.container {
+<style scoped>
+	.camera-container {
 		position: relative;
 		width: 100%;
 		height: 100vh;
-		overflow: hidden;
+		background-color: #000;
 	}
 
 	.camera-preview {
-		position: absolute;
 		width: 100%;
 		height: 100%;
-		z-index: 1;
+		position: relative;
 	}
 
-	.button-group {
+	.camera-controls {
 		position: absolute;
-		bottom: 30px;
+		bottom: 100px;
 		left: 0;
 		right: 0;
 		display: flex;
 		justify-content: space-around;
-		z-index: 3;
+		padding: 0 20px;
+		z-index: 10;
 	}
 
-	.action-btn {
-		background-color: rgba(0, 0, 0, 0.5);
-		color: white;
+	.camera-controls button {
+		background-color: rgba(255, 255, 255, 0.8);
+		color: #333;
 		border: none;
-		padding: 10px 20px;
 		border-radius: 20px;
+		padding: 10px 20px;
 		font-size: 14px;
 	}
 
-	.overlay-guide {
+	.camera-controls button:disabled {
+		background-color: rgba(255, 255, 255, 0.3);
+		color: #999;
+	}
+
+	.status-info {
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
+		top: 50px;
+		left: 20px;
+		right: 20px;
 		background-color: rgba(0, 0, 0, 0.7);
-		z-index: 2;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-	}
-
-	.guide-box {
-		background-color: #fff;
-		padding: 25px;
-		border-radius: 10px;
-		width: 85%;
-		max-width: 300px;
-	}
-
-	.guide-title {
-		font-size: 18px;
-		font-weight: bold;
-		text-align: center;
-		margin-bottom: 10px;
-		color: #333;
-	}
-
-	.guide-text {
-		font-size: 15px;
-		text-align: center;
-		margin-bottom: 15px;
-		color: #666;
-	}
-
-	.id-card-frame {
-		width: 100%;
-		height: 180px;
-		border: 2px dashed #1890ff;
-		margin: 15px 0;
+		color: #fff;
+		padding: 10px;
 		border-radius: 5px;
+		z-index: 10;
 	}
 
-	.guide-tips {
-		font-size: 13px;
-		color: #666;
-		margin: 5px 0;
-		padding-left: 15px;
-		position: relative;
+	.status-info text {
+		display: block;
+		margin-bottom: 5px;
+		font-size: 12px;
 	}
 
-	.guide-tips:before {
-		content: "•";
+	.back-button {
 		position: absolute;
-		left: 0;
-	}
-
-	.photo-preview {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-color: #000;
-		z-index: 4;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-	}
-
-	.photo-preview image {
-		width: 100%;
-		height: 80%;
-	}
-
-	.preview-btn {
-		margin-top: 20px;
-		background-color: #1890ff;
-		color: white;
-		border: none;
-		padding: 10px 30px;
+		top: 50px;
+		right: 20px;
+		background-color: rgba(0, 0, 0, 0.7);
+		color: #fff;
+		padding: 10px 20px;
 		border-radius: 20px;
+		z-index: 10;
 	}
 </style>
