@@ -75,6 +75,7 @@
 														<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 														<text v-if="ge.ifGhpp" class="view-xhd" style="color: #FFC400;">•</text>
 														<text v-if="ge.ifHhpp" class="view-xhd" style="color: #FF5500;">•</text>
+														<text v-if="ge.ifSelfTail8" class="view-xhd" style="color: #9700FF;">•</text>
 													</view>
 												</view>
 											</view>
@@ -129,13 +130,15 @@
 										<view class="view-shi-group view-shi-group1" @click="clickQuanxuan('shi',index,indexShi,0)">
 											<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi" src="/static/images/login/xieyi_.png" />
 											<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
-											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
 											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text v-if="!ge.ifExist" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 												<text v-else class="text-ge" :class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
 												<image v-if="ge.ifExist&&ge.ifOnsale" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
+												<text v-if="ge.ifSelfTail8" class="view-xhd-left" style="color: #9700FF;">•</text>
+												<text v-if="ge.ifHhpp" class="view-xhd-left" style="color: #FF5500;">•</text>
 											</view>
 										</view>
 									</view>
@@ -225,7 +228,14 @@
 	const showAddBabyPop = ref(false);
 
 	const ifFirst = ref(false);
-	const weiList = ref([{ name: '尾3至8同号', code: 3, ifSelect: false }, { name: '尾4至8同号', code: 4, ifSelect: false }, { name: '尾5至8同号', code: 5, ifSelect: false }, { name: '尾6至8同号', code: 6, ifSelect: false }, { name: '尾7至8同号', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
+	const weiList = ref([
+		{ name: '尾3至8同号', code: 3, ifSelect: false },
+		{ name: '尾4至8同号', code: 4, ifSelect: false },
+		{ name: '尾5至8同号', code: 5, ifSelect: false },
+		{ name: '尾6至8同号', code: 6, ifSelect: false },
+		{ name: '尾7至8同号', code: 7, ifSelect: false },
+		{ name: '尾8位', code: 8, ifSelect: false }
+	]);
 
 	const productTempId = ref('');
 	const match = ref(0);
@@ -247,6 +257,7 @@
 
 	const deleteNumberList = reactive(new Set());
 	const saleNumberList = reactive(new Set());
+	const selectTail8List = reactive(new Set());
 	const banknoteNumberGroupVoList = ref([]);
 	const userSelectCount = ref(0);
 	const userSelectSaleCount = ref(0);
@@ -276,6 +287,7 @@
 			ifQUanxuan.value = false;
 			deleteNumberList.clear();
 			saleNumberList.clear();
+			selectTail8List.clear();
 			userSelectCount.value = 0;
 			userSelectSaleCount.value = 0;
 			existAllNumCount.value = 0;
@@ -622,6 +634,9 @@
 		} else {
 			ifQUanxuan.value = false;
 		}
+
+		console.log('userSelectSaleCount: ', userSelectSaleCount.value);
+		console.log('userSelectCount: ', userSelectCount.value);
 	};
 
 
@@ -783,6 +798,10 @@
 			const ghppSet = new Set(group.stockAllList || []);
 			//可以龙蛇配的号码列表
 			const hhppSet = new Set(group.stockAllList2 || []);
+			//可以龙蛇配自己的号码列表
+			const selfTail8Set = new Set(group.selfTail8List || []);
+			//标百内所有的8同号的号码列表
+			const allTail8Set = new Set(group.allTail8List || []);
 			//在售的号码列表
 			const onSaleSet = new Set(group.onSaleList || []);
 			// const onSaleSet = new Set([]);
@@ -856,11 +875,18 @@
 					let ifGhpp = false;
 					let ifHhpp = false;
 					let ifOnsale = false;
+					let ifSelfTail8 = false;
+					let ifAllTail8 = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 						existAllNumCount.value++;
 						ifHhpp = hhppSet.has(number);
+						ifSelfTail8 = selfTail8Set.has(number);
+						ifAllTail8 = allTail8Set.has(number);
 						ifOnsale = onSaleSet.has(number);
+						if (ifAllTail8) {
+							console.log(number);
+						}
 						if (ifHhpp) {
 							banknoteNumberGroupVo.ifContainHhpp = true;
 							tenHhppCount += 1;
@@ -882,6 +908,8 @@
 						"ifSelectGe": false,
 						"ifGhpp": ifGhpp,
 						"ifHhpp": ifHhpp,
+						"ifSelfTail8": ifSelfTail8,
+						"ifAllTail8": ifAllTail8,
 						"ifBeizhu": ifExist,
 						"ifOnsale": ifOnsale,
 						"textGe": ''
@@ -957,7 +985,7 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-		// console.log(JSON.stringify(tempList))
+		// console.log(JSON.stringify(tempList, null, 2))
 		return tempList;
 	};
 </script>
@@ -998,6 +1026,13 @@
 	.view-xhd {
 		font-size: 40rpx;
 		right: 10rpx;
+		top: 0rpx;
+		position: absolute;
+	}
+
+	.view-xhd-left {
+		font-size: 40rpx;
+		left: 10rpx;
 		top: 0rpx;
 		position: absolute;
 	}
