@@ -210,6 +210,7 @@
 		if (isRukuLoading.value) {
 			return;
 		}
+		popupRk.value.close();
 		// uni.setStorageSync('productType', addForm.value.productCategoryId);
 		uni.showLoading({
 			title: '加载中'

@@ -3,152 +3,153 @@ import { popup } from './native_popup.js'
 
 const prefix = 'permision_'
 const {
-    uniPlatform,
-    platform
+	uniPlatform,
+	platform
 } = uni.getSystemInfoSync()
 
 const permisionMap = {
-    scanCode: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    album: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    camera: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    chooseFile: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    chooseImage: async function() {
-        try {
-            const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
-            const status2 = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
-            if (status1 == 1 || status2 == 1) {
-                return Promise.resolve(1)
-            } else {
-                return Promise.resolve(-1)
-            }
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    chooseVideo: async function() {
-        try {
-            const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
-            const status2 = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
-            if (status1 == 1 || status2 == 1) {
-                return Promise.resolve(1)
-            } else {
-                return Promise.resolve(-1)
-            }
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    saveImageToPhotosAlbum: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.WRITE_EXTERNAL_STORAGE')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    saveVideoToPhotosAlbum: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.WRITE_EXTERNAL_STORAGE')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    getLocation: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.ACCESS_FINE_LOCATION')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    startLocationUpdate: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.ACCESS_FINE_LOCATION')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    makePhoneCall: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.CALL_PHONE')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    getRecorderManager: async function() {
-        try {
-            const status = await permisionUtil.requestAndroidPermission('android.permission.RECORD_AUDIO')
-            return Promise.resolve(status)
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    },
-    livePusher: async function() {
-        try {
-            const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
-            const status2 = await permisionUtil.requestAndroidPermission('android.permission.RECORD_AUDIO')
-            if (status1 == 1 || status2 == 1) {
-                return Promise.resolve(1)
-            } else {
-                return Promise.resolve(-1)
-            }
-        } catch (e) {
-            return Promise.resolve(0)
-        }
-    }
+	scanCode: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	album: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	camera: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	chooseFile: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	chooseImage: async function() {
+		try {
+			const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+			const status2 = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
+			if (status1 == 1 || status2 == 1) {
+				return Promise.resolve(1)
+			} else {
+				return Promise.resolve(-1)
+			}
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	chooseVideo: async function() {
+		try {
+			const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+			const status2 = await permisionUtil.requestAndroidPermission('android.permission.READ_EXTERNAL_STORAGE')
+			if (status1 == 1 || status2 == 1) {
+				return Promise.resolve(1)
+			} else {
+				return Promise.resolve(-1)
+			}
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	saveImageToPhotosAlbum: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.WRITE_EXTERNAL_STORAGE')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	saveVideoToPhotosAlbum: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.WRITE_EXTERNAL_STORAGE')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	getLocation: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.ACCESS_FINE_LOCATION')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	startLocationUpdate: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.ACCESS_FINE_LOCATION')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	makePhoneCall: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.CALL_PHONE')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	getRecorderManager: async function() {
+		try {
+			const status = await permisionUtil.requestAndroidPermission('android.permission.RECORD_AUDIO')
+			return Promise.resolve(status)
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	},
+	livePusher: async function() {
+		try {
+			const status1 = await permisionUtil.requestAndroidPermission('android.permission.CAMERA')
+			const status2 = await permisionUtil.requestAndroidPermission('android.permission.RECORD_AUDIO')
+			const status3 = await permisionUtil.requestAndroidPermission('android.permission.READ_PHONE_STATE')
+			if (status1 == 1 && status2 == 1 && status3 == 1) {
+				return Promise.resolve(1)
+			} else {
+				return Promise.resolve(-1)
+			}
+		} catch (e) {
+			return Promise.resolve(0)
+		}
+	}
 }
 
 const resultHandler = function(args, err) {
-    args.fail && args.fail(err)
-    args.complete && args.complete(err)
+	args.fail && args.fail(err)
+	args.complete && args.complete(err)
 }
 
 let getRecorderManagerFlag = false
 const _getRecorderManager = uni.getRecorderManager
 
 const gotoAppPermissionSetting = function() {
-    uni.showModal({
-        title: '提示',
-        content: '当前功能需要开启相应权限，是否前往开启?',
-        cancelText: '否',
-        confirmText: '是',
-        success: (res) => {
-            if (res.confirm) {
-                permisionUtil.gotoAppPermissionSetting()
-            }
-        }
-    })
+	uni.showModal({
+		title: '提示',
+		content: '当前功能需要开启相应权限，是否前往开启?',
+		cancelText: '否',
+		confirmText: '是',
+		success: (res) => {
+			if (res.confirm) {
+				permisionUtil.gotoAppPermissionSetting()
+			}
+		}
+	})
 }
 
 /**
@@ -162,113 +163,113 @@ const gotoAppPermissionSetting = function() {
  * @Email 1824159241@qq.com
  */
 export const addPermisionInterceptor = function(permisionName, content, once) {
-    if (uniPlatform != 'app' || platform != 'android') return
-    const getRecorderManagerAdapter = function() {
-        const recorder = _getRecorderManager()
-        const _start = recorder.start.bind(recorder)
-        recorder.start = async function(options) {
-            const perm = uni.getStorageSync(prefix + permisionName)
-            if (perm == 1) {
-                _start(options)
-                return
-            }
-            if (once && typeof perm == 'number') {
-                console.error(`用户不同意申请或已拒绝权限`)
-                return
-            }
-            try {
-                popup.show({ content })
-                let status = 0
-                if (permisionMap[permisionName]) {
-                    status = await permisionMap[permisionName]()
-                } else {
-                    status = 1
-                    console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
-                }
-                uni.setStorageSync(prefix + permisionName, status)
-                if (status === 1) {
-                    _start(options)
-                }
-                if (status === 0) {
-                    console.error(`申请麦克风权限失败`)
-                }
-                if (status === -1) {
-                    console.error(`用户已拒绝麦克风权限`)
-                    gotoAppPermissionSetting()
-                }
-            } catch (err) {
-                console.error(err)
-            } finally {
-                popup.close()
-            }
-        }
-        return recorder
-    }
-    if (permisionName == 'getRecorderManager') {
-        if (getRecorderManagerFlag) return
-        uni.getRecorderManager = getRecorderManagerAdapter
-        getRecorderManagerFlag = true
-        return
-    }
-    uni.addInterceptor(permisionName, {
-        invoke(args) {
-            if (args.sourceType && Array.isArray(args.sourceType) && args.sourceType.length == 1) permisionName = args.sourceType[0]
-            return new Promise(async (resolve, reject) => {
-                const perm = uni.getStorageSync(prefix + permisionName)
-                if (perm == 1) {
-                    resolve(args)
-                    return
-                }
-                if (once && typeof perm == 'number') {
-                    reject(args)
-                    resultHandler(args, {
-                        errMsg: '用户不同意申请或已拒绝权限'
-                    })
-                    return
-                }
-                try {
-                    popup.show({ content })
-                    let status = 0
-                    if (permisionMap[permisionName]) {
-                        status = await permisionMap[permisionName]()
-                    } else {
-                        status = 1
-                        console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
-                    }
-                    uni.setStorageSync(prefix + permisionName, status)
-                    if (status === 1) {
-                        resolve(args)
-                    }
-                    if (status === 0) {
-                        reject(args)
-                        resultHandler(args, {
-                            errMsg: '申请权限失败'
-                        })
-                    }
-                    if (status === -1) {
-                        reject(args)
-                        resultHandler(args, {
-                            errMsg: '用户已拒绝该权限'
-                        })
-                        gotoAppPermissionSetting()
-                    }
-                } catch (err) {
-                    reject(args)
-                    resultHandler(args, err)
-                } finally {
-                    popup.close()
-                }
-            });
-        },
-        fail(err) {
-            console.log('interceptor-fail', err)
-            const errMsg = String(err?.errMsg)
-            if (errMsg.includes('fail No Permission') || (errMsg.includes('fail') && errMsg.includes('权限'))) {
-                uni.setStorageSync(prefix + permisionName, 0)
-                gotoAppPermissionSetting()
-            }
-        }
-    })
+	if (uniPlatform != 'app' || platform != 'android') return
+	const getRecorderManagerAdapter = function() {
+		const recorder = _getRecorderManager()
+		const _start = recorder.start.bind(recorder)
+		recorder.start = async function(options) {
+			const perm = uni.getStorageSync(prefix + permisionName)
+			if (perm == 1) {
+				_start(options)
+				return
+			}
+			if (once && typeof perm == 'number') {
+				console.error(`用户不同意申请或已拒绝权限`)
+				return
+			}
+			try {
+				popup.show({ content })
+				let status = 0
+				if (permisionMap[permisionName]) {
+					status = await permisionMap[permisionName]()
+				} else {
+					status = 1
+					console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
+				}
+				uni.setStorageSync(prefix + permisionName, status)
+				if (status === 1) {
+					_start(options)
+				}
+				if (status === 0) {
+					console.error(`申请麦克风权限失败`)
+				}
+				if (status === -1) {
+					console.error(`用户已拒绝麦克风权限`)
+					gotoAppPermissionSetting()
+				}
+			} catch (err) {
+				console.error(err)
+			} finally {
+				popup.close()
+			}
+		}
+		return recorder
+	}
+	if (permisionName == 'getRecorderManager') {
+		if (getRecorderManagerFlag) return
+		uni.getRecorderManager = getRecorderManagerAdapter
+		getRecorderManagerFlag = true
+		return
+	}
+	uni.addInterceptor(permisionName, {
+		invoke(args) {
+			if (args.sourceType && Array.isArray(args.sourceType) && args.sourceType.length == 1) permisionName = args.sourceType[0]
+			return new Promise(async (resolve, reject) => {
+				const perm = uni.getStorageSync(prefix + permisionName)
+				if (perm == 1) {
+					resolve(args)
+					return
+				}
+				if (once && typeof perm == 'number') {
+					reject(args)
+					resultHandler(args, {
+						errMsg: '用户不同意申请或已拒绝权限'
+					})
+					return
+				}
+				try {
+					popup.show({ content })
+					let status = 0
+					if (permisionMap[permisionName]) {
+						status = await permisionMap[permisionName]()
+					} else {
+						status = 1
+						console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
+					}
+					uni.setStorageSync(prefix + permisionName, status)
+					if (status === 1) {
+						resolve(args)
+					}
+					if (status === 0) {
+						reject(args)
+						resultHandler(args, {
+							errMsg: '申请权限失败'
+						})
+					}
+					if (status === -1) {
+						reject(args)
+						resultHandler(args, {
+							errMsg: '用户已拒绝该权限'
+						})
+						gotoAppPermissionSetting()
+					}
+				} catch (err) {
+					reject(args)
+					resultHandler(args, err)
+				} finally {
+					popup.close()
+				}
+			});
+		},
+		fail(err) {
+			console.log('interceptor-fail', err)
+			const errMsg = String(err?.errMsg)
+			if (errMsg.includes('fail No Permission') || (errMsg.includes('fail') && errMsg.includes('权限'))) {
+				uni.setStorageSync(prefix + permisionName, 0)
+				gotoAppPermissionSetting()
+			}
+		}
+	})
 }
 
 /**
@@ -281,44 +282,44 @@ export const addPermisionInterceptor = function(permisionName, content, once) {
  * @Email 1824159241@qq.com
  */
 export const addPermisionInterceptorOther = async function(permisionName, content) {
-    if (uniPlatform != 'app' || platform != 'android') {
-        return false
-    }
-    
-    const perm = uni.getStorageSync(prefix + permisionName)
-    
-    if (perm == 1) {
-        return true
-    }
-    
-    try {
-        popup.show({ content })
-        let status = 0
-        
-        if (permisionMap[permisionName]) {
-            status = await permisionMap[permisionName]()
-        } else {
-            console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
-            return false  // 未配置的权限直接返回 false
-        }
-        
-        uni.setStorageSync(prefix + permisionName, status)
-        
-        if (status === 1) {
-            return true
-        } else if (status === 0) {
-            return false
-        } else if (status === -1) {
-            // 用户拒绝权限，跳转设置页面
-            gotoAppPermissionSetting()
-            return false
-        }
-    } catch (err) {
-        console.error(err)
-        return false
-    } finally {
-        popup.close()
-    }
+	if (uniPlatform != 'app' || platform != 'android') {
+		return false
+	}
+
+	const perm = uni.getStorageSync(prefix + permisionName)
+
+	if (perm == 1) {
+		// return true
+	}
+
+	try {
+		popup.show({ content })
+		let status = 0
+
+		if (permisionMap[permisionName]) {
+			status = await permisionMap[permisionName]()
+		} else {
+			console.error(`addPermisionInterceptor fail, ${permisionName}-未配置获取权限方法`)
+			return false // 未配置的权限直接返回 false
+		}
+
+		uni.setStorageSync(prefix + permisionName, status)
+
+		if (status === 1) {
+			return true
+		} else if (status === 0) {
+			return false
+		} else if (status === -1) {
+			// 用户拒绝权限，跳转设置页面
+			gotoAppPermissionSetting()
+			return false
+		}
+	} catch (err) {
+		console.error(err)
+		return false
+	} finally {
+		popup.close()
+	}
 }
 
 /**
@@ -330,10 +331,10 @@ export const addPermisionInterceptorOther = async function(permisionName, conten
  * @Email 1824159241@qq.com
  */
 export const removePermisionInterceptor = function(permisionName) {
-    if (permisionName == 'getRecorderManager') {
-        getRecorderManagerFlag = false
-        uni.getRecorderManager = _getRecorderManager
-    }
-    uni.removeInterceptor(permisionName)
-    uni.removeStorageSync(prefix + permisionName)
+	if (permisionName == 'getRecorderManager') {
+		getRecorderManagerFlag = false
+		uni.getRecorderManager = _getRecorderManager
+	}
+	uni.removeInterceptor(permisionName)
+	uni.removeStorageSync(prefix + permisionName)
 }

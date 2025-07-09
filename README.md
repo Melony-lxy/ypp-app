@@ -54,3 +54,9 @@ panPublishVo.value = JSON.parse(decodeURIComponent(options.panPublishVo));
 
 import store from '@/store';
 const userId = computed(() => store.state.user.userId);
+
+
+
+// 延迟2秒
+await new Promise(resolve => setTimeout(resolve, 5000));
+

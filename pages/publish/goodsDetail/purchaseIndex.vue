@@ -195,10 +195,8 @@
 							</navigator>
 						</view>
 					</view>
-					<navigator v-if="dataObj.orderType != 16&&dataObj.orderType != 18" style="display: inline-block;" :url="`/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId}`">
-						<button class="btn-submit btn-gray">编辑</button>
-					</navigator>
-					<button v-if="dataObj.orderType == 16||dataObj.orderType == 18" class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
+					<button v-if="dataObj.orderType != 16&&dataObj.orderType != 18" @click="jumpEdit" class="btn-submit btn-gray">编辑</button>
+					<button class="btn-submit btn-gray" @click="confirmPopDom.open()">下架</button>
 				</view>
 			</view>
 
@@ -407,6 +405,12 @@
 		}
 
 
+	}
+
+	const jumpEdit = () => {
+		uni.navigateTo({
+			url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?id=${publishOrderId.value}`
+		})
 	}
 
 	//预览
@@ -674,6 +678,7 @@
 				background: #FFFFFF;
 				color: #000;
 				border: 1px solid #D8D8D8;
+				width: 200rpx;
 			}
 
 			&.btn-blue {

@@ -492,13 +492,15 @@
 			dataZoom: [{
 				type: 'inside',
 				xAxisIndex: [0, 1],
-				start: 1,
+				start: 60,
 				end: 100,
 				disabled: false
 			}, ],
 			series: [{
 					name: '交易盘',
 					type: 'candlestick',
+					barWidth: 8, // 固定蜡烛图宽度为8像素
+					barCategoryGap: '20%', // 柱子间距
 					data: processedData.values,
 					itemStyle: {
 						color: upColor,
@@ -546,6 +548,8 @@
 					xAxisIndex: 1,
 					yAxisIndex: 1,
 					data: processedData.volumes,
+					barWidth: 8, // 固定蜡烛图宽度为8像素
+					barCategoryGap: '20%', // 柱子间距
 				}
 			]
 		};

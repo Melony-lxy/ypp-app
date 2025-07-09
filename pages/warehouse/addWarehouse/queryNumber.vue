@@ -140,13 +140,14 @@
 		if (isRukuLoading.value) {
 			return;
 		}
+		popupRk.value.close()
 		// uni.setStorageSync('productType', addForm.value.productType);
 		uni.showLoading({
 			title: '加载中'
 		})
 		isRukuLoading.value = true;
 		tail8SameNumbers(addForm.value, addForm.value.productCategoryId).then(res => {
-			console.log('res: ' + JSON.stringify(res));
+			// console.log('res: ' + JSON.stringify(res));
 			let tail8SameSelfListStr = encodeURIComponent(JSON.stringify(res.data || []));
 			if (res.code == 200) {
 				if (!res.data || !Array.isArray(res.data) || res.data.length === 0) {
@@ -173,7 +174,7 @@
 		}).finally(() => {
 			isRukuLoading.value = false;
 			uni.hideLoading();
-			popupRk.value.close();
+			// popupRk.value.close();
 		})
 	};
 	const clickSelect = (index) => {
@@ -381,7 +382,7 @@
 		uni.getSystemInfo({
 			success: function(res) {
 				platform.value = res.platform; // 平台（iOS 或 Android）
-				console.log(JSON.stringify(res))
+				// console.log(JSON.stringify(res))
 			}
 		});
 	});

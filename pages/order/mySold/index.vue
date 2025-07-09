@@ -24,7 +24,9 @@
 				<view class="card-section" v-for="(item, i) in dataList" :key="`s{i}`" :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
 					<view class="order-status">
 						<view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-							<text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+							<text class="icon"></text>
+							{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+							{{ item[idefOrderInfoVO(item.orderSource)].violationType?item[idefOrderInfoVO(item.orderSource)].violationType:'' }}
 						</view>
 						<!-- 只售后有 -->
 						<text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
@@ -148,7 +150,7 @@
 								<button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button>
 							</view>
 							<view v-else>
-								<button v-if="item.orderSource==='006'" class="btn" @click="clickQxfh(item[idefOrderInfoVO(item.orderSource)].marginAmount,item.orderCode)">取消发货</button>
+								<button class="btn" @click="clickQxfh(item[idefOrderInfoVO(item.orderSource)].marginAmount,item.orderCode)">取消发货</button>
 								<navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
 									<button class="btn btn-confirm">去发货</button>
 								</navigator>

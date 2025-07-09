@@ -25,7 +25,9 @@
 
 					<view class="order-status">
 						<view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
-							<text class="icon"></text>{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+							<text class="icon"></text>
+							{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
+							{{ item[idefOrderInfoVO(item.orderSource)].violationType?item[idefOrderInfoVO(item.orderSource)].violationType:'' }}
 						</view>
 						<!-- 只售后有 -->
 						<text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">

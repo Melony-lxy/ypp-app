@@ -13,7 +13,7 @@
 			</view>
 			<view class="view-input" style="margin-top: 50rpx;">
 				<input class="input-style" style="padding-left: 44rpx; width: 410rpx;" v-model="loginForm.code" type="number" placeholder="请输入验证码" placeholder-class="input-placeholder-style" maxlength="6" />
-				<view @click="getCode" class="yzm-style">
+				<view @click="getSlider" class="yzm-style">
 					{{!counting?'获取验证码': `${count}秒后重新获取`  }}
 				</view>
 			</view>
@@ -42,18 +42,21 @@
 				</view>
 			</view>
 		</uni-popup>
+		<sliderPop v-if="ifSliderPop" @close="ifSliderPop=false" @dealCode="getCode" />
 	</view>
 </template>
 
 <script setup>
 	import { getCodePhone } from '@/api/login'
-	import { ref, computed } from "vue";
+	import { ref, computed, onMounted, getCurrentInstance } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import sliderPop from '@/components/sliderPop/sliderPop.vue';
 	import config from '@/config.js';
 	import store from '@/store';
 	import { toast } from '@/utils/common';
 	const chatId = computed(() => store.state.user.chatId);
 	const userSign = computed(() => store.state.user.userSign);
+	const instance = getCurrentInstance();
 
 	const codeUrl = ref('');
 	const isClick = ref(false); // 防止重复点击的状态
@@ -72,6 +75,10 @@
 	});
 	const timer = ref(null);
 	const agreePop = ref(null);
+
+	const ifSliderPop = ref(false);
+
+
 	// #ifdef APP-PLUS||H5
 	import { TUILogin } from '@tencentcloud/tui-core';
 	// #endif
@@ -112,20 +119,23 @@
 		agreePop.value.close();
 	};
 
+	const getSlider = () => {
+		if (counting.value) return;
+		if (!loginForm.value.phone) {
+			toast('请输入您的手机号');
+			return;
+		}
+		const phoneReg = /^1[3456789]\d{9}$/;
+		if (!phoneReg.test(loginForm.value.phone)) {
+			toast('请输入正确的手机格式');
+			return;
+		}
+		ifSliderPop.value = true;
+	}
+
 	const getCode = async () => {
 		if (counting.value) return;
-
 		try {
-			if (!loginForm.value.phone) {
-				toast('请输入您的手机号');
-				return;
-			}
-			const phoneReg = /^1[3456789]\d{9}$/;
-			if (!phoneReg.test(loginForm.value.phone)) {
-				toast('请输入正确的手机格式');
-				return;
-			}
-
 			counting.value = true;
 			uni.showLoading({
 				title: '获取验证码...'
@@ -252,7 +262,6 @@
 
 
 	onLoad((options) => {
-
 		console.log(JSON.stringify(options))
 		jumpUrl.value = options.jumpUrl || '';
 		jumpType.value = options.jumpType || '';
@@ -268,6 +277,7 @@
 		);
 		// #endif
 	});
+
 	onUnload(() => {
 		if (timer.value) {
 			clearInterval(timer.value);
@@ -300,8 +310,6 @@
 			top: 112rpx;
 			position: absolute;
 		}
-
-
 
 
 		.view-container-login {
@@ -454,8 +462,6 @@
 					justify-content: center;
 				}
 			}
-
-
 		}
 	}
 </style>

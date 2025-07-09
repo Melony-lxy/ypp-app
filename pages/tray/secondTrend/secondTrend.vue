@@ -461,7 +461,7 @@
 			dataZoom: [{
 				type: 'inside',
 				xAxisIndex: [0, 1],
-				start: 1,
+				start: 60,
 				end: 100,
 				disabled: false
 			}, ],
@@ -469,6 +469,8 @@
 					name: '交易盘',
 					type: 'candlestick',
 					data: processedData.values,
+					barWidth: 8, // 固定蜡烛图宽度为8像素
+					barCategoryGap: '20%', // 柱子间距
 					itemStyle: {
 						color: upColor,
 						color0: downColor,
@@ -515,6 +517,8 @@
 					xAxisIndex: 1,
 					yAxisIndex: 1,
 					data: processedData.volumes,
+					barWidth: 8, // 固定蜡烛图宽度为8像素
+					barCategoryGap: '20%', // 柱子间距
 				}
 			]
 		};
@@ -592,6 +596,7 @@
 					tempDataList.push(tempKList);
 				});
 				shuJuList.value = obj.dayKList;
+				// tempDataList = [tempDataList[0], tempDataList[1], tempDataList[2]]
 				dealKlineOptions(tempDataList);
 				pagingSecondTrend.value.completeByNoMore(mergedList, true);
 			}
