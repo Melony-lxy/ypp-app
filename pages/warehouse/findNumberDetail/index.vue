@@ -145,27 +145,41 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">页面全选</text>
 			</view>
-			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
+			<label class="class-sc class-opacity" v-if="deleteNumberCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0||ifEightEqual">出售</label>
+			<label class="class-fb class-opacity" v-if="saleNumberCount==0||ifEightEqual">出售</label>
 			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
 		</view>
 		<view>
 			<uni-popup ref="popupDelete" type="center">
 				<view class="view-popup-sc">
 					<view class="view-delete-title">确认删除</view>
-					<view class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，确定要删除这{{userSelectCount}}张号码吗？</view>
+					<view class="view-tishi-kuang">
+						<text>您已选中{{deleteNumberCount}}张号码,</text>
+						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
+						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
+						<text>确定要删除这{{deleteNumberCount}}张号码吗？</text>
+					</view>
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickDelete">确定</view>
 				</view>
 			</uni-popup>
 		</view>
 		<view>
+			<uni-popup ref="popupZhiyin" type="top" @change="changeZhiyinPop">
+				<image @click="clickCloseZhiyin" class="view-ppts" src="/static/images/warehouse/numberDetail/pipei_tishi.png"></image>
+			</uni-popup>
+		</view>
+		<view>
 			<uni-popup ref="popupSale" type="center">
 				<view class="view-popup-sc">
 					<view class="view-delete-title">确认出售</view>
-					<view v-if="userSelectCount==userSelectSaleCount" class="view-tishi-kuang">您已选中{{userSelectSaleCount}}张号码，确定要出售这{{userSelectSaleCount}}张号码吗？</view>
-					<view v-else class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，其中有{{userSelectCount-userSelectSaleCount}}张在售，确定要出售剩余的{{userSelectSaleCount}}张号码吗？</view>
+					<view class="view-tishi-kuang">
+						<text>您已选中{{deleteNumberCount}}张号码,</text>
+						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
+						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
+						<text>确定要出售剩余的{{saleNumberCount}}张号码吗？</text>
+					</view>
 					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
 					<view class="view-qd" @click="clickJumpSale">确定</view>
 				</view>
@@ -217,9 +231,12 @@
 
 	const deleteNumberList = reactive(new Set());
 	const saleNumberList = reactive(new Set());
+	const selectTail8List = reactive(new Set());
+	// 监听个数变化
+	const deleteNumberCount = computed(() => deleteNumberList.size);
+	const saleNumberCount = computed(() => saleNumberList.size);
+	const selectTail8Count = computed(() => selectTail8List.size);
 	const banknoteNumberGroupVoList = ref([]);
-	const userSelectCount = ref(0);
-	const userSelectSaleCount = ref(0);
 	const existAllNumCount = ref(0);
 
 	const headTitle = ref('');
@@ -254,8 +271,7 @@
 			ifQUanxuan.value = false;
 			deleteNumberList.clear();
 			saleNumberList.clear();
-			userSelectCount.value = 0;
-			userSelectSaleCount.value = 0;
+			selectTail8List.clear();
 			existAllNumCount.value = 0;
 		} else {
 			console.log('非编辑刷新进来了')
@@ -401,6 +417,29 @@
 		numberMixedMatchPop.value = false;
 	};
 
+	const dealGe = (groupGe, boolType) => {
+		if (groupGe.ifExist) {
+			groupGe.ifSelectGe = boolType;
+			if (boolType) {
+				deleteNumberList.add(groupGe.number);
+				if (!groupGe.ifOnsale) {
+					saleNumberList.add(groupGe.number);
+				}
+				if (groupGe.ifAllTail8) {
+					selectTail8List.add(groupGe.number);
+				}
+			} else {
+				deleteNumberList.delete(groupGe.number);
+				if (!groupGe.ifOnsale) {
+					saleNumberList.delete(groupGe.number);
+				}
+				if (groupGe.ifAllTail8) {
+					selectTail8List.delete(groupGe.number);
+				}
+			}
+		}
+	};
+
 	const clickQuanxuan = (opeType, baiIndex, shiIndex, geindex) => {
 		let baiVo = banknoteNumberGroupVoList.value[baiIndex];
 		let shiVo = baiVo.banknoteNumberTenGroupList[shiIndex];
@@ -408,159 +447,51 @@
 		switch (opeType) {
 			case 'quan':
 				ifQUanxuan.value = !ifQUanxuan.value;
-				// console.log('ifQUanxuan.value:' + ifQUanxuan.value)
-				if (ifQUanxuan.value) {
-					let userSelectSaleCountTemp = 0;
-					banknoteNumberGroupVoList.value.forEach((groupBai) => {
-						groupBai.ifSelectBai = true;
-						groupBai.userSelectCount = groupBai.banknoteQuantities;
-						groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
-							groupShi.ifSelectShi = true;
-							groupShi.userSelectCount = groupShi.banknoteQuantities;
-							groupShi.numberList.forEach((groupGe) => {
-								if (groupGe.ifExist) {
-									groupGe.ifSelectGe = true;
-									deleteNumberList.add(groupGe.number);
-									if (!groupGe.ifOnsale) {
-										saleNumberList.add(groupGe.number);
-										userSelectSaleCountTemp++;
-									}
-								}
-							})
+				banknoteNumberGroupVoList.value.forEach((groupBai) => {
+					groupBai.ifSelectBai = ifQUanxuan.value;
+					groupBai.userSelectCount = ifQUanxuan.value ? groupBai.banknoteQuantities : 0;
+					groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
+						groupShi.ifSelectShi = ifQUanxuan.value;
+						groupShi.userSelectCount = ifQUanxuan.value ? groupShi.banknoteQuantities : 0;
+						groupShi.numberList.forEach((groupGe) => {
+							dealGe(groupGe, ifQUanxuan.value);
 						})
-					});
-					userSelectCount.value = existAllNumCount.value;
-					userSelectSaleCount.value = userSelectSaleCountTemp;
-				} else {
-					banknoteNumberGroupVoList.value.forEach((groupBai) => {
-						groupBai.ifSelectBai = false;
-						groupBai.userSelectCount = 0;
-						groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
-							groupShi.ifSelectShi = false;
-							groupShi.userSelectCount = 0;
-							groupShi.numberList.forEach((groupGe) => {
-								if (groupGe.ifExist) {
-									groupGe.ifSelectGe = false;
-									deleteNumberList.delete(groupGe.number);
-									if (!groupGe.ifOnsale) {
-										saleNumberList.delete(groupGe.number);
-									}
-								}
-							})
-						})
-					});
-					userSelectCount.value = 0;
-					userSelectSaleCount.value = 0;
-				}
-
+					})
+				});
 				break;
 			case 'bai':
 				if (baiVo.banknoteQuantities == 0) {
 					break;
 				}
-				if (!baiVo.ifSelectBai) {
-					baiVo.ifSelectBai = true;
-					baiVo.userSelectCount = baiVo.banknoteQuantities;
-					baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
-						groupShi.ifSelectShi = true;
-						groupShi.userSelectCount = groupShi.banknoteQuantities;
-						groupShi.numberList.forEach((groupGe) => {
-							if (!groupGe.ifSelectGe && groupGe.ifExist) {
-								groupGe.ifSelectGe = true;
-								deleteNumberList.add(groupGe.number);
-								userSelectCount.value++;
-								if (!groupGe.ifOnsale) {
-									saleNumberList.add(groupGe.number);
-									userSelectSaleCount.value++;
-								}
-							}
-						})
+				baiVo.ifSelectBai = !baiVo.ifSelectBai;
+				baiVo.userSelectCount = baiVo.ifSelectBai ? baiVo.banknoteQuantities : 0;
+				baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
+					groupShi.ifSelectShi = baiVo.ifSelectBai;
+					groupShi.userSelectCount = baiVo.ifSelectBai ? groupShi.banknoteQuantities : 0;
+					groupShi.numberList.forEach((groupGe) => {
+						dealGe(groupGe, baiVo.ifSelectBai);
 					})
-				} else {
-					baiVo.ifSelectBai = false;
-					baiVo.userSelectCount = 0;
-					baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
-						groupShi.ifSelectShi = false;
-						groupShi.userSelectCount = 0;
-						groupShi.numberList.forEach((groupGe) => {
-							if (groupGe.ifSelectGe && groupGe.ifExist) {
-								groupGe.ifSelectGe = false;
-								deleteNumberList.delete(groupGe.number);
-								userSelectCount.value--;
-								if (!groupGe.ifOnsale) {
-									saleNumberList.delete(groupGe.number);
-									userSelectSaleCount.value--;
-								}
-							}
-						})
-					})
-				}
+				});
 				break;
 			case 'shi':
 				if (shiVo.banknoteQuantities == 0) {
 					break;
 				}
-				if (!shiVo.ifSelectShi) {
-					shiVo.ifSelectShi = true;
-					shiVo.userSelectCount = shiVo.banknoteQuantities;
-					shiVo.numberList.forEach((groupGe) => {
-						if (!groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = true;
-							deleteNumberList.add(groupGe.number);
-							userSelectCount.value++;
-							baiVo.userSelectCount++;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.add(groupGe.number);
-								userSelectSaleCount.value++;
-							}
-						}
-					})
-				} else {
-					shiVo.ifSelectShi = false;
-					shiVo.userSelectCount = 0;
-					shiVo.numberList.forEach((groupGe) => {
-						if (groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = false;
-							deleteNumberList.delete(groupGe.number);
-							userSelectCount.value--;
-							baiVo.userSelectCount--;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.delete(groupGe.number);
-								userSelectSaleCount.value--;
-							}
-						}
-					})
-				}
-
+				shiVo.ifSelectShi = !shiVo.ifSelectShi;
+				shiVo.userSelectCount = shiVo.ifSelectShi ? shiVo.banknoteQuantities : 0;
+				shiVo.numberList.forEach((groupGe) => {
+					dealGe(groupGe, shiVo.ifSelectShi);
+				})
+				baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
 				break;
 			case 'ge':
-				if (!geVo.ifExist) {
-					break;
-				}
-				if (!geVo.ifSelectGe) {
-					geVo.ifSelectGe = true;
-					deleteNumberList.add(geVo.number);
-					userSelectCount.value++;
-					baiVo.userSelectCount++;
-					shiVo.userSelectCount++;
-					if (!geVo.ifOnsale) {
-						saleNumberList.add(geVo.number);
-						userSelectSaleCount.value++;
-					}
-				} else {
-					geVo.ifSelectGe = false;
-					deleteNumberList.delete(geVo.number);
-					userSelectCount.value--;
-					baiVo.userSelectCount--;
-					shiVo.userSelectCount--;
-					if (!geVo.ifOnsale) {
-						saleNumberList.delete(geVo.number);
-						userSelectSaleCount.value--;
-					}
+				dealGe(geVo, !geVo.ifSelectGe);
+				if (geVo.ifExist) {
+					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe).length;
+					baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
 				}
 				break;
 			default:
-				// 其他情况的逻辑
 				break;
 		}
 		if (shiVo.userSelectCount == shiVo.banknoteQuantities) {
@@ -573,31 +504,41 @@
 		} else {
 			baiVo.ifSelectBai = false;
 		}
-		if (userSelectCount.value == existAllNumCount.value) {
+		if (deleteNumberCount.value == existAllNumCount.value) {
 			ifQUanxuan.value = true;
 		} else {
 			ifQUanxuan.value = false;
 		}
+
+		console.log('deleteNumberCount: ', deleteNumberCount.value);
+		console.log('saleNumberCount: ', saleNumberCount.value);
+		console.log('selectTail8Count: ', selectTail8Count.value);
 	};
 
-	const clickDelete = () => {
-		deleteForm.value.productCategoryId = productCategoryId.value;
-		deleteForm.value.productTempId = productTempId.value;
-		deleteForm.value.numbers = [...deleteNumberList];
-		deleteStock(deleteForm.value, productCategoryId.value).then(res => {
+	const clickDelete = async () => {
+		try {
+			popupDelete.value.close()
+
+			// 显示加载提示
+			uni.showLoading({ title: '删除中...' });
+
+			deleteForm.value.productCategoryId = productCategoryId.value;
+			deleteForm.value.productTempId = productTempId.value;
+			deleteForm.value.numbers = [...deleteNumberList];
+
+			const res = await deleteStock(addForm.value, productCategoryId.value);
 			// console.log('res: ' + JSON.stringify(res));
+
 			if (res.code == 200) {
-				uni.showToast({
-					title: res.msg,
-					icon: 'none'
-				})
-				existAllNumCount.value = 0;
-				userSelectCount.value = 0;
-				userSelectSaleCount.value = 0;
-				popupDelete.value.close();
+				uni.showToast({ title: res.msg, icon: 'none' })
+				refereshMethod();
 				pagingNumber.value.reload();
 			}
-		})
+		} catch (error) {
+			console.error('删除失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 
 	const clickEdit = () => {
@@ -668,6 +609,10 @@
 			const ghppSet = new Set(group.stockAllList || []);
 			//可以龙蛇配的号码列表
 			const hhppSet = new Set(group.stockAllList2 || []);
+			//可以龙蛇配自己的号码列表
+			const selfTail8Set = new Set(group.selfTail8List || []);
+			//标百内所有的8同号的号码列表
+			const allTail8Set = new Set(group.allTail8List || []);
 			//在售的号码列表
 			const onSaleSet = new Set(group.onSaleList || []);
 			// const onSaleSet = new Set([]);
@@ -745,11 +690,15 @@
 					const ifSelect = selectSet.has(number);
 					let ifGhpp = false;
 					let ifHhpp = false;
+					let ifSelfTail8 = false;
+					let ifAllTail8 = false;
 					let ifOnsale = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 						existAllNumCount.value++;
 						ifHhpp = hhppSet.has(number);
+						ifSelfTail8 = selfTail8Set.has(number);
+						ifAllTail8 = allTail8Set.has(number);
 						ifOnsale = onSaleSet.has(number);
 						if (ifHhpp) {
 							banknoteNumberGroupVo.ifContainHhpp = true;
@@ -774,17 +723,17 @@
 						"ifSelectGe": false,
 						"ifGhpp": ifGhpp,
 						"ifHhpp": ifHhpp,
+						"ifSelfTail8": ifSelfTail8,
+						"ifAllTail8": ifAllTail8,
 						"ifBeizhu": ifExist,
 						"ifOnsale": ifOnsale,
 						"textGe": ''
 					}
 					if (ifExist && ifEdit.value && ifQUanxuan.value) {
-						userSelectCount.value++;
 						numberVo.ifSelectGe = true;
 						deleteNumberList.add(number);
 						if (!ifOnsale) {
 							saleNumberList.add(number);
-							userSelectSaleCount.value++;
 						}
 					}
 					banknoteNumberTen.numberList.push(numberVo);
@@ -1588,7 +1537,7 @@
 
 		.view-popup-sc {
 			width: 654rpx;
-			height: 326rpx;
+			// height: 326rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			backdrop-filter: blur(10px);
@@ -1609,9 +1558,8 @@
 
 			.view-tishi-kuang {
 				flex: 0 0 654rpx;
-				height: 146rpx;
-				padding-left: 20rpx;
-				padding-right: 20rpx;
+				// height: 146rpx;
+				padding: 60rpx 20rpx;
 				border-bottom: 1rpx solid #EAEAEA;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
@@ -1621,6 +1569,7 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
+				white-space: pre-wrap;
 				// border: 1rpx solid;
 			}
 
