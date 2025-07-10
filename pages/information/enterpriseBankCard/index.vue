@@ -4,12 +4,12 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定企业银行卡</text>
 		</view>
-		<!-- <text class="view-tab-title">选择绑定类型</text>
+		<text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
 			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">法人银行卡</text>
-			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">非法人银行卡</text>
+			<!-- <text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">非法人银行卡</text> -->
 			<text class="text-tab-content" :class="tabIndex==2?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(2)">企业银行卡</text>
-		</view> -->
+		</view>
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
 				<view class="view-little-input-box">
@@ -64,7 +64,7 @@
 					<text class="text-zdm">银行卡户名</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="companyName" placeholder="输入公司名" type="nickname" maxlength="8" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="companyName" placeholder="输入公司名" type="nickname" maxlength="50" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>

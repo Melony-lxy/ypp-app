@@ -31,26 +31,26 @@
 				</view>
 			</view>
 		</view>
-		<view class="view-no-baby" v-if="ifFirst">
-			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
-			</image>
-			<text class="text-shp" v-if="!selectIndex||selectIndex==0">仓库里还没宝贝呢，立马上新好品吧~</text>
-			<text class="text-shp" v-else>暂时没有匹配到呢，立马添加更多宝贝吧~</text>
-			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
-		</view>
-		<view class="view-page-class" v-show="!ifFirst">
-			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
+		<view class="view-page-class">
+			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" @onRefresh="refereshMethod" :empty-view-center="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
 				</template>
-
+				<template #empty>
+					<view class="view-empty">
+						<image class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
+						<text class="text-shp" v-if="!selectIndex||selectIndex==0">仓库里还没宝贝呢，立马上新好品吧~</text>
+						<text class="text-shp" v-else>暂时没有匹配到呢，立马添加更多宝贝吧~</text>
+						<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
+					</view>
+				</template>
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu,false)">
 								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
 								<view class="text-bai-name" :class="bai.textBaiName">
@@ -66,11 +66,11 @@
 								<view class="shi-scroll">
 									<view v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
 										<view class="shi-box shi-box1" v-if="(selectIndex==2&&shi.banknoteQuantities>0)||selectIndex!=2">
-											<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
+											<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu,false)">
 												<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 											</view>
 											<view class="ge-box" :class="shi.geBox">
-												<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifHhpp,ge.ifBeizhu)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifHhpp,ge.ifBeizhu,ge.ifSelfTail8)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 													<view class="view-ge" v-if="(selectIndex==2&&ge.ifExist)||selectIndex!=2">
 														<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 														<text v-if="ge.ifGhpp" class="view-xhd" style="color: #FFC400;">•</text>
@@ -86,7 +86,7 @@
 						</view>
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
+							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu,false)">
 								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
 								<!-- <view class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</view> -->
@@ -99,7 +99,7 @@
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
+									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu,false)">
 										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
@@ -197,7 +197,7 @@
 			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
-		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" :ifSelfTail8="ifSelfTail8" :ifOtherTail8="ifOtherTail8" />
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
@@ -282,6 +282,8 @@
 	const numberLast = ref('');
 	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
+	const ifSelfTail8 = ref(false);
+	const ifOtherTail8 = ref(false);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -326,7 +328,7 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...saleNumberList];
-		// console.log(JSON.stringify(deleteForm.value))
+		console.log(JSON.stringify(deleteForm.value))
 		uni.redirectTo({
 			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
@@ -423,11 +425,13 @@
 	};
 
 
-	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz) => {
+	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz, ifZjTail8) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifBeizhu.value = ifbz;
+		ifSelfTail8.value = ifZjTail8;
+		ifOtherTail8.value = hhpp;
 
 		if (selectIndex.value == 0) {
 			// numberDetailPop.value = true;
@@ -579,7 +583,10 @@
 
 			if (res.code == 200) {
 				uni.showToast({ title: res.msg, icon: 'none' })
-				refereshMethod();
+				deleteNumberList.clear();
+				saleNumberList.clear();
+				selectTail8List.clear();
+				existAllNumCount.value = 0;
 				paging.value.reload();
 			}
 		} catch (error) {
@@ -1262,24 +1269,20 @@
 			}
 		}
 
-		.view-no-baby {
-			flex: 1;
+		.view-empty {
 			display: flex;
-			// border: 1rpx solid;
-			width: 750rpx;
 			flex-direction: column;
 			align-items: center;
+			margin-top: 84rpx;
 
 			.image-placeholder {
 				width: 268rpx;
 				height: 218rpx;
-				margin-top: 54rpx;
 			}
 
 			.text-shp {
 				// width: 448rpx;
 				height: 28rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
@@ -1298,14 +1301,12 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
 				line-height: 30rpx;
 				text-align: center;
 				font-style: normal;
-
 			}
 		}
 

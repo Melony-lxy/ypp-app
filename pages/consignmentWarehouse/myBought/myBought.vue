@@ -203,7 +203,13 @@
 	const goDetailPage = (orderSource, infoVO) => {
 		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
-		let url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+		let url = ''
+		if (orderStatus == 91 || orderStatus == 92) {
+			url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+		} else {
+			url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+		}
+
 		uni.navigateTo({ url })
 	}
 

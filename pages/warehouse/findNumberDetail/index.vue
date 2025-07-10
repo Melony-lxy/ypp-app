@@ -28,20 +28,20 @@
 				{{item.name}}
 			</view>
 		</view>
-		<view class="view-no-baby" v-if="ifFirst">
-			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
-			</image>
-			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
-			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
-		</view>
-
-		<view class="view-page-shi-bai" v-show="!ifFirst">
-			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
+		<view class="view-page-shi-bai">
+			<z-paging ref="pagingNumber" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :empty-view-center="false" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
+				</template>
+				<template #empty>
+					<view class="view-empty">
+						<image class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
+						<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
+						<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
+					</view>
 				</template>
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
@@ -163,11 +163,6 @@
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickDelete">确定</view>
 				</view>
-			</uni-popup>
-		</view>
-		<view>
-			<uni-popup ref="popupZhiyin" type="top" @change="changeZhiyinPop">
-				<image @click="clickCloseZhiyin" class="view-ppts" src="/static/images/warehouse/numberDetail/pipei_tishi.png"></image>
 			</uni-popup>
 		</view>
 		<view>
@@ -295,7 +290,7 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...saleNumberList];
-		// console.log(JSON.stringify(deleteForm.value))
+		console.log(JSON.stringify(deleteForm.value))
 		uni.redirectTo({
 			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
@@ -531,7 +526,10 @@
 
 			if (res.code == 200) {
 				uni.showToast({ title: res.msg, icon: 'none' })
-				refereshMethod();
+				deleteNumberList.clear();
+				saleNumberList.clear();
+				selectTail8List.clear();
+				existAllNumCount.value = 0;
 				pagingNumber.value.reload();
 			}
 		} catch (error) {
@@ -1034,24 +1032,20 @@
 
 		}
 
-		.view-no-baby {
-			flex: 1;
+		.view-empty {
 			display: flex;
-			// border: 1rpx solid;
-			width: 750rpx;
 			flex-direction: column;
 			align-items: center;
+			margin-top: 84rpx;
 
 			.image-placeholder {
 				width: 268rpx;
 				height: 218rpx;
-				margin-top: 54rpx;
 			}
 
 			.text-shp {
 				// width: 448rpx;
 				height: 28rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
@@ -1070,16 +1064,15 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
 				line-height: 30rpx;
 				text-align: center;
 				font-style: normal;
-
 			}
 		}
+
 
 		.view-wei-box {
 			width: 750rpx;
@@ -1558,7 +1551,6 @@
 
 			.view-tishi-kuang {
 				flex: 0 0 654rpx;
-				// height: 146rpx;
 				padding: 60rpx 20rpx;
 				border-bottom: 1rpx solid #EAEAEA;
 				font-family: PingFangSC, PingFang SC;
@@ -1566,11 +1558,7 @@
 				font-size: 30rpx;
 				color: #2C2E3A;
 				line-height: 46rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
 				white-space: pre-wrap;
-				// border: 1rpx solid;
 			}
 
 			.view-qx {

@@ -34,7 +34,7 @@
 							</view>
 						</view>
 					</view>
-					<view class="view-remark" v-if="ifBeizhu">
+					<view class="view-remark" v-if="props.ifBeizhu">
 						<image class="image-edit" src="/static/images/first/edit.png" />
 						<text class="text-beizhu">备注</text>
 						<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />

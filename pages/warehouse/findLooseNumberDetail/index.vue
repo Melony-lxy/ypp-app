@@ -19,19 +19,20 @@
 				</view>
 			</view>
 		</view>
-		<view class="view-no-baby" v-if="ifFirst">
-			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
-			</image>
-			<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
-			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
-		</view>
-		<view class="view-page-loose" v-show="!ifFirst">
-			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
+		<view class="view-page-loose">
+			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :empty-view-center="false" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
+				</template>
+				<template #empty>
+					<view class="view-empty">
+						<image class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
+						<text class="text-shp">未查找到符合条件的号码，请先添加宝贝吧～</text>
+						<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
+					</view>
 				</template>
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(shi,indexShi) in banknoteNumberGroupVoList" :key="indexShi">
@@ -115,11 +116,6 @@
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickDelete">确定</view>
 				</view>
-			</uni-popup>
-		</view>
-		<view>
-			<uni-popup ref="popupZhiyin" type="top" @change="changeZhiyinPop">
-				<image @click="clickCloseZhiyin" class="view-ppts" src="/static/images/warehouse/numberDetail/pipei_tishi.png"></image>
 			</uni-popup>
 		</view>
 		<view>
@@ -235,7 +231,7 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...saleNumberList];
-		// console.log(JSON.stringify(deleteForm.value))
+		console.log(JSON.stringify(deleteForm.value))
 		uni.redirectTo({
 			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
@@ -336,123 +332,6 @@
 		numberMixedMatchPop.value = false;
 	};
 
-	const clickQuanxuan = (opeType, shiIndex, geindex) => {
-		let shiVo = banknoteNumberGroupVoList.value[shiIndex];
-		let geVo = shiVo.numberList[geindex];
-		switch (opeType) {
-			case 'quan':
-				ifQUanxuan.value = !ifQUanxuan.value;
-				if (ifQUanxuan.value) {
-					let userSelectSaleCountTemp = 0;
-					banknoteNumberGroupVoList.value.forEach((groupShi) => {
-						groupShi.ifSelectShi = true;
-						groupShi.userSelectCount = groupShi.banknoteQuantities;
-						groupShi.numberList.forEach((groupGe) => {
-							if (groupGe.ifExist) {
-								groupGe.ifSelectGe = true;
-								deleteNumberList.add(groupGe.number);
-								if (!groupGe.ifOnsale) {
-									saleNumberList.add(groupGe.number);
-									userSelectSaleCountTemp++;
-								}
-							}
-						})
-					});
-					userSelectCount.value = existAllNumCount.value;
-					userSelectSaleCount.value = userSelectSaleCountTemp;
-				} else {
-					banknoteNumberGroupVoList.value.forEach((groupShi) => {
-						groupShi.ifSelectShi = false;
-						groupShi.userSelectCount = 0;
-						groupShi.numberList.forEach((groupGe) => {
-							if (groupGe.ifExist) {
-								groupGe.ifSelectGe = false;
-								deleteNumberList.delete(groupGe.number);
-								if (!groupGe.ifOnsale) {
-									saleNumberList.delete(groupGe.number);
-								}
-							}
-						})
-					});
-					userSelectCount.value = 0;
-					userSelectSaleCount.value = 0;
-				}
-				break;
-			case 'shi':
-				if (shiVo.banknoteQuantities == 0) {
-					break;
-				}
-				if (!shiVo.ifSelectShi) {
-					shiVo.ifSelectShi = true;
-					shiVo.userSelectCount = shiVo.banknoteQuantities;
-					shiVo.numberList.forEach((groupGe) => {
-						if (!groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = true;
-							deleteNumberList.add(groupGe.number);
-							userSelectCount.value++;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.add(groupGe.number);
-								userSelectSaleCount.value++;
-							}
-						}
-					})
-				} else {
-					shiVo.ifSelectShi = false;
-					shiVo.userSelectCount = 0;
-					shiVo.numberList.forEach((groupGe) => {
-						if (groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = false;
-							deleteNumberList.delete(groupGe.number);
-							userSelectCount.value--;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.delete(groupGe.number);
-								userSelectSaleCount.value--;
-							}
-						}
-					})
-				}
-
-				break;
-			case 'ge':
-				if (!geVo.ifExist) {
-					break;
-				}
-				if (!geVo.ifSelectGe) {
-					geVo.ifSelectGe = true;
-					deleteNumberList.add(geVo.number);
-					userSelectCount.value++;
-					shiVo.userSelectCount++;
-					if (!geVo.ifOnsale) {
-						saleNumberList.add(geVo.number);
-						userSelectSaleCount.value++;
-					}
-				} else {
-					geVo.ifSelectGe = false;
-					deleteNumberList.delete(geVo.number);
-					userSelectCount.value--;
-					shiVo.userSelectCount--;
-					if (!geVo.ifOnsale) {
-						saleNumberList.delete(geVo.number);
-						userSelectSaleCount.value--;
-					}
-				}
-				break;
-			default:
-				// 其他情况的逻辑
-				break;
-		}
-		if (shiVo.userSelectCount == shiVo.banknoteQuantities) {
-			shiVo.ifSelectShi = true;
-		} else {
-			shiVo.ifSelectShi = false;
-		}
-		if (userSelectCount.value == existAllNumCount.value) {
-			ifQUanxuan.value = true;
-		} else {
-			ifQUanxuan.value = false;
-		}
-	};
-
 	const dealGe = (groupGe, boolType) => {
 		if (groupGe.ifExist) {
 			groupGe.ifSelectGe = boolType;
@@ -476,7 +355,7 @@
 		}
 	};
 
-	const clickQuanxuan = (opeType, , shiIndex, geindex) => {
+	const clickQuanxuan = (opeType, shiIndex, geindex) => {
 		let shiVo = banknoteNumberGroupVoList.value[shiIndex];
 		let geVo = shiVo.numberList[geindex];
 		switch (opeType) {
@@ -541,7 +420,10 @@
 
 			if (res.code == 200) {
 				uni.showToast({ title: res.msg, icon: 'none' })
-				refereshMethod();
+				deleteNumberList.clear();
+				saleNumberList.clear();
+				selectTail8List.clear();
+				existAllNumCount.value = 0;
 				pagingLoose.value.reload();
 			}
 		} catch (error) {
@@ -910,24 +792,20 @@
 
 		}
 
-		.view-no-baby {
-			flex: 1;
+		.view-empty {
 			display: flex;
-			// border: 1rpx solid;
-			width: 750rpx;
 			flex-direction: column;
 			align-items: center;
+			margin-top: 84rpx;
 
 			.image-placeholder {
 				width: 268rpx;
 				height: 218rpx;
-				margin-top: 54rpx;
 			}
 
 			.text-shp {
 				// width: 448rpx;
 				height: 28rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
@@ -946,16 +824,15 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
 				line-height: 30rpx;
 				text-align: center;
 				font-style: normal;
-
 			}
 		}
+
 
 		.view-page-loose {
 			flex: 1;
@@ -1227,7 +1104,6 @@
 
 			.view-tishi-kuang {
 				flex: 0 0 654rpx;
-				// height: 146rpx;
 				padding: 60rpx 20rpx;
 				border-bottom: 1rpx solid #EAEAEA;
 				font-family: PingFangSC, PingFang SC;
@@ -1235,11 +1111,7 @@
 				font-size: 30rpx;
 				color: #2C2E3A;
 				line-height: 46rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
 				white-space: pre-wrap;
-				// border: 1rpx solid;
 			}
 
 			.view-qx {

@@ -28,9 +28,12 @@
 	import { onHide, onShow, onLoad, onUnload } from '@dcloudio/uni-app';
 	const textMsg = ref('');
 	const clickJumpNotification = () => {
-		uni.showToast({
-			icon: 'none',
-			title: '正在开发中，敬请期待...'
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '正在开发中，敬请期待...'
+		// })
+		uni.navigateTo({
+			url: '/pages/message/systemNotice/systemNotice'
 		})
 	}
 	const clickJumpTUIConversation = () => {
