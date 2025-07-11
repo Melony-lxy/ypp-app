@@ -226,11 +226,13 @@
 		} else {};
 
 		if (props.tabCategoryType == 'paper_money' || props.tabCategoryType == 'all') {
-			getMoneyItemList().then(res => {
+			getMoneyItemList({ type: 1 }).then(res => {
 				// console.log("res: " + JSON.stringify(res));
 				biaoqian2.value = res.data[0].childList;
+				console.log("---------------props.classificationId: " + JSON.stringify(props.classificationId));
 				if (props.classificationId) {
 					for (let j = 0; j < biaoqian2.value.length; j++) {
+						biaoqian2.value[j].childList = biaoqian2.value[j].childList.filter(item => item.id === props.classificationId);
 						const biaoqianLittleFor3 = biaoqian2.value[j].childList;
 						for (let k = 0; k < biaoqianLittleFor3.length; k++) {
 							let thirdVo = biaoqianLittleFor3[k];
@@ -265,9 +267,10 @@
 		// console.log("biaoqian2.value: " + JSON.stringify(biaoqian2.value));
 		currentCode.value = 'paper_money';
 		categoryList.value = [{ name: '纸币', code: 'paper_money' }];
-		getMoneyItemList().then(res => {
+		getMoneyItemList({ type: 1 }).then(res => {
 			biaoqian2.value = res.data[0].childList;
 			for (let j = 0; j < biaoqian2.value.length; j++) {
+				biaoqian2.value[j].childList = biaoqian2.value[j].childList.filter(item => item.id === idTemp);
 				const biaoqianLittleFor3 = biaoqian2.value[j].childList;
 				for (let k = 0; k < biaoqianLittleFor3.length; k++) {
 					let thirdVo = biaoqianLittleFor3[k];

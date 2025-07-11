@@ -177,6 +177,14 @@ export function queryOrderCount(data) {
 	})
 }
 
+export function queryStorageOrderCount(data) {
+	return request({
+		url: '/order/order/queryStorageOrderCount',
+		method: 'post',
+		data: data
+	})
+}
+
 // 修改价格
 export function updateOrderAmount(data) {
 	return request({

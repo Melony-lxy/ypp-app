@@ -14,7 +14,7 @@
 					<view class="title-h1" style="margin-top: 30rpx; margin-bottom: 26rpx;">分类</view>
 					<OrdinaryPublishProduct ref="ordinaryPBRef" :classificationId="formData.productCategoryId" :tabCategoryType="tabCategoryType" :operateType="operateType" @paperCallBack="paperCallBack" @coinCallBackInfo="coinCallBackMethod" @coinCallBackArgList="coinCallBackArgListMethod" @tabChange="categoryChange" />
 				</view>
-				<view class="section-card" style="position: relative; padding-bottom: 30rpx;" v-if="[1,4].includes(orderType) && tabCategoryType === 'paper_money' && formData.productCategoryId">
+				<view class="section-card" style="position: relative; padding-bottom: 30rpx;" v-if="[1,4].includes(orderType) && tabCategoryType === 'paper_money' && ['dc2456b4c0c246eeadfa8161e394f93a','dc2456b4c0c246eeadfa8161e394f94a'].includes(formData.productCategoryId)">
 					<view class="between-style">
 						<view>
 							<text class="title-h1">添加纪念钞属性</text>

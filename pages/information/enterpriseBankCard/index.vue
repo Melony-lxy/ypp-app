@@ -142,15 +142,23 @@
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>
-
+			<view class="view-input-box" v-if="tabIndex==2" @click="openSelectBank">
+				<view class="view-little-input-box">
+					<text class="text-zdm">请选择总行/支行</text>
+				</view>
+				<view class="view-little-input-box">
+					<view style="color: #ABABAB;">点击选择总行/支行</view>
+					<image class="image-shuru" src="/static/images/user/enter.png" />
+				</view>
+			</view>
 			<view class="view-input-box" v-if="tabIndex==2">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">总行银行名称</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="headOfficeBankName" placeholder="输入总行银行名称" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
-					<image class="image-shuru" src="/static/images/user/enter.png" />
+					<!-- <input :placeholder="headOfficeBankName?headOfficeBankName :'--'" :disabled="true" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 65vw;" /> -->
+					<view style="color: #ABABAB; width: 400rpx; text-align: end;">{{headOfficeBankName?headOfficeBankName :'--'}}</view>
 				</view>
 			</view>
 			<view class="view-input-box" v-if="tabIndex==2">
@@ -159,8 +167,7 @@
 					<text class="text-zdm">总行银行编号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="headOfficeBankCode" placeholder="输入总行银行编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
-					<image class="image-shuru" src="/static/images/user/enter.png" />
+					<input :placeholder="headOfficeBankCode?headOfficeBankCode :'--'" :disabled="true" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 			<view class="view-input-box" v-if="tabIndex==2">
@@ -169,8 +176,8 @@
 					<text class="text-zdm">支行银行名称</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="bankBranchName" placeholder="输入支行银行名称" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
-					<image class="image-shuru" src="/static/images/user/enter.png" />
+					<!-- <input :placeholder="bankBranchName?bankBranchName :'--'" :disabled="true" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" style="width: 65vw;" /> -->
+					<view style="color: #ABABAB; width: 400rpx; text-align: end;">{{bankBranchName?bankBranchName :'--'}}</view>
 				</view>
 			</view>
 			<view class="view-input-box" v-if="tabIndex==2">
@@ -179,8 +186,7 @@
 					<text class="text-zdm">支行银行编号</text>
 				</view>
 				<view class="view-little-input-box">
-					<input v-model="bankBranchCode" placeholder="输入支行银行编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
-					<image class="image-shuru" src="/static/images/user/enter.png" />
+					<input :placeholder="bankBranchCode?bankBranchCode :'--'" :disabled="true" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 			</view>
 			<view class="view-input-box" style="border: none;">
@@ -194,6 +200,7 @@
 		<label class="label-qd" @click="clickConfirm">确定</label>
 
 		<AreaSelect v-if="areaSelectPop" @close="closeAreaSelectPop" @optionSelected="handleOptionSelected" :shengCode="shengCode" :shiCode="shiCode" />
+		<BankSelect v-if="bankSelectPop" @close="bankSelectPop=false" @optionSelected="handOptionSelectBank" :cityName="shiName" :bankCode="headOfficeBankCode" :bankName="headOfficeBankName" />
 
 		<view>
 			<uni-popup ref="popupCaogao" type="center">
@@ -224,6 +231,7 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import AreaSelect from '@/components/areaSelect2/AreaSelect2.vue';
+	import BankSelect from '@/components/bankSelect/bankSelect.vue';
 	import { addBankCard, queryRealNameInfo, getCardNoInfo } from '@/api/pay/pay.js';
 	import { toast } from '@/utils/common';
 	// 获取日期方法
@@ -249,6 +257,8 @@
 	const areaSelectPop = ref(false);
 	const popupCaogao = ref(null);
 	const popupBaocun = ref(null);
+
+	const bankSelectPop = ref(false);
 
 	// tab相关
 	const tabIndex = ref(0);
@@ -323,6 +333,21 @@
 		shiName.value = obj.shiName;
 	};
 
+	const openSelectBank = () => {
+		if (!areaAll.value) {
+			toast('请先选择地区');
+			return
+		}
+		bankSelectPop.value = true;
+	};
+	const handOptionSelectBank = (obj) => {
+		console.log("obj: " + JSON.stringify(obj));
+		headOfficeBankCode.value = obj.bankCode;
+		headOfficeBankName.value = obj.bankName;
+		bankBranchCode.value = obj.branchBankCode;
+		bankBranchName.value = obj.branchBankName;
+	}
+
 	const clickCheckIdCardType = (index) => {
 		if (tabIndex.value == index) return
 		tabIndex.value = index;
@@ -357,6 +382,10 @@
 			shengName.value = res.data.provName;
 			shiName.value = res.data.areaName;
 			areaAll.value = shengName.value + ',' + shiName.value;
+			if (tabIndex.value == 2) {
+				headOfficeBankCode.value = res.data.headOfficeBankCode;
+				headOfficeBankName.value = res.data.headOfficeBankName;
+			}
 		})
 	}
 	const clickConfirm = async () => {

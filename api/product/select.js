@@ -1,10 +1,11 @@
 import request from '@/utils/request'
 
 // 查询标签列表
-export function getMoneyItemList() {
+export function getMoneyItemList(params) {
 	return request({
 		url: '/product/dictionaryItem/noToken/getMoneyItems',
-		method: 'get'
+		method: 'get',
+		params
 	})
 }
 

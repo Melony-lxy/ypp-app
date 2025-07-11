@@ -211,3 +211,19 @@ export function businessLicenseRecognition(data) {
 		data: data
 	})
 }
+
+// 获取总行
+export function headOfficeBankCodeInfoList() {
+	return request({
+		url: '/pay/bankCard/noToken/headOfficeBankCodeInfoList',
+		method: 'get'
+	})
+}
+// 获取支行
+export function selectByHeadOfficeCodeAndCity(data) {
+	return request({
+		url: '/pay/bankCard/noToken/selectByHeadOfficeCodeAndCity',
+		method: 'post',
+		data: data
+	})
+}

@@ -37,15 +37,17 @@
 				</view>
 				<view style="border-bottom: 2rpx solid #F3F3F3;"></view>
 				<view class="between-style">
-					<view class="center-style" @click="clickBought">
+					<view class="center-style" @click="clickBought" style="position: relative;">
 						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
 						<text class="text-mdd">我买到的</text>
 						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+						<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
 					</view>
-					<view class="center-style" @click="clickSold">
+					<view class="center-style" @click="clickSold" style="position: relative;">
 						<image class="image-maidao" src="/static/images/mine/maichu.png"></image>
 						<text class="text-mdd">我卖出的</text>
 						<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+						<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
 					</view>
 					<view class="center-style" @click="clickPublish">
 						<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
@@ -96,6 +98,7 @@
 	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import { getInventoryList } from '@/api/publish/publish.js';
+	import { queryStorageOrderCount } from '@/api/order/order.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
 
@@ -107,6 +110,9 @@
 	const profitAndLossAmount = ref(0);
 	const profitAndLossRate = ref(0);
 	const amount = ref(0);
+
+	const buyCount = ref(0);
+	const sellCount = ref(0);
 
 	const queryList = (pageNo, pageSize) => {
 		getInventoryList().then(res => {
@@ -174,6 +180,15 @@
 			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
 		})
 	}
+	const initData = () => {
+		queryStorageOrderCount().then(res => {
+			buyCount.value = res.data.buyerTotalCount;
+			sellCount.value = res.data.sellerTotalCount;
+		});
+	}
+	onShow(() => {
+		initData();
+	})
 </script>
 
 <style scoped lang="scss">
@@ -320,6 +335,23 @@
 					width: 12rpx;
 					height: 20rpx;
 					margin-left: 4rpx;
+				}
+
+				.text-hong-shu {
+					top: -10rpx;
+					right: 10rpx;
+					position: absolute;
+					background: #FF5500;
+					color: #FFFFFF;
+					height: 28rpx;
+					min-width: 28rpx;
+					line-height: 28rpx;
+					border-radius: 28rpx;
+					font-size: 22rpx;
+					display: inline-block;
+					text-align: center;
+					padding: 0 2rpx;
+					box-sizing: border-box;
 				}
 			}
 		}
