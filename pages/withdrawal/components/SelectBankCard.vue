@@ -32,6 +32,8 @@
 	import { computed, ref } from "vue";
 	import { onShow, onLoad } from "@dcloudio/uni-app";
 	import { querySelfBankCard } from '@/api/pay/pay.js';
+	import store from '@/store';
+	const businessType = computed(() => store.state.user.businessType);
 	const emits = defineEmits(['callBack']);
 
 	const selectNo = ref('');
@@ -53,9 +55,15 @@
 	}
 
 	const clickBdyhk = () => {
-		uni.navigateTo({
-			url: '/pages/information/personalBankCard/index'
-		});
+		if (!businessType.value || businessType.value == 0) {
+			uni.navigateTo({
+				url: '/pages/information/personalBankCard/index'
+			})
+		} else if (businessType.value == 1) {
+			uni.navigateTo({
+				url: '/pages/information/enterpriseBankCard/index'
+			})
+		}
 	};
 
 	const findBankCardList = (ifSend) => {
@@ -63,7 +71,7 @@
 			res.data.forEach(p => {
 				if (p.isSettleDefault == 'Y') {
 					selectNo.value = p.cardNo;
-					if(ifSend){
+					if (ifSend) {
 						emits('callBack', p)
 					}
 				}

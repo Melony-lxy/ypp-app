@@ -74,7 +74,7 @@
 					<input :placeholder="licenseCode" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
 				<view class="view-little-input-box" v-else>
-					<input v-model="licenseCode" placeholder="输入编号" :disabled="true" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
+					<input v-model="licenseCode" placeholder="输入编号" type="idcard" maxlength="18" placeholder-style="color: #ABABAB;" class="text-zhi" />
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
 			</view>

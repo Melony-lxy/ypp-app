@@ -60,3 +60,10 @@ const userId = computed(() => store.state.user.userId);
 // 延迟2秒
 await new Promise(resolve => setTimeout(resolve, 5000));
 
+
+
+deleteNumberCount
+
+saleNumberCount
+
+selectTail8Count

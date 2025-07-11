@@ -31,26 +31,26 @@
 				</view>
 			</view>
 		</view>
-		<view class="view-no-baby" v-if="ifFirst">
-			<image class="image-placeholder" src="../../../static/images/warehouse/placeholder_image.png">
-			</image>
-			<text class="text-shp" v-if="!selectIndex||selectIndex==0">仓库里还没宝贝呢，立马上新好品吧~</text>
-			<text class="text-shp" v-else>暂时没有匹配到呢，立马添加更多宝贝吧~</text>
-			<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
-		</view>
-		<view class="view-page-class" v-show="!ifFirst">
-			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" @onRefresh="refereshMethod">
+		<view class="view-page-class">
+			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" @onRefresh="refereshMethod" :empty-view-center="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
 				</template>
-
+				<template #empty>
+					<view class="view-empty">
+						<image class="image-placeholder" src="/static/images/warehouse/placeholder_image.png" />
+						<text class="text-shp" v-if="!selectIndex||selectIndex==0">仓库里还没宝贝呢，立马上新好品吧~</text>
+						<text class="text-shp" v-else>暂时没有匹配到呢，立马添加更多宝贝吧~</text>
+						<label @click="jumpAdd2()" class="label-add-baby">添加宝贝</label>
+					</view>
+				</template>
 				<view class="foot1" v-if="!ifEdit">
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="bai-box bai-box1" v-if="bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
+							<view class="view-bai-group view-bai-group-height-1" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu,false)">
 								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
 								<view class="text-bai-name" :class="bai.textBaiName">
@@ -66,15 +66,16 @@
 								<view class="shi-scroll">
 									<view v-for="(shi,indexShi) in bai.banknoteNumberTenGroupList" :key="indexShi">
 										<view class="shi-box shi-box1" v-if="(selectIndex==2&&shi.banknoteQuantities>0)||selectIndex!=2">
-											<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
+											<view class="view-shi-group view-shi-group1" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu,false)">
 												<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 											</view>
 											<view class="ge-box" :class="shi.geBox">
-												<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifHhpp,ge.ifBeizhu)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
+												<view @click="jumpDetailPop('1',ge.number,'',ge.ifGhpp,ge.ifHhpp,ge.ifBeizhu,ge.ifSelfTail8)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 													<view class="view-ge" v-if="(selectIndex==2&&ge.ifExist)||selectIndex!=2">
 														<text class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 														<text v-if="ge.ifGhpp" class="view-xhd" style="color: #FFC400;">•</text>
 														<text v-if="ge.ifHhpp" class="view-xhd" style="color: #FF5500;">•</text>
+														<text v-if="ge.ifSelfTail8" class="view-xhd" style="color: #9700FF;">•</text>
 													</view>
 												</view>
 											</view>
@@ -85,7 +86,7 @@
 						</view>
 
 						<view class="bai-box bai-box2" v-if="!bai.ifDefault">
-							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu)">
+							<view class="view-bai-group view-bai-group-height-2" :class="bai.viewBaiGroup" @click="jumpDetailPop('3',bai.firstNumber,bai.lastNumber,bai.ifGhpp,bai.ifHhpp,bai.ifBeizhu,false)">
 								<image v-if="selectIndex==1" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-pp.png" />
 								<image v-if="selectIndex==2" class="image-ghpp" src="/static/images/warehouse/numberDetail/gh-to-hhpp.png" />
 								<!-- <view class="text-bai-name" :class="bai.textBaiName">{{bai.firstNumber}}</view> -->
@@ -98,7 +99,7 @@
 							</view>
 							<scroll-view class="shi-scroll-view" scroll-x="true" scroll-y="false">
 								<view class="shi-scroll">
-									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu)">
+									<view class="shi-box shi-box2" v-for="(shi,indexShi) in bai.banknoteTenBoxGroupList" :key="indexShi" @click="jumpDetailPop('2',shi.firstNumber,shi.lastNumber,shi.ifGhpp,shi.ifHhpp,shi.ifBeizhu,false)">
 										<view class="view-shi-group view-shi-group2" v-if="shi.banknoteQuantities>0">
 											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
@@ -129,13 +130,15 @@
 										<view class="view-shi-group view-shi-group1" @click="clickQuanxuan('shi',index,indexShi,0)">
 											<image v-if="shi.ifSelectShi&&shi.banknoteQuantities>0" class="image-xieyi" src="/static/images/login/xieyi_.png" />
 											<view v-if="!shi.ifSelectShi&&shi.banknoteQuantities>0" class="view-quan" />
-											<text class=" text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
+											<text class="text-shi" :class="shi.textShi">{{shi.tenNumber}}</text>
 										</view>
 										<view class="ge-box" :class="shi.geBox">
 											<view class="view-ge" @click="clickQuanxuan('ge',index,indexShi,indexGe)" v-for="(ge,indexGe) in shi.numberList" :key="indexGe">
 												<text v-if="!ge.ifExist" class="text-ge" :class="ge.textGe">{{ge.twoLast}}</text>
 												<text v-else class="text-ge" :class="ge.ifSelectGe?'text-user-ge1':'text-user-ge2'">{{ge.twoLast}}</text>
 												<image v-if="ge.ifExist&&ge.ifOnsale" src="/static/images/warehouse/numberDetail/on-sale.png" class="image-onsale"></image>
+												<text v-if="ge.ifSelfTail8" class="view-xhd-left" style="color: #9700FF;">•</text>
+												<text v-if="ge.ifHhpp" class="view-xhd-left" style="color: #FF5500;">•</text>
 											</view>
 										</view>
 									</view>
@@ -153,17 +156,21 @@
 				<view v-else class="view-quan"></view>
 				<text class="text-quanxuan">页面全选</text>
 			</view>
-			<label class="class-sc class-opacity" v-if="userSelectCount==0">删除</label>
+			<label class="class-sc class-opacity" v-if="deleteNumberCount==0">删除</label>
 			<label class="class-sc" v-else @click="clickOpenPoupSc">删除</label>
-			<label class="class-fb class-opacity" v-if="userSelectSaleCount==0||ifEightEqual">出售</label>
+			<label class="class-fb class-opacity" v-if="saleNumberCount==0||ifEightEqual">出售</label>
 			<label class="class-fb" v-else @click="clickOpenPoupSale">出售</label>
-
 		</view>
 		<view>
 			<uni-popup ref="popupDelete" type="center">
 				<view class="view-popup-sc">
 					<view class="view-delete-title">确认删除</view>
-					<view class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，确定要删除这{{userSelectCount}}张号码吗？</view>
+					<view class="view-tishi-kuang">
+						<text>您已选中{{deleteNumberCount}}张号码,</text>
+						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
+						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
+						<text>确定要删除这{{deleteNumberCount}}张号码吗？</text>
+					</view>
 					<view class="view-qx" @click="clickClosePoupSc">取消</view>
 					<view class="view-qd" @click="clickDelete">确定</view>
 				</view>
@@ -178,15 +185,19 @@
 			<uni-popup ref="popupSale" type="center">
 				<view class="view-popup-sc">
 					<view class="view-delete-title">确认出售</view>
-					<view v-if="userSelectCount==userSelectSaleCount" class="view-tishi-kuang">您已选中{{userSelectSaleCount}}张号码，确定要出售这{{userSelectSaleCount}}张号码吗？</view>
-					<view v-else class="view-tishi-kuang">您已选中{{userSelectCount}}张号码，其中有{{userSelectCount-userSelectSaleCount}}张在售，确定要出售剩余的{{userSelectSaleCount}}张号码吗？</view>
+					<view class="view-tishi-kuang">
+						<text>您已选中{{deleteNumberCount}}张号码,</text>
+						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
+						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
+						<text>确定要出售剩余的{{saleNumberCount}}张号码吗？</text>
+					</view>
 					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
 					<view class="view-qd" @click="clickJumpSale">确定</view>
 				</view>
 			</uni-popup>
 		</view>
 		<NumberDetailPop v-if="numberDetailPop" @close="closePopNumberDetail" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
-		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" />
+		<NumberMixedMatch v-if="numberMixedMatchPop" @close="closePopNumberMixedMatch" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :ifBeizhu="ifBeizhu" :productName="productName" :productCategoryId="productCategoryId" :ifSelfTail8="ifSelfTail8" :ifOtherTail8="ifOtherTail8" />
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId" />
 		<!-- 实名认证pop -->
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
@@ -225,7 +236,14 @@
 	const showAddBabyPop = ref(false);
 
 	const ifFirst = ref(false);
-	const weiList = ref([{ name: '尾3至8同号', code: 3, ifSelect: false }, { name: '尾4至8同号', code: 4, ifSelect: false }, { name: '尾5至8同号', code: 5, ifSelect: false }, { name: '尾6至8同号', code: 6, ifSelect: false }, { name: '尾7至8同号', code: 7, ifSelect: false }, { name: '尾8位', code: 8, ifSelect: false }]);
+	const weiList = ref([
+		{ name: '尾3至8同号', code: 3, ifSelect: false },
+		{ name: '尾4至8同号', code: 4, ifSelect: false },
+		{ name: '尾5至8同号', code: 5, ifSelect: false },
+		{ name: '尾6至8同号', code: 6, ifSelect: false },
+		{ name: '尾7至8同号', code: 7, ifSelect: false },
+		{ name: '尾8位', code: 8, ifSelect: false }
+	]);
 
 	const productTempId = ref('');
 	const match = ref(0);
@@ -247,9 +265,13 @@
 
 	const deleteNumberList = reactive(new Set());
 	const saleNumberList = reactive(new Set());
+	const selectTail8List = reactive(new Set());
+	// 监听个数变化
+	const deleteNumberCount = computed(() => deleteNumberList.size);
+	const saleNumberCount = computed(() => saleNumberList.size);
+	const selectTail8Count = computed(() => selectTail8List.size);
+
 	const banknoteNumberGroupVoList = ref([]);
-	const userSelectCount = ref(0);
-	const userSelectSaleCount = ref(0);
 	const existAllNumCount = ref(0);
 
 	const numberDetailPop = ref(false);
@@ -260,6 +282,8 @@
 	const numberLast = ref('');
 	const ifYijia = ref(false);
 	const ifBeizhu = ref(false);
+	const ifSelfTail8 = ref(false);
+	const ifOtherTail8 = ref(false);
 
 	const deleteForm = ref({
 		productCategoryId: "",
@@ -276,8 +300,7 @@
 			ifQUanxuan.value = false;
 			deleteNumberList.clear();
 			saleNumberList.clear();
-			userSelectCount.value = 0;
-			userSelectSaleCount.value = 0;
+			selectTail8List.clear();
 			existAllNumCount.value = 0;
 		} else {
 			console.log('非编辑刷新进来了')
@@ -305,7 +328,7 @@
 		deleteForm.value.productTempId = productTempId.value;
 		deleteForm.value.productName = productName.value;
 		deleteForm.value.numbers = [...saleNumberList];
-		// console.log(JSON.stringify(deleteForm.value))
+		console.log(JSON.stringify(deleteForm.value))
 		uni.redirectTo({
 			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
 		})
@@ -402,11 +425,13 @@
 	};
 
 
-	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz) => {
+	const jumpDetailPop = (crownType, first, last, ghpp, hhpp, ifbz, ifZjTail8) => {
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifBeizhu.value = ifbz;
+		ifSelfTail8.value = ifZjTail8;
+		ifOtherTail8.value = hhpp;
 
 		if (selectIndex.value == 0) {
 			// numberDetailPop.value = true;
@@ -444,6 +469,28 @@
 		numberMixedMatchPop.value = false;
 	};
 
+	const dealGe = (groupGe, boolType) => {
+		if (groupGe.ifExist) {
+			groupGe.ifSelectGe = boolType;
+			if (boolType) {
+				deleteNumberList.add(groupGe.number);
+				if (!groupGe.ifOnsale) {
+					saleNumberList.add(groupGe.number);
+				}
+				if (groupGe.ifAllTail8) {
+					selectTail8List.add(groupGe.number);
+				}
+			} else {
+				deleteNumberList.delete(groupGe.number);
+				if (!groupGe.ifOnsale) {
+					saleNumberList.delete(groupGe.number);
+				}
+				if (groupGe.ifAllTail8) {
+					selectTail8List.delete(groupGe.number);
+				}
+			}
+		}
+	};
 
 	const clickQuanxuan = (opeType, baiIndex, shiIndex, geindex) => {
 		let baiVo = banknoteNumberGroupVoList.value[baiIndex];
@@ -452,159 +499,51 @@
 		switch (opeType) {
 			case 'quan':
 				ifQUanxuan.value = !ifQUanxuan.value;
-				// console.log('ifQUanxuan.value:' + ifQUanxuan.value)
-				if (ifQUanxuan.value) {
-					let userSelectSaleCountTemp = 0;
-					banknoteNumberGroupVoList.value.forEach((groupBai) => {
-						groupBai.ifSelectBai = true;
-						groupBai.userSelectCount = groupBai.banknoteQuantities;
-						groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
-							groupShi.ifSelectShi = true;
-							groupShi.userSelectCount = groupShi.banknoteQuantities;
-							groupShi.numberList.forEach((groupGe) => {
-								if (groupGe.ifExist) {
-									groupGe.ifSelectGe = true;
-									deleteNumberList.add(groupGe.number);
-									if (!groupGe.ifOnsale) {
-										saleNumberList.add(groupGe.number);
-										userSelectSaleCountTemp++;
-									}
-								}
-							})
+				banknoteNumberGroupVoList.value.forEach((groupBai) => {
+					groupBai.ifSelectBai = ifQUanxuan.value;
+					groupBai.userSelectCount = ifQUanxuan.value ? groupBai.banknoteQuantities : 0;
+					groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
+						groupShi.ifSelectShi = ifQUanxuan.value;
+						groupShi.userSelectCount = ifQUanxuan.value ? groupShi.banknoteQuantities : 0;
+						groupShi.numberList.forEach((groupGe) => {
+							dealGe(groupGe, ifQUanxuan.value);
 						})
-					});
-					userSelectCount.value = existAllNumCount.value;
-					userSelectSaleCount.value = userSelectSaleCountTemp;
-				} else {
-					banknoteNumberGroupVoList.value.forEach((groupBai) => {
-						groupBai.ifSelectBai = false;
-						groupBai.userSelectCount = 0;
-						groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
-							groupShi.ifSelectShi = false;
-							groupShi.userSelectCount = 0;
-							groupShi.numberList.forEach((groupGe) => {
-								if (groupGe.ifExist) {
-									groupGe.ifSelectGe = false;
-									deleteNumberList.delete(groupGe.number);
-									if (!groupGe.ifOnsale) {
-										saleNumberList.delete(groupGe.number);
-									}
-								}
-							})
-						})
-					});
-					userSelectCount.value = 0;
-					userSelectSaleCount.value = 0;
-				}
-
+					})
+				});
 				break;
 			case 'bai':
 				if (baiVo.banknoteQuantities == 0) {
 					break;
 				}
-				if (!baiVo.ifSelectBai) {
-					baiVo.ifSelectBai = true;
-					baiVo.userSelectCount = baiVo.banknoteQuantities;
-					baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
-						groupShi.ifSelectShi = true;
-						groupShi.userSelectCount = groupShi.banknoteQuantities;
-						groupShi.numberList.forEach((groupGe) => {
-							if (!groupGe.ifSelectGe && groupGe.ifExist) {
-								groupGe.ifSelectGe = true;
-								deleteNumberList.add(groupGe.number);
-								userSelectCount.value++;
-								if (!groupGe.ifOnsale) {
-									saleNumberList.add(groupGe.number);
-									userSelectSaleCount.value++;
-								}
-							}
-						})
+				baiVo.ifSelectBai = !baiVo.ifSelectBai;
+				baiVo.userSelectCount = baiVo.ifSelectBai ? baiVo.banknoteQuantities : 0;
+				baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
+					groupShi.ifSelectShi = baiVo.ifSelectBai;
+					groupShi.userSelectCount = baiVo.ifSelectBai ? groupShi.banknoteQuantities : 0;
+					groupShi.numberList.forEach((groupGe) => {
+						dealGe(groupGe, baiVo.ifSelectBai);
 					})
-				} else {
-					baiVo.ifSelectBai = false;
-					baiVo.userSelectCount = 0;
-					baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
-						groupShi.ifSelectShi = false;
-						groupShi.userSelectCount = 0;
-						groupShi.numberList.forEach((groupGe) => {
-							if (groupGe.ifSelectGe && groupGe.ifExist) {
-								groupGe.ifSelectGe = false;
-								deleteNumberList.delete(groupGe.number);
-								userSelectCount.value--;
-								if (!groupGe.ifOnsale) {
-									saleNumberList.delete(groupGe.number);
-									userSelectSaleCount.value--;
-								}
-							}
-						})
-					})
-				}
+				});
 				break;
 			case 'shi':
 				if (shiVo.banknoteQuantities == 0) {
 					break;
 				}
-				if (!shiVo.ifSelectShi) {
-					shiVo.ifSelectShi = true;
-					shiVo.userSelectCount = shiVo.banknoteQuantities;
-					shiVo.numberList.forEach((groupGe) => {
-						if (!groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = true;
-							deleteNumberList.add(groupGe.number);
-							userSelectCount.value++;
-							baiVo.userSelectCount++;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.add(groupGe.number);
-								userSelectSaleCount.value++;
-							}
-						}
-					})
-				} else {
-					shiVo.ifSelectShi = false;
-					shiVo.userSelectCount = 0;
-					shiVo.numberList.forEach((groupGe) => {
-						if (groupGe.ifSelectGe && groupGe.ifExist) {
-							groupGe.ifSelectGe = false;
-							deleteNumberList.delete(groupGe.number);
-							userSelectCount.value--;
-							baiVo.userSelectCount--;
-							if (!groupGe.ifOnsale) {
-								saleNumberList.delete(groupGe.number);
-								userSelectSaleCount.value--;
-							}
-						}
-					})
-				}
-
+				shiVo.ifSelectShi = !shiVo.ifSelectShi;
+				shiVo.userSelectCount = shiVo.ifSelectShi ? shiVo.banknoteQuantities : 0;
+				shiVo.numberList.forEach((groupGe) => {
+					dealGe(groupGe, shiVo.ifSelectShi);
+				})
+				baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
 				break;
 			case 'ge':
-				if (!geVo.ifExist) {
-					break;
-				}
-				if (!geVo.ifSelectGe) {
-					geVo.ifSelectGe = true;
-					deleteNumberList.add(geVo.number);
-					userSelectCount.value++;
-					baiVo.userSelectCount++;
-					shiVo.userSelectCount++;
-					if (!geVo.ifOnsale) {
-						saleNumberList.add(geVo.number);
-						userSelectSaleCount.value++;
-					}
-				} else {
-					geVo.ifSelectGe = false;
-					deleteNumberList.delete(geVo.number);
-					userSelectCount.value--;
-					baiVo.userSelectCount--;
-					shiVo.userSelectCount--;
-					if (!geVo.ifOnsale) {
-						saleNumberList.delete(geVo.number);
-						userSelectSaleCount.value--;
-					}
+				dealGe(geVo, !geVo.ifSelectGe);
+				if (geVo.ifExist) {
+					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe).length;
+					baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
 				}
 				break;
 			default:
-				// 其他情况的逻辑
 				break;
 		}
 		if (shiVo.userSelectCount == shiVo.banknoteQuantities) {
@@ -617,32 +556,44 @@
 		} else {
 			baiVo.ifSelectBai = false;
 		}
-		if (userSelectCount.value == existAllNumCount.value) {
+		if (deleteNumberCount.value == existAllNumCount.value) {
 			ifQUanxuan.value = true;
 		} else {
 			ifQUanxuan.value = false;
 		}
+
+		console.log('deleteNumberCount: ', deleteNumberCount.value);
+		console.log('saleNumberCount: ', saleNumberCount.value);
+		console.log('selectTail8Count: ', selectTail8Count.value);
 	};
 
+	const clickDelete = async () => {
+		try {
+			popupDelete.value.close()
 
-	const clickDelete = () => {
-		deleteForm.value.productCategoryId = productCategoryId.value;
-		deleteForm.value.productTempId = productTempId.value;
-		deleteForm.value.numbers = [...deleteNumberList];
-		deleteStock(deleteForm.value, productCategoryId.value).then(res => {
+			// 显示加载提示
+			uni.showLoading({ title: '删除中...' });
+
+			deleteForm.value.productCategoryId = productCategoryId.value;
+			deleteForm.value.productTempId = productTempId.value;
+			deleteForm.value.numbers = [...deleteNumberList];
+
+			const res = await deleteStock(addForm.value, productCategoryId.value);
 			// console.log('res: ' + JSON.stringify(res));
+
 			if (res.code == 200) {
-				uni.showToast({
-					title: res.msg,
-					icon: 'none'
-				})
+				uni.showToast({ title: res.msg, icon: 'none' })
+				deleteNumberList.clear();
+				saleNumberList.clear();
+				selectTail8List.clear();
 				existAllNumCount.value = 0;
-				userSelectCount.value = 0;
-				userSelectSaleCount.value = 0;
-				popupDelete.value.close();
 				paging.value.reload();
 			}
-		})
+		} catch (error) {
+			console.error('删除失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
 	};
 
 
@@ -783,6 +734,10 @@
 			const ghppSet = new Set(group.stockAllList || []);
 			//可以龙蛇配的号码列表
 			const hhppSet = new Set(group.stockAllList2 || []);
+			//可以龙蛇配自己的号码列表
+			const selfTail8Set = new Set(group.selfTail8List || []);
+			//标百内所有的8同号的号码列表
+			const allTail8Set = new Set(group.allTail8List || []);
 			//在售的号码列表
 			const onSaleSet = new Set(group.onSaleList || []);
 			// const onSaleSet = new Set([]);
@@ -856,10 +811,14 @@
 					let ifGhpp = false;
 					let ifHhpp = false;
 					let ifOnsale = false;
+					let ifSelfTail8 = false;
+					let ifAllTail8 = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 						existAllNumCount.value++;
 						ifHhpp = hhppSet.has(number);
+						ifSelfTail8 = selfTail8Set.has(number);
+						ifAllTail8 = allTail8Set.has(number);
 						ifOnsale = onSaleSet.has(number);
 						if (ifHhpp) {
 							banknoteNumberGroupVo.ifContainHhpp = true;
@@ -882,17 +841,17 @@
 						"ifSelectGe": false,
 						"ifGhpp": ifGhpp,
 						"ifHhpp": ifHhpp,
+						"ifSelfTail8": ifSelfTail8,
+						"ifAllTail8": ifAllTail8,
 						"ifBeizhu": ifExist,
 						"ifOnsale": ifOnsale,
 						"textGe": ''
 					}
 					if (ifExist && ifEdit.value && ifQUanxuan.value) {
-						userSelectCount.value++;
 						numberVo.ifSelectGe = true;
 						deleteNumberList.add(number);
 						if (!ifOnsale) {
 							saleNumberList.add(number);
-							userSelectSaleCount.value++;
 						}
 					}
 					banknoteNumberTen.numberList.push(numberVo);
@@ -957,7 +916,7 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-		// console.log(JSON.stringify(tempList))
+		// console.log(JSON.stringify(tempList, null, 2))
 		return tempList;
 	};
 </script>
@@ -998,6 +957,13 @@
 	.view-xhd {
 		font-size: 40rpx;
 		right: 10rpx;
+		top: 0rpx;
+		position: absolute;
+	}
+
+	.view-xhd-left {
+		font-size: 40rpx;
+		left: 10rpx;
 		top: 0rpx;
 		position: absolute;
 	}
@@ -1303,24 +1269,20 @@
 			}
 		}
 
-		.view-no-baby {
-			flex: 1;
+		.view-empty {
 			display: flex;
-			// border: 1rpx solid;
-			width: 750rpx;
 			flex-direction: column;
 			align-items: center;
+			margin-top: 84rpx;
 
 			.image-placeholder {
 				width: 268rpx;
 				height: 218rpx;
-				margin-top: 54rpx;
 			}
 
 			.text-shp {
 				// width: 448rpx;
 				height: 28rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
@@ -1339,14 +1301,12 @@
 				display: flex;
 				justify-content: center;
 				align-items: center;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
 				line-height: 30rpx;
 				text-align: center;
 				font-style: normal;
-
 			}
 		}
 
@@ -1751,7 +1711,7 @@
 
 		.view-popup-sc {
 			width: 654rpx;
-			height: 326rpx;
+			// height: 326rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			backdrop-filter: blur(10px);
@@ -1772,19 +1732,14 @@
 
 			.view-tishi-kuang {
 				flex: 0 0 654rpx;
-				height: 146rpx;
-				padding-left: 20rpx;
-				padding-right: 20rpx;
+				padding: 60rpx 20rpx;
 				border-bottom: 1rpx solid #EAEAEA;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 30rpx;
 				color: #2C2E3A;
 				line-height: 46rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				// border: 1rpx solid;
+				white-space: pre-wrap;
 			}
 
 			.view-qx {

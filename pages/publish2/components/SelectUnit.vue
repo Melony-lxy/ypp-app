@@ -25,8 +25,14 @@
 
 	const openPop = (v) => {
 		// console.log(v)
-		const _unitList = (v.tabCategoryType === 'gold_coin' || v.tabCategoryType === 'common_coin') ? ['枚', '板', '套', '对'] : ['张', '组', '刀', '捆']
-
+		let _unitList = []
+		if (v.tabCategoryType === 'gold_coin') {
+			_unitList = ['枚', '板', '套', '对']
+		} else if (v.tabCategoryType === 'common_coin') {
+			_unitList = ['枚', '对', '套', '卷', '盒', '件', '本(册)', '包']
+		} else {
+			_unitList = ['张', '组', '刀', '捆']
+		}
 		unitList.value = _unitList.map((text, i) => ({ text, value: text }))
 
 		unit.value = v.unit

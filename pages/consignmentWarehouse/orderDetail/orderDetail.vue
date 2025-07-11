@@ -5,12 +5,9 @@
 			<view class="text-th">订单详情</view>
 		</view>
 		<view class="view-body">
-			<view class="view-tishi-box" v-if="orderStatus==91||orderStatus==4">
+			<view class="view-tishi-box" v-if="orderStatus==4">
 				<view class="text-tip-name">{{orderStatusDesc}}</view>
-				<view class="text-tip-desc">{{getTitleDesc()}}如有疑问，请致电客服，我们将为您提供帮助。感谢您的理解与支持！</view>
-				<view class="phone-row" @click="makePhoneCall">
-					<image src="/static/images/order/phone2.png"></image>客服电话：400-6080-660
-				</view>
+				<view class="text-tip-desc">{{getTitleDesc()}}</view>
 			</view>
 			<view class="view-detail-box">
 				<view class="center-style">
@@ -457,19 +454,6 @@
 					margin-top: 16rpx;
 				}
 
-				.phone-row {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #BF7D2B;
-					margin-top: 20rpx;
-
-					image {
-						width: 28rpx;
-						height: 28rpx;
-						vertical-align: middle;
-						margin: -4rpx 10rpx 0 0;
-					}
-				}
 			}
 
 			.view-detail-box {

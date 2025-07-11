@@ -177,6 +177,14 @@ export function queryOrderCount(data) {
 	})
 }
 
+export function queryStorageOrderCount(data) {
+	return request({
+		url: '/order/order/queryStorageOrderCount',
+		method: 'post',
+		data: data
+	})
+}
+
 // 修改价格
 export function updateOrderAmount(data) {
 	return request({
@@ -350,6 +358,14 @@ export function refundLeftOrderAmount(data) {
 export function payWarehouseOrderAmount(data) {
 	return request({
 		url: '/order/warehouseOrder/payWarehouseOrderAmount',
+		method: 'post',
+		data: data
+	})
+}
+//支付仓库订单金额
+export function querySelfSystemMessage(data) {
+	return request({
+		url: 'order/order/querySelfSystemMessage',
 		method: 'post',
 		data: data
 	})

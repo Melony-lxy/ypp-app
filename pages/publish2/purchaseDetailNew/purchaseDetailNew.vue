@@ -15,8 +15,8 @@
 				<input class="input-spmc" type="text" :disabled="operateType==='update'" v-model="formData.productName" placeholder="请输入商品名称" placeholder-style="font-size:28rpx;">
 			</view>
 
-			<template v-if="[2,16].includes(orderType) && (tabCategoryType === 'paper_money')&& formData.productCategoryId">
-				<view class="section-card" style="padding-bottom: 32rpx;" v-if="orderType===2">
+			<template v-if="[2,16].includes(orderType) && (tabCategoryType === 'paper_money')&& ['dc2456b4c0c246eeadfa8161e394f93a','dc2456b4c0c246eeadfa8161e394f94a'].includes(formData.productCategoryId)">
+				<view class=" section-card" style="padding-bottom: 32rpx;" v-if="orderType===2">
 					<view class="mark-header">
 						<view>标签</view>
 						<view v-if="operateType==='add'&&formData.productCategoryId" @click="filterMark">
@@ -72,8 +72,8 @@
 			</view>
 
 			<view class="section-card" style="padding-bottom: 40rpx;">
-				<view class="title-h1">{{ tabCategoryType === 'gold_coin'||tabCategoryType === 'common_coin' ? '价格/库存/等' : '交易机制'}}</view>
-				<block v-if="tabCategoryType === 'gold_coin'||tabCategoryType === 'common_coin'">
+				<view class="title-h1">{{ ([2].includes(orderType) && !selectTagsList.length) ? '价格/库存/等' : '交易机制'}}</view>
+				<block v-if="[2].includes(orderType) && !selectTagsList.length">
 					<view class="cell-row">
 						<view class="label">单位</view>
 						<view class="value ver-mid">
@@ -650,7 +650,7 @@
 		_MUST_MAP_list = [
 			{ value: productCategoryId, msg: '请选择分类' },
 			{ value: (tabCategoryType.value === 'paper_money') ? true : (publishGoldCoinObj.value && Object.keys(publishGoldCoinObj.value).length > 0), msg: '请添加纪念币商品' },
-			{ value: (tabCategoryType.value === 'paper_money' && orderType.value !== 16) ? selectTagsList.value.length : true, msg: '请选择标签' },
+			// { value: (tabCategoryType.value === 'paper_money' && orderType.value !== 16) ? selectTagsList.value.length : true, msg: '请选择标签' },
 			{ value: transactionUnitPrice, msg: '请输入单价' },
 			{ value: typeof(transactionUnitPrice) === 'number', msg: '请输入正确的单价' },
 			{ value: identifyQuantity, msg: '请输入数量' },

@@ -21,7 +21,6 @@ export const BanknoteCaregoryEnum = {
 		code: 'dc2456b4c0c246eeadfa8161e394f97a',
 		info: '普通金银币泛指大类',
 	},
-
 	CHINA_50_YEAR_BANKNOTE: {
 		code: '025631c2164849b2b6cea6b2b9200a97',
 		info: '中华人民共和国成立50周年纪念钞'
@@ -32,7 +31,7 @@ export const BanknoteCaregoryEnum = {
 	},
 	OLYMPIC_BANKNOTE: {
 		code: 'c3811546b52246a4a43757a423113c8f',
-		info: '奥运会纪念钞'
+		info: '第29届奥林匹克运动会纪念钞'
 	},
 	CHINA_AEROSPACE_BANKNOTE: {
 		code: '5208beb1b37a41a5816e29a8ee457005',

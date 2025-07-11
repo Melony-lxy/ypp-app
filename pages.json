@@ -266,24 +266,6 @@
 			}
 		},
 		{
-			"path": "pages/test/myTest/myTest",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/test/mytestZifubao/mytestZifubao",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/test/mytestSpxx/mytestSpxx",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/order/orderDetail/index",
 			"style": {
 				"navigationBarTitleText": "订单详情",
@@ -464,16 +446,6 @@
 			}
 		},
 		{
-			"path": "pages/test/popTest/popTest",
-			"style": {
-				"navigationBarTitleText": "弹框",
-				"background": "transparent",
-				"app-plus": {
-					"background": "transparent"
-				}
-			}
-		},
-		{
 			"path": "pages/hotTopic/hotTopicOperate/hotTopicIndex",
 			"style": {
 				"navigationBarTitleText": ""
@@ -565,12 +537,6 @@
 		},
 		{
 			"path": "pages/realTimeInfo/realTimeInfo",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/test/mytestKLine/mytestKLine",
 			"style": {
 				"navigationBarTitleText": ""
 			}
@@ -774,18 +740,6 @@
 			}
 		},
 		{
-			"path": "pages/test/testJson/testJson",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/test/nvueTest/nvueTest",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/information/idcardAuth/idcardAuth",
 			"style": {
 				"navigationBarTitleText": ""
@@ -793,6 +747,12 @@
 		},
 		{
 			"path": "pages/information/enterpriseLicenseAuth/enterpriseLicenseAuth",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/message/systemNotice/systemNotice",
 			"style": {
 				"navigationBarTitleText": ""
 			}
@@ -924,7 +884,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称
-			// "path": "pages/test/mytestSpxx/mytestSpxx", //启动页面，必选
+			// "path": "pages/information/enterpriseBankCard/index", //启动页面，必选
 			// "query": "photoType=1" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

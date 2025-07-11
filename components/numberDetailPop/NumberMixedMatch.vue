@@ -36,7 +36,13 @@
 						</view>
 					</view>
 				</view>
-				<view class="view-remark" v-if="ifBeizhu">
+				<view class="view-8t-purple" v-if="props.ifSelfTail8">
+					• 此号码与本人蛇钞为同号(尾8同)
+				</view>
+				<view class="view-8t-red" v-if="props.ifOtherTail8">
+					• 此号码与他人蛇钞为同号(尾8同)
+				</view>
+				<view class="view-remark" v-if="props.ifBeizhu">
 					<image class="image-edit" src="/static/images/first/edit.png" />
 					<text class="text-beizhu">备注</text>
 					<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
@@ -357,7 +363,14 @@
 	const scrollLeft = ref(0);
 	const bzPrice = ref('');
 	const bzOther = ref('');
-	const weiList = ref([{ name: '尾3同', code: 3, ifSelect: false }, { name: '尾4同', code: 4, ifSelect: false }, { name: '尾5同', code: 5, ifSelect: false }, { name: '尾6同', code: 6, ifSelect: false }, { name: '尾7同', code: 7, ifSelect: false }, { name: '尾8同', code: 8, ifSelect: false }]);
+	const weiList = ref([
+		{ name: '尾3同', code: 3, ifSelect: false },
+		{ name: '尾4同', code: 4, ifSelect: false },
+		{ name: '尾5同', code: 5, ifSelect: false },
+		{ name: '尾6同', code: 6, ifSelect: false },
+		{ name: '尾7同', code: 7, ifSelect: false },
+		{ name: '尾8同', code: 8, ifSelect: false }
+	]);
 
 	const ifDan = ref(false);
 	const userCrownNumberVoList = ref([]);
@@ -421,6 +434,14 @@
 			default: false,
 		},
 		if8Tong: {
+			type: Boolean,
+			default: false,
+		},
+		ifSelfTail8: {
+			type: Boolean,
+			default: false,
+		},
+		ifOtherTail8: {
 			type: Boolean,
 			default: false,
 		}
@@ -822,29 +843,9 @@
 			}
 		}
 		if (props.if8Tong) {
-			// for (let i = 0; i < weiList.value.length; i++) {
-			// 	if (weiList.value[i].name == '尾8同') {
-			// 		weiList.value[i].ifSelect = true;
-			// 		weiNum.value = weiList.value[i].code;
-			// 	} else {
-			// 		weiList.value[i].ifSelect = false;
-			// 	}
-			// }
 			clickWeiList(5);
 		}
 		getNumDetailMethod();
-
-		// negotiationList.data.userCrownNumberList = [negotiationList.data.userCrownNumberList[0]];
-		// crownNumberInfo.value = negotiationList.data.crownNumberInfo;
-		// if (!negotiationList.data.userCrownNumberList || negotiationList.data.userCrownNumberList.length <= 1) {
-		// 	ifDan.value = true;
-		// 	userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
-		// } else {
-		// 	boxWidth.value = negotiationList.data.userCrownNumberList.length * 280;
-		// 	ifDan.value = false;
-		// 	userCrownNumberVoList.value = negotiationList.data.userCrownNumberList;
-		// }
-
 	});
 	onMounted(() => {
 		openPopNumberDetail();
@@ -1313,6 +1314,40 @@
 					}
 				}
 			}
+		}
+
+		.view-8t-purple {
+			width: 694rpx;
+			height: 60rpx;
+			margin-left: 28rpx;
+			margin-top: 20rpx;
+			background: rgba(151, 0, 255, 0.06);
+			border-radius: 12rpx;
+			padding-left: 40rpx;
+
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #9700FF;
+			line-height: 28rpx;
+			display: flex;
+			align-items: center;
+		}
+
+		.view-8t-red {
+			width: 694rpx;
+			height: 60rpx;
+			margin-left: 28rpx;
+			margin-top: 20rpx;
+			background: rgba(255, 85, 0, 0.06);
+			border-radius: 12rpx;
+			padding-left: 40rpx;
+
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #FF5500;
+			line-height: 28rpx;
+			display: flex;
+			align-items: center;
 		}
 
 		.view-remark {
