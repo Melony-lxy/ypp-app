@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging :style="{height:props.heightShu+'px'}" class="view-page" ref="pagingTimeInfo" :fixed="false" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
+		<z-paging :style="{height:props.heightShu+'px'}" :default-page-no="0" class="view-page" ref="pagingTimeInfo" :fixed="false" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>

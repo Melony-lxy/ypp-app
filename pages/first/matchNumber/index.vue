@@ -20,7 +20,7 @@
 			<text class="text-mc">名称</text>
 		</view>
 		<view class="view-page-peihao">
-			<z-paging ref="pagingMatch" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
+			<z-paging ref="pagingMatch" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :default-page-no="0">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>

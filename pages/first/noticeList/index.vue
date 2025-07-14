@@ -5,8 +5,7 @@
 			<text class="title-text">热点咨讯</text>
 		</view>
 		<view class="view-body">
-			<z-paging ref="paging" v-model="newsList" @query="queryList" :fixed="false" :default-page-no="0"
-				:default-page-size="15">
+			<z-paging ref="paging" v-model="newsList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="15">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -30,17 +29,11 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import {
-		getNoticeList
-	} from '@/api/system/user.js';
+	import { getNoticeList } from '@/api/system/user.js';
 	const newsList = ref([]);
 	const paging = ref(null);
 	const clickBack = () => {
@@ -77,7 +70,7 @@
 			if (res.code == 200) {
 				const newItems = res.data.rows;
 				// newItems[1].noticeImageUrl ='';
-					
+
 				if (res.data.hasNext) {
 					paging.value.completeByNoMore(newItems, false);
 				} else {

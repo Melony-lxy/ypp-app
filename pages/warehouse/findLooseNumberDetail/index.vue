@@ -20,7 +20,7 @@
 			</view>
 		</view>
 		<view class="view-page-loose">
-			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" :empty-view-center="false" @onRefresh="refereshMethod">
+			<z-paging ref="pagingLoose" v-model="banknoteNumberGroupVoList" :default-page-no="0" @query="queryList" :fixed="false" :empty-view-center="false" @onRefresh="refereshMethod">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>

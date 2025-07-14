@@ -4,7 +4,7 @@
 			<image class="image-back" @click="backClick" src="/static/images/head/back_image.png"></image>
 			<view class="view-title">系统消息</view>
 		</view>
-		<z-paging class="view-paging" ref="pagingNotice" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
+		<z-paging class="view-paging" ref="pagingNotice" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>

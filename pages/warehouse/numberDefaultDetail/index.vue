@@ -32,7 +32,7 @@
 			</view>
 		</view>
 		<view class="view-page-class">
-			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" @query="queryList" :fixed="false" @onRefresh="refereshMethod" :empty-view-center="false">
+			<z-paging ref="paging" v-model="banknoteNumberGroupVoList" :default-page-no="0" @query="queryList" :fixed="false" @onRefresh="refereshMethod" :empty-view-center="false">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>

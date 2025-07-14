@@ -26,7 +26,7 @@
 			</view>
 		</view>
 		<view class="view-body-box">
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :default-page-size="10" :auto="false" :fixed="false" @query="queryList" :refresher-enabled="Boolean(ifFirst)">
+			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :auto="false" :fixed="false" @query="queryList" :refresher-enabled="Boolean(ifFirst)">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>

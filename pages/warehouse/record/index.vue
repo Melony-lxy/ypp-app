@@ -11,7 +11,7 @@
 			</view>
 		</view>
 		<view class="view-page-record">
-			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10" :use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange">
+			<z-paging ref="paging" @query="queryList" :fixed="false" :default-page-no="0" :use-virtual-list="true" :force-close-inner-list="true" @virtualListChange="virtualListChange">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>

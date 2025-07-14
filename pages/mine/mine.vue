@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" :default-page-size="10" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
+		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>

@@ -14,7 +14,7 @@
 				<view :class="tabCode===item.code?'view-yellow':'view-yellow-no'"></view>
 			</view>
 		</view>
-		<z-paging class="view-paging" ref="pagingSold" v-model="dataList" :default-page-no="0" :default-page-size="10" :fixed="false" @query="queryList">
+		<z-paging class="view-paging" ref="pagingSold" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
