@@ -1379,17 +1379,6 @@
 				}
 			}
 
-			// <view class="view-pan-name">
-			// 	2024龙年贺岁纪念钞
-			// </view>
-			// <view class="between-style">
-			// 	<view class="shu-center-style">
-			// 		<view>龙跃云津掌市脉</view>
-			// 		<view>首轮生肖掀金潮</view>
-			// 	</view>
-			// 	<image class="image-pan" src="/static/images/first/loong_pan.png"></image>
-			// </view>
-			// <label class="label-pan-btn">点击查看</label>
 		}
 
 
