@@ -44,7 +44,7 @@
 								<view class="pro-info">
 									<view class="img-box">
 										<image class="img" v-if="item.purchaseOrderInfoVO.productCategoryType === 'gold_coin'||item.productCategoryType === 'common_coin'" :src="item.purchaseOrderInfoVO.specItemList[0].imageUrl" mode="aspectFit"></image>
-										<image class="img" v-else :src="moneyImgType[item.purchaseOrderInfoVO.productCategoryId]" mode="aspectFit"></image>
+										<image class="img" v-else :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId)" mode="aspectFit"></image>
 									</view>
 									<view class="right-info">
 										<view class="title">{{ item.purchaseOrderInfoVO.productName }}<text v-if="currentPurchaseMenu == 1" class="purchase-icon">求</text></view>
@@ -138,7 +138,7 @@
 								<view class="pro-info">
 									<view class="img-box">
 										<image class="img" v-if="item.productCategoryType === 'gold_coin'||item.productCategoryType === 'common_coin'" :src="item.specItemList[0].imageUrl" mode="aspectFit"></image>
-										<image class="img" v-else :src="moneyImgType[item.productCategoryId]" mode="aspectFit"></image>
+										<image class="img" v-else :src="getMoneyImgUrl(item.productCategoryId)" mode="aspectFit"></image>
 
 									</view>
 									<view class="right-info">
@@ -322,7 +322,7 @@
 	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js'
+	import { getUnitByNumType, diffTime, dealLabelInfos, getMoneyImgUrl } from '@/utils/common.js'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
@@ -332,10 +332,6 @@
 		{ name: '求购', id: 2 },
 		{ name: '已下架', id: 1 }
 	])
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': '/static/images/information/long-s.png',
-		'dc2456b4c0c246eeadfa8161e394f94a': '/static/images/information/she-s.png'
-	})
 
 	const current = ref(0)
 	const editPricePop = ref(null)

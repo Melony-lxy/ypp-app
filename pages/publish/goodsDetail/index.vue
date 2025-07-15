@@ -261,7 +261,7 @@
 	import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js'
 	import { statisticsOrderCountAndAmount, savePublishOrder, getThirdOrderDetail } from '@/api/order/order.js'
 	import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
-	import { createChatEvent, goToNameAuth } from '@/utils/common.js'
+	import { createChatEvent, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
 	import GoldCoinNumbersLabels from './components/GoldCoinNumbersLabels.vue'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -328,11 +328,6 @@
 		0: '包邮'
 	})
 
-
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-b',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-b'
-	})
 
 	const authCancelEvent = () => {
 		uni.reLaunch({
@@ -479,8 +474,8 @@
 		_specItemList.forEach(item => {
 			if (item.imageUrl) imageUrls.push(item.imageUrl)
 		})
-		if (_orderType == 8) {
-			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+		if (_orderType == 8 || _orderType == 1) {
+			const imgUrl = getMoneyImgUrl(productCategoryId)
 			imageUrls = [imgUrl]
 		}
 		if (_pictureDetails && _pictureDetails.length > 0) {

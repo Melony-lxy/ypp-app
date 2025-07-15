@@ -34,7 +34,7 @@
 					<view class="pack-cell">
 						<view class="pro-info">
 							<view class="img-box">
-								<image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
+								<image class="img" :src="getMoneyImgUrl(formData.productCategoryId)" mode="aspectFit"></image>
 							</view>
 							<view class="right-info">
 								<view class="title ver-mid line1">{{ _markInfo || markInfo }}</view>
@@ -304,7 +304,7 @@
 	import { addressList } from '/api/trade/trade.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
-	import { goToNameAuth } from '@/utils/common.js';
+	import { goToNameAuth, getMoneyImgUrl } from '@/utils/common.js';
 
 	import OrdinaryPublishProduct from '../components/OrdinaryPublishProduct.vue';
 	import PackagePublishProduct from '../components/PackagePublishProduct.vue';
@@ -336,10 +336,6 @@
 		// {name: '议价 ', value: 1 },
 	])
 	const publishGoldCoinObj = ref(null) //纪念币
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
-	})
 	const isHotGoldCoin = ref(false)
 	const dealBondList = ref([{ name: '需要保证金', value: true }, { name: '不需要保证金 ', value: false }])
 	const productConditionList = ref([

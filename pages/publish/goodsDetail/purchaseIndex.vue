@@ -317,11 +317,6 @@
 		0: '包邮'
 	})
 
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-b',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-b'
-	})
-
 	const authCancelEvent = () => {
 		uni.reLaunch({
 			url: '/pages/index'
@@ -461,16 +456,15 @@
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {
-			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+			const imgUrl = getMoneyImgUrl(productCategoryId, [])
 			bannerList.value = [imgUrl]
 			markInfo.value = labelInfos.map(item => item.name).join('、')
 		}
 
-		const _img = getMoneyImgUrl(productCategoryId, purchaseOrderItemVOS[0].specItemList)
 		proInfo.value = {
 			productName: _obj.productName,
 			totalSellingPrice: _obj.totalSellingPrice || _obj.totalPrice,
-			img: _img,
+			img: bannerList.value[0],
 			descriptionDetails: _obj.descriptionDetails,
 			type: "product",
 			pageType: 2, //求购
@@ -494,9 +488,6 @@
 		const { firstItemImageUrl, itemDTOList = [], pictureDetails, userId, publishGoldCoinItemDTOList = [], numbers = '', productCategoryId } = res.data
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		let imageUrls = []
-		// if (res.data.numbers) {
-		// 	getPublishSouvenirCoinOrderDetailsHandle()
-		// }
 		const _orderType = res.data.orderType
 		if (res.data.labelInfos && (typeof res.data.labelInfos === 'string')) {
 			const jsonData = JSON.parse(res.data.labelInfos)
@@ -522,7 +513,7 @@
 			if (item.imageUrl) imageUrls.push(item.imageUrl)
 		})
 		if (_orderType == 16) {
-			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+			const imgUrl = getMoneyImgUrl(productCategoryId, [])
 			imageUrls = [imgUrl]
 		}
 		if (_pictureDetails && _pictureDetails.length > 0) {

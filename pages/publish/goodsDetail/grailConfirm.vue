@@ -70,7 +70,7 @@
 	import config from '@/config.js'
 	import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
 	import PayPop from '@/components/payPop/PayPop.vue'
-	import { getPublishPackageItemDTOList, goToNameAuth, dealLabelInfos } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, goToNameAuth, dealLabelInfos, getMoneyImgUrl } from '@/utils/common.js'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const userId = computed(() => store.state.user.userId);
@@ -90,12 +90,6 @@
 	const tabCategoryType = ref('')
 	const coinList = ref([])
 	const markInfo = ref('')
-
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-s',
-		'dc2456b4c0c246eeadfa8161e394f95a': 'loong-snake'
-	})
 
 	const identifyQuantity = ref(1)
 
@@ -123,7 +117,7 @@
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {
-			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+			const imgUrl = getMoneyImgUrl(productCategoryId)
 			bannerList.value = [imgUrl]
 			// markInfo.value = labelInfos.map(item => item.name).join('、')
 		}

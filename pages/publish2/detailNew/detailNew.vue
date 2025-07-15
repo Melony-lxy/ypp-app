@@ -89,7 +89,7 @@
 						<view class="pack-cell">
 							<view class="pro-info">
 								<view class="img-box">
-									<image class="img" :src="`/static/images/information/${moneyImgType[formData.productCategoryId]}.png`" mode="aspectFit"></image>
+									<image class="img" :src="getMoneyImgUrl(formData.productCategoryId)" mode="aspectFit"></image>
 								</view>
 								<view class="right-info">
 									<view class="title ver-mid line1">{{ _markInfo || markInfo }}</view>
@@ -365,7 +365,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import { getPublishPackageDetails, savePublishPackage, gePublishDetail, updatePublishPackage, saveNormalPublishPackage, updateNormalPublishPackage, getPublishSouvenirCoinOrderDetails, queryCacheCityAndProvince } from '@/api/publish/publish.js';
-	import { getPublishPackageItemDTOList, getUnitByNumType, goToNameAuth } from '@/utils/common.js';
+	import { getPublishPackageItemDTOList, getUnitByNumType, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	import moment from 'moment';
 
@@ -397,10 +397,6 @@
 		// {name: '议价 ', value: 1 },
 	])
 	const publishGoldCoinObj = ref(null) //纪念币
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
-	})
 	const isHotGoldCoin = ref(false)
 	const dealBondList = ref([{ name: '需要保证金', value: true }, { name: '不需要保证金 ', value: false }])
 	const productConditionList = ref([
@@ -728,7 +724,7 @@
 				{ value: productCategoryId, msg: '请选择分类' },
 				//tabCategoryType.value === 'paper_money'
 				{ value: tabCategoryType.value === 'paper_money' ? true : (publishGoldCoinObj.value && Object.keys(publishGoldCoinObj.value).length > 0), msg: '请添加纪念币商品' },
-				{ value: (tabCategoryType.value === 'paper_money' && orderType.value !== 8) ? pictureDetails : true, msg: '请上传图片' },
+				// { value: (tabCategoryType.value === 'paper_money' && orderType.value !== 8) ? pictureDetails : true, msg: '请上传图片' },
 				{ value: productName, msg: '请输入商品名称' },
 				{ value: unit, msg: '请选择单位' },
 				{ value: transactionUnitPrice, msg: '请输入单价' },

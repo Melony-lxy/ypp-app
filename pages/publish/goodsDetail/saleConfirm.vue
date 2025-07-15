@@ -142,11 +142,6 @@
 
 	const userFloatStock = ref(0)
 
-	const moneyImgType = ref({
-		'dc2456b4c0c246eeadfa8161e394f93a': 'long-s',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'she-s'
-	})
-
 	const identifyQuantity = ref(1)
 	const minimumConfirmationQuantity = ref(1)
 	const maxConfirmationQuantity = ref(1)
@@ -197,7 +192,7 @@
 			coinList.value = specItemList
 			bannerList.value = specItemList.map(item => item.imageUrl)
 		} else {
-			const imgUrl = `/static/images/information/${moneyImgType.value[productCategoryId]}.png`
+			const imgUrl = getMoneyImgUrl(productCategoryId)
 			bannerList.value = [imgUrl]
 			// markInfo.value = labelInfos.map(item => item.name).join('、')
 		}

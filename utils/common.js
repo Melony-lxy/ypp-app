@@ -204,21 +204,19 @@ export const getCalculateRatio = () => {
 export const getMoneyImgUrl = (productCategoryId, goldCoinSpecList = []) => {
 	if (goldCoinSpecList.length) return goldCoinSpecList[0].imageUrl
 	const map = {
-		'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loong_bottom.jpg',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/snake_bottom.jpg',
+		'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/long-b.jpg',
+		'dc2456b4c0c246eeadfa8161e394f94a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/she-b.jpg',
+		'dc2456b4c0c246eeadfa8161e394f95a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/loong-snake.png',
+		'c3811546b52246a4a43757a423113c8f': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/29-olympic.jpg',
+		'0293924f9cac41d78f696571f83d92f1': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/24-winter--olympic.jpg',
+		'1cf96dc4836c44979c8b376dfebb26ce': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/rmb-issue-70-year.jpg',
+		'5208beb1b37a41a5816e29a8ee457005': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/china-aerospace.jpg',
+		'bff414e744634a8da2479a899b5a0365': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/welcome-new-century.jpg',
+		'025631c2164849b2b6cea6b2b9200a97': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/china-50-year.jpg',
 	}
-
 	return `${map[productCategoryId]}`
 }
 
-export const getBigMoneyImgUrl = (productCategoryId) => {
-	const map = {
-		'dc2456b4c0c246eeadfa8161e394f93a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loong_bottom.jpg',
-		'dc2456b4c0c246eeadfa8161e394f94a': 'https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/snake_bottom.jpg',
-	}
-
-	return `${map[productCategoryId]}`
-}
 
 export const dealLabelInfos = (labelInfos) => {
 	if (!labelInfos) return '';
