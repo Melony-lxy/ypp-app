@@ -14,13 +14,8 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from "vue";
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
+	import { ref } from "vue";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import config from '@/config'
 	const ifShow = ref(true);
 

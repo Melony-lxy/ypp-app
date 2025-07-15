@@ -13,14 +13,8 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
+	import { ref, onMounted } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	const strings = ref('');
 	const title = ref('');
 	const time = ref('');
@@ -29,21 +23,17 @@
 			delta: 1
 		});
 	};
-	// onMounted(() => {
 
-
-
-	// });
 	onLoad((options) => {
 		if (options) {
 			strings.value = JSON.parse(decodeURIComponent(options.content)) || '';
-			
+
 			strings.value = strings.value.replace(
 				/<img/g,
 				'<img style="max-width: 670rpx; height: auto;"'
 			);
-			
-			
+
+
 			title.value = options.title;
 			time.value = options.time;
 

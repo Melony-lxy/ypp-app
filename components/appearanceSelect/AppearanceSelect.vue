@@ -17,23 +17,17 @@
 		</view>
 		<view class="view-row">
 			<view class="view-little-box" v-for="(item,index) in qwList" @click="clickSelect1(index)">
-				<image v-if="ifQuanpin" src="/static/components/numberDiscuss/no_can_select_quan.png"
-					class="image-selected" />
-				<image v-if="!ifQuanpin&&item.status==0" src="/static/components/numberDiscuss/unselected.png"
-					class="image-selected" />
-				<image v-if="!ifQuanpin&&item.status==1" src="/static/components/numberDiscuss/selected.png"
-					class="image-selected" />
+				<image v-if="ifQuanpin" src="/static/components/numberDiscuss/no_can_select_quan.png" class="image-selected" />
+				<image v-if="!ifQuanpin&&item.status==0" src="/static/components/numberDiscuss/unselected.png" class="image-selected" />
+				<image v-if="!ifQuanpin&&item.status==1" src="/static/components/numberDiscuss/selected.png" class="image-selected" />
 				<text class="text-value">{{item.name}}</text>
 			</view>
 		</view>
 		<view class="view-row">
 			<view class="view-little-box" v-for="(item,index) in yzList" @click="clickSelect2(index)">
-				<image v-if="ifQuanpin" src="/static/components/numberDiscuss/no_can_select_quan.png"
-					class="image-selected" />
-				<image v-if="!ifQuanpin&&item.status==0" src="/static/components/numberDiscuss/unselected.png"
-					class="image-selected" />
-				<image v-if="!ifQuanpin&&item.status==1" src="/static/components/numberDiscuss/selected.png"
-					class="image-selected" />
+				<image v-if="ifQuanpin" src="/static/components/numberDiscuss/no_can_select_quan.png" class="image-selected" />
+				<image v-if="!ifQuanpin&&item.status==0" src="/static/components/numberDiscuss/unselected.png" class="image-selected" />
+				<image v-if="!ifQuanpin&&item.status==1" src="/static/components/numberDiscuss/selected.png" class="image-selected" />
 				<text class="text-value">{{item.name}}</text>
 			</view>
 		</view>
@@ -41,14 +35,8 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		watch,
-		onMounted
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
+	import { ref, watch, onMounted } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 
 	const props = defineProps({
 		appearanceName: {
@@ -108,7 +96,7 @@
 		appearanceSet.value.add(qwList.value[index].name);
 		appearanceSet.value.delete(yzList.value[index].name);
 		appearanceSet.value.delete('全品');
-		
+
 		appearanceName.value = Array.from(appearanceSet.value).join("/");
 		emit('updateAppearance', appearanceName.value);
 	}
@@ -120,7 +108,7 @@
 		appearanceSet.value.add(yzList.value[index].name);
 		appearanceSet.value.delete(qwList.value[index].name);
 		appearanceSet.value.delete('全品');
-		
+
 		appearanceName.value = Array.from(appearanceSet.value).join("/");
 		emit('updateAppearance', appearanceName.value);
 	}
@@ -139,7 +127,7 @@
 		} else {
 
 		}
-		
+
 		appearanceName.value = Array.from(appearanceSet.value).join("/");
 		emit('updateAppearance', appearanceName.value);
 	}

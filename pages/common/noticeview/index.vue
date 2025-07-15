@@ -1,19 +1,15 @@
 <template>
-  <view>
-   <web-view  :fullscreen="true" :src="url"></web-view>
-  </view>
+	<view>
+		<web-view :fullscreen="true" :src="url"></web-view>
+	</view>
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		onLoad
-	} from "@dcloudio/uni-app";
+	import { ref } from 'vue';
+	import { onLoad } from "@dcloudio/uni-app";
 	const url = ref('');
-	
-	onLoad((options)=>{
+
+	onLoad((options) => {
 		// console.log(options)
 		url.value = JSON.parse(decodeURIComponent(options.noticeLink)) || '';
 	})
@@ -28,6 +24,6 @@
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
 
-		
+
 	}
 </style>

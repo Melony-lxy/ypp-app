@@ -170,12 +170,6 @@
 			}
 		},
 		{
-			"path": "pages/user/priceTable/priceTable",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
 			"path": "pages/information/nameAuth/index",
 			"style": {
 				"navigationBarTitleText": ""
@@ -219,12 +213,6 @@
 		},
 		{
 			"path": "pages/discussPrice/discussPriceSuccess/index",
-			"style": {
-				"navigationBarTitleText": ""
-			}
-		},
-		{
-			"path": "pages/discussPrice/discussPriceList/index",
 			"style": {
 				"navigationBarTitleText": ""
 			}

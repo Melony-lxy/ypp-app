@@ -49,12 +49,8 @@
 	</view>
 </template>
 <script setup>
-	import {
-		ref
-	} from 'vue';
-	import {
-		getLoongBanknoteEvaluateMenus
-	} from '@/api/product/select.js';
+	import { ref } from 'vue';
+	import { getLoongBanknoteEvaluateMenus } from '@/api/product/select.js';
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -181,7 +177,7 @@
 			border-radius: 12rpx;
 			margin-left: 28rpx;
 			margin-top: 20rpx;
-			
+
 			padding: 28rpx 20rpx;
 
 			.color-shuoming {
@@ -209,8 +205,8 @@
 					flex-grow: 0;
 					flex-shrink: 0;
 				}
-				
-				
+
+
 
 				.black-text {
 					color: #2C2E3A;

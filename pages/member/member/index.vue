@@ -24,13 +24,8 @@
 </template>
 
 <script setup>
-	import {
-		registryMember
-	} from '@/api/member/member.js'
-	import {
-		ref,
-		computed
-	} from "vue";
+	import { registryMember } from '@/api/member/member.js'
+	import { ref, computed } from "vue";
 	import config from '@/config.js'
 	import store from '@/store'
 	import storage from '@/utils/storage';
@@ -81,8 +76,8 @@
 		});
 	};
 
-	
-	
+
+
 	const checkBody = () => {
 		// console.log('loginForm.value.phone: '+loginForm.value.phone)
 		if (loginForm.value.phone == null || loginForm.value.phone == "") {
@@ -108,7 +103,7 @@
 		}
 		toMember();
 	};
-	
+
 	// 密码登录
 	const toMember = () => {
 		if (isClick.value) return;
@@ -118,14 +113,14 @@
 		});
 		registryMember(loginForm.value).then(res => {
 			// console.log('res1:' + JSON.stringify(res))
-			if(res.code==200){
+			if (res.code == 200) {
 				// 设置用户信息
 				store.dispatch('GetIOSInfo').then(res => {
 					uni.navigateBack({
 						delta: 1
 					});
 				})
-				
+
 			}
 		}).catch(res => {
 			// console.log('res2:' + res)
@@ -135,7 +130,6 @@
 		isClick.value = false;
 		uni.hideLoading();
 	};
-	
 </script>
 
 <style lang="scss" scoped>

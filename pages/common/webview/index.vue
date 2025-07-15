@@ -5,17 +5,9 @@
 </template>
 
 <script setup>
-	import {
-		ref,
-		reactive,
-		onMounted
-	} from 'vue';
+	import { ref, reactive, onMounted } from 'vue';
 
-	import {
-		onLoad,
-		onShow
-	} from "@dcloudio/uni-app";
-
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 
 	const params = ref({
 		title: '',

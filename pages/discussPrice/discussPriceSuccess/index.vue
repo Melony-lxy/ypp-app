@@ -17,9 +17,7 @@
 </template>
 
 <script setup>
-	import {
-		ref
-	} from 'vue';
+	import { ref } from 'vue';
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -35,7 +33,7 @@
 		uni.redirectTo({
 			url: '/pages/discussPrice/sellerPrice/index'
 		});
-	
+
 	};
 </script>
 
