@@ -227,8 +227,8 @@
 		if (orderType == 8 || orderType == 16) {
 			imageUrls = [getMoneyImgUrl(productCategoryId, [])]
 		}
-		// let labelInfoStr = res.data.labelInfos;
-		// let labelInfos = JSON.parse(labelInfoStr);
+		let labelInfoStr = res.data.labelInfos;
+		let labelInfos = JSON.parse(labelInfoStr);
 		// if (labelInfoStr) {
 		// 	markInfo.value = labelInfos.tagName + ' ' + (labelInfos.spec || '')
 		// }
@@ -264,16 +264,17 @@
 		// console.log("params: " + JSON.stringify(params));
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave(params).catch(() => { uni.hideLoading() })
-		if (orderType.value === 18) {
-			uni.redirectTo({
-				url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
-			})
-		} else {
-			uni.redirectTo({
-				url: '/pages/publish/myPublish/publishSuccess?type=1'
-			})
+		if (res.code == 200) {
+			if (orderType.value === 18) {
+				uni.redirectTo({
+					url: `/pages/consignmentWarehouse/successPage/successPage?jumpType=5`
+				})
+			} else {
+				uni.redirectTo({
+					url: '/pages/publish/myPublish/publishSuccess?type=1'
+				})
+			}
 		}
-
 		uni.hideLoading()
 	}
 	const submitBzjHandle = async () => {

@@ -151,8 +151,8 @@
 				</view>
 			</view>
 
-			<swiper style="width: 100vw; height: calc(100vh - 106rpx); overflow: hidden; background: green;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
-				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in subTabMenu">
+			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 106rpx); overflow: hidden; background: green;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList">
 					{{itemSwiper}}
 				</swiper-item>
 			</swiper>
@@ -192,21 +192,26 @@
 	//tab切换
 	const subTabMenu = ref(['出售', '求购', '成交'])
 	const subSecondTabMenu = ref(['发布成交', '配号成交'])
+	const tabList = ref(['出售', '求购', '发布成交', '配号成交'])
 	const currentTabIndex = ref(0)
 	const currentSecondTabIndex = ref(0)
 	const selectStyle = ref({});
+	const ifClickCheck = ref(false);
 	const tabChange = (i) => {
+		ifClickCheck.value = true;
 		currentTabIndex.value = i
 		// pagindexRef.value.reload()
 	}
 	const secondTabChange = (i) => {
+		ifClickCheck.value = true;
 		currentSecondTabIndex.value = i
 		// pagindexRef.value.reload()
 	}
 	const transitionMethd = (e) => {
-		// if (ifClickCheck.value) return;
+		if (ifClickCheck.value) return;
 		let dx = e.detail.dx;
 		let per = Math.abs(dx) / screenWidth.value * 100;
+		
 		if (dx > 0) {
 			selectStyle.value = {
 				left: `calc((100% - 68rpx)/2 + ${per}%)`
@@ -220,10 +225,11 @@
 	}
 	const animationfinishMethod = (e) => {
 		selectStyle.value = {};
+		// if()
 		currentTabIndex.value = e.detail.current;
-		// if (ifClickCheck.value) {
-		// 	ifClickCheck.value = false;
-		// }
+		if (ifClickCheck.value) {
+			ifClickCheck.value = false;
+		}
 	}
 
 	//寻号配号相关参数
@@ -900,7 +906,7 @@
 						padding: 0 40rpx;
 						position: relative;
 						// text-align: center;
-						border: 1rpx solid;
+						// border: 1rpx solid;
 						justify-content: center;
 
 						&.active {

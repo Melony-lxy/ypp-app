@@ -27,7 +27,7 @@
 				</view>
 				<view class="between-style" style="margin-top: 24rpx;">
 					<text class="text-red">¥{{item.f0}}</text>
-					<text class="text-grey">{{item.quantity}}张</text>
+					<text class="text-grey">{{item.quantity}}{{item.unit}}</text>
 				</view>
 				<view class="view-shijian">{{item.t0}}</view>
 			</view>

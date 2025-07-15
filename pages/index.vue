@@ -94,7 +94,7 @@
 							<label class="label-pan-btn">点击查看</label>
 						</view>
 					</view>
-					<view v-if="showPanType==1" class="view-js-pan-box" @click="clickJumpJsPan">
+					<view v-if="showPanType==1" class="view-js-pan-box" @click="openPassword">
 						<view class="between-style">
 							<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
 							<view class="shu-center" style="flex: 1; margin-left: 12rpx; display;">
@@ -209,6 +209,7 @@
 					<view class="view-button-login" @click="jmupPopToLogin"></view>
 				</view>
 			</uni-popup>
+			<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
 		</view>
 	</view>
 </template>
@@ -229,6 +230,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import { finishedOrderDetail } from '@/api/order/order.js'
+	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
 	const ifLogin = computed(() => store.state.user.ifLogin);
@@ -249,9 +251,10 @@
 	const souvenirCategoryVOList = ref([]);
 	const ifExpectMore = ref(false);
 	const ifShowPan = ref(false);
-	const ifShowJsPan = ref(true);
 	const showPanType = ref(0);
 	const consignDayKList = ref([]);
+	//密码校验
+	const ifPassword = ref(false);
 	const queryList = async (pageNo, pageSize) => {
 		currentPageNo.value = pageNo
 		const params = {
@@ -451,6 +454,17 @@
 		});
 	}
 	const clickJumpJsPan = () => {
+
+		let item = consignDayKList.value[0];
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+		})
+	}
+	//密码校验
+	const closePassword = () => {
+		ifPassword.value = false;
+	}
+	const openPassword = () => {
 		if (!ifLogin.value) {
 			uni.showToast({
 				title: '请先登录',
@@ -458,20 +472,7 @@
 			})
 			return
 		}
-		if (!ifShowJsPan.value) {
-			uni.showToast({
-				title: '暂无体验权限',
-				icon: 'none'
-			})
-			return
-		}
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrend`
-		// });
-		let item = consignDayKList.value[0];
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
-		})
+		ifPassword.value = true;
 	}
 	const jumpUpdateUser = () => {
 		uni.navigateTo({
@@ -493,15 +494,9 @@
 	};
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {
-			grailConsignShow().then(res => {
-				ifShowJsPan.value = res.data || false;
-			})
-		}).finally(() => {});
+		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {});
 	}
-	// onTabItemTap((e) => {
-	// 	console.log(e)
-	// })
+
 	const initData = () => {
 		uni.getSystemInfo({
 			success: (res) => {

@@ -95,6 +95,7 @@
 					<view style="display: flex; align-items: flex-end; justify-content: space-between;">
 						<view class="text-jsck">
 							寄售仓库
+							<text class="text-hong-shu" v-if="jsCount&&jsCount>0">{{jsCount}}</text>
 							<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
 						</view>
 						<view class="text-ckbb" v-if="isAuthentication" @click="openPassword">
@@ -243,7 +244,7 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
-	import { queryOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
+	import { queryOrderCount, queryStorageOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
 	import { publishOrderMe, purchaseOrderPage, getInventoryList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
@@ -266,6 +267,7 @@
 	const topVo = ref(0);
 
 	//交易个数统计
+	const jsCount = ref(0);
 	const buyCount = ref(0);
 	const sellCount = ref(0);
 	const discussCount = ref(0);
@@ -513,7 +515,9 @@
 			totalAmount.value = res.data.totalAmount;
 			totalCount.value = res.data.totalCount;
 		});
-
+		queryStorageOrderCount().then(res => {
+			jsCount.value = (res.data.buyerTotalCount || 0) + (res.data.sellerTotalCount || 0)
+		});
 		const isAuthentication = store.state.user.finishLevel >= 2
 		if (isAuthentication) {
 			balanceQuery({ userId: userId.value }).then(res => {
@@ -924,6 +928,24 @@
 					font-size: 24rpx;
 					color: #2C2E3A;
 					line-height: 24rpx;
+					position: relative;
+
+					.text-hong-shu {
+						top: 0rpx;
+						left: -10rpx;
+						position: absolute;
+						background: #FF5500;
+						color: #FFFFFF;
+						height: 28rpx;
+						min-width: 28rpx;
+						line-height: 28rpx;
+						border-radius: 28rpx;
+						font-size: 22rpx;
+						display: inline-block;
+						text-align: center;
+						padding: 0 2rpx;
+						box-sizing: border-box;
+					}
 				}
 
 				.text-ckbb {

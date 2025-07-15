@@ -84,10 +84,10 @@
 	import { consignSalePublish } from '@/api/publish/publish.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
-
 	const purchaseRef = ref(null);
-
 	const validityType = ref(0);
+
+	const ifAntiShake = ref(false);
 
 	const objBody = ref({
 		consignCategoryId: 0,
@@ -99,7 +99,7 @@
 		imageUrl: '',
 		transactionUnitPrice: null,
 		identifyQuantity: null,
-		minimumConfirmationQuantity: null,
+		minimumConfirmationQuantity: 1,
 		totalSellingPrice: null,
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
@@ -155,48 +155,81 @@
 		}
 	}
 
-	const clickPublish = () => {
-		console.log("objBody.value: " + JSON.stringify(objBody.value));
-		const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeDeal } = objBody.value;
+	const clickPublish = async () => {
+		// 防抖处理
+		if (ifAntiShake.value) return;
+		ifAntiShake.value = true;
 
-		if (!transactionUnitPrice || transactionUnitPrice <= 0) {
-			uni.showToast({ title: '请输入有效单价', icon: 'none' });
-			return
-		}
-		if (!identifyQuantity || identifyQuantity <= 0) {
-			uni.showToast({ title: '请输入有效数量', icon: 'none' });
-			return
-		}
-		if (identifyQuantity > props.inventoryCount) {
-			uni.showToast({ title: '出售数量不能大于库内剩余数量', icon: 'none' });
-			return
-		}
-		if (!minimumConfirmationQuantity || minimumConfirmationQuantity <= 0) {
-			uni.showToast({ title: '请输入有效最小出售数量', icon: 'none' });
-			return
-		}
-		if (minimumConfirmationQuantity > identifyQuantity) {
-			uni.showToast({ title: '最小出售数量不能大于出售数量', icon: 'none' });
-			return
-		}
-		if (!agreeDeal) {
-			uni.showToast({ title: '请同意买卖协议', icon: 'none' });
-			return
-		}
-		if (validityType.value == 1) {
-			const validityPeriod = Number(objBody.value.validityPeriod);
-			if (!objBody.value.validityPeriod || validityPeriod < 0 || validityPeriod > 5) {
-				uni.showToast({ title: '有效期天数必须在0-5天之间', icon: 'none' });
-				return
+		try {
+			// 显示加载状态
+			uni.showLoading({ title: '发布中...' });
+			console.log("objBody.value: " + JSON.stringify(objBody.value));
+			const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeDeal } = objBody.value;
+
+			// 验证单价
+			if (!transactionUnitPrice || transactionUnitPrice <= 0) {
+				uni.showToast({ title: '请输入有效单价', icon: 'none' });
+				return;
 			}
-		}
-		consignSalePublish(objBody.value).then(res => {
+
+			// 验证数量
+			if (!identifyQuantity || identifyQuantity <= 0) {
+				uni.showToast({ title: '请输入有效数量', icon: 'none' });
+				return;
+			}
+
+			if (identifyQuantity > props.inventoryCount) {
+				uni.showToast({ title: '出售数量不能大于库内剩余数量', icon: 'none' });
+				return;
+			}
+
+			// 验证最小出售数量
+			if (!minimumConfirmationQuantity || minimumConfirmationQuantity <= 0) {
+				uni.showToast({ title: '请输入有效最小出售数量', icon: 'none' });
+				return;
+			}
+
+			if (minimumConfirmationQuantity > identifyQuantity) {
+				uni.showToast({ title: '最小出售数量不能大于出售数量', icon: 'none' });
+				return;
+			}
+
+			// 验证协议同意
+			if (!agreeDeal) {
+				uni.showToast({ title: '请同意买卖协议', icon: 'none' });
+				return;
+			}
+
+			// 验证有效期
+			if (validityType.value == 1) {
+				const validityPeriod = Number(objBody.value.validityPeriod);
+				if (!objBody.value.validityPeriod || validityPeriod < 0 || validityPeriod > 5) {
+					uni.showToast({ title: '有效期天数必须在0-5天之间', icon: 'none' });
+					return;
+				}
+			}
+
+			// 调用发布接口
+			const res = await consignSalePublish(objBody.value);
 			console.log("res: " + JSON.stringify(res));
+
+			// 关闭弹窗
+			purchaseRef.value.close();
+
+			// 跳转成功页面
 			uni.redirectTo({
 				url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=3'
-			})
-			purchaseRef.value.close();
-		})
+			});
+
+		} catch (error) {
+			// 隐藏加载状态
+			uni.hideLoading();
+			console.error('发布失败:', error);
+		} finally {
+			// 隐藏加载状态
+			uni.hideLoading();
+			ifAntiShake.value = false;
+		}
 	}
 
 	const handlePrivacy = (index, title) => {
@@ -210,7 +243,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		objBody.value.identifyQuantity = value
-		objBody.value.minimumConfirmationQuantity = value
+		// objBody.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value

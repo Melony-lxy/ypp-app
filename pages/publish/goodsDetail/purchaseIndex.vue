@@ -181,7 +181,7 @@
 						<template v-if="orderType==18">
 							<view class="view-white-line"></view>
 							<view class="view-kucun">
-								<text>我的库存</text>
+								<text>可售库存</text>
 								<text>{{userFloatStock}}{{ dataObj.unit }}</text>
 							</view>
 						</template>
@@ -398,7 +398,7 @@
 			title: '下架成功',
 			duration: 2000
 		})
-		if (dataObj.value.orderType == 16) {
+		if (dataObj.value.orderType == 16 || dataObj.value.orderType == 18) {
 			gePublishDetailHandle(publishOrderId.value)
 		} else {
 			getPurchaseDetailHandle(publishOrderId.value)

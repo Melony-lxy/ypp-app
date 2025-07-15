@@ -247,9 +247,12 @@
 	const submitGrailPurchase = async () => {
 		uni.showLoading({ title: '', mask: true })
 		const res = await purchaseOrderSave({ purchaseOrderId: id.value }).catch(() => { uni.hideLoading() })
-		uni.navigateTo({
-			url: `/pages/publish/myPublish/publishSuccess?type=1`
-		})
+		if (res.code == 200) {
+			uni.navigateTo({
+				url: `/pages/publish/myPublish/publishSuccess?type=1`
+			})
+		}
+
 		uni.hideLoading()
 	}
 

@@ -9,21 +9,18 @@
 				<view class="tab-column text-select">{{tagName}}</view>
 			</view>
 		</view>
-		<z-paging class="view-body" ref="pagingSecondTrend" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
-			<template #refresher="{ refresherStatus }">
-				<customRefresher :status="refresherStatus" />
-			</template>
-			<template #loadingMoreNoMore>
-				<customNomore />
-			</template>
-			<!-- <view class="view-body "> -->
+		<view class="view-body ">
 			<view class="view-ms-tou">
 				<view class="between-style" style="margin-top: 10rpx;">
 					<view class="between-style">
 						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
 						<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifUp === 1 ? 'up' : 'down'}.png`"></image>
 					</view>
-					<text class="text-grey">交易中 {{tradeTime}}</text>
+					<view style="display: flex; flex-direction: column; align-items: end;">
+						<text class="text-grey">交易时段 早上9:30～11:30</text>
+						<text class="text-grey" style="margin-top: 10rpx;">下午13:00～15:00</text>
+					</view>
+					<!-- <text class="text-grey">交易时段 {{tradeTime}}</text> -->
 				</view>
 				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{chgPrice}} {{chaPercentage}}%</view>
 				<view class="view-gdksc">
@@ -51,6 +48,10 @@
 						<view class="center-style">
 							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
 							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{unit}}</text>
+						</view>
+						<view class="center-style">
+							<text class="text-grey" style="margin-right: 14rpx;">总库存量</text>
+							<text :class="classMiddleMap[ifUp]">{{allStock}}{{unit}}</text>
 						</view>
 					</view>
 				</view>
@@ -120,11 +121,10 @@
 					<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 				</view>
 			</view>
-			<!-- </view> -->
-		</z-paging>
+		</view>
 		<view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="openPassword"></image>
+			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -153,6 +153,7 @@
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
+	import { getPayChannelConfig } from '@/api/pay/pay.js';
 
 	//发布相关参数
 	const ifPurchase = ref(false);
@@ -160,6 +161,7 @@
 	const nonePopRef = ref(null);
 	const inventoryCount = ref(10);
 
+	const intervalTimer = ref(null);
 
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
@@ -175,6 +177,7 @@
 		ifPassword.value = true;
 	}
 
+	const allStock = ref(2520);
 	const ifUp = ref(0);
 	const tagName = ref('');
 	const openDesc = ref('');
@@ -324,9 +327,6 @@
 	}
 
 	const clickAdd = () => {
-		// uni.navigateTo({
-		// 	url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
-		// })
 		nonePopRef.value.close();
 		pagingSecondTrend.value.scrollToBottom();
 	}
@@ -350,7 +350,7 @@
 	const dealKlineOptions = (data) => {
 		const processedData = splitData(data);
 		option.value = {
-			animation: true,
+			animation: false,
 			legend: {
 				bottom: 10,
 				left: 'center',
@@ -556,7 +556,7 @@
 	}
 
 
-	const queryList = (a, b) => {
+	const queryList = () => {
 		getConsignClosedDayDetail({
 			consignCategoryId: consignCategoryId.value
 		}).then(res => {
@@ -577,6 +577,7 @@
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
 				unit.value = obj.unit;
+				allStock.value = obj.allStock || 2520;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
 				openDesc.value = obj.dayK.f1;
@@ -618,11 +619,10 @@
 				});
 				shuJuList.value = obj.dayKList;
 				dealKlineOptions(tempDataList);
-				pagingSecondTrend.value.completeByNoMore(mergedList, true);
+
+				dataList.value = mergedList;
 			}
-		}).catch(res => {
-			pagingSecondTrend.value.complete(false);
-		});
+		}).catch(res => {});
 
 		try {
 			getConsignCjRecords({
@@ -650,18 +650,30 @@
 
 	}
 
-
 	onMounted(() => {
-		// queryList();
+		getPayChannelConfig().then(res => {
+			let refreshTime = res.data.refreshTime || 0;
+			if (refreshTime > 0) {
+				intervalTimer.value = setInterval(() => {
+					queryList();
+					console.log('执行定时器。。。');
+				}, refreshTime * 1000);
+			}
+		})
 	})
 	onLoad((options) => {
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
 		uni.$on('getDataIndex', handleDataIndexChange)
+
+		queryList();
 	});
 	onUnload(() => {
 		uni.$off('getDataIndex', handleDataIndexChange)
+		if (intervalTimer.value) {
+			clearInterval(intervalTimer.value);
+		}
 	});
 </script>
 
@@ -768,7 +780,7 @@
 		.view-body {
 			width: 100vw;
 			flex: 1;
-			overflow-y: hidden;
+			overflow-y: auto;
 			position: relative;
 
 			.view-ms-tou {
