@@ -4,12 +4,10 @@
 			<text class="title-name">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-label">立即登录</label>
 		</view>
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scrolltolower="scrollMethod">
+		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scrolltolower="scrolltolowerMethod">
 			<template #refresher="{refresherStatus}">
 				<custom-refresher :status="refresherStatus" />
 			</template>
-
-			<!-- <view class="paging-style"> -->
 			<view class="view-zixun" @click="jumpZixun">
 				<image class="image-redian" src="/static/images/home/redian_zixun.png" />
 				<view class="view-box-zixun">
@@ -154,12 +152,11 @@
 			</view>
 
 			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 106rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
-				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList">
-					<firstPageBuySell :selfTabIndex="indexSwiper" />
+				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList" :key="indexSwiper">
+					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
 				</swiper-item>
 			</swiper>
 		</z-paging>
-		<!-- </view> -->
 
 	</view>
 </template>
@@ -200,6 +197,12 @@
 	const selectStyle = ref({});
 	const selectSecondStyle = ref({});
 	const ifClickCheck = ref(false);
+	const firstPageBuySellRefs = ref([]);
+	const setFirstPageBuySellRef = (el, index) => {
+		if (el) {
+			firstPageBuySellRefs.value[index] = el
+		}
+	}
 	const tabChange = (i) => {
 		ifClickCheck.value = true;
 		currentTabIndex.value = i
@@ -261,8 +264,9 @@
 		}
 	}
 
-	const scrollMethod = (e) => {
+	const scrolltolowerMethod = (e) => {
 		console.log("结束滑动");
+		firstPageBuySellRefs.value[currentTabIndex.value].setToScroll(true);
 	}
 	//寻号配号相关参数
 	const searchTimes = ref(0);
@@ -290,7 +294,6 @@
 
 	//下拉刷新
 	const pagindexRef = ref(null);
-
 	const queryList = () => {
 		pagindexRef.value.complete(true);
 	}

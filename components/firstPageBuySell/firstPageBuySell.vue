@@ -1,8 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :fixed="false" :refresher-enabled="false" 
-		:scrollable="scrollable" @query="queryList" v-model="virtualList" :watch-touch-direction-change="true" 
-		@touchDirectionChange="touchDirectionChange">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :fixed="false" :refresher-enabled="false" :scrollable="scrollable" @query="queryList" v-model="virtualList" @scrolltoupper="scrolltoupperMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -125,9 +123,18 @@
 		}
 	}
 
-	const touchDirectionChange = (direction) => {
-		console.log('direction: ', direction);
+	const scrolltoupperMethod = () => {
+		console.log('滚到头部');
+		scrollable.value = false;
 	}
+	const setToScroll = (boolVo) => {
+		console.log('boolVo: ', boolVo);
+		scrollable.value = boolVo;
+	}
+	const setReload = (index) => {
+		console.log('index: ', index);
+	}
+	defineExpose({ setToScroll, setReload })
 </script>
 
 <style lang="scss" scoped>

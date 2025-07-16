@@ -521,7 +521,7 @@
 			deleteForm.value.productTempId = productTempId.value;
 			deleteForm.value.numbers = [...deleteNumberList];
 
-			const res = await deleteStock(addForm.value, productCategoryId.value);
+			const res = await deleteStock(deleteForm.value, productCategoryId.value);
 			// console.log('res: ' + JSON.stringify(res));
 
 			if (res.code == 200) {
