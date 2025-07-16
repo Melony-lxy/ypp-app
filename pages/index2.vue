@@ -4,7 +4,7 @@
 			<text class="title-name">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-label">立即登录</label>
 		</view>
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod">
+		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scrolltolower="scrollMethod">
 			<template #refresher="{refresherStatus}">
 				<custom-refresher :status="refresherStatus" />
 			</template>
@@ -262,7 +262,7 @@
 	}
 
 	const scrollMethod = (e) => {
-		console.log("e: " + JSON.stringify(e));
+		console.log("结束滑动");
 	}
 	//寻号配号相关参数
 	const searchTimes = ref(0);
