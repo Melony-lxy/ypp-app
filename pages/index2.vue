@@ -4,10 +4,12 @@
 			<text class="title-name">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-label">立即登录</label>
 		</view>
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList">
+		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod">
 			<template #refresher="{refresherStatus}">
 				<custom-refresher :status="refresherStatus" />
 			</template>
+
+			<!-- <view class="paging-style"> -->
 			<view class="view-zixun" @click="jumpZixun">
 				<image class="image-redian" src="/static/images/home/redian_zixun.png" />
 				<view class="view-box-zixun">
@@ -22,7 +24,7 @@
 			</view>
 
 			<view class="search-match-panel between-style">
-				<view class="left-search" @tap="clickOpenOneTouchSearch">
+				<view class="left-search">
 					<view class="times"><text class="cell">今日剩余{{ ifLogin?searchLoginTimes:searchTimes }}次</text></view>
 					<view class="head-title">
 						<image src="/static/images/home/cj-icon.png" />一键查价
@@ -31,14 +33,14 @@
 				</view>
 
 				<view class="right-match">
-					<view class="match-top" @tap="oneTouchMatchPop.open()">
+					<view class="match-top">
 						<view class="head-title">
 							<image src="/static/images/home/ph-icon.png" />一键配号
 						</view>
 						<view class="sub-desc">生肖钞配号/价值翻倍</view>
 					</view>
 
-					<view class="findNumber-bottom" @tap="oneTouchFindJump">
+					<view class="findNumber-bottom">
 						<view class="times"><text class="cell">今日剩余{{oneKeyTimes}}次</text></view>
 						<view class="head-title">
 							<image src="/static/images/home/xh-icon.png" />一键寻号
@@ -129,7 +131,7 @@
 			</view>
 
 			<!-- 出售成交 -->
-			<view class="sticky-box">
+			<view class="sticky-box" id="tabId">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
 						<view class="menu" v-for="(item, i) in subTabMenu" @click="tabChange(i)" :class="{ active: (currentTabIndex === i) }">
@@ -140,7 +142,7 @@
 					<view class="sub-tab-menu small" v-if="currentTabIndex === 2">
 						<view class="menu" v-for="(item, i) in subSecondTabMenu" @click="secondTabChange(i)" :class="{ active: (currentSecondTabIndex === i) }">
 							{{ item }}
-							<view v-if="currentSecondTabIndex === i" class="view-select-yellow" :style="selectStyle"></view>
+							<view v-if="currentSecondTabIndex === i" class="view-select-yellow" :style="selectSecondStyle"></view>
 						</view>
 					</view>
 				</view>
@@ -151,13 +153,13 @@
 				</view>
 			</view>
 
-			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 106rpx); overflow: hidden; background: green;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 106rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList">
-					{{itemSwiper}}
+					<firstPageBuySell :selfTabIndex="indexSwiper" />
 				</swiper-item>
 			</swiper>
 		</z-paging>
-
+		<!-- </view> -->
 
 	</view>
 </template>
@@ -171,13 +173,13 @@
 	import { classify } from '@/api/file/file.js';
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
-	import imageList from '@/pages/publish/store/components/imageList.vue'
+	import imageList from '@/pages/publish/store/components/imageList.vue';
 	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js';
-	import DealList from '@/pages/order/components/DealList.vue'
+	import DealList from '@/pages/order/components/DealList.vue';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
-	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
-	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
-	import { finishedOrderDetail } from '@/api/order/order.js'
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
+	import { finishedOrderDetail } from '@/api/order/order.js';
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -196,6 +198,7 @@
 	const currentTabIndex = ref(0)
 	const currentSecondTabIndex = ref(0)
 	const selectStyle = ref({});
+	const selectSecondStyle = ref({});
 	const ifClickCheck = ref(false);
 	const tabChange = (i) => {
 		ifClickCheck.value = true;
@@ -211,27 +214,56 @@
 		if (ifClickCheck.value) return;
 		let dx = e.detail.dx;
 		let per = Math.abs(dx) / screenWidth.value * 100;
-		
+
 		if (dx > 0) {
-			selectStyle.value = {
-				left: `calc((100% - 68rpx)/2 + ${per}%)`
+			if (currentTabIndex.value == 0 || currentTabIndex.value == 1) {
+				selectStyle.value = {
+					left: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
+			}
+			if (currentTabIndex.value == 2 && currentSecondTabIndex.value == 0) {
+				selectSecondStyle.value = {
+					left: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
 			}
 		}
 		if (dx < 0) {
-			selectStyle.value = {
-				right: `calc((100% - 68rpx)/2 + ${per}%)`
+			if (currentTabIndex.value == 0) {
+				return
+			}
+			if (currentTabIndex.value == 1 || (currentTabIndex.value == 2 && currentSecondTabIndex.value == 0)) {
+				selectStyle.value = {
+					right: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
+			}
+			if (currentTabIndex.value == 2 && currentSecondTabIndex.value == 1) {
+				selectSecondStyle.value = {
+					right: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
 			}
 		}
 	}
 	const animationfinishMethod = (e) => {
 		selectStyle.value = {};
-		// if()
-		currentTabIndex.value = e.detail.current;
+		selectSecondStyle.value = {};
+		let index = e.detail.current;
+		if (index == 0 || index == 1) {
+			currentTabIndex.value = index;
+		} else if (index == 2) {
+			currentTabIndex.value = 2;
+			currentSecondTabIndex.value = 0;
+		} else if (index == 3) {
+			currentTabIndex.value = 2;
+			currentSecondTabIndex.value = 1;
+		}
 		if (ifClickCheck.value) {
 			ifClickCheck.value = false;
 		}
 	}
 
+	const scrollMethod = (e) => {
+		console.log("e: " + JSON.stringify(e));
+	}
 	//寻号配号相关参数
 	const searchTimes = ref(0);
 	const searchLoginTimes = ref(0);
@@ -769,6 +801,9 @@
 			width: 170rpx;
 			height: 36rpx;
 			margin: 20rpx 20rpx 10rpx;
+			display: flex;
+			flex-grow: 0;
+			flex-shrink: 0;
 		}
 
 		.hot-info {
@@ -778,6 +813,8 @@
 			border-radius: 12rpx;
 			display: flex;
 			overflow-x: auto;
+			flex-grow: 0;
+			flex-shrink: 0;
 
 			.hot-cell {
 				width: 346rpx;

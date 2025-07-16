@@ -14,7 +14,7 @@
 				<view class="between-style" style="margin-top: 10rpx;">
 					<view class="between-style">
 						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
-						<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifUp === 1 ? 'up' : 'down'}.png`"></image>
+						<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifJiantouUp === 1 ? 'up' : 'down'}.png`"></image>
 					</view>
 					<view style="display: flex; flex-direction: column; align-items: end;">
 						<text class="text-grey">交易时段 早上9:30～11:30</text>
@@ -179,6 +179,7 @@
 
 	const allStock = ref(2520);
 	const ifUp = ref(0);
+	const ifJiantouUp = ref(0);
 	const tagName = ref('');
 	const openDesc = ref('');
 	const closeDesc = ref('');
@@ -210,9 +211,9 @@
 		2: 'text-little-green'
 	};
 	const classMiddleMap = {
-		0: 'text-black',
-		1: 'text-red',
-		2: 'text-green'
+		0: 'text-middle-black',
+		1: 'text-middle-red',
+		2: 'text-middle-green'
 	};
 
 	const option = ref({});
@@ -282,6 +283,11 @@
 			} else {
 				ifUp.value = 2;
 			}
+		}
+		if (Number(obj.f9) >= Number(obj.f2)) {
+			ifJiantouUp.value = 1;
+		} else {
+			ifJiantouUp.value = 2;
 		}
 		openDesc.value = obj.f1;
 		closeDesc.value = obj.f2;
@@ -573,6 +579,11 @@
 						ifUp.value = 2;
 					}
 				}
+				if (Number(obj.dayK.f9) >= Number(obj.dayK.f2)) {
+					ifJiantouUp.value = 1;
+				} else {
+					ifJiantouUp.value = 2;
+				}
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
@@ -804,6 +815,13 @@
 					line-height: 48rpx;
 				}
 
+				.text-middle-red {
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #FF5500;
+					line-height: 28rpx;
+				}
+
 				.text-little-green {
 					font-weight: 400;
 					font-size: 24rpx;
@@ -816,6 +834,13 @@
 					font-size: 48rpx;
 					color: #29C96E;
 					line-height: 48rpx;
+				}
+
+				.text-middle-green {
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #29C96E;
+					line-height: 28rpx;
 				}
 
 				.text-grey {
@@ -837,6 +862,13 @@
 					font-size: 48rpx;
 					color: #656565;
 					line-height: 48rpx;
+				}
+
+				.text-middle-black {
+					font-weight: 500;
+					font-size: 28rpx;
+					color: #656565;
+					line-height: 28rpx;
 				}
 
 				.image-up {

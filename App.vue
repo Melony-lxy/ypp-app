@@ -1,5 +1,5 @@
 <script setup>
-	import { onLoad, onLaunch, onShow, onHide } from "@dcloudio/uni-app";
+	import { onLoad, onLaunch, onShow, onHide, onUnload } from "@dcloudio/uni-app";
 	import { ref, computed } from 'vue';
 	import { getQiangGeng } from '@/api/system/user.js';
 	import store from '@/store';
@@ -260,12 +260,15 @@
 
 	// 页面隐藏时的操作
 	onHide(() => {
-		console.log('App Hide')
+		// console.log('App Hide')
 	})
 
 	// 页面加载时操作
 	onLoad(() => {
-		console.log('App Loaded')
+		// console.log('App Loaded')
+	})
+	onUnload(() => {
+		// console.log('App onUnload')
 	})
 </script>
 

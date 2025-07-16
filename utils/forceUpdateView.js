@@ -110,12 +110,11 @@ function forceUpdateView(updateFlag) {
 	});
 
 	popupView.addEventListener("click", e => {
-		// console.log(JSON.stringify(e))
-		var clientX = e.clientX; // 在View控件中的X坐标
-		var clientY = e.clientY; // 在View控件中的Y坐标
+		console.log('rate:' + rate + ',clientX:' + (e.clientX / rate) + ',clientY:' + (e.clientY / rate))
+		var clientX = Number(e.clientX); // 在View控件中的X坐标
+		var clientY = Number(e.clientY); // 在View控件中的Y坐标
 
-		if (clientX >= 36 * rate && clientX <= 476 * rate && clientY >= 426 * rate && clientY <= 466 * rate) {
-			// console.log('版本更新')
+		if (clientX >= 36 * rate && clientX <= 476 * rate && clientY >= 426 * rate && clientY <= 510 * rate) {
 			maskForce.hide()
 			popupView.hide()
 			uni.getSystemInfo({
