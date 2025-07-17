@@ -1,9 +1,9 @@
 <template>
 	<view>
 		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :fixed="false" :refresher-enabled="false" :scrollable="scrollable" @query="queryList" v-model="virtualList">
-			<!-- <template #loadingMoreNoMore>
+			<template #loadingMoreNoMore>
 				<customNomore />
-			</template> -->
+			</template>
 			<view class="view-cj" v-if="props.selfTabIndex == 2||props.selfTabIndex == 3">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
 					<view class="top-info">
@@ -36,7 +36,7 @@
 				</view>
 			</view>
 			<template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
-				<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="virtualList">
+				<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="virtualList" @loaded="loadedWaterfalls">
 					<template v-slot:default="item">
 						<view v-if="props.selfTabIndex == 0" class="view-sp-box" @click="goToProductDetail(item.id)">
 							<view class="view-image-cj">
@@ -107,6 +107,7 @@
 	const pagingBuySell = ref(null);
 	const virtualList = ref([]);
 	const scrollable = ref(false);
+	const ifLoaded = ref(true);
 
 
 	//瀑布流
@@ -121,6 +122,10 @@
 
 
 	const queryList = async (pageNo, pageSize) => {
+		if (!ifLoaded.value) {
+			return;
+		}
+		ifLoaded.value = false;
 		const params = { pageNum: pageNo, pageSize: pageSize }
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 		if (props.selfTabIndex == 2) params.orderSourceIds = ["002", "003", "004"]
@@ -149,6 +154,10 @@
 		}
 	}
 
+	const loadedWaterfalls = () => {
+		console.log('加载完毕。。。。。。。。。。。。。。。。。。。。');
+		ifLoaded.value = true;
+	}
 
 	const getNumbersInfo = (item) => {
 		const { crownNumbers = [], labelInfos = '' } = item
