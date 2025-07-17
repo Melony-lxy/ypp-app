@@ -1,9 +1,9 @@
 <template>
 	<view>
 		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :fixed="false" :refresher-enabled="false" :scrollable="scrollable" @query="queryList" v-model="virtualList">
-			<template #loadingMoreNoMore>
+			<!-- <template #loadingMoreNoMore>
 				<customNomore />
-			</template>
+			</template> -->
 			<view class="view-cj" v-if="props.selfTabIndex == 2||props.selfTabIndex == 3">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
 					<view class="top-info">
@@ -191,9 +191,16 @@
 	}
 	const setReload = () => {
 		console.log('----------------------index: ', props.selfTabIndex);
+		pagingBuySell.value.reload().then(res => {
+			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+				waterfallsFlowRef.value.refresh();
+			}
+		});
 	}
 	onLoad(() => {
 		uni.$on('setToScroll', setToScroll)
+
+		console.log('----------------------------props.selfTabIndex: ', props.selfTabIndex);
 	});
 	onUnload(() => {
 		uni.$off('setToScroll')
@@ -240,11 +247,13 @@
 
 				.view-image-cj {
 					width: 100%;
+					border-radius: 12rpx 12rpx 0 0;
 					max-height: 600rpx;
 					overflow: hidden;
 					display: flex;
 					align-items: end;
 					justify-content: center;
+					// border: 1rpx solid;
 				}
 
 				.image-sp-ge {
