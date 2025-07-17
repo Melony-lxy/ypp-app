@@ -31,7 +31,7 @@
 						<view class="between-style style-line">
 							<view>最小出售数量</view>
 							<view class="center-style">
-								<input style="color:#2C2E3A" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" @input="handleMinQuantityInput" />
+								<input style="color:#2C2E3A" :disabled="true" v-model.number="objBody.minimumConfirmationQuantity" type="digit" placeholder="请输入数量" @input="handleMinQuantityInput" />
 								<view class="text-grey" v-if="objBody.minimumConfirmationQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>

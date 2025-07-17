@@ -561,10 +561,6 @@
 		} else {
 			ifQUanxuan.value = false;
 		}
-
-		console.log('deleteNumberCount: ', deleteNumberCount.value);
-		console.log('saleNumberCount: ', saleNumberCount.value);
-		console.log('selectTail8Count: ', selectTail8Count.value);
 	};
 
 	const clickDelete = async () => {

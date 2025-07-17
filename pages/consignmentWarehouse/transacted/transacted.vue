@@ -16,14 +16,14 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-box" v-for="(item,index) in dataList" @click="clickJumpDetail(item)">
+			<view class="view-box" v-for="(item,index) in dataList">
 				<view class="between-style">
 					<view class="between-style">
 						<text class="text-black">{{item.productName}}</text>
 						<image class="image-dun" src="/static/images/information/bzj.png" mode="heightFix"></image>
 						<image class="image-dun" src="/static/images/information/dbjy.png" mode="heightFix"></image>
 					</view>
-					<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+					<!-- <image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
 				<view class="between-style" style="margin-top: 24rpx;">
 					<text class="text-red">¥{{item.f0}}</text>
@@ -75,7 +75,6 @@
 		getConsignCjRecords({
 			consignCategoryId: consignCategoryId.value
 		}).then(res => {
-			console.log("res: " + JSON.stringify(res));
 			pagingBuySell.value.completeByNoMore(res.data, true);
 		}).catch(res => {
 			pagingBuySell.value.complete(false);

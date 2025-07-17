@@ -186,11 +186,16 @@
 	const goDetailPage = (orderSource, infoVO) => {
 		console.log("infoVO: " + JSON.stringify(infoVO));
 		const { orderStatus, afterSalesStatus = '', orderCode, isCreateHuiFuOrder } = infoVO
-		if (orderStatus == 9 && isCreateHuiFuOrder == -1) return
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=2`
-		let url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+		let url = ''
+		if (orderStatus == 91 || orderStatus == 92) {
+			url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+		} else {
+			url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+		}
 		uni.navigateTo({ url })
 	}
+	
 
 	const contactFn = (row) => {
 		const { orderSource } = row

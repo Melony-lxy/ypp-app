@@ -40,7 +40,6 @@
 <script setup>
 	import { ref, nextTick, computed } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	// import { getPublishPackageDetails } from '@/api/publish/publish.js';
 	import Edit from './Edit.vue';
 	import { getUnitByNumType, getPublishPackageItemDTOList } from '@/utils/common.js'
 

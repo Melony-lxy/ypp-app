@@ -5,12 +5,12 @@
 			<view class="title-text" :class="ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(true)">
 				我发起的议价
 				<view v-if="initiateBargainingCount>0" class="view-jiaobiao">{{initiateBargainingCount}}</view>
-				<image class="image-xuanze-tou" v-if="ifmyYijia" src="/static/images/discussPrice/xuanzhong_yellow.png" />
+				<view :class="ifmyYijia?'yellow-select':'white-unselect'"></view>
 			</view>
 			<view class="title-text" :class="!ifmyYijia?'title-text-black':'title-text-grey'" @click="clickSelectBigTab(false)">
 				我收到的议价
 				<view v-if="receivedBargainingCount>0" class="view-jiaobiao">{{receivedBargainingCount}}</view>
-				<image class="image-xuanze-tou" v-if="!ifmyYijia" src="/static/images/discussPrice/xuanzhong_yellow.png" />
+				<view :class="!ifmyYijia?'yellow-select':'white-unselect'"></view>
 			</view>
 		</view>
 		<view class="view-tab">
@@ -133,11 +133,13 @@
 					</view>
 					<view class="view-mjty" v-if="ifmyYijia&&[51, 71].includes(item.status)">
 						<text class="text-mjtyjg">¥{{item.acceptQuotedPrice}}</text>
-						<text class="text-mjtyyj">卖家已同意议价:</text>
+						<text class="text-mjtyyj" v-if="item.status==51">卖家已同意议价:</text>
+						<text class="text-mjtyyj" v-if="item.status==71">您已同意议价:</text>
 					</view>
 					<view class="view-mjty" v-if="!ifmyYijia&&[51, 71].includes(item.status)">
 						<text class="text-mjtyjg">¥{{item.acceptQuotedPrice}}</text>
-						<text class="text-mjtyyj">买家议价:</text>
+						<text class="text-mjtyyj" v-if="item.status==51">您已同意议价:</text>
+						<text class="text-mjtyyj" v-if="item.status==71">买家已同意议价:</text>
 					</view>
 					<view class="view-mjty" v-if="!ifmyYijia&&item.buyQuotedType==2">
 						<text class="text-mjyjjyjg">买家已拒绝该议价</text>
@@ -465,7 +467,7 @@
 	const clickReceiveYJ = () => {
 		const objReceiveData = {
 			"bargainId": bargainId.value,
-			"acceptQuotingParty": ifmyYijia ? 2 : 1,
+			"acceptQuotingParty": ifmyYijia.value ? 2 : 1,
 			"acceptQuotedPrice": baojia.value
 		}
 		// console.log(JSON.stringify(objReceiveData))
@@ -486,6 +488,10 @@
 
 
 	const clickGoPay = (bargainIdParam) => {
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		bargainId.value = bargainIdParam;
 		uni.navigateTo({
 			url: '/pages/order/confirmOrder/index?bargainId=' + bargainId.value
@@ -585,9 +591,7 @@
 		paging.value.reload();
 	}
 
-	onMounted(() => {
-
-	});
+	onMounted(() => {});
 	onBackPress(() => {
 		const pages = getCurrentPages()
 		if (pages.length === 1) {
@@ -638,12 +642,16 @@
 			display: flex;
 			flex-direction: row;
 			align-items: center;
+			justify-content: space-around;
 			border-bottom: 2rpx solid #F3F3F3;
+			position: relative;
 
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				// margin-left: 16rpx;
+				position: absolute;
+				left: 16rpx;
 			}
 
 			.title-text-black {
@@ -659,16 +667,24 @@
 				font-size: 34rpx;
 
 				line-height: 34rpx;
-				margin-left: 100rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
 				position: relative;
 
-				.image-xuanze-tou {
+				.yellow-select {
 					width: 88rpx;
 					height: 8rpx;
 					margin-top: 10rpx;
+					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+					border-radius: 6rpx;
+				}
+
+				.white-unselect {
+					width: 88rpx;
+					height: 8rpx;
+					margin-top: 10rpx;
+					border-radius: 6rpx;
 				}
 
 				.view-jiaobiao {

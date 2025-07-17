@@ -1,134 +1,71 @@
 <template>
-	<view class="container-index">
+	<view>
 		<view v-if="!ifLogin" class="view-login">
 			<text class="title-name">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-label">立即登录</label>
 		</view>
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scrolltolower="scrolltolowerMethod">
+
+		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
 			<template #refresher="{refresherStatus}">
 				<custom-refresher :status="refresherStatus" />
 			</template>
-			<view class="view-zixun" @click="jumpZixun">
-				<image class="image-redian" src="/static/images/home/redian_zixun.png" />
-				<view class="view-box-zixun">
+			<view class="view-zw" id="touId"></view>
+			<view class="view-header">
+				<view class="view-hello">{{helloStr}}</view>
+				<view class="between-style">
+					<view class="shu-center-style" v-for="(item,index) in jingangList" :key="index">
+						<image class="image-jg" :src="item.imageUrl"></image>
+						<text class="text-jg">{{item.name}}</text>
+					</view>
+				</view>
+				<view class="view-zixun" @click="jumpZixun">
+					<image class="image-redian" src="/static/images/firstIndex/rdzx.png"></image>
 					<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
 						<swiper-item class="swiper-item-class" v-for="item in newsList">
 							<text class="text-redian-ming">{{item.noticeTitle}}</text>
-							<text class="text-redian-shijian">{{item.createTime}}</text>
 						</swiper-item>
 					</swiper>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<image class="image-enter" src="/static/images/user/enter.png" />
-			</view>
-
-			<view class="search-match-panel between-style">
-				<view class="left-search">
-					<view class="times"><text class="cell">今日剩余{{ ifLogin?searchLoginTimes:searchTimes }}次</text></view>
-					<view class="head-title">
-						<image src="/static/images/home/cj-icon.png" />一键查价
+				<view class="view-js-pan">
+					<view class="text-jssc">寄售商城</view>
+					<view class="view-hrkq center-style">
+						<text class="text-hrkq">火热开启</text>
+						<image class="image-hrkq" src="/static/images/firstIndex/yellow_enter.png"></image>
 					</view>
-					<view class="sub-desc">识别号码/精准报价</view>
-				</view>
-
-				<view class="right-match">
-					<view class="match-top">
-						<view class="head-title">
-							<image src="/static/images/home/ph-icon.png" />一键配号
-						</view>
-						<view class="sub-desc">生肖钞配号/价值翻倍</view>
-					</view>
-
-					<view class="findNumber-bottom">
-						<view class="times"><text class="cell">今日剩余{{oneKeyTimes}}次</text></view>
-						<view class="head-title">
-							<image src="/static/images/home/xh-icon.png" />一键寻号
-						</view>
-						<view class="sub-desc">心仪号码/快速匹配</view>
-					</view>
-				</view>
-			</view>
-
-			<view class="view-pan" v-if="ifShowPan">
-				<view class="view-pan-select">
-					<view :class="showPanType==0?'text-pan-yes':'text-pan-no'" @click="showPanType=0">龙蛇纪念钞大盘</view>
-					<view :class="showPanType==1?'text-pan-yes':'text-pan-no'" @click="showPanType=1">寄售商城</view>
-					<image class="image-jsqp" src="/static/images/first/js-qp.png"></image>
-				</view>
-				<view class="between-style" v-if="showPanType==0">
-					<view class="view-no-js-pan-box" @click="clickJumpPan(1,'2024龙年贺岁纪念钞')">
-						<view class="view-pan-name">
-							2024龙年贺岁纪念钞
-						</view>
-						<view class="between-style" style="margin-top: 12rpx;">
-							<view>
-								<view class="text-grey-dl">龙跃云津掌市脉</view>
-								<view class="text-grey-dl">首轮生肖掀金潮</view>
-							</view>
-							<image class="image-pan" src="/static/images/first/loong_pan.png"></image>
-						</view>
-						<label class="label-pan-btn">点击查看</label>
-					</view>
-					<view class="view-no-js-pan-box" @click="clickJumpPan(2,'2025蛇年贺岁纪念钞')">
-						<view class="view-pan-name">
-							2025蛇年贺岁纪念钞
-						</view>
-						<view class="between-style" style="margin-top: 12rpx;">
-							<view>
-								<view class="text-grey-dl">灵蛇盘金开财窦</view>
-								<view class="text-grey-dl">蜕纹暗合市道玄</view>
-							</view>
-							<image class="image-pan" src="/static/images/first/snake_pan.png"></image>
-						</view>
-						<label class="label-pan-btn">点击查看</label>
-					</view>
-				</view>
-				<view v-if="showPanType==1" class="view-js-pan-box" @click="clickJumpJsPan">
-					<view class="between-style">
+					<view class="text-lyts">龙驭天时｜蛇盘地利｜一脉同号定坤仪</view>
+					<view class="view-trend-box" v-for="(item,index) in consignDayKList">
 						<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
-						<view class="shu-center" style="flex: 1; margin-left: 12rpx; display;">
-							<view class="view-pan-name">
-								龙蛇全同号
-							</view>
-							<view class="text-grey-dl center-style" style="margin-top: 22rpx;">龙驭天时｜蛇盘地利｜一脉同号定坤仪
-								<image style="width: 16rpx; height: 24rpx; margin-left: 12rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-							</view>
-						</view>
-					</view>
-					<view class="between-style">
-						<view class="view-pan-bq center-style" v-for="(item,index) in consignDayKList">
-							<view class="text-bq-tou">{{item.tagName}}&nbsp;&nbsp;</view>
+						<view class="text-bq-tou">{{item.tagName}}</view>
+						<view class="center-style" style="margin-top: 18rpx;">
 							<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
 							<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
 							<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
 						</view>
 					</view>
 				</view>
-			</view>
-			<image class="image-rdzj" src="/static/images/home/hot-title.png"></image>
-			<view class="hot-info">
-				<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
-					<image class="img" :src="item.categoryUrl" mode="heightFix"></image>
-					<view class="top-rank" v-if="index === 0"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
-					<view v-else class="top-rank"></view>
-					<view class="title">{{item.categoryName}}
-						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+				<view class="between-style" style="margin-top: 20rpx; margin-bottom: 24rpx;">
+					<view class="text-rdzj">热点直击</view>
+					<view class="center-style">
+						<text class="text-ckqb">查看全部</text>
+						<image class="image-ckqb" src="/static/images/user/enter.png"></image>
 					</view>
 				</view>
-				<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
-					<image class="img2" :src="item.categoryUrl" mode="heightFix"></image>
-					<view style="height: 32rpx;">&nbsp;</view>
-					<view class="title">{{item.categoryName}}
-						<uni-icons custom-prefix="custom-icon" color="#ABABAB" type="right" size="14"></uni-icons>
+				<view class="hot-info">
+					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
+						<view class="title">{{item.categoryName}}</view>
+					</view>
+					<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
+						<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
+						<view class="title">{{item.categoryName}}</view>
+					</view>
+					<view class="hot-cell">
+						<image class="img" src="/static/images/home/more-hot.png" mode="aspectFit"></image>
+						<view class="more-qidai">期待更多热点...</view>
 					</view>
 				</view>
-				<view class="hot-cell">
-					<image class="img" src="/static/images/home/more-hot.png" mode="heightFix"></image>
-					<view style="height: 32rpx;">&nbsp;</view>
-					<view class="more-qidai">期待更多热点...</view>
-				</view>
 			</view>
-
-			<!-- 出售成交 -->
 			<view class="sticky-box" id="tabId">
 				<view class="menu-panel">
 					<view class="sub-tab-menu">
@@ -151,7 +88,7 @@
 				</view>
 			</view>
 
-			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 106rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 88rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList" :key="indexSwiper">
 					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
 				</swiper-item>
@@ -162,7 +99,7 @@
 </template>
 
 <script setup>
-	import { ref, computed } from "vue";
+	import { ref, computed, onMounted, getCurrentInstance } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
@@ -178,6 +115,9 @@
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 
+	const instance = getCurrentInstance().proxy;
+	const query = uni.createSelectorQuery().in(instance);
+
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
 	const avatar = computed(() => store.state.user.avatar);
@@ -187,6 +127,18 @@
 	//系统参数
 	const platform = ref('');
 	const screenWidth = ref('');
+
+	const helloStr = ref('');
+
+	const topValue = ref(0);
+	const canScroll = ref(false);
+
+	const jingangList = ref([
+		{ name: '一键查价', imageUrl: '/static/images/firstIndex/yjcj.png' },
+		{ name: '一键配号', imageUrl: '/static/images/firstIndex/yjph.png' },
+		{ name: '一键寻号', imageUrl: '/static/images/firstIndex/yjxh.png' },
+		{ name: '纪念钞大盘', imageUrl: '/static/images/firstIndex/jncdp.png' },
+	])
 
 	//tab切换
 	const subTabMenu = ref(['出售', '求购', '成交'])
@@ -211,6 +163,11 @@
 	const secondTabChange = (i) => {
 		ifClickCheck.value = true;
 		currentSecondTabIndex.value = i
+		if (i == 0) {
+			currentTabIndex.value = 2
+		} else if (i == 1) {
+			currentTabIndex.value = 3
+		}
 		// pagindexRef.value.reload()
 	}
 	const transitionMethd = (e) => {
@@ -264,9 +221,23 @@
 		}
 	}
 
-	const scrolltolowerMethod = (e) => {
-		console.log("结束滑动");
-		firstPageBuySellRefs.value[currentTabIndex.value].setToScroll(true);
+	const scrollMethod = (e) => {
+		query
+			.select("#tabId")
+			.boundingClientRect((data) => {
+				if (data.top <= topValue.value && !canScroll.value) {
+					canScroll.value = true;
+					console.log(data.top + '可以滚动');
+					uni.$emit('setToScroll', true)
+				}
+
+				if (data.top > topValue.value && canScroll.value) {
+					canScroll.value = false;
+					console.log(data.top + '不可以滚动');
+					uni.$emit('setToScroll', false)
+				}
+			})
+			.exec();
 	}
 	//寻号配号相关参数
 	const searchTimes = ref(0);
@@ -276,7 +247,6 @@
 	//热点相关参数
 	const banknoteCategoryVOList = ref([]);
 	const souvenirCategoryVOList = ref([]);
-	const ifExpectMore = ref(false);
 
 	//大盘相关参数
 	const ifShowPan = ref(false);
@@ -296,6 +266,10 @@
 	const pagindexRef = ref(null);
 	const queryList = () => {
 		pagindexRef.value.complete(true);
+	};
+	const pullMethod = () => {
+		console.log('下拉刷新');
+		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
 	}
 
 	const jmupToLogin = () => {
@@ -307,13 +281,28 @@
 
 	const loginSuccess = () => {
 		// 设置用户信息
-		store.dispatch('GetIOSInfo').then(res => {
-			grailConsignShow().then(res => {
-				ifShowJsPan.value = res.data || false;
-			})
-		}).finally(() => {});
-	}
+		store.dispatch('GetIOSInfo').then(res => {}).finally(() => {});
+	};
+	const getHello = () => {
+		const date = new Date();
+		const hour = date.getHours();
+		if (hour >= 6 && hour < 11) {
+			helloStr.value = 'Hi,早上好！';
+		} else if (hour >= 11 && hour < 14) {
+			helloStr.value = 'Hi,中午好！';
+		} else if (hour >= 14 && hour < 18) {
+			helloStr.value = 'Hi,下午好！';
+		} else if (hour >= 18 && hour < 22) {
+			helloStr.value = 'Hi,晚上好！';
+		} else if (hour >= 22 && hour < 6) {
+			helloStr.value = '夜深了！';
+		}
+	};
 	const initData = () => {
+		getHello();
+		if (ifLogin.value) {
+			loginSuccess();
+		}
 		uni.getSystemInfo({
 			success: (res) => {
 				let keyStr = res.deviceId;
@@ -340,8 +329,9 @@
 		});
 		getHotList().then(res => {
 			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
-			souvenirCategoryVOList.value = res.data.souvenirCategoryVOList || [];
-			ifExpectMore.value = (banknoteCategoryVOList.value.length + souvenirCategoryVOList.value.length) % 2 !== 0
+			let tempList = res.data.souvenirCategoryVOList || [];
+
+			souvenirCategoryVOList.value = tempList.reverse();
 		});
 		getConsignClosedDay({}).then(res => {
 			consignDayKList.value = res.data;
@@ -351,11 +341,17 @@
 		initData();
 	});
 	onShow(() => {
-		if (ifLogin.value) {
-			loginSuccess();
-		}
 		initData();
 	});
+	onMounted(() => {
+		query
+			.select("#touId")
+			.boundingClientRect((data) => {
+				console.log("------------------------------data: " + JSON.stringify(data));
+				topValue.value = data.height;
+			})
+			.exec();
+	})
 </script>
 
 <style scoped lang="scss">
@@ -375,6 +371,8 @@
 		align-items: center;
 		justify-content: space-between;
 	}
+
+
 
 	.view-login {
 		width: 100%;
@@ -413,46 +411,95 @@
 	.paging-style {
 		width: 100vw;
 		height: 100vh;
-		padding: 106rpx 0 0;
 		display: flex;
 		flex-direction: column;
 		overflow-y: auto;
 		font-family: PingFangSC, PingFang SC;
-		background: #F8F8F8 url('/static/images/home/home-bg.png') no-repeat left top;
-		background-size: 100% auto;
-		position: relative;
+		background: #F8F8F8;
+		padding-top: 88rpx;
 
-		.view-zixun {
-			// width: 100%;
-			height: 124rpx;
-			padding: 0 28rpx;
-			margin: 0 28rpx;
-			flex-grow: 0;
-			flex-shrink: 0;
-			background: linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 100%);
-			border-radius: 12rpx;
+		.view-zw {
+			width: 100vw;
+			height: 88rpx;
+			background: #FFFFFF;
+			position: fixed;
+			top: 0;
+			left: 0;
+		}
+
+		.view-header {
+			width: 100vw;
+			padding: 24rpx 28rpx 45rpx;
 			display: flex;
-			align-items: center;
-			justify-content: space-between;
+			flex-direction: column;
+			background: #FFFFFF;
+			// border: 1rpx solid red;
 
-			.image-redian {
-				width: 68rpx;
-				height: 68rpx;
-				margin-right: 12rpx;
+			.view-hello {
+				font-weight: 500;
+				font-size: 36rpx;
+				color: #2C2E3A;
+				line-height: 36rpx;
+				margin-bottom: 24rpx;
 			}
 
-			.view-box-zixun {
-				flex: 1;
+			.image-jg {
+				width: 84rpx;
+				height: 84rpx;
+				margin-bottom: 12rpx;
+			}
+
+			.text-jg {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+			}
+
+			.text-rdzj {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #17171A;
+				line-height: 30rpx;
+			}
+
+			.text-ckqb {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+			}
+
+			.image-ckqb {
+				width: 16rpx;
+				height: 24rpx;
+				margin-left: 6rpx;
+			}
+
+			.view-zixun {
+				height: 64rpx;
+				margin-top: 32rpx;
+				background: #F8F8F8;
+				border-radius: 20rpx 200rpx 200rpx 0rpx;
+				border: 2rpx solid #F3F3F3;
+				display: flex;
+				align-items: center;
+
+				.image-redian {
+					width: 154rpx;
+					height: 64rpx;
+					margin-right: 12rpx;
+				}
 
 				.swiper-class {
-					width: 100%;
-					height: 68rpx;
+					height: 64rpx;
+					flex: 1;
 
 					.swiper-item-class {
 						width: 100%;
-						height: 68rpx;
+						height: 64rpx;
 						display: flex;
-						flex-direction: column;
+						align-items: center;
 
 						.text-redian-ming {
 							font-weight: 400;
@@ -463,440 +510,189 @@
 							text-overflow: ellipsis;
 							white-space: nowrap;
 						}
-
-						.text-redian-shijian {
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #ABABAB;
-							line-height: 24rpx;
-							margin-top: 16rpx;
-						}
-					}
-				}
-			}
-
-			.image-enter {
-				width: 16rpx;
-				height: 24rpx;
-				margin-left: 12rpx;
-			}
-		}
-
-		.search-match-panel {
-			margin: 20rpx auto;
-			width: 694rpx;
-
-			.left-search {
-				width: 336rpx;
-				height: 299rpx;
-				background: url('/static/images/home/yjcj-bg.png') no-repeat;
-				background-size: 100% 100%;
-				margin-right: 22rpx;
-
-				&:active {
-					opacity: 0.9;
-				}
-			}
-
-			.times {
-				text-align: right;
-
-				.cell {
-					width: 176rpx;
-					height: 40rpx;
-					background: url('/static/images/home/times-bg1.png') no-repeat;
-					background-size: 100 100%;
-					display: inline-block;
-					font-weight: 600;
-					font-size: 20rpx;
-					color: #FFF300;
-					text-align: center;
-					line-height: 40rpx;
-					vertical-align: top;
-					padding-left: 16rpx;
-					box-sizing: border-box;
-				}
-			}
-
-			.head-title {
-				font-weight: 600;
-				font-size: 30rpx;
-				color: #FFFFFF;
-				line-height: 40rpx;
-				margin-left: 16rpx;
-				margin-bottom: 12rpx;
-
-				image {
-					width: 30rpx;
-					height: 32rpx;
-					display: inline-block;
-					margin-right: 6rpx;
-					vertical-align: middle;
-					margin-top: -6rpx;
-				}
-			}
-
-			.sub-desc {
-				background: rgba(255, 171, 0, 0.21);
-				border-radius: 4rpx;
-				width: 232rpx;
-				height: 36rpx;
-				padding-left: 8rpx;
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #FFFFFF;
-				line-height: 36rpx;
-				margin-left: 12rpx;
-			}
-
-			.right-match {
-				flex: 1;
-
-				.head-title {
-					margin: 0;
-				}
-
-				.sub-desc {
-					padding: 0;
-					background: none;
-					margin: 0;
-					font-size: 22rpx;
-				}
-
-				.match-top,
-				.findNumber-bottom {
-					height: 140rpx;
-					box-sizing: border-box;
-					padding-left: 18rpx;
-
-					&:active {
-						opacity: 0.9;
-					}
-				}
-
-				.match-top {
-					background: url('/static/images/home/yjph-bg.png') no-repeat;
-					background-size: 100% 100%;
-					margin-bottom: 20rpx;
-					padding-top: 24rpx;
-
-					.head-title image {
-						width: 32rpx;
-						height: 30rpx;
-					}
-				}
-
-				.findNumber-bottom {
-					background: url('/static/images/home/yjxh-bg.png') no-repeat;
-					background-size: 100% 100%;
-
-					.times {
-						.cell {
-							color: #FF5500;
-							background: url('/static/images/home/times-bg2.png') no-repeat;
-							background-size: 100% 100%;
-						}
 					}
 
-					.head-title {
-						color: #2C2E3A;
-						margin-top: -12rpx;
+				}
 
-						image {
-							width: 38rpx;
-							height: 26rpx;
-						}
-					}
-
-					.sub-desc {
-						color: #2C2E3A;
-					}
+				.image-enter {
+					width: 16rpx;
+					height: 24rpx;
+					margin: 0 18rpx;
 				}
 			}
-		}
 
-		.view-pan {
-			width: 694rpx;
-			height: 392rpx;
-			margin: 20rpx auto 0;
-			padding: 76rpx 16rpx 0;
-			background: url('/static/images/first/big_pan_di.png');
-			background-repeat: no-repeat;
-			background-size: contain;
-			display: flex;
-			flex-direction: column;
-
-			.view-pan-select {
-				width: 662rpx;
-				height: 70rpx;
-				padding: 0 6rpx;
-				margin-bottom: 16rpx;
-				background: #FFF8EF;
-				border-radius: 36rpx;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
+			.view-js-pan {
+				width: 694rpx;
+				height: 262rpx;
+				margin-top: 20rpx;
+				padding: 28rpx 24rpx;
+				background: url(/static/images/firstIndex/jssc_background.png);
+				background-size: contain;
 				position: relative;
 
-				.text-pan-yes {
-					width: 308rpx;
-					height: 58rpx;
-					background: #FFDAAD;
-					border-radius: 28rpx;
-					font-weight: 600;
-					font-size: 26rpx;
-					color: #B16908;
-					line-height: 26rpx;
-					display: flex;
-					align-items: center;
-					justify-content: center;
+				.view-hrkq {
+					position: absolute;
+					right: 52rpx;
+					top: 20rpx;
+
+					.text-hrkq {
+						font-weight: 600;
+						font-size: 26rpx;
+						color: #FFE000;
+						line-height: 26rpx;
+					}
+
+					.image-hrkq {
+						width: 22rpx;
+						height: 22rpx;
+						margin-left: 8rpx;
+					}
 				}
 
-				.text-pan-no {
-					width: 308rpx;
-					height: 58rpx;
-					border-radius: 28rpx;
+				.text-jssc {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #17171A;
+					line-height: 30rpx;
+					position: relative;
+					z-index: 1;
+
+					&::before {
+						content: '';
+						width: 134rpx;
+						height: 12rpx;
+						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+						border-radius: 6rpx;
+						position: absolute;
+						bottom: 0;
+						left: 0;
+						z-index: -1;
+					}
+				}
+
+				.text-lyts {
 					font-weight: 400;
-					font-size: 26rpx;
-					color: #ABABAB;
-					line-height: 26rpx;
-					display: flex;
-					align-items: center;
-					justify-content: center;
+					font-size: 24rpx;
+					color: #9DA2A9;
+					line-height: 24rpx;
+					margin-top: 20rpx;
 				}
 
-				.image-jsqp {
-					width: 96rpx;
-					height: 42rpx;
-					position: absolute;
-					right: 22rpx;
-					top: -22rpx;
-				}
-			}
-
-
-
-
-			.view-no-js-pan-box {
-				width: 320rpx;
-				height: 214rpx;
-				background: url('/static/images/first/pan_little_di.png');
-				background-repeat: no-repeat;
-				background-size: contain;
-				padding: 26rpx 20rpx 20rpx;
-			}
-
-			.view-js-pan-box {
-				width: 662rpx;
-				height: 214rpx;
-				background: url('/static/images/first/js-pan-background.png');
-				background-size: contain;
-				padding: 16rpx;
-			}
-
-			.image-pan {
-				width: 86rpx;
-				height: 86rpx;
-			}
-
-			.image-pan-js {
-				width: 94rpx;
-				height: 94rpx;
-			}
-
-			.view-pan-name {
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				position: relative;
-				z-index: 1;
-
-				&::before {
-					content: '';
-					width: 80rpx;
-					height: 10rpx;
-					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+				.view-trend-box {
+					width: 646rpx;
+					height: 110rpx;
+					padding: 18rpx 0 18rpx 144rpx;
 					border-radius: 6rpx;
-					position: absolute;
-					bottom: 0;
-					left: 0;
-					z-index: -1;
+					background: #FEF8EA;
+					border: 1rpx solid #FAF1DC;
+					margin-top: 20rpx;
+					position: relative;
+
+					.image-pan-js {
+						width: 86rpx;
+						height: 86rpx;
+						position: absolute;
+						left: 16rpx;
+						top: 12rpx;
+					}
+
+					.text-bq-tou {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #B6802B;
+						line-height: 28rpx;
+					}
+
+					.text-big-red {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #FF5500;
+						line-height: 24rpx;
+					}
+
+					.text-little-red {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #FF5500;
+						line-height: 22rpx;
+					}
+
+					.text-big-green {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #29C96E;
+						line-height: 24rpx;
+					}
+
+					.text-little-green {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #29C96E;
+						line-height: 22rpx;
+					}
+
+					.image-trend {
+						width: 14rpx;
+						height: 18rpx;
+						margin-right: 4rpx;
+					}
 				}
 			}
 
-			.text-grey-dl {
-				font-weight: 400;
-				font-size: 22rpx;
-				color: #ABABAB;
-				line-height: 22rpx;
-				margin-bottom: 13rpx;
-			}
-
-			.label-pan-btn {
-				width: 136rpx;
-				height: 44rpx;
-				background: #FACF9A;
-				box-shadow: 0rpx 8rpx 8rpx 0rpx #F6EADC;
-				border-radius: 24rpx;
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #774400;
-				line-height: 24rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
-
-			.view-pan-bq {
-				width: 100%;
-				height: 72rpx;
+			.hot-info {
+				background: #fff;
 				border-radius: 12rpx;
-				background: #F8F8F8;
-				padding: 16rpx 10rpx;
-				margin-top: 12rpx;
-
-				.text-bq-tou {
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #2C2E3A;
-					line-height: 24rpx;
-				}
-
-				.text-big-red {
-					font-weight: 600;
-					font-size: 24rpx;
-					color: #FF5500;
-					line-height: 24rpx;
-				}
-
-				.text-little-red {
-					font-weight: 400;
-					font-size: 22rpx;
-					color: #FF5500;
-					line-height: 22rpx;
-				}
-
-				.text-big-green {
-					font-weight: 600;
-					font-size: 24rpx;
-					color: #29C96E;
-					line-height: 24rpx;
-				}
-
-				.text-little-green {
-					font-weight: 400;
-					font-size: 22rpx;
-					color: #29C96E;
-					line-height: 22rpx;
-				}
-
-				.image-trend {
-					width: 14rpx;
-					height: 18rpx;
-					margin-right: 4rpx;
-				}
-			}
-
-		}
-
-		.image-rdzj {
-			width: 170rpx;
-			height: 36rpx;
-			margin: 20rpx 20rpx 10rpx;
-			display: flex;
-			flex-grow: 0;
-			flex-shrink: 0;
-		}
-
-		.hot-info {
-			// width: 100%;
-			margin: 0 28rpx 20rpx;
-			background: #fff;
-			border-radius: 12rpx;
-			display: flex;
-			overflow-x: auto;
-			flex-grow: 0;
-			flex-shrink: 0;
-
-			.hot-cell {
-				width: 346rpx;
-				// height: 380rpx;
-				flex-grow: 0;
-				flex-shrink: 0;
-				padding-bottom: 34rpx;
 				display: flex;
-				flex-direction: column;
 				align-items: center;
-				padding: 36rpx 0 28rpx 0;
-				border-right: 1rpx solid #D8D8D8;
+				overflow-x: auto;
 
-				&:active {
-					background: #fafafa;
-				}
+				.hot-cell {
+					flex-grow: 0;
+					flex-shrink: 0;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					padding-left: 28rpx;
+					padding-right: 28rpx;
+					width: 308rpx;
+					height: 250rpx;
+					position: relative;
 
-				&:last-child {
-					border-right: none;
-				}
-
-
-				.img {
-					height: 232rpx;
-					width: 232rpx;
-					display: block;
-					margin: 0 auto;
-				}
-
-				.img2 {
-					height: 232rpx;
-					width: 300rpx;
-					display: block;
-					margin: 0 auto;
-				}
-
-
-				.top-rank {
-					background: #f7f5ef;
-					display: inline-block;
-					height: 32rpx;
-					line-height: 32rpx;
-					border-radius: 6rpx;
-					font-size: 24rpx;
-					margin: 20rpx 24rpx 14rpx;
-					margin-right: auto;
-
-					.top-txt {
-						display: inline-block;
-						background: #272932;
-						color: #f3b34c;
-						padding: 0 14rpx;
-						border-radius: 6rpx 0 0 6rpx;
-
+					&:not(:last-child)::after {
+						content: '';
+						position: absolute;
+						right: 0;
+						top: 50%;
+						transform: translateY(-50%);
+						width: 2rpx;
+						height: 244rpx;
+						background: linear-gradient(180deg, #FFFFFF 0%, #F8F8F8 17%, #F8F8F8 47%, #F8F8F8 76%, #FFFFFF 100%);
 					}
 
-					.view-amount {
-						color: #333;
-						padding: 0 18rpx;
+					.img {
+						height: 150rpx;
+						width: 250rpx;
 					}
-				}
 
-				.title {
-					margin: 0 24rpx;
-					font-size: 28rpx;
-					color: #2C2E3A;
-				}
+					.title {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 36rpx;
+						margin-top: 16rpx;
+					}
 
-				.more-qidai {
-					margin: 0 24rpx;
-					font-family: PingFangSC, PingFang SC;
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #ABABAB;
-					line-height: 28rpx;
-					margin-right: auto;
+					.more-qidai {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #ABABAB;
+						line-height: 28rpx;
+						margin-top: 16rpx;
+					}
 				}
 			}
 		}
+
 
 		.sticky-box {
 			display: flex;
@@ -905,8 +701,8 @@
 			top: 0rpx;
 			z-index: 10;
 			width: 100vw;
-			border-radius: 24rpx 24rpx 0rpx 0rpx;
 			overflow-x: hidden;
+			// border: 1rpx solid;
 
 
 			.deal-info-header {
@@ -945,8 +741,6 @@
 						color: #ABABAB;
 						padding: 0 40rpx;
 						position: relative;
-						// text-align: center;
-						// border: 1rpx solid;
 						justify-content: center;
 
 						&.active {
