@@ -21,7 +21,7 @@
 						<view class="between-style style-line">
 							<view class="center-style">
 								<view>出售数量</view>
-								<view class="text-grey">&nbsp;库内剩余:{{props.inventoryCount}}{{objBody.unit}}</view>
+								<view class="text-grey">&nbsp;可出售:{{props.inventoryCount}}{{objBody.unit}}</view>
 							</view>
 							<view class="center-style">
 								<input style="color:#2C2E3A; width: 200rpx;" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />

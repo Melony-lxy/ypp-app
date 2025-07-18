@@ -4,16 +4,15 @@
 			<text class="title-name">智能生肖钞号码管理</text>
 			<label @click="jmupToLogin" class="login-label">立即登录</label>
 		</view>
-
 		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
 			<template #refresher="{refresherStatus}">
 				<custom-refresher :status="refresherStatus" />
 			</template>
-			<view class="view-zw" id="touId"></view>
+
 			<view class="view-header">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
-					<view class="shu-center-style" v-for="(item,index) in jingangList" :key="index">
+					<view class="shu-center-style" v-for="(item,index) in jingangList" :key="index" @click="clickJgButton(index)">
 						<image class="image-jg" :src="item.imageUrl"></image>
 						<text class="text-jg">{{item.name}}</text>
 					</view>
@@ -27,7 +26,7 @@
 					</swiper>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-js-pan">
+				<view class="view-js-pan" @click="openPassword">
 					<view class="text-jssc">寄售商城</view>
 					<view class="view-hrkq center-style">
 						<text class="text-hrkq">火热开启</text>
@@ -94,7 +93,8 @@
 				</swiper-item>
 			</swiper>
 		</z-paging>
-
+		<oneQueryPrice v-if="ifOneQuery" @close="ifOneQuery=false" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
 	</view>
 </template>
 
@@ -114,6 +114,7 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import { finishedOrderDetail } from '@/api/order/order.js';
+	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue'
 
 	const instance = getCurrentInstance().proxy;
 	const query = uni.createSelectorQuery().in(instance);
@@ -128,12 +129,38 @@
 	const platform = ref('');
 	const screenWidth = ref('');
 
+	//问候语
 	const helloStr = ref('');
 
-	const topValue = ref(0);
-	const heightValue = ref(0);
-	const canScroll = ref(false);
+	//寄售仓库
+	const ifPassword = ref(false);
+	const consignDayKList = ref([]);
+	const openPassword = () => {
+		if (!ifLogin.value) {
+			uni.showToast({
+				title: '请先登录',
+				icon: 'none'
+			})
+			return
+		}
+		ifPassword.value = true;
+	}
+	const clickJumpJsPan = () => {
 
+		let item = consignDayKList.value[0];
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+		})
+	}
+
+
+	//金刚页
+	//寻号配号相关参数
+
+	const searchTimes = ref(0);
+	const searchLoginTimes = ref(0);
+	const oneKeyTimes = ref(0);
+	const ifOneQuery = ref(false);
 	const jingangList = ref([
 		{ name: '一键查价', imageUrl: '/static/images/firstIndex/yjcj.png' },
 		{ name: '一键配号', imageUrl: '/static/images/firstIndex/yjph.png' },
@@ -152,6 +179,8 @@
 	const selectSecondStyle = ref({});
 	const ifClickCheck = ref(false);
 	const firstPageBuySellRefs = ref([]);
+	const topValue = ref(0);
+	const canScroll = ref(false);
 	const setFirstPageBuySellRef = (el, index) => {
 		if (el) {
 			firstPageBuySellRefs.value[index] = el
@@ -233,29 +262,22 @@
 	}
 
 	const scrollMethod = (e) => {
-		if (e.detail.scrollTop >= (topValue.value - heightValue.value) && !canScroll.value) {
+		if (e.detail.scrollTop >= topValue.value && !canScroll.value) {
 			canScroll.value = true;
 			uni.$emit('setToScroll', true)
 		}
-		if (e.detail.scrollTop < (topValue.value - heightValue.value) && canScroll.value) {
+		if (e.detail.scrollTop < topValue.value && canScroll.value) {
 			canScroll.value = false;
 			uni.$emit('setToScroll', false)
 		}
 	}
-	//寻号配号相关参数
-	const searchTimes = ref(0);
-	const searchLoginTimes = ref(0);
-	const oneKeyTimes = ref(0);
+
 
 	//热点相关参数
 	const banknoteCategoryVOList = ref([]);
 	const souvenirCategoryVOList = ref([]);
 
-	//大盘相关参数
-	const ifShowPan = ref(false);
-	const ifShowJsPan = ref(true);
-	const showPanType = ref(0);
-	const consignDayKList = ref([]);
+
 
 	// 资讯数据
 	const newsList = ref([]);
@@ -271,7 +293,8 @@
 		pagindexRef.value.complete(true);
 	};
 	const pullMethod = () => {
-		console.log('下拉刷新');
+		// console.log('下拉刷新');
+		firstPageBuySellRefs.value[currentSwiperIndex.value].setPull();
 		firstPageBuySellRefs.value[currentSwiperIndex.value].setReload();
 	}
 
@@ -280,7 +303,19 @@
 			url: '/pages/login?jumpType=self'
 		});
 	};
-
+	const oneTouchFindJump = () => {
+		uni.navigateTo({
+			url: '/pages/first/searchNumber/searchNumber'
+		});
+	};
+	const clickJgButton = (index) => {
+		if (index == 0) {
+			ifOneQuery.value = true;
+		}
+		if (index == 2) {
+			oneTouchFindJump();
+		}
+	}
 
 	const loginSuccess = () => {
 		// 设置用户信息
@@ -300,7 +335,7 @@
 		} else if (hour >= 22 || hour < 6) {
 			helloStr.value = '夜深了！';
 		}
-		console.log('-------------helloStr.value: ', helloStr.value);
+		// console.log('-------------helloStr.value: ', helloStr.value);
 	};
 	const initData = () => {
 		getHello();
@@ -324,13 +359,6 @@
 		getNoticeTop().then(res => {
 			newsList.value = res.data;
 		});
-		getAudit().then(res => {
-			ifShowPan.value = res.data;
-			// #ifdef APP-HARMONY
-			ifShowPan.value = true;
-			// #endif
-			console.log("ifShowPan.value: " + JSON.stringify(ifShowPan.value));
-		});
 		getHotList().then(res => {
 			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
 			let tempList = res.data.souvenirCategoryVOList || [];
@@ -349,18 +377,13 @@
 	});
 	onMounted(() => {
 		query
-			.select("#touId")
-			.boundingClientRect((data) => {
-				console.log("------------------------------data: " + JSON.stringify(data));
-				heightValue.value = data.height;
-			})
 			.select("#tabId")
 			.boundingClientRect((data) => {
-				console.log("------------------------------data: " + JSON.stringify(data));
+				// console.log("------------------------------data: " + JSON.stringify(data));
 				topValue.value = data.top;
 			})
 			.exec();
-	})
+	});
 </script>
 
 <style scoped lang="scss">
@@ -381,8 +404,6 @@
 		justify-content: space-between;
 	}
 
-
-
 	.view-login {
 		width: 100%;
 		height: 100rpx;
@@ -393,11 +414,12 @@
 		background: rgb(0, 0, 0, 0.5);
 		position: fixed;
 		bottom: 150rpx;
+		// bottom: 0;
 		left: 0;
+		z-index: 100;
 		font-family: PingFangSC, PingFang SC;
 
 		.login-label {
-			font-family: PingFangSC, PingFang SC;
 			color: #FFFFFF;
 			font-weight: 500;
 			background: #FFC400;
@@ -417,6 +439,7 @@
 		}
 	}
 
+
 	.paging-style {
 		width: 100vw;
 		height: 100vh;
@@ -425,7 +448,8 @@
 		overflow-y: auto;
 		font-family: PingFangSC, PingFang SC;
 		background: #F8F8F8;
-		padding-top: 88rpx;
+		// padding-top: 88rpx;
+		position: relative;
 
 		.view-zw {
 			width: 100vw;
@@ -436,13 +460,16 @@
 			left: 0;
 		}
 
+
 		.view-header {
 			width: 100vw;
-			padding: 24rpx 28rpx 45rpx;
+			padding: 112rpx 28rpx 0;
 			display: flex;
 			flex-direction: column;
 			background: #FFFFFF;
 			// border: 1rpx solid red;
+
+
 
 			.view-hello {
 				font-weight: 500;
@@ -711,7 +738,7 @@
 			z-index: 10;
 			width: 100vw;
 			overflow-x: hidden;
-			// border: 1rpx solid;
+
 
 
 			.deal-info-header {
@@ -719,23 +746,31 @@
 				font-weight: 400;
 				font-size: 26rpx;
 				color: #ABABAB;
-				padding: 20rpx 66rpx 20rpx 48rpx;
+				padding: 20rpx 0;
 				background: #F8F8F8;
+				margin-left: 28rpx;
+				margin-right: 28rpx;
 
 				.name-col {
-					width: calc(50% + 40rpx);
+					padding-left: 30rpx;
+					width: 50%;
 				}
 
 				.count-col {
-					flex: 1;
+					width: 25%;
+					text-align: center;
 				}
 
-				.price-col {}
+				.price-col {
+					width: 25%;
+					text-align: center;
+				}
 			}
 
 			.menu-panel {
 				background: linear-gradient(180deg, #fff 0%, #F9F8F7 100%);
 				width: 100%;
+				padding-top: 60rpx;
 
 				.sub-tab-menu {
 					display: flex;

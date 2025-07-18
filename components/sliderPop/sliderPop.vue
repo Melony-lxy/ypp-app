@@ -53,6 +53,7 @@
 		uni.createSelectorQuery()
 			.selectAll("#lightId, #darkId")
 			.boundingClientRect((data) => {
+				console.log("------------------------------data: " + JSON.stringify(data));
 				if (data && data.length >= 2) {
 					const lightElement = data[0];
 					const darkElement = data[1];

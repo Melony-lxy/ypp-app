@@ -40,6 +40,9 @@
 	}
 
 	const queryList = async (pageNo, pageSize) => {
+		uni.showLoading({
+			title: '加载中'
+		})
 		let params = {
 			pageNum: pageNo,
 			pageSize: pageSize,

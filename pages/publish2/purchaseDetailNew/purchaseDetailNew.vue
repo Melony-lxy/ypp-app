@@ -14,8 +14,8 @@
 			<view class="section-card" style=" padding-bottom: 32rpx;">
 				<input class="input-spmc" type="text" :disabled="operateType==='update'" v-model="formData.productName" placeholder="请输入商品名称" placeholder-style="font-size:28rpx;">
 			</view>
-
 			<template v-if="[2,16].includes(orderType) && (tabCategoryType === 'paper_money')&& ['dc2456b4c0c246eeadfa8161e394f93a','dc2456b4c0c246eeadfa8161e394f94a'].includes(formData.productCategoryId)">
+
 				<view class=" section-card" style="padding-bottom: 32rpx;" v-if="orderType===2">
 					<view class="mark-header">
 						<view>标签</view>
@@ -27,7 +27,7 @@
 						<image src="/static/images/information/noData.png" />
 						<view>暂无信息</view>
 					</view>
-					<view v-else class="mark-desc">{{ markInfo }}</view>
+					<view class="mark-desc">{{ markInfo }}</view>
 				</view>
 				<view class="section-card" v-if="_markInfo || markInfo">
 					<view class="title-h1">发布求购冠号详情</view>
@@ -413,7 +413,7 @@
 	const markDom = ref(null)
 	const _markInfo = ref('')
 	const markInfo = computed(() => {
-		console.log("selectTagsList.value: " + JSON.stringify(selectTagsList.value));
+		console.log("------------------selectTagsList.value: " + JSON.stringify(selectTagsList.value));
 		return selectTagsList.value.map(item => item.name).join('、')
 	})
 
@@ -865,7 +865,7 @@
 	const getPurchaseDetailHandle = async (id) => {
 		uni.showLoading({ title: '' })
 		const res = await getPurchaseDetail(id)
-		console.log("res: " + JSON.stringify(res));
+		// console.log("res: " + JSON.stringify(res));
 		fininshedLoading.value = true
 		uni.hideLoading()
 		const data = res.data
@@ -882,6 +882,9 @@
 		purchaseOrderItemId.value = purchaseOrderItemVOS[0].purchaseOrderItemId
 		tabCategoryType.value = productCategoryType
 		selectTagsList.value = labelInfos
+
+		// tabCategoryType.value = 'paper_money'
+		// console.log("+++++++++++++++++++++++selectTagsList.value: " + JSON.stringify(selectTagsList.value));
 
 		//金币
 		if (productCategoryType === 'gold_coin' || productCategoryType === 'common_coin') {
@@ -951,8 +954,8 @@
 				let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));
 				let mType = e.mType;
 				let consecutiveNumType = e.consecutiveNumType;
-				console.log("selectTagsListTemp: " + JSON.stringify(selectTagsListTemp));
-				console.log("mType: " + JSON.stringify(mType));
+				// console.log("selectTagsListTemp: " + JSON.stringify(selectTagsListTemp));
+				// console.log("mType: " + JSON.stringify(mType));
 				getMark(selectTagsListTemp, mType, consecutiveNumType);
 			}
 		};
@@ -990,7 +993,7 @@
 			_tradingMarginRatio.value = 10
 			dealBondList.value = [{ name: '需要保证金', value: true }]
 			const _grailCategoryDTO = JSON.parse(decodeURIComponent(e.panPublishVo))
-			console.log(_grailCategoryDTO)
+			// console.log(_grailCategoryDTO)
 			const c_Map = {
 				'dc2456b4c0c246eeadfa8161e394f93a': '2024龙年贺岁纪念钞',
 				'dc2456b4c0c246eeadfa8161e394f94a': '2025蛇年贺岁纪念钞'
@@ -1009,10 +1012,10 @@
 			normalOtherData.value.unit = _map[consecutiveType]
 			tabCategoryType.value = 'paper_money'
 			grailCategoryDTO.value = _grailCategoryDTO
-			console.log("grailCategoryDTO.value : " + JSON.stringify(grailCategoryDTO.value));
+			// console.log("grailCategoryDTO.value : " + JSON.stringify(grailCategoryDTO.value));
 		};
 		if (operateType.value === 'update') {
-			console.log('进来打包发布更新了');
+			// console.log('进来打包发布更新了');
 			if (orderType.value === 16) {
 				gePublishPanDetailHandle(e.id);
 			} else {

@@ -1,13 +1,13 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :fixed="false" :refresher-enabled="false" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
 			<view class="view-cj" v-if="props.selfTabIndex == 2||props.selfTabIndex == 3">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
 					<view class="top-info">
-						<view class="center-style" style="margin-right: 40rpx;">
+						<view class="view-name">
 							<view class="title">{{ item.productName }}</view>
 							<text v-if="['004'].includes(item.orderSource)" class="purchase-icon">求</text>
 							<text v-if="['001','002','003'].includes(item.orderSource)" class="sales-icon">售</text>
@@ -36,7 +36,7 @@
 				</view>
 			</view>
 			<template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
-				<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="virtualList" @loaded="loadedWaterfalls">
+				<!-- <custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="virtualList" @loaded="loadedWaterfalls">
 					<template v-slot:default="item">
 						<view v-if="props.selfTabIndex == 0" class="view-sp-box" @click="goToProductDetail(item.id)">
 							<view class="view-image-cj">
@@ -84,15 +84,30 @@
 							</view>
 						</view>
 					</template>
-				</custom-waterfalls-flow>
+				</custom-waterfalls-flow> -->
+				<view class="view-pb-cs">
+					<view class="view-left-bx" id="leftId">
+						<view v-for="(item,index) in leftColumnList">
+							<view class="view-image-cj">
+								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
+							</view>
+						</view>
+					</view>
+					<view class="view-right-bx" id="rightId">
+						<view v-for="(item,index) in rightColumnList">
+							<view class="view-image-cj">
+								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
+							</view>
+						</view>
+					</view>
+				</view>
 			</template>
-
 		</z-paging>
 	</view>
 </template>
 
 <script setup>
-	import { ref, computed, watch, onMounted, reactive } from 'vue';
+	import { ref, computed, watch, onMounted, reactive, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
@@ -101,13 +116,15 @@
 	const props = defineProps({
 		selfTabIndex: {
 			type: Number,
-			default: '0',
+			default: 0,
 		}
 	});
 	const pagingBuySell = ref(null);
 	const virtualList = ref([]);
 	const scrollable = ref(false);
-	const ifLoaded = ref(true);
+	const ifLoaded = ref(false);
+
+	const instance = getCurrentInstance().proxy;
 
 
 	//瀑布流
@@ -122,10 +139,7 @@
 
 
 	const queryList = async (pageNo, pageSize) => {
-		if (!ifLoaded.value) {
-			return;
-		}
-		ifLoaded.value = false;
+		// console.log('queryList开始执行。。。。。。。。。。。。。。。。。。。。。。。。。');
 		const params = { pageNum: pageNo, pageSize: pageSize }
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 		if (props.selfTabIndex == 2) params.orderSourceIds = ["002", "003", "004"]
@@ -148,15 +162,20 @@
 				}
 				item.hide = true;
 			})
-			pagingBuySell.value.completeByNoMore(list, !data.hasNext)
+			// console.log('queryList结束执行。。。。。。。。。。。。。。。。。。。。。。。。。');
+			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
+			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+				ifLoaded.value = true;
+				dealNextImage();
+			}
 		} else {
 			pagingBuySell.value.complete([])
 		}
 	}
 
 	const loadedWaterfalls = () => {
-		console.log('加载完毕。。。。。。。。。。。。。。。。。。。。');
-		ifLoaded.value = true;
+		// console.log('加载完毕。。。。。。。。。。。。。。。。。。。。');
+		ifLoaded.value = false;
 	}
 
 	const getNumbersInfo = (item) => {
@@ -195,26 +214,74 @@
 	}
 
 	const setToScroll = (boolVo) => {
-		console.log('boolVo: ', boolVo);
+		// console.log('boolVo: ', boolVo);
 		scrollable.value = boolVo;
 	}
 	const setReload = () => {
-		console.log('----------------------index: ', props.selfTabIndex);
+		// console.log('----------------------index: ', props.selfTabIndex);
 		pagingBuySell.value.reload().then(res => {
 			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-				waterfallsFlowRef.value.refresh();
+				// waterfallsFlowRef.value.refresh();
 			}
 		});
 	}
 	onLoad(() => {
 		uni.$on('setToScroll', setToScroll)
 
-		console.log('----------------------------props.selfTabIndex: ', props.selfTabIndex);
+		// console.log('----------------------------props.selfTabIndex: ', props.selfTabIndex);
 	});
 	onUnload(() => {
 		uni.$off('setToScroll')
 	});
-	defineExpose({ setReload })
+	
+
+
+
+	const leftColumnList = ref([]);
+	const leftColumnListSize = ref(0);
+	const rightColumnList = ref([]);
+	const rightColumnListSize = ref(0);
+
+	const dealNextImage = () => {
+		if (leftColumnListSize.value == 0) {
+			leftColumnListSize.value += 1;
+			leftColumnList.value.push(virtualList.value[0]);
+		} else {
+			const query = uni.createSelectorQuery().in(instance);
+			query
+				.selectAll("#leftId, #rightId")
+				.boundingClientRect((data) => {
+					console.log("--------------data: " + JSON.stringify(data));
+					let leftHeight = Number(data[0].height);
+					let rightHeight = Number(data[1].height);
+					if (leftHeight <= rightHeight) {
+						leftColumnList.value.push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
+						leftColumnListSize.value += 1;
+					} else {
+						rightColumnList.value.push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
+						rightColumnListSize.value += 1;
+					}
+				})
+				.exec();
+		}
+	}
+	//瀑布流
+	const loadMethod = (e) => {
+		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
+			dealNextImage();
+		} else {
+			ifLoaded.value = false;
+		}
+	}
+	const setPull = () => {
+		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+			leftColumnList.value = [];
+			rightColumnList.value = [];
+			leftColumnListSize.value = 0;
+			rightColumnListSize.value = 0;
+		}
+	}
+	defineExpose({ setReload, setPull })
 </script>
 
 <style lang="scss" scoped>
@@ -257,7 +324,7 @@
 				.view-image-cj {
 					width: 100%;
 					border-radius: 12rpx 12rpx 0 0;
-					max-height: 600rpx;
+					max-height: 500rpx;
 					overflow: hidden;
 					display: flex;
 					align-items: end;
@@ -475,35 +542,43 @@
 
 				.top-info {
 					display: flex;
-					justify-content: space-between;
+					// justify-content: space-between;
 					align-items: center;
+					// border: 1rpx solid;
 
+					.view-name {
+						display: flex;
+						align-items: center;
+						width: 50%;
 
-					.title {
-						width: 35vw;
-						margin-right: 10rpx;
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #2C2E3A;
-						overflow: hidden;
-						-webkit-box-orient: vertical;
-						overflow: hidden;
-						text-overflow: ellipsis;
-						display: -webkit-box;
-						-webkit-line-clamp: 1;
+						.title {
+							margin-right: 10rpx;
+							font-weight: 400;
+							font-size: 28rpx;
+							color: #2C2E3A;
+							overflow: hidden;
+							-webkit-box-orient: vertical;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+						}
 					}
 
 					.count {
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #2C2E3A;
-						flex: 1;
+						width: 25%;
+						text-align: center;
 					}
 
 					.price {
 						font-weight: 400;
 						font-size: 30rpx;
 						color: #FF5500;
+						width: 25%;
+						text-align: center;
 					}
 				}
 
@@ -527,5 +602,44 @@
 				}
 			}
 		}
+
+
+		.view-pb-cs {
+			display: flex;
+			align-items: start;
+			justify-content: space-between;
+			width: calc(100vw - 56rpx);
+			// border: 1rpx solid;
+
+			.view-left-bx {
+				width: calc(50vw - 35rpx);
+				// border: 1rpx solid red;
+
+			}
+
+			.view-right-bx {
+				width: calc(50vw - 35rpx);
+				// border: 1rpx solid green;
+			}
+
+			.view-image-cj {
+				width: 100%;
+				border-radius: 12rpx 12rpx 0 0;
+				max-height: 500rpx;
+				overflow: hidden;
+				display: flex;
+				align-items: end;
+				justify-content: center;
+				margin-bottom: 28rpx;
+			}
+
+			.image-sp-ge {
+				width: 100%;
+				overflow-y: hidden;
+				border-radius: 12rpx 12rpx 0 0;
+				background: #FFFFFF;
+			}
+		}
+
 	}
 </style>

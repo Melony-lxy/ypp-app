@@ -47,7 +47,7 @@
 										<image class="img" v-else :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId)" mode="aspectFit"></image>
 									</view>
 									<view class="right-info">
-										<view class="title">{{ item.purchaseOrderInfoVO.productName }}<text v-if="currentPurchaseMenu == 1" class="purchase-icon">求</text></view>
+										<view class="title">{{ item.purchaseOrderInfoVO.productName }}<text class="purchase-icon">求</text></view>
 										<view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">
 											{{ item.purchaseOrderInfoVO.descriptionDetails }}
 										</view>
@@ -74,7 +74,7 @@
 										<image class="img" :src="item.getPublishPackageOrderPageRespDTO.firstItemImageUrl || (item.getPublishPackageOrderPageRespDTO.pictureDetails && item.getPublishPackageOrderPageRespDTO.pictureDetails.split(',')[0])" mode="aspectFit"></image>
 									</view>
 									<view class="right-info">
-										<view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}<text class="sales-icon" v-if="currentPurchaseMenu == 1">售</text></view>
+										<view class="title">{{ item.getPublishPackageOrderPageRespDTO.productName }}<text class="sales-icon" >售</text></view>
 										<view class="desc" v-if="item.getPublishPackageOrderPageRespDTO.descriptionDetails">
 											{{ item.getPublishPackageOrderPageRespDTO.descriptionDetails }}
 										</view>

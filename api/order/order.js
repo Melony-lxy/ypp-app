@@ -365,7 +365,7 @@ export function payWarehouseOrderAmount(data) {
 //支付仓库订单金额
 export function querySelfSystemMessage(data) {
 	return request({
-		url: 'order/order/querySelfSystemMessage',
+		url: '/order/order/querySelfSystemMessage',
 		method: 'post',
 		data: data
 	})
