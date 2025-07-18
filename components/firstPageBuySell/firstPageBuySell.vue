@@ -36,15 +36,14 @@
 				</view>
 			</view>
 			<template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
-				<!-- <custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="virtualList" @loaded="loadedWaterfalls">
-					<template v-slot:default="item">
-						<view v-if="props.selfTabIndex == 0" class="view-sp-box" @click="goToProductDetail(item.id)">
+				<view class="view-pb-cs">
+					<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
+						<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
 							<view class="view-image-cj">
-								<image class="image-sp-ge" :src="item.image" mode="widthFix" />
+								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
 							</view>
-
 							<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-							<view class="text-box">
+							<view class="text-box" v-if="props.selfTabIndex == 0">
 								<view class="text-productname">{{ item.productName }}</view>
 								<view class="guarantee-row">
 									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
@@ -60,13 +59,7 @@
 									<text>{{ item.totalSellingPrice }}</text>
 								</view>
 							</view>
-						</view>
-						<view v-if="props.selfTabIndex == 1" class="view-sp-box" @click="goToProductDetail(item.id)">
-							<view class="view-image-cj">
-								<image class="image-sp-ge" :src="item.image" mode="widthFix" />
-							</view>
-							<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-							<view class="text-box">
+							<view class="text-box" v-if="props.selfTabIndex == 1">
 								<view class="text-productname">{{ item.productName }}</view>
 								<view class="guarantee-row">
 									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
@@ -83,22 +76,6 @@
 								</view>
 							</view>
 						</view>
-					</template>
-				</custom-waterfalls-flow> -->
-				<view class="view-pb-cs">
-					<view class="view-left-bx" id="leftId">
-						<view v-for="(item,index) in leftColumnList">
-							<view class="view-image-cj">
-								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
-							</view>
-						</view>
-					</view>
-					<view class="view-right-bx" id="rightId">
-						<view v-for="(item,index) in rightColumnList">
-							<view class="view-image-cj">
-								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
-							</view>
-						</view>
 					</view>
 				</view>
 			</template>
@@ -113,33 +90,29 @@
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
+	const instance = getCurrentInstance().proxy;
+
 	const props = defineProps({
 		selfTabIndex: {
 			type: Number,
 			default: 0,
 		}
 	});
+
+	//瀑布流
+	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingBuySell = ref(null);
 	const virtualList = ref([]);
 	const scrollable = ref(false);
 	const ifLoaded = ref(false);
-
-	const instance = getCurrentInstance().proxy;
-
-
-	//瀑布流
-	const waterfallsFlowRef = ref(null);
-	const boxStyle = ref({ background: 'none', borderRadius: '0' });
-	const map_identifyType = ref({
-		1: '散钞',
-		2: '标十',
-		3: '标百',
-		4: '多规格'
-	});
-
+	const leftColumnListSize = ref(0);
+	const rightColumnListSize = ref(0);
+	const bigColumnList = ref([
+		[],
+		[]
+	]);
 
 	const queryList = async (pageNo, pageSize) => {
-		// console.log('queryList开始执行。。。。。。。。。。。。。。。。。。。。。。。。。');
 		const params = { pageNum: pageNo, pageSize: pageSize }
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 		if (props.selfTabIndex == 2) params.orderSourceIds = ["002", "003", "004"]
@@ -162,7 +135,6 @@
 				}
 				item.hide = true;
 			})
-			// console.log('queryList结束执行。。。。。。。。。。。。。。。。。。。。。。。。。');
 			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
 			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
 				ifLoaded.value = true;
@@ -173,11 +145,81 @@
 		}
 	}
 
-	const loadedWaterfalls = () => {
-		// console.log('加载完毕。。。。。。。。。。。。。。。。。。。。');
-		ifLoaded.value = false;
+	//计算瀑布流高度并分配图片
+	const dealNextImage = () => {
+		if (leftColumnListSize.value == 0) {
+			leftColumnListSize.value += 1;
+			bigColumnList.value[0].push(virtualList.value[0]);
+		} else {
+			const query = uni.createSelectorQuery().in(instance);
+			query
+				.selectAll("#pbId0, #pbId1")
+				.boundingClientRect((data) => {
+					let leftHeight = Number(data[0].height);
+					let rightHeight = Number(data[1].height);
+					if (leftHeight <= rightHeight) {
+						bigColumnList.value[0].push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
+						leftColumnListSize.value += 1;
+					} else {
+						bigColumnList.value[1].push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
+						rightColumnListSize.value += 1;
+					}
+				})
+				.exec();
+		}
+	}
+	//图片加载完成方法
+	const loadMethod = (e) => {
+		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
+			dealNextImage();
+		} else {
+			ifLoaded.value = false;
+		}
+	}
+	//设置z-paging列表是否可以滚动
+	const setToScroll = (boolVo) => {
+		scrollable.value = boolVo;
+	}
+	//设置下拉刷新
+	const setReload = () => {
+		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+			bigColumnList.value = [
+				[],
+				[]
+			];
+			leftColumnListSize.value = 0;
+			rightColumnListSize.value = 0;
+		}
+		pagingBuySell.value.reload();
 	}
 
+
+	const goToProductDetail = (id) => {
+		if (props.selfTabIndex == 0) {
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/index?id=${id}`
+			})
+		} else if (props.selfTabIndex == 1) {
+			uni.navigateTo({
+				url: `/pages/publish/goodsDetail/purchaseIndex?id=${id}`
+			})
+		}
+
+	};
+	const goToDetail = (item) => {
+		const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus, orderSource } = item
+		let url = '';
+		if (props.tabValue == 0) {
+			if (orderSource === '002' || orderSource === '003') {
+				url = `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}`
+			} else if (orderSource === '004') {
+				url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderCode=${orderCode}`
+			}
+		} else {
+			url = `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
+		}
+		uni.navigateTo({ url })
+	}
 	const getNumbersInfo = (item) => {
 		const { crownNumbers = [], labelInfos = '' } = item
 		let numbers = ''
@@ -198,90 +240,15 @@
 		}
 	}
 
-	const goToDetail = (item) => {
-		const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus, orderSource } = item
-		let url = '';
-		if (props.tabValue == 0) {
-			if (orderSource === '002' || orderSource === '003') {
-				url = `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}`
-			} else if (orderSource === '004') {
-				url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderCode=${orderCode}`
-			}
-		} else {
-			url = `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
-		}
-		uni.navigateTo({ url })
-	}
 
-	const setToScroll = (boolVo) => {
-		// console.log('boolVo: ', boolVo);
-		scrollable.value = boolVo;
-	}
-	const setReload = () => {
-		// console.log('----------------------index: ', props.selfTabIndex);
-		pagingBuySell.value.reload().then(res => {
-			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-				// waterfallsFlowRef.value.refresh();
-			}
-		});
-	}
 	onLoad(() => {
 		uni.$on('setToScroll', setToScroll)
-
-		// console.log('----------------------------props.selfTabIndex: ', props.selfTabIndex);
 	});
 	onUnload(() => {
 		uni.$off('setToScroll')
 	});
-	
 
-
-
-	const leftColumnList = ref([]);
-	const leftColumnListSize = ref(0);
-	const rightColumnList = ref([]);
-	const rightColumnListSize = ref(0);
-
-	const dealNextImage = () => {
-		if (leftColumnListSize.value == 0) {
-			leftColumnListSize.value += 1;
-			leftColumnList.value.push(virtualList.value[0]);
-		} else {
-			const query = uni.createSelectorQuery().in(instance);
-			query
-				.selectAll("#leftId, #rightId")
-				.boundingClientRect((data) => {
-					console.log("--------------data: " + JSON.stringify(data));
-					let leftHeight = Number(data[0].height);
-					let rightHeight = Number(data[1].height);
-					if (leftHeight <= rightHeight) {
-						leftColumnList.value.push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
-						leftColumnListSize.value += 1;
-					} else {
-						rightColumnList.value.push(virtualList.value[leftColumnListSize.value + rightColumnListSize.value]);
-						rightColumnListSize.value += 1;
-					}
-				})
-				.exec();
-		}
-	}
-	//瀑布流
-	const loadMethod = (e) => {
-		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
-			dealNextImage();
-		} else {
-			ifLoaded.value = false;
-		}
-	}
-	const setPull = () => {
-		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-			leftColumnList.value = [];
-			rightColumnList.value = [];
-			leftColumnListSize.value = 0;
-			rightColumnListSize.value = 0;
-		}
-	}
-	defineExpose({ setReload, setPull })
+	defineExpose({ setReload })
 </script>
 
 <style lang="scss" scoped>
@@ -307,143 +274,13 @@
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
-
-
-		.view-list-box {
-			padding: 12rpx 28rpx 0 20rpx;
-			overflow-x: visible;
-
-			.view-sp-box {
-				height: auto;
-				margin-bottom: 20rpx;
-				display: flex;
-				flex-direction: column;
-				position: relative;
-				padding-left: 6rpx;
-
-				.view-image-cj {
-					width: 100%;
-					border-radius: 12rpx 12rpx 0 0;
-					max-height: 500rpx;
-					overflow: hidden;
-					display: flex;
-					align-items: end;
-					justify-content: center;
-					// border: 1rpx solid;
-				}
-
-				.image-sp-ge {
-					width: 100%;
-					overflow-y: hidden;
-					border-radius: 12rpx 12rpx 0 0;
-					background: #FFFFFF;
-				}
-
-				.chao-mark {
-					height: 34rpx;
-					padding: 0 14rpx;
-					background: #5C97E0;
-					border-radius: 0 100rpx 100rpx 0;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					font-weight: 600;
-					font-size: 22rpx;
-					color: #FFFFFF;
-					line-height: 22rpx;
-					position: absolute;
-					top: 24rpx;
-					left: 0;
-					z-index: 2;
-
-					&:after {
-						content: '';
-						width: 0;
-						height: 0;
-						position: absolute;
-						left: 0px;
-						bottom: -7rpx;
-						z-index: 1;
-
-						border-top: 4rpx solid #3366A5;
-						border-right: 4rpx solid transparent;
-						border-bottom: 4rpx solid transparent;
-						border-left: 4rpx solid #3366A5;
-						transform: rotate(90deg);
-					}
-
-				}
-
-				.text-box {
-					background: #FFFFFF;
-					border-radius: 0 0 12rpx 12rpx;
-					padding: 24rpx 16rpx;
-
-					.text-productname {
-						font-weight: 500;
-						font-size: 30rpx;
-						color: #2C2E3A;
-						line-height: 30rpx;
-					}
-
-					.guarantee-row {
-						display: flex;
-						align-items: center;
-						column-gap: 8rpx;
-						margin-top: 16rpx;
-
-						.zan-icon {
-							width: 28rpx;
-							height: 28rpx;
-							flex-grow: 0;
-							flex-shrink: 0;
-						}
-
-						.text-desc {
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #656565;
-							line-height: 28rpx;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-						}
-					}
-
-					.detail-row {
-						display: flex;
-						align-items: center;
-						justify-content: space-between;
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						line-height: 24rpx;
-						margin-top: 20rpx;
-					}
-
-					.price-total-row {
-						font-weight: 600;
-						font-size: 34rpx;
-						color: #FF5500;
-						line-height: 34rpx;
-						margin-top: 16rpx;
-
-						.text-yang {
-							font-size: 24rpx;
-							line-height: 24rpx;
-						}
-					}
-				}
-			}
-		}
+		// padding: 0 28rpx;
 
 		.view-cj {
 			background: #FFFFFF;
 			border-radius: 12rpx;
-			// margin: 0 28rpx 20rpx;
 			padding: 20rpx;
+			margin: 0 28rpx;
 
 			.item-row {
 				padding: 24rpx 0;
@@ -609,37 +446,135 @@
 			align-items: start;
 			justify-content: space-between;
 			width: calc(100vw - 56rpx);
-			// border: 1rpx solid;
+			overflow-x: visible;
+			margin: 0 28rpx;
 
-			.view-left-bx {
+			.view-left-right-bx {
 				width: calc(50vw - 35rpx);
-				// border: 1rpx solid red;
 
-			}
+				.view-sp-box {
+					height: auto;
+					margin-bottom: 20rpx;
+					display: flex;
+					flex-direction: column;
+					position: relative;
 
-			.view-right-bx {
-				width: calc(50vw - 35rpx);
-				// border: 1rpx solid green;
-			}
+					.view-image-cj {
+						width: 100%;
+						border-radius: 12rpx 12rpx 0 0;
+						max-height: 500rpx;
+						overflow: hidden;
+						display: flex;
+						align-items: end;
+						justify-content: center;
 
-			.view-image-cj {
-				width: 100%;
-				border-radius: 12rpx 12rpx 0 0;
-				max-height: 500rpx;
-				overflow: hidden;
-				display: flex;
-				align-items: end;
-				justify-content: center;
-				margin-bottom: 28rpx;
-			}
+						.image-sp-ge {
+							width: 100%;
+							overflow-y: hidden;
+							border-radius: 12rpx 12rpx 0 0;
+							background: #FFFFFF;
+						}
+					}
 
-			.image-sp-ge {
-				width: 100%;
-				overflow-y: hidden;
-				border-radius: 12rpx 12rpx 0 0;
-				background: #FFFFFF;
+
+					.chao-mark {
+						height: 34rpx;
+						padding: 0 14rpx;
+						background: #5C97E0;
+						border-radius: 0 100rpx 100rpx 0;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 600;
+						font-size: 22rpx;
+						color: #FFFFFF;
+						line-height: 22rpx;
+						position: absolute;
+						top: 24rpx;
+						left: -6rpx;
+						z-index: 2;
+
+						&:after {
+							content: '';
+							width: 0;
+							height: 0;
+							position: absolute;
+							left: 0px;
+							bottom: -7rpx;
+							z-index: 1;
+							border-top: 4rpx solid #3366A5;
+							border-right: 4rpx solid transparent;
+							border-bottom: 4rpx solid transparent;
+							border-left: 4rpx solid #3366A5;
+							transform: rotate(90deg);
+						}
+
+					}
+
+					.text-box {
+						background: #FFFFFF;
+						border-radius: 0 0 12rpx 12rpx;
+						padding: 24rpx 16rpx;
+
+						.text-productname {
+							font-weight: 500;
+							font-size: 30rpx;
+							color: #2C2E3A;
+							line-height: 30rpx;
+						}
+
+						.guarantee-row {
+							display: flex;
+							align-items: center;
+							column-gap: 8rpx;
+							margin-top: 16rpx;
+
+							.zan-icon {
+								width: 28rpx;
+								height: 28rpx;
+								flex-grow: 0;
+								flex-shrink: 0;
+							}
+
+							.text-desc {
+								font-weight: 400;
+								font-size: 28rpx;
+								color: #656565;
+								line-height: 28rpx;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								display: -webkit-box;
+								-webkit-line-clamp: 1;
+								-webkit-box-orient: vertical;
+							}
+						}
+
+						.detail-row {
+							display: flex;
+							align-items: center;
+							justify-content: space-between;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
+							margin-top: 20rpx;
+						}
+
+						.price-total-row {
+							font-weight: 600;
+							font-size: 34rpx;
+							color: #FF5500;
+							line-height: 34rpx;
+							margin-top: 16rpx;
+
+							.text-yang {
+								font-size: 24rpx;
+								line-height: 24rpx;
+							}
+						}
+					}
+				}
 			}
 		}
-
 	}
 </style>

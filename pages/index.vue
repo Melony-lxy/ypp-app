@@ -87,8 +87,8 @@
 				</view>
 			</view>
 
-			<swiper style="width: calc(100vw - 56rpx);margin: 0 28rpx; height: calc(100vh - 88rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentSwiperIndex">
-				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList" :key="indexSwiper">
+			<swiper style="width: 100vw; height: calc(100vh - 88rpx); overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentSwiperIndex">
+				<swiper-item v-for="(itemSwiper,indexSwiper) in tabList" :key="indexSwiper">
 					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
 				</swiper-item>
 			</swiper>
@@ -117,7 +117,7 @@
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue'
 
 	const instance = getCurrentInstance().proxy;
-	const query = uni.createSelectorQuery().in(instance);
+
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -294,7 +294,6 @@
 	};
 	const pullMethod = () => {
 		// console.log('下拉刷新');
-		firstPageBuySellRefs.value[currentSwiperIndex.value].setPull();
 		firstPageBuySellRefs.value[currentSwiperIndex.value].setReload();
 	}
 
@@ -376,6 +375,7 @@
 		initData();
 	});
 	onMounted(() => {
+		const query = uni.createSelectorQuery().in(instance);
 		query
 			.select("#tabId")
 			.boundingClientRect((data) => {
@@ -738,8 +738,7 @@
 			z-index: 10;
 			width: 100vw;
 			overflow-x: hidden;
-
-
+			background: #F8F8F8;
 
 			.deal-info-header {
 				display: flex;
