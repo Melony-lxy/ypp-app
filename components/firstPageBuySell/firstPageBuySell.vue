@@ -4,7 +4,21 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-cj" v-if="props.selfTabIndex == 2||props.selfTabIndex == 3">
+			<template #top>
+				<view v-if="props.selfTabIndex==2">
+					<view class="view-second-menu">
+						<view v-for="(item, i) in subSecondTabMenu" @click="secondTabChange(i)">
+							<text :class="currentSecondTabIndex === i?'text-munu-select':'text-munu-unselect'">{{ item }}</text>
+						</view>
+					</view>
+					<view class="deal-info-header">
+						<view class="name-col">名称</view>
+						<view class="count-col">数量</view>
+						<view class="price-col">单价</view>
+					</view>
+				</view>
+			</template>
+			<view class="view-cj" v-if="props.selfTabIndex == 2">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
 					<view class="top-info">
 						<view class="view-name">
@@ -99,6 +113,13 @@
 		}
 	});
 
+	const subSecondTabMenu = ref(['发布成交', '配号成交']);
+	const currentSecondTabIndex = ref(0);
+	const secondTabChange = (i) => {
+		currentSecondTabIndex.value = i;
+		pagingBuySell.value.reload();
+	}
+
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingBuySell = ref(null);
@@ -115,13 +136,18 @@
 	const queryList = async (pageNo, pageSize) => {
 		const params = { pageNum: pageNo, pageSize: pageSize }
 		if (props.selfTabIndex == 0) params.orderStatus = 0
-		if (props.selfTabIndex == 2) params.orderSourceIds = ["002", "003", "004"]
-		if (props.selfTabIndex == 3) params.orderSourceIds = ["001"]
+		if (props.selfTabIndex == 2) {
+			if (currentSecondTabIndex.value == 0) {
+				params.orderSourceIds = ["002", "003", "004"]
+			} else if (currentSecondTabIndex.value == 1) {
+				params.orderSourceIds = ["001"]
+			}
+		}
 
 		let res = null;
 		if (props.selfTabIndex == 0) res = await myPublishList(params);
 		if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
-		if (props.selfTabIndex == 2 || props.selfTabIndex == 3) res = await finishedOrderDetail(params);
+		if (props.selfTabIndex == 2) res = await finishedOrderDetail(params);
 
 		if (res.code == 200) {
 			const data = res.data
@@ -129,11 +155,9 @@
 			list.forEach(item => {
 				if (props.selfTabIndex == 0) {
 					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-				}
-				if (props.selfTabIndex == 1) {
+				} else if (props.selfTabIndex == 1) {
 					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
 				}
-				item.hide = true;
 			})
 			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
 			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
@@ -270,11 +294,61 @@
 	}
 
 	.view-page {
-		height: calc(100vh - 88rpx);
+		height: calc(100vh - 182rpx);
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
-		// padding: 0 28rpx;
+
+		.view-second-menu {
+			display: flex;
+			align-items: center;
+			padding: 10rpx 28rpx;
+			border-top: 2rpx solid rgba(171, 171, 171, 0.2);
+			border-bottom: 2rpx solid rgba(171, 171, 171, 0.2);
+			column-gap: 40rpx;
+			background: #F8F8F8;
+
+			.text-munu-select {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 32rpx;
+			}
+
+			.text-munu-unselect {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 30rpx;
+			}
+		}
+
+		.deal-info-header {
+			display: flex;
+			font-weight: 400;
+			font-size: 26rpx;
+			color: #ABABAB;
+			padding: 20rpx 0;
+			background: #F8F8F8;
+			margin-left: 28rpx;
+			margin-right: 28rpx;
+			background: #F8F8F8;
+
+			.name-col {
+				padding-left: 30rpx;
+				width: 50%;
+			}
+
+			.count-col {
+				width: 25%;
+				text-align: center;
+			}
+
+			.price-col {
+				width: 25%;
+				text-align: center;
+			}
+		}
 
 		.view-cj {
 			background: #FFFFFF;

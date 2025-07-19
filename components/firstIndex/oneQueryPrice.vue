@@ -5,9 +5,13 @@
 			<view class="view-chajia-pop">
 				<view class="popup-header">
 					<text class="text-title">一键查价</text>
-					<image @click="closePopup" class="image-cha" src="/static/images/head/close_grey.png"></image>
+					<image @click="oneTouchSearchPop.close()" class="image-cha" src="/static/images/head/close_grey.png"></image>
 				</view>
-				<view class="text-tishi">选择模式</view>
+				<view class="view-tiishi">
+					<view class="text-tishi">选择模式</view>
+					<view class="text-cishu">(今日剩余{{props.oneQueryTimes}}次)</view>
+				</view>
+
 				<view class="mode-panel">
 					<view class="mode-cell" @tap="handleInput">
 						<image class="icon" src="/static/images/home/input-icon.png"></image>
@@ -24,7 +28,7 @@
 		<uni-popup ref="loginPopRef" type="center" @change="searchPopChange">
 			<view class="view-login-pop">
 				<image class="image-login" src="/static/images/first/goon_shibie.png"></image>
-				<image @click="closeLoginPop" class="image-cha-white" src="/static/images/first/guanbi_white.png"></image>
+				<image @click="loginPopRef.close()" class="image-cha-white" src="/static/images/first/guanbi_white.png"></image>
 				<view class="view-button-login" @click="jmupPopToLogin"></view>
 			</view>
 		</uni-popup>
@@ -37,6 +41,21 @@
 
 	const emit = defineEmits(['close']);
 
+	const props = defineProps({
+		oneQueryTimes: {
+			type: Number,
+			default: 0,
+		},
+		popType: {
+			type: String,
+			default: 'query',
+		},
+		platform: {
+			type: String,
+			default: '',
+		}
+	});
+
 	const oneTouchSearchPop = ref(null);
 	const loginPopRef = ref(null);
 
@@ -45,16 +64,87 @@
 		if (!e.show) {
 			emit('close');
 		};
-	}
+	};
+
+	const jmupPopToLogin = () => {
+		loginPopRef.value.close();
+		uni.navigateTo({
+			url: '/pages/login?jumpType=self'
+		});
+	};
+
+	const handleInput = () => {
+		oneTouchSearchPop.value.close();
+		uni.navigateTo({
+			url: '/pages/first/input/index'
+		});
+	};
+
+	const handlePhoto = async () => {
+		try {
+			oneTouchSearchPop.value.close();
+			// 选择图片
+			const chooseRes = await uni.chooseImage({
+				count: 1,
+				sizeType: ['original'],
+				sourceType: ['album', 'camera']
+			});
+
+			// 根据平台判断是否需要压缩
+			let finalImagePath;
+			if (props.platform === 'ios') {
+				// iOS 平台进行压缩
+				const compressRes = await uni.compressImage({
+					src: chooseRes.tempFilePaths[0],
+					quality: 60
+				});
+				finalImagePath = compressRes.tempFilePath;
+			} else {
+				// 安卓平台使用原图
+				finalImagePath = chooseRes.tempFilePaths[0];
+			}
+
+			uni.showLoading({ title: '加载中' });
+
+			// 上传并识别
+			const url = await uploadToCloud(finalImagePath);
+			const classifyRes = await classify(url);
+
+			const productCategoryId = classifyRes.data.level3Id;
+			const productName = classifyRes.data.level3;
+
+			let objTemp = {
+				productCategoryId: productCategoryId,
+				productName: productName,
+				url: url,
+				finalImagePath: finalImagePath
+			}
+			let objStr = encodeURIComponent(JSON.stringify(objTemp));
+			// 跳转页面
+			uni.navigateTo({
+				url: `/pages/first/photo/index?objStr=${objStr}`
+			});
+
+		} catch (error) {
+			console.error('处理图片失败：', error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
+
 
 	onMounted(() => {
-		oneTouchSearchPop.value.open();
-		// loginPopRef.value.open();
+		if (props.popType === 'query') {
+			oneTouchSearchPop.value.open();
+		} else if (props.popType === 'login') {
+			loginPopRef.value.open();
+		}
 	})
 </script>
 
 <style scoped lang="scss">
 	.page-one-price {
+		font-family: PingFangSC, PingFang SC;
 
 		.view-chajia-pop {
 			width: 100vw;
@@ -76,8 +166,6 @@
 					font-size: 28rpx;
 					color: #656565;
 					line-height: 28rpx;
-					text-align: left;
-					font-style: normal;
 				}
 
 				.image-cha {
@@ -88,16 +176,29 @@
 				}
 			}
 
-			.text-tishi {
-				display: block;
+			.view-tiishi {
+				display: flex;
+				align-items: center;
 				margin-top: 34rpx;
-				margin-left: 28rpx;
-				margin: 34rpx 28rpx 20rpx;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
+				margin-bottom: 20rpx;
+
+				.text-tishi {
+					margin-left: 28rpx;
+					// margin: 34rpx 28rpx 20rpx;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #ABABAB;
+					line-height: 28rpx;
+				}
+
+				.text-cishu {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #FF5500;
+					line-height: 24rpx;
+				}
 			}
+
 
 			.mode-panel {
 				display: flex;
@@ -129,63 +230,6 @@
 					}
 				}
 			}
-		}
-
-		.view-popup {
-			width: 100vw;
-			height: 574rpx;
-			background: #F8F8F8;
-			border-radius: 20rpx 20rpx 0rpx 0rpx;
-			display: flex;
-			flex-direction: column;
-
-			.popup-header {
-				display: flex;
-				align-items: center;
-				margin-top: 34rpx;
-				margin-left: 348rpx;
-
-				.text-title {
-					font-weight: 600;
-					font-size: 28rpx;
-					color: #656565;
-					line-height: 28rpx;
-					text-align: left;
-					font-style: normal;
-				}
-
-				.image-cha {
-					width: 34rpx;
-					height: 34rpx;
-					margin-left: 270rpx;
-				}
-			}
-
-			.text-tishi {
-				display: block;
-				margin-top: 34rpx;
-				margin-left: 28rpx;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-				text-align: left;
-				font-style: normal;
-			}
-
-			.popup-content {
-				display: flex;
-				flex-direction: row;
-				margin-top: 30rpx;
-
-				.image-cha {
-					display: block;
-					width: 336rpx;
-					height: 276rpx;
-					margin-left: 25rpx;
-				}
-			}
-
 		}
 
 		.view-login-pop {
