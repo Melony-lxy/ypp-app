@@ -279,14 +279,7 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	onLoad(() => {
-		uni.$on('setToScroll', setToScroll)
-	});
-	onUnload(() => {
-		uni.$off('setToScroll')
-	});
-
-	defineExpose({ setReload })
+	defineExpose({ setReload, setToScroll })
 </script>
 
 <style lang="scss" scoped>

@@ -202,24 +202,23 @@
 		pagindexRef.value.complete(true);
 	};
 	const pullMethod = () => {
-		// console.log('下拉刷新');
 		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
 	}
 
 	const scrollMethod = (e) => {
-		if (Math.round(e.detail.scrollTop) >= Math.round(topValue.value) && !canScroll.value) {
+		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
 			canScroll.value = true;
-			uni.$emit('setToScroll', true)
+			firstPageBuySellRefs.value[0].setToScroll(true);
+			firstPageBuySellRefs.value[1].setToScroll(true);
+			firstPageBuySellRefs.value[2].setToScroll(true);
 		}
-		if (Math.round(e.detail.scrollTop) < Math.round(topValue.value) && canScroll.value) {
+		if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
 			canScroll.value = false;
-			uni.$emit('setToScroll', false)
+			firstPageBuySellRefs.value[0].setToScroll(false);
+			firstPageBuySellRefs.value[1].setToScroll(false);
+			firstPageBuySellRefs.value[2].setToScroll(false);
 		}
 	}
-
-	//热点相关参数
-	const banknoteCategoryVOList = ref([]);
-	const souvenirCategoryVOList = ref([]);
 
 	// 资讯数据
 	const newsList = ref([]);
@@ -239,6 +238,11 @@
 			url: '/pages/first/searchNumber/searchNumber'
 		});
 	};
+
+	//热点相关参数
+	const banknoteCategoryVOList = ref([]);
+	const souvenirCategoryVOList = ref([]);
+
 	const goToHot = (item, moneyType) => {
 		let url = ``;
 		if (moneyType === 'banknote') {
@@ -338,7 +342,6 @@
 	}
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
-		deviceId.value = systemInfo.deviceId;
 		deviceId.value = systemInfo.deviceId;
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;

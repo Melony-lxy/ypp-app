@@ -608,7 +608,7 @@
 	});
 	onUnload(() => {
 		// console.log('调用onUnload方法')
-		uni.$off('reloadDiscussList')
+		uni.$off('reloadDiscussList', reloadPageDiscuss)
 	});
 </script>
 

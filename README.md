@@ -62,8 +62,80 @@ await new Promise(resolve => setTimeout(resolve, 5000));
 
 
 
-deleteNumberCount
 
-saleNumberCount
+```javascript
+//接口调用
+// const queryList = (pageNo, pageSize) => {
+// 	if (tabType.value === 1) {
+// 		let params = {
+// 			orderStatus: 0,
+// 			pageNum: pageNo,
+// 			pageSize: pageSize
+// 		}
+// 		publishOrderMe(params).then((res) => {
+// 			const newItems = res.data.rows;
+// 			newItems.forEach(item => {
+// 				item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+// 				item.hide = true;
+// 			});
+// 			if (res.data.hasNext) {
+// 				pagingMine.value.completeByNoMore(newItems, false);
+// 			} else {
+// 				pagingMine.value.completeByNoMore(newItems, true);
+// 			}
+// 		}).catch(res => {
+// 			pagingMine.value.complete(false)
+// 		}).finally(() => {
 
-selectTail8Count
+// 		})
+// 	} else {
+// 		let params = {
+// 			pageNum: pageNo,
+// 			pageSize: pageSize
+// 		}
+// 		purchaseOrderPage(params).then((res) => {
+// 			const newItems = res.data.rows;
+// 			newItems.forEach(item => {
+// 				item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+// 				item.hide = true;
+// 			});
+// 			if (res.data.hasNext) {
+// 				pagingMine.value.completeByNoMore(newItems, false);
+// 			} else {
+// 				pagingMine.value.completeByNoMore(newItems, true);
+// 			}
+// 		}).catch(res => {
+// 			pagingMine.value.complete(false)
+// 		}).finally(() => {
+
+// 		})
+// 	}
+
+// };
+```
+
+
+
+
+```javascript
+const queryList = async (pageNo, pageSize) => {
+	currentPageNo.value = pageNo
+	let params = {
+		pageNum: pageNo,
+		pageSize,
+		userId: otherUserId.value
+	}
+	if (!otherUserId.value) return
+	if (currentTabIndex === 0) params.orderStatus = 0
+	const _ajaxMap = {
+		0: myPublishList,
+		1: getPurchaseOrderList,
+	}
+	const _ajaxUrl = _ajaxMap[currentTabIndex.value]
+	const res = await _ajaxUrl(params).catch(res => { paging.value.complete(false) })
+	if (res.code !== 200) return
+	const data = res.data
+	const list = data.rows || []
+	paging.value.complete(list)
+}
+```

@@ -422,9 +422,7 @@
 		{
 			"path": "pages/publish/store/index",
 			"style": {
-				"navigationBarTitleText": "他的店铺",
-				"enablePullDownRefresh": true
-
+				"navigationBarTitleText": "他的店铺"
 			}
 		},
 		{

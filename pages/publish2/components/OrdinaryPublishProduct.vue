@@ -249,7 +249,7 @@
 	});
 
 	onUnload(() => {
-		uni.$off('getCoinInfo')
+		uni.$off('getCoinInfo', dealCoinInfo)
 	})
 
 	const setCoinList = (type, list) => {

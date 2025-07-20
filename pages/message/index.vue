@@ -70,7 +70,7 @@
 		uni.$on('reloadGeShuCountOn', reloadGeShuCount)
 	});
 	onUnload(() => {
-		uni.$off('reloadGeShuCountOn')
+		uni.$off('reloadGeShuCountOn', reloadGeShuCount)
 	});
 </script>
 

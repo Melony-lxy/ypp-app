@@ -526,7 +526,7 @@
 	});
 	onUnload(() => {
 		if (moneyType.value === 'banknote') {
-			uni.$off('reloadGetUserHotTagMethod');
+			uni.$off('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
 	})
 </script>

@@ -1,209 +1,164 @@
 <template>
 	<view>
-		<z-paging class="view-mine" ref="pagingMine" v-model="dataList" :default-page-no="0" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" :auto-clean-list-when-reload="false" :auto-scroll-to-top-when-reload="false">
+		<view class="mine-header-little" id="littleHeaderId" :style="{ opacity: headerOpacity}">
+			<template v-if="headerOpacity>=1">
+				<image class="image-avatar" :src="avatar"></image>
+				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png" @click="jumpUpdateUser"></image>
+				<view class="view-nickname">{{nickName}}</view>
+			</template>
+		</view>
+		<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
+		<z-paging class="view-mine" ref="pagingMine" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
-			<template #loadingMoreNoMore>
-				<customNomore />
-			</template>
-			<view class="mine-header-big">
-				<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
-				<image class="image-avatar" :src="avatar"></image>
-				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
-				<view class="view-nickname">{{nickName}}</view>
-				<view class="view-zshy">赠送会员有效期至:2025-08-01
-					<image class="image-extend-grey" src="/static/images/mine/extend-dark-grey.png"></image>
-				</view>
-			</view>
-			<view class="mine-header-little" v-show="ifLittleHead">
-				<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
-				<image class="image-avatar" :src="avatar"></image>
-				<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png"></image>
-				<view class="view-nickname">{{nickName}}</view>
-			</view>
-			<view class="view-gchy">
-				<image class="image-medal" src="/static/images/mine/medal_image.png"></image>
-				<view class="view-member-1">
-					<image class="image-big-v" src="/static/images/mine/big-v.png"></image>
-					<text class="text-cwhy">{{ifMember?'共创会员码:'+memberNumber:'共创会员'}}</text>
-					<image @click="clickMemberJieshi" class="image-question" src="/static/images/mine/question-mark.png"></image>
-				</view>
-				<view class="view-member-2" @click="toJumpMember">
-					{{ifMember?'立即邀请':'成为共创会员'}}
-					<image class="image-extend-yellow" src="/static/images/mine/extend-dark-yellow.png"></image>
-				</view>
-				<view v-if="!ifMember" class="view-member-3">
-					<image class="image-member-dui" src="/static/images/mine/gouxuan.png"></image>
-					成为共创会员，邀请他人注册，分享发展红利
-				</view>
-				<view v-if="ifMember" class="view-member-4">
-					<view class="view-member-4-little">
-						<view class="view-yyqrs-text" @click="clickInviteList">
-							已邀请人数
-							<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
-						</view>
-						<view class="view-yyqrs-count">{{inviterCount}}</view>
-					</view>
-					<view class="view-member-4-little" style="margin-left: 28rpx;">
-						<view class="view-yyqrs-text" @click="clickPoints">
-							积分
-							<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
-						</view>
-						<view class="view-yyqrs-count">{{rewardPoint}}</view>
+			<view class="view-up-box" id="upId">
+				<view class="mine-header-big" id="bigHeaderId">
+					<image class="image-avatar" :src="avatar"></image>
+					<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png" @click="jumpUpdateUser"></image>
+					<view class="view-nickname">{{nickName}}</view>
+					<view class="view-zshy">赠送会员有效期至:2025-08-01
+						<image class="image-extend-grey" src="/static/images/mine/extend-dark-grey.png"></image>
 					</view>
 				</view>
-			</view>
-			<view class="view-count">
-				<view class="view-zc" @click="clickViewBalance">资产
-					<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
-				</view>
-				<view class="view-count-row1">
-					<view class="view-black">{{totalAmount}}</view>
-					<view class="view-grey">交易金额(元)</view>
-					<view class="view-black" style="margin-left: 20px;">{{totalCount}}</view>
-					<view class="view-grey">交易次数</view>
-				</view>
-				<view class="view-count-row2">
-					<view class="view-wallet-warehouse view-wallet">
-						<view class="text-wdqb">我的钱包</view>
-						<view v-if="isAuthentication" class="text-wsjs">{{ifWalletLook?balanceAmt:'****'}}</view>
-						<view v-else class="text-wsjs">- -</view>
-						<view class="text-zhye">账户余额(元)
-						</view>
-						<view class="view-go-tixian" @click="withdrawalHandle" v-if="isAuthentication">
-							去提现
-							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
-						</view>
-						<view class="view-go-tixian" @click="openPopAuth" v-else>
-							去认证
-							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
-						</view>
+				<view class="view-gchy">
+					<image class="image-medal" src="/static/images/mine/medal_image.png"></image>
+					<view class="view-member-1">
+						<image class="image-big-v" src="/static/images/mine/big-v.png"></image>
+						<text class="text-cwhy">{{ifMember?'共创会员码:'+memberNumber:'共创会员'}}</text>
+						<image @click="clickMemberJieshi" class="image-question" src="/static/images/mine/question-mark.png"></image>
 					</view>
-					<view class="view-wallet-warehouse view-warehouse">
-						<view class="text-wdqb">我的仓库</view>
-						<view class="text-wsjs">{{ifWalletLook?warehouseAssets:'****'}}</view>
-						<view class="text-zhye">总库存估值(元)
-						</view>
-						<view class="view-go-tixian" @click="gotoWarehouse">
-							查看宝贝
-							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
-						</view>
+					<view class="view-member-2" @click="toJumpMember">
+						{{ifMember?'立即邀请':'成为共创会员'}}
+						<image class="image-extend-yellow" src="/static/images/mine/extend-dark-yellow.png"></image>
 					</view>
-				</view>
-				<view class="view-jsck">
-					<view style="display: flex; align-items: flex-end; justify-content: space-between;">
-						<view class="text-jsck">
-							寄售仓库
-							<text class="text-hong-shu" v-if="jsCount&&jsCount>0">{{jsCount}}</text>
-							<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
-						</view>
-						<view class="text-ckbb" v-if="isAuthentication" @click="openPassword">
-							查看仓库
-							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
-						</view>
-						<view class="text-ckbb" v-else @click="openPopAuth">
-							去认证
-							<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
-						</view>
+					<view v-if="!ifMember" class="view-member-3">
+						<image class="image-member-dui" src="/static/images/mine/gouxuan.png"></image>
+						成为共创会员，邀请他人注册，分享发展红利
 					</view>
-					<view style="display: flex; margin-top: 16rpx;">
-						<view style="display: flex; flex-direction: column;">
-							<view v-if="isAuthentication" class="text-kczy-zhi">{{ifWalletLook?amount:'****'}}</view>
-							<view v-else class="text-kczy-zhi">- -</view>
-							<view class="text-kczj">库存总计(元)</view>
-						</view>
-						<view style="display: flex; flex-direction: column; margin-left: 100rpx;" v-if="isAuthentication&&ifWalletLook">
-							<view class="view-up">
-								<image class="image-jt" :src="profitAndLossRate>=0?'/static/images/consignmentWarehouse/up.png':'/static/images/consignmentWarehouse/down.png'"></image>
-								<text :style="{color: profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{profitAndLossAmount}}({{profitAndLossRate>=0?'+':''}}{{profitAndLossRate}}%)</text>
+					<view v-if="ifMember" class="view-member-4">
+						<view class="view-member-4-little">
+							<view class="view-yyqrs-text" @click="clickInviteList">
+								已邀请人数
+								<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
 							</view>
-							<view class="text-jryk">今日盈亏(元)</view>
+							<view class="view-yyqrs-count">{{inviterCount}}</view>
+						</view>
+						<view class="view-member-4-little" style="margin-left: 28rpx;">
+							<view class="view-yyqrs-text" @click="clickPoints">
+								积分
+								<image class="image-extend-yellow" src="/static/images/mine/extend-light-yellow.png"></image>
+							</view>
+							<view class="view-yyqrs-count">{{rewardPoint}}</view>
 						</view>
 					</view>
 				</view>
-			</view>
-			<view class="view-wdjy">
-				<view class="text-wdjy">我的交易</view>
-				<view class="view-box-list">
-					<view class="view-jiayi-little-box" @click="clickJump('/pages/order/myBought/index')">
-						<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
-						我买到的
-						<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
+				<view class="view-count">
+					<view class="view-zc" @click="clickViewBalance">资产
+						<image class="image-eye" :src="ifWalletLook?'/static/images/mine/open-eye.png':'/static/images/mine/close-eye.png'" mode="widthFix"></image>
 					</view>
-					<view class="view-jiayi-little-box" @click="clickJump('/pages/order/mySold/index')">
-						<image class="image-maidao" src="/static/images/mine/maichu.png"></image>
-						我卖出的
-						<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
+					<view class="view-count-row1">
+						<view class="view-black">{{totalAmount}}</view>
+						<view class="view-grey">交易金额(元)</view>
+						<view class="view-black" style="margin-left: 20px;">{{totalCount}}</view>
+						<view class="view-grey">交易次数</view>
 					</view>
-					<view class="view-jiayi-little-box" @click="clickJump('/pages/discussPrice/sellerPrice/index')">
-						<image class="image-maidao" src="/static/images/mine/yijia.png"></image>
-						我的议价
-						<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
+					<view class="view-count-row2">
+						<view class="view-wallet-warehouse view-wallet">
+							<view class="text-wdqb">我的钱包</view>
+							<view v-if="isAuthentication" class="text-wsjs">{{ifWalletLook?balanceAmt:'****'}}</view>
+							<view v-else class="text-wsjs">- -</view>
+							<view class="text-zhye">账户余额(元)
+							</view>
+							<view class="view-go-tixian" @click="withdrawalHandle" v-if="isAuthentication">
+								去提现
+								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+							</view>
+							<view class="view-go-tixian" @click="openPopAuth" v-else>
+								去认证
+								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+							</view>
+						</view>
+						<view class="view-wallet-warehouse view-warehouse">
+							<view class="text-wdqb">我的仓库</view>
+							<view class="text-wsjs">{{ifWalletLook?warehouseAssets:'****'}}</view>
+							<view class="text-zhye">总库存估值(元)
+							</view>
+							<view class="view-go-tixian" @click="gotoWarehouse">
+								查看宝贝
+								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+							</view>
+						</view>
 					</view>
-					<view class="view-jiayi-little-box" @click="clickJump('/pages/publish/myPublish/index')">
-						<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
-						我的发布
+					<view class="view-jsck">
+						<view style="display: flex; align-items: flex-end; justify-content: space-between;">
+							<view class="text-jsck">
+								寄售仓库
+								<text class="text-hong-shu" v-if="jsCount&&jsCount>0">{{jsCount}}</text>
+								<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
+							</view>
+							<view class="text-ckbb" v-if="isAuthentication" @click="openPassword">
+								查看仓库
+								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+							</view>
+							<view class="text-ckbb" v-else @click="openPopAuth">
+								去认证
+								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
+							</view>
+						</view>
+						<view style="display: flex; margin-top: 16rpx;">
+							<view style="display: flex; flex-direction: column;">
+								<view v-if="isAuthentication" class="text-kczy-zhi">{{ifWalletLook?amount:'****'}}</view>
+								<view v-else class="text-kczy-zhi">- -</view>
+								<view class="text-kczj">库存总计(元)</view>
+							</view>
+							<view style="display: flex; flex-direction: column; margin-left: 100rpx;" v-if="isAuthentication&&ifWalletLook">
+								<view class="view-up">
+									<image class="image-jt" :src="profitAndLossRate>=0?'/static/images/consignmentWarehouse/up.png':'/static/images/consignmentWarehouse/down.png'"></image>
+									<text :style="{color: profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{profitAndLossAmount}}({{profitAndLossRate>=0?'+':''}}{{profitAndLossRate}}%)</text>
+								</view>
+								<view class="text-jryk">今日盈亏(元)</view>
+							</view>
+						</view>
+					</view>
+				</view>
+				<view class="view-wdjy">
+					<view class="text-wdjy">我的交易</view>
+					<view class="view-box-list">
+						<view class="view-jiayi-little-box" @click="clickJump('/pages/order/myBought/index')">
+							<image class="image-maidao" src="/static/images/mine/maidao.png"></image>
+							我买到的
+							<text class="text-hong-shu" v-if="buyCount&&buyCount>0">{{buyCount}}</text>
+						</view>
+						<view class="view-jiayi-little-box" @click="clickJump('/pages/order/mySold/index')">
+							<image class="image-maidao" src="/static/images/mine/maichu.png"></image>
+							我卖出的
+							<text class="text-hong-shu" v-if="sellCount&&sellCount>0">{{sellCount}}</text>
+						</view>
+						<view class="view-jiayi-little-box" @click="clickJump('/pages/discussPrice/sellerPrice/index')">
+							<image class="image-maidao" src="/static/images/mine/yijia.png"></image>
+							我的议价
+							<text class="text-hong-shu" v-if="discussCount&&discussCount>0">{{discussCount}}</text>
+						</view>
+						<view class="view-jiayi-little-box" @click="clickJump('/pages/publish/myPublish/index')">
+							<image class="image-maidao" src="/static/images/mine/fabu.png"></image>
+							我的发布
+						</view>
 					</view>
 				</view>
 			</view>
-			<view class="view-title-tab">
-				<view class="view-sale" @click="clickTab(1)">
-					<view :class="tabType===1?'view-sale-select':'view-sale-unselect'">在售</view>
-					<view v-if="tabType===1" class="view-select-line"></view>
-				</view>
-				<view class="view-sale" @click="clickTab(2)">
-					<view :class="tabType===2?'view-sale-select':'view-sale-unselect'">求购</view>
-					<view v-if="tabType===2" class="view-select-line"></view>
+			<view class="sticky-box" id="tabId">
+				<view class="view-menu-little" v-for="(item, i) in subTabMenu" @click="tabChange(i)">
+					<text :class="currentTabIndex === i?'menu-select':'menu-unselect'">{{ item }}</text>
+					<view v-if="currentTabIndex === i" class="view-select-yellow" :style="selectStyle"></view>
 				</view>
 			</view>
-			<!-- <view style="height: 5000px;">
-				<view style="height: 100rpx; width: 100rpx; border: 1rpx solid; margin-top: 50rpx; margin-left: 100rpx;" v-for="i in 100"></view>
-			</view> -->
-			<custom-waterfalls-flow class="view-list-box" ref="waterfallsFlowRef" :listStyle="boxStyle" columnSpace="1" :value="dataList">
-				<template v-slot:default="item">
-					<view v-if="tabType === 1" class="view-sp-box" @click="goToProductDetail(item.id)">
-						<image class="image-sp-ge" :src="item.image" mode="widthFix" />
-						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-						<view class="text-box">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
-							</view>
-							<view class="detail-row">
-								<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-								<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
-							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalSellingPrice }}</text>
-							</view>
-						</view>
-					</view>
-					<view v-if="tabType === 2" class="view-sp-box" @click="goToProductDetail(item.id)">
-						<image class="image-sp-ge" :src="item.image" mode="widthFix" />
-						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-						<view class="text-box">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
-							</view>
-							<view class="detail-row">
-								<text>单价:{{ item.transactionUnitPrice }}</text>
-								<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
-							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalPrice }}</text>
-							</view>
-						</view>
-					</view>
-				</template>
-			</custom-waterfalls-flow>
+
+			<swiper class="swiper-view" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
+					<mineWater :ref="el => setMineWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
+				</swiper-item>
+			</swiper>
 		</z-paging>
 		<MemberInvite v-if="showMemberInvite" @close="closePopupMember" />
 		<custom-confirm ref="authenticationPopDom" title="" confirmText="立即认证" cancelText="稍后认证" @sumitEvent="goToNameAuth">
@@ -237,19 +192,21 @@
 </template>
 
 <script setup>
-	import { ref, computed, onMounted } from 'vue';
+	import { ref, computed, onMounted, getCurrentInstance, nextTick } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import store from '@/store';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import mineWater from '@/components/mineWater/mineWater.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, queryStorageOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe, purchaseOrderPage, getInventoryList } from '@/api/publish/publish.js';
+	import { publishOrderMe, purchaseOrderPage, getInventoryList, myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
 	import { getCalculateRatio, getMoneyImgUrl, goToNameAuth } from '@/utils/common';
+	const instance = getCurrentInstance().proxy;
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -264,7 +221,8 @@
 	const isAuthentication = computed(() => [2, 3].includes(store.state.user.finishLevel));
 	const ifWalletLook = ref(false);
 
-	const topVo = ref(0);
+	const screenWidth = ref('');
+	const timer = ref(null);
 
 	//交易个数统计
 	const jsCount = ref(0);
@@ -282,19 +240,41 @@
 	const amount = ref(0);
 
 	//分页相关参数
-	const dataList = ref([]);
+	//伸缩头部
+	const ifLittleHead = ref(false);
+	const littleHeaderHeight = ref(0);
+	const upHeight = ref(0);
+	const bigHeaderHeight = ref(0);
+	const headerOpacity = ref(0);
 	const pagingMine = ref(null);
 	const ifShowTop = ref(false);
+	const queryList = () => {
+		pagingMine.value.complete(true);
+	};
+	const pullMethod = () => {
+		mineWaterRefs.value[currentTabIndex.value].setReload();
+	}
+	const scrollMethod = (e) => {
+		const scrollTop = e.detail.scrollTop;
+		if (scrollTop < (bigHeaderHeight.value - littleHeaderHeight.value)) {
+			headerOpacity.value = scrollTop / (bigHeaderHeight.value - littleHeaderHeight.value);
+		} else {
+			if (headerOpacity.value < 1) {
+				headerOpacity.value = 1;
+			}
+		}
+		if (scrollTop >= (upHeight.value - littleHeaderHeight.value - 1) && !canScroll.value) {
+			canScroll.value = true;
+			mineWaterRefs.value[0].setToScroll(true);
+			mineWaterRefs.value[1].setToScroll(true);
+		}
+		if (scrollTop < (upHeight.value - littleHeaderHeight.value - 1) && canScroll.value) {
+			canScroll.value = false;
+			mineWaterRefs.value[0].setToScroll(false);
+			mineWaterRefs.value[1].setToScroll(false);
+		}
+	}
 
-	//瀑布流
-	const waterfallsFlowRef = ref(null);
-	const map_identifyType = ref({
-		1: '散钞',
-		2: '标十',
-		3: '标百',
-		4: '多规格'
-	});
-	const boxStyle = ref({ background: 'none', borderRadius: '0' });
 
 	//会员
 	const showMemberInvite = ref(false);
@@ -313,6 +293,53 @@
 	const openPassword = () => {
 		ifPassword.value = true;
 	}
+
+
+	//tab切换
+	const subTabMenu = ref(['出售', '求购'])
+	const currentTabIndex = ref(0)
+	const selectStyle = ref({});
+	const ifClickCheck = ref(false);
+	const mineWaterRefs = ref([]);
+	const topValue = ref(0);
+	const canScroll = ref(false);
+	const setMineWaterRef = (el, index) => {
+		if (el) {
+			mineWaterRefs.value[index] = el
+		}
+	}
+	const tabChange = (i) => {
+		ifClickCheck.value = true;
+		currentTabIndex.value = i
+	}
+	const transitionMethd = (e) => {
+		if (ifClickCheck.value) return;
+		let dx = e.detail.dx;
+		let per = Math.abs(dx) / screenWidth.value * 100;
+
+		if (dx > 0) {
+			if (currentTabIndex.value == 0) {
+				selectStyle.value = {
+					left: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
+			}
+		}
+		if (dx < 0) {
+			if (currentTabIndex.value == 1) {
+				selectStyle.value = {
+					right: `calc((100% - 68rpx)/2 + ${per}%)`
+				}
+			}
+		}
+	}
+	const animationfinishMethod = (e) => {
+		selectStyle.value = {};
+		let index = e.detail.current;
+		currentTabIndex.value = index;
+		ifClickCheck.value = false;
+	}
+
+
 
 	const withdrawalHandle = () => {
 		uni.navigateTo({
@@ -347,7 +374,12 @@
 			url: '/pages/user/accountSet/index'
 		});
 
-	}
+	};
+	const jumpUpdateUser = () => {
+		uni.navigateTo({
+			url: '/pages/user/updateUser/index'
+		});
+	};
 	const clickCloseCkZhiyin = () => {
 		popupCkZhiyin.value.close();
 	}
@@ -358,93 +390,6 @@
 		}
 	}
 
-
-	//接口调用
-	const queryList = (pageNo, pageSize) => {
-		if (tabType.value === 1) {
-			let params = {
-				orderStatus: 0,
-				pageNum: pageNo,
-				pageSize: pageSize
-			}
-			publishOrderMe(params).then((res) => {
-				// console.log("出售res: " + JSON.stringify(res));
-				const newItems = res.data.rows;
-				newItems.forEach(item => {
-					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-					//关闭默认图片展示，使用自己的图片样式
-					item.hide = true;
-					// item.identifyType = 4;
-				});
-				if (res.data.hasNext) {
-					pagingMine.value.completeByNoMore(newItems, false);
-				} else {
-					pagingMine.value.completeByNoMore(newItems, true);
-				}
-			}).catch(res => {
-				pagingMine.value.complete(false)
-			}).finally(() => {
-
-			})
-		} else {
-			let params = {
-				pageNum: pageNo,
-				pageSize: pageSize
-			}
-			purchaseOrderPage(params).then((res) => {
-				// console.log("求购res: " + JSON.stringify(res));
-				const newItems = res.data.rows;
-				newItems.forEach(item => {
-					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
-					//关闭默认图片展示，使用自己的图片样式
-					item.hide = true;
-					// item.identifyType = 4;
-				});
-				if (res.data.hasNext) {
-					pagingMine.value.completeByNoMore(newItems, false);
-				} else {
-					pagingMine.value.completeByNoMore(newItems, true);
-				}
-			}).catch(res => {
-				pagingMine.value.complete(false)
-			}).finally(() => {
-
-			})
-		}
-
-	};
-
-	//伸缩头部
-	const ifLittleHead = ref(false);
-
-
-
-	//切换tab
-	const tabType = ref(1);
-
-	const clickTab = (type) => {
-		if (tabType.value === type) return
-		tabType.value = type;
-		pagingMine.value.reload().then(res => {
-			// console.log('reload执行完毕！！！')
-			waterfallsFlowRef.value.refresh();
-		});
-
-	};
-
-	const scrollMethod = (e) => {
-		const scrollTop = e.detail.scrollTop;
-		if (scrollTop <= topVo.value) {
-			ifLittleHead.value = false;
-			ifShowTop.value = false;
-		} else {
-			ifLittleHead.value = true;
-			ifShowTop.value = true;
-		}
-	};
-	const pullMethod = () => {
-		waterfallsFlowRef.value.refresh();
-	};
 	const clickUpTop = () => {
 		pagingMine.value.scrollToTop();
 	};
@@ -487,23 +432,8 @@
 	};
 
 
-	const goToProductDetail = (id) => {
-		if (tabType.value === 1) {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${id}`
-			})
-		} else if (tabType.value === 2) {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${id}`
-			})
-		}
-
-	};
-
 	const initData = () => {
-		store.dispatch('GetIOSInfo').then(res => {
-			// console.log("res: " + JSON.stringify(res));
-		});
+		store.dispatch('GetIOSInfo');
 		bargainingCount2().then(res => {
 			discussCount.value = res.data[0];
 		});
@@ -544,19 +474,85 @@
 			popupCkZhiyin.value.open();
 			uni.hideTabBar();
 		}
+
+		timer.value = setTimeout(() => {
+			const query = uni.createSelectorQuery().in(instance);
+			query
+				.selectAll("#littleHeaderId,#upId,#bigHeaderId,#tabId")
+				.boundingClientRect((data) => {
+					littleHeaderHeight.value = data[0].height;
+					upHeight.value = data[1].height;
+					bigHeaderHeight.value = data[2].height;
+				})
+				.exec();
+		}, 300)
+
 	});
 	onShow(() => {
 		initData();
 	});
 
 	onLoad(() => {
-		getCalculateRatio().then(res => {
-			topVo.value = 88 * res;
-		})
+		const systemInfo = uni.getSystemInfoSync();
+		screenWidth.value = systemInfo.screenWidth;
 	});
+	onUnload(() => {
+		if (timer.value) {
+			clearTimeout(timer.value);
+		}
+	})
 </script>
 
 <style lang="scss" scoped>
+	.image-setting {
+		width: 44rpx;
+		height: 44rpx;
+		position: fixed;
+		top: 80rpx;
+		right: 26rpx;
+		z-index: 100;
+	}
+
+	.mine-header-little {
+		height: 160rpx;
+		width: 100vw;
+		position: fixed;
+		top: 0;
+		z-index: 99;
+		background-image: url('/static/images/mine/head-background-up.png');
+		background-repeat: no-repeat;
+		background-size: 100% auto;
+		overflow-y: hidden;
+		font-family: PingFangSC, PingFang SC;
+
+		.image-avatar {
+			width: 60rpx;
+			height: 60rpx;
+			border-radius: 100%;
+			position: absolute;
+			top: 75rpx;
+			left: 34rpx;
+		}
+
+		.image-vip-box {
+			width: 74rpx;
+			height: 74rpx;
+			position: absolute;
+			top: 70rpx;
+			left: 28rpx;
+		}
+
+		.view-nickname {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			position: absolute;
+			top: 90rpx;
+			left: 110rpx;
+		}
+	}
+
 	.view-mine {
 		width: 100vw;
 		height: 100vh;
@@ -564,671 +560,512 @@
 		background-image: url('/static/images/mine/head-background-up.png');
 		background-repeat: no-repeat;
 		background-size: contain;
-		position: relative;
+		// position: relative;
 		font-family: PingFangSC, PingFang SC;
+		overflow-y: auto;
 
-		.mine-header {
+		.view-up-box {
 			width: 100vw;
-			position: sticky;
-			top: 0;
-			z-index: 99;
-			overflow: hidden;
-		}
+			display: flex;
+			flex-direction: column;
 
-		.mine-header-big {
-			height: 276rpx;
-			width: 100vw;
-			overflow: hidden;
+			.mine-header-big {
+				height: 276rpx;
+				width: 100vw;
+				overflow: hidden;
 
-			.image-setting {
-				width: 44rpx;
-				height: 44rpx;
-				position: absolute;
-				top: 98rpx;
-				right: 26rpx;
-			}
-
-			.image-avatar {
-				width: 98rpx;
-				height: 98rpx;
-				border-radius: 100%;
-				position: absolute;
-				top: 152rpx;
-				left: 40rpx;
-			}
-
-			.image-vip-box {
-				width: 120rpx;
-				height: 120rpx;
-				position: absolute;
-				top: 140rpx;
-				left: 28rpx;
-			}
-
-			.view-nickname {
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-				position: absolute;
-				top: 166rpx;
-				left: 158rpx;
-			}
-
-			.view-zshy {
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #656565;
-				line-height: 24rpx;
-				position: absolute;
-				top: 214rpx;
-				left: 158rpx;
-				display: flex;
-				align-items: center;
-
-				.image-extend-grey {
-					width: 10rpx;
-					height: 16rpx;
-					margin-left: 12rpx;
-				}
-			}
-		}
-
-		.mine-header-little {
-			height: 194rpx;
-			width: 100vw;
-			position: fixed;
-			top: 0;
-			z-index: 99;
-			background-image: url('/static/images/mine/head-background-up.png');
-			background-repeat: no-repeat;
-			background-size: 100% auto;
-			overflow-y: hidden;
-
-			.image-setting {
-				width: 44rpx;
-				height: 44rpx;
-				position: absolute;
-				top: 122rpx;
-				right: 26rpx;
-			}
-
-			.image-avatar {
-				width: 60rpx;
-				height: 60rpx;
-				border-radius: 100%;
-				position: absolute;
-				top: 116rpx;
-				left: 34rpx;
-			}
-
-			.image-vip-box {
-				width: 74rpx;
-				height: 74rpx;
-				position: absolute;
-				top: 108rpx;
-				left: 28rpx;
-			}
-
-			.view-nickname {
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-				position: absolute;
-				top: 128rpx;
-				left: 110rpx;
-			}
-		}
-
-		.view-gchy {
-			background-image: url('/static/images/mine/member-background.png');
-			background-repeat: no-repeat;
-			background-size: 100% 100%;
-			margin: 0 28rpx;
-			position: relative;
-			padding: 28rpx 20rpx 0;
-			border-radius: 12rpx;
-			overflow: hidden;
-
-			.image-medal {
-				width: 244rpx;
-				height: 168rpx;
-				position: absolute;
-				right: 0;
-				top: 0;
-				z-index: 1;
-			}
-
-			.view-member-1 {
-				height: 48rpx;
-				background: linear-gradient(180deg, #FEEED7 0%, #FCD1A5 100%);
-				border-radius: 6rpx;
-				display: inline-flex;
-				align-items: center;
-
-				.image-big-v {
-					width: 54rpx;
-					height: 48rpx;
+				.image-setting {
+					width: 44rpx;
+					height: 44rpx;
+					position: absolute;
+					top: 98rpx;
+					right: 26rpx;
 				}
 
-				.text-cwhy {
-					font-weight: 500;
-					font-size: 24rpx;
-					color: #67310D;
-					line-height: 24rpx;
+				.image-avatar {
+					width: 98rpx;
+					height: 98rpx;
+					border-radius: 100%;
+					position: absolute;
+					top: 152rpx;
+					left: 40rpx;
 				}
 
-				.image-question {
-					width: 28rpx;
-					height: 28rpx;
-					margin-left: 6rpx;
-					margin-right: 6rpx;
-				}
-			}
-
-			.view-member-2 {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #FFC400;
-				line-height: 28rpx;
-				display: inline-flex;
-				align-items: center;
-				position: absolute;
-				top: 38rpx;
-				right: 20rpx;
-				z-index: 1;
-
-				.image-extend-yellow {
-					width: 16rpx;
-					height: 24rpx;
-					margin-left: 4rpx;
-				}
-			}
-
-			.view-member-3 {
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #FDE9CF;
-				line-height: 24rpx;
-				display: flex;
-				align-items: center;
-				margin-top: 26rpx;
-				position: relative;
-				z-index: 9;
-				margin-bottom: 26rpx;
-
-				.image-member-dui {
-					width: 28rpx;
-					height: 28rpx;
-					margin-right: 4rpx;
-				}
-			}
-
-			.view-member-4 {
-				display: flex;
-				margin-top: 14rpx;
-				margin-bottom: 16rpx;
-				// border: 1rpx solid;
-
-				.view-member-4-little {
-					font-weight: 400;
-					font-size: 22rpx;
-					color: #FDE9CF;
-					line-height: 22rpx;
-					// margin-left: 28rpx;
-
-					.view-yyqrs-text {
-						.image-extend-yellow {
-							width: 12rpx;
-							height: 20rpx;
-						}
-					}
-
-					.view-yyqrs-count {
-						font-weight: 600;
-						font-size: 26rpx;
-						color: #FDE9CF;
-						line-height: 26rpx;
-						margin-top: 8rpx;
-					}
-				}
-			}
-		}
-
-		.view-count {
-			// height: 240rpx;
-			background: #FFFFFF;
-			border-radius: 12rpx;
-			margin: 28rpx 20rpx 0;
-			padding: 28rpx 20rpx;
-
-			.view-zc {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				display: flex;
-				align-items: center;
-				margin-bottom: 20rpx;
-
-				.image-eye {
-					width: 24rpx;
-					margin-left: 12rpx;
-				}
-			}
-
-
-			.view-count-row1 {
-				display: flex;
-				align-items: center;
-
-				.view-black {
-					font-weight: bold;
-					font-size: 30rpx;
-					color: #2C2E3A;
-					line-height: 30rpx;
+				.image-vip-box {
+					width: 120rpx;
+					height: 120rpx;
+					position: absolute;
+					top: 140rpx;
+					left: 28rpx;
 				}
 
-				.view-grey {
-					font-weight: 400;
-					font-size: 22rpx;
-					color: #ABABAB;
-					line-height: 22rpx;
-					margin-left: 4rpx;
-				}
-			}
-
-			.view-count-row2 {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				height: 134rpx;
-				margin-top: 22rpx;
-
-
-
-				.view-wallet-warehouse {
-					height: 134rpx;
-					width: 48%;
-					background-repeat: no-repeat;
-					background-size: 100% 100%;
-					border-radius: 12rpx;
-					overflow: hidden;
-					padding: 20rpx 16rpx;
-					position: relative;
-				}
-
-
-				.view-wallet {
-					background-image: url('/static/images/mine/my-wallet-background.png');
-				}
-
-				.view-warehouse {
-					background-image: url('/static/images/mine/my-warehouse-background.png');
-				}
-
-				.text-wdqb {
+				.view-nickname {
 					font-weight: 600;
-					font-size: 24rpx;
+					font-size: 32rpx;
 					color: #2C2E3A;
-					line-height: 24rpx;
+					line-height: 32rpx;
+					position: absolute;
+					top: 166rpx;
+					left: 158rpx;
 				}
 
-				.text-wsjs {
-					font-weight: bold;
-					font-size: 26rpx;
-					color: #2C2E3A;
-					line-height: 26rpx;
-					margin-top: 16rpx;
-				}
-
-				.text-zhye {
+				.view-zshy {
 					font-weight: 400;
-					font-size: 20rpx;
-					color: #ABABAB;
-					line-height: 20rpx;
-					margin-top: 8rpx;
+					font-size: 24rpx;
+					color: #656565;
+					line-height: 24rpx;
+					position: absolute;
+					top: 214rpx;
+					left: 158rpx;
+					display: flex;
+					align-items: center;
+
+					.image-extend-grey {
+						width: 10rpx;
+						height: 16rpx;
+						margin-left: 12rpx;
+					}
+				}
+			}
+
+			.view-gchy {
+				background-image: url('/static/images/mine/member-background.png');
+				background-repeat: no-repeat;
+				background-size: 100% 100%;
+				margin: 0 28rpx;
+				position: relative;
+				padding: 28rpx 20rpx 0;
+				border-radius: 12rpx;
+				overflow: hidden;
+
+				.image-medal {
+					width: 244rpx;
+					height: 168rpx;
+					position: absolute;
+					right: 0;
+					top: 0;
+					z-index: 1;
+				}
+
+				.view-member-1 {
+					height: 48rpx;
+					background: linear-gradient(180deg, #FEEED7 0%, #FCD1A5 100%);
+					border-radius: 6rpx;
 					display: inline-flex;
 					align-items: center;
 
+					.image-big-v {
+						width: 54rpx;
+						height: 48rpx;
+					}
 
+					.text-cwhy {
+						font-weight: 500;
+						font-size: 24rpx;
+						color: #67310D;
+						line-height: 24rpx;
+					}
+
+					.image-question {
+						width: 28rpx;
+						height: 28rpx;
+						margin-left: 6rpx;
+						margin-right: 6rpx;
+					}
 				}
 
-				.view-go-tixian {
+				.view-member-2 {
 					font-weight: 600;
-					font-size: 22rpx;
+					font-size: 28rpx;
 					color: #FFC400;
-					line-height: 22rpx;
-					display: flex;
+					line-height: 28rpx;
+					display: inline-flex;
 					align-items: center;
 					position: absolute;
-					top: 20rpx;
-					right: 16rpx;
+					top: 38rpx;
+					right: 20rpx;
+					z-index: 1;
 
-					.image-grey-extend {
-						width: 12rpx;
-						height: 20rpx;
-						margin-left: 4rpx;
-					}
-				}
-			}
-
-			.view-jsck {
-				margin: 20rpx 0 0;
-				padding: 8rpx 16rpx 0;
-				height: 134rpx;
-				background: url('/static/images/mine/jsck-background.png');
-				background-repeat: no-repeat;
-				background-size: 100% 100%;
-				// border: 1rpx solid;
-
-				.text-jsck {
-					font-weight: 600;
-					font-size: 24rpx;
-					color: #2C2E3A;
-					line-height: 24rpx;
-					position: relative;
-
-					.text-hong-shu {
-						top: 0rpx;
-						left: -10rpx;
-						position: absolute;
-						background: #FF5500;
-						color: #FFFFFF;
-						height: 28rpx;
-						min-width: 28rpx;
-						line-height: 28rpx;
-						border-radius: 28rpx;
-						font-size: 22rpx;
-						display: inline-block;
-						text-align: center;
-						padding: 0 2rpx;
-						box-sizing: border-box;
-					}
-				}
-
-				.text-ckbb {
-					font-weight: 600;
-					font-size: 22rpx;
-					color: #FFC400;
-					line-height: 22rpx;
-					display: flex;
-					align-items: center;
-
-					.image-grey-extend {
-						width: 12rpx;
-						height: 20rpx;
+					.image-extend-yellow {
+						width: 16rpx;
+						height: 24rpx;
 						margin-left: 4rpx;
 					}
 				}
 
-				.text-kczy-zhi {
-					font-weight: bold;
-					font-size: 26rpx;
-					color: #2C2E3A;
-					line-height: 26rpx;
-				}
-
-				.text-kczj {
+				.view-member-3 {
 					font-weight: 400;
-					font-size: 20rpx;
-					color: #ABABAB;
-					line-height: 20rpx;
-					margin-top: 8rpx;
-				}
-
-				.view-up {
-					font-family: DINAlternate, DINAlternate;
-					font-weight: bold;
-					font-size: 26rpx;
-					// color: #29C96E;
-					color: #FF5500;
-					line-height: 26rpx;
+					font-size: 24rpx;
+					color: #FDE9CF;
+					line-height: 24rpx;
 					display: flex;
 					align-items: center;
+					margin-top: 26rpx;
+					position: relative;
+					z-index: 9;
+					margin-bottom: 26rpx;
 
-					.image-jt {
-						width: 14rpx;
-						height: 20rpx;
+					.image-member-dui {
+						width: 28rpx;
+						height: 28rpx;
 						margin-right: 4rpx;
 					}
 				}
 
-
-
-				.text-jryk {
-					font-weight: 400;
-					font-size: 20rpx;
-					color: #ABABAB;
-					line-height: 20rpx;
-					margin-top: 8rpx;
-				}
-
-			}
-		}
-
-		.view-wdjy {
-			height: 188rpx;
-			background: #FFFFFF;
-			border-radius: 12rpx;
-			margin: 28rpx 20rpx 0;
-			display: flex;
-			flex-direction: column;
-
-			.text-wdjy {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
-				margin-left: 20rpx;
-				margin-top: 24rpx;
-			}
-
-			.view-box-list {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				margin-top: 34rpx;
-				padding: 0 42rpx;
-
-				.view-jiayi-little-box {
-					font-weight: 400;
-					font-size: 22rpx;
-					color: #2C2E3A;
-					line-height: 22rpx;
+				.view-member-4 {
 					display: flex;
-					flex-direction: column;
-					align-items: center;
-					position: relative;
+					margin-top: 14rpx;
+					margin-bottom: 16rpx;
+					// border: 1rpx solid;
 
-					.image-maidao {
-						width: 44rpx;
-						height: 44rpx;
-						margin-bottom: 12rpx;
-					}
-
-					.text-hong-shu {
-						top: -10rpx;
-						right: 10rpx;
-						position: absolute;
-						background: #FF5500;
-						color: #FFFFFF;
-						height: 28rpx;
-						min-width: 28rpx;
-						line-height: 28rpx;
-						border-radius: 28rpx;
+					.view-member-4-little {
+						font-weight: 400;
 						font-size: 22rpx;
-						display: inline-block;
-						text-align: center;
-						padding: 0 2rpx;
-						box-sizing: border-box;
+						color: #FDE9CF;
+						line-height: 22rpx;
+						// margin-left: 28rpx;
+
+						.view-yyqrs-text {
+							.image-extend-yellow {
+								width: 12rpx;
+								height: 20rpx;
+							}
+						}
+
+						.view-yyqrs-count {
+							font-weight: 600;
+							font-size: 26rpx;
+							color: #FDE9CF;
+							line-height: 26rpx;
+							margin-top: 8rpx;
+						}
 					}
 				}
 			}
-		}
 
-		.view-title-tab {
-			width: 100vw;
-			height: 74rpx;
-			margin-top: 20rpx;
-			background: #FFFFFF;
-			border-radius: 32rpx 32rpx 0 0;
-			display: flex;
-			align-items: center;
-			justify-content: space-around;
-			position: sticky;
-			top: 194rpx;
-			z-index: 99;
+			.view-count {
+				// height: 240rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				margin: 28rpx 20rpx 0;
+				padding: 28rpx 20rpx;
 
-			.view-sale {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: space-between;
-				height: 44rpx;
-				// width: 50rpx;
-
-				.view-sale-select {
+				.view-zc {
 					font-weight: 600;
-					font-size: 30rpx;
+					font-size: 28rpx;
 					color: #2C2E3A;
-					line-height: 30rpx;
-				}
-
-				.view-sale-unselect {
-					font-weight: 400;
-					font-size: 30rpx;
-					color: #ABABAB;
-					line-height: 30rpx;
-				}
-
-				.view-select-line {
-					width: 52rpx;
-					height: 8rpx;
-					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
-					border-radius: 4rpx;
-				}
-			}
-		}
-
-		.view-list-box {
-			padding: 12rpx 28rpx 0 20rpx;
-			overflow-x: visible;
-
-			.view-sp-box {
-				height: auto;
-				margin-bottom: 20rpx;
-				display: flex;
-				flex-direction: column;
-				position: relative;
-				padding-left: 6rpx;
-
-				.image-sp-ge {
-					width: 100%;
-					border-radius: 12rpx 12rpx 0 0;
-					background: #FFFFFF;
-				}
-
-				.chao-mark {
-					height: 34rpx;
-					padding: 0 14rpx;
-					background: #5C97E0;
-					border-radius: 0 100rpx 100rpx 0;
+					line-height: 28rpx;
 					display: flex;
 					align-items: center;
-					justify-content: center;
-					font-weight: 600;
-					font-size: 22rpx;
-					color: #FFFFFF;
-					line-height: 22rpx;
-					position: absolute;
-					top: 24rpx;
-					left: 0;
-					z-index: 2;
+					margin-bottom: 20rpx;
 
-					&:after {
-						content: '';
-						width: 0;
-						height: 0;
-						position: absolute;
-						left: 0px;
-						bottom: -7rpx;
-						z-index: 1;
-
-						border-top: 4rpx solid #3366A5;
-						border-right: 4rpx solid transparent;
-						border-bottom: 4rpx solid transparent;
-						border-left: 4rpx solid #3366A5;
-						transform: rotate(90deg);
+					.image-eye {
+						width: 24rpx;
+						margin-left: 12rpx;
 					}
-
 				}
 
-				.text-box {
-					background: #FFFFFF;
-					border-radius: 0 0 12rpx 12rpx;
-					padding: 24rpx 16rpx;
 
-					.text-productname {
-						font-weight: 500;
+				.view-count-row1 {
+					display: flex;
+					align-items: center;
+
+					.view-black {
+						font-weight: bold;
 						font-size: 30rpx;
 						color: #2C2E3A;
 						line-height: 30rpx;
 					}
 
-					.guarantee-row {
-						display: flex;
-						align-items: center;
-						column-gap: 8rpx;
-						margin-top: 16rpx;
-
-						.zan-icon {
-							width: 28rpx;
-							height: 28rpx;
-							flex-grow: 0;
-							flex-shrink: 0;
-						}
-
-						.text-desc {
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #656565;
-							line-height: 28rpx;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							display: -webkit-box;
-							-webkit-line-clamp: 1;
-							-webkit-box-orient: vertical;
-						}
-					}
-
-					.detail-row {
-						display: flex;
-						align-items: center;
-						justify-content: space-between;
+					.view-grey {
 						font-weight: 400;
-						font-size: 24rpx;
+						font-size: 22rpx;
 						color: #ABABAB;
-						line-height: 24rpx;
-						margin-top: 20rpx;
+						line-height: 22rpx;
+						margin-left: 4rpx;
+					}
+				}
+
+				.view-count-row2 {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					height: 134rpx;
+					margin-top: 22rpx;
+
+
+
+					.view-wallet-warehouse {
+						height: 134rpx;
+						width: 48%;
+						background-repeat: no-repeat;
+						background-size: 100% 100%;
+						border-radius: 12rpx;
+						overflow: hidden;
+						padding: 20rpx 16rpx;
+						position: relative;
 					}
 
-					.price-total-row {
-						font-weight: 600;
-						font-size: 34rpx;
-						color: #FF5500;
-						line-height: 34rpx;
-						margin-top: 16rpx;
 
-						.text-yang {
-							font-size: 24rpx;
-							line-height: 24rpx;
+					.view-wallet {
+						background-image: url('/static/images/mine/my-wallet-background.png');
+					}
+
+					.view-warehouse {
+						background-image: url('/static/images/mine/my-warehouse-background.png');
+					}
+
+					.text-wdqb {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+					}
+
+					.text-wsjs {
+						font-weight: bold;
+						font-size: 26rpx;
+						color: #2C2E3A;
+						line-height: 26rpx;
+						margin-top: 16rpx;
+					}
+
+					.text-zhye {
+						font-weight: 400;
+						font-size: 20rpx;
+						color: #ABABAB;
+						line-height: 20rpx;
+						margin-top: 8rpx;
+						display: inline-flex;
+						align-items: center;
+
+
+					}
+
+					.view-go-tixian {
+						font-weight: 600;
+						font-size: 22rpx;
+						color: #FFC400;
+						line-height: 22rpx;
+						display: flex;
+						align-items: center;
+						position: absolute;
+						top: 20rpx;
+						right: 16rpx;
+
+						.image-grey-extend {
+							width: 12rpx;
+							height: 20rpx;
+							margin-left: 4rpx;
+						}
+					}
+				}
+
+				.view-jsck {
+					margin: 20rpx 0 0;
+					padding: 8rpx 16rpx 0;
+					height: 134rpx;
+					background: url('/static/images/mine/jsck-background.png');
+					background-repeat: no-repeat;
+					background-size: 100% 100%;
+					// border: 1rpx solid;
+
+					.text-jsck {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+						position: relative;
+
+						.text-hong-shu {
+							top: 0rpx;
+							left: -10rpx;
+							position: absolute;
+							background: #FF5500;
+							color: #FFFFFF;
+							height: 28rpx;
+							min-width: 28rpx;
+							line-height: 28rpx;
+							border-radius: 28rpx;
+							font-size: 22rpx;
+							display: inline-block;
+							text-align: center;
+							padding: 0 2rpx;
+							box-sizing: border-box;
+						}
+					}
+
+					.text-ckbb {
+						font-weight: 600;
+						font-size: 22rpx;
+						color: #FFC400;
+						line-height: 22rpx;
+						display: flex;
+						align-items: center;
+
+						.image-grey-extend {
+							width: 12rpx;
+							height: 20rpx;
+							margin-left: 4rpx;
+						}
+					}
+
+					.text-kczy-zhi {
+						font-weight: bold;
+						font-size: 26rpx;
+						color: #2C2E3A;
+						line-height: 26rpx;
+					}
+
+					.text-kczj {
+						font-weight: 400;
+						font-size: 20rpx;
+						color: #ABABAB;
+						line-height: 20rpx;
+						margin-top: 8rpx;
+					}
+
+					.view-up {
+						font-family: DINAlternate, DINAlternate;
+						font-weight: bold;
+						font-size: 26rpx;
+						// color: #29C96E;
+						color: #FF5500;
+						line-height: 26rpx;
+						display: flex;
+						align-items: center;
+
+						.image-jt {
+							width: 14rpx;
+							height: 20rpx;
+							margin-right: 4rpx;
+						}
+					}
+
+
+
+					.text-jryk {
+						font-weight: 400;
+						font-size: 20rpx;
+						color: #ABABAB;
+						line-height: 20rpx;
+						margin-top: 8rpx;
+					}
+
+				}
+			}
+
+			.view-wdjy {
+				height: 188rpx;
+				background: #FFFFFF;
+				border-radius: 12rpx;
+				margin: 28rpx 20rpx 20rpx;
+				display: flex;
+				flex-direction: column;
+
+				.text-wdjy {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+					margin-left: 20rpx;
+					margin-top: 24rpx;
+				}
+
+				.view-box-list {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					margin-top: 34rpx;
+					padding: 0 42rpx;
+
+					.view-jiayi-little-box {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #2C2E3A;
+						line-height: 22rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						position: relative;
+
+						.image-maidao {
+							width: 44rpx;
+							height: 44rpx;
+							margin-bottom: 12rpx;
+						}
+
+						.text-hong-shu {
+							top: -10rpx;
+							right: 10rpx;
+							position: absolute;
+							background: #FF5500;
+							color: #FFFFFF;
+							height: 28rpx;
+							min-width: 28rpx;
+							line-height: 28rpx;
+							border-radius: 28rpx;
+							font-size: 22rpx;
+							display: inline-block;
+							text-align: center;
+							padding: 0 2rpx;
+							box-sizing: border-box;
 						}
 					}
 				}
 			}
+
 		}
+
+		.sticky-box {
+			display: flex;
+			width: 100vw;
+			height: 74rpx;
+			overflow-x: auto;
+			border-radius: 28rpx 28rpx 0 0;
+			background: #FFFFFF;
+
+			.view-menu-little {
+				display: flex;
+				justify-content: center;
+				height: 74rpx;
+				width: 50%;
+				position: relative;
+				padding-top: 20rpx;
+
+				.menu-select {
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+				}
+
+				.menu-unselect {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #ABABAB;
+					line-height: 30rpx;
+				}
+
+				.view-select-yellow {
+					width: 68rpx;
+					height: 8rpx;
+					background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+					border-radius: 4rpx;
+					position: absolute;
+					bottom: 10rpx;
+				}
+			}
+
+		}
+
+		.swiper-view {
+			width: 100vw;
+			height: calc(100vh - 234rpx);
+			overflow: hidden;
+			background: #F8F8F8;
+		}
+
 	}
 
 	.image-up {
