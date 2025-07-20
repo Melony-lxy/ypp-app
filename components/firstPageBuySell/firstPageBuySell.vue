@@ -89,6 +89,10 @@
 									<text>{{ item.totalPrice }}</text>
 								</view>
 							</view>
+							<view class="view-user-row">
+								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
+								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
+							</view>
 						</view>
 					</view>
 				</view>
@@ -98,7 +102,7 @@
 </template>
 
 <script setup>
-	import { ref, computed, watch, onMounted, reactive, getCurrentInstance } from 'vue';
+	import { ref, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
@@ -112,6 +116,8 @@
 			default: 0,
 		}
 	});
+
+	const ifFirstOnload = ref(true);
 
 	const subSecondTabMenu = ref(['发布成交', '配号成交']);
 	const currentSecondTabIndex = ref(0);
@@ -176,9 +182,11 @@
 			bigColumnList.value[0].push(virtualList.value[0]);
 		} else {
 			const query = uni.createSelectorQuery().in(instance);
+			if (!query) return
 			query
 				.selectAll("#pbId0, #pbId1")
 				.boundingClientRect((data) => {
+					if (!data || data.length == 0) return
 					let leftHeight = Number(data[0].height);
 					let rightHeight = Number(data[1].height);
 					if (leftHeight <= rightHeight) {
@@ -193,7 +201,7 @@
 		}
 	}
 	//图片加载完成方法
-	const loadMethod = (e) => {
+	const loadMethod = () => {
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
 		} else {
@@ -264,7 +272,13 @@
 		}
 	}
 
-
+	onShow(() => {
+		if (!ifFirstOnload.value) {
+			loadMethod();
+		} else {
+			ifFirstOnload.value = false;
+		}
+	});
 	onLoad(() => {
 		uni.$on('setToScroll', setToScroll)
 	});
@@ -587,7 +601,6 @@
 
 					.text-box {
 						background: #FFFFFF;
-						border-radius: 0 0 12rpx 12rpx;
 						padding: 24rpx 16rpx;
 
 						.text-productname {
@@ -645,6 +658,28 @@
 								font-size: 24rpx;
 								line-height: 24rpx;
 							}
+						}
+					}
+
+					.view-user-row {
+						display: flex;
+						align-items: center;
+						background: #FFFFFF;
+						border-radius: 0 0 12rpx 12rpx;
+						padding: 0 16rpx 24rpx;
+
+						.ima-avatar {
+							width: 36rpx;
+							height: 36rpx;
+							border-radius: 100%;
+							margin-right: 4rpx;
+						}
+
+						.text-nc {
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
 						}
 					}
 				}
