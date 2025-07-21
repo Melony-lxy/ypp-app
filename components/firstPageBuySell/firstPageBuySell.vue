@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :scroll-to-bottom-bounce-enabled="false" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -211,9 +211,6 @@
 	//设置z-paging列表是否可以滚动
 	const setToScroll = (boolVo) => {
 		scrollable.value = boolVo;
-		if (boolVo) {
-			pagingBuySell.value.scrollToY(20)
-		}
 	}
 	//设置下拉刷新
 	const setReload = () => {
