@@ -211,6 +211,9 @@
 	//设置z-paging列表是否可以滚动
 	const setToScroll = (boolVo) => {
 		scrollable.value = boolVo;
+		if (boolVo) {
+			pagingBuySell.value.scrollToY(20)
+		}
 	}
 	//设置下拉刷新
 	const setReload = () => {
