@@ -241,13 +241,12 @@
 	const goToDetail = (item) => {
 		const { publishId, buyerUserId, sellerUserId, orderCode, orderStatus, orderSource } = item
 		let url = '';
-		if (props.tabValue == 0) {
-			if (orderSource === '002' || orderSource === '003') {
-				url = `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}`
-			} else if (orderSource === '004') {
-				url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderCode=${orderCode}`
-			}
-		} else {
+
+		if (orderSource === '002' || orderSource === '003') {
+			url = `/pages/publish/goodsDetail/index?id=${publishId}&orderCode=${orderCode}`
+		} else if (orderSource === '004') {
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderCode=${orderCode}`
+		} else if (orderSource === '001') {
 			url = `/pages/discussPrice/discussPriceRecord/detail?orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })

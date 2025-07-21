@@ -23,6 +23,7 @@
 				<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiListOpera(index)">
 					{{item.name}}
 				</view>
+				<view class="view-jrsy">今日剩余{{oneKeyTimes}}次</view>
 			</view>
 		</view>
 		<view class="view-body-box">
@@ -76,7 +77,7 @@
 				</view>
 			</uni-popup>
 		</view>
-		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId"/>
+		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId" />
 		<sliderQRcode />
 	</view>
 </template>
@@ -89,10 +90,11 @@
 	import NumberDiscussPrice from '@/components/numberDetailPop/NumberDiscussPrice.vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
-	import { oneKeySearchNumber } from '@/api/product/productTemp.js';
+	import { oneKeySearchNumber, getSearchTimes } from '@/api/product/productTemp.js';
 	import { createChatChannel } from '/api/chat/chat.js';
 
 	const userId = computed(() => store.state.user.userId);
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const productName = ref('');
 	const numberFirst = ref('');
@@ -102,6 +104,8 @@
 	const keyStr = ref('');
 	const ifFirst = ref('');
 	const numberDiscussDetailPop = ref(false);
+
+	const oneKeyTimes = ref(0);
 
 	const matchSelectList = ref([{ productCategoryId: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code, productName: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.xunhaoName },
 		{ productCategoryId: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, productName: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.xunhaoName }
@@ -184,18 +188,17 @@
 	}
 
 	const queryList = async (pageNo, pageSize) => {
-		oneKeySearchNumber({
-			pageNum: pageNo,
-			pageSize: pageSize
-		}, {
+		oneKeySearchNumber({ pageNum: pageNo, pageSize: pageSize }, {
 			productCategoryId: productCategoryId.value,
 			fuzzyStr: fuzzyStr.value,
 			fuzzyLocation: fuzzyLocation.value,
 			keyStr: keyStr.value,
 			ifFirst: ifFirst.value
 		}).then(res => {
-			// console.log("res: " + JSON.stringify(res));
 			ifFirst.value = '0';
+			getSearchTimes({ keyStr: keyStr.value }, ifLogin.value).then(res => {
+				oneKeyTimes.value = res.data.oneKeyTimes;
+			})
 			if (res.data.hasNext) {
 				paging.value.completeByNoMore(res.data.rows, false);
 			} else {
@@ -237,10 +240,10 @@
 	};
 
 	onLoad(() => {
-		uni.getSystemInfo({
-			success: (res) => {
-				keyStr.value = res.deviceId;
-			}
+		const systemInfo = uni.getSystemInfoSync();
+		keyStr.value = systemInfo.deviceId;
+		getSearchTimes({ keyStr: keyStr.value }, ifLogin.value).then(res => {
+			oneKeyTimes.value = res.data.oneKeyTimes;
 		});
 		// console.log('111');
 		dealXuanze(0);
@@ -377,13 +380,14 @@
 
 			.view-header3 {
 				width: 750rpx;
-				// height: 56rpx;
 				padding-top: 24rpx;
 				padding-bottom: 24rpx;
 				display: flex;
 				flex-direction: row;
 				overflow-x: scroll;
 				background: #FFFFFF;
+				// border: 1rpx solid;
+				position: relative;
 
 				.wei-tag {
 					flex-grow: 0;
@@ -412,6 +416,20 @@
 				.wei-tag-unselect {
 					background: #F8F8F8;
 					color: #2C2E3A;
+				}
+
+				.view-jrsy {
+					position: absolute;
+					right: 28rpx;
+					top: 24rpx;
+					height: 54rpx;
+					// border: 1rpx solid;
+					display: flex;
+					align-items: center;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #ABABAB;
+
 				}
 			}
 		}

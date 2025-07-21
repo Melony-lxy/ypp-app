@@ -430,12 +430,14 @@
 		numberFirst.value = first;
 		numberLast.value = last;
 		ifBeizhu.value = ifbz;
-		ifSelfTail8.value = ifZjTail8;
-		ifOtherTail8.value = hhpp;
+		ifSelfTail8.value = false;
+		ifOtherTail8.value = false;
 
 		if (selectIndex.value == 0) {
 			// numberDetailPop.value = true;
 			if (ifbz) {
+				ifSelfTail8.value = ifZjTail8;
+				ifOtherTail8.value = hhpp;
 				numberMixedMatchPop.value = true;
 			} else {
 				numberDetailPop.value = true;

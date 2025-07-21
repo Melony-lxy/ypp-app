@@ -201,7 +201,7 @@
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { queryOrderCount, queryStorageOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
-	import { publishOrderMe, purchaseOrderPage, getInventoryList, myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
+	import { getInventoryList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';

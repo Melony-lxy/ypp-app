@@ -8,12 +8,12 @@
 					<image @click="popRef.close()" class="image-cha" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="list-item" v-if="props.popType=='oneFind'">
-					<view class="link" data-type="1" @tap="goToMatchDetail(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
 					<view class="link" @tap="goToMatchDetail(BanknoteCaregoryEnum.LOONG_2024_BANKNOTE)">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+					<view class="link" @tap="goToMatchDetail(BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE)">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
 				</view>
 				<view class="list-item" v-if="props.popType=='bigPan'">
-					<view class="link" data-type="1" @click="clickJumpPan(1,'2024龙年贺岁纪念钞')">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
-					<view class="link" @click="clickJumpPan(2,'2025蛇年贺岁纪念钞')">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+					<view class="link" data-type="1" @click="clickJumpPan(1,BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info)">{{BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.info}}</view>
+					<view class="link" @click="clickJumpPan(2,BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info)">{{BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.info}}</view>
 				</view>
 			</view>
 

@@ -6,7 +6,7 @@
 			</template>
 			<view class="store-section">
 				<view class="header-info">
-					<view style="width: 140rpx;"><uni-icons @click="navigateBackHandle" type="back" size="30"></uni-icons></view>
+					<image style="width: 48rpx; height: 48rpx;" @click="navigateBackHandle" src="/static/images/head/back_image.png"></image>
 					<view class="title">{{ userId == otherUserId ? '我的店铺' : '他的店铺' }}</view>
 					<view style="width: 140rpx; text-align: right;">
 						<view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
@@ -20,9 +20,7 @@
 						<image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
 						<view>
 							<view class="user-name">{{ statisticsInfo.nickName }}</view>
-							<view>
-								<image class="icon-type" :src="(statisticsInfo.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
-							</view>
+							<image class="icon-type" :src="(statisticsInfo.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 						</view>
 					</view>
 					<view class="deal-info">
@@ -40,7 +38,7 @@
 
 			<swiper class="swiper-view" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-					<myStoreWater :ref="el => setMyStoreWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
+					<myStoreWater :ref="el => setMyStoreWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :otherUserId="Number(otherUserId)" />
 				</swiper-item>
 			</swiper>
 		</z-paging>
@@ -48,19 +46,17 @@
 </template>
 <script setup>
 	import { onLoad } from '@dcloudio/uni-app'
-	import { ref, reactive, getCurrentInstance, nextTick, computed } from 'vue'
+	import { ref, nextTick, computed } from 'vue'
 	import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
-	import imageList from './components/imageList.vue'
 	import myStoreWater from '@/components/myStoreWater/myStoreWater.vue';
-	import { myPublishList, getUserIdByChatId, getPurchaseOrderList } from '@/api/publish/publish.js'
+	import { getUserIdByChatId } from '@/api/publish/publish.js'
 	import { createChatEvent } from '@/utils/common.js'
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
-	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
 	const otherUserId = ref('')
-	
+
 	const screenWidth = ref('');
 
 	const chatId = ref('')
@@ -81,26 +77,6 @@
 	};
 	const pullMethod = () => {
 		myStoreWaterRefs.value[currentTabIndex.value].setReload();
-	}
-	const scrollMethod = (e) => {
-		// const scrollTop = e.detail.scrollTop;
-		// if (scrollTop < (bigHeaderHeight.value - littleHeaderHeight.value)) {
-		// 	headerOpacity.value = scrollTop / (bigHeaderHeight.value - littleHeaderHeight.value);
-		// } else {
-		// 	if (headerOpacity.value < 1) {
-		// 		headerOpacity.value = 1;
-		// 	}
-		// }
-		// if (scrollTop >= (upHeight.value - littleHeaderHeight.value - 1) && !canScroll.value) {
-		// 	canScroll.value = true;
-		// 	myStoreWaterRefs.value[0].setToScroll(true);
-		// 	myStoreWaterRefs.value[1].setToScroll(true);
-		// }
-		// if (scrollTop < (upHeight.value - littleHeaderHeight.value - 1) && canScroll.value) {
-		// 	canScroll.value = false;
-		// 	myStoreWaterRefs.value[0].setToScroll(false);
-		// 	myStoreWaterRefs.value[1].setToScroll(false);
-		// }
 	}
 
 	//tab切换
@@ -124,7 +100,6 @@
 		if (ifClickCheck.value) return;
 		let dx = e.detail.dx;
 		let per = Math.abs(dx) / screenWidth.value * 100;
-
 		if (dx > 0) {
 			if (currentTabIndex.value == 0) {
 				selectStyle.value = {
@@ -169,13 +144,19 @@
 		otherUserId.value = userId
 		chatId.value = _chatId
 		if (otherUserId.value) {
+			nextTick(() => {
+				myStoreWaterRefs.value[0].setReload();
+				myStoreWaterRefs.value[1].setReload();
+			})
 			statisticsOrderCountAndAmountHandle(otherUserId.value)
 		}
 		if (!e.userId && e.chatId) {
 			const res = await getUserIdByChatId({ chatId: e.chatId })
-			console.log(res)
 			otherUserId.value = res.data
-			pagingMyStore.value.reload()
+			nextTick(() => {
+				myStoreWaterRefs.value[0].setReload();
+				myStoreWaterRefs.value[1].setReload();
+			})
 			statisticsOrderCountAndAmountHandle(otherUserId.value)
 		}
 	}
@@ -199,11 +180,7 @@
 			background-size: 100% 100%;
 			padding-top: 118rpx;
 			height: 448rpx;
-			// position: fixed;
 			width: 100%;
-			// left: 0;
-			// top: 0;
-			// z-index: 100;
 
 			.header-info {
 				position: relative;
@@ -270,6 +247,7 @@
 					}
 
 					.icon-type {
+						// display: block;
 						width: 72rpx;
 						height: 34rpx;
 						margin-right: 6rpx;

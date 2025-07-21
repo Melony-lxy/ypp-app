@@ -54,7 +54,7 @@
 	import { ref, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
+	import { publishOrderMe, purchaseOrderPage } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
@@ -86,22 +86,27 @@
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 
 		let res = null;
-		if (props.selfTabIndex == 0) res = await myPublishList(params);
-		if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
+		if (props.selfTabIndex == 0) res = await publishOrderMe(params);
+		if (props.selfTabIndex == 1) res = await purchaseOrderPage(params);
 
 		if (res.code == 200) {
 			const data = res.data
-			const list = data.rows || []
-			list.forEach(item => {
-				if (props.selfTabIndex == 0) {
-					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-				} else if (props.selfTabIndex == 1) {
-					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
-				}
-			})
-			await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
-			ifLoaded.value = true;
-			dealNextImage();
+			if (data.hasContent) {
+				const list = data.rows || []
+				list.forEach(item => {
+					if (props.selfTabIndex == 0) {
+						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+					} else if (props.selfTabIndex == 1) {
+						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+					}
+				})
+				await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
+				ifLoaded.value = true;
+				dealNextImage();
+			} else {
+				console.log('没有内容进来了');
+				pagingMineWater.value.complete([])
+			}
 		} else {
 			pagingMineWater.value.complete([])
 		}

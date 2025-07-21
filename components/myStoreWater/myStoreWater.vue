@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingMineWater" :auto="false" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -63,6 +63,10 @@
 		selfTabIndex: {
 			type: Number,
 			default: 0,
+		},
+		otherUserId: {
+			type: Number,
+			default: 0,
 		}
 	});
 
@@ -72,7 +76,6 @@
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingMineWater = ref(null);
 	const virtualList = ref([]);
-	const scrollable = ref(true);
 	const ifLoaded = ref(false);
 	const leftColumnListSize = ref(0);
 	const rightColumnListSize = ref(0);
@@ -82,7 +85,7 @@
 	]);
 
 	const queryList = async (pageNo, pageSize) => {
-		const params = { pageNum: pageNo, pageSize: pageSize }
+		const params = { pageNum: pageNo, pageSize: pageSize, userId: props.otherUserId }
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 
 		let res = null;
@@ -91,22 +94,25 @@
 
 		if (res.code == 200) {
 			const data = res.data
-			const list = data.rows || []
-			list.forEach(item => {
-				if (props.selfTabIndex == 0) {
-					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-				} else if (props.selfTabIndex == 1) {
-					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
-				}
-			})
-			await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
-			ifLoaded.value = true;
-			dealNextImage();
+			if (data.hasContent) {
+				const list = data.rows || []
+				list.forEach(item => {
+					if (props.selfTabIndex == 0) {
+						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+					} else if (props.selfTabIndex == 1) {
+						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+					}
+				})
+				await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
+				ifLoaded.value = true;
+				dealNextImage();
+			} else {
+				pagingMineWater.value.complete([])
+			}
 		} else {
 			pagingMineWater.value.complete([])
 		}
 	}
-
 	//计算瀑布流高度并分配图片
 	const dealNextImage = () => {
 		if (leftColumnListSize.value == 0) {
@@ -136,10 +142,6 @@
 		} else {
 			ifLoaded.value = false;
 		}
-	}
-	//设置z-paging列表是否可以滚动
-	const setToScroll = (boolVo) => {
-		scrollable.value = boolVo;
 	}
 	//设置下拉刷新
 	const setReload = () => {
@@ -174,7 +176,7 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	defineExpose({ setReload, setToScroll })
+	defineExpose({ setReload })
 </script>
 
 <style lang="scss" scoped>

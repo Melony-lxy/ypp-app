@@ -44,10 +44,10 @@
 				</view>
 				<view class="between-style" style="margin-top: 20rpx; margin-bottom: 24rpx;">
 					<view class="text-rdzj">热点直击</view>
-					<!-- <view class="center-style">
+					<view class="center-style" @click="clickCkqb">
 						<text class="text-ckqb">查看全部</text>
 						<image class="image-ckqb" src="/static/images/user/enter.png"></image>
-					</view> -->
+					</view>
 				</view>
 				<view class="hot-info">
 					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
@@ -89,16 +89,10 @@
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
-	import { classify } from '@/api/file/file.js';
-	import { uploadToCloud } from '@/utils/uploadHelper';
 	import store from '@/store';
-	import imageList from '@/pages/publish/store/components/imageList.vue';
-	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay, grailConsignShow } from '@/api/publish/publish.js';
-	import DealList from '@/pages/order/components/DealList.vue';
-	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import { getHotList, getConsignClosedDay } from '@/api/publish/publish.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
-	import { finishedOrderDetail } from '@/api/order/order.js';
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
 	const instance = getCurrentInstance().proxy;
@@ -231,6 +225,11 @@
 	const jmupToLogin = () => {
 		uni.navigateTo({
 			url: '/pages/login?jumpType=self'
+		});
+	};
+	const clickCkqb = () => {
+		uni.navigateTo({
+			url: '/pages/hotTopic/hotTopicList/hotTopicList'
 		});
 	};
 	const oneTouchFindJump = () => {

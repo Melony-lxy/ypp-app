@@ -750,7 +750,7 @@
 			}
 		},
 		{
-			"path": "pages/index2",
+			"path": "pages/hotTopic/hotTopicList/hotTopicList",
 			"style": {
 				"navigationBarTitleText": ""
 			}
