@@ -85,7 +85,7 @@
 
 <script setup>
 	import { ref, computed, onMounted, getCurrentInstance } from "vue";
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -352,6 +352,14 @@
 		} else {
 			ifFirstOnload.value = false;
 		}
+	});
+	onTabItemTap((e) => {
+		console.log("e: " + JSON.stringify(e));
+		uni.setTabBarItem({
+			index: 0,
+			text: '回顶部',
+			selectedIconPath: '/static/images/tabbar/go_top.png'
+		})
 	});
 	onMounted(() => {
 		const query = uni.createSelectorQuery().in(instance);
