@@ -257,7 +257,7 @@
 				{ value: addForm.value.name, message: '请输人姓名' },
 				{ value: addForm.value.certNo, message: '请输入身份证号码' },
 				{ value: addForm.value.certBeginDate, message: '请选择证件有效期起始日' },
-				{ value: addForm.value.certValidityType === 1 || addForm.value.certEndDate, message: '请选择证件有效期截止日' },
+				{ value: addForm.value.certValidityType == '1' || addForm.value.certEndDate, message: '请选择证件有效期截止日' },
 			];
 
 			// 执行校验
@@ -285,7 +285,6 @@
 			} else {
 				toast('操作失败')
 			}
-
 		} catch (error) {
 			console.error('提交个人信息失败:', error);
 		} finally {

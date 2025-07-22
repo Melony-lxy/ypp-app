@@ -4,11 +4,11 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定个人银行卡</text>
 		</view>
-		<!-- <text class="view-tab-title">选择绑定类型</text>
+		<text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
 			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">本人银行卡</text>
 			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">他人银行卡</text>
-		</view> -->
+		</view>
 
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">
@@ -302,7 +302,7 @@
 			return;
 		}
 
-		if (tabIndex.value === 1) {
+		if (tabIndex.value == 1) {
 			// 他人银行卡校验
 			if (!otherName.value) {
 				toast('请输入持卡人姓名');
@@ -316,27 +316,27 @@
 				toast('请选择证件有效期起始日');
 				return;
 			}
-			if (idLicenseYxlx.value === 0 && !date2.value) {
+			if (idLicenseYxlx.value == 0 && !date2.value) {
 				toast('请选择证件有效期截止日');
 				return;
 			}
 		}
 
 		let params = {
-			bankCardType: tabIndex.value === 0 ? '04' : '05', // 04-本人 05-他人
+			bankCardType: tabIndex.value == 0 ? '04' : '05', // 04-本人 05-他人
 			cardNo: cardNo.value,
 			provId: shengCode.value,
 			areaId: shiCode.value,
 			provName: shengName.value,
 			areaName: shiName.value,
-			cardName: tabIndex.value === 0 ? name.value : otherName.value,
-			certNo: tabIndex.value === 0 ? certNo.value : otherCertNo.value,
-			certValidityType: tabIndex.value === 0 ? certValidityType.value : (idLicenseYxlx.value === 1 ? '1' : '0'), // 1-长期 0-非长期
-			certBeginDate: tabIndex.value === 0 ? certBeginDate.value : date.value,
-			certEndDate: tabIndex.value === 0 ? (certEndDate.value === '长期' ? '' : certEndDate.value) : (idLicenseYxlx.value === 1 ? '' : date2.value),
+			cardName: tabIndex.value == 0 ? name.value : otherName.value,
+			certNo: tabIndex.value == 0 ? certNo.value : otherCertNo.value,
+			certValidityType: tabIndex.value == 0 ? certValidityType.value : (idLicenseYxlx.value === 1 ? '1' : '0'), // 1-长期 0-非长期
+			certBeginDate: tabIndex.value == 0 ? certBeginDate.value : date.value,
+			certEndDate: tabIndex.value == 0 ? (certEndDate.value === '长期' ? '' : certEndDate.value) : (idLicenseYxlx.value == 1 ? '' : date2.value),
 			isSettleDefault: ifJiesuan.value ? 'Y' : 'N' //是否是默认卡 N-不是默认卡 Y-默认卡
 		};
-		console.log("params: " + JSON.stringify(params));
+		console.log("params: " + JSON.stringify(params, null, 2));
 
 
 		uni.showLoading({
@@ -351,9 +351,7 @@
 			} else {
 				toast(res.msg || '保存失败');
 			}
-		}).catch(() => {
-			// toast('网络异常，请稍后重试');
-		}).finally(() => {
+		}).catch(() => {}).finally(() => {
 			uni.hideLoading();
 		});
 	};
