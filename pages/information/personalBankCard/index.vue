@@ -4,11 +4,11 @@
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">绑定个人银行卡</text>
 		</view>
-		<text class="view-tab-title">选择绑定类型</text>
+		<!-- <text class="view-tab-title">选择绑定类型</text>
 		<view class="view-tab">
 			<text class="text-tab-content" :class="tabIndex==0?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(0)">本人银行卡</text>
 			<text class="text-tab-content" :class="tabIndex==1?'text-tab-content-selected':'text-tab-content-unselected'" @click="clickCheckIdCardType(1)">他人银行卡</text>
-		</view>
+		</view> -->
 
 		<view class="view-body">
 			<view class="view-input-box" v-if="tabIndex==0">

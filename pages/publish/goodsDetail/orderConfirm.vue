@@ -93,7 +93,7 @@
 					<view class="value" style="display: flex; align-items: center;">
 						<view class="view-shu-add">
 							<image :src="`/static/images/consignmentWarehouse/subtract${identifyQuantity<=minimumConfirmationQuantity?'-none':''}.png`" @click="clickSubtract()"></image>
-							<view>{{identifyQuantity}}</view>
+							<view class="text-shu" @click="ifAddQuantityPop=true">{{identifyQuantity}}</view>
 							<image :src="`/static/images/consignmentWarehouse/add${identifyQuantity>=maxConfirmationQuantity?'-none':''}.png`" @click="clickAdd()"></image>
 						</view>
 						<text style="margin-left: 20rpx;">{{ dataObj.unit ? dataObj.unit : '张' }}</text>
@@ -133,6 +133,7 @@
 		</custom-confirm>
 		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :orderPageStatus="orderPageStatus" :price="total" />
 		<AddressPop v-if="addressHave" :addressId="addressId" @close="closeAddressPop" @updateAddress="updateAddress" />
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(minimumConfirmationQuantity)" :max="Number(maxConfirmationQuantity)" :identifyQuantity="Number(identifyQuantity)" />
 	</view>
 </template>
 
@@ -144,6 +145,7 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import PayPop from '@/components/payPop/PayPop.vue'
 	import AddressPop from '@/components/addressPop/AddressPop.vue'
+	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue'
 	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -243,6 +245,12 @@
 	const updateAddress = (obj) => {
 		addressInfo.value = obj
 	}
+
+	const ifAddQuantityPop = ref(false)
+	const dealQuantityCallback = (count) => {
+		identifyQuantity.value = count
+	}
+
 	//提交大盘订单求购
 	const submitGrailPurchase = async () => {
 		uni.showLoading({ title: '', mask: true })
@@ -257,6 +265,7 @@
 	}
 
 	const openPayPop = async () => {
+		console.log(": " + JSON.stringify());
 		//实名认证
 		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
@@ -273,14 +282,13 @@
 		isLoading.value = true
 		const res = await savePublishOrder({
 			publishId: id.value,
-			userAddressId: addressInfo.value.id,
+			userAddressId: addressInfo.value?.id || '',
 			quantity: identifyQuantity.value,
 		}).catch(() => isLoading.value = false)
 		setTimeout(() => {
 			isLoading.value = false
 		}, 200)
 		orderCode.value = res.data.orderCode
-		// payTotal.value=res.data.amount;
 		payHave.value = true
 	}
 
@@ -348,6 +356,12 @@
 		font-size: 28rpx;
 		color: #2C2E3A;
 		line-height: 28rpx;
+
+		.text-shu {
+			flex: 1;
+			display: flex;
+			justify-content: center;
+		}
 
 		image {
 			width: 40rpx;

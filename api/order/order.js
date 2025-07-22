@@ -152,7 +152,7 @@ export function queryOrderDetailNoToken(data) {
 	})
 }
 
-//取消订单
+//买家取消订单
 export function cancelOrder(data) {
 	return request({
 		url: '/order/orderBuyer/cancelOrder',
@@ -160,7 +160,14 @@ export function cancelOrder(data) {
 		data: data
 	})
 }
-//{"orderCode":"2501131108255430","payType":"ALIPAY"}
+//卖家取消订单
+export function cancelSellerOrder(data) {
+	return request({
+		url: '/order/orderSeller/cancelOrder',
+		method: 'post',
+		data: data
+	})
+}
 
 export function testPay(data) {
 	return request({

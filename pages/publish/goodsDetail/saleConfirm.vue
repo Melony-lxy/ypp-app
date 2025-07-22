@@ -1,7 +1,6 @@
 <template>
 	<view class="container">
 		<custom-nav-bar>确认出售</custom-nav-bar>
-
 		<view class="view-body" v-if="dataObj">
 			<view class="card-section goods-panel price-detail">
 				<view class="header-title" v-if="_params">
@@ -37,7 +36,7 @@
 					<view class="value" style="display: flex; align-items: center;">
 						<view class="view-shu-add">
 							<image :src="`/static/images/consignmentWarehouse/subtract${identifyQuantity<=minimumConfirmationQuantity?'-none':''}.png`" @click="clickSubtract()"></image>
-							<view>{{identifyQuantity}}</view>
+							<view class="text-shu" @click="ifAddQuantityPop=true">{{identifyQuantity}}</view>
 							<image :src="`/static/images/consignmentWarehouse/add${identifyQuantity>=maxConfirmationQuantity?'-none':''}.png`" @click="clickAdd()"></image>
 						</view>
 						<text style="margin-left: 20rpx;">{{ dataObj.unit }}</text>
@@ -109,6 +108,7 @@
 			<button v-else class="btn-submit" @click="submitHandle">提交订单</button>
 		</view>
 		<PayPop v-if="payHave" @close="closePayPop" :orderPageStatus="2" :type="1" :orderCode="orderCode" :price="marginAmount" />
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(minimumConfirmationQuantity)" :max="Number(maxConfirmationQuantity)" :identifyQuantity="Number(identifyQuantity)" />
 	</view>
 </template>
 
@@ -120,6 +120,7 @@
 	import { getPublishPackageItemDTOList, goToNameAuth, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import store from '@/store'
 	import PayPop from '@/components/payPop/PayPop.vue'
+	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const addressId = ref('')
 	const globalConfig = ref(config)
@@ -243,6 +244,11 @@
 		}
 	}
 
+	const ifAddQuantityPop = ref(false)
+	const dealQuantityCallback = (count) => {
+		identifyQuantity.value = count
+	}
+
 	const submitHandle = async () => {
 		if (!agreeMarginRules.value) {
 			uni.showToast({
@@ -350,6 +356,12 @@
 		font-size: 28rpx;
 		color: #2C2E3A;
 		line-height: 28rpx;
+
+		.text-shu {
+			flex: 1;
+			display: flex;
+			justify-content: center;
+		}
 
 		image {
 			width: 40rpx;

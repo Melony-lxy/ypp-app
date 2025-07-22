@@ -164,21 +164,17 @@
 						</view>
 					</block>
 					<block v-if="item.orderSource === '005'&&item[idefOrderInfoVO(item.orderSource)].orderStatus === 9&&item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder === -1">
-						<!-- <view class="action-row">
-							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
-						</view> -->
-						<view class="time-row" style="padding-top: 0;">
+						<view class="time-row" style="padding-top: 0; margin-bottom: 10rpx;">
 							<view class="time">
 								支付保证金剩余时间:
 								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
-
 								<text v-else>已超时</text>
 							</view>
-							<view>
-								<button v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
-							</view>
 						</view>
-
+						<view class="action-row" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)">
+							<button class="btn" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">取消订单</button>
+							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+						</view>
 					</block>
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
 						<view class="action-row">
@@ -291,6 +287,10 @@
 		<custom-confirm ref="afterSalesConfirmPop" title="售后确认" @sumitEvent="submitReturnItem">
 			请确保您的货品已收到或与对方协商一致，您确定要同意本次售后操作吗？
 		</custom-confirm>
+		<!-- 取消订单pop -->
+		<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
+			没支付保证金之前都可以取消订单，是否确定取消该订单？
+		</custom-confirm>
 		<!-- 支付保证金 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :orderPageStatus="2" :price="payInfo.price" />
 		<!-- 修改价格 -->
@@ -338,7 +338,7 @@
 <script setup>
 	import { ref, nextTick, computed } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
-	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, cancelShipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment } from '@/api/order/order.js'
+	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, cancelShipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment, cancelSellerOrder } from '@/api/order/order.js'
 	import EditPrice from '../components/EditPrice.vue'
 	import Refuse from '../components/Refuse.vue'
 	import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -482,6 +482,27 @@
 		})
 		isShowLoaing.value = false
 		currentTabStatus.value = ''
+		paging.value.reload()
+	}
+
+	//取消订单
+	const cancelOrderPopDom = ref(null)
+	const currentOrderCode = ref('')
+	const openCancleOrder = (orderCode) => {
+		currentOrderCode.value = orderCode;
+		cancelOrderPopDom.value.open();
+	}
+	const canclOrderCallBack = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await cancelSellerOrder({ orderCode: currentOrderCode.value })
+		cancelOrderPopDom.value.close()
+		uni.hideLoading()
+		uni.showToast({
+			title: '订单已取消',
+			duration: 2000
+		})
+		isShowLoaing.value = false
+		// reLoadPage()	
 		paging.value.reload()
 	}
 	const queryList = (pageNo, pageSize) => {

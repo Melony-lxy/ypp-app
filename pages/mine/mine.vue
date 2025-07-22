@@ -17,7 +17,7 @@
 					<image class="image-avatar" :src="avatar"></image>
 					<image class="image-vip-box" src="/static/images/mine/vip-member-decoration.png" @click="jumpUpdateUser"></image>
 					<view class="view-nickname">{{nickName}}</view>
-					<view class="view-zshy">赠送会员有效期至:2025-08-01
+					<view class="view-zshy">赠送会员有效期至:2026-01-01
 						<image class="image-extend-grey" src="/static/images/mine/extend-dark-grey.png"></image>
 					</view>
 				</view>

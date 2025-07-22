@@ -159,7 +159,7 @@
 							<view v-for="item in progressList" class="cell"><text class="txt">{{ item }}%</text></view>
 							<view class="last-value">20%</view>
 						</view>
-						<slider @change="intervalChange" :disabled="orderType == 16" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
+						<slider @change="intervalChange" :disabled="orderType == 16||operateType == 'update'" :step="5" :value="_tradingMarginRatio" min="5" max="20" />
 					</view>
 					<view class="total-row">保证金总金额<text class="orange">{{ marginTotal }}</text>元<text class="tip">(总价金额*保证金档数)</text></view>
 				</block>
@@ -603,6 +603,7 @@
 		checkChange('currentCargoStatus', value)
 	}
 	const checkChange = (props, value) => {
+		if (operateType.value == 'update') return
 		formData.value[props] = value
 		if (props === 'validityPeriodUnit') formData.value.validityPeriod = ''
 	}
