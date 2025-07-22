@@ -340,6 +340,11 @@
 	}
 
 	const saleConfirm = () => {
+		// 需要实名认证
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		if (orderType.value === 18) {
 			if (userFloatStock.value <= 0) {
 				uni.showToast({

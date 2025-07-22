@@ -346,13 +346,13 @@
 	}
 
 	const buyHandle = () => {
+		// 需要实名认证
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		const { transactionMode, needTradeMargin } = dataObj.value
 		if (transactionMode === 0 && !needTradeMargin) {
-			// 需要实名认证
-			if (!isAuthenticationBank.value) {
-				authPopDom.value.open()
-				return
-			}
 			transactionModePopDom.value.open()
 			return
 		}

@@ -37,10 +37,10 @@
 					</view>
 				</view>
 				<view class="view-8t-purple" v-if="props.ifSelfTail8">
-					• 此号码与本人蛇钞为同号(尾8同)
+					• 此号码与本人{{yearType}}钞为同号(尾8同)
 				</view>
 				<view class="view-8t-red" v-if="props.ifOtherTail8">
-					• 此号码与他人蛇钞为同号(尾8同)
+					• 此号码与他人{{yearType}}钞为同号(尾8同)
 				</view>
 				<view class="view-remark" v-if="props.ifBeizhu">
 					<image class="image-edit" src="/static/images/first/edit.png" />
