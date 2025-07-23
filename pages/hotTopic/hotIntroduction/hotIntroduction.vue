@@ -102,13 +102,14 @@
 				<image class="image-ckty" :src="imageLinks[0]" mode="widthFix"></image>
 				<view class="text-tajs">30克心形精制银质纪念币正面图案</view>
 				<image class="image-ckty" :src="imageLinks[0]" mode="widthFix"></image>
-				<view class="text-tajs">30克心形精制银质纪念币正面图案</view>
+				<view class="text-tajs">30克心形精制银质纪念币反面图案</view>
 			</view>
-			<view class="view-but-group">
-				<label>去发布</label>
-				<label>立即交易</label>
-			</view>
+
 		</scroll-view>
+		<view class="view-but-group">
+			<label class="label-white">去发布</label>
+			<label class="label-yellow">立即交易</label>
+		</view>
 	</view>
 </template>
 
@@ -230,12 +231,13 @@
 		}
 
 		.view-body {
+			flex: 1;
 			width: 100vw;
 			height: 100vh;
 			overflow-y: auto;
 			display: flex;
 			flex-direction: column;
-			padding-bottom: 50rpx;
+			padding-bottom: 20rpx;
 
 			.view-image-box {
 				width: 100vw;
@@ -326,7 +328,8 @@
 				margin: 0 28rpx 20rpx;
 				padding: 30rpx 20rpx 0;
 				background: #FFFFFF;
-
+				display: flex;
+				flex-direction: column;
 				.text-jcxq {
 					font-weight: 600;
 					font-size: 28rpx;
@@ -413,14 +416,47 @@
 				}
 			}
 
-			.view-but-group {
+
+		}
+
+		.view-but-group {
+			display: flex;
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 100vw;
+			height: 172rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			display: flex;
+			justify-content: space-between;
+			padding: 30rpx 26rpx 0;
+
+			.label-white {
+				width: 300rpx;
+				height: 88rpx;
+				border-radius: 46rpx;
+				border: 2rpx solid #CCCBCF;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
 				display: flex;
-				flex-grow: 0;
-				flex-shrink: 0;
-				width: 100vw;
-				height: 172rpx;
-				background: #FFFFFF;
-				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.label-yellow {
+				width: 300rpx;
+				height: 88rpx;
+				background: #FFC400;
+				border-radius: 46rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
 			}
 		}
 	}
