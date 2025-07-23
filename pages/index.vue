@@ -1,8 +1,16 @@
 <template>
 	<view>
-		<view v-if="!ifLogin" class="view-login">
-			<text class="title-name">智能生肖钞号码管理</text>
-			<label @click="jmupToLogin" class="login-label">立即登录</label>
+		<view class="view-login" v-if="!ifLogin&&ifShowLogin">
+			<image @click="ifShowLogin=false" class="image-quan-cha" src="/static/images/head/quan_cha_2.png"></image>
+			<view class="view-login-black">
+				<image class="image-long-tou" src="/static/images/login/long_tou.png"></image>
+				<view>
+					<view class="text-hyypp">欢迎来到艺品品</view>
+					<view class="text-bzcg">一键掌控藏品，收藏价值不再错过！</view>
+				</view>
+				<label @click="jmupToLogin" class="login-label">马上登录</label>
+			</view>
+
 		</view>
 		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
 			<template #refresher="{refresherStatus}">
@@ -51,7 +59,7 @@
 				</view>
 				<view class="hot-info">
 					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
-						<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
+						<image class="img" :class="index===0?'active':''" :src="item.categoryUrl" mode="aspectFit"></image>
 						<view class="title">{{item.categoryName}}</view>
 					</view>
 					<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
@@ -71,7 +79,7 @@
 				</view>
 			</view>
 
-			<swiper class="swiper-view" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
 					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
 				</swiper-item>
@@ -85,7 +93,7 @@
 
 <script setup>
 	import { ref, computed, onMounted, getCurrentInstance } from "vue";
-	import { onLoad, onShow, onTabItemTap } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -96,6 +104,9 @@
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
 	const instance = getCurrentInstance().proxy;
+
+	const ifHide = ref(false);
+	const ifShowLogin = ref(true);
 
 	//用户参数
 	const nickName = computed(() => store.state.user.nickName);
@@ -202,12 +213,14 @@
 	const scrollMethod = (e) => {
 		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
 			canScroll.value = true;
+			showTabbarFirstTop();
 			firstPageBuySellRefs.value[0].setToScroll(true);
 			firstPageBuySellRefs.value[1].setToScroll(true);
 			firstPageBuySellRefs.value[2].setToScroll(true);
 		}
 		if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
 			canScroll.value = false;
+			hideTabbarFirstTop();
 			firstPageBuySellRefs.value[0].setToScroll(false);
 			firstPageBuySellRefs.value[1].setToScroll(false);
 			firstPageBuySellRefs.value[2].setToScroll(false);
@@ -347,6 +360,9 @@
 		initData();
 	});
 	onShow(() => {
+		if (canScroll.value) {
+			showTabbarFirstTop();
+		}
 		if (!ifFirstOnload.value) {
 			initData();
 		} else {
@@ -354,12 +370,18 @@
 		}
 	});
 	onTabItemTap((e) => {
-		console.log("e: " + JSON.stringify(e));
-		uni.setTabBarItem({
-			index: 0,
-			text: '回顶部',
-			selectedIconPath: '/static/images/tabbar/go_top.png'
-		})
+		if (ifHide.value) {
+			console.log('返回不掉用方法');
+			ifHide.value = false;
+		} else {
+			console.log('调用方法刷新');
+		}
+	});
+	onHide(() => {
+		ifHide.value = true;
+		console.log("隐藏。。。。。。 ");
+
+		hideTabbarFirstTop();
 	});
 	onMounted(() => {
 		const query = uni.createSelectorQuery().in(instance);
@@ -370,6 +392,76 @@
 			})
 			.exec();
 	});
+
+
+	const showTabbarFirstTop = () => {
+		// #ifdef H5
+		let maskPublishMenu = document.getElementById('maskPublishMenu');
+		if (!maskPublishMenu) {
+			maskPublishMenu = document.createElement('div');
+			maskPublishMenu.id = 'maskPublishMenu';
+			maskPublishMenu.style.position = 'fixed';
+			maskPublishMenu.style.bottom = '0';
+			maskPublishMenu.style.left = '0';
+			maskPublishMenu.style.width = ((screenWidth.value - 70) / 4) + 'px';
+			maskPublishMenu.style.height = '55px';
+			maskPublishMenu.style.backgroundColor = 'rgba(255,255,255,1)';
+			maskPublishMenu.style.zIndex = '1000';
+			const buyImg = document.createElement('img');
+			buyImg.src = '/static/images/tabbar/go_top.png';
+			buyImg.alt = 'do_top';
+			buyImg.style.width = 40 + 'px';
+			buyImg.style.height = 40 + 'px';
+			buyImg.style.margin = 'auto';
+			maskPublishMenu.appendChild(buyImg);
+
+			maskPublishMenu.addEventListener('click', () => {
+				pagindexRef.value.scrollToTop();
+				maskPublishMenu.style.display = 'none';
+			});
+		}
+		maskPublishMenu.style.display = 'flex';
+		document.body.appendChild(maskPublishMenu);
+		// #endif
+
+		// #ifdef APP-PLUS
+		let maskPublishMenuApp = plus.nativeObj.View.getViewById('maskPublishMenuApp');
+		if (!maskPublishMenuApp) {
+			maskPublishMenuApp = new plus.nativeObj.View(
+				'maskPublishMenuApp', { bottom: '0px', left: '0px', height: '55px', width: ((screenWidth.value - 70) / 4) + 'px', backgroundColor: 'rgba(255,255,255,1)' });
+			maskPublishMenuApp.drawBitmap(
+				'/static/images/tabbar/go_top.png', { top: '0px', left: '0px', height: '100%', width: '100%' }, { top: 7.5 + 'px', left: ((screenWidth.value - 70) / 4 - 40) / 2 + 'px', width: 40 + 'px', height: 40 + 'px' });
+			maskPublishMenuApp.addEventListener("click", e => {
+				pagindexRef.value.scrollToTop();
+				maskPublishMenuApp.hide();
+			});
+		}
+		maskPublishMenuApp.show();
+		// #endif
+	}
+
+	// 隐藏tabbar顶部元素
+	const hideTabbarFirstTop = () => {
+		// #ifdef H5
+		// 隐藏 H5 平台的 maskPublishMenu
+		let maskPublishMenu = document.getElementById('maskPublishMenu');
+		if (maskPublishMenu) {
+			maskPublishMenu.style.display = 'none';
+		}
+		// #endif
+
+		// #ifdef APP-PLUS
+		// 隐藏 APP-PLUS 平台的 maskPublishMenuApp
+		try {
+			let maskPublishMenuApp = plus.nativeObj.View.getViewById('maskPublishMenuApp');
+			if (maskPublishMenuApp) {
+				maskPublishMenuApp.hide();
+			}
+		} catch (e) {
+			console.log('隐藏 APP 元素失败:', e);
+		}
+		// #endif
+	}
 </script>
 
 <style scoped lang="scss">
@@ -391,37 +483,70 @@
 	}
 
 	.view-login {
-		width: 100%;
-		height: 100rpx;
-		display: flex;
-		align-items: center;
-		padding: 0 28rpx;
-		justify-content: space-between;
-		background: rgb(0, 0, 0, 0.5);
+		width: 694rpx;
 		position: fixed;
 		bottom: 150rpx;
-		left: 0;
+		left: calc(50vw - 347rpx);
 		z-index: 100;
 		font-family: PingFangSC, PingFang SC;
+		display: flex;
+		flex-direction: column;
+		align-items: end;
 
-		.login-label {
-			color: #FFFFFF;
-			font-weight: 500;
-			background: #FFC400;
-			width: 150rpx;
-			height: 60rpx;
+		.image-quan-cha {
+			width: 32rpx;
+			height: 32rpx;
+			display: block;
+			text-align: right;
+		}
+
+		.view-login-black {
+			margin: 0 auto;
+			height: 116rpx;
+			width: 694rpx;
 			display: flex;
 			align-items: center;
-			justify-content: center;
-			border-radius: 12rpx;
+			justify-content: space-between;
+			background: rgba(44, 46, 58, 0.9);
+			border-radius: 14rpx;
+			padding: 0 20rpx;
+
+			.login-label {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+				width: 176rpx;
+				height: 68rpx;
+				background: #FFC400;
+				border-radius: 48rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.image-long-tou {
+				width: 78rpx;
+				height: 84rpx;
+			}
+
+			.text-hyypp {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+			}
+
+			.text-bzcg {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 16rpx;
+			}
 		}
 
-		.title-name {
-			font-weight: 500;
-			font-size: 30rpx;
-			color: #FFFFFF;
-			line-height: 30rpx;
-		}
+
 	}
 
 
@@ -488,7 +613,7 @@
 				height: 64rpx;
 				margin-top: 32rpx;
 				background: #F8F8F8;
-				border-radius: 20rpx 200rpx 200rpx 0rpx;
+				border-radius: 200rpx;
 				border: 2rpx solid #F3F3F3;
 				display: flex;
 				align-items: center;
@@ -497,6 +622,7 @@
 					width: 154rpx;
 					height: 64rpx;
 					margin-right: 12rpx;
+					opacity: 1;
 				}
 
 				.swiper-class {
@@ -665,6 +791,7 @@
 					width: 308rpx;
 					height: 250rpx;
 					position: relative;
+					// border: 1rpx solid;
 
 					&:not(:last-child)::after {
 						content: '';
@@ -680,6 +807,28 @@
 					.img {
 						height: 150rpx;
 						width: 250rpx;
+						position: relative;
+						// border: 1rpx solid;
+
+						&.active:after {
+							content: '最新';
+							width: 72rpx;
+							height: 36rpx;
+							background: #FFC400;
+							border-radius: 8rpx 0rpx 8rpx 0rpx;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+
+							font-weight: 600;
+							font-size: 22rpx;
+							color: #FFFFFF;
+							line-height: 22rpx;
+
+							position: absolute;
+							left: 0;
+							top: 0;
+						}
 					}
 
 					.title {
