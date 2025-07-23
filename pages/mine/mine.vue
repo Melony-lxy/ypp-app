@@ -205,7 +205,7 @@
 	import { balanceQuery } from '@/api/pay/pay.js';
 	import { getWarehouseAssets } from '@/api/product/productTemp.js';
 	import MemberInvite from '@/components/memberInvite/MemberInvite.vue';
-	import { getCalculateRatio, getMoneyImgUrl, goToNameAuth } from '@/utils/common';
+	import { getMoneyImgUrl, goToNameAuth } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
 	//用户参数

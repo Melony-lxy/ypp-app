@@ -1,6 +1,6 @@
 <template>
 	<view class="view-page">
-		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
+		<view class="view-header" id="touId" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
 			<image v-if="headerOpacity>=0.2" @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			<text class="title-text">咨讯详情</text>
 		</view>
@@ -43,8 +43,9 @@
 
 <script setup>
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { getCalculateRatio } from '@/utils/common';
-	import { ref } from 'vue';
+	import { ref, nextTick, onMounted, getCurrentInstance } from 'vue';
+	const instance = getCurrentInstance();
+
 	const topVo = ref(0);
 	const headerOpacity = ref(0);
 	const ifExtend = ref(false);
@@ -85,11 +86,16 @@
 		}
 	};
 
-
+	onMounted(() => {
+		const query = uni.createSelectorQuery().in(instance.proxy);
+		query
+			.select("#touId")
+			.boundingClientRect((data) => {
+				topVo.value = data.height;
+			})
+			.exec();
+	});
 	onLoad((options) => {
-		getCalculateRatio().then(res => {
-			topVo.value = 206 * res;
-		});
 		let temp = JSON.parse(decodeURIComponent(options.objVo));
 		content.value = temp.content;
 		imageLinks.value = temp.imageLinks || [];
