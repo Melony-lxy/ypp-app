@@ -26,6 +26,7 @@
 					<!-- 相关议价记录 -->
 					<RelatedBargainingRecords :data="dataInfo.bargainOrderRecordVO" :showAvatar="true" :otherData="otherData" />
 				</view>
+
 			</scroll-view>
 
 		</view>

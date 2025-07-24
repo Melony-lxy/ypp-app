@@ -138,3 +138,10 @@ export function remindNegotiate(bargainId) {
 		method: 'post'
 	})
 }
+// 支付提醒功能
+export function remindPay(bargainId) {
+	return request({
+		url: '/trade/bargain/remindPay/' + bargainId,
+		method: 'post'
+	})
+}

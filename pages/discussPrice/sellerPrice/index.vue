@@ -19,7 +19,7 @@
 					{{item.label}}
 				</view>
 				<image class="image-xuanze" v-if="item.ifSelected" src="/static/images/discussPrice/xuanzhong_yellow.png" />
-				<view v-if="item.count>0" class="view-jiaobiao">{{item.count}}</view>
+				<view v-if="item.count>0&&index===2" class="view-jiaobiao">{{item.count}}</view>
 			</view>
 		</view>
 		<view class="view-body">
@@ -155,6 +155,7 @@
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&item.sellQuotedType!=2)||(!ifmyYijia&&item.lastQuotingParty==2&&item.buyQuotedType!=2))&&[11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickReceiveOpen(item.bargainId,ifmyYijia?item.sellMostRecentQuotedPrice:item.buyMostRecentQuotedPrice)">接受议价</label>
 						<label v-if="item.lastQuotingParty&&((ifmyYijia&&item.lastQuotingParty==1&&(!item.buyQuotedCount||item.buyQuotedCount<5))||(!ifmyYijia&&item.lastQuotingParty==2&&(!item.sellQuotedCount||item.sellQuotedCount<5)))&&[10,11,12,13,14,15,31,32,33,34,35].includes(item.status)" class="label-yellow" @click="clickTellYJ(item)">提出议价</label>
 						<label v-if="ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickGoPay(item.bargainId)">去支付</label>
+						<label v-if="!ifmyYijia&&[51, 71].includes(item.status)" class="label-yellow" @click="clickRemindPay(item.bargainId)">提醒对方支付</label>
 						<label v-if="ifmyYijia&&!item.reConfirm&&item.status==-11" class="label-white" @click="clickAgainConfirm(item.bargainId)">重新确认商品</label>
 						<label v-if="[11,12,13,14,15,31,32,33,34,35,51,71,100].includes(item.status)" class="label-white" @click="clickRecordYJ(item.bargainId,item.createTime)">查看记录</label>
 						<label v-if="!ifmyYijia&&item.status==0" class="label-white" @click="clickCancleYJ(item.bargainId)">取消议价</label>
@@ -228,7 +229,7 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow, onUnload, onBackPress } from "@dcloudio/uni-app";
 	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
-	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate } from '/api/trade/trade.js';
+	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate, remindPay } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
@@ -394,18 +395,32 @@
 			})
 		})
 	};
-	const clickSendYj = () => {
-		const objBeginYjData = {
-			"bargainId": bargainId.value,
-			"quotedType": priceBJ.value ? 1 : 0,
-			"quotedPrice": priceBJ.value
-		}
-		// console.log(JSON.stringify(objBeginYjData))
-		startBargaining(objBeginYjData).then(res => {
+	const clickRemindPay = (bargainIdParam) => {
+		bargainId.value = bargainIdParam;
+		remindPay(bargainId.value).then(res => {
 			// console.log(JSON.stringify(res))
-			paging.value.reload();
-			popbeginYijia.value.close();
+			uni.showToast({
+				icon: 'none',
+				title: res.data
+			})
 		})
+	};
+	const clickSendYj = async () => {
+		uni.showLoading({
+			title: '发送中'
+		});
+		try {
+			popbeginYijia.value.close();
+			const objBeginYjData = {
+				"bargainId": bargainId.value,
+				"quotedType": priceBJ.value ? 1 : 0,
+				"quotedPrice": priceBJ.value
+			};
+			await startBargaining(objBeginYjData);
+			paging.value.reload();
+		} catch (error) {} finally {
+			uni.hideLoading();
+		}
 	};
 	const clickBeginYJClose = () => {
 		popbeginYijia.value.close();
@@ -464,18 +479,22 @@
 			url: '/pages/discussPrice/discussPriceOperate/index?bargainVo=' + encodeURIComponent(JSON.stringify(objYjVo))
 		})
 	};
-	const clickReceiveYJ = () => {
-		const objReceiveData = {
-			"bargainId": bargainId.value,
-			"acceptQuotingParty": ifmyYijia.value ? 2 : 1,
-			"acceptQuotedPrice": baojia.value
-		}
-		// console.log(JSON.stringify(objReceiveData))
-		acceptBargaining(objReceiveData).then(res => {
-			// console.log(JSON.stringify(res))
-			paging.value.reload();
+	const clickReceiveYJ = async () => {
+		uni.showLoading({
+			title: '加载中'
+		});
+		try {
 			popConfirmYijia.value.close();
-		})
+			const objReceiveData = {
+				"bargainId": bargainId.value,
+				"acceptQuotingParty": ifmyYijia.value ? 2 : 1,
+				"acceptQuotedPrice": baojia.value
+			};
+			await acceptBargaining(objReceiveData);
+			paging.value.reload();
+		} catch (error) {} finally {
+			uni.hideLoading();
+		}
 	};
 	const clickReceiveOpen = (bargainIdParam, baojiaParam) => {
 		bargainId.value = bargainIdParam;

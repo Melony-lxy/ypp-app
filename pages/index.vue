@@ -10,7 +10,6 @@
 				</view>
 				<label @click="jmupToLogin" class="login-label">马上登录</label>
 			</view>
-
 		</view>
 		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
 			<template #refresher="{refresherStatus}">
@@ -47,6 +46,11 @@
 							<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
 							<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
 							<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
+						</view>
+						<view class="view-line-box">
+							<view class="view-up-yuan"></view>
+							<view class="view-line"></view>
+							<view class="view-down-yuan"></view>
 						</view>
 					</view>
 				</view>
@@ -258,18 +262,16 @@
 	const goToHot = (item, moneyType) => {
 		let url = ``;
 		if (moneyType === 'banknote') {
-			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${item.productCategoryId}` +
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?productCategoryId=${item.productCategoryId}` +
 				`&productName=${item.categoryName}` +
-				`&moneyType=${moneyType}` +
-				`&productHeaderPic=${item.adUrl}`;
+				`&moneyType=${moneyType}`
 		} else if (moneyType === 'coin') {
-			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${item.categoryId}` +
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?categoryId=${item.categoryId}` +
 				`&categoryName=${item.categoryName}` +
 				`&productCategoryId=${item.productCategoryId}` +
 				`&specificationsName=${item.specificationsName}` +
 				`&year=${item.year}` +
 				`&moneyType=${moneyType}` +
-				`&productHeaderPic=${item.adUrl}` +
 				`&coinPublishVo=${encodeURIComponent(JSON.stringify(item))}`;
 		}
 
@@ -769,6 +771,39 @@
 						width: 14rpx;
 						height: 18rpx;
 						margin-right: 4rpx;
+					}
+
+					.view-line-box {
+						width: 24rpx;
+						height: 110rpx;
+						position: absolute;
+						top: 0;
+						left: 110rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+
+						.view-up-yuan {
+							width: 24rpx;
+							height: 24rpx;
+							margin-top: -12rpx;
+							background: #FFFFFF;
+							border-radius: 100%;
+						}
+
+						.view-line {
+							flex: 1;
+							width: 1rpx;
+							border: 1rpx solid #F1E0B7;
+						}
+
+						.view-down-yuan {
+							width: 24rpx;
+							height: 24rpx;
+							margin-bottom: -12rpx;
+							background: #FFFFFF;
+							border-radius: 100%;
+						}
 					}
 				}
 			}

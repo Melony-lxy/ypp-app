@@ -28,6 +28,8 @@
 				<view class="discussprice-section">
 					<!-- 相关议价记录 -->
 					<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="_params.userType === 'seller' ? 2 : 1" />
+					<text class="text-mjtyyj" v-if="dataInfo.status==51">卖家同意议价</text>
+					<text class="text-mjtyyj" v-if="dataInfo.status==71">卖家同意议价</text>
 				</view>
 			</scroll-view>
 
@@ -94,6 +96,15 @@
 				box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(44, 46, 58, 0.04);
 				border-radius: 12rpx;
 				margin-bottom: 16rpx;
+				
+				.text-mjtyyj {
+					display: block;
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
+					margin-top: 20rpx;
+				}
 			}
 
 			.top-detail {

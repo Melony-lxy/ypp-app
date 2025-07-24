@@ -1,25 +1,16 @@
 <template>
 	<view class="view-hot">
-		<view class="view-header" :style="{ opacity: headerOpacity, pointerEvents: headerOpacity<0.2 ? 'none' : 'auto' }">
-			<image v-if="headerOpacity>=0.2" class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">{{productName}}</text>
+		<view class="view-header">
+			<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+			<text class="title-text">{{productName||categoryName||''}}</text>
 		</view>
-		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" @query="queryList" @scroll="scrollMethod" :auto-clean-list-when-reload="true" :auto-scroll-to-top-when-reload="false">
+		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" @query="queryList">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-
-			<view class="view-pageing-head" :style="{ backgroundImage: `url(${productHeaderPic})` }">
-				<image v-if="headerOpacity<0.2" @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
-				<view class="view-price-box" @click="clickJumpPrice">
-					<view class="view-price">{{hotCurrency}}{{hotPrice}}</view>
-					<view class="view-time">{{moneyType==='banknote'?hotLabel:''}} {{hotDate}}</view>
-					<image v-if="moneyType==='banknote'" style="width: 16rpx; height: 24rpx; margin-left: 5rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-				</view>
-			</view>
 			<view class="view-content">
 				<view class="view-mz" v-if="moneyType==='banknote'">
 					<view>类型</view>
@@ -46,7 +37,7 @@
 						</view>
 					</view>
 				</view>
-				<view class="view-select-tou" :style="{ margin: `20rpx ${marginLeft}rpx 0` }">
+				<view class="view-select-tou">
 					<view class="view-select-qg" :class="selectTab===2?'view-select-qg-yes':'view-select-qg-no'" @click="clickCkeckTab(2)">求购
 						<image v-if="selectTab===2" class="image-select" src="/static/images/hotTopic/second_select.png"></image>
 					</view>
@@ -106,12 +97,11 @@
 								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 							</view>
 						</view>
-
 					</view>
 				</view>
 			</view>
 		</z-paging>
-		<view class="view-foot">
+		<view class="view-foot" v-if="moneyType==='banknote'">
 			<image class="image-button" @click="clickPurchase" src="/static/images/hotTopic/publish_buy.png"></image>
 			<image class="image-button" @click="clickSell" src="/static/images/hotTopic/publish_sell.png"></image>
 		</view>
@@ -140,15 +130,10 @@
 	import FilterTag from '@/components/filterTag/FilterTag222.vue';
 	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
 	import store from '@/store';
-	import { getCalculateRatio } from '@/utils/common';
 	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice, getUserHotTag } from '@/api/publish/publish.js';
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
 
-	const topVo = ref(0);
-	const changeTop = ref(0);
-	const headerOpacity = ref(0);
-	const marginLeft = ref(28);
 	const pagingHot = ref(null);
 	const dataList = ref([]);
 	const gdBqList = ref([]);
@@ -162,17 +147,13 @@
 	const productCategoryId = ref('');
 	const productName = ref('');
 	const moneyType = ref('');
-	const productHeaderPic = ref('');
 	const categoryId = ref('');
 	const categoryName = ref('');
 	const specificationsName = ref('');
 	const year = ref(null);
 	const coinPublishVo = ref('');
 
-	const hotPrice = ref('');
-	const hotLabel = ref('');
-	const hotDate = ref('');
-	const hotCurrency = ref('');
+	
 
 	const selectTab = ref(2);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
@@ -206,27 +187,6 @@
 			uni.navigateTo({
 				url: '/pages/login?jumpType=self'
 			});
-		}
-	};
-
-	const scrollMethod = (e) => {
-		const scrollTop = e.detail.scrollTop;
-		if (scrollTop < topVo.value) {
-			headerOpacity.value = 1 - (topVo.value - scrollTop) / topVo.value;
-		} else {
-			if (headerOpacity.value < 1) {
-				headerOpacity.value = 1;
-			}
-		}
-
-		if (scrollTop < changeTop.value) {
-			if (marginLeft.value === 0) {
-				marginLeft.value = 28;
-			}
-		} else {
-			if (marginLeft.value > 0) {
-				marginLeft.value = 0;
-			}
 		}
 	};
 
@@ -308,17 +268,12 @@
 	const clickPurchase = () => {
 		if (moneyType.value === 'banknote') {
 			//仓库外纸币求购
-			// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
 			let url = '';
 			if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
 				let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
 				let mType = '';
 				let consecutiveNumType = '';
-				const _map = {
-					'1': 'san',
-					'2': 'shi',
-					'3': 'bai'
-				}
+				const _map = { '1': 'san', '2': 'shi', '3': 'bai' }
 				if (!more.value || more.value == '0') {
 					mType = _map[crownType.value];
 					consecutiveNumType = crownType.value;
@@ -351,7 +306,6 @@
 	};
 	const cilckJumpPublish = () => {
 		//仓库外纸币出售
-		// console.log("tagMapPublishList.value: " + JSON.stringify(tagMapPublishList.value));
 		let url = '';
 		if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
 			let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
@@ -474,49 +428,18 @@
 	}
 
 	onLoad((options) => {
-		getCalculateRatio().then(res => {
-			topVo.value = 164 * res;
-			if (moneyType.value === 'banknote') {
-				changeTop.value = 638 * res;
-			} else {
-				changeTop.value = 206 * res;
-			}
-		});
-
 		moneyType.value = options.moneyType;
-
 		if (moneyType.value === 'banknote') {
 			productCategoryId.value = options.productCategoryId;
 			productName.value = options.productName;
-			productHeaderPic.value = options.productHeaderPic;
 		} else if (options.moneyType === 'coin') {
 			productCategoryId.value = options.productCategoryId;
 			categoryId.value = options.categoryId;
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
 			year.value = Number(options.year || '0');
-			productHeaderPic.value = options.productHeaderPic;
 			coinPublishVo.value = options.coinPublishVo;
 		}
-
-		let params = {
-			productCategoryId: productCategoryId.value
-		}
-		if (moneyType.value === 'coin') {
-			params = {
-				productCategoryId: productCategoryId.value,
-				year: year.value,
-				categoryId: categoryId.value,
-				specificationsName: specificationsName.value
-			}
-		}
-		getHotPrice(params).then(res => {
-			hotPrice.value = res.data.price;
-			hotLabel.value = res.data.label;
-			hotDate.value = res.data.date;
-			hotCurrency.value = res.data.currency;
-		});
-
 
 		if (moneyType.value === 'banknote') {
 			getUserHotTagMethod();
@@ -539,16 +462,13 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		background: #F8F8F8;
+		background: #FFFFFF;
 
 		.view-header {
 			width: 100vw;
-			height: 206rpx;
+			height: 204rpx;
 			padding-top: 126rpx;
 			background: #FFFFFF;
-			position: fixed;
-			top: 0;
-			z-index: 10;
 			display: flex;
 			justify-content: center;
 
@@ -567,7 +487,6 @@
 			}
 		}
 
-
 		.view-body {
 			flex: 1;
 			width: 100vw;
@@ -575,66 +494,18 @@
 			display: flex;
 			flex-direction: column;
 			overflow-y: auto;
-
-
-
-			.view-pageing-head {
-				width: 100vw;
-				height: 512rpx;
-				// background: url('/static/images/hotTopic/loong_header.png');
-				background-repeat: repeat-x;
-				background-size: contain;
-				background-position: left;
-				position: relative;
-				display: flex;
-				justify-content: center;
-
-				.back-button {
-					width: 56rpx;
-					height: 56rpx;
-					position: absolute;
-					left: 28rpx;
-					top: 108rpx;
-				}
-
-				.view-price-box {
-					width: 552rpx;
-					height: 60rpx;
-					margin-top: 402rpx;
-					background: #FFFFFF;
-					border-radius: 30rpx;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-
-					.view-price {
-						font-weight: 600;
-						font-size: 28rpx;
-						color: #FF5500;
-						line-height: 36rpx;
-						// margin-left: 86rpx;
-					}
-
-					.view-time {
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						line-height: 24rpx;
-						margin-left: 8rpx;
-					}
-				}
-
-			}
+			overflow-x: hidden;
+			border-radius: 24rpx 24rpx 0rpx 0rpx;
+			background: #F8F8F8;
+			// padding-top: 24rpx;
 
 			.view-content {
 				width: 100vw;
-				margin-top: -24rpx;
-				background: #F8F8F8;
-				border-radius: 24rpx 24rpx 0rpx 0rpx;
 				position: relative;
 				height: auto;
 				display: flex;
 				flex-direction: column;
+
 
 				.view-mz {
 					width: 100%;
@@ -655,7 +526,7 @@
 				}
 
 				.view-selec-bq {
-					margin: 0 28rpx;
+					margin: 0 28rpx 20rpx;
 					height: 274rpx;
 					background: #FFFFFF;
 					border-radius: 12rpx;
@@ -775,13 +646,12 @@
 					box-shadow: inset 0rpx 2rpx 0rpx 0rpx #FFFFFF;
 					border-radius: 12rpx 12rpx 0rpx 0rpx;
 					position: sticky;
-					top: 200rpx;
+					top: 0;
 					z-index: 20;
 					display: flex;
-					// align-items: center;
 					justify-content: space-around;
-					// border: 1rpx solid;
 					padding-top: 20rpx;
+					margin-bottom: 12rpx;
 
 					.view-select-qg {
 						display: flex;
