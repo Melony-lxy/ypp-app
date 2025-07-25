@@ -62,17 +62,13 @@
 					</view>
 				</view>
 				<view class="hot-info">
-					<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
-						<image class="img" :class="index===0?'active':''" :src="item.categoryUrl" mode="aspectFit"></image>
-						<view class="title">{{item.categoryName}}</view>
-					</view>
-					<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
-						<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
-						<view class="title">{{item.categoryName}}</view>
+					<view class="hot-cell" @tap="goToHot(item)" v-for="(item,index) in banknoteCategoryVOList">
+						<image class="img" :src="item.mainImage" mode="aspectFit"></image>
+						<view class="title">{{item.name}}</view>
 					</view>
 					<view class="hot-cell">
 						<image class="img" src="/static/images/home/more-hot.png" mode="aspectFit"></image>
-						<view class="more-qidai">期待更多热点...</view>
+						<view class="title" style="color: #ABABAB;">期待更多热点...</view>
 					</view>
 				</view>
 			</view>
@@ -257,22 +253,22 @@
 
 	//热点相关参数
 	const banknoteCategoryVOList = ref([]);
-	const souvenirCategoryVOList = ref([]);
 
-	const goToHot = (item, moneyType) => {
+	const goToHot = (item) => {
 		let url = ``;
-		if (moneyType === 'banknote') {
+		if (item.moneyType === 'banknote') {
 			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?productCategoryId=${item.productCategoryId}` +
-				`&productName=${item.categoryName}` +
-				`&moneyType=${moneyType}`
-		} else if (moneyType === 'coin') {
+				`&productName=${item.name}` +
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
+		} else if (item.moneyType === 'coin') {
 			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?categoryId=${item.categoryId}` +
-				`&categoryName=${item.categoryName}` +
+				`&categoryName=${item.name}` +
 				`&productCategoryId=${item.productCategoryId}` +
 				`&specificationsName=${item.specificationsName}` +
 				`&year=${item.year}` +
-				`&moneyType=${moneyType}` +
-				`&coinPublishVo=${encodeURIComponent(JSON.stringify(item))}`;
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
 		}
 
 		uni.navigateTo({
@@ -346,9 +342,7 @@
 			newsList.value = res.data;
 		});
 		getHotList().then(res => {
-			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
-			let tempList = res.data.souvenirCategoryVOList || [];
-			souvenirCategoryVOList.value = tempList.reverse();
+			banknoteCategoryVOList.value = res.data.list || [];
 		});
 		getConsignClosedDay({}).then(res => {
 			consignDayKList.value = res.data;
@@ -397,6 +391,7 @@
 
 
 	const showTabbarFirstTop = () => {
+		if (!pagindexRef.value) return
 		// #ifdef H5
 		let maskPublishMenu = document.getElementById('maskPublishMenu');
 		if (!maskPublishMenu) {
@@ -874,13 +869,6 @@
 						margin-top: 16rpx;
 					}
 
-					.more-qidai {
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #ABABAB;
-						line-height: 28rpx;
-						margin-top: 16rpx;
-					}
 				}
 			}
 		}

@@ -1,7 +1,7 @@
 <template>
 	<view class="view-hot">
 		<view class="view-header">
-			<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png"></image>
+			<image class="back-button" @click="clickBack" src="/static/images/head/back_image.png" mode=""></image>
 			<text class="title-text">{{productName||categoryName||''}}</text>
 		</view>
 		<z-paging class="view-body" ref="pagingHot" :fixed="false" v-model="dataList" :default-page-no="0" @query="queryList">
@@ -53,49 +53,25 @@
 					</view>
 				</view>
 				<view class="view-list-box">
-					<view v-for="(item,index) in dataList">
-						<view v-if="moneyType==='banknote'&&!item.numbers" class="view-list-detail" @click="goToDetail(item)">
-							<view class="view-black">{{item.tagName}}</view>
-							<view class="view-hezi" style="margin-top: 20rpx;">
-								<view class="view-hezi">
-									<view class="view-red">¥{{item.unitPrice}}</view>
-									<view class="view-grey">/{{item.unit}}</view>
-								</view>
-								<view class="view-sc">收藏热度
-									<image class="image-huo" src="/static/images/hotTopic/fire_height.png" v-for="i in (item.hotValue || 0)"></image>
-									<image class="image-huo" src="/static/images/hotTopic/fire_low.png" v-for="i in (5-(item.hotValue || 0))"></image>
-								</view>
-							</view>
-							<view class="view-hezi" style="margin-top: 16rpx;">
-								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
-								<view class="view-grey">{{item.createTime}}</view>
-							</view>
+					<view v-for="(item,index) in dataList" class="view-list-detail" @click="goToDetail(item)">
+						<view class="view-black">{{item.tagName||item.name||''}}</view>
+						<view class="view-desc-box" v-if="item.descDetails||item.numbers">
+							<view v-if="item.descDetails" class="text-desc">{{item.descDetails||''}}</view>
+							<view v-if="item.numbers" class="view-numbers" k>{{item.numbers}}</view>
 						</view>
-
-						<view v-if="moneyType==='banknote'&&item.numbers" class="view-list-detail" @click="goToDetail(item)">
-							<view class="view-hezi">
-								<view class="view-black">{{item.tagName}}</view>
-								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
+						<view v-if="selectTab==1||selectTab==2" class="between-style" style="margin-top: 16rpx;">
+							<view class="center-style">
+								<image :src="item?.userInfo?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+								<text class="view-grey">{{item?.userInfo?.userName||''}}</text>
 							</view>
-							<view class="view-grey" style="margin-top: 12rpx; overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.numbers}}</view>
-							<view class="view-hezi" style="margin-top: 20rpx;">
-								<view class="view-hezi">
-									<view class="view-red">¥{{item.unitPrice}}</view>
-									<view class="view-grey">/{{item.unit}}</view>
-								</view>
-								<view class="view-grey">{{item.createTime}}</view>
-							</view>
+							<view class="view-grey">{{item.createTime}}</view>
 						</view>
-
-						<view v-if="moneyType==='coin'" class="view-list-detail" @click="goToDetail(item)">
-							<view class="view-hezi">
-								<view class="view-black">{{item.name}}</view>
-								<view class="view-grey">{{item.createTime}}</view>
+						<view class="between-style" style="margin-top: 16rpx;">
+							<view class="center-style">
+								<view class="view-red">¥{{item.unitPrice}}</view>
+								<view class="view-grey">/{{item.unit}}</view>
 							</view>
-							<view class="view-hezi" style="margin-top: 20rpx;">
-								<view class=" view-red">¥{{item.unitPrice}}</view>
-								<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
-							</view>
+							<view class="view-grey">{{item.quantity}}{{item.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -153,7 +129,7 @@
 	const year = ref(null);
 	const coinPublishVo = ref('');
 
-	
+
 
 	const selectTab = ref(2);
 	const selectSortPic = ref('/static/images/hotTopic/price_sort.png');
@@ -455,6 +431,23 @@
 </script>
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.view-hot {
 		width: 100vw;
 		height: 100vh;
@@ -716,19 +709,17 @@
 					background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%);
 					border-radius: 0rpx 0rpx 12rpx 12rpx;
 					margin: 0rpx 28rpx;
-					padding: 8rpx 20rpx 24rpx;
+					padding: 0rpx 20rpx 0rpx;
 
 					.view-list-detail {
 						border-bottom: 1rpx solid #D8D8D8;
-						margin-top: 30rpx;
 						padding-bottom: 30rpx;
 						display: flex;
 						flex-direction: column;
+						padding-top: 28rpx;
 
-						.view-hezi {
-							display: flex;
-							align-items: center;
-							justify-content: space-between;
+						&:last-child {
+							border-bottom: none;
 						}
 
 						.view-black {
@@ -742,6 +733,44 @@
 							white-space: nowrap;
 							text-overflow: ellipsis;
 						}
+
+						.view-desc-box {
+							padding: 16rpx;
+							background: #F8F8F8;
+							border-radius: 8rpx;
+							display: flex;
+							flex-direction: column;
+							row-gap: 16rpx;
+							margin-top: 16rpx;
+
+							.text-desc {
+								font-weight: 400;
+								font-size: 26rpx;
+								color: #656565;
+								line-height: 26rpx;
+								overflow: hidden;
+								white-space: nowrap;
+								text-overflow: ellipsis;
+							}
+
+							.view-numbers {
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #B6802B;
+								line-height: 24rpx;
+								overflow: hidden;
+								white-space: nowrap;
+								text-overflow: ellipsis;
+							}
+						}
+
+						.image-avater {
+							width: 36rpx;
+							height: 36rpx;
+							margin-right: 4rpx;
+							border-radius: 100%;
+						}
+
 
 						.view-grey {
 							font-weight: 400;
@@ -757,22 +786,6 @@
 							color: #FF5500;
 							line-height: 32rpx;
 							display: inline-flex;
-						}
-
-						.view-sc {
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #656565;
-							line-height: 24rpx;
-							display: flex;
-							align-items: center;
-
-							.image-huo {
-								width: 22rpx;
-								height: 22rpx;
-								margin-left: 8rpx;
-
-							}
 						}
 
 						.view-yellow {

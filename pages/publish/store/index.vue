@@ -24,7 +24,7 @@
 						</view>
 					</view>
 					<view class="deal-info">
-						<text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${statisticsInfo.totalAmount/10000}万` : `${(statisticsInfo.totalAmount*1).toFixed(2)}元` }}</text>
+						<text class="label">交易金额</text><text class="value">{{ statisticsInfo.totalAmount > 10000 ? `${(statisticsInfo.totalAmount/10000).toFixed(2)}万` : `${(statisticsInfo.totalAmount*1).toFixed(2)}元` }}</text>
 						<text class="label">交易次数</text><text class="value">{{ statisticsInfo.totalCount }}次</text>
 					</view>
 				</view>
@@ -36,7 +36,7 @@
 				</view>
 			</view>
 
-			<swiper class="swiper-view" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
 					<myStoreWater :ref="el => setMyStoreWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :otherUserId="Number(otherUserId)" />
 				</swiper-item>

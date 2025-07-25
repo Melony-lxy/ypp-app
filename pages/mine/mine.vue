@@ -154,7 +154,7 @@
 				</view>
 			</view>
 
-			<swiper class="swiper-view" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
 					<mineWater :ref="el => setMineWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
 				</swiper-item>

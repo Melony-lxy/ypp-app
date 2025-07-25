@@ -1,30 +1,30 @@
 <template>
 	<view class="view-page">
 		<view class="view-header" id="touId" :style="{ opacity: headerOpacity }">
-			<view class="title-text">2025吉祥文化30克心形银币(永结同心)纪念币</view>
+			<view class="title-text">{{dataObj?.name}}</view>
 			<view class="between-style" style="margin-top: 12rpx;">
-				<view class="text-jiag">¥900</view>
-				<view class="text-shul">仅剩10件</view>
+				<view class="text-jiag">¥{{dataObj?.price}}</view>
+				<view class="text-shul">仅剩{{sellCount+buyCount}}件</view>
 			</view>
 		</view>
 		<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png" />
 		<scroll-view class="view-body" :enable-flex="true" :scroll-y="true" @scroll="scrollMethod">
 			<view class="view-image-box" @click="previewImageClick(0)">
-				<image class="image-tu" mode="aspectFill" :src="imageLinks[0]"></image>
+				<image class="image-tu" mode="aspectFit" :src="imageLinks[0]"></image>
 			</view>
 			<view class="view-price-box">
 				<view class="between-style">
 					<view style="display: flex; align-items: end;">
 						<text class="view-price-yuan">¥</text>
-						<text class="view-price-num">{{hotPrice}}</text>
+						<text class="view-price-num">{{dataObj?.price}}</text>
 						<text class="view-price-label">市场最新价</text>
 					</view>
 					<view class="center-style" @click="spPopRef.open()">
-						<text class="view-price-stock">仅剩10件</text>
+						<text class="view-price-stock">仅剩{{sellCount+buyCount}}件</text>
 						<image class="price-extend-img" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
 				</view>
-				<view class="view-price-title">2025吉祥文化30克心形银币(永结同心)纪念币</view>
+				<view class="view-price-title">{{dataObj?.name}}</view>
 				<view class="center-style">
 					<image class="price-image-rdzq" src="/static/images/hotTopic/rdzq-zi.png"></image>
 					<image class="price-image-wan" src="/static/images/hotTopic/bai-wan.png"></image>
@@ -37,71 +37,18 @@
 				<view class="text-jcxq">基础详情</view>
 				<view class="view-box-yellow">
 					<view class="yellow-content">
-						中国人民银行定于2025年5月11日发行2025吉祥文化金银纪念币一套。该套纪念币共6枚，30克心形银质“永结同心”纪念币为其中一枚，均为中华人民共和国法定货币。
+						{{dataObj?.intro}}
 					</view>
 					<image class="image-gf" src="/static/images/hotTopic/guan-fang.png"></image>
 				</view>
 				<view class="text-xxzs">信息展示</view>
-				<view class="view-xx-box">
-					<view class="text-name">纪念币名称</view>
-					<view class="text-value">2025吉祥文化30克心形银币(永结同心)纪念币</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">最大发行量</view>
-					<view class="text-value">40000</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">初始发售价</view>
-					<view class="text-value">650</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">年号</view>
-					<view class="text-value">2025</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">面额</view>
-					<view class="text-value">10元</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">纪念币项目</view>
-					<view class="text-value">2025吉祥文化金银纪念币</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">质量</view>
-					<view class="text-value">精制</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">材质</view>
-					<view class="text-value">银</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">成色</view>
-					<view class="text-value">99.9%</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">重量</view>
-					<view class="text-value">30克</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">形状</view>
-					<view class="text-value">心形</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">规格尺寸</view>
-					<view class="text-value">外接正方形边长40</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">题材</view>
-					<view class="text-value">民风民俗类</view>
-				</view>
-				<view class="view-xx-box">
-					<view class="text-name">系列</view>
-					<view class="text-value">传统文化系列</view>
+				<view class="view-xx-box" v-for="(value,key) in dataObj?.discription">
+					<view class="text-name">{{key}}</view>
+					<view class="text-value">{{value}}</view>
 				</view>
 				<view class="text-xxzs">参考图样</view>
-				<view v-for="i in 3">
-					<image class="image-ckty" :src="imageLinks[0]" mode="widthFix"></image>
-					<view class="text-tajs">30克心形精制银质纪念币正面图案</view>
+				<view v-for="(imageUrl,index) in  imageLinks2" @click="previewImageClick2(index)">
+					<image class="image-ckty" :src="imageUrl" mode="widthFix"></image>
 				</view>
 			</view>
 		</scroll-view>
@@ -124,13 +71,13 @@
 					<text class="purchase-icon">求</text>
 				</view>
 				<view class="view-sj-list">
-					<view v-for="(item,index) in purchaseList" class="between-style view-sj-line" @click="goToDetail(2,item)">
+					<view v-for="(item,index) in purchaseList" class="between-style view-sj-line" @click="goToDetail(2,item)" :class="index===0?'blue-jianbian':''">
 						<view class="center-style">
 							<text class="text-title-blue" v-if="index===0">当前最高</text>
 							<text class="text-title-blue" v-if="index===1">次高优选</text>
 							<text class="text-title-blue" v-if="index===2">价格适中</text>
-							<image src="/static/images/profile.png" class="image-avater"></image>
-							<text class="text-sj-name">商家勇*</text>
+							<image :src="item?.userInfo?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+							<text class="text-sj-name">商家{{(item?.userInfo?.userName||'').slice(0,1)}}*</text>
 						</view>
 						<view class="center-style">
 							<text class="text-qgj-title">求购价</text>
@@ -146,13 +93,13 @@
 					<text class="sales-icon">售</text>
 				</view>
 				<view class="view-sj-list">
-					<view v-for="(item,index) in sellList" class="between-style view-sj-line" @click="goToDetail(1,item)">
+					<view v-for="(item,index) in sellList" class="between-style view-sj-line" @click="goToDetail(1,item)" :class="index===0?'red-jianbian':''">
 						<view class="center-style">
 							<text class="text-title-red" v-if="index===0">当前最低</text>
 							<text class="text-title-red" v-if="index===1">次低优选</text>
 							<text class="text-title-red" v-if="index===2">价格适中</text>
-							<image src="/static/images/profile.png" class="image-avater"></image>
-							<text class="text-sj-name">商家勇*</text>
+							<image :src="item?.userInfo?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+							<text class="text-sj-name">商家{{(item?.userInfo?.userName||'').slice(0,1)}}*</text>
 						</view>
 						<view class="center-style">
 							<text class="text-qgj-title">出售价</text>
@@ -202,14 +149,18 @@
 <script setup>
 	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import { ref, nextTick, onMounted, getCurrentInstance } from 'vue';
-	import { hotspotQuery, hotspotQuerySouvenir, getHotPrice } from '@/api/publish/publish.js';
+	import { hotspotQuery, hotspotQuerySouvenir, hotView } from '@/api/publish/publish.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
 	const instance = getCurrentInstance();
 
 	const topVo = ref(0);
 	const headerOpacity = ref(0);
-	const imageLinks = ref(['https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2025%E5%90%89%E7%A5%A5%E6%96%87%E5%8C%96%2F30%E5%85%8B%E5%BF%83%E5%BD%A2%E9%93%B6%E5%B8%81.png']);
+	const imageLinks = ref([]);
+	const imageLinks2 = ref([]);
 
+	const dataObj = ref(null);
+	const sellCount = ref(0);
+	const buyCount = ref(0);
 
 	const productCategoryId = ref('');
 	const productName = ref('');
@@ -219,11 +170,7 @@
 	const specificationsName = ref('');
 	const year = ref(null);
 	const coinPublishVo = ref('');
-
-	const hotPrice = ref('');
-	const hotLabel = ref('');
-	const hotDate = ref('');
-	const hotCurrency = ref('');
+	const rdId = ref('');
 
 	const spPopRef = ref(null);
 	const purchaseList = ref([]);
@@ -234,6 +181,13 @@
 
 	const previewImageClick = (index) => {
 		let urls = [...imageLinks.value];
+		uni.previewImage({
+			current: urls[index],
+			urls: urls
+		});
+	};
+	const previewImageClick2 = (index) => {
+		let urls = [...imageLinks2.value];
 		uni.previewImage({
 			current: urls[index],
 			urls: urls
@@ -332,23 +286,19 @@
 			.exec();
 	});
 	const dealInitialize = () => {
-		let params = {
-			productCategoryId: productCategoryId.value
-		}
-		if (moneyType.value === 'coin') {
-			params = {
-				productCategoryId: productCategoryId.value,
-				year: year.value,
-				categoryId: categoryId.value,
-				specificationsName: specificationsName.value
+		hotView({ id: rdId.value }).then(res => {
+			dataObj.value = res.data;
+			imageLinks.value = [dataObj.value.mainImage];
+			imageLinks2.value = [...dataObj.value.displayImages];
+			let objVo = {
+				year: dataObj.value.year,
+				categoryId: dataObj.value.categoryId,
+				categoryName: dataObj.value.name,
+				publishGoldCoinItemDTO: dataObj.value.publishGoldCoinItemDTO,
+				type: dataObj.value.type
 			}
-		}
-		getHotPrice(params).then(res => {
-			hotPrice.value = res.data.price;
-			hotLabel.value = res.data.label;
-			hotDate.value = res.data.date;
-			hotCurrency.value = res.data.currency;
-		});
+			coinPublishVo.value = encodeURIComponent(JSON.stringify(objVo));
+		})
 
 		if (moneyType.value === 'banknote') {
 			// 1出售 2求购
@@ -359,10 +309,12 @@
 				pageSize: 3
 			}
 			hotspotQuery({ ...objData, type: 1, priceSort: 1 }).then(res => {
-				sellList.value = res.data.rows;
+				sellList.value = res.data.rows || [];
+				sellCount.value = res.data.total || 0;
 			})
 			hotspotQuery({ ...objData, type: 2, priceSort: 2 }).then(res => {
-				purchaseList.value = res.data.rows;
+				purchaseList.value = res.data.rows || [];
+				buyCount.value = res.data.total || 0;
 			})
 		} else {
 			let objData = {
@@ -373,15 +325,18 @@
 				pageSize: 3
 			}
 			hotspotQuerySouvenir({ ...objData, type: 1, priceSort: 1 }).then(res => {
-				sellList.value = res.data.rows;
+				sellList.value = res.data.rows || [];
+				sellCount.value = res.data.total || 0;
 			})
 			hotspotQuerySouvenir({ ...objData, type: 2, priceSort: 2 }).then(res => {
-				purchaseList.value = res.data.rows;
+				purchaseList.value = res.data.rows || [];
+				buyCount.value = res.data.total || 0;
 			})
 		}
 	};
 	onLoad((options) => {
 		moneyType.value = options.moneyType;
+		rdId.value = options.id;
 		if (moneyType.value === 'banknote') {
 			productCategoryId.value = options.productCategoryId;
 			productName.value = options.productName;
@@ -391,7 +346,7 @@
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
 			year.value = Number(options.year || '0');
-			coinPublishVo.value = options.coinPublishVo;
+
 		}
 		dealInitialize();
 	});
@@ -639,20 +594,9 @@
 				.image-ckty {
 					width: 322rpx;
 					display: flex;
-					margin: 0 auto;
+					margin: 0 auto 60rpx;
 				}
 
-				.text-tajs {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					width: 100%;
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-					margin: 12rpx 0 60rpx;
-				}
 			}
 
 
@@ -766,10 +710,18 @@
 				background: #FFFFFF;
 				border-radius: 12rpx;
 				position: relative;
+				overflow: hidden;
+
+				.blue-jianbian {
+					background: linear-gradient(270deg, #FFFFFF 0%, #E8F2F9 100%);
+				}
+
+				.red-jianbian {
+					background: linear-gradient(270deg, #FFFFFF 0%, #FFEFF0 100%);
+				}
 
 				.view-sj-line {
-					height: 80rpx;
-					// border: 1rpx solid;
+					height: 78rpx;
 					padding: 0 20rpx 0 66rpx;
 
 					.text-title-blue {
@@ -818,7 +770,7 @@
 
 				.image-123 {
 					width: 36rpx;
-					height: 200rpx;
+					height: 193rpx;
 					position: absolute;
 					top: 20rpx;
 					left: 20rpx;
@@ -829,7 +781,9 @@
 					font-size: 24rpx;
 					color: #ABABAB;
 					line-height: 24rpx;
-					margin-left: 20rpx;
+					position: absolute;
+					bottom: 24rpx;
+					left: 20rpx;
 				}
 			}
 

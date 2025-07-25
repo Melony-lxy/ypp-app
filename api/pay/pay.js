@@ -64,6 +64,13 @@ export function updatePersonalAccountInfo(data) {
 		data: data
 	})
 }
+//  清空个人用户实名认证
+export function clearUserInfo() {
+	return request({
+		url: '/pay/pays/user/clearUserInfo',
+		method: 'get'
+	})
+}
 //  企业用户基本信息开户及入驻
 export function businessAccountOpeningAndAccountSet(data) {
 	return request({

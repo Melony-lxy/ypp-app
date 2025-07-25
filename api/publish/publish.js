@@ -230,10 +230,18 @@ export function purchaseOrderSave(data) {
 	})
 }
 
+//热点详情
+export function hotView(params) {
+	return request({
+		url: `/publish/hotspot/noToken/hotView`,
+		method: 'post',
+		params
+	})
+}
 //首页热点列表
 export function getHotList(data) {
 	return request({
-		url: `/publish/hotspot/noToken/hotList`,
+		url: `/publish/hotspot/noToken/hotList2`,
 		method: 'post',
 		data
 	})

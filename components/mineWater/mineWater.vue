@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" back-to-top-img="/static/images/mine/up-to-top.png" :auto-show-back-to-top="true" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>

@@ -53,7 +53,7 @@
 		uni.createSelectorQuery()
 			.selectAll("#lightId, #darkId")
 			.boundingClientRect((data) => {
-				console.log("------------------------------data: " + JSON.stringify(data));
+				// console.log("------------------------------data: " + JSON.stringify(data));
 				if (data && data.length >= 2) {
 					const lightElement = data[0];
 					const darkElement = data[1];
@@ -90,12 +90,12 @@
 			puzzleLong.value = 498 - puzzleTop.value;
 			const randomNum = Math.floor(Math.random() * 6) + 1;
 			puzzleBackground.value = `/static/images/verificationCode/back_${randomNum}.jpg`;
-			console.log('拼图参数设置完成:', {
-				left: puzzleLeft.value,
-				top: puzzleTop.value,
-				long: puzzleLong.value,
-				background: puzzleBackground.value
-			});
+			// console.log('拼图参数设置完成:', {
+			// 	left: puzzleLeft.value,
+			// 	top: puzzleTop.value,
+			// 	long: puzzleLong.value,
+			// 	background: puzzleBackground.value
+			// });
 		} catch (error) {
 			console.error('设置拼图参数失败:', error);
 			puzzleLeft.value = 175;

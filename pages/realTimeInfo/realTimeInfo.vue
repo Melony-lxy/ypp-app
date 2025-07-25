@@ -23,7 +23,7 @@
 						</view>
 					</view>
 					<view class="view-little-box" @click="checkTab(index)" v-if="index===1">
-						
+
 						<image style="height: 48rpx;" src="/static/images/realTimeInfo/snake-select.png" mode="heightFix"></image>
 						<view class="view-text-op" :class="selectTab===index?'text-selected':'text-unselected'">{{item.name}}
 							<view v-if="selectTab===index" class="view-select-yellow" :style="selectStyle"></view>
@@ -39,7 +39,7 @@
 		</view>
 
 		<view class="view-body-box" id="bodyId">
-			<swiper style="width: 100%; height: 100%; overflow: hidden;" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="selectTab">
+			<swiper style="width: 100%; height: 100%; overflow: hidden;" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="selectTab">
 				<swiper-item class="swiper-item" v-for="(itemSwiper,indexSwiper) in tabList">
 					<pagingItem ref="listRef" :selectTab="selectTab" :currentIndex="indexSwiper" :heightShu="heightShu" :bankType="itemSwiper.bankType"></pagingItem>
 				</swiper-item>

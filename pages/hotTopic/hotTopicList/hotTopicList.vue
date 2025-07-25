@@ -7,22 +7,20 @@
 		<view class="view-body">
 			<image class="img-rdzj" src="/static/images/home/hot-title.png"></image>
 			<view class="hot-info">
-				<view class="hot-cell" @tap="goToHot(item,'banknote')" v-for="(item,index) in banknoteCategoryVOList">
-					<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
+				<view class="hot-cell" @tap="goToHot(item)" v-for="(item,index) in banknoteCategoryVOList">
+					<image class="img" :src="item.mainImage" mode="aspectFit"></image>
 					<view class="top-rank" v-if="index === 0"><text class="top-txt">TOP</text><text class="view-amount">25万+人浏览</text></view>
 					<view v-else class="top-rank"></view>
 					<view class="title">
-						{{item.categoryName}}
+						{{item.name}}
 						<image class="image-extend" mode="heightFix" src="/static/images/mine/extend-light-grey.png"></image>
 					</view>
 				</view>
-				<view class="hot-cell" @tap="goToHot(item,'coin')" v-for="(item,index) in souvenirCategoryVOList">
-					<image class="img" :src="item.categoryUrl" mode="aspectFit"></image>
-					<view style="height: 32rpx;">&nbsp;</view>
-					<view class="title">
-						{{item.categoryName}}
-						<image class="image-extend" mode="heightFix" src="/static/images/mine/extend-light-grey.png"></image>
-					</view>
+
+				<view class="hot-cell">
+					<image class="img" src="/static/images/home/more-hot.png" mode="aspectFit"></image>
+					<view class="top-rank"></view>
+					<view class="title" style="color: #ABABAB;">期待更多热点...</view>
 				</view>
 			</view>
 		</view>
@@ -36,23 +34,22 @@
 	import { getHotList } from '@/api/publish/publish.js';
 	import { testPay } from "../../../api/order/order";
 	const banknoteCategoryVOList = ref([]);
-	const souvenirCategoryVOList = ref([]);
+	const ifMore = ref(false);
 	const goToHot = (item, moneyType) => {
 		let url = ``;
-		if (moneyType === 'banknote') {
-			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${item.productCategoryId}` +
-				`&productName=${item.categoryName}` +
-				`&moneyType=${moneyType}` +
-				`&productHeaderPic=${item.adUrl}`;
-		} else if (moneyType === 'coin') {
-			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${item.categoryId}` +
-				`&categoryName=${item.categoryName}` +
+		if (item.moneyType === 'banknote') {
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?productCategoryId=${item.productCategoryId}` +
+				`&productName=${item.name}` +
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
+		} else if (item.moneyType === 'coin') {
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?categoryId=${item.categoryId}` +
+				`&categoryName=${item.name}` +
 				`&productCategoryId=${item.productCategoryId}` +
 				`&specificationsName=${item.specificationsName}` +
 				`&year=${item.year}` +
-				`&moneyType=${moneyType}` +
-				`&productHeaderPic=${item.adUrl}` +
-				`&coinPublishVo=${encodeURIComponent(JSON.stringify(item))}`;
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
 		}
 
 		uni.navigateTo({
@@ -64,8 +61,9 @@
 	}
 	onLoad(() => {
 		getHotList().then(res => {
-			banknoteCategoryVOList.value = res.data.banknoteCategoryVOList || [];
-			souvenirCategoryVOList.value = res.data.souvenirCategoryVOList || [];
+			banknoteCategoryVOList.value = res.data.list || [];
+			const total = banknoteCategoryVOList.value.length;
+			ifMore.value = total % 2 === 1;
 		});
 	});
 </script>
@@ -140,6 +138,10 @@
 
 					&:nth-child(2n+1) {
 						border-right: 1rpx solid #D8D8D8;
+					}
+
+					&:nth-last-child(-n+2) {
+						border-bottom: none !important;
 					}
 
 					.img {

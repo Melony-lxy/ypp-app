@@ -1,56 +1,47 @@
 <template>
 	<view class="view-second-trend">
 		<view class="view-first-header ">
-			<view class="center-style view-title">
-				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				龙蛇全同号
-			</view>
-			<view class="view-tab-box">
-				<view class="tab-column text-select">{{tagName}}</view>
-			</view>
+			<view class="view-title">{{tagName}}</view>
+			<view class="text-ysp">{{tradingStatusText}}</view>
+			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
-		<view class="view-body ">
+		<view class="view-body">
 			<view class="view-ms-tou">
-				<view class="between-style" style="margin-top: 10rpx;">
-					<view class="between-style">
-						<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
-						<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifJiantouUp === 1 ? 'up' : 'down'}.png`"></image>
-					</view>
-					<view style="display: flex; flex-direction: column; align-items: end;">
-						<text class="text-grey">交易时段 早上9:30～11:30</text>
-						<text class="text-grey" style="margin-top: 10rpx;">下午13:00～15:00</text>
-					</view>
-					<!-- <text class="text-grey">交易时段 {{tradeTime}}</text> -->
+				<view class="between-style">
+					<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
 				</view>
-				<view class="between-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;"> {{chgPrice}} {{chaPercentage}}%</view>
+				<view class="center-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;">
+					<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifJiantouUp === 1 ? 'up' : 'down'}.png`"></image>
+					{{chgPrice}} {{chaPercentage}}%
+				</view>
 				<view class="view-gdksc">
 					<view class="between-column-style">
-						<view class="between-style">
-							<text class="text-grey" style="margin-right: 14rpx;">最高</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">最高</text>
 							<text :class="classMiddleMap[ifUp]">{{highestDesc||'--'}}</text>
 						</view>
-						<view class="between-style">
-							<text class="text-grey" style="margin-right: 14rpx;">最低</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">最低</text>
 							<text :class="classMiddleMap[ifUp]">{{lowestDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
-						<view class="between-style">
-							<text class="text-grey" style="margin-right: 14rpx;">今开</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">今开</text>
 							<text :class="classMiddleMap[ifUp]">{{openDesc||'--'}}</text>
 						</view>
-						<view class="between-style">
-							<text class="text-grey" style="margin-right: 14rpx;">昨收</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">昨收</text>
 							<text :class="classMiddleMap[ifUp]">{{closeDesc||'--'}}</text>
 						</view>
 					</view>
 					<view class="between-column-style">
-						<view class="center-style">
-							<text class="text-grey" style="margin-right: 14rpx;">成交量</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">成交量</text>
 							<text :class="classMiddleMap[ifUp]">{{volumeDesc}}{{unit}}</text>
 						</view>
-						<view class="center-style">
-							<text class="text-grey" style="margin-right: 14rpx;">总库存量</text>
+						<view class="view-zb-box">
+							<text class="text-grey-title">总库存量</text>
 							<text :class="classMiddleMap[ifUp]">{{allStock}}{{unit}}</text>
 						</view>
 					</view>
@@ -61,7 +52,7 @@
 				<view class="tab-column text-unselect">
 					分时
 				</view>
-				<view class="tab-column" :class="selectTab===1?'text-select':'text-unselect'" @click="checkTab(1)">
+				<view class="tab-column" :class="selectTab===1?'text-select':'text-unselect'">
 					日K
 					<view v-if="selectTab===1" class="view-select-yellow"></view>
 				</view>
@@ -73,22 +64,13 @@
 					月K
 					<view v-if="selectTab===2" class="view-select-yellow"></view>
 				</view> -->
+				<view class="view-kg" @click="ifShowChart=!ifShowChart">
+					<text>{{ifShowChart?'隐藏':'开启'}}</text>
+					<image src="/static/images/consignmentWarehouse/line-chart.png"></image>
+				</view>
 			</view>
-			<view class="view-charts">
-				<uc-charts :option="option" style="width: 100%; height: 100%;">
-				</uc-charts>
-			</view>
-			<view class="view-cjl" @click="clickJumpCj">
-				<image style="width: 142rpx; height: 80rpx;" src="/static/images/tray/image-zxcj.png"></image>
-				<swiper class="swiper-cj" :autoplay="true" :vertical="true">
-					<swiper-item v-for="(cj,index) in cjList" class="swiper-item-cj">
-						<text class="text-jg">¥{{cj.f0}}</text>
-						<text class="text-dw">/{{cj.unit}}</text>
-						<text class="text-sl">{{cj.quantity}}{{cj.unit}}</text>
-						<text class="text-sj">{{cj.t0}}</text>
-					</swiper-item>
-				</swiper>
-				<image style="width: 16rpx; height: 24rpx; margin-right: 18rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+			<view class="view-charts" v-show="ifShowChart">
+				<uc-charts :option="option" style="width: 100%; height: 100%;" />
 			</view>
 			<view class="view-nian-tou">
 				<view class="between-style view-cs-qg">
@@ -104,22 +86,67 @@
 					<view>{{sellPct}}</view>
 				</view>
 			</view>
+			<view v-for="(item,index) in dataList">
+				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+						<view class="center-style" v-if="item.purchase">
+							<text class="text-blue">{{item.purchase?.price}}</text>
+							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
+						</view>
+						<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
+					</view>
+					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(index,item.sell,'grailConsignSale')">
+						<view class=" center-style" v-if="item.sell">
+							<text class="text-red">{{item.sell?.price}}</text>
+							<text class="text-grey">/{{item.sell?.countUnit}}</text>
+						</view>
+						<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
+					</view>
+				</view>
 
-			<view class="view-little-box center-style" v-for="(item,index) in dataList">
-				<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(item.purchase,'grailConsignPurchase')">
-					<view class="center-style" v-if="item.purchase">
-						<text class="text-blue">{{item.purchase?.price}}</text>
-						<text class="text-grey">/{{item.purchase?.countUnit}}</text>
-					</view>
-					<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
+			</view>
+			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore">
+				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
+				<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
+			</view>
+			<view class="between-style" style="margin-top: 28rpx;" @click="clickJumpCj">
+				<view class="text-zxcj">最新成交</view>
+				<view class="center-style">
+					<view class="text-qbcj">全部成交</view>
+					<image style="width: 16rpx; height: 24rpx; margin-right: 28rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 				</view>
-				<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(item.sell,'grailConsignSale')">
-					<view class=" center-style" v-if="item.sell">
-						<text class="text-red">{{item.sell?.price}}</text>
-						<text class="text-grey">/{{item.sell?.countUnit}}</text>
+			</view>
+			<view class="view-cjl">
+				<view v-for="(cj,index) in cjList" class="between-style view-cj-line">
+					<view class="center-style">
+						<text v-if="cj.productCategoryType=='grailConsignPurchase'" class="purchase-icon">求</text>
+						<text v-if="cj.productCategoryType=='grailConsignSale'" class="sales-icon">售</text>
+						<text class="text-jg">¥{{cj.f0}}</text>
+						<text class="text-dw">/{{cj.unit}}</text>
 					</view>
-					<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
+					<text class="text-sl">{{cj.quantity}}{{cj.unit}}</text>
+					<text class="text-sj">{{cj.t0}}</text>
 				</view>
+			</view>
+
+			<view class="view-black-title">龙蛇全同号详析</view>
+			<view class="view-jx">
+				“龙蛇全同号”指2024龙钞与2025蛇钞九位号码完全相同，理论概率仅亿分之一，属稀缺收藏珍品。其极致对称与“龙蛇相生”的吉祥寓意，赋予极高艺术价值与长期收藏潜力，备受藏家追捧。
+			</view>
+			<view class="view-black-title">独特定义与稀缺性</view>
+			<view class="text-td">特点1</view>
+			<view class="view-td">
+				“龙蛇全同号”指2024龙年与2025蛇年贺岁纪念钞的九位号码完全一致，是跨钞种的全同号搭配，理论出现概率仅亿分之一。两钞分别发行1亿张，独立编号使得这种匹配成为罕见的编号奇迹，极具独特性。
+			</view>
+			<view class="view-black-title">市场价值与文化寓意</view>
+			<view class="text-td">特点2</view>
+			<view class="view-td">
+				全同号因数字对称性在纪念钞市场中价值突出，而“龙蛇全同号”更融合了“龙蛇相生”“龙腾蛇舞”的传统文化吉祥象征，深受高端藏家和机构青睐，兼具艺术价值与收藏潜力。
+			</view>
+			<view class="view-black-title">收藏地位与潜力</view>
+			<view class="text-td">特点3</view>
+			<view class="view-td">
+				作为纪念钞领域的稀缺资源，每一对“龙蛇全同号”均属可遇不可求，其天然的匹配属性和文化内涵，使其成为象征极致对称与祥瑞的顶级藏品，长期投资价值显著。
 			</view>
 		</view>
 		<view class="view-foot">
@@ -167,6 +194,11 @@
 	const dataList = ref([]);
 	const selectTab = ref(1);
 	const cjList = ref([]);
+
+	const tradingStatusText = ref('');
+
+	const ifShowChart = ref(true);
+	const ifShowTradeMore = ref(false);
 
 	//密码校验
 	const ifPassword = ref(false);
@@ -345,7 +377,15 @@
 	const clickPublishPurchaseClose = () => {
 		ifPurchase.value = false;
 	}
-	const clickJumpBuySell = (objVo, productCategoryType) => {
+	const clickJumpBuySell = (index, objVo, productCategoryType) => {
+		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
+			uni.showToast({ icon: 'none', title: '请先出售最高价' })
+			return
+		}
+		if (index > 0 && productCategoryType === 'grailConsignSale') {
+			uni.showToast({ icon: 'none', title: '请先购买最低价' })
+			return
+		}
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
@@ -639,8 +679,10 @@
 			getConsignCjRecords({
 				consignCategoryId: consignCategoryId.value
 			}).then(res => {
+				if (res.data && res.data.length > 0) {
+					cjList.value = res.data.splice(0, 5);
+				}
 
-				cjList.value = res.data;
 			})
 
 		} catch (error) {
@@ -651,7 +693,6 @@
 			queryUserFloatStock({
 				consignCategoryId: consignCategoryId.value
 			}).then(res => {
-				console.log("res: " + JSON.stringify(res));
 				inventoryCount.value = res.data.remainingStock;
 			})
 
@@ -661,13 +702,44 @@
 
 	}
 
+	const dealTradingStatusText = () => {
+		const now = new Date();
+		const currentHour = now.getHours();
+		const currentMinute = now.getMinutes();
+		const currentTimeInMinutes = currentHour * 60 + currentMinute;
+
+		// 交易时段：早上9:30～11:30，下午13:00～15:00
+		const morningStart = 9 * 60 + 30; // 9:30
+		const morningEnd = 11 * 60 + 30; // 11:30
+		const afternoonStart = 13 * 60; // 13:00
+		const afternoonEnd = 15 * 60; // 15:00
+
+		// 判断是否在交易时间内
+		const isInTradingTime = (currentTimeInMinutes >= morningStart && currentTimeInMinutes <= morningEnd) || (currentTimeInMinutes >= afternoonStart && currentTimeInMinutes <= afternoonEnd);
+
+		// 格式化当前时间
+		const formatTime = (date) => {
+			const month = (date.getMonth() + 1).toString().padStart(2, '0');
+			const day = date.getDate().toString().padStart(2, '0');
+			const hours = date.getHours().toString().padStart(2, '0');
+			const minutes = date.getMinutes().toString().padStart(2, '0');
+			const seconds = date.getSeconds().toString().padStart(2, '0');
+			return `${month}/${day} ${hours}:${minutes}:${seconds}`;
+		};
+
+		if (isInTradingTime) {
+			tradingStatusText.value = `交易中 ${formatTime(now)}`;
+		} else {
+			tradingStatusText.value = `已收盘 ${formatTime(now)}`;
+		}
+	};
 	onMounted(() => {
 		getPayChannelConfig().then(res => {
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
+					dealTradingStatusText();
 					queryList();
-					console.log('执行定时器。。。');
 				}, refreshTime * 1000);
 			}
 		})
@@ -709,8 +781,6 @@
 		justify-content: center;
 	}
 
-
-
 	.view-second-trend {
 		width: 100vw;
 		height: 100vh;
@@ -723,69 +793,31 @@
 			width: 100vw;
 			display: flex;
 			flex-direction: column;
+			padding: 108rpx 28rpx 20rpx 76rpx;
+			position: relative;
 
+			image {
+				width: 48rpx;
+				height: 48rpx;
+				position: absolute;
+				left: 16rpx;
+				top: 118rpx;
+			}
 
 			.view-title {
-				height: 50rpx;
-				margin-top: 118rpx;
-
-
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
-
-				image {
-					width: 48rpx;
-					height: 48rpx;
-					margin: 0 16rpx;
-				}
 			}
 
-			.view-tab-box {
-				margin-left: 28rpx;
-				margin-top: 40rpx;
-				display: flex;
-				flex-direction: row;
-				align-items: center;
-
-
-				.tab-column {
-					display: flex;
-					flex-direction: column;
-					// width: 70rpx;
-					height: 48rpx;
-					margin-right: 30rpx;
-					align-items: center;
-					justify-content: space-between;
-					// border: 1rpx solid;
-
-					.view-select-yellow {
-						width: 52rpx;
-						height: 8rpx;
-						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
-						border-radius: 4rpx;
-						flex-grow: 0;
-						flex-shrink: 0;
-					}
-				}
-
-				.text-select {
-					font-weight: 600;
-					font-size: 32rpx;
-					color: #2C2E3A;
-					line-height: 32rpx;
-				}
-
-				.text-unselect {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #ABABAB;
-					line-height: 28rpx;
-				}
-
+			.text-ysp {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+				margin-top: 10rpx;
 			}
-
 		}
 
 		.view-body {
@@ -793,18 +825,32 @@
 			flex: 1;
 			overflow-y: auto;
 			position: relative;
+			padding-bottom: 38rpx;
 
 			.view-ms-tou {
 				display: flex;
 				flex-direction: column;
-				// border: 1rpx solid;
 				padding: 0 28rpx;
-				margin-top: 16rpx;
+				// border: 1rpx solid;
 
 				.text-little-red {
 					font-weight: 400;
-					font-size: 24rpx;
+					font-size: 26rpx;
 					color: #FB3520;
+					line-height: 24rpx;
+				}
+
+				.text-little-green {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #29C96E;
+					line-height: 24rpx;
+				}
+
+				.text-little-black {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
 					line-height: 24rpx;
 				}
 
@@ -815,20 +861,6 @@
 					line-height: 48rpx;
 				}
 
-				.text-middle-red {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #FF5500;
-					line-height: 28rpx;
-				}
-
-				.text-little-green {
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #29C96E;
-					line-height: 24rpx;
-				}
-
 				.text-big-green {
 					font-weight: 600;
 					font-size: 48rpx;
@@ -836,11 +868,25 @@
 					line-height: 48rpx;
 				}
 
+				.text-big-black {
+					font-weight: 600;
+					font-size: 48rpx;
+					color: #656565;
+					line-height: 48rpx;
+				}
+
+				.text-middle-red {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #FF5500;
+					line-height: 24rpx;
+				}
+
 				.text-middle-green {
-					font-weight: 500;
-					font-size: 28rpx;
+					font-weight: 400;
+					font-size: 24rpx;
 					color: #29C96E;
-					line-height: 28rpx;
+					line-height: 24rpx;
 				}
 
 				.text-grey {
@@ -848,20 +894,6 @@
 					font-size: 24rpx;
 					color: #ABABAB;
 					line-height: 24rpx;
-				}
-
-				.text-little-black {
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #2C2E3A;
-					line-height: 24rpx;
-				}
-
-				.text-big-black {
-					font-weight: 600;
-					font-size: 48rpx;
-					color: #656565;
-					line-height: 48rpx;
 				}
 
 				.text-middle-black {
@@ -874,15 +906,30 @@
 				.image-up {
 					width: 20rpx;
 					height: 30rpx;
-					margin-left: 6rpx;
+					margin-right: 8rpx;
 				}
 			}
 
 			.view-gdksc {
 				display: flex;
 				align-items: flex-start;
-				gap: 24rpx;
-				margin: 20rpx 0 28rpx;
+				margin: 20rpx 0 4rpx;
+
+				.view-zb-box {
+					display: flex;
+					justify-content: space-between;
+					margin-bottom: 24rpx;
+					margin-right: 36rpx;
+
+					.text-grey-title {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						margin-right: 20rpx;
+					}
+				}
+
 			}
 
 			.view-tab-little-box {
@@ -891,7 +938,8 @@
 				align-items: center;
 				padding-left: 30rpx;
 				padding-top: 20rpx;
-
+				border-bottom: 1rpx solid #D8D8D8;
+				position: relative;
 
 				.tab-column {
 					display: flex;
@@ -924,70 +972,137 @@
 					line-height: 28rpx;
 				}
 
+				.view-kg {
+					position: absolute;
+					right: 28rpx;
+					top: 24rpx;
+					display: flex;
+					align-items: center;
+
+					font-weight: 400;
+					font-size: 22rpx;
+					color: #ABABAB;
+					line-height: 22rpx;
+
+					image {
+						width: 32rpx;
+						height: 24rpx;
+						margin-left: 6rpx;
+					}
+
+				}
 			}
 
 			.view-charts {
 				width: 100vw;
 				height: 600rpx;
-				// padding: 0 2%;
 				display: flex;
 				flex-direction: column;
 			}
 
-			.view-cjl {
+			.view-zk {
+				// width: 692rpx;
+				height: 80rpx;
 				margin: 0 28rpx;
-				height: 84rpx;
 				background: #F8F8F8;
-				border-radius: 12rpx;
+				border-radius: 0rpx 0rpx 12rpx 12rpx;
 				display: flex;
 				align-items: center;
+				justify-content: center;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
 
-				.swiper-cj {
-					flex: 1;
-					// border: 1rpx solid;
-					height: 84rpx;
-
-					.swiper-item-cj {
-						display: flex;
-						align-items: center;
-
-						.text-jg {
-							font-weight: 600;
-							font-size: 24rpx;
-							color: #FF5500;
-							line-height: 28rpx;
-							margin-left: 6rpx;
-						}
-
-						.text-dw {
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #ABABAB;
-							line-height: 24rpx;
-						}
-
-						.text-sl {
-							font-weight: 400;
-							font-size: 26rpx;
-							color: #2C2E3A;
-							line-height: 26rpx;
-							margin-left: 20rpx;
-						}
-
-						.text-sj {
-							font-weight: 400;
-							font-size: 26rpx;
-							color: #ABABAB;
-							line-height: 26rpx;
-							margin-left: 50rpx;
-						}
-					}
+				.image-extend {
+					width: 24rpx;
+					height: 16rpx;
 				}
 			}
 
+			.text-zxcj {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				margin-left: 28rpx;
+			}
+
+			.text-qbcj {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+				margin-right: 6rpx;
+			}
+
+			.view-cjl {
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				display: flex;
+				flex-direction: column;
+				margin: 20rpx 28rpx 0;
+
+				.view-cj-line {
+					margin: 0 16rpx;
+					padding: 24rpx 0;
+					border-bottom: 2rpx solid #F2F2F2;
+
+					.text-jg {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						margin-left: 12rpx;
+					}
+
+					.text-dw {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+					}
+
+					.text-sl {
+						font-weight: 500;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+					}
+
+					.text-sj {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+					}
+
+					.purchase-icon,
+					.sales-icon {
+						background: #43a3f3;
+						color: #fff;
+						font-size: 20rpx;
+						display: inline-block;
+						width: 42rpx;
+						height: 30rpx;
+						line-height: 30rpx;
+						border-radius: 6rpx;
+						text-align: center;
+						vertical-align: middle;
+						margin-left: 12rpx;
+					}
+
+					.sales-icon {
+						background: #FF5500;
+					}
+				}
+
+
+			}
+
 			.view-nian-tou {
-				position: sticky;
-				top: 0;
+				// position: sticky;
+				// top: 0;
 				// padding-bottom: 10rpx;
 				background: #FFFFFF;
 				display: flex;
@@ -1070,6 +1185,51 @@
 					color: #2C2E3A;
 					line-height: 24rpx;
 				}
+			}
+
+			.view-black-title {
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				margin-left: 28rpx;
+				margin-top: 28rpx;
+			}
+
+			.text-td {
+				width: 90rpx;
+				height: 40rpx;
+				margin-left: 28rpx;
+				margin-top: 24rpx;
+				background: #FFFFFF;
+				border-radius: 8rpx;
+				border: 2rpx solid #FFC400;
+				font-weight: 600;
+				font-size: 24rpx;
+				color: #FFC400;
+				line-height: 24rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.view-jx {
+				margin: 16rpx 28rpx 0;
+				padding: 20rpx;
+				background: linear-gradient(90deg, rgba(255, 248, 221, 0.39) 0%, rgba(255, 196, 0, 0.17) 48%, rgba(255, 247, 219, 0.26) 100%);
+				border-radius: 12rpx;
+				font-weight: 300;
+				font-size: 26rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+			}
+
+			.view-td {
+				margin: 12rpx 28rpx 0;
+				font-weight: 300;
+				font-size: 26rpx;
+				color: #656565;
+				line-height: 40rpx;
 			}
 		}
 

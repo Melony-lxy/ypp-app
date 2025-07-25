@@ -128,6 +128,10 @@
 				升级至企业用户
 				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
 			</view>
+			<view class="view-sjqy" @click="popupConfirmGh.open()" v-if="Boolean((finishLevel==2||finishLevel==3)&&businessType==0)">
+				更换实名认证
+				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
+			</view>
 		</view>
 
 
@@ -145,6 +149,20 @@
 				</view>
 			</uni-popup>
 		</view>
+		<view>
+			<uni-popup ref="popupConfirmGh" type="center">
+				<view class="view-popup">
+					<text class="text-tuichu">是否确定更换实名账户？</text>
+					<text class="text-tuichu-red">账户余额：{{balanceAmt}}</text>
+					<text class="text-tuichu-red">待买家收货订单数：{{sentStatusOrderCount}}</text>
+					<text class="text-tuichu-red">未到账的提现数：{{noFinishEnashmentCount}}</text>
+					<view class="view-button">
+						<label class="label-quxiao" @click="popupConfirmGh.close">取消</label>
+						<label class="label-queding" @click="clickJumpGh">确定</label>
+					</view>
+				</view>
+			</uni-popup>
+		</view>
 		<canvas canvas-id="imageCanvas" class="canvas-style" :style="{width:screenHeight+'px',height:screenWidth+'px'}"></canvas>
 	</view>
 </template>
@@ -152,7 +170,7 @@
 <script setup>
 	import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { personalAccountOpeningAndAccountSet, updatePersonalAccountInfo, checkAccountInfo, queryRealNameInfo, frontSideIDRecognition, backSideIDRecognition } from '@/api/pay/pay.js';
+	import { personalAccountOpeningAndAccountSet, updatePersonalAccountInfo, checkAccountInfo, queryRealNameInfo, frontSideIDRecognition, backSideIDRecognition, clearUserInfo } from '@/api/pay/pay.js';
 	import { addPermisionInterceptorOther } from '@/uni_modules/x-perm-apply-instr/js_sdk/index.js'
 	import { uploadToCloud } from '@/utils/uploadHelper';
 	import { toast } from '@/utils/common';
@@ -193,6 +211,7 @@
 	const endDate = computed(() => getDate('end'));
 
 	const popupConfirmSj = ref(null);
+	const popupConfirmGh = ref(null);
 
 	const addForm = ref({
 		cardType: -1,
@@ -308,6 +327,32 @@
 			})
 		}
 	}
+
+	const clickJumpGh = async () => {
+		popupConfirmGh.value.close();
+		// 检查前置条件
+		if (balanceAmt.value > 0 || sentStatusOrderCount.value > 0) {
+			uni.showToast({
+				icon: 'none',
+				title: '更换实名需要账户余额等于0，待买家收货订单数等于0'
+			});
+			return;
+		}
+
+		uni.showLoading({});
+		try {
+			const res = await clearUserInfo();
+			if (res.code === 200) {
+				await store.dispatch('GetIOSInfo');
+				uni.redirectTo({
+					url: '/pages/information/personalNmaeAuth/index'
+				});
+			}
+		} catch (error) {} finally {
+			uni.hideLoading();
+		}
+	};
+
 
 	const dealSfzPic = async (obj) => {
 		try {
