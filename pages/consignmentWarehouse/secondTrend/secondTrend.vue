@@ -603,6 +603,7 @@
 
 
 	const queryList = () => {
+		dealTradingStatusText();
 		getConsignClosedDayDetail({
 			consignCategoryId: consignCategoryId.value
 		}).then(res => {
@@ -704,6 +705,7 @@
 
 	const dealTradingStatusText = () => {
 		const now = new Date();
+		const currentDayOfWeek = now.getDay();
 		const currentHour = now.getHours();
 		const currentMinute = now.getMinutes();
 		const currentTimeInMinutes = currentHour * 60 + currentMinute;
@@ -713,6 +715,8 @@
 		const morningEnd = 11 * 60 + 30; // 11:30
 		const afternoonStart = 13 * 60; // 13:00
 		const afternoonEnd = 15 * 60; // 15:00
+
+		const isWeekEnd = (currentDayOfWeek === 0 || currentDayOfWeek === 6);
 
 		// 判断是否在交易时间内
 		const isInTradingTime = (currentTimeInMinutes >= morningStart && currentTimeInMinutes <= morningEnd) || (currentTimeInMinutes >= afternoonStart && currentTimeInMinutes <= afternoonEnd);
@@ -726,11 +730,14 @@
 			const seconds = date.getSeconds().toString().padStart(2, '0');
 			return `${month}/${day} ${hours}:${minutes}:${seconds}`;
 		};
-
-		if (isInTradingTime) {
-			tradingStatusText.value = `交易中 ${formatTime(now)}`;
-		} else {
+		if (isWeekEnd) {
 			tradingStatusText.value = `已收盘 ${formatTime(now)}`;
+		} else {
+			if (isInTradingTime) {
+				tradingStatusText.value = `交易中 ${formatTime(now)}`;
+			} else {
+				tradingStatusText.value = `已收盘 ${formatTime(now)}`;
+			}
 		}
 	};
 	onMounted(() => {
@@ -738,7 +745,7 @@
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
-					dealTradingStatusText();
+
 					queryList();
 				}, refreshTime * 1000);
 			}

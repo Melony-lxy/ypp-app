@@ -117,6 +117,7 @@
 	//系统参数
 	const platform = ref('');
 	const screenWidth = ref('');
+	const bottomHeight = ref('0');
 	const deviceId = ref('');
 	const ifFirstOnload = ref(true);
 
@@ -350,9 +351,13 @@
 	}
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
+		console.log("systemInfo: " + JSON.stringify(systemInfo));
 		deviceId.value = systemInfo.deviceId;
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;
+		if (platform.value === 'ios') {
+			bottomHeight.value = systemInfo.screenHeight - systemInfo.windowHeight - systemInfo.safeArea.top + 4
+		}
 		initData();
 	});
 	onShow(() => {
@@ -425,9 +430,25 @@
 		let maskPublishMenuApp = plus.nativeObj.View.getViewById('maskPublishMenuApp');
 		if (!maskPublishMenuApp) {
 			maskPublishMenuApp = new plus.nativeObj.View(
-				'maskPublishMenuApp', { bottom: '0px', left: '0px', height: '55px', width: ((screenWidth.value - 70) / 4) + 'px', backgroundColor: 'rgba(255,255,255,1)' });
+				'maskPublishMenuApp', {
+					bottom: bottomHeight.value + 'px',
+					left: '0px',
+					height: '55px',
+					width: ((screenWidth.value - 70) / 4) + 'px',
+					backgroundColor: 'rgba(255,255,255,1)'
+				});
 			maskPublishMenuApp.drawBitmap(
-				'/static/images/tabbar/go_top.png', { top: '0px', left: '0px', height: '100%', width: '100%' }, { top: 7.5 + 'px', left: ((screenWidth.value - 70) / 4 - 40) / 2 + 'px', width: 40 + 'px', height: 40 + 'px' });
+				'/static/images/tabbar/go_top.png', {
+					top: '0px',
+					left: '0px',
+					height: '100%',
+					width: '100%',
+				}, {
+					top: 7.5 + 'px',
+					left: ((screenWidth.value - 70) / 4 - 40) / 2 + 'px',
+					width: 40 + 'px',
+					height: 40 + 'px'
+				});
 			maskPublishMenuApp.addEventListener("click", e => {
 				pagindexRef.value.scrollToTop();
 				maskPublishMenuApp.hide();
