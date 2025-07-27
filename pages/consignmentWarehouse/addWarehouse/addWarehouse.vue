@@ -16,12 +16,12 @@
 				<view class="view-pz-box">
 					<view>
 						<view class="view-fist-box">
-							<view class="text-label-bq">纸币</view>
+							<view class="text-label-bq">贵金属纪念币</view>
 							<view class="view-zhan"></view>
 						</view>
 					</view>
 					<view class="view-box-bq">
-						<view class="text-label-bq">龙/蛇贺岁纪念钞(8同号)</view>
+						<view class="text-label-bq">国家宝藏(统一气象)</view>
 					</view>
 				</view>
 			</view>
@@ -30,13 +30,13 @@
 				<view class="between-style little-hang">
 					<view class="between-style">
 						<view class="text-black">单位</view>
-						<view class="text-little-grey" style="margin-left: 8rpx;">1对=龙蛇各一张</view>
+						<!-- <view class="text-little-grey" style="margin-left: 8rpx;">1对=龙蛇各一张</view> -->
 					</view>
-					<view class="text-grey">对</view>
+					<view class="text-grey">套</view>
 				</view>
 				<view class="between-style" style="margin-top: 34rpx;">
 					<view class="text-black">标签/数量</view>
-					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
+					<!-- <view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view> -->
 				</view>
 				<view class="between-style big-hang" v-for="(item,index) in tagList">
 					<view v-if="item.enabled" class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
@@ -49,8 +49,8 @@
 					<view v-if="!item.enabled" style="font-size: 22rpx;">*当前标签未开通入库</view>
 				</view>
 			</view>
-			<view class="text-jxcpfh">*寄售藏品需符合：</view>
-			<view class="text-pf">全品裸钞、PMG68分以上、ACG67+分以上、PCGS69分以上</view>
+			<!-- <view class="text-jxcpfh">*寄售藏品需符合：</view>
+			<view class="text-pf">全品裸钞、PMG68分以上、ACG67+分以上、PCGS69分以上</view> -->
 		</view>
 	</view>
 </template>
@@ -58,7 +58,7 @@
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
-	import { consign } from '@/api/publish/publish.js';
+	import { consign, getConsignCategory } from '@/api/publish/publish.js';
 
 	const quantity = ref(0);
 	const tagList = ref([]);
@@ -118,10 +118,9 @@
 				p.quantity = 0;
 				p.ifSelect = false;
 			})
-			// res.data[1].enabled = false;
 			tagList.value = res.data;
 			console.log("res: " + JSON.stringify(res));
-		})
+		});
 	})
 </script>
 
