@@ -66,7 +66,7 @@
 						<view class="text-yellow" @click="copyAddress">复制</view>
 					</view>
 					<view class="text-black" style="margin-top: 20rpx;">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品科技有限公司</view>
-					<view class="text-mzsj">汪航 15900988808</view>
+					<view class="text-mzsj">汪雨 15900988808</view>
 				</view>
 				<view v-if="tihuoType===1">
 					<view class="view-yfzf">邮寄5个工作日内发货，邮费需到付自理哦～</view>
@@ -135,7 +135,7 @@
 
 	const copyAddress = () => {
 		uni.setClipboardData({
-			data: '汪航 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
+			data: '汪雨 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
 			success: function() {
 				console.log('success');
 			}

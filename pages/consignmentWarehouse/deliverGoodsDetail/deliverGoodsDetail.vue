@@ -12,7 +12,7 @@
 						<view class="sh-title">收件人信息</view>
 						<view class="sh-copy" @click="copyAddress">复制</view>
 					</view>
-					<view class="sh-contact">汪航 15900988808</view>
+					<view class="sh-contact">汪雨 15900988808</view>
 					<view class="sh-address">上海 上海市 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
 				</view>
 			</view>
@@ -111,7 +111,7 @@
 	};
 	const copyAddress = () => {
 		uni.setClipboardData({
-			data: '汪航 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
+			data: '汪雨 15900988808 上海 黄浦区 龙华东路818号海外滩金融A座1607室易品品信息科技有限公司',
 			success: function() {
 				console.log('success');
 			}

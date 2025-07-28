@@ -161,6 +161,18 @@
 	}
 
 	const submitCoin = () => {
+		if (!yearValue.value) {
+			uni.showToast({ icon: 'none', title: '请选择年份' })
+			return
+		}
+		if (!varietyValue.value) {
+			uni.showToast({ icon: 'none', title: '请选择品种' })
+			return
+		}
+		if (!selectedList.value || selectedList.value.length == 0) {
+			uni.showToast({ icon: 'none', title: '请选择规格' })
+			return
+		}
 		const _specItemList = selectedList.value.map(item => {
 			const { coinSet, imageUrl, selected, specificationsName } = item
 			return {

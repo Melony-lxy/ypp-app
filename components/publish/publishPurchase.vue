@@ -9,7 +9,7 @@
 				<view class="view-body">
 					<view class="view-cpmc">藏品名称 龙/蛇全同号</view>
 					<view class="view-sp-box">
-						<view class="view-tou-name">发布出售冠号详情</view>
+						<view class="view-tou-name">发布求购冠号详情</view>
 						<view class="between-style style-line" style="margin-top: 28rpx;">
 							<view>标签</view>
 							<view class="text-grey">{{props.tagName}}</view>

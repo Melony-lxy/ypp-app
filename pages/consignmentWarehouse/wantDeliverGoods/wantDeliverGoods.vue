@@ -26,7 +26,7 @@
 							<view class="sh-title">收件人信息</view>
 							<view class="sh-copy">复制</view>
 						</view>
-						<view class="sh-contact">汪航 15900988808</view>
+						<view class="sh-contact">汪雨 15900988808</view>
 						<view class="sh-address">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品信息科技有限公司</view>
 					</view>
 				</view>
