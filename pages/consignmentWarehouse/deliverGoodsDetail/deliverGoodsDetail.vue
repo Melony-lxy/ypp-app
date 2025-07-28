@@ -19,9 +19,9 @@
 			<view class="product-title">寄存商品信息</view>
 			<view class="product-box" v-for="(item,index) in consignList">
 				<view class="center-style">
-					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border-radius: 12rpx;" :src="item.imageUrl"></image>
+					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border-radius: 12rpx;" :src="item.imageUrl" mode="aspectFit"></image>
 					<view style="flex: 1;">
-						<view class="product-name">龙/蛇贺岁纪念钞(8同号)</view>
+						<view class="product-name">{{item.productName}}</view>
 						<view class="product-desc">数量:{{item.count10}}对 标签:{{item.tagName}}</view>
 						<view class="product-price">单价:¥{{item.price}}</view>
 					</view>
@@ -131,7 +131,7 @@
 			uni.showLoading({
 				title: '加载中'
 			});
-			
+
 			//如果已经创建订单，就不用重复创建了，直接拉取支付就行
 			if (!orderCode.value) {
 				dataObj.value.agreeMarginRules = agreeMarginRules.value;
