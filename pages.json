@@ -2,7 +2,10 @@
 	"pages": [{
 			"path": "pages/index",
 			"style": {
-				"navigationBarTitleText": "首页"
+				"navigationBarTitleText": "首页",
+				"app-plus": {
+					"bounce": "none"
+				}
 			}
 		}, {
 			"path": "pages/login",
@@ -566,7 +569,10 @@
 		{
 			"path": "pages/publish2/detailNew/detailNew",
 			"style": {
-				"navigationBarTitleText": ""
+				"navigationBarTitleText": "",
+				"app-plus": {
+					"bounce": "none"
+				}
 			}
 		},
 		{
@@ -754,6 +760,13 @@
 			"style": {
 				"navigationBarTitleText": ""
 			}
+		},
+		{
+			"path" : "pages/index22",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 
@@ -882,7 +895,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称
-			// "path": "pages/index2", //启动页面，必选
+			// "path": "pages/index22", //启动页面，必选
 			// "query": "photoType=1" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

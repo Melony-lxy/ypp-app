@@ -92,7 +92,7 @@
 </template>
 
 <script setup>
-	import { ref, computed, onMounted, getCurrentInstance } from "vue";
+	import { ref, computed, onMounted, getCurrentInstance, nextTick } from "vue";
 	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { toast } from '@/utils/common';
@@ -117,6 +117,7 @@
 	//系统参数
 	const platform = ref('');
 	const screenWidth = ref('');
+	const screenHeight = ref('');
 	const bottomHeight = ref('0');
 	const deviceId = ref('');
 	const ifFirstOnload = ref(true);
@@ -166,6 +167,7 @@
 	const firstPageBuySellRefs = ref([]);
 	const topValue = ref(0);
 	const canScroll = ref(false);
+	const ifDisableWild = ref(true);
 	const setFirstPageBuySellRef = (el, index) => {
 		if (el) {
 			firstPageBuySellRefs.value[index] = el
@@ -212,6 +214,21 @@
 	}
 
 	const scrollMethod = (e) => {
+		if (e.detail.scrollTop >= (topValue.value - 1) && ifDisableWild.value) {
+			setTimeout(() => {
+				ifDisableWild.value = false;
+				firstPageBuySellRefs.value[0].setToScrollWild(false);
+				firstPageBuySellRefs.value[1].setToScrollWild(false);
+				firstPageBuySellRefs.value[2].setToScrollWild(false);
+			}, 5000)
+
+		}
+		if (e.detail.scrollTop < (topValue.value - 1) && !ifDisableWild.value) {
+			ifDisableWild.value = true;
+			firstPageBuySellRefs.value[0].setToScrollWild(true);
+			firstPageBuySellRefs.value[1].setToScrollWild(true);
+			firstPageBuySellRefs.value[2].setToScrollWild(true);
+		}
 		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
 			canScroll.value = true;
 			showTabbarFirstTop();
@@ -226,6 +243,8 @@
 			firstPageBuySellRefs.value[1].setToScroll(false);
 			firstPageBuySellRefs.value[2].setToScroll(false);
 		}
+
+
 	}
 
 	// 资讯数据
@@ -355,6 +374,7 @@
 		deviceId.value = systemInfo.deviceId;
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
 		if (platform.value === 'ios') {
 			bottomHeight.value = systemInfo.screenHeight - systemInfo.windowHeight - systemInfo.safeArea.top + 4
 		}
@@ -384,6 +404,7 @@
 
 		hideTabbarFirstTop();
 	});
+
 	onMounted(() => {
 		const query = uni.createSelectorQuery().in(instance);
 		query

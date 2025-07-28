@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList" :class="{ 'scroll-disabled': ifDisableWild }" @scrolltoupper="scrolltoupperMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -126,6 +126,8 @@
 		pagingBuySell.value.reload();
 	}
 
+	const ifDisableWild = ref(true);
+
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingBuySell = ref(null);
@@ -208,9 +210,16 @@
 			ifLoaded.value = false;
 		}
 	}
+	const scrolltoupperMethod = () => {
+		console.log('。。。。。。。。。。。。。。滚动到顶部');
+		// ifDisableWild.value = false;
+	}
 	//设置z-paging列表是否可以滚动
 	const setToScroll = (boolVo) => {
 		scrollable.value = boolVo;
+	}
+	const setToScrollWild = (boolVo) => {
+		ifDisableWild.value = boolVo;
 	}
 	//设置下拉刷新
 	const setReload = () => {
@@ -278,7 +287,7 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	defineExpose({ setReload, setToScroll })
+	defineExpose({ setReload, setToScroll, setToScrollWild })
 </script>
 
 <style lang="scss" scoped>
@@ -304,6 +313,12 @@
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
+
+		&.scroll-disabled {
+			::v-deep .uni-scroll-view {
+				overscroll-behavior: none;
+			}
+		}
 
 		.view-second-menu {
 			display: flex;
@@ -677,5 +692,11 @@
 				}
 			}
 		}
+
+		// ::v-deep {
+		// 	.uni-scroll-view {
+
+		// 	}
+		// }
 	}
 </style>
