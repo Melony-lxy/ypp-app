@@ -63,7 +63,7 @@
 				</view>
 				<view class="hot-info">
 					<view class="hot-cell" @tap="goToHot(item)" v-for="(item,index) in banknoteCategoryVOList">
-						<image class="img" :src="item.mainImage" mode="aspectFit"></image>
+						<image class="img" :src="item.mainImage" mode="aspectFit" :class="{'active':index===0}"></image>
 						<view class="title">{{item.name}}</view>
 					</view>
 					<view class="hot-cell">
@@ -81,7 +81,7 @@
 
 			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
+					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" @tbScrollTop="tbScrollTopMethod" />
 				</swiper-item>
 			</swiper>
 		</z-paging>
@@ -167,7 +167,6 @@
 	const firstPageBuySellRefs = ref([]);
 	const topValue = ref(0);
 	const canScroll = ref(false);
-	const ifDisableWild = ref(true);
 	const setFirstPageBuySellRef = (el, index) => {
 		if (el) {
 			firstPageBuySellRefs.value[index] = el
@@ -214,21 +213,6 @@
 	}
 
 	const scrollMethod = (e) => {
-		if (e.detail.scrollTop >= (topValue.value - 1) && ifDisableWild.value) {
-			setTimeout(() => {
-				ifDisableWild.value = false;
-				firstPageBuySellRefs.value[0].setToScrollWild(false);
-				firstPageBuySellRefs.value[1].setToScrollWild(false);
-				firstPageBuySellRefs.value[2].setToScrollWild(false);
-			}, 5000)
-
-		}
-		if (e.detail.scrollTop < (topValue.value - 1) && !ifDisableWild.value) {
-			ifDisableWild.value = true;
-			firstPageBuySellRefs.value[0].setToScrollWild(true);
-			firstPageBuySellRefs.value[1].setToScrollWild(true);
-			firstPageBuySellRefs.value[2].setToScrollWild(true);
-		}
 		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
 			canScroll.value = true;
 			showTabbarFirstTop();
@@ -243,8 +227,12 @@
 			firstPageBuySellRefs.value[1].setToScroll(false);
 			firstPageBuySellRefs.value[2].setToScroll(false);
 		}
+	}
 
-
+	const tbScrollTopMethod = () => {
+		console.log('执行回顶部方法。。。。。。。。。。。。。。。。');
+		// pagindexRef.value.scrollToTop();
+		pagindexRef.value.scrollToY(topValue.value * 0.95);
 	}
 
 	// 资讯数据
@@ -370,7 +358,7 @@
 	}
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
-		console.log("systemInfo: " + JSON.stringify(systemInfo));
+		// console.log("systemInfo: " + JSON.stringify(systemInfo));
 		deviceId.value = systemInfo.deviceId;
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;
@@ -410,6 +398,7 @@
 		query
 			.select("#headId")
 			.boundingClientRect((data) => {
+				console.log("----------------------------------------data: " + JSON.stringify(data));
 				topValue.value = data.height;
 			})
 			.exec();

@@ -298,7 +298,7 @@ export default {
 			return u.addUnit(this.refresherThreshold, this.unit);
 		},
 		finalRefresherEnabled() {
-			if (this.useChatRecordMode) return false;
+			if (this.layoutOnly || this.useChatRecordMode) return false;
 			if (this.privateRefresherEnabled === -1) return this.refresherEnabled;
 			return this.privateRefresherEnabled === 1;
 		},
@@ -383,6 +383,10 @@ export default {
 		updateCustomRefresherHeight() {
 			u.delay(() => this.$nextTick(this._updateCustomRefresherHeight));
 		},
+		// 进入二楼
+		goF2() {
+			this._handleGoF2();
+		},
 		// 关闭二楼
 		closeF2() {
 			this._handleCloseF2();
@@ -405,7 +409,7 @@ export default {
 			this.isUserReload = !isUserPullDown;
 			this._startLoading(true);
 			this.refresherTriggered = true;
-			if(this.reloadWhenRefresh && isUserPullDown){
+			if (this.reloadWhenRefresh && isUserPullDown) {
 				this.useChatRecordMode ? this._onLoadingMore('click') : this._reload(false, false, isUserPullDown);
 			}
 		},
@@ -415,7 +419,7 @@ export default {
 			this.$emit('onRestore');
 			this.$emit('Restore');
 		},
-		// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+		// #ifndef APP-VUE || MP-WEIXIN || MP-QQ || H5
 		// touch开始
 		_refresherTouchstart(e) {
 			this._handleListTouchstart();
@@ -439,8 +443,8 @@ export default {
 			this._cleanRefresherEndTimeout();
 		},
 		
-		// 非app-ios/android或微信小程序或QQ小程序或h5平台，使用js控制下拉刷新
-		// #ifndef APP-IOS || APP-ANDROID || MP-WEIXIN || MP-QQ || H5
+		// 非app-vue或微信小程序或QQ小程序或h5平台，使用js控制下拉刷新
+		// #ifndef APP-VUE || MP-WEIXIN || MP-QQ || H5
 		// touch中
 		_refresherTouchmove(e) {
 			const currentTimeStamp = u.getTime();
@@ -515,7 +519,7 @@ export default {
 				// 下拉刷新距离未超过阈值，显示默认状态
 				this.refresherStatus = Enum.Refresher.Default;
 			}
-			// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ  || H5
+			// #ifndef APP-VUE || MP-WEIXIN || MP-QQ  || H5
 			// this.scrollEnable = false;
 			// 通过transform控制下拉刷新view垂直偏移
 			this.refresherTransform = `translateY(${moveDis}px)`;
@@ -523,7 +527,7 @@ export default {
 			// #endif
 			this.moveDis = moveDis;
 		},
-		// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+		// #ifndef APP-VUE || MP-WEIXIN || MP-QQ || H5
 		// touch结束
 		_refresherTouchend(e) {
 			// 下拉刷新用户手离开屏幕，允许列表滚动
@@ -546,14 +550,14 @@ export default {
 			this.refresherReachMaxAngle = true;
 			this.isTouchEnded = true;
 			const refresherThreshold = this.finalRefresherThreshold;
-			if (moveDis >= refresherThreshold && (this.refresherStatus === Enum.Refresher.ReleaseToRefresh || this.refresherStatus === Enum.Refresher.GoF2)) {
+			if (moveDis >= refresherThreshold && [Enum.Refresher.ReleaseToRefresh, Enum.Refresher.GoF2].indexOf(this.refresherStatus) >= 0) {
 				// 如果是松手进入二楼状态，则触发进入二楼
 				if (this.refresherStatus === Enum.Refresher.GoF2) {
 					this._handleGoF2();
 					this._refresherEnd();
 				} else {
 					// 如果是松手立即刷新状态，则触发下拉刷新
-					// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+					// #ifndef APP-VUE || MP-WEIXIN || MP-QQ || H5
 					this.refresherTransform = `translateY(${refresherThreshold}px)`;
 					this.refresherTransition = 'transform .1s linear';
 					// #endif
@@ -584,7 +588,7 @@ export default {
 		_handleScrollViewBounce({ bounce }) {
 			if (!this.usePageScroll && !this.scrollToTopBounceEnabled) {
 				if (this.wxsScrollTop <= 5) {
-					// #ifdef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+					// #ifdef APP-VUE || MP-WEIXIN || MP-QQ || H5
 					this.refresherTransition = '';
 					// #endif
 					this.scrollEnable = bounce;
@@ -647,11 +651,11 @@ export default {
 						animateDuration = this.refresherEndBounceEnabled ? this.refresherCompleteDuration / 1000 : this.refresherCompleteDuration / 3000;
 					}
 					this.refresherTransition = `transform ${fromAddData ? animateDuration : this.refresherDefaultDuration / 1000}s ${animateType}`;
-					// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ  || H5
+					// #ifndef APP-VUE || MP-WEIXIN || MP-QQ  || H5
 					this.refresherTransform = 'translateY(0px)';
 					this.currentDis = 0;
 					// #endif
-					// #ifdef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+					// #ifdef APP-VUE || MP-WEIXIN || MP-QQ || H5
 					this.wxsPropType = this.refresherTransition + 'end' + u.getTime();
 					// #endif
 					// #ifdef APP-NVUE
@@ -755,10 +759,10 @@ export default {
 			}
 			// #endif
 			this.refresherRevealStackCount ++;
-			// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ  || H5
+			// #ifndef APP-VUE || MP-WEIXIN || MP-QQ  || H5
 			this.refresherTransform = `translateY(${this.finalRefresherThreshold}px)`;
 			// #endif
-			// #ifdef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+			// #ifdef APP-VUE || MP-WEIXIN || MP-QQ || H5
 			this.wxsPropType = 'begin' + u.getTime();
 			// #endif
 			this.moveDis = this.finalRefresherThreshold;
@@ -769,10 +773,10 @@ export default {
 		},
 		// 触发下拉刷新
 		_doRefresherLoad(isUserPullDown = true) {
-			this._onRefresh(false,isUserPullDown);
+			this._onRefresh(false, isUserPullDown);
 			this.loading = true;
 		},
-		// #ifndef APP-PLUS || MP-WEIXIN || MP-QQ || H5
+		// #ifndef APP-VUE || MP-WEIXIN || MP-QQ || H5
 		// 获取处理后的moveDis
 		_getFinalRefresherMoveDis(moveDis) {
 			let diffDis = moveDis - this.oldCurrentMoveDis;
@@ -793,7 +797,7 @@ export default {
 		// 判断touch手势是否要触发
 		_touchDisabled() {
 			const checkOldScrollTop = this.oldScrollTop > 5;
-			return this.loading || this.isRefresherInComplete || this.useChatRecordMode || !this.refresherEnabled || !this.useCustomRefresher ||(this.usePageScroll && this.useCustomRefresher && this.pageScrollTop > 10) || (!(this.usePageScroll && this.useCustomRefresher) && checkOldScrollTop);
+			return this.loading || this.isRefresherInComplete || this.useChatRecordMode || this.layoutOnly || !this.refresherEnabled || !this.useCustomRefresher || (this.usePageScroll && this.useCustomRefresher && this.pageScrollTop > 10) || (!(this.usePageScroll && this.useCustomRefresher) && checkOldScrollTop);
 		},
 		// #endif
 		// 更新自定义下拉刷新view高度

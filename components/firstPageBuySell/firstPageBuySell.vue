@@ -1,6 +1,8 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList" :class="{ 'scroll-disabled': ifDisableWild }" @scrolltoupper="scrolltoupperMethod">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" 
+		:loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList"
+		@scroll="scrollMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -109,6 +111,8 @@
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
+	
+	const emit = defineEmits(['tbScrollTop']);
 
 	const props = defineProps({
 		selfTabIndex: {
@@ -210,16 +214,19 @@
 			ifLoaded.value = false;
 		}
 	}
-	const scrolltoupperMethod = () => {
-		console.log('。。。。。。。。。。。。。。滚动到顶部');
-		// ifDisableWild.value = false;
-	}
 	//设置z-paging列表是否可以滚动
 	const setToScroll = (boolVo) => {
 		scrollable.value = boolVo;
 	}
 	const setToScrollWild = (boolVo) => {
 		ifDisableWild.value = boolVo;
+	}
+	const scrollMethod = (e) => {
+		// console.log("e: " + JSON.stringify(e));
+		if(e.detail.scrollTop<0){
+			emit('tbScrollTop');
+		}
+		// emit('tbScroll', e.detail.scrollTop);
 	}
 	//设置下拉刷新
 	const setReload = () => {
@@ -313,12 +320,6 @@
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
-
-		&.scroll-disabled {
-			::v-deep .uni-scroll-view {
-				overscroll-behavior: none;
-			}
-		}
 
 		.view-second-menu {
 			display: flex;
