@@ -30,7 +30,7 @@
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box" v-if="xuanType===0">
 					<view style="display: flex;">
-						<image class="image-ls" :src="item.firstItemImageUrl"></image>
+						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordInItemList">
@@ -59,7 +59,7 @@
 				</view>
 				<view class="view-record-box" v-if="xuanType===1">
 					<view style="display: flex;">
-						<image class="image-ls" :src="item.firstItemImageUrl"></image>
+						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">数量:{{item.count}}{{item.consecutiveType==2&&item.count>0?'0':''}}{{item.unit}}</view>
@@ -83,7 +83,7 @@
 				</view>
 				<view class="view-record-box" v-if="xuanType===2">
 					<view style="display: flex;">
-						<image class="image-ls" :src="item.itemImageUrl"></image>
+						<image class="image-ls" :src="item.itemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="between-style">

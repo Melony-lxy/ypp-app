@@ -215,14 +215,14 @@
 	const scrollMethod = (e) => {
 		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
 			canScroll.value = true;
-			showTabbarFirstTop();
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
 			firstPageBuySellRefs.value[0].setToScroll(true);
 			firstPageBuySellRefs.value[1].setToScroll(true);
 			firstPageBuySellRefs.value[2].setToScroll(true);
 		}
 		if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
 			canScroll.value = false;
-			hideTabbarFirstTop();
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
 			firstPageBuySellRefs.value[0].setToScroll(false);
 			firstPageBuySellRefs.value[1].setToScroll(false);
 			firstPageBuySellRefs.value[2].setToScroll(false);
@@ -232,7 +232,7 @@
 	const tbScrollTopMethod = () => {
 		console.log('执行回顶部方法。。。。。。。。。。。。。。。。');
 		// pagindexRef.value.scrollToTop();
-		pagindexRef.value.scrollToY(topValue.value * 0.95);
+		pagindexRef.value.scrollToY(topValue.value * 0.98);
 	}
 
 	// 资讯数据
@@ -358,7 +358,6 @@
 	}
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
-		// console.log("systemInfo: " + JSON.stringify(systemInfo));
 		deviceId.value = systemInfo.deviceId;
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;
@@ -369,9 +368,6 @@
 		initData();
 	});
 	onShow(() => {
-		if (canScroll.value) {
-			showTabbarFirstTop();
-		}
 		if (!ifFirstOnload.value) {
 			initData();
 		} else {
@@ -383,14 +379,15 @@
 			console.log('返回不掉用方法');
 			ifHide.value = false;
 		} else {
-			console.log('调用方法刷新');
+			if (canScroll.value) {
+				console.log('调用方法刷新');
+				pagindexRef.value.scrollToTop();
+			}
 		}
 	});
 	onHide(() => {
 		ifHide.value = true;
 		console.log("隐藏。。。。。。 ");
-
-		hideTabbarFirstTop();
 	});
 
 	onMounted(() => {
@@ -403,93 +400,6 @@
 			})
 			.exec();
 	});
-
-
-	const showTabbarFirstTop = () => {
-		if (!pagindexRef.value) return
-		// #ifdef H5
-		let maskPublishMenu = document.getElementById('maskPublishMenu');
-		if (!maskPublishMenu) {
-			maskPublishMenu = document.createElement('div');
-			maskPublishMenu.id = 'maskPublishMenu';
-			maskPublishMenu.style.position = 'fixed';
-			maskPublishMenu.style.bottom = '0';
-			maskPublishMenu.style.left = '0';
-			maskPublishMenu.style.width = ((screenWidth.value - 70) / 4) + 'px';
-			maskPublishMenu.style.height = '55px';
-			maskPublishMenu.style.backgroundColor = 'rgba(255,255,255,1)';
-			maskPublishMenu.style.zIndex = '1000';
-			const buyImg = document.createElement('img');
-			buyImg.src = '/static/images/tabbar/go_top.png';
-			buyImg.alt = 'do_top';
-			buyImg.style.width = 40 + 'px';
-			buyImg.style.height = 40 + 'px';
-			buyImg.style.margin = 'auto';
-			maskPublishMenu.appendChild(buyImg);
-
-			maskPublishMenu.addEventListener('click', () => {
-				pagindexRef.value.scrollToTop();
-				maskPublishMenu.style.display = 'none';
-			});
-		}
-		maskPublishMenu.style.display = 'flex';
-		document.body.appendChild(maskPublishMenu);
-		// #endif
-
-		// #ifdef APP-PLUS
-		let maskPublishMenuApp = plus.nativeObj.View.getViewById('maskPublishMenuApp');
-		if (!maskPublishMenuApp) {
-			maskPublishMenuApp = new plus.nativeObj.View(
-				'maskPublishMenuApp', {
-					bottom: bottomHeight.value + 'px',
-					left: '0px',
-					height: '55px',
-					width: ((screenWidth.value - 70) / 4) + 'px',
-					backgroundColor: 'rgba(255,255,255,1)'
-				});
-			maskPublishMenuApp.drawBitmap(
-				'/static/images/tabbar/go_top.png', {
-					top: '0px',
-					left: '0px',
-					height: '100%',
-					width: '100%',
-				}, {
-					top: 7.5 + 'px',
-					left: ((screenWidth.value - 70) / 4 - 40) / 2 + 'px',
-					width: 40 + 'px',
-					height: 40 + 'px'
-				});
-			maskPublishMenuApp.addEventListener("click", e => {
-				pagindexRef.value.scrollToTop();
-				maskPublishMenuApp.hide();
-			});
-		}
-		maskPublishMenuApp.show();
-		// #endif
-	}
-
-	// 隐藏tabbar顶部元素
-	const hideTabbarFirstTop = () => {
-		// #ifdef H5
-		// 隐藏 H5 平台的 maskPublishMenu
-		let maskPublishMenu = document.getElementById('maskPublishMenu');
-		if (maskPublishMenu) {
-			maskPublishMenu.style.display = 'none';
-		}
-		// #endif
-
-		// #ifdef APP-PLUS
-		// 隐藏 APP-PLUS 平台的 maskPublishMenuApp
-		try {
-			let maskPublishMenuApp = plus.nativeObj.View.getViewById('maskPublishMenuApp');
-			if (maskPublishMenuApp) {
-				maskPublishMenuApp.hide();
-			}
-		} catch (e) {
-			console.log('隐藏 APP 元素失败:', e);
-		}
-		// #endif
-	}
 </script>
 
 <style scoped lang="scss">
@@ -587,7 +497,7 @@
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
 		padding-top: 88rpx;
-		position: relative;
+		position: fixed;
 
 		.view-header {
 			width: 100vw;

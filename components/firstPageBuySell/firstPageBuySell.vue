@@ -1,8 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" 
-		:loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList"
-		@scroll="scrollMethod">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -111,7 +109,7 @@
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
-	
+
 	const emit = defineEmits(['tbScrollTop']);
 
 	const props = defineProps({
@@ -223,7 +221,7 @@
 	}
 	const scrollMethod = (e) => {
 		// console.log("e: " + JSON.stringify(e));
-		if(e.detail.scrollTop<0){
+		if (e.detail.scrollTop < 0) {
 			emit('tbScrollTop');
 		}
 		// emit('tbScroll', e.detail.scrollTop);

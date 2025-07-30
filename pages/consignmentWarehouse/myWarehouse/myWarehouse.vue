@@ -14,6 +14,7 @@
 					寄售交易<text style="font-size: 22rpx;">(人民币CNY)</text>
 				</view>
 				<view class="center-style">
+					<label class="loong-label" @click="clickRecord('')">查看记录</label>
 					<text class="text-jsgz" @click="clickJumpJsgz">寄售规则</text>
 					<image style="width: 16rpx; height: 24rpx;" src="/static/images/head/brown_kuozhan.png"></image>
 				</view>
@@ -209,6 +210,22 @@
 		height: 100vh;
 		background: #F8F8F8;
 		font-family: PingFangSC, PingFang SC;
+
+		.loong-label {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			width: 168rpx;
+			height: 56rpx;
+			border-radius: 28rpx;
+			border: 2rpx solid #D8D8D8;
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			line-height: 28rpx;
+			margin-right: 24rpx;
+		}
 
 		.view-head-box {
 			width: 100vw;
@@ -452,21 +469,7 @@
 						flex-direction: row;
 						justify-content: flex-end;
 
-						.loong-label {
-							display: flex;
-							justify-content: center;
-							align-items: center;
 
-							width: 168rpx;
-							height: 56rpx;
-							border-radius: 28rpx;
-							border: 2rpx solid #D8D8D8;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 28rpx;
-							margin-right: 24rpx;
-						}
 
 						.loong-label-yellow {
 							display: flex;
