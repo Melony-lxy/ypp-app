@@ -22,7 +22,7 @@
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box" v-if="auditType === 'approve'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
-						<image class="image-ls" :src="item.imageUrl"></image>
+						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
@@ -62,7 +62,7 @@
 				</view>
 				<view class="view-record-box" v-if="auditType === 'audit'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
-						<image class="image-ls" :src="item.imageUrl"></image>
+						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">

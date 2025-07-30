@@ -14,6 +14,7 @@
 					寄售交易<text style="font-size: 22rpx;">(人民币CNY)</text>
 				</view>
 				<view class="center-style">
+					<label class="loong-label" @click="clickRecord('')">查看记录</label>
 					<text class="text-jsgz" @click="clickJumpJsgz">寄售规则</text>
 					<image style="width: 16rpx; height: 24rpx;" src="/static/images/head/brown_kuozhan.png"></image>
 				</view>
@@ -81,11 +82,27 @@
 							<text style="color: #ABABAB;">总计价格:</text>
 							<text style="color: #FF5500;">¥{{item.amount}}</text>
 						</view>
-						<view class="view-button-box">
-							<label class="loong-label" @click="clickRecord(item?.consignStockDetailWrapper?.consignStockDetailDTOList[0]?.productCategoryId)">查看记录</label>
-							<label class="loong-label-yellow" @click="clickDetail">查看详情</label>
-						</view>
 					</view>
+				</view>
+				<view class="view-little-title">
+					<view class="text-pz-tou">品种</view>
+					<view class="text-cc-tou">持仓</view>
+					<view class="text-dqj-tou">当前价</view>
+				</view>
+				<view v-for="(littleVo,littleIndex) in littleList">
+					<view class="view-little-shuju" v-if="(littleIndex<1)||(ifShowTradeMore&&littleIndex>=1)">
+						<view class="text-pz-zhi">{{littleVo.name}}</view>
+						<view class="text-cc-zhi">{{littleVo.allCount}}对(冻结:{{littleVo.freezeCount}})</view>
+						<view class="text-dqj-zhi" :style="{color: littleVo.price>=0?'#FF5500':'#29C96E'}">{{(littleVo.price).toFixed(2)}}</view>
+					</view>
+				</view>
+				<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore">
+					<text>{{ifShowTradeMore?'收起':'展开'}}</text>
+					<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
+				</view>
+				<view class="view-button-box">
+					<label class="loong-label" @click="clickRecord(item?.consignStockDetailWrapper?.consignStockDetailDTOList[0]?.productCategoryId)">查看记录</label>
+					<label class="loong-label-yellow" @click="clickDetail">查看详情</label>
 				</view>
 			</view>
 		</z-paging>
@@ -113,6 +130,17 @@
 
 	const buyCount = ref(0);
 	const sellCount = ref(0);
+
+	const littleList = ref([
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: 899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: 899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: -899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: 899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: 899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: -899.00 },
+		{ name: '龙蛇全同号通货', allCount: 9800, freezeCount: 80, price: 899.00 },
+	]);
+	const ifShowTradeMore = ref(false);
 
 	const queryList = (pageNo, pageSize) => {
 		getInventoryList().then(res => {
@@ -209,6 +237,22 @@
 		height: 100vh;
 		background: #F8F8F8;
 		font-family: PingFangSC, PingFang SC;
+
+		.loong-label {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+
+			width: 168rpx;
+			height: 56rpx;
+			border-radius: 28rpx;
+			border: 2rpx solid #D8D8D8;
+			font-weight: 400;
+			font-size: 28rpx;
+			color: #2C2E3A;
+			line-height: 28rpx;
+			margin-right: 24rpx;
+		}
 
 		.view-head-box {
 			width: 100vw;
@@ -402,14 +446,11 @@
 
 
 			.loong-big {
-				height: 284rpx;
 				background: #FFFFFF;
-				// box-shadow: 0rpx 6rpx 8rpx 0rpx rgba(44, 46, 58, 0.05);
 				border-radius: 12rpx;
 				display: flex;
 				flex-direction: row;
-				margin: 0 28rpx 30rpx;
-				border-bottom: 2rpx solid #F3F3F3;
+				margin: 0 28rpx;
 
 				.image-loong {
 					width: 160rpx;
@@ -445,48 +486,100 @@
 						font-size: 24rpx;
 						line-height: 28rpx;
 					}
-
-					.view-button-box {
-						margin-top: 34rpx;
-						display: flex;
-						flex-direction: row;
-						justify-content: flex-end;
-
-						.loong-label {
-							display: flex;
-							justify-content: center;
-							align-items: center;
-
-							width: 168rpx;
-							height: 56rpx;
-							border-radius: 28rpx;
-							border: 2rpx solid #D8D8D8;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 28rpx;
-							margin-right: 24rpx;
-						}
-
-						.loong-label-yellow {
-							display: flex;
-							justify-content: center;
-							align-items: center;
-
-
-							width: 168rpx;
-							height: 56rpx;
-							background: #FFC400;
-							border-radius: 28rpx;
-							font-weight: 600;
-							font-size: 28rpx;
-							color: #FFFFFF;
-							line-height: 28rpx;
-						}
-					}
 				}
 			}
 
+			.view-little-title {
+				display: flex;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #C7C7C7;
+				line-height: 24rpx;
+				margin: 20rpx 28rpx 16rpx;
+
+				.text-pz-tou {
+					width: 40%;
+				}
+
+				.text-cc-tou {
+					width: 30%;
+					text-align: right;
+				}
+
+				.text-dqj-tou {
+					width: 30%;
+					text-align: right;
+				}
+			}
+
+			.view-little-shuju {
+				display: flex;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #2C2E3A;
+				line-height: 26rpx;
+				margin: 0 28rpx 24rpx;
+				padding-bottom: 26rpx;
+				border-bottom: 1rpx solid #F3F3F3;
+
+				.text-pz-zhi {
+					width: 40%;
+				}
+
+				.text-cc-zhi {
+					width: 30%;
+					text-align: right;
+				}
+
+				.text-dqj-zhi {
+					width: 30%;
+					text-align: right;
+				}
+			}
+
+
+			.view-zk {
+				margin: 0 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+				// border: 1rpx solid;
+				margin-top: -26rpx;
+
+				.image-extend {
+					width: 24rpx;
+					height: 16rpx;
+				}
+			}
+
+			.view-button-box {
+				margin-top: 34rpx;
+				display: flex;
+				flex-direction: row;
+				justify-content: flex-end;
+				border-bottom: 2rpx solid #F3F3F3;
+				margin: 0 28rpx;
+				padding: 28rpx 0;
+
+				.loong-label-yellow {
+					display: flex;
+					justify-content: center;
+					align-items: center;
+
+					width: 168rpx;
+					height: 56rpx;
+					background: #FFC400;
+					border-radius: 28rpx;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+				}
+			}
 
 		}
 	}

@@ -1,283 +1,283 @@
 {
-	"name": "艺品品",
-	"appid": "__UNI__F957C85",
-	"description": "【艺品品】是一款专为收藏爱好者设计的强大工具，特别适用于龙钞、邮币卡等收藏领域的号码管理。借助先进的AI技术，用户只需拍摄号码照片，软件即可自动识别并将其快速入库。智能匹配、精准筛选功能使得管理百余个号码变得轻松无比。用户还可以通过软件实时分析号码的市场价值与趋势，并轻松查漏补缺，确保收藏完整无缺。【艺品品】不仅提升了号码管理的效率， 更让收藏爱好者能够随时随地掌控自己的收藏库。 这是对传统收藏方式的一次革新，通过它，用户将享受到更加便捷、智能的收藏体验。",
-	"versionName": "1.7.1",
-	"versionCode": 200,
-	"transformPx": false,
-	/* 5+App特有相关 */
-	"app-plus": {
-		"runmode": "liberate",
-		"permissions": {
-			"File": {
-				"description": "文件系统"
-			},
-			"Camera": {
-				"description": "摄像头"
-			}
-		},
-		"safearea": {
-			//安全区域配置，仅iOS平台生效  
-			"bottom": {
-				// 底部安全区域配置  
-				"offset": "none" // 底部安全区域偏移，"none"表示不空出安全区域，"auto"自动计算空出安全区域，默认值为"none"  
-			}
-		},
-		"usingComponents": true,
-		"nvueStyleCompiler": "uni-app",
-		"compilerVersion": 3,
-		"splashscreen": {
-			"alwaysShowBeforeRender": true,
-			"waiting": true,
-			"autoclose": true,
-			"delay": 0
-		},
-		/* 模块配置 */
-		"modules": {
-			"Camera": {},
-			"Share": {},
-			"Payment": {},
-			"VideoPlayer": {},
-			"Record": {},
-			"LivePusher": {}
-		},
-		/* 应用发布信息 */
-		"distribute": {
-			/* android打包配置 */
-			"android": {
-				"permissionPhoneState": {
-					"request": "none",
-					"prompt": ""
-				},
-				"permissions": [
-					"<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
-					"<uses-permission android:name=\"android.permission.VIBRATE\"/>",
-					"<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
-					"<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
-					"<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CAMERA\"/>",
-					"<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
-					"<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
-					"<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
-					"<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
-					"<uses-feature android:name=\"android.hardware.camera\"/>",
-					"<uses-permission android:name=\"android.permission.CALL_PHONE\"/>",
-					"<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>",
-					"<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>",
-					"<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>",
-					"<uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\"/>",
-					"<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"
-				],
-				"targetSdkVersion": 30,
-				"minSdkVersion": 21,
-				"abiFilters": ["armeabi-v7a", "arm64-v8a"],
-				"schemes": "bxkyti"
-			},
-			/* ios打包配置 */
-			"ios": {
-				"dSYMs": false,
-				"urltypes": "bxkyti",
-				"idfa": false,
-				"capabilities": {
-					"entitlements": {
-						"com.apple.developer.associated-domains": ["applinks:bxkyti.oplinking.com", "applinks:yipinhui.shop"]
-					}
-				}
-			},
-			/* SDK配置 */
-			"sdkConfigs": {
-				"share": {
-					"weixin": {
-						"appid": "wxbc46d360f6ce8412",
-						"UniversalLinks": "https://yipinhui.shop/"
-					}
-				},
-				"payment": {
-					"alipay": {
-						"__platform__": ["ios", "android"]
-					},
-					"weixin": {
-						"__platform__": ["ios", "android"],
-						"appid": "wxbc46d360f6ce8412",
-						"UniversalLinks": "https://yipinhui.shop/"
-					}
-				},
-				"statics": {
-					"umeng": {
-						"appkey_ios": "",
-						"channelid_ios": "",
-						"appkey_android": "",
-						"channelid_android": ""
-					}
-				},
-				"push": {},
-				"oauth": {}
-			},
-			"splashscreen": {
-				"androidStyle": "common",
-				"android": {
-					"hdpi": "",
-					"xhdpi": "",
-					"xxhdpi": ""
-				},
-				"useOriginalMsgbox": true,
-				"iosStyle": "common"
-			},
-			"icons": {
-				"android": {
-					"xxxhdpi": "/static/logo/mipmap-xxxhdpi/1024-1024.png",
-					"hdpi": "/static/logo/mipmap-hdpi/1024-1024.png",
-					"xhdpi": "/static/logo/mipmap-xhdpi/1024-1024.png",
-					"xxhdpi": "/static/logo/mipmap-xxhdpi/1024-1024.png"
-				},
-				"ios": {
-					"iphone": {
-						"app@2x": "/static/logo/apple/120@1x.png",
-						"app@3x": "/static/logo/apple/180@1x.png",
-						"spotlight@2x": "/static/logo/apple/80@1x.png",
-						"spotlight@3x": "/static/logo/apple/120@1x.png",
-						"settings@2x": "/static/logo/apple/58@1x.png",
-						"settings@3x": "/static/logo/apple/87@1x.png",
-						"notification@2x": "/static/logo/apple/40@1x.png",
-						"notification@3x": "/static/logo/apple/60@1x.png"
-					},
-					"ipad": {
-						"app": "/static/logo/apple/76@1x.png",
-						"app@2x": "/static/logo/apple/152@1x.png",
-						"proapp@2x": "/static/logo/apple/167@1x.png",
-						"spotlight": "/static/logo/apple/40@1x.png",
-						"spotlight@2x": "/static/logo/apple/80@1x.png",
-						"settings": "/static/logo/apple/29@1x.png",
-						"settings@2x": "/static/logo/apple/58@1x.png",
-						"notification": "/static/logo/apple/20@1x.png",
-						"notification@2x": "/static/logo/apple/40@1x.png"
-					},
-					"appstore": "/static/logo/apple/1024@1x.png"
-				}
-			}
-		},
-		"nativePlugins": {
-			"openinstall-plugin": {
-				"APP_KEY": "bxkyti",
-				"__plugin_info__": {
-					"name": "openinstall-App全渠道统计",
-					"description": "方便集成使用 openinstall 功能，实现了携带参数安装，渠道统计，一键拉起全部功能。",
-					"platforms": "Android,iOS",
-					"url": "https://ext.dcloud.net.cn/plugin?id=692",
-					"android_package_name": "io.dcloud.UNIF957C85",
-					"ios_bundle_id": "",
-					"isCloud": true,
-					"bought": 1,
-					"pid": "692",
-					"parameters": {
-						"APP_KEY": {
-							"des": "openinstall平台为应用分配的AppKey",
-							"key": "com.openinstall.APP_KEY",
-							"value": ""
-						}
-					}
-				}
-			},
-			"lemonjk-FileSelect": {
-				"appid_android": "io.dcloud.UNIF957C85",
-				"__plugin_info__": {
-					"name": "APP文件选择(支持安卓和ios)",
-					"description": "支持双端的APP文件选取插件",
-					"platforms": "Android,iOS",
-					"url": "https://ext.dcloud.net.cn/plugin?id=14059",
-					"android_package_name": "io.dcloud.UNIF957C85",
-					"ios_bundle_id": "com.ypp.china.ypp",
-					"isCloud": true,
-					"bought": 1,
-					"pid": "14059",
-					"parameters": {
-						"appid_android": {
-							"des": "请填写你当前应用的包名，必需填写，否则可能无法使用。（在菜单中->发行->原生App-云打包中可以查看包名信息）",
-							"key": "",
-							"value": ""
-						}
-					}
-				}
-			},
-			"life-FileShare": {
-				"__plugin_info__": {
-					"name": "安卓ios分享任意类型文件",
-					"description": "ios和安卓任意分享文件",
-					"platforms": "Android,iOS",
-					"url": "https://ext.dcloud.net.cn/plugin?id=2307",
-					"android_package_name": "io.dcloud.UNIF957C85",
-					"ios_bundle_id": "com.ypp.china.ypp",
-					"isCloud": true,
-					"bought": 1,
-					"pid": "2307",
-					"parameters": {}
-				}
-			}
-		},
-		"uniStatistics": {
-			"enable": false
-		}
-	},
-	/* 快应用特有相关 */
-	"quickapp": {},
-	/* 小程序特有相关 */
-	"mp-weixin": {
-		"appid": "wx6b2b0b5fec9aae3e",
-		"path": "pages/pay/pay",
-		"setting": {
-			"urlCheck": false
-		},
-		"usingComponents": true
-	},
-	"mp-alipay": {
-		"usingComponents": true
-	},
-	"mp-baidu": {
-		"usingComponents": true
-	},
-	"mp-toutiao": {
-		"usingComponents": true
-	},
-	"uniStatistics": {
-		"enable": false,
-		"version": "1",
-		"debug": true
-	},
-	"vueVersion": "3",
-	"locale": "zh-Hans",
-	"app-harmony": {
-		"distribute": {
-			"icons": {
-				"foreground": "/static/logo/apple/1024@1x.png",
-				"background": "/static/logo/apple/1024@1x.png"
-			},
-			"splashScreens": {
-				"startWindowIcon": "/static/logo/apple/1024@1x.png"
-			},
-			"bundleName": "ypp.huawei.com",
-			"signingConfigs": {
-				"default": {
-					"certpath": "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.cer",
-					"keyAlias": "debugKey",
-					"keyPassword": "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF",
-					"profile": "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.p7b",
-					"signAlg": "SHA256withECDSA",
-					"storeFile": "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1747981265459.p12",
-					"storePassword": "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF"
-				},
-				"release": {
-					"certpath": "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/releaseKey.cer",
-					"keyAlias": "releaseKey",
-					"keyPassword": "0000001DB7F5487C068490B26A25B2D8955A6769F20B5BB0DD26FA66BFEB84742CEE418BD1CE04E6DF49E9D334",
-					"profile": "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/HuaweiPublishProfileRelease.p7b",
-					"signAlg": "SHA256withECDSA",
-					"storeFile": "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/HuaweiPublishKey.p12",
-					"storePassword": "0000001DC217E479B5C6C6F7B0502FE0E7D3B0900B66925F74C4DFE2ADA02204A054135497232DF7DFD330A8B4"
-				}
-			}
-		}
-	}
+    "name" : "艺品品",
+    "appid" : "__UNI__F957C85",
+    "description" : "【艺品品】是一款专为收藏爱好者设计的强大工具，特别适用于龙钞、邮币卡等收藏领域的号码管理。借助先进的AI技术，用户只需拍摄号码照片，软件即可自动识别并将其快速入库。智能匹配、精准筛选功能使得管理百余个号码变得轻松无比。用户还可以通过软件实时分析号码的市场价值与趋势，并轻松查漏补缺，确保收藏完整无缺。【艺品品】不仅提升了号码管理的效率， 更让收藏爱好者能够随时随地掌控自己的收藏库。 这是对传统收藏方式的一次革新，通过它，用户将享受到更加便捷、智能的收藏体验。",
+    "versionName" : "1.7.2",
+    "versionCode" : 201,
+    "transformPx" : false,
+    /* 5+App特有相关 */
+    "app-plus" : {
+        "runmode" : "liberate",
+        "permissions" : {
+            "File" : {
+                "description" : "文件系统"
+            },
+            "Camera" : {
+                "description" : "摄像头"
+            }
+        },
+        "safearea" : {
+            //安全区域配置，仅iOS平台生效  
+            "bottom" : {
+                // 底部安全区域配置  
+                "offset" : "none" // 底部安全区域偏移，"none"表示不空出安全区域，"auto"自动计算空出安全区域，默认值为"none"  
+            }
+        },
+        "usingComponents" : true,
+        "nvueStyleCompiler" : "uni-app",
+        "compilerVersion" : 3,
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        /* 模块配置 */
+        "modules" : {
+            "Camera" : {},
+            "Share" : {},
+            "Payment" : {},
+            "VideoPlayer" : {},
+            "Record" : {},
+            "LivePusher" : {}
+        },
+        /* 应用发布信息 */
+        "distribute" : {
+            /* android打包配置 */
+            "android" : {
+                "permissionPhoneState" : {
+                    "request" : "none",
+                    "prompt" : ""
+                },
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
+                    "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-permission android:name=\"android.permission.CALL_PHONE\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"
+                ],
+                "targetSdkVersion" : 30,
+                "minSdkVersion" : 21,
+                "abiFilters" : [ "armeabi-v7a", "arm64-v8a" ],
+                "schemes" : "bxkyti"
+            },
+            /* ios打包配置 */
+            "ios" : {
+                "dSYMs" : false,
+                "urltypes" : "bxkyti",
+                "idfa" : false,
+                "capabilities" : {
+                    "entitlements" : {
+                        "com.apple.developer.associated-domains" : [ "applinks:bxkyti.oplinking.com", "applinks:yipinhui.shop" ]
+                    }
+                }
+            },
+            /* SDK配置 */
+            "sdkConfigs" : {
+                "share" : {
+                    "weixin" : {
+                        "appid" : "wxbc46d360f6ce8412",
+                        "UniversalLinks" : "https://yipinhui.shop/"
+                    }
+                },
+                "payment" : {
+                    "alipay" : {
+                        "__platform__" : [ "ios", "android" ]
+                    },
+                    "weixin" : {
+                        "__platform__" : [ "ios", "android" ],
+                        "appid" : "wxbc46d360f6ce8412",
+                        "UniversalLinks" : "https://yipinhui.shop/"
+                    }
+                },
+                "statics" : {
+                    "umeng" : {
+                        "appkey_ios" : "",
+                        "channelid_ios" : "",
+                        "appkey_android" : "",
+                        "channelid_android" : ""
+                    }
+                },
+                "push" : {},
+                "oauth" : {}
+            },
+            "splashscreen" : {
+                "androidStyle" : "common",
+                "android" : {
+                    "hdpi" : "",
+                    "xhdpi" : "",
+                    "xxhdpi" : ""
+                },
+                "useOriginalMsgbox" : true,
+                "iosStyle" : "common"
+            },
+            "icons" : {
+                "android" : {
+                    "xxxhdpi" : "/static/logo/mipmap-xxxhdpi/1024-1024.png",
+                    "hdpi" : "/static/logo/mipmap-hdpi/1024-1024.png",
+                    "xhdpi" : "/static/logo/mipmap-xhdpi/1024-1024.png",
+                    "xxhdpi" : "/static/logo/mipmap-xxhdpi/1024-1024.png"
+                },
+                "ios" : {
+                    "iphone" : {
+                        "app@2x" : "/static/logo/apple/120@1x.png",
+                        "app@3x" : "/static/logo/apple/180@1x.png",
+                        "spotlight@2x" : "/static/logo/apple/80@1x.png",
+                        "spotlight@3x" : "/static/logo/apple/120@1x.png",
+                        "settings@2x" : "/static/logo/apple/58@1x.png",
+                        "settings@3x" : "/static/logo/apple/87@1x.png",
+                        "notification@2x" : "/static/logo/apple/40@1x.png",
+                        "notification@3x" : "/static/logo/apple/60@1x.png"
+                    },
+                    "ipad" : {
+                        "app" : "/static/logo/apple/76@1x.png",
+                        "app@2x" : "/static/logo/apple/152@1x.png",
+                        "proapp@2x" : "/static/logo/apple/167@1x.png",
+                        "spotlight" : "/static/logo/apple/40@1x.png",
+                        "spotlight@2x" : "/static/logo/apple/80@1x.png",
+                        "settings" : "/static/logo/apple/29@1x.png",
+                        "settings@2x" : "/static/logo/apple/58@1x.png",
+                        "notification" : "/static/logo/apple/20@1x.png",
+                        "notification@2x" : "/static/logo/apple/40@1x.png"
+                    },
+                    "appstore" : "/static/logo/apple/1024@1x.png"
+                }
+            }
+        },
+        "nativePlugins" : {
+            "openinstall-plugin" : {
+                "APP_KEY" : "bxkyti",
+                "__plugin_info__" : {
+                    "name" : "openinstall-App全渠道统计",
+                    "description" : "方便集成使用 openinstall 功能，实现了携带参数安装，渠道统计，一键拉起全部功能。",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=692",
+                    "android_package_name" : "io.dcloud.UNIF957C85",
+                    "ios_bundle_id" : "",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "692",
+                    "parameters" : {
+                        "APP_KEY" : {
+                            "des" : "openinstall平台为应用分配的AppKey",
+                            "key" : "com.openinstall.APP_KEY",
+                            "value" : ""
+                        }
+                    }
+                }
+            },
+            "lemonjk-FileSelect" : {
+                "appid_android" : "io.dcloud.UNIF957C85",
+                "__plugin_info__" : {
+                    "name" : "APP文件选择(支持安卓和ios)",
+                    "description" : "支持双端的APP文件选取插件",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=14059",
+                    "android_package_name" : "io.dcloud.UNIF957C85",
+                    "ios_bundle_id" : "com.ypp.china.ypp",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "14059",
+                    "parameters" : {
+                        "appid_android" : {
+                            "des" : "请填写你当前应用的包名，必需填写，否则可能无法使用。（在菜单中->发行->原生App-云打包中可以查看包名信息）",
+                            "key" : "",
+                            "value" : ""
+                        }
+                    }
+                }
+            },
+            "life-FileShare" : {
+                "__plugin_info__" : {
+                    "name" : "安卓ios分享任意类型文件",
+                    "description" : "ios和安卓任意分享文件",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=2307",
+                    "android_package_name" : "io.dcloud.UNIF957C85",
+                    "ios_bundle_id" : "com.ypp.china.ypp",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "2307",
+                    "parameters" : {}
+                }
+            }
+        },
+        "uniStatistics" : {
+            "enable" : false
+        }
+    },
+    /* 快应用特有相关 */
+    "quickapp" : {},
+    /* 小程序特有相关 */
+    "mp-weixin" : {
+        "appid" : "wx6b2b0b5fec9aae3e",
+        "path" : "pages/pay/pay",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+    },
+    "mp-alipay" : {
+        "usingComponents" : true
+    },
+    "mp-baidu" : {
+        "usingComponents" : true
+    },
+    "mp-toutiao" : {
+        "usingComponents" : true
+    },
+    "uniStatistics" : {
+        "enable" : false,
+        "version" : "1",
+        "debug" : true
+    },
+    "vueVersion" : "3",
+    "locale" : "zh-Hans",
+    "app-harmony" : {
+        "distribute" : {
+            "icons" : {
+                "foreground" : "/static/logo/apple/1024@1x.png",
+                "background" : "/static/logo/apple/1024@1x.png"
+            },
+            "splashScreens" : {
+                "startWindowIcon" : "/static/logo/apple/1024@1x.png"
+            },
+            "bundleName" : "ypp.huawei.com",
+            "signingConfigs" : {
+                "default" : {
+                    "certpath" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.cer",
+                    "keyAlias" : "debugKey",
+                    "keyPassword" : "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF",
+                    "profile" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1748051630677.p7b",
+                    "signAlg" : "SHA256withECDSA",
+                    "storeFile" : "/Users/shunyang/Library/Application Support/HBuilder X/extensions/launcher/agc-certs/1747981265459.p12",
+                    "storePassword" : "0000001A6B96685775D42232BFAC473B0F721E12EDA02CDDC004096BD5A29749A3C5F39B3E18B586A4AF"
+                },
+                "release" : {
+                    "certpath" : "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/releaseKey.cer",
+                    "keyAlias" : "releaseKey",
+                    "keyPassword" : "0000001DB7F5487C068490B26A25B2D8955A6769F20B5BB0DD26FA66BFEB84742CEE418BD1CE04E6DF49E9D334",
+                    "profile" : "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/HuaweiPublishProfileRelease.p7b",
+                    "signAlg" : "SHA256withECDSA",
+                    "storeFile" : "/Users/shunyang/HBuilderProjects/yph-app-vue3/static/huawei/HuaweiPublishKey.p12",
+                    "storePassword" : "0000001DC217E479B5C6C6F7B0502FE0E7D3B0900B66925F74C4DFE2ADA02204A054135497232DF7DFD330A8B4"
+                }
+            }
+        }
+    }
 }

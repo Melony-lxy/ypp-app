@@ -173,6 +173,13 @@
 						</view> -->
 					</block>
 				</block>
+				<view class="cell-row" v-if="orderType===0">
+					<view class="label">最小确认数量</view>
+					<view class="value ver-mid">
+						<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="digit" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入" @input="handleMinQuantityInput">
+						<text> {{ normalOtherData.unit }}</text>
+					</view>
+				</view>
 				<view class="cell-row">
 					<view class="label">价格模式</view>
 					<view class="value">
