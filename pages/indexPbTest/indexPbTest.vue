@@ -12,10 +12,8 @@
 			</view>
 		</view>
 
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
-			<template #refresher="{refresherStatus}">
-				<custom-refresher :status="refresherStatus" />
-			</template>
+		<!-- <z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod"> -->
+		<scroll-view class="paging-style" ref="pagindexRef" scroll-y="true" :scroll-top="headTop" :scroll-with-animation="false" :scroll-anchoring="true" :refresher-enabled="true" @refresherrefresh="pullMethod" :refresher-triggered="triggered" @refresherrestore="restoreMethod">
 			<view class="view-header" id="headId">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
@@ -80,12 +78,12 @@
 				</view>
 			</view>
 
-			<!-- <swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex"> -->
-			<view class="swiper-view" v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-				<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" @tbScroll="tbScrollMethod" @tbScrollTop="tbScrollTopMethod" />
-			</view>
-			<!-- </swiper> -->
-		</z-paging>
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+				<swiper-item class="swiper-view" v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
+					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" @tbScroll="tbScrollMethod" @tbScrollTop="tbScrollTopMethod" />
+				</swiper-item>
+			</swiper>
+		</scroll-view>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
@@ -162,13 +160,16 @@
 
 
 	const headTop = ref(0);
-	const tbScrollMethod = () => {
-		// headTop.value = -val;
-		console.log('执行回底部方法。。。。。。。。。。。。。。。。');
-		pagindexRef.value.scrollToBottom();
+	const tbScrollMethod = (val) => {
+		// pagindexRef.value.scrollToY(val);
+		headTop.value = val;
+
+		console.log('执行回底部方法。。。。。。。。。。。。。。。。', headTop.value);
+
+		// pagindexRef.value.scrollToBottom();
 	}
 	const tbScrollTopMethod = () => {
-		// headTop.value = -val;
+		// headTop.value = -val; 
 		console.log('执行回顶部方法。。。。。。。。。。。。。。。。');
 		pagindexRef.value.scrollToTop();
 	}
@@ -219,41 +220,49 @@
 
 	//下拉刷新
 	const pagindexRef = ref(null);
+	const triggered = ref(true);
 	const queryList = () => {
 		pagindexRef.value.complete(true);
 	};
 	const pullMethod = () => {
 		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
+		setTimeout(() => {
+			triggered.value = false;
+		}, 30000);
+	}
+	const restoreMethod = () => {
+		console.log('自定义下拉刷新被复位');
+		triggered.value = 'restore';
 	}
 
 	const scrollMethod = (e) => {
-		if (e.detail.scrollTop >= (topValue.value - 1) && ifDisableWild.value) {
-			setTimeout(() => {
-				ifDisableWild.value = false;
-				firstPageBuySellRefs.value[0].setToScrollWild(false);
-				firstPageBuySellRefs.value[1].setToScrollWild(false);
-				firstPageBuySellRefs.value[2].setToScrollWild(false);
-			}, 5000)
+		// if (e.detail.scrollTop >= (topValue.value - 1) && ifDisableWild.value) {
+		// 	setTimeout(() => {
+		// 		ifDisableWild.value = false;
+		// 		firstPageBuySellRefs.value[0].setToScrollWild(false);
+		// 		firstPageBuySellRefs.value[1].setToScrollWild(false);
+		// 		firstPageBuySellRefs.value[2].setToScrollWild(false);
+		// 	}, 5000)
 
-		}
-		if (e.detail.scrollTop < (topValue.value - 1) && !ifDisableWild.value) {
-			ifDisableWild.value = true;
-			firstPageBuySellRefs.value[0].setToScrollWild(true);
-			firstPageBuySellRefs.value[1].setToScrollWild(true);
-			firstPageBuySellRefs.value[2].setToScrollWild(true);
-		}
-		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
-			canScroll.value = true;
-			firstPageBuySellRefs.value[0].setToScroll(true);
-			firstPageBuySellRefs.value[1].setToScroll(true);
-			firstPageBuySellRefs.value[2].setToScroll(true);
-		}
-		if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
-			canScroll.value = false;
-			firstPageBuySellRefs.value[0].setToScroll(false);
-			firstPageBuySellRefs.value[1].setToScroll(false);
-			firstPageBuySellRefs.value[2].setToScroll(false);
-		}
+		// }
+		// if (e.detail.scrollTop < (topValue.value - 1) && !ifDisableWild.value) {
+		// 	ifDisableWild.value = true;
+		// 	firstPageBuySellRefs.value[0].setToScrollWild(true);
+		// 	firstPageBuySellRefs.value[1].setToScrollWild(true);
+		// 	firstPageBuySellRefs.value[2].setToScrollWild(true);
+		// }
+		// if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
+		// 	canScroll.value = true;
+		// 	firstPageBuySellRefs.value[0].setToScroll(true);
+		// 	firstPageBuySellRefs.value[1].setToScroll(true);
+		// 	firstPageBuySellRefs.value[2].setToScroll(true);
+		// }
+		// if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
+		// 	canScroll.value = false;
+		// 	firstPageBuySellRefs.value[0].setToScroll(false);
+		// 	firstPageBuySellRefs.value[1].setToScroll(false);
+		// 	firstPageBuySellRefs.value[2].setToScroll(false);
+		// }
 
 
 	}
@@ -841,7 +850,7 @@
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
 		padding-top: 88rpx;
-		position: relative;
+		position: fixed;
 
 
 		.sticky-box {

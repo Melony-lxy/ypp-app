@@ -1,8 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded"
-		 @query="queryList" v-model="virtualList" @scroll="scrollMethod" 
-		 :watch-touch-direction-change="true" @touchDirectionChange="onTouchDirectionChange">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -104,7 +102,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, getCurrentInstance } from 'vue';
+	import { ref, onMounted, getCurrentInstance, nextTick } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
@@ -112,7 +110,7 @@
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
-	const emit = defineEmits(['tbScroll','tbScrollTop']);
+	const emit = defineEmits(['tbScroll', 'tbScrollTop']);
 
 	const props = defineProps({
 		selfTabIndex: {
@@ -222,11 +220,15 @@
 		ifDisableWild.value = boolVo;
 	}
 	const scrollMethod = (e) => {
-		console.log("e: " + JSON.stringify(e));
-		if(e.detail.scrollTop<0){
-			emit('tbScrollTop');
-		}
-		// emit('tbScroll', e.detail.scrollTop);
+		// console.log("e: " + JSON.stringify(e));
+		// if(e.detail.scrollTop<0){
+		// 	emit('tbScrollTop');
+		// }
+		nextTick(() => {
+			emit('tbScroll', e.detail.scrollTop);
+		})
+
+
 	}
 	const onTouchDirectionChange = (direction) => {
 		console.log('----------------------direction: ', direction);
