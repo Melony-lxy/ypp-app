@@ -121,6 +121,14 @@
 							</view>
 						</view>
 					</view>
+					<!-- <view class="view-js-qc">
+						<view class="qg-box">求购中
+							<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+						</view>
+						<view class="qg-box">出售中
+							<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+						</view>
+					</view> -->
 				</view>
 				<view class="view-wdjy">
 					<view class="text-wdjy">我的交易</view>
@@ -952,6 +960,29 @@
 						margin-top: 8rpx;
 					}
 
+				}
+
+				.view-js-qc {
+					height: 58rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					display: flex;
+					align-items: center;
+
+					.qg-box {
+						width: 50%;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+
+						&:first-child {
+							border-right: 1rpx solid #E8E7E7;
+						}
+					}
 				}
 			}
 

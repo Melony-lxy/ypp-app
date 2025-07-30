@@ -32,20 +32,29 @@
 					</swiper>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-js-pan" @click="openPassword">
+				<view class="view-js-pan">
 					<view class="text-jssc">寄售商城</view>
 					<view class="view-hrkq center-style">
-						<text class="text-hrkq">火热开启</text>
-						<image class="image-hrkq" src="/static/images/firstIndex/yellow_enter.png"></image>
+						<text class="text-hrkq">专业寄售｜安心托付</text>
 					</view>
-					<view class="text-lyts">龙驭天时｜蛇盘地利｜一脉同号定坤仪</view>
-					<view class="view-trend-box" v-for="(item,index) in consignDayKList">
-						<image class="image-pan-js" src="/static/images/first/l-s-hun.png"></image>
-						<view class="text-bq-tou">{{item.tagName}}</view>
-						<view class="center-style" style="margin-top: 18rpx;">
-							<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
-							<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
-							<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
+					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
+					<view class="view-trend-box">
+						<view v-for="(item,index) in consignDayKList" @click="openPassword">
+							<view class="text-bq-tou">{{item.tagName}}</view>
+							<view class="center-style" style="margin-top: 16rpx;">
+								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
+								<view>
+									<view class="center-style">
+										<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
+										<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
+									</view>
+									<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
+								</view>
+							</view>
+						</view>
+						<view @click="clickJumpGjbz">
+							<view class="text-bq-tou">国家宝藏(统一气象)</view>
+							<image class="image-gjbz" src="/static/images/firstIndex/gjbz-first.png"></image>
 						</view>
 						<view class="view-line-box">
 							<view class="view-up-yuan"></view>
@@ -140,6 +149,15 @@
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
 		})
+	}
+	const clickJumpGjbz = () => {
+		uni.showToast({
+			icon: 'none',
+			title: '开发中，敬请期待'
+		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
+		// });
 	}
 
 	//金刚页
@@ -595,7 +613,7 @@
 
 			.view-js-pan {
 				width: 694rpx;
-				height: 262rpx;
+				height: 296rpx;
 				margin-top: 20rpx;
 				padding: 28rpx 24rpx;
 				background: url(/static/images/firstIndex/jssc_background.png);
@@ -604,7 +622,7 @@
 
 				.view-hrkq {
 					position: absolute;
-					right: 52rpx;
+					right: 18rpx;
 					top: 20rpx;
 
 					.text-hrkq {
@@ -614,11 +632,6 @@
 						line-height: 26rpx;
 					}
 
-					.image-hrkq {
-						width: 22rpx;
-						height: 22rpx;
-						margin-left: 8rpx;
-					}
 				}
 
 				.text-jssc {
@@ -652,20 +665,18 @@
 
 				.view-trend-box {
 					width: 646rpx;
-					height: 110rpx;
-					padding: 18rpx 0 18rpx 144rpx;
+					height: 156rpx;
+					padding: 16rpx;
 					border-radius: 6rpx;
 					background: #FEF8EA;
-					border: 1rpx solid #FAF1DC;
-					margin-top: 20rpx;
+					margin-top: 16rpx;
 					position: relative;
+					display: flex;
+					justify-content: space-between;
 
 					.image-pan-js {
-						width: 86rpx;
-						height: 86rpx;
-						position: absolute;
-						left: 16rpx;
-						top: 12rpx;
+						width: 76rpx;
+						height: 76rpx;
 					}
 
 					.text-bq-tou {
@@ -673,6 +684,12 @@
 						font-size: 28rpx;
 						color: #B6802B;
 						line-height: 28rpx;
+					}
+
+					.image-gjbz {
+						width: 268rpx;
+						height: 84rpx;
+						margin-top: 12rpx;
 					}
 
 					.text-big-red {
@@ -711,10 +728,10 @@
 
 					.view-line-box {
 						width: 24rpx;
-						height: 110rpx;
+						height: 156rpx;
 						position: absolute;
 						top: 0;
-						left: 110rpx;
+						left: 322rpx;
 						display: flex;
 						flex-direction: column;
 						align-items: center;
@@ -730,7 +747,7 @@
 						.view-line {
 							flex: 1;
 							width: 1rpx;
-							border: 1rpx solid #F1E0B7;
+							border: 1rpx dashed #F1E0B7;
 						}
 
 						.view-down-yuan {

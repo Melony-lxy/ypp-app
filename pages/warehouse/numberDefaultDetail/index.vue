@@ -171,8 +171,10 @@
 						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
 						<text>确定要删除这{{deleteNumberCount}}张号码吗？</text>
 					</view>
-					<view class="view-qx" @click="clickClosePoupSc">取消</view>
-					<view class="view-qd" @click="clickDelete">确定</view>
+					<view class="btn-group">
+						<view class="view-bt" @click="clickClosePoupSc">取消</view>
+						<view class="view-bt view-qd" @click="clickDelete">确定</view>
+					</view>
 				</view>
 			</uni-popup>
 		</view>
@@ -184,15 +186,35 @@
 		<view>
 			<uni-popup ref="popupSale" type="center">
 				<view class="view-popup-sc">
-					<view class="view-delete-title">确认出售</view>
+					<view class="view-delete-title">发布出售模式选择</view>
 					<view class="view-tishi-kuang">
 						<text>您已选中{{deleteNumberCount}}张号码,</text>
 						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
 						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
 						<text>确定要出售剩余的{{saleNumberCount}}张号码吗？</text>
 					</view>
-					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
-					<view class="view-qd" @click="clickJumpSale">确定</view>
+					<view class="view-qxz">请选择您想要的发布模式</view>
+					<view class="view-fbms" @click="publishType=1" :class="{'view-fbms-select':publishType==1}">
+						<image class="image-db" src="/static/images/warehouse/numberDetail/db-sale.png" mode="widthFix"></image>
+						<view>
+							<view class="text-dbcs">打包出售</view>
+							<view class="text-dbsm">多张纪念钞整组出售，用户需全部购买</view>
+						</view>
+						<image v-if="publishType==1" class="image-dui" src="/static/images/information/name_select.png"></image>
+					</view>
+					<view class="view-fbms" @click="publishType=2" :class="{'view-fbms-select':publishType==2}">
+						<image class="image-db" src="/static/images/warehouse/numberDetail/dgg-sale.png" mode="widthFix"></image>
+						<view>
+							<view class="text-dbcs">多规格出售</view>
+							<view class="text-dbsm">一帖展示多张号码，用户可单张选购</view>
+						</view>
+						<image v-if="publishType==2" class="image-dui" src="/static/images/information/name_select.png"></image>
+					</view>
+					<view class="btn-group">
+						<view class="view-bt" @click="clickClosePoupSale">重新选择</view>
+						<view class="view-bt view-qd" @click="clickJumpSale">确定</view>
+					</view>
+
 				</view>
 			</uni-popup>
 		</view>
@@ -234,6 +256,8 @@
 	const ifEightEqual = ref(false);
 	const ifQUanxuan = ref(false);
 	const showAddBabyPop = ref(false);
+
+	const publishType = ref('1');
 
 	const ifFirst = ref(false);
 	const weiList = ref([
@@ -972,6 +996,7 @@
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
+		font-family: PingFangSC, PingFang SC;
 
 		.view-quan {
 			display: inline-block;
@@ -992,10 +1017,8 @@
 
 		.header {
 			width: 750rpx;
-			// height: 302rpx;
 			background: #FFFFFF;
 			padding-bottom: 10rpx;
-
 
 			.header-little {
 				width: 750rpx;
@@ -1014,19 +1037,15 @@
 				.title-xq {
 					width: 550rpx;
 					height: 34rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					// text-align: left;
-					// margin-left: 60rpx;
 					position: absolute;
 					left: 60rpx;
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					// border: 1rpx solid;
 				}
 
 				.image-wenhao {
@@ -1042,7 +1061,6 @@
 				}
 
 				.title-shaixuan {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 30rpx;
 					color: #2C2E3A;
@@ -1065,7 +1083,6 @@
 				border-radius: 12rpx;
 				position: relative;
 
-				// border-style: dotted;
 				.image-search {
 					width: 28rpx;
 					height: 28rpx;
@@ -1077,7 +1094,6 @@
 					width: 84rpx;
 					height: 72rpx;
 					padding: 22rpx 28rpx;
-					// background: #F8F8F8;
 				}
 
 				.image-split-line {
@@ -1088,23 +1104,15 @@
 				}
 
 				.number-serach-input {
-					// width: 500rpx;
 					height: 72rpx;
 					padding-left: 64rpx;
-					// border: 1rpx solid;
 					flex: 1;
-
-
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 26rpx;
 					line-height: 26rpx;
-					// text-align: left;
-					// font-style: normal;
 				}
 
 				.text-search {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 30rpx;
 					color: #FFC400;
@@ -1121,7 +1129,6 @@
 				width: 750rpx;
 				height: 60rpx;
 				margin-top: 32rpx;
-				// border: 1rpx solid;
 				display: flex;
 				align-items: center;
 				position: relative;
@@ -1144,7 +1151,6 @@
 						position: relative;
 						margin: 0 15rpx;
 
-						// border: 1rpx solid;
 						.view-heng-bottom {
 							width: 60rpx;
 							height: 8rpx;
@@ -1153,7 +1159,6 @@
 							border-radius: 4rpx;
 						}
 
-						// 右上角的点
 						&::after {
 							content: '';
 							position: absolute;
@@ -1172,7 +1177,6 @@
 							background: #FFC400; // 第二个点的颜色
 						}
 
-						// 如果需要不同颜色的点
 						&:nth-child(3)::after {
 							background: #FF5500; // 第三个点的颜色
 						}
@@ -1195,7 +1199,6 @@
 
 				.text-kpp {
 					margin-left: 2rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 30rpx;
 					color: #1FADF3;
@@ -1213,8 +1216,6 @@
 					height: 52rpx;
 					background: #FFC400;
 					border-radius: 26rpx;
-
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 26rpx;
 					color: #FFFFFF;
@@ -1225,30 +1226,23 @@
 			}
 
 			.view-wei-box {
-				// border: 1rpx solid;
 				width: 750rpx;
 				height: 56rpx;
 				margin-top: 20rpx;
 				display: flex;
 				flex-direction: row;
 				overflow-x: scroll;
-				// margin-bottom: 18rpx;
 
 				.wei-tag {
-					// flex: 0 0 108rpx;
-
 					flex-grow: 0;
 					flex-shrink: 0;
 					height: 54rpx;
 					margin-left: 28rpx;
 					padding-left: 20rpx;
 					padding-right: 20rpx;
-
 					border-radius: 28rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 26rpx;
-
 					line-height: 26rpx;
 					display: flex;
 					justify-content: center;
@@ -1279,7 +1273,6 @@
 			}
 
 			.text-shp {
-				// width: 448rpx;
 				height: 28rpx;
 				font-weight: 400;
 				font-size: 28rpx;
@@ -1312,19 +1305,14 @@
 		.view-page-class {
 			flex: 1;
 			display: flex;
-			// border: 1rpx solid;
 			width: 750rpx;
 			overflow-y: hidden;
 			margin-top: 20rpx;
-			// background: #FFFFFF;
-
-
 		}
 
 		.foot1 {
 			width: 750rpx;
 			padding-bottom: 50rpx;
-			// border-top: 1rpx solid #D8D8D8;
 
 			.image-close {
 				right: 0;
@@ -1335,7 +1323,6 @@
 				height: 36rpx;
 				padding-left: 16rpx;
 				padding-top: 18rpx;
-				// border: 1rpx solid red;
 			}
 
 			.image-open {
@@ -1347,7 +1334,6 @@
 				height: 36rpx;
 				padding-left: 16rpx;
 				padding-top: 18rpx;
-				// border: 1rpx solid red;
 			}
 
 			.bai-box1 {
@@ -1376,8 +1362,6 @@
 
 				.view-bai-group {
 					flex: 0 0 202rpx;
-
-					// height: 145rpx;
 					border-right: 1rpx solid #D8D8D8;
 					display: flex;
 					flex-direction: column;
@@ -1388,11 +1372,8 @@
 
 					.text-bai-name {
 						display: block;
-						// margin-top: 100rpx;
-						// margin-left: 24rpx;
 						margin-top: 16rpx;
 						width: 156rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 28rpx;
 						line-height: 28rpx;
@@ -1403,9 +1384,7 @@
 					.text-bai-num {
 						display: block;
 						width: 156rpx;
-						// margin-left: 24rpx;
 						margin-top: 12rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 24rpx;
 						color: #ABABAB;
@@ -1416,9 +1395,7 @@
 
 					.text-bai-price {
 						display: block;
-						// margin-left: 24rpx;
 						margin-top: 28rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 34rpx;
 						color: #EA3752;
@@ -1443,7 +1420,6 @@
 						.text-select {
 							display: block;
 							margin-left: 12rpx;
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 600;
 							font-size: 24rpx;
 							color: #ABABAB;
@@ -1455,16 +1431,13 @@
 
 				.shi-scroll-view {
 					width: 546rpx;
-					// height: 100%;
 					white-space: nowrap;
 					overflow-x: scroll;
 					overflow-y: hidden;
 				}
 
 				.shi-scroll {
-					// height: 412rpx;
 					overflow-x: scroll;
-					// flex: 0 0 546rpx;
 					width: 546rpx;
 					display: flex;
 
@@ -1491,9 +1464,6 @@
 
 						.view-shi-group {
 							width: 182rpx;
-
-
-							// border-right: 1rpx solid #D8D8D8;
 							display: flex;
 							align-items: center;
 							justify-content: space-around;
@@ -1514,7 +1484,6 @@
 							display: flex;
 							flex-wrap: wrap;
 							flex-direction: column;
-							// border-left: 1rpx solid #D8D8D8;
 
 							.view-ge {
 								width: 90rpx;
@@ -1523,7 +1492,6 @@
 								align-items: center;
 								justify-content: center;
 								position: relative;
-								// border: 1rpx solid #D8D8D8;
 
 								.text-ge {
 									display: flex;
@@ -1531,7 +1499,6 @@
 									justify-content: center;
 									width: 66rpx;
 									height: 36rpx;
-									font-family: PingFangSC, PingFang SC;
 									font-weight: 500;
 									font-size: 28rpx;
 								}
@@ -1633,15 +1600,10 @@
 			height: 188rpx;
 			background: #FFFFFF;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-			// position: fixed;
-			// bottom: 0rpx;
-			// z-index: 888;
-			// border: 1rpx solid #ABABAB;
 			display: flex;
 			align-items: center;
 
 			.view-box1 {
-				// border: 1rpx solid red;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
@@ -1649,17 +1611,13 @@
 			}
 
 			.view-box2 {
-				// border: 1rpx solid red;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
 				margin-left: 512rpx;
 			}
 
-
-
 			.text-quanxuan {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 500;
 				font-size: 28rpx;
 				color: #161C1F;
@@ -1677,7 +1635,6 @@
 				height: 74rpx;
 				border-radius: 38rpx;
 				border: 2rpx solid #FFC400;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFC400;
@@ -1697,7 +1654,6 @@
 				height: 74rpx;
 				background: #FFC400;
 				border-radius: 38rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 30rpx;
 				color: #FFFFFF;
@@ -1709,30 +1665,26 @@
 
 		.view-popup-sc {
 			width: 654rpx;
-			// height: 326rpx;
 			background: #FFFFFF;
 			border-radius: 12rpx;
 			backdrop-filter: blur(10px);
-
 			display: flex;
-			flex-direction: row;
-			flex-wrap: wrap;
+			flex-direction: column;
 
 			.view-delete-title {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
-				margin-left: 260rpx;
-				margin-top: 36rpx;
+				width: 654rpx;
+				height: 86rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
 			}
 
 			.view-tishi-kuang {
-				flex: 0 0 654rpx;
-				padding: 60rpx 20rpx;
-				border-bottom: 1rpx solid #EAEAEA;
-				font-family: PingFangSC, PingFang SC;
+				padding: 0 20rpx;
 				font-weight: 400;
 				font-size: 30rpx;
 				color: #2C2E3A;
@@ -1740,34 +1692,86 @@
 				white-space: pre-wrap;
 			}
 
-			.view-qx {
-				flex: 0 0 325rpx;
-				height: 110rpx;
-				border-right: 1rpx solid #EAEAEA;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				// border: 1rpx solid;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 34rpx;
-				color: #2C2E3A;
-				line-height: 48rpx;
+			.view-qxz {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #C07D2A;
+				line-height: 28rpx;
+				margin: 20rpx 28rpx 0;
 			}
 
-			.view-qd {
-				flex: 0 0 325rpx;
-				height: 110rpx;
+			.view-fbms {
+				margin: 28rpx;
+				height: 172rpx;
+				background: #FDFDFD;
+				border-radius: 12rpx;
+				border: 2rpx solid #E8E8E9;
+				position: relative;
 				display: flex;
 				align-items: center;
-				justify-content: center;
-				// border: 1rpx solid;
-				font-family: PingFangSC, PingFang SC;
-				font-weight: 600;
-				font-size: 34rpx;
-				color: #F4BC62;
-				line-height: 48rpx;
+
+				&.view-fbms-select {
+					background: rgba(255, 196, 0, 0.05);
+					border: 2rpx solid #FFC400;
+
+					.text-dbcs {
+						color: #FFC400;
+					}
+				}
+
+				.image-db {
+					width: 56rpx;
+					margin-right: 20rpx;
+					margin-left: 30rpx;
+				}
+
+				.text-dbcs {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #2C2E3A;
+					line-height: 36rpx;
+				}
+
+				.text-dbsm {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #8B8B9B;
+					line-height: 36rpx;
+					margin-top: 12rpx;
+				}
+
+				.image-dui {
+					position: absolute;
+					width: 34rpx;
+					height: 30rpx;
+					right: 0;
+					top: 0;
+				}
 			}
+
+			.btn-group {
+				display: flex;
+				border-top: 1rpx solid #EAEAEA;
+				margin-top: 20rpx;
+
+				.view-bt {
+					width: 50%;
+					height: 110rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					font-weight: 600;
+					font-size: 34rpx;
+					line-height: 48rpx;
+					color: #2C2E3A;
+				}
+
+				.view-qd {
+					color: #F4BC62;
+					border-left: 1rpx solid #EAEAEA;
+				}
+			}
+
 		}
 
 
