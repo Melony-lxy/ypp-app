@@ -34,7 +34,7 @@
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordInItemList">
-								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+								{{tagVo.tagName}}:{{tagVo.consignCount}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>

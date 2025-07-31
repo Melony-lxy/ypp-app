@@ -11,7 +11,10 @@
 				<label @click="jmupToLogin" class="login-label">马上登录</label>
 			</view>
 		</view>
-		<scroll-view class="paging-style" ref="pagindexRef" scroll-y="true" @scroll="scrollMethod" :scroll-top="scrollTop" :refresher-enabled="true" @refresherrefresh="pullMethod" :refresher-triggered="triggered" @refresherrestore="restoreMethod">
+		<z-paging class="paging-style" ref="pagindexRef" refresher-only @onRefresh="pullMethod" @scrolltolower="scrolltolowerMethod">
+			<template #refresher="{refresherStatus}">
+				<custom-refresher :status="refresherStatus" />
+			</template>
 			<view class="view-header" id="headId">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
@@ -84,12 +87,12 @@
 					<view v-if="currentTabIndex === i" class="view-select-yellow" :style="selectStyle"></view>
 				</view>
 			</view>
-			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
+			<swiper class="swiper-view" :style="[{height:swiperHeight+'px'}]" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :scrollTop="Number(scrollTop)" @tbScroll="tbScrollMethod" />
+					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :currentIndex="currentTabIndex" :tabTop="Number(tabTopValue)" @heightChanged="heightChanged" />
 				</swiper-item>
 			</swiper>
-		</scroll-view>
+		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
@@ -180,7 +183,9 @@
 	const ifClickCheck = ref(false);
 	const firstPageBuySellRefs = ref([]);
 	const topValue = ref(0);
+	const tabTopValue = ref(0);
 	const canScroll = ref(false);
+	const swiperHeight = ref(0);
 	const setFirstPageBuySellRef = (el, index) => {
 		if (el) {
 			firstPageBuySellRefs.value[index] = el
@@ -188,7 +193,8 @@
 	}
 	const tabChange = (i) => {
 		ifClickCheck.value = true;
-		currentTabIndex.value = i
+		// currentTabIndex.value = i
+		_setCurrent(i);
 	}
 	const transitionMethd = (e) => {
 		if (ifClickCheck.value) return;
@@ -213,40 +219,36 @@
 	const animationfinishMethod = (e) => {
 		selectStyle.value = {};
 		let index = e.detail.current;
-		currentTabIndex.value = index;
+		// currentTabIndex.value = index;
+		_setCurrent(index);
 		ifClickCheck.value = false;
+	}
+	const _setCurrent = (current) => {
+		if (current !== currentTabIndex.value) {
+			//切换tab时，将上一个tab的数据清空
+			firstPageBuySellRefs.value[currentTabIndex.value].setClear();
+		}
+		currentTabIndex.value = current;
 	}
 
 	//下拉刷新
 	const pagindexRef = ref(null);
-	const triggered = ref(true);
-
 	const pullMethod = () => {
-		// firstPageBuySellRefs.value[currentTabIndex.value].setReload();
-		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
-		setTimeout(() => {
-			triggered.value = false;
-		}, 2000);
+		firstPageBuySellRefs.value[currentTabIndex.value].setReload(() => {
+			//当当前显示的列表刷新结束，结束当前页面的刷新状态
+			pagindexRef.value.endRefresh();
+		});
 	}
-	const restoreMethod = () => {
-		console.log('自定义下拉刷新被复位');
-		triggered.value = 'restore';
+	const scrolltolowerMethod = () => {
+		firstPageBuySellRefs.value[currentTabIndex.value].setDoLoadMore();
 	}
-	const scrollMethod = (e) => {
-		console.log("scrollTop.value: " + JSON.stringify(scrollTop.value));
-		scrollTop.value = e.detail.scrollTop;
-	}
-
-	const scrollTop = ref(0);
-	const lastScrollTop = ref(0);
-	const tbScrollMethod = (val) => {
-		// if (val <= topValue.value) {
-			scrollTop.value = val;
-		// }else{
-			
-		// }
-
-		// scrollTop.value += val;
+	const heightChanged = (height) => {
+		if (height === 0) {
+			// 默认swiper高度为屏幕可用高度-tabsView高度-slot="top"内view的高度
+			// 注意：uni.upx2px(80)不是固定的，它等于slot="top"内view的高度，如果slot="top"内view的高度不为80rpx，则需要修改这个值
+			height = uni.getSystemInfoSync().windowHeight - tabTopValue.value;
+		}
+		swiperHeight.value = height;
 	}
 
 	// 资讯数据
@@ -410,7 +412,8 @@
 			.selectAll("#headId,#tabId")
 			.boundingClientRect((data) => {
 				console.log("----------------------------------------data: " + JSON.stringify(data));
-				topValue.value = data[0].height + data[1].height;
+				topValue.value = data[0].height;
+				tabTopValue.value = data[1].height;
 			})
 			.exec();
 	});
@@ -507,7 +510,7 @@
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
-		overflow-y: auto;
+		// overflow-y: auto;
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
 		padding-top: 88rpx;

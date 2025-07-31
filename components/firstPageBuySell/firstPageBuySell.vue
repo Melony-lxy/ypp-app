@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" use-page-scroll :scrollable="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" :hide-empty-view="hideEmptyView" @contentHeightChanged="contentHeightChanged" :auto="false" :auto-clean-list-when-reload="false">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -102,7 +102,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, getCurrentInstance } from 'vue';
+	import { ref, onMounted, watch, nextTick, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
@@ -110,18 +110,36 @@
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
-	const emit = defineEmits(['tbScroll']);
+	const emit = defineEmits(['heightChanged']);
 
 	const props = defineProps({
 		selfTabIndex: {
 			type: Number,
 			default: 0,
 		},
-		scrollTop: {
+		tabTop: {
 			type: Number,
 			default: 0,
+		},
+		currentIndex: {
+			type: Number,
+			default: 0
 		}
 	});
+
+	// 监听传入的 currentIndex
+	watch(
+		() => props.currentIndex,
+		async (newVal) => {
+			if (newVal === props.selfTabIndex) {
+				// 懒加载：当滑动到当前 item 时才加载
+				await nextTick(); // 确保视图更新完成
+				setTimeout(() => {
+					pagingBuySell.value.reload();
+				}, 100);
+			}
+		}, { immediate: true } // 立即执行一次，对应 immediate: true
+	);
 
 	const ifFirstOnload = ref(true);
 
@@ -132,7 +150,9 @@
 		pagingBuySell.value.reload();
 	}
 
-	const ifDisableWild = ref(true);
+	const height = ref(0);
+	const hideEmptyView = ref(true);
+	const completeFunc = ref(null);
 
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
@@ -174,6 +194,11 @@
 				}
 			})
 			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
+			hideEmptyView.value = false;
+			//请求结束，调用父组件的下拉刷新结束回调函数，使得父组件中的z-paging下拉刷新结束
+			if (completeFunc.value) {
+				completeFunc.value();
+			}
 			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
 				ifLoaded.value = true;
 				dealNextImage();
@@ -216,24 +241,18 @@
 			ifLoaded.value = false;
 		}
 	}
-	//设置z-paging列表是否可以滚动
-	const setToScroll = (boolVo) => {
-		scrollable.value = boolVo;
-	}
-	const setToScrollWild = (boolVo) => {
-		ifDisableWild.value = boolVo;
-	}
-	const lastScrollTop = ref(0);
-	const scrollMethod = (e) => {
-		const nowScrollTop = e.detail.scrollTop;
-		if (nowScrollTop > lastScrollTop.value) {
-			emit('tbScroll', e.detail.scrollTop);
-			lastScrollTop.value = nowScrollTop;
-		}
 
+	// 当列表高度改变时，通知页面的swiper同步更改高度
+	const contentHeightChanged = (height) => {
+		const finalHeight = virtualList.value.length ? height : 0;
+		// 限制内容最小高度为屏幕可见高度减z-tabs高度。注意，页面中有使用slot="top"插入的view，则此处的minHeight还应该减去slot="top"插入的view的高度
+		const minHeight = uni.getSystemInfoSync().windowHeight - props.tabTop;
+		emit('heightChanged', Math.max(finalHeight, minHeight));
 	}
+
 	//设置下拉刷新
-	const setReload = () => {
+	const setReload = (completeFunc) => {
+		completeFunc.value = completeFunc;
 		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
 			bigColumnList.value = [
 				[],
@@ -243,6 +262,23 @@
 			rightColumnListSize.value = 0;
 		}
 		pagingBuySell.value.reload();
+	}
+
+	const setDoLoadMore = () => {
+		pagingBuySell.value.doLoadMore();
+	}
+
+	const setClear = () => {
+		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+			bigColumnList.value = [
+				[],
+				[]
+			];
+			leftColumnListSize.value = 0;
+			rightColumnListSize.value = 0;
+		}
+		pagingBuySell.value.clear();
+		hideEmptyView.value = true;
 	}
 
 
@@ -298,7 +334,7 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	defineExpose({ setReload, setToScroll, setToScrollWild })
+	defineExpose({ setReload, setDoLoadMore, setClear })
 </script>
 
 <style lang="scss" scoped>
