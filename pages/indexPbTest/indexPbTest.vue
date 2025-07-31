@@ -13,7 +13,8 @@
 		</view>
 
 		<!-- <z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod"> -->
-		<scroll-view class="paging-style" ref="pagindexRef" scroll-y="true" :scroll-top="headTop" :scroll-with-animation="false" :scroll-anchoring="true" :refresher-enabled="true" @refresherrefresh="pullMethod" :refresher-triggered="triggered" @refresherrestore="restoreMethod">
+		<scroll-view class="paging-style" ref="pagindexRef" scroll-y="true" :scroll-top="headTop" :refresher-enabled="true" @refresherrefresh="pullMethod" :refresher-triggered="triggered" @refresherrestore="restoreMethod">
+		<!-- <view class="paging-style" > -->
 			<view class="view-header" id="headId">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
@@ -83,7 +84,8 @@
 					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" @tbScroll="tbScrollMethod" @tbScrollTop="tbScrollTopMethod" />
 				</swiper-item>
 			</swiper>
-		</scroll-view>
+			</scroll-view>
+		<!-- </view> -->
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
@@ -163,6 +165,12 @@
 	const tbScrollMethod = (val) => {
 		// pagindexRef.value.scrollToY(val);
 		headTop.value = val;
+		// uni.pageScrollTo({
+		// 	scrollTop: val,
+		// 	duration: 300
+		// });
+
+
 
 		console.log('执行回底部方法。。。。。。。。。。。。。。。。', headTop.value);
 
@@ -228,7 +236,7 @@
 		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
 		setTimeout(() => {
 			triggered.value = false;
-		}, 30000);
+		}, 2000);
 	}
 	const restoreMethod = () => {
 		console.log('自定义下拉刷新被复位');
@@ -524,7 +532,7 @@
 		display: flex;
 		flex-direction: column;
 		background: #FFFFFF;
-
+		// border: 1rpx solid;
 		// position: fixed;
 		// z-index: 88;
 		// left: 0;
@@ -842,6 +850,8 @@
 
 
 	.paging-style {
+
+
 		width: 100vw;
 		height: 100vh;
 		display: flex;
@@ -852,12 +862,16 @@
 		padding-top: 88rpx;
 		position: fixed;
 
+		// 添加硬件加速
+		will-change: transform;
+		transform: translateZ(0);
+
 
 		.sticky-box {
 			display: flex;
-			position: sticky;
-			top: 0rpx;
-			z-index: 10;
+			// position: sticky;
+			// top: 0rpx;
+			// z-index: 200;
 			width: 100vw;
 			height: 94rpx;
 			padding: 24rpx 28rpx 0;

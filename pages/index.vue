@@ -11,10 +11,7 @@
 				<label @click="jmupToLogin" class="login-label">马上登录</label>
 			</view>
 		</view>
-		<z-paging class="paging-style" ref="pagindexRef" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
-			<template #refresher="{refresherStatus}">
-				<custom-refresher :status="refresherStatus" />
-			</template>
+		<scroll-view class="paging-style" ref="pagindexRef" scroll-y="true" @scroll="scrollMethod" :scroll-top="scrollTop" :refresher-enabled="true" @refresherrefresh="pullMethod" :refresher-triggered="triggered" @refresherrestore="restoreMethod">
 			<view class="view-header" id="headId">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
@@ -87,13 +84,12 @@
 					<view v-if="currentTabIndex === i" class="view-select-yellow" :style="selectStyle"></view>
 				</view>
 			</view>
-
 			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" @tbScrollTop="tbScrollTopMethod" />
+					<firstPageBuySell :ref="el => setFirstPageBuySellRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :scrollTop="Number(scrollTop)" @tbScroll="tbScrollMethod" />
 				</swiper-item>
 			</swiper>
-		</z-paging>
+		</scroll-view>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
@@ -223,34 +219,34 @@
 
 	//下拉刷新
 	const pagindexRef = ref(null);
-	const queryList = () => {
-		pagindexRef.value.complete(true);
-	};
+	const triggered = ref(true);
+
 	const pullMethod = () => {
+		// firstPageBuySellRefs.value[currentTabIndex.value].setReload();
 		firstPageBuySellRefs.value[currentTabIndex.value].setReload();
+		setTimeout(() => {
+			triggered.value = false;
+		}, 2000);
 	}
-
+	const restoreMethod = () => {
+		console.log('自定义下拉刷新被复位');
+		triggered.value = 'restore';
+	}
 	const scrollMethod = (e) => {
-		if (e.detail.scrollTop >= (topValue.value - 1) && !canScroll.value) {
-			canScroll.value = true;
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
-			firstPageBuySellRefs.value[0].setToScroll(true);
-			firstPageBuySellRefs.value[1].setToScroll(true);
-			firstPageBuySellRefs.value[2].setToScroll(true);
-		}
-		if (e.detail.scrollTop < (topValue.value - 1) && canScroll.value) {
-			canScroll.value = false;
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
-			firstPageBuySellRefs.value[0].setToScroll(false);
-			firstPageBuySellRefs.value[1].setToScroll(false);
-			firstPageBuySellRefs.value[2].setToScroll(false);
-		}
+		console.log("scrollTop.value: " + JSON.stringify(scrollTop.value));
+		scrollTop.value = e.detail.scrollTop;
 	}
 
-	const tbScrollTopMethod = () => {
-		console.log('执行回顶部方法。。。。。。。。。。。。。。。。');
-		// pagindexRef.value.scrollToTop();
-		pagindexRef.value.scrollToY(topValue.value * 0.98);
+	const scrollTop = ref(0);
+	const lastScrollTop = ref(0);
+	const tbScrollMethod = (val) => {
+		// if (val <= topValue.value) {
+			scrollTop.value = val;
+		// }else{
+			
+		// }
+
+		// scrollTop.value += val;
 	}
 
 	// 资讯数据
@@ -411,10 +407,10 @@
 	onMounted(() => {
 		const query = uni.createSelectorQuery().in(instance);
 		query
-			.select("#headId")
+			.selectAll("#headId,#tabId")
 			.boundingClientRect((data) => {
 				console.log("----------------------------------------data: " + JSON.stringify(data));
-				topValue.value = data.height;
+				topValue.value = data[0].height + data[1].height;
 			})
 			.exec();
 	});
@@ -515,7 +511,7 @@
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
 		padding-top: 88rpx;
-		position: fixed;
+		// position: fixed;
 
 		.view-header {
 			width: 100vw;
@@ -523,6 +519,10 @@
 			display: flex;
 			flex-direction: column;
 			background: #FFFFFF;
+			// position: absolute;
+			// top: 0;
+			// left: 0;
+			// z-index: 20;
 
 			.view-hello {
 				font-weight: 500;
@@ -881,6 +881,7 @@
 			height: calc(100vh - 182rpx);
 			overflow: hidden;
 			background: #F8F8F8;
+			position: absolute;
 		}
 	}
 </style>

@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" :fixed="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @scroll="scrollMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -110,10 +110,14 @@
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
-	const emit = defineEmits(['tbScrollTop']);
+	const emit = defineEmits(['tbScroll']);
 
 	const props = defineProps({
 		selfTabIndex: {
+			type: Number,
+			default: 0,
+		},
+		scrollTop: {
 			type: Number,
 			default: 0,
 		}
@@ -219,12 +223,14 @@
 	const setToScrollWild = (boolVo) => {
 		ifDisableWild.value = boolVo;
 	}
+	const lastScrollTop = ref(0);
 	const scrollMethod = (e) => {
-		// console.log("e: " + JSON.stringify(e));
-		if (e.detail.scrollTop < 0) {
-			emit('tbScrollTop');
+		const nowScrollTop = e.detail.scrollTop;
+		if (nowScrollTop > lastScrollTop.value) {
+			emit('tbScroll', e.detail.scrollTop);
+			lastScrollTop.value = nowScrollTop;
 		}
-		// emit('tbScroll', e.detail.scrollTop);
+
 	}
 	//设置下拉刷新
 	const setReload = () => {

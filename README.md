@@ -61,3 +61,4 @@ const userId = computed(() => store.state.user.userId);
 await new Promise(resolve => setTimeout(resolve, 5000));
 
 
+@touchstart="touchstartMethod" @touchmove="touchMoveMethod" @touchend="touchEndMethod"

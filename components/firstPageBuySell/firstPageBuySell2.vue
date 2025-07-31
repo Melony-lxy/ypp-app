@@ -224,9 +224,7 @@
 		// if(e.detail.scrollTop<0){
 		// 	emit('tbScrollTop');
 		// }
-		nextTick(() => {
-			emit('tbScroll', e.detail.scrollTop);
-		})
+		emit('tbScroll', e.detail.scrollTop);
 
 
 	}

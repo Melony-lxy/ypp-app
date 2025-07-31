@@ -3,9 +3,9 @@ const config = {
 
 	// #ifdef APP-PLUS||APP-HARMONY
 	//测试环境url地址
-	baseUrl: 'http://1.15.232.172:8080',
+	// baseUrl: 'http://1.15.232.172:8080',
 	//正式环境url地址
-	// baseUrl: 'https://yipinhui.shop/behind',
+	baseUrl: 'https://yipinhui.shop/behind',
 	// #endif
 
 	// #ifdef H5

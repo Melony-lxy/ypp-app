@@ -191,6 +191,14 @@
 		uni.navigateBack({ delta: 1 })
 	}
 
+	// BARGAIN("001", "议价订单"),
+	// PACKAGE("002", "打包发布订单"),
+	// COMMON("003", "普通发布订单"),
+	// PURCHASE("004", "求购订单"),
+	// GRAIL_PURCHASE("005", "大盘求购"),
+	// GRAIL_PUBLISH("006", "大盘出售"),
+	// STORAGE_PURCHASE("007", "寄存仓库求购"),
+	// STORAGE_PUBLISH("008", "寄存仓库出售"),
 	const getMarginInfo = () => {
 		if (!dataInfo.value) return
 		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, marginAmount, isCreateHuiFuOrder, violationExecuteTime, violationType } = dataInfo.value
@@ -199,45 +207,58 @@
 		if (isCreateHuiFuOrder == 5) {
 			msg = '双方无责违约。'
 		}
-		// if (orderSource.value == '005' || orderSource.value == '006' || orderSource.value == '007' || orderSource.value == '008') {
-		if (_pageType.value == 1) { // 买家
-			if (isCreateHuiFuOrder == 2) {
-				msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == 3) {
-				msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
-			} else if (isCreateHuiFuOrder == 4) {
-				msg = `对方超时未支付，¥${marginAmount}保证金已赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == -2) {
-				msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == -3) {
-				msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
-			} else if (isCreateHuiFuOrder == -4) {
-				msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+		if (orderSource.value == '005' || orderSource.value == '006' || orderSource.value == '007' || orderSource.value == '008') {
+			if (_pageType.value == 1) { // 买家
+				if (isCreateHuiFuOrder == 2) {
+					msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == 3) {
+					msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder == 4) {
+					msg = `因您超时未支付，¥${marginAmount}保证金已赔付到对方的账户。`
+				} else if (isCreateHuiFuOrder == -2) {
+					msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -3) {
+					msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
+				} else if (isCreateHuiFuOrder == -4) {
+					msg = `因您超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到对方的账户。`
+				}
+			} else if (_pageType.value == 2) { // 卖家
+				if (isCreateHuiFuOrder == 3) {
+					msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == 2) {
+					msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+				} else if (isCreateHuiFuOrder == 4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金已赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -3) {
+					msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				} else if (isCreateHuiFuOrder == -2) {
+					msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
+				} else if (isCreateHuiFuOrder == -4) {
+					msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+				}
 			}
-		} else if (_pageType.value == 2) { // 卖家
-			if (isCreateHuiFuOrder == 3) {
-				msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == 2) {
-				msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
-			} else if (isCreateHuiFuOrder == 4) {
-				msg = `对方超时未支付，¥${marginAmount}保证金已赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == -3) {
-				msg = `因对方取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
-			} else if (isCreateHuiFuOrder == -2) {
-				msg = `因您取消订单，¥${marginAmount}保证金将在${violationExecuteTime}赔给对方。`
-			} else if (isCreateHuiFuOrder == -4) {
-				msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
+		} else if (orderSource.value == '001' || orderSource.value == '002' || orderSource.value == '003' || orderSource.value == '004') {
+			if (_pageType.value == 1) { // 买家
+				if (isCreateHuiFuOrder == 2 || isCreateHuiFuOrder == -2) {
+					msg = '对方已取消订单。'
+				} else if (isCreateHuiFuOrder == 3 || isCreateHuiFuOrder == -3) {
+					msg = '您已取消订单。'
+				} else if (isCreateHuiFuOrder == 4 || isCreateHuiFuOrder == -4) {
+					msg = '支付超时已取消。'
+				}
+			} else if (_pageType.value == 2) { // 卖家
+				if (isCreateHuiFuOrder == 2 || isCreateHuiFuOrder == -2) {
+					msg = '您已取消订单。'
+				} else if (isCreateHuiFuOrder == 3 || isCreateHuiFuOrder == -3) {
+					msg = '对方已取消订单。'
+				} else if (isCreateHuiFuOrder == 4 || isCreateHuiFuOrder == -4) {
+					msg = '支付超时已取消。'
+				}
 			}
 		}
-		// } else {
-		// 	if (_pageType.value == 1) { // 买家
-		// 		msg = (allocationMargin == 1) ? `当前订单由于卖家违约，已将违约金(${marginAmount}元)赔付至您的账户` : `当前订单由于您违约，已将违约金(${marginAmount}元)赔付至卖家账户`
-		// 	} else if (_pageType.value == 2) { // 卖家
-		// 		msg = (allocationMargin == 1) ? `当前订单由于您违约，已将违约金(¥${marginAmount}元)赔付至买家账户` : `当前订单由于买家违约，已将违约金(${marginAmount}元)赔付至您的账户`
-		// 	}
-		// }
 		return msg
 	}
+
 	const getCrownNumbers = (arr = []) => {
 		let str = ''
 		arr.forEach(item => {

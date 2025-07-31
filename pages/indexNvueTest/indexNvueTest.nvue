@@ -1,0 +1,205 @@
+<template>
+	<!-- 	<scroll-view class="scroll-view-style" scroll-y="true" :show-scrollbar="false">
+		<view class="view-zw"></view>
+		<swiper style="height:800rpx">
+			<swiper-item v-for="swiperItem in 3">
+				<waterfall column-count="2" column-width="auto" left-gap="14" right-gap="14" column-gap="14" @scroll="scrollMethod" :style="{height: screenHeight*2+'px'}">
+					<cell v-for="num in lists">
+						<image :src="num.firstItemImageUrl" mode="widthFix"></image>
+						<text>{{num.productName}}</text>
+					</cell>
+				</waterfall>
+			</swiper-item>
+		</swiper>
+	</scroll-view> -->
+	<view>
+		<view class="view-zw"></view>
+		<swiper style="height:800rpx">
+			<swiper-item v-for="swiperItem in 3">
+				<waterfall column-count="2" column-width="auto" left-gap="14" right-gap="14" column-gap="14" @scroll="scrollMethod">
+					<cell v-for="num in lists">
+						<image :src="num.firstItemImageUrl" mode="widthFix"></image>
+						<text>{{num.productName}}</text>
+					</cell>
+				</waterfall>
+			</swiper-item>
+		</swiper>
+	</view>
+</template>
+<script setup>
+	import { ref, computed, onMounted, getCurrentInstance, nextTick } from "vue";
+	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
+
+	const lists = ref([{
+			"id": 969,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "1234",
+			"totalSellingPrice": 242.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/30/2c14d998-badd-4768-8a3a-e8de72d310f3.png",
+		},
+		{
+			"id": 958,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "测试多规格",
+			"totalSellingPrice": 883.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/29/b102e917-8558-4e07-b98f-431f4fd7c01f.png",
+		},
+		{
+			"id": 957,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "3253515",
+			"totalSellingPrice": 10.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 956,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "414311",
+			"totalSellingPrice": 24.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 955,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "53q535136",
+			"totalSellingPrice": 3.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 935,
+			"productName": "人民币发行70周年纪念钞",
+			"descriptionDetails": "",
+			"totalSellingPrice": 1.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/rmb-issue-70-year.jpg",
+		},
+		{
+			"id": 933,
+			"productName": "第29届奥林匹克运动会纪念钞",
+			"descriptionDetails": "860286926",
+			"totalSellingPrice": 2.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/29-olympic.jpg",
+		},
+		{
+			"id": 897,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "测试处理1\n",
+			"totalSellingPrice": 55.67,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/09/b796db6d-0eb1-4b40-987d-ecdd661e7abc.png",
+		},
+		{
+			"id": 871,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "仓库内出售",
+			"totalSellingPrice": 585.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/01/4b69752b-760b-45e1-82fc-5b4a02f6dba5.png",
+		},
+		{
+			"id": 868,
+			"productName": "2012年中国银行熊猫加字",
+			"descriptionDetails": "dgldsgsdjg",
+			"totalSellingPrice": 1288.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2012%E4%B8%AD%E5%9B%BD%E9%93%B6%E8%A1%8C%E6%88%90%E7%AB%8B100%E5%91%A8%E5%B9%B4%E7%86%8A%E7%8C%AB%E5%8A%A0%E5%AD%97%2F4%E5%88%86%E4%B9%8B1%E7%9B%8E%E5%8F%B8%E9%87%91%E5%B8%81.png",
+		}, {
+			"id": 969,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "1234",
+			"totalSellingPrice": 242.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/30/2c14d998-badd-4768-8a3a-e8de72d310f3.png",
+		},
+		{
+			"id": 958,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "测试多规格",
+			"totalSellingPrice": 883.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/29/b102e917-8558-4e07-b98f-431f4fd7c01f.png",
+		},
+		{
+			"id": 957,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "3253515",
+			"totalSellingPrice": 10.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 956,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "414311",
+			"totalSellingPrice": 24.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 955,
+			"productName": "2025中国龙1盎司银币",
+			"descriptionDetails": "53q535136",
+			"totalSellingPrice": 3.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog/goldCoin/2025中国龙/1盎司银币.png",
+		},
+		{
+			"id": 935,
+			"productName": "人民币发行70周年纪念钞",
+			"descriptionDetails": "",
+			"totalSellingPrice": 1.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/rmb-issue-70-year.jpg",
+		},
+		{
+			"id": 933,
+			"productName": "第29届奥林匹克运动会纪念钞",
+			"descriptionDetails": "860286926",
+			"totalSellingPrice": 2.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/money_big_image/29-olympic.jpg",
+		},
+		{
+			"id": 897,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "测试处理1\n",
+			"totalSellingPrice": 55.67,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/09/b796db6d-0eb1-4b40-987d-ecdd661e7abc.png",
+		},
+		{
+			"id": 871,
+			"productName": "2024龙年贺岁纪念钞",
+			"descriptionDetails": "仓库内出售",
+			"totalSellingPrice": 585.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/01/4b69752b-760b-45e1-82fc-5b4a02f6dba5.png",
+		},
+		{
+			"id": 868,
+			"productName": "2012年中国银行熊猫加字",
+			"descriptionDetails": "dgldsgsdjg",
+			"totalSellingPrice": 1288.00,
+			"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/catalog%2FgoldCoin%2F2012%E4%B8%AD%E5%9B%BD%E9%93%B6%E8%A1%8C%E6%88%90%E7%AB%8B100%E5%91%A8%E5%B9%B4%E7%86%8A%E7%8C%AB%E5%8A%A0%E5%AD%97%2F4%E5%88%86%E4%B9%8B1%E7%9B%8E%E5%8F%B8%E9%87%91%E5%B8%81.png",
+		}
+	])
+
+	const scrollTop = ref(0);
+	const screenWidth = ref('');
+	const screenHeight = ref('');
+
+
+
+	const scrollMethod = (e) => {
+		console.log("e: " + JSON.stringify(e));
+		scrollTop.value = Math.abs(e.contentOffset.y);
+	}
+
+	onLoad(() => {
+		const systemInfo = uni.getSystemInfoSync();
+		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
+	})
+</script>
+
+<style scoped lang="scss">
+	.view-zw {
+		width: 750rpx;
+		height: 1000rpx;
+		background: green;
+		// position: absolute;
+		// top: 0;
+		// left: 0;
+	}
+
+	.view-pb {
+		// padding-top: 750rpx;
+	}
+</style>
