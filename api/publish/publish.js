@@ -455,7 +455,7 @@ export function getConsignGrailPublishList(data) {
 //我的寄售仓库
 export function getInventoryList() {
 	return request({
-		url: '/publish/inventory/my2',
+		url: '/publish/inventory/my',
 		method: 'get'
 	})
 }
@@ -468,10 +468,11 @@ export function queryUserFloatStock(params) {
 	})
 }
 //寄售仓库详情
-export function consignDetail() {
+export function consignDetail(params) {
 	return request({
 		url: '/publish/inventory/consignDetail',
-		method: 'get'
+		method: 'get',
+		params
 	})
 }
 //寄售仓库-记录-入库记录

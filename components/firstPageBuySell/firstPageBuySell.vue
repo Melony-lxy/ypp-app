@@ -45,11 +45,11 @@
 					</view>
 					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
 					<view class="view-trend-box">
-						<view v-for="(item,index) in consignDayKList" @click="openPassword">
-							<view class="text-bq-tou">{{item.tagName}}</view>
+						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword">
+							<view class="text-bq-tou">{{item?.tagName}}</view>
 							<view class="center-style" style="margin-top: 16rpx;">
 								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
-								<view>
+								<view v-if="item&&item.dayK">
 									<view class="center-style">
 										<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
 										<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
@@ -840,9 +840,9 @@
 				height: 260rpx;
 				width: 100%;
 				padding-top: 20rpx;
-				
-				::v-deep{
-					.uni-swiper-dot{
+
+				::v-deep {
+					.uni-swiper-dot {
 						width: 16rpx;
 						height: 4rpx;
 						border-radius: 4rpx;
@@ -867,7 +867,7 @@
 					align-items: center;
 					width: 192rpx;
 					position: relative;
-					
+
 
 					&.active:after {
 						content: '最新';

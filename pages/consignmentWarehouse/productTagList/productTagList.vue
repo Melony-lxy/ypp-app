@@ -4,7 +4,7 @@
 			<view style="display: flex; align-items: center; justify-content: space-between;">
 				<view style="display: flex; align-items: center;">
 					<image @click="backClick" style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
-					<view class="view-name">龙/蛇贺岁纪念钞(8同号)</view>
+					<view class="view-name">{{productName}}</view>
 				</view>
 				<!-- <view @click="clickTakeDelivery" style="display: flex; align-items: center; margin-right: 28rpx;">
 					<image style="width: 34rpx; height: 34rpx; margin-right: 6rpx;" src="/static/images/consignmentWarehouse/tihuo.png"></image>
@@ -45,7 +45,7 @@
 						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
 					</view>
 				</view>
-				<view class="view-label-zu">
+				<view class="view-label-zu" v-if="!productName.includes('国家宝藏')">
 					<label class="label-fbcs" @click="openSell(item)">卖出</label>
 					<label class="label-th" @click="openPurchase(item)">买入</label>
 				</view>
@@ -76,6 +76,7 @@
 	const consignCategoryId = ref('');
 	const unit = ref('');
 	const tagName = ref('');
+	const productName = ref('');
 
 
 	const openPurchase = (item) => {
@@ -105,7 +106,7 @@
 
 
 	const queryList = (pageNo, pageSize) => {
-		consignDetail().then(res => {
+		consignDetail({ productName: productName.value }).then(res => {
 			// console.log("res: " + JSON.stringify(res));
 			pagingTag.value.completeByNoMore(res.data.consignStockDetailDTOList, true);
 		}).catch(res => {
@@ -121,6 +122,10 @@
 			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
 		})
 	}
+
+	onLoad((options) => {
+		productName.value = options.productName;
+	})
 </script>
 
 <style scoped lang="scss">

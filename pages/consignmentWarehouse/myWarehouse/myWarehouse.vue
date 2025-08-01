@@ -74,9 +74,9 @@
 			</template>
 			<view v-for="item in items" :key="item.id">
 				<view class="loong-big">
-					<image class="image-loong" :src="item.imageUrl"></image>
+					<image class="image-loong" :src="item.imageUrl" mode="aspectFit"></image>
 					<view class="loong-right">
-						<view class="loong-text-category">{{item.productName}}</view>
+						<view class="loong-text-category">{{item.title}}</view>
 						<view class="loong-text-stock">总库存:{{item.stock}}</view>
 						<view class="loong-text-price">
 							<text style="color: #ABABAB;">总计价格:</text>
@@ -89,20 +89,20 @@
 					<view class="text-cc-tou">持仓</view>
 					<view class="text-dqj-tou">当前价</view>
 				</view>
-				<view v-for="(littleVo,littleIndex) in littleList">
+				<view v-for="(littleVo,littleIndex) in item.consignStockDetailDTOList">
 					<view class="view-little-shuju" v-if="(littleIndex<1)||(ifShowTradeMore&&littleIndex>=1)">
-						<view class="text-pz-zhi">{{littleVo.name}}</view>
-						<view class="text-cc-zhi">{{littleVo.allCount}}对(冻结:{{littleVo.freezeCount}})</view>
-						<view class="text-dqj-zhi" :style="{color: littleVo.price>=0?'#FF5500':'#29C96E'}">{{(littleVo.price).toFixed(2)}}</view>
+						<view class="text-pz-zhi">{{littleVo.tagName}}</view>
+						<view class="text-cc-zhi">{{littleVo.stock}}{{littleVo.unit}}(冻结:{{littleVo.freezeStock}})</view>
+						<view class="text-dqj-zhi" :style="{color: littleVo.profitAndLossRate>=0?'#FF5500':'#29C96E'}">{{(littleVo.f9).toFixed(2)}}</view>
 					</view>
 				</view>
-				<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore">
+				<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="item.consignStockDetailDTOList&&item.consignStockDetailDTOList.length>1">
 					<text>{{ifShowTradeMore?'收起':'展开'}}</text>
 					<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 				</view>
 				<view class="view-button-box">
 					<label class="loong-label" @click="clickRecord(item?.consignStockDetailWrapper?.consignStockDetailDTOList[0]?.productCategoryId)">查看记录</label>
-					<label class="loong-label-yellow" @click="clickDetail">查看详情</label>
+					<label class="loong-label-yellow" @click="clickDetail(item.title)">查看详情</label>
 				</view>
 			</view>
 		</z-paging>
@@ -145,20 +145,13 @@
 	const queryList = (pageNo, pageSize) => {
 		getInventoryList().then(res => {
 			if (res.code == 200) {
-				// if (res.data && Object.keys(res.data).length > 0) {
-				// 	profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
-				// 	profitAndLossRate.value = res.data.profitAndLossRate || 0;
-				// 	amount.value = res.data.amount || 0;
-				// 	pagingWarehouse.value.completeByNoMore([res.data], true);
-				// 	ifHaveContent.value = true;
-				// } else {
-				// 	pagingWarehouse.value.completeByNoMore([], true);
-				// 	ifHaveContent.value = fale;
-				// }
 				profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
 				profitAndLossRate.value = res.data.profitAndLossRate || 0;
 				amount.value = res.data.amount || 0;
-				pagingWarehouse.value.completeByNoMore([res.data], true);
+				res.data.consignStockDetailWrapperList.forEach(p => {
+					p.imageUrl = p.consignStockDetailDTOList[0].imageUrl;
+				})
+				pagingWarehouse.value.completeByNoMore(res.data.consignStockDetailWrapperList || [], true);
 				ifHaveContent.value = true;
 			}
 		}).catch(res => {
@@ -171,9 +164,9 @@
 		uni.navigateBack({ delta: 1 })
 	}
 
-	const clickDetail = () => {
+	const clickDetail = (productName) => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/productTagList/productTagList'
+			url: '/pages/consignmentWarehouse/productTagList/productTagList?productName=' + productName
 		})
 	}
 	const clickRecord = (productCategoryId) => {
