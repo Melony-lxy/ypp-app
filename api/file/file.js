@@ -2,9 +2,12 @@ import request from '@/utils/request'
 import upload from '@/utils/upload'
 // 用户头像上传
 export function uploadFiles(fileList) {
+	console.log('进来1111111111');
 	return upload({
 		url: '/file/uploadList',
 		method: 'post',
+		name: 'files',
+		files: fileList
 	})
 }
 

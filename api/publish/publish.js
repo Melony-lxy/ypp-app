@@ -455,7 +455,7 @@ export function getConsignGrailPublishList(data) {
 //我的寄售仓库
 export function getInventoryList() {
 	return request({
-		url: '/publish/inventory/my',
+		url: '/publish/inventory/my2',
 		method: 'get'
 	})
 }

@@ -68,8 +68,12 @@
 	const data = ref(null)
 	const tabCategoryType = ref('')
 
-	defineProps({
+	const props=defineProps({
 		showMinimum: {
+			type: Boolean,
+			default: true
+		},
+		ifSell: {
 			type: Boolean,
 			default: true
 		}
@@ -106,7 +110,9 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		data.value.identifyQuantity = value
-		data.value.minimumConfirmationQuantity = value
+		if (props.ifSell) {
+			data.value.minimumConfirmationQuantity = value
+		}
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value

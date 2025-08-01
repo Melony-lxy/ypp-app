@@ -1,6 +1,9 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :refresher-enabled="false" use-page-scroll :scrollable="false" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" :hide-empty-view="hideEmptyView" @contentHeightChanged="contentHeightChanged" :auto="false" :auto-clean-list-when-reload="false">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @onRefresh="pullMethod">
+			<template #refresher="{ refresherStatus }">
+				<customRefresher :status="refresherStatus" />
+			</template>
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -18,6 +21,73 @@
 					</view>
 				</view>
 			</template>
+			<view class="view-header" id="headId" v-if="props.selfTabIndex == 0">
+				<view class="view-hello">{{helloStr}}</view>
+				<view class="between-style">
+					<view class="shu-center-style" v-for="(item,index) in jingangList" :key="index" @click="clickJgButton(index)">
+						<image class="image-jg" :src="item.imageUrl"></image>
+						<text class="text-jg">{{item.name}}</text>
+					</view>
+				</view>
+				<view class="view-zixun" @click="jumpZixun">
+					<image class="image-redian" src="/static/images/firstIndex/rdzx.png"></image>
+					<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
+						<swiper-item class="swiper-item-class" v-for="item in newsList">
+							<text class="text-redian-ming">{{item.noticeTitle}}</text>
+						</swiper-item>
+					</swiper>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+				<view class="view-js-pan">
+					<view class="text-jssc">寄售商城</view>
+					<view class="view-hrkq center-style">
+						<text class="text-hrkq">专业寄售｜安心托付</text>
+					</view>
+					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
+					<view class="view-trend-box">
+						<view v-for="(item,index) in consignDayKList" @click="openPassword">
+							<view class="text-bq-tou">{{item.tagName}}</view>
+							<view class="center-style" style="margin-top: 16rpx;">
+								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
+								<view>
+									<view class="center-style">
+										<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
+										<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
+									</view>
+									<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
+								</view>
+							</view>
+						</view>
+						<view @click="clickJumpGjbz">
+							<view class="text-bq-tou">国家宝藏(统一气象)</view>
+							<image class="image-gjbz" src="/static/images/firstIndex/gjbz-first.png"></image>
+						</view>
+						<view class="view-line-box">
+							<view class="view-up-yuan"></view>
+							<view class="view-line"></view>
+							<view class="view-down-yuan"></view>
+						</view>
+					</view>
+				</view>
+				<view class="between-style" style="margin-top: 20rpx;">
+					<view class="text-rdzj">热点直击</view>
+					<view class="center-style" @click="clickCkqb">
+						<text class="text-ckqb">查看全部</text>
+						<image class="image-ckqb" src="/static/images/user/enter.png"></image>
+					</view>
+				</view>
+				<swiper class="swiper-view-hot" duration="300" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
+					<swiper-item class="swiper-item-style" v-for="(itemSwiper,indexSwiper) in banknoteCarouselList" :key="indexSwiper">
+						<view class="hot-cell" :class="{'active':indexSwiper===0&&index===0}" @tap="goToHot(item)" v-for="(item,index) in itemSwiper">
+							<image class="img" :src="item.mainImage" mode="aspectFit"></image>
+							<view class="title">
+								{{item.name}}
+							</view>
+						</view>
+					</swiper-item>
+				</swiper>
+				<view class="text-rdzj" style="margin-bottom: 20rpx;">正在交易</view>
+			</view>
 			<view class="view-cj" v-if="props.selfTabIndex == 2">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
 					<view class="top-info">
@@ -98,49 +168,43 @@
 				</view>
 			</template>
 		</z-paging>
+		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
+		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
 	</view>
 </template>
 
 <script setup>
-	import { ref, onMounted, watch, nextTick, getCurrentInstance } from 'vue';
+	import { ref, onMounted, watch, nextTick, computed, getCurrentInstance } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
+	import { getSearchTimes } from '@/api/product/productTemp.js';
+	import { getNoticeTop, getAudit } from '@/api/system/user.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
+	import store from '@/store';
+	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
+	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
+	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
 	const instance = getCurrentInstance().proxy;
-
-	const emit = defineEmits(['heightChanged']);
 
 	const props = defineProps({
 		selfTabIndex: {
 			type: Number,
 			default: 0,
-		},
-		tabTop: {
-			type: Number,
-			default: 0,
-		},
-		currentIndex: {
-			type: Number,
-			default: 0
 		}
 	});
 
-	// 监听传入的 currentIndex
-	watch(
-		() => props.currentIndex,
-		async (newVal) => {
-			if (newVal === props.selfTabIndex) {
-				// 懒加载：当滑动到当前 item 时才加载
-				await nextTick(); // 确保视图更新完成
-				setTimeout(() => {
-					pagingBuySell.value.reload();
-				}, 100);
-			}
-		}, { immediate: true } // 立即执行一次，对应 immediate: true
-	);
+	//系统参数
+	const platform = ref('');
+	const screenWidth = ref('');
+	const screenHeight = ref('');
+	const bottomHeight = ref('0');
+	const deviceId = ref('');
 
+	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifFirstOnload = ref(true);
 
 	const subSecondTabMenu = ref(['发布成交', '配号成交']);
@@ -149,10 +213,6 @@
 		currentSecondTabIndex.value = i;
 		pagingBuySell.value.reload();
 	}
-
-	const height = ref(0);
-	const hideEmptyView = ref(true);
-	const completeFunc = ref(null);
 
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
@@ -194,11 +254,6 @@
 				}
 			})
 			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
-			hideEmptyView.value = false;
-			//请求结束，调用父组件的下拉刷新结束回调函数，使得父组件中的z-paging下拉刷新结束
-			if (completeFunc.value) {
-				completeFunc.value();
-			}
 			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
 				ifLoaded.value = true;
 				dealNextImage();
@@ -207,7 +262,16 @@
 			pagingBuySell.value.complete([])
 		}
 	}
-
+	const pullMethod = () => {
+		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+			bigColumnList.value = [
+				[],
+				[]
+			];
+			leftColumnListSize.value = 0;
+			rightColumnListSize.value = 0;
+		}
+	}
 	//计算瀑布流高度并分配图片
 	const dealNextImage = () => {
 		if (leftColumnListSize.value == 0) {
@@ -241,46 +305,6 @@
 			ifLoaded.value = false;
 		}
 	}
-
-	// 当列表高度改变时，通知页面的swiper同步更改高度
-	const contentHeightChanged = (height) => {
-		const finalHeight = virtualList.value.length ? height : 0;
-		// 限制内容最小高度为屏幕可见高度减z-tabs高度。注意，页面中有使用slot="top"插入的view，则此处的minHeight还应该减去slot="top"插入的view的高度
-		const minHeight = uni.getSystemInfoSync().windowHeight - props.tabTop;
-		emit('heightChanged', Math.max(finalHeight, minHeight));
-	}
-
-	//设置下拉刷新
-	const setReload = (completeFunc) => {
-		completeFunc.value = completeFunc;
-		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-			bigColumnList.value = [
-				[],
-				[]
-			];
-			leftColumnListSize.value = 0;
-			rightColumnListSize.value = 0;
-		}
-		pagingBuySell.value.reload();
-	}
-
-	const setDoLoadMore = () => {
-		pagingBuySell.value.doLoadMore();
-	}
-
-	const setClear = () => {
-		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-			bigColumnList.value = [
-				[],
-				[]
-			];
-			leftColumnListSize.value = 0;
-			rightColumnListSize.value = 0;
-		}
-		pagingBuySell.value.clear();
-		hideEmptyView.value = true;
-	}
-
 
 	const goToProductDetail = (id) => {
 		if (props.selfTabIndex == 0) {
@@ -327,14 +351,197 @@
 		}
 	}
 
+
+
+
+	//问候语
+	const helloStr = ref('');
+
+	//寄售仓库
+	const ifPassword = ref(false);
+	const consignDayKList = ref([]);
+	const openPassword = () => {
+		if (!ifLogin.value) {
+			toast('请先登录');
+			return
+		}
+		ifPassword.value = true;
+	}
+	const clickJumpJsPan = () => {
+		let item = consignDayKList.value[0];
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+		})
+	}
+	const clickJumpGjbz = () => {
+		uni.showToast({
+			icon: 'none',
+			title: '开发中，敬请期待'
+		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
+		// });
+	}
+
+	//金刚页
+	//寻号配号相关参数
+	const searchTimes = ref(0);
+	const searchLoginTimes = ref(0);
+	const oneQueryTimes = ref(0);
+	const popTypeQueryPrice = ref('');
+	const oneKeyTimes = ref(0);
+	const ifOneQuery = ref(false);
+	const popTypeLoong = ref('');
+	const ifLoongSnakeSelect = ref(false);
+	const jingangList = ref([
+		{ name: '一键查价', imageUrl: '/static/images/firstIndex/yjcj.png' },
+		{ name: '一键配号', imageUrl: '/static/images/firstIndex/yjph.png' },
+		{ name: '一键寻号', imageUrl: '/static/images/firstIndex/yjxh.png' },
+		{ name: '纪念钞大盘', imageUrl: '/static/images/firstIndex/jncdp.png' },
+	])
+
+	// 资讯数据
+	const newsList = ref([]);
+	const jumpZixun = () => {
+		uni.navigateTo({
+			url: '/pages/first/noticeList/index'
+		});
+	}
+	const clickCkqb = () => {
+		uni.navigateTo({
+			url: '/pages/hotTopic/hotTopicList/hotTopicList'
+		});
+	};
+	const oneTouchFindJump = () => {
+		uni.navigateTo({
+			url: '/pages/first/searchNumber/searchNumber'
+		});
+	};
+
+	//热点相关参数
+	const banknoteCategoryVOList = ref([]);
+	const banknoteCarouselList = ref([]);
+
+	const goToHot = (item) => {
+		let url = ``;
+		if (item.moneyType === 'banknote') {
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?productCategoryId=${item.productCategoryId}` +
+				`&productName=${item.name}` +
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
+		} else if (item.moneyType === 'coin') {
+			url = `/pages/hotTopic/hotIntroduction/hotIntroduction?categoryId=${item.categoryId}` +
+				`&categoryName=${item.name}` +
+				`&productCategoryId=${item.productCategoryId}` +
+				`&specificationsName=${item.specificationsName}` +
+				`&year=${item.year}` +
+				`&moneyType=${item.moneyType}` +
+				`&id=${item.id}`
+		}
+
+		uni.navigateTo({
+			url: url
+		});
+	}
+	const clickJgButton = (index) => {
+		if (index == 0) {
+			if (ifLogin.value) {
+				if (searchLoginTimes.value > 0) {
+					popTypeQueryPrice.value = 'query';
+					oneQueryTimes.value = searchLoginTimes.value;
+					ifOneQuery.value = true;
+				} else {
+					toast('今日次数用尽，请明日再来');
+				}
+			} else {
+				if (searchTimes.value > 0) {
+					popTypeQueryPrice.value = 'query';
+					oneQueryTimes.value = searchTimes.value;
+					ifOneQuery.value = true;
+				} else if (searchTimes.value === 0 && searchLoginTimes.value > 0) {
+					popTypeQueryPrice.value = 'login';
+					ifOneQuery.value = true;
+				} else {
+					toast('今日次数用尽，请明日再来');
+				}
+			}
+		} else if (index == 1) {
+			popTypeLoong.value = 'oneFind';
+			ifLoongSnakeSelect.value = true;
+		} else if (index == 2) {
+			oneTouchFindJump();
+		} else if (index == 3) {
+			popTypeLoong.value = 'bigPan';
+			ifLoongSnakeSelect.value = true;
+		}
+
+	}
+
+
+	const getHello = () => {
+		const date = new Date();
+		const hour = date.getHours();
+		if (hour >= 6 && hour < 11) {
+			helloStr.value = 'Hi,早上好！';
+		} else if (hour >= 11 && hour < 14) {
+			helloStr.value = 'Hi,中午好！';
+		} else if (hour >= 14 && hour < 18) {
+			helloStr.value = 'Hi,下午好！';
+		} else if (hour >= 18 && hour < 22) {
+			helloStr.value = 'Hi,晚上好！';
+		} else if (hour >= 22 || hour < 6) {
+			helloStr.value = '夜深了！';
+		}
+	};
+	const initData = () => {
+		if (props.selfTabIndex == 1 || props.selfTabIndex == 2) {
+			return;
+		}
+		getHello();
+		if (ifLogin.value) {
+			store.dispatch('GetIOSInfo');
+		};
+		if (deviceId.value) {
+			getSearchTimes({
+				keyStr: deviceId.value
+			}, ifLogin.value).then(res => {
+				searchTimes.value = res.data.times;
+				searchLoginTimes.value = res.data.loginTimes;
+				oneKeyTimes.value = res.data.oneKeyTimes;
+			});
+		};
+		getNoticeTop().then(res => {
+			newsList.value = res.data;
+		});
+		getHotList().then(res => {
+			banknoteCategoryVOList.value = res.data.list || [];
+			banknoteCarouselList.value = [];
+			for (let i = 0; i < banknoteCategoryVOList.value.length; i += 3) {
+				const group = banknoteCategoryVOList.value.slice(i, i + 3);
+				banknoteCarouselList.value.push(group);
+			}
+		});
+		getConsignClosedDay({}).then(res => {
+			consignDayKList.value = res.data;
+		});
+	};
+	onLoad(() => {
+		const systemInfo = uni.getSystemInfoSync();
+		deviceId.value = systemInfo.deviceId;
+		platform.value = systemInfo.platform;
+		screenWidth.value = systemInfo.screenWidth;
+		screenHeight.value = systemInfo.screenHeight;
+		initData();
+	})
 	onShow(() => {
+		initData();
 		if (!ifFirstOnload.value) {
 			loadMethod();
 		} else {
 			ifFirstOnload.value = false;
 		}
 	});
-	defineExpose({ setReload, setDoLoadMore, setClear })
+	// defineExpose({ setReload, setDoLoadMore, setClear })
 </script>
 
 <style lang="scss" scoped>
@@ -356,7 +563,6 @@
 	}
 
 	.view-page {
-		height: calc(100vh - 182rpx);
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
@@ -368,7 +574,8 @@
 			border-top: 2rpx solid rgba(171, 171, 171, 0.2);
 			border-bottom: 2rpx solid rgba(171, 171, 171, 0.2);
 			column-gap: 40rpx;
-			background: #F8F8F8;
+			// background: #F8F8F8;
+			background: #FFFFFF;
 
 			.text-munu-select {
 				font-weight: 600;
@@ -384,6 +591,340 @@
 				line-height: 30rpx;
 			}
 		}
+
+		.view-header {
+			width: 100vw;
+			padding: 24rpx 28rpx 0;
+			display: flex;
+			flex-direction: column;
+			background: #FFFFFF;
+
+			.view-hello {
+				font-weight: 500;
+				font-size: 36rpx;
+				color: #2C2E3A;
+				line-height: 36rpx;
+				margin-bottom: 24rpx;
+			}
+
+			.image-jg {
+				width: 84rpx;
+				height: 84rpx;
+				margin-bottom: 12rpx;
+			}
+
+			.text-jg {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+			}
+
+			.text-rdzj {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #17171A;
+				line-height: 30rpx;
+			}
+
+			.text-ckqb {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+			}
+
+			.image-ckqb {
+				width: 16rpx;
+				height: 24rpx;
+				margin-left: 6rpx;
+			}
+
+			.view-zixun {
+				height: 64rpx;
+				margin-top: 32rpx;
+				background: #F8F8F8;
+				border-radius: 200rpx;
+				border: 2rpx solid #F3F3F3;
+				display: flex;
+				align-items: center;
+
+				.image-redian {
+					width: 154rpx;
+					height: 64rpx;
+					margin-right: 12rpx;
+					opacity: 1;
+				}
+
+				.swiper-class {
+					height: 64rpx;
+					flex: 1;
+
+					.swiper-item-class {
+						width: 100%;
+						height: 64rpx;
+						display: flex;
+						align-items: center;
+
+						.text-redian-ming {
+							font-weight: 400;
+							font-size: 28rpx;
+							color: #2C2E3A;
+							line-height: 28rpx;
+							overflow-x: hidden;
+							text-overflow: ellipsis;
+							white-space: nowrap;
+						}
+					}
+
+				}
+
+				.image-enter {
+					width: 16rpx;
+					height: 24rpx;
+					margin: 0 18rpx;
+				}
+			}
+
+			.view-js-pan {
+				width: 694rpx;
+				height: 296rpx;
+				margin-top: 20rpx;
+				padding: 28rpx 24rpx;
+				background: url(/static/images/firstIndex/jssc_background.png);
+				background-size: contain;
+				position: relative;
+
+				.view-hrkq {
+					position: absolute;
+					right: 18rpx;
+					top: 20rpx;
+
+					.text-hrkq {
+						font-weight: 600;
+						font-size: 26rpx;
+						color: #FFE000;
+						line-height: 26rpx;
+					}
+
+				}
+
+				.text-jssc {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #17171A;
+					line-height: 30rpx;
+					position: relative;
+					z-index: 1;
+
+					&::before {
+						content: '';
+						width: 134rpx;
+						height: 12rpx;
+						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+						border-radius: 6rpx;
+						position: absolute;
+						bottom: 0;
+						left: 0;
+						z-index: -1;
+					}
+				}
+
+				.text-lyts {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #9DA2A9;
+					line-height: 24rpx;
+					margin-top: 20rpx;
+				}
+
+				.view-trend-box {
+					width: 646rpx;
+					height: 156rpx;
+					padding: 16rpx;
+					border-radius: 6rpx;
+					background: #FEF8EA;
+					margin-top: 16rpx;
+					position: relative;
+					display: flex;
+					justify-content: space-between;
+
+					.image-pan-js {
+						width: 76rpx;
+						height: 76rpx;
+					}
+
+					.text-bq-tou {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #B6802B;
+						line-height: 28rpx;
+					}
+
+					.image-gjbz {
+						width: 268rpx;
+						height: 84rpx;
+						margin-top: 12rpx;
+					}
+
+					.text-big-red {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #FF5500;
+						line-height: 24rpx;
+					}
+
+					.text-little-red {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #FF5500;
+						line-height: 22rpx;
+					}
+
+					.text-big-green {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #29C96E;
+						line-height: 24rpx;
+					}
+
+					.text-little-green {
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #29C96E;
+						line-height: 22rpx;
+					}
+
+					.image-trend {
+						width: 14rpx;
+						height: 18rpx;
+						margin-right: 4rpx;
+					}
+
+					.view-line-box {
+						width: 20rpx;
+						height: 156rpx;
+						position: absolute;
+						top: 0;
+						left: 322rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+
+						.view-up-yuan {
+							width: 20rpx;
+							height: 20rpx;
+							margin-top: -14rpx;
+							background: #FFFFFF;
+							border-radius: 100%;
+						}
+
+						.view-line {
+							flex: 1;
+							width: 1rpx;
+							border: 1rpx dashed #F1E0B7;
+						}
+
+						.view-down-yuan {
+							width: 20rpx;
+							height: 20rpx;
+							margin-bottom: -14rpx;
+							background: #FFFFFF;
+							border-radius: 100%;
+						}
+					}
+				}
+			}
+
+			.swiper-view-hot {
+				height: 260rpx;
+				width: 100%;
+				padding-top: 20rpx;
+				
+				::v-deep{
+					.uni-swiper-dot{
+						width: 16rpx;
+						height: 4rpx;
+						border-radius: 4rpx;
+					}
+				}
+
+				.swiper-item-style {
+					display: flex;
+					justify-content: space-between;
+					align-items: start;
+					position: relative;
+					height: 220rpx;
+					flex-grow: 0;
+					flex-shrink: 0;
+				}
+
+				.hot-cell {
+					flex-grow: 0;
+					flex-shrink: 0;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					width: 192rpx;
+					position: relative;
+					
+
+					&.active:after {
+						content: '最新';
+						width: 72rpx;
+						height: 36rpx;
+						background: #FFC400;
+						border-radius: 8rpx 0rpx 8rpx 0rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+
+						font-weight: 600;
+						font-size: 22rpx;
+						color: #FFFFFF;
+						line-height: 22rpx;
+
+						position: absolute;
+						left: 20rpx;
+						top: 0rpx;
+					}
+
+					.img {
+						height: 136rpx;
+						width: 136rpx;
+						flex-grow: 0;
+						flex-shrink: 0;
+					}
+
+					.title {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 36rpx;
+
+						display: -webkit-box;
+						-webkit-box-orient: vertical;
+						-webkit-line-clamp: 2;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						word-break: break-all;
+					}
+
+				}
+			}
+
+			.hot-info {
+				background: #fff;
+				border-radius: 12rpx;
+				display: flex;
+				align-items: center;
+				overflow-x: auto;
+
+
+			}
+		}
+
+
 
 		.deal-info-header {
 			display: flex;
@@ -576,7 +1117,6 @@
 			}
 		}
 
-
 		.view-pb-cs {
 			display: flex;
 			align-items: start;
@@ -734,10 +1274,5 @@
 			}
 		}
 
-		// ::v-deep {
-		// 	.uni-scroll-view {
-
-		// 	}
-		// }
 	}
 </style>

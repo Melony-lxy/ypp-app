@@ -38,6 +38,8 @@
 <script setup>
 	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { uploadToCloud } from "@/utils/uploadHelper.js";
+	import { classify } from '@/api/file/file.js';
 
 	const emit = defineEmits(['close']);
 

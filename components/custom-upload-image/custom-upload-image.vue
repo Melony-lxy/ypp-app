@@ -17,6 +17,7 @@
 <script setup>
 	import { ref, watchEffect } from 'vue'
 	import { uploadPost } from '@/api/file/file.js';
+	import { uploadToCloud } from '@/utils/uploadHelper.js';
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	const props = defineProps({
 		isNeedEdit: {
@@ -42,29 +43,67 @@
 	const uploadedImgUrlList = ref([])
 	// 上传图片
 	const chooseImageEvent = () => {
+		let yscCount = uploadedImgUrlList.value.length;
+		let upCount = 0;
+		if (yscCount >= props.MAX_COUNT) {
+			return
+		} else {
+			upCount = props.MAX_COUNT - yscCount;
+		}
+
 		uni.chooseImage({
-			count: 1, //默认9 每次最多可选择张数
-			sizeType: ['original', 'compressed'], //可以指定是原图还是压缩图，默认二者都有
-			sourceType: ['album', 'camera'], //从相册选择
+			count: upCount, //默认9 每次最多可选择张数
+			sizeType: ['original', 'compressed'],
+			sourceType: ['album', 'camera'],
 			success: (res) => {
-				// console.log(res)
+				console.log(res)
 				const { tempFiles, tempFilePaths } = res
-				// console.log(tempFilePaths[0])
-				/**
-				 * tempFiles: 图片的本地文件列表，每一项是一个 File 对象
-				 * tempFilePaths: 图片的本地文件路径列表
-				 */
-				// imageList.value = imageList.value.concat(tempFilePaths)
-				_tempFiles.value.concat(tempFiles)
-				// if (imageList.value.length >= MAX_COUNT) IS_SHOW_UPLOAD.value = false
+
+				// #ifdef APP-PLUS
+				uni.showLoading({
+					title: '上传中'
+				})
+				// 创建所有上传的Promise数组
+				const uploadPromises = tempFilePaths.map(element => {
+					return uploadToCloud(element).then(res => {
+						return res || '';
+					});
+				});
+
+				// 等待所有上传完成
+				Promise.all(uploadPromises)
+					.then(urls => {
+						// 所有图片上传成功，添加到列表中
+						uploadedImgUrlList.value.push(...urls);
+						if (uploadedImgUrlList.value.length >= MAX_COUNT) {
+							IS_SHOW_UPLOAD.value = false;
+						}
+						emits('callBack', uploadedImgUrlList.value);
+						uni.hideLoading();
+					})
+					.catch(error => {
+						console.error('上传失败:', error);
+						uni.hideLoading();
+					});
+				// #endif
+
+				// #ifdef H5
+				uni.showLoading({
+					title: '上传中'
+				})
 				uploadPost({
 					name: 'file',
 					filePath: tempFilePaths[0]
 				}).then(res => {
 					uploadedImgUrlList.value.push(res.data.url)
-					if (uploadedImgUrlList.value.length >= MAX_COUNT) IS_SHOW_UPLOAD.value = false
-					emits('callBack', uploadedImgUrlList.value)
-				})
+					if (uploadedImgUrlList.value.length >= MAX_COUNT) {
+						IS_SHOW_UPLOAD.value = false
+					}
+					emits('callBack', uploadedImgUrlList.value);
+					uni.hideLoading();
+				});
+				// #endif
+
 			}
 		})
 	}

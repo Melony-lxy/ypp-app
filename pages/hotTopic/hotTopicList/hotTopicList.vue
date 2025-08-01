@@ -17,7 +17,7 @@
 					</view>
 				</view>
 
-				<view class="hot-cell">
+				<view class="hot-cell" v-if="ifMore">
 					<image class="img" src="/static/images/home/more-hot.png" mode="aspectFit"></image>
 					<view class="top-rank"></view>
 					<view class="title" style="color: #ABABAB;">期待更多热点...</view>

@@ -193,7 +193,7 @@
 						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
 						<text>确定要出售剩余的{{saleNumberCount}}张号码吗？</text>
 					</view>
-					<view class="view-qxz">请选择您想要的发布模式</view>
+					<!-- <view class="view-qxz">请选择您想要的发布模式</view>
 					<view class="view-fbms" @click="publishType=1" :class="{'view-fbms-select':publishType==1}">
 						<image class="image-db" src="/static/images/warehouse/numberDetail/db-sale.png" mode="widthFix"></image>
 						<view>
@@ -209,7 +209,7 @@
 							<view class="text-dbsm">一帖展示多张号码，用户可单张选购</view>
 						</view>
 						<image v-if="publishType==2" class="image-dui" src="/static/images/information/name_select.png"></image>
-					</view>
+					</view> -->
 					<view class="btn-group">
 						<view class="view-bt" @click="clickClosePoupSale">重新选择</view>
 						<view class="view-bt view-qd" @click="clickJumpSale">确定</view>

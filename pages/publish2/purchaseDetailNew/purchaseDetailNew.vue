@@ -281,7 +281,7 @@
 			</view>
 		</uni-popup>
 		<!-- 标签参数修改 -->
-		<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" @callBack="updatePurchaseArg"></PurchaseArgEdit>
+		<PurchaseArgEdit v-if="isShowPurchaseEdit" ref="purchaseEditDom" :ifSell="false" @callBack="updatePurchaseArg"></PurchaseArgEdit>
 		<!-- 更改属性 -->
 		<ChangePaperArg ref="changePaperArgDom" @openRecognition="(v) => openRecognition(v)" @filterMark="filterMark"></ChangePaperArg>
 		<!-- 选择单位 -->
@@ -401,7 +401,7 @@
 		transactionUnitPrice: '',
 		identifyQuantity: '',
 		unit: '',
-		minimumConfirmationQuantity: ''
+		minimumConfirmationQuantity: '1'
 	});
 
 	//大盘出售、求购
@@ -618,7 +618,7 @@
 		let value = e.detail.value
 		value = value.replace(/[^\d]/g, '')
 		normalOtherData.value.identifyQuantity = value
-		normalOtherData.value.minimumConfirmationQuantity = value
+		// normalOtherData.value.minimumConfirmationQuantity = value
 	}
 	const handleMinQuantityInput = (e) => {
 		let value = e.detail.value
