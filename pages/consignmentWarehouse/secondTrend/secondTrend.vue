@@ -149,9 +149,13 @@
 				作为纪念钞领域的稀缺资源，每一对“龙蛇全同号”均属可遇不可求，其天然的匹配属性和文化内涵，使其成为象征极致对称与祥瑞的顶级藏品，长期投资价值显著。
 			</view>
 		</view>
-		<view class="view-foot">
+		<!-- <view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
 			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
+		</view> -->
+		<view class="view-but-group">
+			<label class="label-white">我要卖</label>
+			<label class="label-yellow">我要买</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -1260,6 +1264,48 @@
 				}
 			}
 		}
+		
+		.view-but-group {
+			display: flex;
+			flex-grow: 0;
+			flex-shrink: 0;
+			width: 100vw;
+			height: 172rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			display: flex;
+			justify-content: space-between;
+			padding: 30rpx 26rpx 0;
+		
+			.label-white {
+				width: 300rpx;
+				height: 88rpx;
+				border-radius: 46rpx;
+				border: 2rpx solid #CCCBCF;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		
+			.label-yellow {
+				width: 300rpx;
+				height: 88rpx;
+				background: #FFC400;
+				border-radius: 46rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+		
 
 		.view-none-pop {
 			width: 886rpx;

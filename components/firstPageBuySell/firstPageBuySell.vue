@@ -159,7 +159,10 @@
 									<text>{{ item.totalPrice }}</text>
 								</view>
 							</view>
-							<view class="view-user-row">
+							<view class="view-tag-box" v-if="item.labelInfos">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
+							</view>
+							<view class=" view-user-row">
 								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
 								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
 							</view>
@@ -188,6 +191,7 @@
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
+	import { toast } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
 	const props = defineProps({
@@ -374,13 +378,13 @@
 		})
 	}
 	const clickJumpGjbz = () => {
-		uni.showToast({
-			icon: 'none',
-			title: '开发中，敬请期待'
-		})
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
-		// });
+		// uni.showToast({
+		// 	icon: 'none',
+		// 	title: '开发中，敬请期待'
+		// })
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
+		});
 	}
 
 	//金刚页
@@ -1130,10 +1134,36 @@
 
 				.view-sp-box {
 					height: auto;
-					margin-bottom: 20rpx;
 					display: flex;
 					flex-direction: column;
 					position: relative;
+					padding-bottom: 20rpx;
+
+					.view-tag-box {
+						display: flex;
+						flex-wrap: wrap;
+						gap: 10rpx;
+						background: #FFFFFF;
+						padding: 16rpx 24rpx 0;
+						// border: 1rpx solid;
+					}
+
+					.text-tag-zx {
+						width: auto;
+						padding: 12rpx 14rpx;
+						background: #FFF7EF;
+						border-radius: 8rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						justify-content: center;
+						flex-wrap: nowrap;
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #D38400;
+						line-height: 22rpx;
+					}
+
 
 					.view-image-cj {
 						width: 100%;
@@ -1189,7 +1219,7 @@
 
 					.text-box {
 						background: #FFFFFF;
-						padding: 24rpx 16rpx;
+						padding: 16rpx 24rpx 0;
 
 						.text-productname {
 							font-weight: 500;
@@ -1254,7 +1284,8 @@
 						align-items: center;
 						background: #FFFFFF;
 						border-radius: 0 0 12rpx 12rpx;
-						padding: 0 16rpx 24rpx;
+						padding: 16rpx 16rpx 24rpx;
+						// border: 1rpx solid;
 
 						.ima-avatar {
 							width: 36rpx;
@@ -1268,6 +1299,12 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
+							
+							overflow: hidden;
+							text-overflow: ellipsis;
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
 						}
 					}
 				}
