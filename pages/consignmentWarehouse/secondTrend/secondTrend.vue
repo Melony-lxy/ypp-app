@@ -105,7 +105,7 @@
 				</view>
 
 			</view>
-			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore">
+			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="dataList&&dataList.length>5">
 				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
 				<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 			</view>
@@ -129,33 +129,19 @@
 				</view>
 			</view>
 
-			<view class="view-black-title">龙蛇全同号详析</view>
+			<view class="view-black-title">{{productName}}详析</view>
 			<view class="view-jx">
-				“龙蛇全同号”指2024龙钞与2025蛇钞九位号码完全相同，理论概率仅亿分之一，属稀缺收藏珍品。其极致对称与“龙蛇相生”的吉祥寓意，赋予极高艺术价值与长期收藏潜力，备受藏家追捧。
+				{{contentDetail}}
 			</view>
-			<view class="view-black-title">独特定义与稀缺性</view>
-			<view class="text-td">特点1</view>
-			<view class="view-td">
-				“龙蛇全同号”指2024龙年与2025蛇年贺岁纪念钞的九位号码完全一致，是跨钞种的全同号搭配，理论出现概率仅亿分之一。两钞分别发行1亿张，独立编号使得这种匹配成为罕见的编号奇迹，极具独特性。
-			</view>
-			<view class="view-black-title">市场价值与文化寓意</view>
-			<view class="text-td">特点2</view>
-			<view class="view-td">
-				全同号因数字对称性在纪念钞市场中价值突出，而“龙蛇全同号”更融合了“龙蛇相生”“龙腾蛇舞”的传统文化吉祥象征，深受高端藏家和机构青睐，兼具艺术价值与收藏潜力。
-			</view>
-			<view class="view-black-title">收藏地位与潜力</view>
-			<view class="text-td">特点3</view>
-			<view class="view-td">
-				作为纪念钞领域的稀缺资源，每一对“龙蛇全同号”均属可遇不可求，其天然的匹配属性和文化内涵，使其成为象征极致对称与祥瑞的顶级藏品，长期投资价值显著。
+			<view v-for="(feature,featureIndex) in featureList">
+				<view class="view-black-title">{{feature.title}}</view>
+				<view class="text-td">{{feature.subTitle}}</view>
+				<view class="view-td">{{feature.content}}</view>
 			</view>
 		</view>
-		<!-- <view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
-		</view> -->
 		<view class="view-but-group">
-			<label class="label-white">我要卖</label>
-			<label class="label-yellow">我要买</label>
+			<label class="label-white" @click="clickWySell()">我要卖</label>
+			<label class="label-yellow" @click="clickWyBuy()">我要买</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -166,6 +152,53 @@
 					<label class="none-pop-btn" @click="clickAdd">去购买</label>
 				</view>
 				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
+			</view>
+		</uni-popup>
+		<uni-popup ref="wySellRef" type="bottom" :safe-area="false">
+			<view class="view-wym">
+				<view class="between-style">
+					<view class="text-wym">我要卖</view>
+					<image style="width: 30rpx; height: 30rpx;" src="/static/images/head/close_grey.png" @click="wySellRef.close()"></image>
+				</view>
+				<view class="text-xzms">选择您想要的模式</view>
+				<view class="view-ms-box center-style">
+					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-zjsm.png"></image>
+					<view>
+						<view class="text-zjgm">直接售卖</view>
+						<view class="text-xysp">藏有好品，需要立即出售</view>
+					</view>
+				</view>
+				<view class="view-ms-box center-style" @click="clickPublishSell()">
+					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-fbcs.png"></image>
+					<view>
+						<view class="text-zjgm">发布出售</view>
+						<view class="text-xysp">自己拥有上好藏品，发布去出售</view>
+					</view>
+				</view>
+			</view>
+		</uni-popup>
+
+		<uni-popup ref="wyBuyRef" type="bottom" :safe-area="false">
+			<view class="view-wym">
+				<view class="between-style">
+					<view class="text-wym">我要买</view>
+					<image style="width: 30rpx; height: 30rpx;" src="/static/images/head/close_grey.png" @click="wyBuyRef.close()"></image>
+				</view>
+				<view class="text-xzms">选择您想要的模式</view>
+				<view class="view-ms-box center-style">
+					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-zjgm.png"></image>
+					<view>
+						<view class="text-zjgm">直接购买</view>
+						<view class="text-xysp">已看到心仪的藏品，立即去购买</view>
+					</view>
+				</view>
+				<view class="view-ms-box center-style" @click="clickPublishPurchase()">
+					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-fbqg.png"></image>
+					<view>
+						<view class="text-zjgm">发布求购</view>
+						<view class="text-xysp">手上无藏品想要拥有它，发布去求购</view>
+					</view>
+				</view>
 			</view>
 		</uni-popup>
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
@@ -185,6 +218,7 @@
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
+	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
 
 	//发布相关参数
 	const ifPurchase = ref(false);
@@ -193,6 +227,10 @@
 	const inventoryCount = ref(10);
 
 	const intervalTimer = ref(null);
+
+	const productName = ref('');
+	const contentDetail = ref('');
+	const featureList = ref([]);
 
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
@@ -361,6 +399,7 @@
 		})
 	}
 	const clickPublishSell = () => {
+		wySellRef.value.close();
 		if (!inventoryCount.value || inventoryCount.value == 0) {
 			nonePopRef.value.open();
 		} else {
@@ -368,11 +407,21 @@
 		}
 	}
 
+	const wyBuyRef = ref(null);
+	const wySellRef = ref(null);
+	const clickWyBuy = () => {
+		wyBuyRef.value.open();
+	}
+	const clickWySell = () => {
+		wySellRef.value.open();
+	}
+
 	const clickAdd = () => {
 		nonePopRef.value.close();
 		pagingSecondTrend.value.scrollToBottom();
 	}
 	const clickPublishPurchase = () => {
+		wyBuyRef.value.close();
 		ifPurchase.value = true;
 	}
 	const clickPublishSellClose = () => {
@@ -632,6 +681,9 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
+				consecutiveType.value = Number(obj.consecutiveType || '');
+				tagName.value = obj.tagName || '';
+				productName.value = obj.productName || '';
 				unit.value = obj.unit;
 				allStock.value = obj.allStock || 2520;
 				purchasePct.value = obj.purchasePct;
@@ -756,11 +808,10 @@
 		})
 	})
 	onLoad((options) => {
-		consecutiveType.value = Number(options.consecutiveType || '');
-		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
+		contentDetail.value = getCollectionDetailById(consignCategoryId.value).content;
+		featureList.value = getCollectionDetailById(consignCategoryId.value).features;
 		uni.$on('getDataIndex', handleDataIndexChange)
-
 		queryList();
 	});
 	onUnload(() => {
@@ -925,12 +976,12 @@
 				display: flex;
 				align-items: flex-start;
 				margin: 20rpx 0 4rpx;
+				justify-content: space-between;
 
 				.view-zb-box {
 					display: flex;
 					justify-content: space-between;
 					margin-bottom: 24rpx;
-					margin-right: 36rpx;
 
 					.text-grey-title {
 						font-weight: 400;
@@ -1241,30 +1292,10 @@
 				font-size: 26rpx;
 				color: #656565;
 				line-height: 40rpx;
+				white-space: pre-wrap;
 			}
 		}
 
-		.view-foot {
-			flex-grow: 0;
-			flex-shrink: 0;
-			width: 100vw;
-			height: 172rpx;
-			padding-top: 32rpx;
-			background: #FFFFFF;
-			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-			display: flex;
-			justify-content: center;
-
-			.image-button {
-				width: 368rpx;
-				height: 84rpx;
-
-				&:last-child {
-					margin-left: -42rpx;
-				}
-			}
-		}
-		
 		.view-but-group {
 			display: flex;
 			flex-grow: 0;
@@ -1276,7 +1307,7 @@
 			display: flex;
 			justify-content: space-between;
 			padding: 30rpx 26rpx 0;
-		
+
 			.label-white {
 				width: 300rpx;
 				height: 88rpx;
@@ -1290,7 +1321,7 @@
 				align-items: center;
 				justify-content: center;
 			}
-		
+
 			.label-yellow {
 				width: 300rpx;
 				height: 88rpx;
@@ -1305,7 +1336,7 @@
 				justify-content: center;
 			}
 		}
-		
+
 
 		.view-none-pop {
 			width: 886rpx;
@@ -1366,6 +1397,63 @@
 				width: 56rpx;
 				height: 56rpx;
 				margin-top: 80rpx;
+			}
+		}
+
+		.view-wym {
+			width: 100vw;
+			height: 782rpx;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+			padding: 44rpx 28rpx 0;
+
+			.text-wym {
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 32rpx;
+			}
+
+			.text-xzms {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 32rpx;
+				margin: 20rpx 0;
+			}
+
+			.view-ms-box {
+				height: 172rpx;
+				background: #FDFDFD;
+				border-radius: 12rpx;
+				border: 2rpx solid #E8E8E9;
+				margin-bottom: 40rpx;
+
+				&:hover {
+					background: #F9F9F9;
+				}
+
+				.image-ms {
+					width: 68rpx;
+					margin: 0 28rpx;
+				}
+
+				.text-zjgm {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #2C2E3A;
+					line-height: 36rpx;
+				}
+
+				.text-xysp {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #8B8B9B;
+					line-height: 36rpx;
+					margin-top: 12rpx;
+				}
 			}
 		}
 	}

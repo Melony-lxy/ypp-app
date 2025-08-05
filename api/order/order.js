@@ -163,7 +163,7 @@ export function cancelOrder(data) {
 //取消正在创建寄售求购订单
 export function cancelSavingPurchaseOrder(data) {
 	return request({
-		url: '/order/cancelSavingPurchaseOrder',
+		url: '/order/order/cancelSavingPurchaseOrder',
 		method: 'post',
 		data: data
 	})

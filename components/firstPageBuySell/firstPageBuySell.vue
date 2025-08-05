@@ -45,7 +45,7 @@
 					</view>
 					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
 					<view class="view-trend-box">
-						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword">
+						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword(1)">
 							<view class="text-bq-tou">{{item?.tagName}}</view>
 							<view class="center-style" style="margin-top: 16rpx;">
 								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
@@ -58,7 +58,7 @@
 								</view>
 							</view>
 						</view>
-						<view @click="clickJumpGjbz">
+						<view @click="openPassword(2)">
 							<view class="text-bq-tou">国家宝藏(统一气象)</view>
 							<image class="image-gjbz" src="/static/images/firstIndex/gjbz-first.png"></image>
 						</view>
@@ -162,6 +162,9 @@
 							<view class="view-tag-box" v-if="item.labelInfos">
 								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
 							</view>
+							<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
+							</view>
 							<view class=" view-user-row">
 								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
 								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
@@ -173,7 +176,7 @@
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpCallback" />
 	</view>
 </template>
 
@@ -363,25 +366,29 @@
 
 	//寄售仓库
 	const ifPassword = ref(false);
+	const jsType = ref('');
 	const consignDayKList = ref([]);
-	const openPassword = () => {
+	const openPassword = (type) => {
 		if (!ifLogin.value) {
 			toast('请先登录');
 			return
 		}
+		jsType.value = type;
 		ifPassword.value = true;
 	}
+	const clickJumpCallback = () => {
+		if (jsType.value == 1) {
+			clickJumpJsPan();
+		} else if (jsType.value == 2) {
+			clickJumpGjbz();
+		}
+	}
 	const clickJumpJsPan = () => {
-		let item = consignDayKList.value[0];
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+			url: '/pages/consignmentWarehouse/secondTrend/secondTrend?consignCategoryId=1'
 		})
 	}
 	const clickJumpGjbz = () => {
-		// uni.showToast({
-		// 	icon: 'none',
-		// 	title: '开发中，敬请期待'
-		// })
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
 		});
@@ -1299,7 +1306,7 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
-							
+
 							overflow: hidden;
 							text-overflow: ellipsis;
 							display: -webkit-box;

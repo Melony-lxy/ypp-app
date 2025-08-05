@@ -31,6 +31,10 @@
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
 						<view class="text-ytj">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 					</view>
+					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
+						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
+						<view class="text-ytj">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
+					</view>
 					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/waitPaying.png"></image>
 						<view class="text-ytj">待支付</view>
@@ -95,6 +99,9 @@
 						<button :disabled="Boolean(diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp))" v-if="item.orderSource==='007'" class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 						<!-- <button class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button> -->
 					</view>
+					<view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
+						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
+					</view>
 				</view>
 			</view>
 		</z-paging>
@@ -103,6 +110,11 @@
 				由于大盘交易的特殊性，取消订单需要
 				<text style="color: #FF5500;">缴纳违约金¥{{payInfo.price}}(商品金额*保证金比例)</text>
 				，确定要取消该订单吗？
+			</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmCreatingQx" title="确认关闭" @sumitEvent="canclOrderCreatingCallBack">
+			<view>
+				确定要取关闭创建中的订单吗？
 			</view>
 		</self-confirm>
 		<!-- 支付保证金 -->
@@ -115,7 +127,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageSellerOrderList } from '@/api/order/order.js';
+	import { storageSellerOrderList, cancelSavingPurchaseOrder } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
@@ -138,6 +150,7 @@
 		{ name: '待买家支付', code: 1, count: 0 },
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
+		{ name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);
@@ -195,7 +208,7 @@
 		}
 		uni.navigateTo({ url })
 	}
-	
+
 
 	const contactFn = (row) => {
 		const { orderSource } = row
@@ -220,6 +233,25 @@
 
 		createChatEvent(buyerUserId, _obj)
 	}
+	
+	const currentOrderCode = ref('');
+	const customConfirmCreatingQx = ref(null);
+	const cancleCreating = (orderCode) => {
+		currentOrderCode.value = orderCode
+		customConfirmCreatingQx.value.open();
+	}
+	const canclOrderCreatingCallBack = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await cancelSavingPurchaseOrder({ orderCode: currentOrderCode.value })
+		customConfirmCreatingQx.value.close()
+		uni.hideLoading()
+		uni.showToast({
+			title: '订单已关闭',
+			duration: 2000
+		})
+		pagingSold.value.reload()
+	}
+	
 
 
 	//支付保证金

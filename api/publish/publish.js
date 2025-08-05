@@ -397,11 +397,11 @@ export function grailConsignShow() {
 	})
 }
 //一级页面列表
-export function getConsignClosedDay(data) {
+export function getConsignClosedDay(params) {
 	return request({
 		url: '/publish/grailConsign/noToken/closedDay',
 		method: 'post',
-		data
+		params
 	})
 }
 //二级页面列表

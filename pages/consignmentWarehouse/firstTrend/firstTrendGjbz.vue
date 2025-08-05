@@ -20,29 +20,19 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-fz">封装版</view>
-			<view class="view-box " v-for="(item,index) in dataList" @click="clickJump(item)">
-				<view class="view-tag ">{{item.tagName}}</view>
-				<view class="between-style">
-					<image class="view-width1" src="/static/images/consignmentWarehouse/gjbz-fz.png" mode="widthFix"></image>
-					<view class="view-chart view-width2">
-						<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
+			<view v-for="(itemGroup,indexGroup) in dataList">
+				<view class="view-fz" :style="indexGroup === 0 ? {marginTop: '0'} : {}">{{itemGroup.name}}</view>
+				<view class="view-box " v-for="(item,index) in itemGroup.list" @click="clickJump(item)">
+					<view class="view-tag ">{{item.tagName}}</view>
+					<view class="between-style">
+						<image v-if="itemGroup.name=='封装版'" class="view-width1" src="/static/images/consignmentWarehouse/gjbz-fz.png" mode="widthFix"></image>
+						<image v-if="itemGroup.name=='非封装版'" class="view-width1" src="/static/images/consignmentWarehouse/gjbz-ffz.png" mode="widthFix"></image>
+						<view class="view-chart view-width2">
+							<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
+						</view>
+						<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
+						<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
 					</view>
-					<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
-					<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
-				</view>
-
-			</view>
-			<view class="view-fz" style="margin-top: 30rpx;">非封装版</view>
-			<view class="view-box" v-for="(item,index) in dataList" @click="clickJump(item)">
-				<view class="view-tag">{{item.tagName}}</view>
-				<view class="between-style">
-					<image class="view-width1" src="/static/images/consignmentWarehouse/gjbz-ffz.png" mode="widthFix"></image>
-					<view class="view-chart view-width2">
-						<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
-					</view>
-					<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
-					<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
 				</view>
 			</view>
 		</z-paging>
@@ -54,7 +44,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getClosedDay } from '@/api/publish/publish.js';
+	import { getConsignClosedDay } from '@/api/publish/publish.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
 	const sortPic = ref('/static/images/tray/sort_default.png');
@@ -71,9 +61,8 @@
 	}
 
 	const queryList = (pageNo, pageSize) => {
-		getClosedDay({
-			type: banknoteType.value,
-			consecutiveType: consecutiveType.value
+		getConsignClosedDay({
+			productName: '国家宝藏（统一气象）'
 		}).then(res => {
 			if (res.code == 200) {
 				let tempList = res.data;
@@ -131,7 +120,21 @@
 						}
 					}
 				});
-				pagingFirstTrend.value.completeByNoMore(tempList, true);
+
+				const groupedItems = tempList.reduce((acc, item) => {
+					const existingGroup = acc.find(group => group.name === item.encapsulation);
+					if (existingGroup) {
+						existingGroup.list.push(item);
+					} else {
+						acc.push({
+							name: item.encapsulation,
+							list: [item]
+						});
+					}
+					return acc;
+				}, []);
+				// console.log("groupedItems: " + JSON.stringify(groupedItems));
+				pagingFirstTrend.value.completeByNoMore(groupedItems, true);
 			}
 		}).catch(res => {
 			pagingFirstTrend.value.complete(false);
@@ -139,9 +142,14 @@
 
 	}
 
+	// const clickJump = (item) => {
+	// 	uni.navigateTo({
+	// 		url: `/pages/tray/secondTrend/secondTrend?spec=${item.spec}&desc=${item.desc}&tagNameVo=${item.tagName}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&productName=${productName.value}`
+	// 	})
+	// }
 	const clickJump = (item) => {
 		uni.navigateTo({
-			url: `/pages/tray/secondTrend/secondTrend?spec=${item.spec}&desc=${item.desc}&tagNameVo=${item.tagName}&banknoteType=${banknoteType.value}&consecutiveType=${consecutiveType.value}&productName=${productName.value}`
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
 		})
 	}
 	const clickSort = () => {
@@ -257,6 +265,7 @@
 				line-height: 30rpx;
 				position: relative;
 				z-index: 2;
+				margin-top: 30rpx;
 
 				&::after {
 					content: '';
