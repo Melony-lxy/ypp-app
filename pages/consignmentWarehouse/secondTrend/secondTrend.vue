@@ -1,8 +1,13 @@
 <template>
 	<view class="view-second-trend">
 		<view class="view-first-header ">
-			<view class="view-title">{{tagName}}</view>
-			<view class="text-ysp">{{tradingStatusText}}</view>
+			<view class="view-title">{{productName}}</view>
+			<swiper style="width: 400rpx; height: 30rpx; margin-top: 10rpx;" :autoplay="true" interval="2000" :vertical="true">
+				<swiper-item v-for="(i,index) in 2">
+					<view v-if="index===0" class="text-ysp">{{tagName}}</view>
+					<view v-if="index===1" class="text-ysp">{{tradingStatusText}}</view>
+				</swiper-item>
+			</swiper>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
 		<view class="view-body">
@@ -87,8 +92,8 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
@@ -152,53 +157,6 @@
 					<label class="none-pop-btn" @click="clickAdd">去购买</label>
 				</view>
 				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
-			</view>
-		</uni-popup>
-		<uni-popup ref="wySellRef" type="bottom" :safe-area="false">
-			<view class="view-wym">
-				<view class="between-style">
-					<view class="text-wym">我要卖</view>
-					<image style="width: 30rpx; height: 30rpx;" src="/static/images/head/close_grey.png" @click="wySellRef.close()"></image>
-				</view>
-				<view class="text-xzms">选择您想要的模式</view>
-				<view class="view-ms-box center-style">
-					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-zjsm.png"></image>
-					<view>
-						<view class="text-zjgm">直接售卖</view>
-						<view class="text-xysp">藏有好品，需要立即出售</view>
-					</view>
-				</view>
-				<view class="view-ms-box center-style" @click="clickPublishSell()">
-					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-fbcs.png"></image>
-					<view>
-						<view class="text-zjgm">发布出售</view>
-						<view class="text-xysp">自己拥有上好藏品，发布去出售</view>
-					</view>
-				</view>
-			</view>
-		</uni-popup>
-
-		<uni-popup ref="wyBuyRef" type="bottom" :safe-area="false">
-			<view class="view-wym">
-				<view class="between-style">
-					<view class="text-wym">我要买</view>
-					<image style="width: 30rpx; height: 30rpx;" src="/static/images/head/close_grey.png" @click="wyBuyRef.close()"></image>
-				</view>
-				<view class="text-xzms">选择您想要的模式</view>
-				<view class="view-ms-box center-style">
-					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-zjgm.png"></image>
-					<view>
-						<view class="text-zjgm">直接购买</view>
-						<view class="text-xysp">已看到心仪的藏品，立即去购买</view>
-					</view>
-				</view>
-				<view class="view-ms-box center-style" @click="clickPublishPurchase()">
-					<image class="image-ms" mode="widthFix" src="/static/images/consignmentWarehouse/image-fbqg.png"></image>
-					<view>
-						<view class="text-zjgm">发布求购</view>
-						<view class="text-xysp">手上无藏品想要拥有它，发布去求购</view>
-					</view>
-				</view>
 			</view>
 		</uni-popup>
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
@@ -407,13 +365,33 @@
 		}
 	}
 
-	const wyBuyRef = ref(null);
-	const wySellRef = ref(null);
+	const clickJumpBuySell = (index, objVo, productCategoryType) => {
+		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
+			uni.showToast({ icon: 'none', title: '请先出售最高价' })
+			return
+		}
+		if (index > 0 && productCategoryType === 'grailConsignSale') {
+			uni.showToast({ icon: 'none', title: '请先购买最低价' })
+			return
+		}
+		if (objVo == null) return;
+		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}&consignCategoryId=${consignCategoryId.value}`
+		})
+	}
+
+
 	const clickWyBuy = () => {
-		wyBuyRef.value.open();
+		// uni.navigateTo({
+		// 	url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+		// })
+
 	}
 	const clickWySell = () => {
-		wySellRef.value.open();
+		uni.navigateTo({
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}`
+		})
 	}
 
 	const clickAdd = () => {
@@ -429,21 +407,6 @@
 	}
 	const clickPublishPurchaseClose = () => {
 		ifPurchase.value = false;
-	}
-	const clickJumpBuySell = (index, objVo, productCategoryType) => {
-		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
-			uni.showToast({ icon: 'none', title: '请先出售最高价' })
-			return
-		}
-		if (index > 0 && productCategoryType === 'grailConsignSale') {
-			uni.showToast({ icon: 'none', title: '请先购买最低价' })
-			return
-		}
-		if (objVo == null) return;
-		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}&consignCategoryId=${consignCategoryId.value}`
-		})
 	}
 
 	const dealKlineOptions = (data) => {
@@ -868,17 +831,17 @@
 
 			.view-title {
 				font-weight: 500;
-				font-size: 34rpx;
+				font-size: 30rpx;
 				color: #2C2E3A;
-				line-height: 34rpx;
+				line-height: 30rpx;
 			}
 
 			.text-ysp {
 				font-weight: 400;
-				font-size: 26rpx;
+				font-size: 24rpx;
 				color: #ABABAB;
-				line-height: 26rpx;
-				margin-top: 10rpx;
+				line-height: 24rpx;
+				// margin-top: 10rpx;
 			}
 		}
 
@@ -1400,61 +1363,5 @@
 			}
 		}
 
-		.view-wym {
-			width: 100vw;
-			height: 782rpx;
-			background: #FFFFFF;
-			border-radius: 20rpx 20rpx 0rpx 0rpx;
-			display: flex;
-			flex-direction: column;
-			padding: 44rpx 28rpx 0;
-
-			.text-wym {
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-			}
-
-			.text-xzms {
-				font-weight: 400;
-				font-size: 26rpx;
-				color: #ABABAB;
-				line-height: 32rpx;
-				margin: 20rpx 0;
-			}
-
-			.view-ms-box {
-				height: 172rpx;
-				background: #FDFDFD;
-				border-radius: 12rpx;
-				border: 2rpx solid #E8E8E9;
-				margin-bottom: 40rpx;
-
-				&:hover {
-					background: #F9F9F9;
-				}
-
-				.image-ms {
-					width: 68rpx;
-					margin: 0 28rpx;
-				}
-
-				.text-zjgm {
-					font-weight: 600;
-					font-size: 30rpx;
-					color: #2C2E3A;
-					line-height: 36rpx;
-				}
-
-				.text-xysp {
-					font-weight: 400;
-					font-size: 26rpx;
-					color: #8B8B9B;
-					line-height: 36rpx;
-					margin-top: 12rpx;
-				}
-			}
-		}
 	}
 </style>

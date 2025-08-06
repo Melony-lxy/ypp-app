@@ -1,0 +1,290 @@
+<template>
+	<view class="page-wym">
+		<view class="view-first-header ">
+			<view class="center-style">
+				<view class="view-title">{{productName}}</view>
+				<text class="sales-icon">售</text>
+			</view>
+			<view class="text-ysp">{{tagName}}</view>
+			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
+		</view>
+		<view class="view-body">
+			<view class="center-style">
+				<image class="image-sp" :src="productImageUrl"></image>
+				<view>
+					<view class="center-style">
+						<view class="text-yg-name">预估总价:</view>
+						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice}}</view>
+					</view>
+					<view class="text-jgbd">*所看信息会有波动，价格以最终价为准</view>
+				</view>
+			</view>
+			<view class="tab-box">
+				<view class="view-menu-little" v-for="(item, i) in subTabMenu" @click="tabChange(i)">
+					<text :class="currentTabIndex === i?'menu-select':'menu-unselect'">{{ item }}</text>
+					<view v-if="currentTabIndex === i" class="view-select-yellow"></view>
+				</view>
+			</view>
+			<view class="center-style">
+				<uni-number-box :min="0" :max="9" class="view-gs" @change="changeMethod"></uni-number-box>
+				<input v-if="currentTabIndex==1" placeholder="请输入价格" v-model="quantity" class="view-xj" />
+				<label class="label-qd-yellow">确定</label>
+			</view>
+		</view>
+		<view class="view-foot">
+			<label class="label-sell">确认出售</label>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref, reactive, onMounted } from 'vue';
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { createConsignSaleCart, createConsignBuyCart, lockConsignBuyCart, lockConsignSellCart, savePublishOrderBySellCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+
+	const consignCategoryId = ref('');
+	const productName = ref('');
+	const productImageUrl = ref('');
+	const tagName = ref('');
+	const referenceTotalPrice = ref('');
+	const quantity = ref(1);
+	const limitPrice = ref('');
+
+	const sellList = ref([]);
+	const effectiveList = ref([]);
+	const ineffectiveList = ref([]);
+
+	const subTabMenu = ref(['市价单', '限价单'])
+	const currentTabIndex = ref(0)
+
+	const tabChange = (i) => {
+		currentTabIndex.value = i
+	}
+
+	const clickBack = () => {
+		uni.navigateBack({
+			delta: 1
+		})
+	}
+	
+	const changeMethod=(e)=>{
+		console.log("e: " + JSON.stringify(e));
+	}
+
+	onLoad((options) => {
+		consignCategoryId.value = options.consignCategoryId;
+		createConsignSaleCart({ consignCategoryId: consignCategoryId.value, quantity: quantity.value }).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			const obj = res.data;
+			productName.value = obj.productName;
+			tagName.value = obj.tagName;
+			referenceTotalPrice.value = obj.referenceTotalPrice;
+			productImageUrl.value = obj.imageUrl;
+			sellList.value = obj.items;
+		})
+	})
+</script>
+
+<style scoped lang="scss">
+	.center-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.between-column-style {
+		display: flex;
+		flex-direction: column;
+		align-items: space-between;
+		justify-content: center;
+	}
+
+	.page-wym {
+		width: 100vw;
+		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		font-family: PingFangSC, PingFang SC;
+		background: #FFFFFF;
+
+		.view-first-header {
+			width: 100vw;
+			display: flex;
+			flex-direction: column;
+			padding: 108rpx 28rpx 30rpx 76rpx;
+			position: relative;
+
+			image {
+				width: 48rpx;
+				height: 48rpx;
+				position: absolute;
+				left: 16rpx;
+				top: 118rpx;
+			}
+
+			.view-title {
+				font-weight: 500;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+			}
+
+			.text-ysp {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 10rpx;
+			}
+
+			.sales-icon {
+				background: #00B0F9;
+				color: #fff;
+				font-size: 20rpx;
+				display: inline-block;
+				width: 42rpx;
+				height: 30rpx;
+				line-height: 30rpx;
+				border-radius: 6rpx;
+				text-align: center;
+				vertical-align: middle;
+				margin-left: 12rpx;
+			}
+		}
+
+
+		.view-body {
+			flex: 1;
+			width: 100vw;
+			padding: 0 28rpx;
+
+			.image-sp {
+				width: 88rpx;
+				height: 88rpx;
+				border-radius: 12rpx;
+				margin-right: 12rpx;
+			}
+
+			.text-yg-name {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #656565;
+				line-height: 26rpx;
+			}
+
+			.text-yg-zhi {
+				font-weight: bold;
+				font-size: 48rpx;
+				color: #FF5500;
+				line-height: 48rpx;
+			}
+
+			.text-jgbd {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 5rpx;
+			}
+
+			.tab-box {
+				display: flex;
+				align-items: end;
+				margin-top: 28rpx;
+				margin-bottom: 20rpx;
+				overflow-x: auto;
+
+				.view-menu-little {
+					display: flex;
+					height: 50rpx;
+					min-width: 68rpx;
+					margin-right: 68rpx;
+					position: relative;
+
+					.menu-select {
+						font-weight: 600;
+						font-size: 32rpx;
+						color: #2C2E3A;
+						line-height: 32rpx;
+					}
+
+					.menu-unselect {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #ABABAB;
+						line-height: 30rpx;
+					}
+
+					.view-select-yellow {
+						width: 68rpx;
+						height: 8rpx;
+						background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+						border-radius: 4rpx;
+						position: absolute;
+						bottom: 8rpx;
+					}
+				}
+
+			}
+
+			.label-qd-yellow {
+				width: 90rpx;
+				height: 68rpx;
+				background: #FFF8E0;
+				border-radius: 12rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFC400;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-left: 20rpx;
+			}
+
+			.view-gs {
+				width: 280rpx;
+				height: 68rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+			}
+
+			.view-xj {
+				width: 280rpx;
+				height: 68rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				margin-left: 24rpx;
+			}
+		}
+
+		.view-foot {
+			width: 100vw;
+			height: 172rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+
+			.label-sell {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 694rpx;
+				height: 90rpx;
+				background: #00B0F9;
+				border-radius: 52rpx;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				margin: 24rpx auto 0;
+			}
+		}
+	}
+</style>

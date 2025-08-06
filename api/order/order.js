@@ -385,3 +385,51 @@ export function querySelfSystemMessage(data) {
 		data: data
 	})
 }
+// 创建卖家寄售购物车
+export function createConsignSaleCart(params) {
+	return request({
+		url: '/order/cart/createConsignSaleCart',
+		method: 'post',
+		params
+	})
+}
+// 创建买家寄售购物车
+export function createConsignBuyCart(params) {
+	return request({
+		url: '/order/cart/createConsignBuyCart',
+		method: 'post',
+		params
+	})
+}
+// 锁定买家寄售购物车
+export function lockConsignBuyCart(data) {
+	return request({
+		url: '/order/cart/lockConsignBuyCart',
+		method: 'post',
+		data: data
+	})
+}
+// 锁定卖家寄售购物车
+export function lockConsignSellCart(data) {
+	return request({
+		url: '/order/cart/lockConsignSellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 通过卖家购物车创建寄售发布订单
+export function savePublishOrderBySellCart(data) {
+	return request({
+		url: '/order/cart/savePublishOrderBySellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 通过买家购物车创建寄售出售订单
+export function savePurchaseOrderByBuyCart(data) {
+	return request({
+		url: '/order/cart/savePurchaseOrderByBuyCart',
+		method: 'post',
+		data: data
+	})
+}
