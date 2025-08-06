@@ -134,7 +134,7 @@
 			</view>
 		</self-confirm>
 		<!-- 支付 -->
-		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="1" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -200,6 +200,7 @@
 		payInfo.value.orderCode = orderCode.value
 		payInfo.value.price = dataInfo.value.totalPrice
 		payInfo.value.payHave = true
+		payInfo.value.type = 0
 		console.log('进来支付2了');
 	}
 
