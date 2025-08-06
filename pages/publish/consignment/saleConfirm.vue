@@ -26,14 +26,36 @@
 				</view>
 			</view>
 			<view class="center-style">
-				<uni-number-box :min="0" :max="9" class="view-gs" @change="changeMethod"></uni-number-box>
-				<input v-if="currentTabIndex==1" placeholder="请输入价格" v-model="quantity" class="view-xj" />
-				<label class="label-qd-yellow">确定</label>
+				<view class="view-shu-add">
+					<image :src="`/static/images/consignmentWarehouse/subtract${quantity<=1?'-none':''}.png`" @click="clickSubtract()"></image>
+					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
+					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
+				</view>
+				<input v-if="currentTabIndex==1" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
+				<label class="label-qd-yellow" @click="dealShuju()">确定</label>
+			</view>
+			<view class="text-csmx">出售明细</view>
+			<view class="view-user-hz" v-for="(item,index) in sellList">
+				<view class="between-style">
+					<view class="center-style">
+						<image :src="item.userAvatar"></image>
+						<view>{{item.nickName}}</view>
+					</view>
+					<view class="center-style">
+
+					</view>
+				</view>
+				<view class="between-style">
+					<view></view>
+					<view class="center-style"></view>
+				</view>
+
 			</view>
 		</view>
 		<view class="view-foot">
 			<label class="label-sell">确认出售</label>
 		</view>
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 	</view>
 </template>
 
@@ -41,6 +63,7 @@
 	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { createConsignSaleCart, createConsignBuyCart, lockConsignBuyCart, lockConsignSellCart, savePublishOrderBySellCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
 
 	const consignCategoryId = ref('');
 	const productName = ref('');
@@ -59,6 +82,9 @@
 
 	const tabChange = (i) => {
 		currentTabIndex.value = i
+		if (currentTabIndex.value == 0) {
+			limitPrice.value = '';
+		}
 	}
 
 	const clickBack = () => {
@@ -66,22 +92,49 @@
 			delta: 1
 		})
 	}
-	
-	const changeMethod=(e)=>{
-		console.log("e: " + JSON.stringify(e));
+
+	const ifAddQuantityPop = ref(false)
+	const dealQuantityCallback = (count) => {
+		quantity.value = count
 	}
+	const clickAdd = () => {
+		quantity.value++;
+
+	};
+	const clickSubtract = () => {
+		if (quantity.value <= 1) {
+			return
+		}
+		quantity.value--;
+	};
+
+	const dealShuju = async () => {
+		try {
+			uni.showLoading({ title: '加载中' });
+			const params = {
+				consignCategoryId: consignCategoryId.value,
+				quantity: quantity.value,
+				...(limitPrice.value && { limitPrice: limitPrice.value })
+			};
+			const res = await createConsignSaleCart(params);
+			const { data: obj } = res;
+			if (obj) {
+				productName.value = obj.productName;
+				tagName.value = obj.tagName;
+				referenceTotalPrice.value = obj.referenceTotalPrice;
+				productImageUrl.value = obj.imageUrl;
+				sellList.value = obj.items || [];
+			}
+		} catch (error) {
+			console.error('dealShuju error:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
 
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
-		createConsignSaleCart({ consignCategoryId: consignCategoryId.value, quantity: quantity.value }).then(res => {
-			console.log("res: " + JSON.stringify(res));
-			const obj = res.data;
-			productName.value = obj.productName;
-			tagName.value = obj.tagName;
-			referenceTotalPrice.value = obj.referenceTotalPrice;
-			productImageUrl.value = obj.imageUrl;
-			sellList.value = obj.items;
-		})
+		dealShuju();
 	})
 </script>
 
@@ -113,6 +166,7 @@
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
+		overflow-y: hidden;
 
 		.view-first-header {
 			width: 100vw;
@@ -164,6 +218,7 @@
 			flex: 1;
 			width: 100vw;
 			padding: 0 28rpx;
+			overflow-y: auto;
 
 			.image-sp {
 				width: 88rpx;
@@ -234,6 +289,33 @@
 
 			}
 
+			.view-shu-add {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				width: 280rpx;
+				height: 68rpx;
+				background: #F8F8F8;
+				// border: 1rpx solid;
+				border-radius: 12rpx;
+				padding: 0 8rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+
+				.text-shu {
+					flex: 1;
+					display: flex;
+					justify-content: center;
+				}
+
+				image {
+					width: 40rpx;
+					height: 40rpx;
+				}
+			}
+
 			.label-qd-yellow {
 				width: 90rpx;
 				height: 68rpx;
@@ -249,12 +331,6 @@
 				margin-left: 20rpx;
 			}
 
-			.view-gs {
-				width: 280rpx;
-				height: 68rpx;
-				background: #F8F8F8;
-				border-radius: 12rpx;
-			}
 
 			.view-xj {
 				width: 280rpx;
@@ -262,6 +338,44 @@
 				background: #F8F8F8;
 				border-radius: 12rpx;
 				margin-left: 24rpx;
+
+				::v-deep {
+					.input-placeholder {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
+						text-align: center;
+					}
+
+					.uni-input-input {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						text-align: center;
+					}
+				}
+			}
+
+			.text-csmx {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+				margin-top: 40rpx;
+			}
+
+			.view-user-hz {
+				border-bottom: 1rpx solid #F3F3F3;
+				padding-bottom: 26rpx;
+				margin-top: 24rpx;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
 			}
 		}
 

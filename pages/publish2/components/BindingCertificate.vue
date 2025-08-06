@@ -92,7 +92,7 @@
 		packageCompany: '', //封装公司
 		packageRatingCode: '', // 封装评级code
 		packageRating: '', // 封装评级
-		hasCertificate: false, //有无证书
+		hasCertificate: true, //有无证书
 		sameCertificate: false, //套内各币同号
 		certificateNo: '', //证书编号
 		isMatchAll: false //选项匹配到所有纪念币选择
