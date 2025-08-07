@@ -8,6 +8,10 @@
 		</view>
 
 		<view class="view-body">
+			<view class="view-ypp">
+				<image class="image-ypp" src="/static/logo/kpy-ypp.gif" mode="widthFix"></image>
+				<view class="text-version">v.{{globalConfig.appInfo.appVersion}}</view>
+			</view>
 			<view class="view-little-many">
 				<view class="view-line-box" @click="clickPolicy(1)">
 					<view class="view-name">
@@ -115,13 +119,35 @@
 			padding: 28rpx;
 			overflow-y: scroll;
 
+
+			.view-ypp {
+				width: 694rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				background: #FFFFFF;
+				border-radius: 20rpx 20rpx 0 0;
+				padding: 100rpx 0;
+
+				.image-ypp {
+					width: 50%;
+				}
+
+				.text-version {
+					color: #ABABAB;
+					font-size: 24rpx;
+					margin-top: 10rpx;
+				}
+			}
+
+
 			.view-little-many {
 				width: 694rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
 				background: #FFFFFF;
-				border-radius: 12rpx;
+				border-radius: 0 0 20rpx 20rpx;
 
 				.view-line-box {
 					width: 646rpx;
@@ -130,11 +156,11 @@
 					flex-direction: row;
 					align-items: center;
 					justify-content: space-between;
-					border-bottom: 2rpx solid #F3F3F3;
+					border-top: 2rpx solid #F3F3F3;
 
-					&:last-child {
-						border-bottom: none;
-					}
+					// &:last-child {
+					// 	border-bottom: none;
+					// }
 
 					.view-name {
 						display: flex;
