@@ -1,10 +1,7 @@
 <template>
 	<view class="page-wym">
 		<view class="view-first-header ">
-			<view class="center-style">
-				<view class="view-title">{{productName}}</view>
-				<text class="sales-icon">售</text>
-			</view>
+			<view class="view-title">{{productName}}</view>
 			<view class="text-ysp">{{tagName}}</view>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
@@ -31,25 +28,39 @@
 					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
 					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
 				</view>
-				<input v-if="currentTabIndex==1" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
+				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
 				<label class="label-qd-yellow" @click="dealShuju()">确定</label>
 			</view>
 			<view class="text-csmx">出售明细</view>
 			<view class="view-user-hz" v-for="(item,index) in sellList">
 				<view class="between-style">
 					<view class="center-style">
-						<image :src="item.userAvatar"></image>
-						<view>{{item.nickName}}</view>
+						<image class="image-avatar" :src="item.userAvatar"></image>
+						<view class="text-nc">{{item.nickName}}</view>
 					</view>
 					<view class="center-style">
-
+						<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;求购价</text>
+						<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
 					</view>
 				</view>
-				<view class="between-style">
+				<view class="between-style" style="margin-top: 18rpx;">
 					<view></view>
-					<view class="center-style"></view>
+					<view class="center-style">
+						<text>如违约需赔付保证金:&nbsp;</text>
+						<text style="color: #FF5500">¥{{item.marginAmount}}</text>
+					</view>
 				</view>
-
+			</view>
+			<view class="view-jinggao">
+				<view class="text-jinggao">
+					*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+				</view>
+				<view class="text-jinggao">
+					1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+				</view>
+				<view class="text-jinggao">
+					2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+				</view>
 			</view>
 		</view>
 		<view class="view-foot">
@@ -198,19 +209,6 @@
 				margin-top: 10rpx;
 			}
 
-			.sales-icon {
-				background: #00B0F9;
-				color: #fff;
-				font-size: 20rpx;
-				display: inline-block;
-				width: 42rpx;
-				height: 30rpx;
-				line-height: 30rpx;
-				border-radius: 6rpx;
-				text-align: center;
-				vertical-align: middle;
-				margin-left: 12rpx;
-			}
 		}
 
 
@@ -376,7 +374,34 @@
 				font-size: 24rpx;
 				color: #ABABAB;
 				line-height: 24rpx;
+
+				.image-avatar {
+					width: 36rpx;
+					height: 36rpx;
+					border-radius: 100%;
+					margin-right: 10rpx;
+				}
+
+				.text-nc {
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
 			}
+
+			.view-jinggao {
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				padding: 20rpx;
+
+				.text-jinggao {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 36rpx;
+				}
+			}
+
 		}
 
 		.view-foot {

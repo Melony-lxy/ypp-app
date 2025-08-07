@@ -42,7 +42,13 @@ const request = config => {
 		url = url.slice(0, -1)
 		config.url = url
 	}
-		
+
+	// #ifdef APP-PLUS
+	if (config.url.includes('cart')) {
+		config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
+	}
+	// #endif
+
 
 	return new Promise((resolve, reject) => {
 		uni.request({

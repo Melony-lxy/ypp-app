@@ -383,9 +383,9 @@
 
 
 	const clickWyBuy = () => {
-		// uni.navigateTo({
-		// 	url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
-		// })
+		uni.navigateTo({
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+		})
 
 	}
 	const clickWySell = () => {

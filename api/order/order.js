@@ -433,3 +433,11 @@ export function savePurchaseOrderByBuyCart(data) {
 		data: data
 	})
 }
+// 外模块调用订单详情
+export function remoteOrderDetail(data) {
+	return request({
+		url: '/order/order/remoteOrderDetail',
+		method: 'post',
+		data: data
+	})
+}
