@@ -439,9 +439,17 @@ export function consignSalePublish(data) {
 //获取分类
 export function getConsignCategory(data) {
 	return request({
-		url: '/publish/grailConsign/noToken/category',
+		url: '/publish/grailConsign/noToken/consignCategory2',
 		method: 'post',
 		data
+	})
+}
+//获取小分类
+export function getCategory2(params) {
+	return request({
+		url: '/publish/grailConsign/noToken/category2',
+		method: 'post',
+		params
 	})
 }
 //三级页面列表

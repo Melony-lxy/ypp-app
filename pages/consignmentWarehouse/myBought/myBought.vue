@@ -90,9 +90,9 @@
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
 						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
-					<view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
+					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
 						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
-					</view>
+					</view> -->
 				</view>
 			</view>
 		</z-paging>
@@ -145,7 +145,7 @@
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
 		{ name: '关闭订单', code: 92, count: 0 },
-		{ name: '创建中订单', code: -1, count: 0 },
+		// { name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);
@@ -230,7 +230,7 @@
 		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
 		let url = ''
-		if (orderStatus == 91 || orderStatus == 92) {
+		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
 			url = `/pages/order/abnormalOrder/index?${paramsUrl}`
 		} else {
 			url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`

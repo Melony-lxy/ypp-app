@@ -11,7 +11,7 @@
 				<view>
 					<view class="center-style">
 						<view class="text-yg-name">预估总价:</view>
-						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice}}</view>
+						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice?referenceTotalPrice:'--'}}</view>
 					</view>
 					<view class="text-jgbd">*所看信息会有波动，价格以最终价为准</view>
 				</view>
@@ -29,42 +29,52 @@
 					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
-				<label class="label-qd-yellow" @click="dealShuju()">确定</label>
+				<label class="label-qd-yellow" @click="dealShuju()">查询</label>
 			</view>
-			<view class="text-csmx">出售明细</view>
-			<view class="view-user-hz" v-for="(item,index) in sellList">
-				<view class="between-style">
-					<view class="center-style">
-						<image class="image-avatar" :src="item.userAvatar"></image>
-						<view class="text-nc">{{item.nickName}}</view>
+
+			<template v-if="sellList&&sellList.length>0">
+				<view class="text-csmx">出售明细</view>
+				<view class="view-user-hz" v-for="(item,index) in sellList">
+					<view class="between-style">
+						<view class="center-style">
+							<image class="image-avatar" :src="item.userAvatar"></image>
+							<view class="text-nc">{{item.nickName}}</view>
+						</view>
+						<view class="center-style">
+							<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;求购价</text>
+							<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
+						</view>
 					</view>
-					<view class="center-style">
-						<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;求购价</text>
-						<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
+					<view class="between-style" style="margin-top: 18rpx;">
+						<view></view>
+						<view class="center-style">
+							<text>如违约需赔付保证金:&nbsp;</text>
+							<text style="color: #FF5500">¥{{item.marginAmount}}</text>
+						</view>
 					</view>
 				</view>
-				<view class="between-style" style="margin-top: 18rpx;">
-					<view></view>
-					<view class="center-style">
-						<text>如违约需赔付保证金:&nbsp;</text>
-						<text style="color: #FF5500">¥{{item.marginAmount}}</text>
+				<view class="view-jinggao">
+					<view class="text-jinggao">
+						*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+					</view>
+					<view class="text-jinggao">
+						1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+					</view>
+					<view class="text-jinggao">
+						2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
 					</view>
 				</view>
-			</view>
-			<view class="view-jinggao">
-				<view class="text-jinggao">
-					*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+			</template>
+			<template v-else>
+				<view class="between-column-style" style="margin-top: 60rpx;" v-if="!ifFirst">
+					<image class="image-no-content" src="/static/images/consignmentWarehouse/no-content.png"></image>
+					<view class="text-wpp">{{currentTabIndex==0?'未匹配到藏品～':'未匹配到藏品，试试直接发布吧～'}}</view>
 				</view>
-				<view class="text-jinggao">
-					1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
-				</view>
-				<view class="text-jinggao">
-					2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
-				</view>
-			</view>
+			</template>
 		</view>
 		<view class="view-foot">
-			<label class="label-sell">确认出售</label>
+			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell">确认出售</button>
+			<button v-if="currentTabIndex==1" :disabled="ifCanClick" class="label-sell">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 	</view>
@@ -83,6 +93,8 @@
 	const referenceTotalPrice = ref('');
 	const quantity = ref(1);
 	const limitPrice = ref('');
+	const orderQuantity = ref(0);
+	const publishQuantity = ref(0);
 
 	const sellList = ref([]);
 	const effectiveList = ref([]);
@@ -91,17 +103,29 @@
 	const subTabMenu = ref(['市价单', '限价单'])
 	const currentTabIndex = ref(0)
 
+	const ifFirst = ref(true);
+
+	const ifCanClick = ref(true);
+	const showText = ref('确认出售');
+
 	const tabChange = (i) => {
+		if (currentTabIndex.value == i) return
 		currentTabIndex.value = i
 		if (currentTabIndex.value == 0) {
 			limitPrice.value = '';
 		}
+		if (currentTabIndex.value == 1) {
+			ifCanClick.value = true;
+		}
+		ifFirst.value = true;
+		referenceTotalPrice.value = 0;
+		orderQuantity.value = 0;
+		publishQuantity.value = 0;
+		sellList.value = [];
 	}
 
 	const clickBack = () => {
-		uni.navigateBack({
-			delta: 1
-		})
+		uni.navigateBack({ delta: 1 })
 	}
 
 	const ifAddQuantityPop = ref(false)
@@ -110,7 +134,6 @@
 	}
 	const clickAdd = () => {
 		quantity.value++;
-
 	};
 	const clickSubtract = () => {
 		if (quantity.value <= 1) {
@@ -120,6 +143,12 @@
 	};
 
 	const dealShuju = async () => {
+		if (currentTabIndex.value == 1) {
+			if (!limitPrice.value) {
+				uni.showToast({ icon: 'none', title: '请输入价格' })
+				return
+			}
+		};
 		try {
 			uni.showLoading({ title: '加载中' });
 			const params = {
@@ -135,10 +164,22 @@
 				referenceTotalPrice.value = obj.referenceTotalPrice;
 				productImageUrl.value = obj.imageUrl;
 				sellList.value = obj.items || [];
+				if (currentTabIndex.value == 0) {
+					if (quantity.value > obj.orderQuantity && obj.orderQuantity > 0) {
+						quantity.value = obj.orderQuantity;
+					}
+				}
+				if (currentTabIndex.value == 1) {
+					ifCanClick.value = false;
+					if (quantity.value >= obj.orderQuantity) {
+						showText.value = '立即出售';
+					}
+				}
 			}
 		} catch (error) {
 			console.error('dealShuju error:', error);
 		} finally {
+			ifFirst.value = false;
 			uni.hideLoading();
 		}
 	};
@@ -166,8 +207,7 @@
 	.between-column-style {
 		display: flex;
 		flex-direction: column;
-		align-items: space-between;
-		justify-content: center;
+		align-items: center;
 	}
 
 	.page-wym {
@@ -389,10 +429,24 @@
 				}
 			}
 
+			.image-no-content {
+				width: 106rpx;
+				height: 138rpx;
+			}
+
+			.text-wpp {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+				margin-top: 20rpx;
+			}
+
 			.view-jinggao {
 				background: #F8F8F8;
 				border-radius: 12rpx;
 				padding: 20rpx;
+				margin-bottom: 40rpx;
 
 				.text-jinggao {
 					font-weight: 400;
@@ -423,6 +477,16 @@
 				color: #FFFFFF;
 				line-height: 30rpx;
 				margin: 24rpx auto 0;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
 			}
 		}
 	}

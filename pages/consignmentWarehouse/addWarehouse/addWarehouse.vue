@@ -11,32 +11,33 @@
 			<view class="card-box">
 				<view class="between-style">
 					<view class="name-h1">添加寄售品种</view>
-					<view class="text-little-grey">*目前仅支持这一个品种，更多品种请敬请期</view>
+					<!-- <view class="text-little-grey">*目前仅支持这一个品种，更多品种请敬请期</view> -->
 				</view>
-				<view class="view-pz-box">
-					<view>
-						<view class="view-fist-box">
-							<view class="text-label-bq">贵金属纪念币</view>
-							<view class="view-zhan"></view>
+				<view class="view-rate">
+					<view class="view-rate-big">
+						<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in bigCategoryList" :key="index">
+							<label class="label-common-big" :class="oneIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.category }}</label>
+							<image v-if="oneIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
 						</view>
 					</view>
-					<view class="view-box-bq">
-						<view class="text-label-bq">国家宝藏(统一气象)</view>
+					<view class="view-rate-little" v-if="littleCategoryList.length>0">
+						<label class="label-common" :class="secondIndex === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickRate2(index,item.productName)" v-for="(item, index) in littleCategoryList" :key="index">
+							{{ item.productName }}
+						</label>
 					</view>
 				</view>
 			</view>
-			<view class="card-box" style="padding-bottom: 38rpx;">
+			<view class="card-box" style="padding-bottom: 38rpx; margin-bottom: 30rpx;">
 				<view class="name-h1">添加参数</view>
 				<view class="between-style little-hang">
 					<view class="between-style">
 						<view class="text-black">单位</view>
-						<!-- <view class="text-little-grey" style="margin-left: 8rpx;">1对=龙蛇各一张</view> -->
+						<view class="text-little-grey" style="margin-left: 8rpx;">{{remark}}</view>
 					</view>
-					<view class="text-grey">套</view>
+					<view class="text-grey">{{unit}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 34rpx;">
 					<view class="text-black">标签/数量</view>
-					<!-- <view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view> -->
 				</view>
 				<view class="between-style big-hang" v-for="(item,index) in tagList">
 					<view v-if="item.enabled" class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
@@ -49,8 +50,6 @@
 					<view v-if="!item.enabled" style="font-size: 22rpx;">*当前标签未开通入库</view>
 				</view>
 			</view>
-			<!-- <view class="text-jxcpfh">*寄售藏品需符合：</view>
-			<view class="text-pf">全品裸钞、PMG68分以上、ACG67+分以上、PCGS69分以上</view> -->
 		</view>
 	</view>
 </template>
@@ -58,16 +57,55 @@
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
-	import { consign, getConsignCategory } from '@/api/publish/publish.js';
+	import { getCategory2, getConsignCategory } from '@/api/publish/publish.js';
 
 	const quantity = ref(0);
 	const tagList = ref([]);
+	const oneIndex = ref(null);
+	const secondIndex = ref(null);
+	const productName = ref('');
+	const countLimit = ref(0);
+	const remark = ref('');
+	const unit = ref('');
+
+	const bigCategoryList = ref([]);
+	const littleCategoryList = ref([]);
 
 	const backClick = () => {
-		uni.navigateBack({
-			delta: 1
-		})
+		uni.navigateBack({ delta: 1 })
 	};
+
+	const getElementAttributes = (index) => {
+		if (oneIndex.value == index) return
+		oneIndex.value = index;
+		secondIndex.value = null;
+		littleCategoryList.value = bigCategoryList.value[index].consignContentDTOList || [];
+	};
+
+	const clickRate2 = async (index, name) => {
+		if (secondIndex.value == index) return
+		secondIndex.value = index;
+		productName.value = name;
+
+		try {
+			uni.showLoading({ title: '加载中...' });
+			const category2Res = await getCategory2({ productName: productName.value });
+			category2Res.data.forEach(p => {
+				p.quantity = 0;
+				p.ifSelect = false;
+			})
+			tagList.value = category2Res.data;
+			let firstTagVo = tagList.value[0];
+			remark.value = firstTagVo.remark || '';
+			unit.value = firstTagVo.unit || '';
+			countLimit.value = firstTagVo.count || '';
+		} catch (error) {
+			console.error("加载分类数据失败:", error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
+
 	const tapNext = () => {
 		let jumpList = [];
 		tagList.value.forEach(p => {
@@ -84,10 +122,7 @@
 			}
 		});
 		if (jumpList.length === 0) {
-			uni.showToast({
-				icon: 'none',
-				title: '请至少选择一个标签'
-			})
+			uni.showToast({ icon: 'none', title: '请至少选择一个标签' })
 			return
 		};
 		let objStr = encodeURIComponent(JSON.stringify(jumpList))
@@ -97,30 +132,59 @@
 	};
 
 	const clickAdd = (item) => {
-		item.quantity++;
+		item.quantity += countLimit.value;
 		item.ifSelect = true;
 	};
 	const clickSubtract = (item) => {
 		if (item.quantity <= 0) {
 			return
 		} else {
-			item.quantity--;
+			item.quantity -= countLimit.value;
 			if (item.quantity === 0) {
 				item.ifSelect = false;
 			}
 		}
 	};
 
+	const dealCsh = async () => {
+		try {
+			uni.showLoading({ title: '加载中...' });
+			const categoryRes = await getConsignCategory();
+			bigCategoryList.value = categoryRes.data;
 
-	onLoad(() => {
-		consign().then(res => {
-			res.data.forEach(p => {
+			for (let i = 0; i < bigCategoryList.value.length; i++) {
+				let element = bigCategoryList.value[i];
+				let consignContentDTOList = element.consignContentDTOList;
+				for (let j = 0; j < consignContentDTOList.length; j++) {
+					let element2 = consignContentDTOList[j];
+					if (element2.selectTag) {
+						oneIndex.value = i;
+						secondIndex.value = j;
+						littleCategoryList.value = consignContentDTOList || [];
+						productName.value = element2.productName;
+					}
+				}
+			}
+
+			const category2Res = await getCategory2({ productName: productName.value });
+			category2Res.data.forEach(p => {
 				p.quantity = 0;
 				p.ifSelect = false;
 			})
-			tagList.value = res.data;
-			console.log("res: " + JSON.stringify(res));
-		});
+			tagList.value = category2Res.data;
+			let firstTagVo = tagList.value[0];
+			remark.value = firstTagVo.remark || '';
+			unit.value = firstTagVo.unit || '';
+			countLimit.value = firstTagVo.count || '';
+		} catch (error) {
+			console.error("加载分类数据失败:", error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
+
+	onLoad(() => {
+		dealCsh();
 	})
 </script>
 
@@ -285,74 +349,94 @@
 					}
 				}
 
-
-				.view-pz-box {
-					display: flex;
-					flex-direction: column;
+				.view-rate {
+					width: 100%;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 26rpx;
+					line-height: 26rpx;
 					margin-top: 22rpx;
 					margin-bottom: 32rpx;
 
-					.view-fist-box {
-						display: inline-flex;
-						flex-direction: column;
-						align-items: center;
-					}
-
-					.view-zhan {
-						margin-top: 5rpx;
-						width: 0;
-						height: 0;
-						border-left: 16rpx solid transparent;
-						border-right: 16rpx solid transparent;
-						border-bottom: 16rpx solid #f8f8f8;
-					}
-
-					.text-label-bq {
-						height: 50rpx;
-						background: #FFF0DC;
-						border-radius: 12rpx;
-						padding: 12rpx 28rpx;
-						display: inline-flex;
-						align-items: center;
-						justify-content: center;
-						font-weight: 600;
-						font-size: 26rpx;
-						color: #BF7D00;
-						line-height: 26rpx;
-					}
-
-					.view-box-bq {
-						height: 110rpx;
-						background: #F8F8F8;
-						border-radius: 12rpx;
+					.view-rate-big {
+						width: 100%;
 						display: flex;
-						width: auto;
-						padding: 30rpx 20rpx 0;
+						flex-direction: row;
+						overflow-x: scroll;
+
+						.label-common-big-box {
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							margin-right: 20rpx;
+
+							.label-common-big {
+								padding: 12rpx 28rpx;
+								height: 50rpx;
+								border-radius: 12rpx;
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								flex-wrap: nowrap;
+								flex-shrink: 0
+							}
+
+							.label-rate {
+								background: #F8F8F8;
+								color: #2C2E3A;
+							}
+
+
+							.label-rate-selected {
+								background: #FDF1DE;
+								color: #B6802B;
+							}
+
+							.image-select {
+								display: block;
+								width: 38rpx;
+								height: 16rpx;
+								margin-top: 10rpx;
+							}
+						}
+					}
+
+					.view-rate-little {
+						height: 110rpx;
+						width: 100%;
+						background: #F8F8F8;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						overflow-x: scroll;
+						border-radius: 12rpx;
+
+						.label-common {
+							height: 50rpx;
+							padding: 12rpx 28rpx;
+							margin-left: 10rpx;
+							margin-right: 10rpx;
+							border-radius: 12rpx;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							flex-wrap: nowrap;
+							white-space: nowrap;
+						}
+
+						.label-rate-little {
+							background: #FFFFFF;
+							color: #2C2E3A;
+						}
+
+						.label-rate-little-selected {
+							background: #FDF1DE;
+							color: #B6802B;
+						}
 					}
 				}
 			}
-
-
-
-			.text-jxcpfh {
-				font-weight: 400;
-				font-size: 22rpx;
-				color: #2C2E3A;
-				line-height: 34rpx;
-				margin-left: 28rpx;
-				margin-top: 10rpx;
-			}
-
-			.text-pf {
-				font-weight: 400;
-				font-size: 22rpx;
-				color: #FF5500;
-				line-height: 34rpx;
-				margin-left: 28rpx;
-			}
-
 		}
-
 
 	}
 </style>

@@ -99,9 +99,9 @@
 						<button :disabled="Boolean(diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp))" v-if="item.orderSource==='007'" class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 						<!-- <button class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button> -->
 					</view>
-					<view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
+					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
 						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
-					</view>
+					</view> -->
 				</view>
 			</view>
 		</z-paging>
@@ -150,7 +150,7 @@
 		{ name: '待买家支付', code: 1, count: 0 },
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
-		{ name: '创建中订单', code: -1, count: 0 },
+		// { name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);

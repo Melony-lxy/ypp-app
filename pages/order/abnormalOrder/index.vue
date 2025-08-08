@@ -5,7 +5,7 @@
 			<view class="view-title-first">
 				<image class="image-back" @click="clickBack" src="/static/images/head/back_white_image.png"></image>
 				<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png"></image>
-				<view class="text-status">{{ dataInfo?.orderStatusDesc }} {{dataInfo?.violationType?dataInfo?.violationType:'' }}</view>
+				<view class="text-status">{{ dataInfo?.orderStatusDesc }} {{!dataInfo?.orderStatus?'订单取消中':''}} {{dataInfo?.violationType?dataInfo?.violationType:'' }}</view>
 			</view>
 			<view class="text-tishi-yellow">{{ getMarginInfo() }}</view>
 		</view>
@@ -202,8 +202,9 @@
 	const getMarginInfo = () => {
 		if (!dataInfo.value) return
 		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, marginAmount, isCreateHuiFuOrder, violationExecuteTime, violationType } = dataInfo.value
-		if (orderStatus * 1 !== 9 && orderStatus * 1 !== 91 && orderStatus * 1 !== 92) return ''
 		let msg = ''
+		if(!orderStatus) return
+		if (orderStatus * 1 === 9 && orderStatus * 1 === 91 && orderStatus * 1 === 92) return ''
 		if (isCreateHuiFuOrder == 5) {
 			msg = '双方无责违约。'
 		}

@@ -10,7 +10,7 @@
 		<view class="view-body">
 			<view class="view-ypp">
 				<image class="image-ypp" src="/static/logo/kpy-ypp.gif" mode="widthFix"></image>
-				<view class="text-version">v.{{globalConfig.appInfo.appVersion}}</view>
+				<view class="text-version">Version {{globalConfig.appInfo.appVersion}}</view>
 			</view>
 			<view class="view-little-many">
 				<view class="view-line-box" @click="clickPolicy(1)">

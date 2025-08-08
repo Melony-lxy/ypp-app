@@ -74,7 +74,7 @@
 					<image src="/static/images/consignmentWarehouse/line-chart.png"></image>
 				</view>
 			</view>
-			<view class="view-charts" v-show="ifShowChart">
+			<view class="view-charts" v-if="ifShowChart">
 				<uc-charts :option="option" style="width: 100%; height: 100%;" />
 			</view>
 			<view class="view-nian-tou">
@@ -145,8 +145,8 @@
 			</view>
 		</view>
 		<view class="view-but-group">
-			<label class="label-white" @click="clickWySell()">我要卖</label>
-			<label class="label-yellow" @click="clickWyBuy()">我要买</label>
+			<label class="label-white" @click="clickPublishPurchase()">我要买</label>
+			<label class="label-yellow" @click="clickPublishSell()">我要卖</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -197,7 +197,7 @@
 
 	const tradingStatusText = ref('');
 
-	const ifShowChart = ref(true);
+	const ifShowChart = ref(false);
 	const ifShowTradeMore = ref(false);
 
 	//密码校验
@@ -357,7 +357,6 @@
 		})
 	}
 	const clickPublishSell = () => {
-		wySellRef.value.close();
 		if (!inventoryCount.value || inventoryCount.value == 0) {
 			nonePopRef.value.open();
 		} else {
@@ -383,13 +382,14 @@
 
 
 	const clickWyBuy = () => {
-		ifPurchase.value = true;
-		// uni.navigateTo({
-		// 	url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
-		// })
+		// ifPurchase.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+		})
 
 	}
 	const clickWySell = () => {
+		// ifSell.value = true;
 		uni.navigateTo({
 			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}`
 		})
@@ -400,7 +400,6 @@
 		pagingSecondTrend.value.scrollToBottom();
 	}
 	const clickPublishPurchase = () => {
-		wyBuyRef.value.close();
 		ifPurchase.value = true;
 	}
 	const clickPublishSellClose = () => {

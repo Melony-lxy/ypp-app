@@ -57,7 +57,7 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<label class="label-sell">确认购买</label>
+			<button disabled="true" class="label-sell">确认购买</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 	</view>
@@ -416,6 +416,16 @@
 				color: #FFFFFF;
 				line-height: 30rpx;
 				margin: 24rpx auto 0;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
 			}
 		}
 	}
