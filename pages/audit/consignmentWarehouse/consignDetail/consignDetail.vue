@@ -9,7 +9,7 @@
 		<view class="view-body">
 			<view class="view-record-box">
 				<view style="display: flex;">
-					<image class="image-ls" :src="imageUrl"></image>
+					<image class="image-ls" :src="imageUrl" mode="widthFix"></image>
 					<view style="display: flex; flex-direction: column;">
 						<view class="view-black">{{productName}}</view>
 						<view class="view-grey" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">
@@ -29,23 +29,24 @@
 				</view>
 				<view v-if="[52].includes(52)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 			</view>
-			<view class="view-mx-box" v-if="auditRefusalReason||auditRefusalReason2">
+			<view class="view-mx-box" v-if="auditRefusalReason||auditRefusalReason2||auditRefusalImages.length>0||auditRefusalImages2.length>0">
 				<view class="center-style">
 					<image style="width: 44rpx; height: 32rpx;" src="/static/images/consignmentWarehouse/detail-tou.png"></image>
 					<view class="text-zmx">审核人员拒绝原因如下</view>
 				</view>
 				<view class="text-sl" v-if="auditRefusalReason">{{auditRefusalReason}}</view>
-				<image v-if="auditRefusalImages" class="image-reject" :src="auditRefusalImages" @click="previewImageClick([auditRefusalImages],auditRefusalImages)"></image>
+				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="auditRefusalImages&&auditRefusalImages.length>0">
+					<image v-for="(imageVo,index) in auditRefusalImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(auditRefusalImages,imageVo)"></image>
+				</view>
 				<view class="text-sl" v-if="auditRefusalReason2">{{auditRefusalReason2}}</view>
-				<image v-if="auditRefusalImages2" class="image-reject" :src="auditRefusalImages2" @click="previewImageClick([auditRefusalImages2],auditRefusalImages2)"></image>
+				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="auditRefusalImages2&&auditRefusalImages2.length>0">
+					<image v-for="(imageVo,index) in auditRefusalImages2" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(auditRefusalImages2,imageVo)"></image>
+				</view>
 			</view>
 			<view class="view-record-box">
 				<view class="center-style">
 					<image class="image-avatar" :src="userInfo?.avatar"></image>
-					<view>
-						<view class="text-user-name">{{userInfo?.userName}}</view>
-						<!-- <image class="bussiness-iamge" :src="1===1 ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image> -->
-					</view>
+					<view class="text-user-name">{{userInfo?.userName}}</view>
 				</view>
 				<view class="title-name" style="margin-top: 20rpx;">
 					入库明细
@@ -53,7 +54,7 @@
 				<view class="view-tab-box" style="background: #F8F8F8; margin-top: 16rpx;">
 					<view class="view-tab-ge">
 						<view class="text-grey">标签</view>
-						<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.tagName}}</view>
+						<view class="text-black" style="margin:30rpx 0; width: 100%;" v-for="(tagVo,indexTag) in consignCategoryApproveDTOList">{{tagVo.tagName}}</view>
 					</view>
 					<view class="view-tab-ge">
 						<view class="text-grey">总数量</view>
@@ -78,7 +79,7 @@
 					用户已上传图片
 				</view>
 				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="trackingImages&&trackingImages.length>0">
-					<image v-for="(imageVo,index) in trackingImages" class="image-reject" style="margin-right: 10rpx;" :src="imageVo" @click="previewImageClick(trackingImages,imageVo)"></image>
+					<image v-for="(imageVo,index) in trackingImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(trackingImages,imageVo)"></image>
 				</view>
 				<view v-else style="margin-top: 10rpx;">暂无图片</view>
 				<view class="view-grey-box">
@@ -105,14 +106,18 @@
 						</view>
 					</view>
 				</view>
-				<template v-if="approveRemark||approveRemark2">
+				<template v-if="approveRemark||approveRemark2||approveImages.length>0||approveImages2.length>0">
 					<view class="title-name" style="margin-top: 20rpx;">
 						操作人员意见
 					</view>
 					<view class="text-sl" v-if="approveRemark">{{approveRemark}}</view>
-					<image v-if="approveImages" class="image-reject" :src="approveImages" @click="previewImageClick([approveImages],approveImages)"></image>
+					<view style="display: flex; align-items: center; overflow-x: auto;" v-if="approveImages&&approveImages.length>0">
+						<image v-for="(imageVo,index) in approveImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(approveImages,imageVo)"></image>
+					</view>
 					<view class="text-sl" v-if="approveRemark2">{{approveRemark2}}</view>
-					<image v-if="approveImages2" class="image-reject" :src="approveImages2" @click="previewImageClick([approveImages2],approveImages2)"></image>
+					<view style="display: flex; align-items: center; overflow-x: auto;" v-if="approveImages2&&approveImages2.length>0">
+						<image v-for="(imageVo,index) in approveImages2" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(approveImages2,imageVo)"></image>
+					</view>
 				</template>
 			</view>
 			<view class="view-record-box" v-if="returnTrackingNumber">
@@ -148,7 +153,7 @@
 					已上传图片
 				</view>
 				<view style="display: flex; align-items: center; overflow-x: auto;" v-if="returnImages&&returnImages.length>0">
-					<image v-for="(imageVo,index) in returnImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" @click="previewImageClick(returnImages,imageVo)"></image>
+					<image v-for="(imageVo,index) in returnImages" class="image-reject" style="margin-right: 20rpx;" :src="imageVo" mode="aspectFill" @click="previewImageClick(returnImages,imageVo)"></image>
 				</view>
 			</view>
 			<view class="button-big" v-if="auditType==='approve'">
@@ -213,12 +218,12 @@
 	const userInfo = ref(null);
 	const auditRefusalReason = ref('');
 	const auditRefusalReason2 = ref('');
-	const auditRefusalImages = ref('');
-	const auditRefusalImages2 = ref('');
+	const auditRefusalImages = ref([]);
+	const auditRefusalImages2 = ref([]);
 	const approveRemark = ref('');
 	const approveRemark2 = ref('');
-	const approveImages = ref('');
-	const approveImages2 = ref('');
+	const approveImages = ref([]);
+	const approveImages2 = ref([]);
 	const publishOrderNo = ref('');
 
 	const returnImages = ref([]);
@@ -363,12 +368,22 @@
 			auditStatus.value = dataObj.auditStatus;
 			auditRefusalReason.value = dataObj.auditRefusalReason;
 			auditRefusalReason2.value = dataObj.auditRefusalReason2;
-			auditRefusalImages.value = dataObj.auditRefusalImages;
-			auditRefusalImages2.value = dataObj.auditRefusalImages2;
+			// auditRefusalImages.value = dataObj.auditRefusalImages;
+			// auditRefusalImages2.value = dataObj.auditRefusalImages2;
 			if (dataObj.returnImages) {
 				returnImages.value = dataObj.returnImages.split(',');
 			} else {
 				returnImages.value = [];
+			}
+			if (dataObj.auditRefusalImages) {
+				auditRefusalImages.value = dataObj.auditRefusalImages.split(',');
+			} else {
+				auditRefusalImages.value = [];
+			}
+			if (dataObj.auditRefusalImages2) {
+				auditRefusalImages2.value = dataObj.auditRefusalImages2.split(',');
+			} else {
+				auditRefusalImages2.value = [];
 			}
 
 			returnTrackingNumber.value = dataObj.returnTrackingNumber;
@@ -381,8 +396,16 @@
 			approveStatus.value = auditPageDTO.approveStatus;
 			approveRemark.value = auditPageDTO.approveRemark;
 			approveRemark2.value = auditPageDTO.approveRemark2;
-			approveImages.value = auditPageDTO.approveImages;
-			approveImages2.value = auditPageDTO.approveImages2;
+			if (auditPageDTO.approveImages) {
+				approveImages.value = auditPageDTO.approveImages.split(',');
+			} else {
+				approveImages.value = [];
+			}
+			if (auditPageDTO.approveImages2) {
+				approveImages2.value = auditPageDTO.approveImages2.split(',');
+			} else {
+				approveImages2.value = [];
+			}
 
 			consignCategoryApproveDTOList.value = beginApproveDTO.consignCategoryApproveDTOList;
 			userInfo.value = beginApproveDTO.userInfo;

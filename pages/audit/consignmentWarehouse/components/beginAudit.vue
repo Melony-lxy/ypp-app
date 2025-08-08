@@ -37,9 +37,9 @@
 						</view>
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
-							<!-- <view class="text-zdsc">*最多上传5张图片</view> -->
+							<view class="text-zdsc">*最多上传5张图片</view>
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="1" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
 						<view class="text-wlxx" style="margin-top: 30rpx;">添加备注补充(非必填)</view>
 						<textarea class="input-jjyy" v-model="approveRemark" placeholder="可以写点什么，比如为什么不合格～" />
 					</view>
@@ -102,7 +102,7 @@
 		}
 	};
 	const getUploadImg = (uploadedImgUrlList) => {
-		approveImages.value = uploadedImgUrlList[0];
+		approveImages.value = uploadedImgUrlList.join(',');
 	};
 	const changePop = (e) => {
 		if (!e.show) {

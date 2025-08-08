@@ -9,10 +9,10 @@
 					<view class="left">藏品数量</view>
 					<view class="right">{{ data.productQuantity }}{{getUnitByNumType(data.consecutiveNumType)}}</view>
 				</view>
-				<view class="fh-item">
+				<!-- <view class="fh-item">
 					<view class="left">最小确认数量</view>
 					<view class="right">{{ data.minimumConfirmationQuantity }}{{getUnitByNumType(data.consecutiveNumType)}}</view>
-				</view>
+				</view> -->
 				<view class="fh-item">
 					<view class="left">交易单价</view>
 					<view class="right">

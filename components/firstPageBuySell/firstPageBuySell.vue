@@ -45,7 +45,7 @@
 					</view>
 					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
 					<view class="view-trend-box">
-						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword">
+						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword(1)">
 							<view class="text-bq-tou">{{item?.tagName}}</view>
 							<view class="center-style" style="margin-top: 16rpx;">
 								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
@@ -58,7 +58,7 @@
 								</view>
 							</view>
 						</view>
-						<view @click="clickJumpGjbz">
+						<view @click="openPassword(2)">
 							<view class="text-bq-tou">国家宝藏(统一气象)</view>
 							<image class="image-gjbz" src="/static/images/firstIndex/gjbz-first.png"></image>
 						</view>
@@ -159,7 +159,13 @@
 									<text>{{ item.totalPrice }}</text>
 								</view>
 							</view>
-							<view class="view-user-row">
+							<view class="view-tag-box" v-if="item.labelInfos">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
+							</view>
+							<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
+							</view>
+							<view class=" view-user-row">
 								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
 								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
 							</view>
@@ -170,7 +176,7 @@
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpJsPan" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpCallback" />
 	</view>
 </template>
 
@@ -188,6 +194,7 @@
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
+	import { toast } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
 	const props = defineProps({
@@ -359,25 +366,30 @@
 
 	//寄售仓库
 	const ifPassword = ref(false);
+	const jsType = ref('');
 	const consignDayKList = ref([]);
-	const openPassword = () => {
+	const openPassword = (type) => {
 		if (!ifLogin.value) {
 			toast('请先登录');
 			return
 		}
+		jsType.value = type;
 		ifPassword.value = true;
 	}
+	const clickJumpCallback = () => {
+		if (jsType.value == 1) {
+			clickJumpJsPan();
+		} else if (jsType.value == 2) {
+			clickJumpGjbz();
+		}
+	}
 	const clickJumpJsPan = () => {
-		let item = consignDayKList.value[0];
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+			url: '/pages/consignmentWarehouse/secondTrend/secondTrend?consignCategoryId=1'
 		})
 	}
 	const clickJumpGjbz = () => {
-		uni.showToast({
-			icon: 'none',
-			title: '开发中，敬请期待'
-		})
+		toast('开发中敬请期待。。。')
 		// uni.navigateTo({
 		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
 		// });
@@ -1130,10 +1142,36 @@
 
 				.view-sp-box {
 					height: auto;
-					margin-bottom: 20rpx;
 					display: flex;
 					flex-direction: column;
 					position: relative;
+					padding-bottom: 20rpx;
+
+					.view-tag-box {
+						display: flex;
+						flex-wrap: wrap;
+						gap: 10rpx;
+						background: #FFFFFF;
+						padding: 16rpx 24rpx 0;
+						// border: 1rpx solid;
+					}
+
+					.text-tag-zx {
+						width: auto;
+						padding: 12rpx 14rpx;
+						background: #FFF7EF;
+						border-radius: 8rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						justify-content: center;
+						flex-wrap: nowrap;
+						font-weight: 400;
+						font-size: 22rpx;
+						color: #D38400;
+						line-height: 22rpx;
+					}
+
 
 					.view-image-cj {
 						width: 100%;
@@ -1189,7 +1227,7 @@
 
 					.text-box {
 						background: #FFFFFF;
-						padding: 24rpx 16rpx;
+						padding: 16rpx 24rpx 0;
 
 						.text-productname {
 							font-weight: 500;
@@ -1254,7 +1292,8 @@
 						align-items: center;
 						background: #FFFFFF;
 						border-radius: 0 0 12rpx 12rpx;
-						padding: 0 16rpx 24rpx;
+						padding: 16rpx 16rpx 24rpx;
+						// border: 1rpx solid;
 
 						.ima-avatar {
 							width: 36rpx;
@@ -1268,6 +1307,12 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
+
+							overflow: hidden;
+							text-overflow: ellipsis;
+							display: -webkit-box;
+							-webkit-line-clamp: 1;
+							-webkit-box-orient: vertical;
 						}
 					}
 				}

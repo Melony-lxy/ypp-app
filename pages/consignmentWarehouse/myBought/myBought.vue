@@ -87,10 +87,12 @@
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
 					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
-						<!-- <view class="view-button-box"> -->
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
 						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
+					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
+						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
+					</view> -->
 				</view>
 			</view>
 		</z-paging>
@@ -102,6 +104,11 @@
 			</view>
 			<view style="width: 100%; display: flex; justify-content: center;" v-if="orderSource=='008'">确定要取消该订单吗？</view>
 		</self-confirm>
+		<self-confirm ref="customConfirmCreatingQx" title="确认关闭" @sumitEvent="canclOrderCreatingCallBack">
+			<view>
+				确定要取关闭创建中的订单吗？
+			</view>
+		</self-confirm>
 		<!-- 支付 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="11" :price="payInfo.price" />
 	</view>
@@ -112,14 +119,14 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageBuyerOrderList, cancelOrder } from '@/api/order/order.js';
+	import { storageBuyerOrderList, cancelOrder, cancelSavingPurchaseOrder } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 
 	const orderSource = ref('');
 	const currentOrderCode = ref('');
 	const marginAmount = ref(0);
-	const customConfirmQx = ref(null);
+
 
 	const orderInfo_map = {
 		'001': 'bargainOrderInfoVO',
@@ -138,6 +145,7 @@
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
 		{ name: '关闭订单', code: 92, count: 0 },
+		// { name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);
@@ -180,6 +188,8 @@
 			url: '/pages/index'
 		})
 	}
+
+	const customConfirmQx = ref(null);
 	const cancleOrder = (source, item) => {
 		orderSource.value = source;
 		marginAmount.value = item.marginAmount
@@ -195,7 +205,23 @@
 			title: '订单已取消',
 			duration: 2000
 		})
-		// reLoadPage()	
+		pagingSold.value.reload()
+	}
+
+	const customConfirmCreatingQx = ref(null);
+	const cancleCreating = (orderCode) => {
+		currentOrderCode.value = orderCode
+		customConfirmCreatingQx.value.open();
+	}
+	const canclOrderCreatingCallBack = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await cancelSavingPurchaseOrder({ orderCode: currentOrderCode.value })
+		customConfirmCreatingQx.value.close()
+		uni.hideLoading()
+		uni.showToast({
+			title: '订单已关闭',
+			duration: 2000
+		})
 		pagingSold.value.reload()
 	}
 
@@ -204,7 +230,7 @@
 		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
 		let url = ''
-		if (orderStatus == 91 || orderStatus == 92) {
+		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
 			url = `/pages/order/abnormalOrder/index?${paramsUrl}`
 		} else {
 			url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`

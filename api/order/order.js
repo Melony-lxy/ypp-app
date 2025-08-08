@@ -160,6 +160,14 @@ export function cancelOrder(data) {
 		data: data
 	})
 }
+//取消正在创建寄售求购订单
+export function cancelSavingPurchaseOrder(data) {
+	return request({
+		url: '/order/order/cancelSavingPurchaseOrder',
+		method: 'post',
+		data: data
+	})
+}
 //卖家取消订单
 export function cancelSellerOrder(data) {
 	return request({
@@ -373,6 +381,62 @@ export function payWarehouseOrderAmount(data) {
 export function querySelfSystemMessage(data) {
 	return request({
 		url: '/order/order/querySelfSystemMessage',
+		method: 'post',
+		data: data
+	})
+}
+// 创建卖家寄售购物车
+export function createConsignSaleCart(params) {
+	return request({
+		url: '/order/cart/createConsignSaleCart',
+		method: 'post',
+		params
+	})
+}
+// 创建买家寄售购物车
+export function createConsignBuyCart(params) {
+	return request({
+		url: '/order/cart/createConsignBuyCart',
+		method: 'post',
+		params
+	})
+}
+// 锁定买家寄售购物车
+export function lockConsignBuyCart(data) {
+	return request({
+		url: '/order/cart/lockConsignBuyCart',
+		method: 'post',
+		data: data
+	})
+}
+// 锁定卖家寄售购物车
+export function lockConsignSellCart(data) {
+	return request({
+		url: '/order/cart/lockConsignSellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 通过卖家购物车创建寄售发布订单
+export function savePublishOrderBySellCart(data) {
+	return request({
+		url: '/order/cart/savePublishOrderBySellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 通过买家购物车创建寄售出售订单
+export function savePurchaseOrderByBuyCart(data) {
+	return request({
+		url: '/order/cart/savePurchaseOrderByBuyCart',
+		method: 'post',
+		data: data
+	})
+}
+// 外模块调用订单详情
+export function remoteOrderDetail(data) {
+	return request({
+		url: '/order/order/remoteOrderDetail',
 		method: 'post',
 		data: data
 	})

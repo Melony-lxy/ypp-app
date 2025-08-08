@@ -1,8 +1,13 @@
 <template>
 	<view class="view-second-trend">
 		<view class="view-first-header ">
-			<view class="view-title">{{tagName}}</view>
-			<view class="text-ysp">{{tradingStatusText}}</view>
+			<view class="view-title">{{productName}}</view>
+			<swiper style="width: 400rpx; height: 30rpx; margin-top: 10rpx;" :autoplay="true" interval="2000" :vertical="true">
+				<swiper-item v-for="(i,index) in 2">
+					<view v-if="index===0" class="text-ysp">{{tagName}}</view>
+					<view v-if="index===1" class="text-ysp">{{tradingStatusText}}</view>
+				</swiper-item>
+			</swiper>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
 		<view class="view-body">
@@ -69,7 +74,7 @@
 					<image src="/static/images/consignmentWarehouse/line-chart.png"></image>
 				</view>
 			</view>
-			<view class="view-charts" v-show="ifShowChart">
+			<view class="view-charts" v-if="ifShowChart">
 				<uc-charts :option="option" style="width: 100%; height: 100%;" />
 			</view>
 			<view class="view-nian-tou">
@@ -87,8 +92,8 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
@@ -105,7 +110,7 @@
 				</view>
 
 			</view>
-			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore">
+			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="dataList&&dataList.length>5">
 				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
 				<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 			</view>
@@ -129,29 +134,19 @@
 				</view>
 			</view>
 
-			<view class="view-black-title">龙蛇全同号详析</view>
+			<view class="view-black-title">{{productName}}详析</view>
 			<view class="view-jx">
-				“龙蛇全同号”指2024龙钞与2025蛇钞九位号码完全相同，理论概率仅亿分之一，属稀缺收藏珍品。其极致对称与“龙蛇相生”的吉祥寓意，赋予极高艺术价值与长期收藏潜力，备受藏家追捧。
+				{{contentDetail}}
 			</view>
-			<view class="view-black-title">独特定义与稀缺性</view>
-			<view class="text-td">特点1</view>
-			<view class="view-td">
-				“龙蛇全同号”指2024龙年与2025蛇年贺岁纪念钞的九位号码完全一致，是跨钞种的全同号搭配，理论出现概率仅亿分之一。两钞分别发行1亿张，独立编号使得这种匹配成为罕见的编号奇迹，极具独特性。
-			</view>
-			<view class="view-black-title">市场价值与文化寓意</view>
-			<view class="text-td">特点2</view>
-			<view class="view-td">
-				全同号因数字对称性在纪念钞市场中价值突出，而“龙蛇全同号”更融合了“龙蛇相生”“龙腾蛇舞”的传统文化吉祥象征，深受高端藏家和机构青睐，兼具艺术价值与收藏潜力。
-			</view>
-			<view class="view-black-title">收藏地位与潜力</view>
-			<view class="text-td">特点3</view>
-			<view class="view-td">
-				作为纪念钞领域的稀缺资源，每一对“龙蛇全同号”均属可遇不可求，其天然的匹配属性和文化内涵，使其成为象征极致对称与祥瑞的顶级藏品，长期投资价值显著。
+			<view v-for="(feature,featureIndex) in featureList">
+				<view class="view-black-title">{{feature.title}}</view>
+				<view class="text-td">{{feature.subTitle}}</view>
+				<view class="view-td">{{feature.content}}</view>
 			</view>
 		</view>
-		<view class="view-foot">
-			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublishPurchase"></image>
-			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublishSell"></image>
+		<view class="view-but-group">
+			<label class="label-white" @click="clickPublishPurchase()">我要买</label>
+			<label class="label-yellow" @click="clickPublishSell()">我要卖</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -181,6 +176,7 @@
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
+	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
 
 	//发布相关参数
 	const ifPurchase = ref(false);
@@ -190,6 +186,10 @@
 
 	const intervalTimer = ref(null);
 
+	const productName = ref('');
+	const contentDetail = ref('');
+	const featureList = ref([]);
+
 	const pagingSecondTrend = ref(null);
 	const dataList = ref([]);
 	const selectTab = ref(1);
@@ -197,7 +197,7 @@
 
 	const tradingStatusText = ref('');
 
-	const ifShowChart = ref(true);
+	const ifShowChart = ref(false);
 	const ifShowTradeMore = ref(false);
 
 	//密码校验
@@ -364,19 +364,6 @@
 		}
 	}
 
-	const clickAdd = () => {
-		nonePopRef.value.close();
-		pagingSecondTrend.value.scrollToBottom();
-	}
-	const clickPublishPurchase = () => {
-		ifPurchase.value = true;
-	}
-	const clickPublishSellClose = () => {
-		ifSell.value = false;
-	}
-	const clickPublishPurchaseClose = () => {
-		ifPurchase.value = false;
-	}
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
 		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
 			uni.showToast({ icon: 'none', title: '请先出售最高价' })
@@ -391,6 +378,35 @@
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/buySells/buySells?consecutiveType=${consecutiveType.value}&grailPublishStatisticDTO=${grailPublishStatisticDTO}&tagNameVo=${tagName.value}&productCategoryType=${productCategoryType}&consignCategoryId=${consignCategoryId.value}`
 		})
+	}
+
+
+	const clickWyBuy = () => {
+		// ifPurchase.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+		})
+
+	}
+	const clickWySell = () => {
+		// ifSell.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}`
+		})
+	}
+
+	const clickAdd = () => {
+		nonePopRef.value.close();
+		pagingSecondTrend.value.scrollToBottom();
+	}
+	const clickPublishPurchase = () => {
+		ifPurchase.value = true;
+	}
+	const clickPublishSellClose = () => {
+		ifSell.value = false;
+	}
+	const clickPublishPurchaseClose = () => {
+		ifPurchase.value = false;
 	}
 
 	const dealKlineOptions = (data) => {
@@ -628,6 +644,9 @@
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;
+				consecutiveType.value = Number(obj.consecutiveType || '');
+				tagName.value = obj.tagName || '';
+				productName.value = obj.productName || '';
 				unit.value = obj.unit;
 				allStock.value = obj.allStock || 2520;
 				purchasePct.value = obj.purchasePct;
@@ -752,11 +771,10 @@
 		})
 	})
 	onLoad((options) => {
-		consecutiveType.value = Number(options.consecutiveType || '');
-		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
+		contentDetail.value = getCollectionDetailById(consignCategoryId.value).content;
+		featureList.value = getCollectionDetailById(consignCategoryId.value).features;
 		uni.$on('getDataIndex', handleDataIndexChange)
-
 		queryList();
 	});
 	onUnload(() => {
@@ -813,17 +831,17 @@
 
 			.view-title {
 				font-weight: 500;
-				font-size: 34rpx;
+				font-size: 30rpx;
 				color: #2C2E3A;
-				line-height: 34rpx;
+				line-height: 30rpx;
 			}
 
 			.text-ysp {
 				font-weight: 400;
-				font-size: 26rpx;
+				font-size: 24rpx;
 				color: #ABABAB;
-				line-height: 26rpx;
-				margin-top: 10rpx;
+				line-height: 24rpx;
+				// margin-top: 10rpx;
 			}
 		}
 
@@ -921,12 +939,12 @@
 				display: flex;
 				align-items: flex-start;
 				margin: 20rpx 0 4rpx;
+				justify-content: space-between;
 
 				.view-zb-box {
 					display: flex;
 					justify-content: space-between;
 					margin-bottom: 24rpx;
-					margin-right: 36rpx;
 
 					.text-grey-title {
 						font-weight: 400;
@@ -1237,29 +1255,51 @@
 				font-size: 26rpx;
 				color: #656565;
 				line-height: 40rpx;
+				white-space: pre-wrap;
 			}
 		}
 
-		.view-foot {
+		.view-but-group {
+			display: flex;
 			flex-grow: 0;
 			flex-shrink: 0;
 			width: 100vw;
 			height: 172rpx;
-			padding-top: 32rpx;
 			background: #FFFFFF;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
 			display: flex;
-			justify-content: center;
+			justify-content: space-between;
+			padding: 30rpx 26rpx 0;
 
-			.image-button {
-				width: 368rpx;
-				height: 84rpx;
+			.label-white {
+				width: 300rpx;
+				height: 88rpx;
+				border-radius: 46rpx;
+				border: 2rpx solid #CCCBCF;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
 
-				&:last-child {
-					margin-left: -42rpx;
-				}
+			.label-yellow {
+				width: 300rpx;
+				height: 88rpx;
+				background: #FFC400;
+				border-radius: 46rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFFFFF;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
 			}
 		}
+
 
 		.view-none-pop {
 			width: 886rpx;
@@ -1322,5 +1362,6 @@
 				margin-top: 80rpx;
 			}
 		}
+
 	}
 </style>

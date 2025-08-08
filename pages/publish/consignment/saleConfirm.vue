@@ -1,0 +1,493 @@
+<template>
+	<view class="page-wym">
+		<view class="view-first-header ">
+			<view class="view-title">{{productName}}</view>
+			<view class="text-ysp">{{tagName}}</view>
+			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
+		</view>
+		<view class="view-body">
+			<view class="center-style">
+				<image class="image-sp" :src="productImageUrl"></image>
+				<view>
+					<view class="center-style">
+						<view class="text-yg-name">预估总价:</view>
+						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice?referenceTotalPrice:'--'}}</view>
+					</view>
+					<view class="text-jgbd">*所看信息会有波动，价格以最终价为准</view>
+				</view>
+			</view>
+			<view class="tab-box">
+				<view class="view-menu-little" v-for="(item, i) in subTabMenu" @click="tabChange(i)">
+					<text :class="currentTabIndex === i?'menu-select':'menu-unselect'">{{ item }}</text>
+					<view v-if="currentTabIndex === i" class="view-select-yellow"></view>
+				</view>
+			</view>
+			<view class="center-style">
+				<view class="view-shu-add">
+					<image :src="`/static/images/consignmentWarehouse/subtract${quantity<=1?'-none':''}.png`" @click="clickSubtract()"></image>
+					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
+					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
+				</view>
+				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
+				<label class="label-qd-yellow" @click="dealShuju()">查询</label>
+			</view>
+
+			<template v-if="sellList&&sellList.length>0">
+				<view class="text-csmx">出售明细</view>
+				<view class="view-user-hz" v-for="(item,index) in sellList">
+					<view class="between-style">
+						<view class="center-style">
+							<image class="image-avatar" :src="item.userAvatar"></image>
+							<view class="text-nc">{{item.nickName}}</view>
+						</view>
+						<view class="center-style">
+							<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;求购价</text>
+							<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
+						</view>
+					</view>
+					<view class="between-style" style="margin-top: 18rpx;">
+						<view></view>
+						<view class="center-style">
+							<text>如违约需赔付保证金:&nbsp;</text>
+							<text style="color: #FF5500">¥{{item.marginAmount}}</text>
+						</view>
+					</view>
+				</view>
+				<view class="view-jinggao">
+					<view class="text-jinggao">
+						*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+					</view>
+					<view class="text-jinggao">
+						1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+					</view>
+					<view class="text-jinggao">
+						2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+					</view>
+				</view>
+			</template>
+			<template v-else>
+				<view class="between-column-style" style="margin-top: 60rpx;" v-if="!ifFirst">
+					<image class="image-no-content" src="/static/images/consignmentWarehouse/no-content.png"></image>
+					<view class="text-wpp">{{currentTabIndex==0?'未匹配到藏品～':'未匹配到藏品，试试直接发布吧～'}}</view>
+				</view>
+			</template>
+		</view>
+		<view class="view-foot">
+			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell">确认出售</button>
+			<button v-if="currentTabIndex==1" :disabled="ifCanClick" class="label-sell">{{showText}}</button>
+		</view>
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
+	</view>
+</template>
+
+<script setup>
+	import { ref, reactive, onMounted } from 'vue';
+	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { createConsignSaleCart, createConsignBuyCart, lockConsignBuyCart, lockConsignSellCart, savePublishOrderBySellCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
+
+	const consignCategoryId = ref('');
+	const productName = ref('');
+	const productImageUrl = ref('');
+	const tagName = ref('');
+	const referenceTotalPrice = ref('');
+	const quantity = ref(1);
+	const limitPrice = ref('');
+	const orderQuantity = ref(0);
+	const publishQuantity = ref(0);
+
+	const sellList = ref([]);
+	const effectiveList = ref([]);
+	const ineffectiveList = ref([]);
+
+	const subTabMenu = ref(['市价单', '限价单'])
+	const currentTabIndex = ref(0)
+
+	const ifFirst = ref(true);
+
+	const ifCanClick = ref(true);
+	const showText = ref('确认出售');
+
+	const tabChange = (i) => {
+		if (currentTabIndex.value == i) return
+		currentTabIndex.value = i
+		if (currentTabIndex.value == 0) {
+			limitPrice.value = '';
+		}
+		if (currentTabIndex.value == 1) {
+			ifCanClick.value = true;
+		}
+		ifFirst.value = true;
+		referenceTotalPrice.value = 0;
+		orderQuantity.value = 0;
+		publishQuantity.value = 0;
+		sellList.value = [];
+	}
+
+	const clickBack = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+
+	const ifAddQuantityPop = ref(false)
+	const dealQuantityCallback = (count) => {
+		quantity.value = count
+	}
+	const clickAdd = () => {
+		quantity.value++;
+	};
+	const clickSubtract = () => {
+		if (quantity.value <= 1) {
+			return
+		}
+		quantity.value--;
+	};
+
+	const dealShuju = async () => {
+		if (currentTabIndex.value == 1) {
+			if (!limitPrice.value) {
+				uni.showToast({ icon: 'none', title: '请输入价格' })
+				return
+			}
+		};
+		try {
+			uni.showLoading({ title: '加载中' });
+			const params = {
+				consignCategoryId: consignCategoryId.value,
+				quantity: quantity.value,
+				...(limitPrice.value && { limitPrice: limitPrice.value })
+			};
+			const res = await createConsignSaleCart(params);
+			const { data: obj } = res;
+			if (obj) {
+				productName.value = obj.productName;
+				tagName.value = obj.tagName;
+				referenceTotalPrice.value = obj.referenceTotalPrice;
+				productImageUrl.value = obj.imageUrl;
+				sellList.value = obj.items || [];
+				if (currentTabIndex.value == 0) {
+					if (quantity.value > obj.orderQuantity && obj.orderQuantity > 0) {
+						quantity.value = obj.orderQuantity;
+					}
+				}
+				if (currentTabIndex.value == 1) {
+					ifCanClick.value = false;
+					if (quantity.value >= obj.orderQuantity) {
+						showText.value = '立即出售';
+					}
+				}
+			}
+		} catch (error) {
+			console.error('dealShuju error:', error);
+		} finally {
+			ifFirst.value = false;
+			uni.hideLoading();
+		}
+	};
+
+	onLoad((options) => {
+		consignCategoryId.value = options.consignCategoryId;
+		dealShuju();
+	})
+</script>
+
+<style scoped lang="scss">
+	.center-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.between-column-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.page-wym {
+		width: 100vw;
+		height: 100vh;
+		display: flex;
+		flex-direction: column;
+		font-family: PingFangSC, PingFang SC;
+		background: #FFFFFF;
+		overflow-y: hidden;
+
+		.view-first-header {
+			width: 100vw;
+			display: flex;
+			flex-direction: column;
+			padding: 108rpx 28rpx 30rpx 76rpx;
+			position: relative;
+
+			image {
+				width: 48rpx;
+				height: 48rpx;
+				position: absolute;
+				left: 16rpx;
+				top: 118rpx;
+			}
+
+			.view-title {
+				font-weight: 500;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+			}
+
+			.text-ysp {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 10rpx;
+			}
+
+		}
+
+
+		.view-body {
+			flex: 1;
+			width: 100vw;
+			padding: 0 28rpx;
+			overflow-y: auto;
+
+			.image-sp {
+				width: 88rpx;
+				height: 88rpx;
+				border-radius: 12rpx;
+				margin-right: 12rpx;
+			}
+
+			.text-yg-name {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #656565;
+				line-height: 26rpx;
+			}
+
+			.text-yg-zhi {
+				font-weight: bold;
+				font-size: 48rpx;
+				color: #FF5500;
+				line-height: 48rpx;
+			}
+
+			.text-jgbd {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 5rpx;
+			}
+
+			.tab-box {
+				display: flex;
+				align-items: end;
+				margin-top: 28rpx;
+				margin-bottom: 20rpx;
+				overflow-x: auto;
+
+				.view-menu-little {
+					display: flex;
+					height: 50rpx;
+					min-width: 68rpx;
+					margin-right: 68rpx;
+					position: relative;
+
+					.menu-select {
+						font-weight: 600;
+						font-size: 32rpx;
+						color: #2C2E3A;
+						line-height: 32rpx;
+					}
+
+					.menu-unselect {
+						font-weight: 600;
+						font-size: 30rpx;
+						color: #ABABAB;
+						line-height: 30rpx;
+					}
+
+					.view-select-yellow {
+						width: 68rpx;
+						height: 8rpx;
+						background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+						border-radius: 4rpx;
+						position: absolute;
+						bottom: 8rpx;
+					}
+				}
+
+			}
+
+			.view-shu-add {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				width: 280rpx;
+				height: 68rpx;
+				background: #F8F8F8;
+				// border: 1rpx solid;
+				border-radius: 12rpx;
+				padding: 0 8rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+
+				.text-shu {
+					flex: 1;
+					display: flex;
+					justify-content: center;
+				}
+
+				image {
+					width: 40rpx;
+					height: 40rpx;
+				}
+			}
+
+			.label-qd-yellow {
+				width: 90rpx;
+				height: 68rpx;
+				background: #FFF8E0;
+				border-radius: 12rpx;
+				font-weight: 600;
+				font-size: 28rpx;
+				color: #FFC400;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-left: 20rpx;
+			}
+
+
+			.view-xj {
+				width: 280rpx;
+				height: 68rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				margin-left: 24rpx;
+
+				::v-deep {
+					.input-placeholder {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
+						text-align: center;
+					}
+
+					.uni-input-input {
+						font-family: PingFangSC, PingFang SC;
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+						text-align: center;
+					}
+				}
+			}
+
+			.text-csmx {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+				margin-top: 40rpx;
+			}
+
+			.view-user-hz {
+				border-bottom: 1rpx solid #F3F3F3;
+				padding-bottom: 26rpx;
+				margin-top: 24rpx;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+
+				.image-avatar {
+					width: 36rpx;
+					height: 36rpx;
+					border-radius: 100%;
+					margin-right: 10rpx;
+				}
+
+				.text-nc {
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
+			}
+
+			.image-no-content {
+				width: 106rpx;
+				height: 138rpx;
+			}
+
+			.text-wpp {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+				margin-top: 20rpx;
+			}
+
+			.view-jinggao {
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				padding: 20rpx;
+				margin-bottom: 40rpx;
+
+				.text-jinggao {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 36rpx;
+				}
+			}
+
+		}
+
+		.view-foot {
+			width: 100vw;
+			height: 172rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+
+			.label-sell {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 694rpx;
+				height: 90rpx;
+				background: #00B0F9;
+				border-radius: 52rpx;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				margin: 24rpx auto 0;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
+			}
+		}
+	}
+</style>
