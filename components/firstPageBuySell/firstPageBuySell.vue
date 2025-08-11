@@ -234,41 +234,49 @@
 		[]
 	]);
 
+
 	const queryList = async (pageNo, pageSize) => {
-		const params = { pageNum: pageNo, pageSize: pageSize }
-		if (props.selfTabIndex == 0) params.orderStatus = 0
-		if (props.selfTabIndex == 2) {
-			if (currentSecondTabIndex.value == 0) {
-				params.orderSourceIds = ["002", "003", "004"]
-			} else if (currentSecondTabIndex.value == 1) {
-				params.orderSourceIds = ["001"]
-			}
-		}
-
-		let res = null;
-		if (props.selfTabIndex == 0) res = await myPublishList(params);
-		if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
-		if (props.selfTabIndex == 2) res = await finishedOrderDetail(params);
-
-		if (res.code == 200) {
-			const data = res.data
-			const list = data.rows || []
-			list.forEach(item => {
-				if (props.selfTabIndex == 0) {
-					item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-				} else if (props.selfTabIndex == 1) {
-					item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+		try {
+			const params = { pageNum: pageNo, pageSize: pageSize }
+			if (props.selfTabIndex == 0) params.orderStatus = 0
+			if (props.selfTabIndex == 2) {
+				if (currentSecondTabIndex.value == 0) {
+					params.orderSourceIds = ["002", "003", "004"]
+				} else if (currentSecondTabIndex.value == 1) {
+					params.orderSourceIds = ["001"]
 				}
-			})
-			await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
-			if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-				ifLoaded.value = true;
-				dealNextImage();
 			}
-		} else {
-			pagingBuySell.value.complete([])
+
+			let res = null;
+			if (props.selfTabIndex == 0) res = await myPublishList(params);
+			if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
+			if (props.selfTabIndex == 2) res = await finishedOrderDetail(params);
+
+			if (res.code == 200) {
+				const data = res.data
+				const list = data.rows || []
+				list.forEach(item => {
+					if (props.selfTabIndex == 0) {
+						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+					} else if (props.selfTabIndex == 1) {
+						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+					}
+				})
+				await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
+				if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
+					ifLoaded.value = true;
+					dealNextImage();
+				}
+			} else {
+				pagingBuySell.value.complete([])
+			}
+		} catch (error) {
+			console.error('查询列表失败:', error);
+			// 发生错误时，清空列表并显示错误状态
+			pagingBuySell.value.complete([]);
 		}
 	}
+
 	const pullMethod = () => {
 		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
 			bigColumnList.value = [
@@ -277,6 +285,9 @@
 			];
 			leftColumnListSize.value = 0;
 			rightColumnListSize.value = 0;
+		}
+		if (props.selfTabIndex == 0) {
+			initData();
 		}
 	}
 	//计算瀑布流高度并分配图片
