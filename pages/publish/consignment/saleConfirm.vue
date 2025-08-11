@@ -57,11 +57,15 @@
 					<view class="text-jinggao">
 						*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
 					</view>
-					<view class="text-jinggao">
+					<view class="text-jinggao" v-if="ifExtend">
 						1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
 					</view>
-					<view class="text-jinggao">
+					<view class="text-jinggao" v-if="ifExtend">
 						2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+					</view>
+					<view class="center-style view-zk" v-if="!ifExtend" @click="ifExtend=true">
+						<text>展开</text>
+						<image class="image-zk" src="/static/images/first/zhankai_brown.png"></image>
 					</view>
 				</view>
 			</template>
@@ -71,12 +75,22 @@
 					<view class="text-wpp">{{currentTabIndex==0?'未匹配到藏品～':'未匹配到藏品，试试直接发布吧～'}}</view>
 				</view>
 			</template>
+			<view class="view-ppbf" v-if="currentTabIndex==1&&Number(publishQuantity)>0">
+				<view class="center-style">
+					<image class="image-yh" src="/static/images/consignmentWarehouse/yihuo.png"></image>
+					<view class="text-fbb">另外{{publishQuantity}}对试试直接发布藏品吧～</view>
+				</view>
+				<view class="text-gjptgz">
+					根据平台规则，您的限价单({{limitPrice}}元)需优先与符合条件的现有发布完成交易后，方可发布藏品。
+				</view>
+			</view>
 		</view>
 		<view class="view-foot">
-			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell">确认出售</button>
-			<button v-if="currentTabIndex==1" :disabled="ifCanClick" class="label-sell">{{showText}}</button>
+			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell" @click="ifPublishAndSell=true">确认出售</button>
+			<button v-if="currentTabIndex==1" :disabled="ifNotClick" class="label-sell" @click="ifPublishAndSell=true">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
+		<publishAndSell v-if="ifPublishAndSell" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
 	</view>
 </template>
 
@@ -85,6 +99,7 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { createConsignSaleCart, createConsignBuyCart, lockConsignBuyCart, lockConsignSellCart, savePublishOrderBySellCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
 	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
+	import publishAndSell from '@/components/publish/publishAndSell.vue';
 
 	const consignCategoryId = ref('');
 	const productName = ref('');
@@ -97,16 +112,16 @@
 	const publishQuantity = ref(0);
 
 	const sellList = ref([]);
-	const effectiveList = ref([]);
-	const ineffectiveList = ref([]);
 
 	const subTabMenu = ref(['市价单', '限价单'])
-	const currentTabIndex = ref(0)
+	const currentTabIndex = ref(1)
 
 	const ifFirst = ref(true);
-
-	const ifCanClick = ref(true);
+	const ifNotClick = ref(true);
 	const showText = ref('确认出售');
+	const ifExtend = ref(false);
+
+	const ifPublishAndSell = ref(false);
 
 	const tabChange = (i) => {
 		if (currentTabIndex.value == i) return
@@ -115,7 +130,7 @@
 			limitPrice.value = '';
 		}
 		if (currentTabIndex.value == 1) {
-			ifCanClick.value = true;
+			ifNotClick.value = true;
 		}
 		ifFirst.value = true;
 		referenceTotalPrice.value = 0;
@@ -157,22 +172,51 @@
 				...(limitPrice.value && { limitPrice: limitPrice.value })
 			};
 			const res = await createConsignSaleCart(params);
+			//************************
+			//1.市价单 无
+			// res.data.orderQuantity = 0;
+			// res.data.items = [];
+			//2.市价单 等于搜索
+			// res.data.orderQuantity = 10;
+			//3.市价单 大于搜索
+			// res.data.orderQuantity = 5;
+			// res.data.items=res.data.items.slice(0,5);
+
+			//1.限价单 无
+			// res.data.orderQuantity = 0;
+			// res.data.publishQuantity = 10;
+			// res.data.items = [];
+			//2.限价单 等于搜索
+			// res.data.orderQuantity = 10;
+			// res.data.publishQuantity = 0;
+			//3.限价单 大于搜索
+			res.data.orderQuantity = 5;
+			res.data.publishQuantity = 5;
+			res.data.items = res.data.items.slice(0, 5);
+			//************************
 			const { data: obj } = res;
 			if (obj) {
 				productName.value = obj.productName;
 				tagName.value = obj.tagName;
 				referenceTotalPrice.value = obj.referenceTotalPrice;
 				productImageUrl.value = obj.imageUrl;
+				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
 				if (currentTabIndex.value == 0) {
-					if (quantity.value > obj.orderQuantity && obj.orderQuantity > 0) {
+					publishQuantity.value = 0;
+					if (Number(quantity.value) > Number(obj.orderQuantity) && Number(obj.orderQuantity) > 0) {
 						quantity.value = obj.orderQuantity;
 					}
 				}
 				if (currentTabIndex.value == 1) {
-					ifCanClick.value = false;
-					if (quantity.value >= obj.orderQuantity) {
+					ifNotClick.value = false;
+					publishQuantity.value = obj.publishQuantity;
+					if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) === 0) {
 						showText.value = '立即出售';
+					} else if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) > 0) {
+						showText.value = '确认出售并发布';
+					} else if (Number(obj.orderQuantity) === 0 && Number(obj.publishQuantity) > 0) {
+						showText.value = '立即发布';
 					}
 				}
 			}
@@ -187,6 +231,7 @@
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
 		dealShuju();
+		ifPublishAndSell.value = true;
 	})
 </script>
 
@@ -446,7 +491,8 @@
 				background: #F8F8F8;
 				border-radius: 12rpx;
 				padding: 20rpx;
-				margin-bottom: 40rpx;
+				margin-bottom: 20rpx;
+				position: relative;
 
 				.text-jinggao {
 					font-weight: 400;
@@ -454,7 +500,53 @@
 					color: #ABABAB;
 					line-height: 36rpx;
 				}
+
+				.view-zk {
+					position: absolute;
+					right: 20rpx;
+					top: 62rpx;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+
+					.image-zk {
+						width: 24rpx;
+						height: 16rpx;
+						margin-left: 6rpx;
+					}
+				}
+
 			}
+
+			.view-ppbf {
+				margin: 0 0 20rpx;
+				padding: 20rpx;
+				background: #FFF8E0;
+				border-radius: 12rpx;
+
+				.image-yh {
+					width: 52rpx;
+					height: 56rpx;
+					margin-right: 8rpx;
+				}
+
+				.text-fbb {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 40rpx;
+				}
+
+				.text-gjptgz {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #BF7D2B;
+					line-height: 36rpx;
+					margin-top: 10rpx;
+				}
+			}
+
 
 		}
 
