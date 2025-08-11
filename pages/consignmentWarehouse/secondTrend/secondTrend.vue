@@ -54,21 +54,24 @@
 			</view>
 			<view style="width: 100vw; height: 20rpx; background: #F8F8F8;"></view>
 			<view class="view-tab-little-box">
-				<view class="tab-column text-unselect">
-					分时
-				</view>
-				<view class="tab-column" :class="selectTab===1?'text-select':'text-unselect'">
-					日K
-					<view v-if="selectTab===1" class="view-select-yellow"></view>
-				</view>
-				<!-- <view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
-					周K
-					<view v-if="selectTab===2" class="view-select-yellow"></view>
-				</view>
-				<view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
-					月K
-					<view v-if="selectTab===2" class="view-select-yellow"></view>
-				</view> -->
+				<template v-if="ifShowChart">
+					<view class="tab-column text-unselect">
+						分时
+					</view>
+					<view class="tab-column" :class="selectTab===1?'text-select':'text-unselect'">
+						日K
+						<view v-if="selectTab===1" class="view-select-yellow"></view>
+					</view>
+					<!-- <view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
+						周K
+						<view v-if="selectTab===2" class="view-select-yellow"></view>
+					</view>
+					<view class="tab-column" :class="selectTab===2?'text-select':'text-unselect'" @click="checkTab(2)">
+						月K
+						<view v-if="selectTab===2" class="view-select-yellow"></view>
+					</view> -->
+				</template>
+
 				<view class="view-kg" @click="ifShowChart=!ifShowChart">
 					<text>{{ifShowChart?'隐藏':'开启'}}</text>
 					<image src="/static/images/consignmentWarehouse/line-chart.png"></image>
@@ -92,8 +95,8 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
+				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
@@ -962,15 +965,16 @@
 				flex-direction: row;
 				align-items: center;
 				padding-left: 30rpx;
-				padding-top: 20rpx;
 				border-bottom: 1rpx solid #D8D8D8;
 				position: relative;
+				height: 70rpx;
+				// border: 1rpx solid;
 
 				.tab-column {
 					display: flex;
 					flex-direction: column;
 					width: 70rpx;
-					height: 48rpx;
+					height: 40rpx;
 					margin-right: 60rpx;
 					align-items: center;
 					justify-content: space-between;
@@ -1006,7 +1010,7 @@
 
 					font-weight: 400;
 					font-size: 22rpx;
-					color: #ABABAB;
+					color: #2C2E3A;
 					line-height: 22rpx;
 
 					image {

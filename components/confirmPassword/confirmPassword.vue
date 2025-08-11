@@ -68,45 +68,54 @@
 			}
 		})
 	}
-	onMounted(() => {
-		console.log("111: ");
-		uni.showLoading({
-			title: '校验中'
-		});
-		//1=登录;2=未登录有密码｜登陆过期了；3=未登录无密码
-		hasLogin().then(res => {
-			console.log("res: " + JSON.stringify(res));
-			if (res.data == 1) {
 
-			} else if (res.data == 2) {
-				popRejectRef.value.open();
-			} else if (res.data == 3) {
-				uni.navigateTo({
-					url: '/pages/audit/consignmentWarehouse/changePassword/changePassword'
-				})
+	onMounted(async () => {
+		try {
+			console.log("111: ");
+			uni.showLoading({ title: '校验中' });
+			//1=登录;2=未登录有密码｜登陆过期了；3=未登录无密码
+			const res = await hasLogin();
+			console.log("res: " + JSON.stringify(res));
+			if (res.code == 200) {
+				if (res.data == 1) {
+					// 已登录状态，可以添加相应的处理逻辑
+				} else if (res.data == 2) {
+					popRejectRef.value.open();
+				} else if (res.data == 3) {
+					uni.navigateTo({
+						url: '/pages/audit/consignmentWarehouse/changePassword/changePassword'
+					})
+				}
 			}
-		}).catch((error) => {
+		} catch (error) {
+			console.error('登录校验失败:', error);
 			emit('close');
-		}).finally(() => {
+		} finally {
 			uni.hideLoading();
-		})
+		}
 	})
 	onLoad(() => {
 
 	})
-	onShow(() => {
-		hasLogin().then(res => {
+
+	onShow(async () => {
+		try {
+			const res = await hasLogin();
 			console.log("res: " + JSON.stringify(res));
-			if (res.data == 1) {
-				emit('callSuccess');
-				emit('close');
-				disable.value = false;
-			} else if (res.data == 2) {
-				disable.value = false;
-			} else if (res.data == 3) {
-				disable.value = true;
+			if (res.code == 200) {
+				if (res.data == 1) {
+					emit('callSuccess');
+					emit('close');
+					disable.value = false;
+				} else if (res.data == 2) {
+					disable.value = false;
+				} else if (res.data == 3) {
+					disable.value = true;
+				}
 			}
-		})
+		} catch (error) {
+			console.error('登录校验失败:', error);
+		}
 	})
 </script>
 
