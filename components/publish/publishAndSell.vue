@@ -251,7 +251,6 @@
 			objBody.value.consignSellCartId = props.consignmentCartId;
 			// 调用发布接口
 			const res = await savePublishOrderBySellCart(objBody.value);
-			console.log("res: " + JSON.stringify(res));
 
 			// 关闭弹窗
 			purchaseRef.value.close();
@@ -321,7 +320,6 @@
 			}
 
 			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
-			console.log(djsVo.value);
 		}
 	}
 

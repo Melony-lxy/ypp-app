@@ -33,7 +33,7 @@
 			</view>
 
 			<template v-if="sellList&&sellList.length>0">
-				<view class="text-csmx">出售明细</view>
+				<view class="text-csmx">购买明细</view>
 				<view class="view-user-hz" v-for="(item,index) in sellList">
 					<view class="between-style">
 						<view class="center-style">
@@ -86,7 +86,7 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell" @click="ifPublishAndSell=true">确认出售</button>
+			<button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell" @click="ifPublishAndSell=true">确认购买</button>
 			<button v-if="currentTabIndex==1" :disabled="ifNotClick" class="label-sell" @click="ifPublishAndSell=true">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
@@ -215,7 +215,7 @@
 					ifNotClick.value = false;
 					publishQuantity.value = obj.publishQuantity;
 					if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) === 0) {
-						showText.value = '立即购买售';
+						showText.value = '立即购买';
 					} else if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) > 0) {
 						showText.value = '确认购买并发布';
 					} else if (Number(obj.orderQuantity) === 0 && Number(obj.publishQuantity) > 0) {
@@ -234,7 +234,7 @@
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
 		dealShuju();
-		// ifPublishAndSell.value = true;
+		ifPublishAndSell.value = true;
 	})
 </script>
 

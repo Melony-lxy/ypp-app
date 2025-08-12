@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @onRefresh="pullMethod">
+		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @onRefresh="pullMethod" @scroll="scrollMethod">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -182,7 +182,7 @@
 
 <script setup>
 	import { ref, onMounted, watch, nextTick, computed, getCurrentInstance } from 'vue';
-	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onUnload, onTabItemTap, onHide } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js';
@@ -201,6 +201,10 @@
 		selfTabIndex: {
 			type: Number,
 			default: 0,
+		},
+		currentTabIndex: {
+			type: Number,
+			default: 0,
 		}
 	});
 
@@ -213,6 +217,10 @@
 
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifFirstOnload = ref(true);
+
+	//回顶部相关
+	const ifHide = ref(false);
+	const ifCanTop = ref(false);
 
 	const subSecondTabMenu = ref(['发布成交', '配号成交']);
 	const currentSecondTabIndex = ref(0);
@@ -288,6 +296,16 @@
 		}
 		if (props.selfTabIndex == 0) {
 			initData();
+		}
+	}
+	const scrollMethod = (e) => {
+		if (Number(e.detail.scrollTop) > 500 && !ifCanTop.value) {
+			ifCanTop.value = true;
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
+		}
+		if (Number(e.detail.scrollTop) < 500 && ifCanTop.value) {
+			ifCanTop.value = false;
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
 		}
 	}
 	//计算瀑布流高度并分配图片
@@ -497,9 +515,28 @@
 			popTypeLoong.value = 'bigPan';
 			ifLoongSnakeSelect.value = true;
 		}
-
 	}
 
+
+	onTabItemTap((e) => {
+		if (props.currentTabIndex == props.selfTabIndex) {
+			if (!ifHide.value) {
+				if (ifCanTop.value) {
+					ifCanTop.value = false;
+					pagingBuySell.value.scrollToTop();
+					uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
+				}
+			} else {
+				ifHide.value = false;
+			}
+		}
+	})
+
+	onHide(() => {
+		if (props.currentTabIndex == props.selfTabIndex) {
+			ifHide.value = true;
+		}
+	})
 
 	const getHello = () => {
 		const date = new Date();
@@ -554,7 +591,6 @@
 		platform.value = systemInfo.platform;
 		screenWidth.value = systemInfo.screenWidth;
 		screenHeight.value = systemInfo.screenHeight;
-		initData();
 	})
 	onShow(() => {
 		initData();
@@ -564,7 +600,15 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	// defineExpose({ setReload, setDoLoadMore, setClear })
+
+	const setCanTop = () => {
+		if (ifCanTop.value) {
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
+		} else {
+			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
+		}
+	}
+	defineExpose({ setCanTop })
 </script>
 
 <style lang="scss" scoped>
@@ -597,7 +641,6 @@
 			border-top: 2rpx solid rgba(171, 171, 171, 0.2);
 			border-bottom: 2rpx solid rgba(171, 171, 171, 0.2);
 			column-gap: 40rpx;
-			// background: #F8F8F8;
 			background: #FFFFFF;
 
 			.text-munu-select {
@@ -699,7 +742,6 @@
 							white-space: nowrap;
 						}
 					}
-
 				}
 
 				.image-enter {
@@ -729,7 +771,6 @@
 						color: #FFE000;
 						line-height: 26rpx;
 					}
-
 				}
 
 				.text-jssc {
@@ -891,7 +932,6 @@
 					width: 192rpx;
 					position: relative;
 
-
 					&.active:after {
 						content: '最新';
 						width: 72rpx;
@@ -901,12 +941,10 @@
 						display: flex;
 						align-items: center;
 						justify-content: center;
-
 						font-weight: 600;
 						font-size: 22rpx;
 						color: #FFFFFF;
 						line-height: 22rpx;
-
 						position: absolute;
 						left: 20rpx;
 						top: 0rpx;
@@ -924,7 +962,6 @@
 						font-size: 28rpx;
 						color: #2C2E3A;
 						line-height: 36rpx;
-
 						display: -webkit-box;
 						-webkit-box-orient: vertical;
 						-webkit-line-clamp: 2;
@@ -932,7 +969,6 @@
 						text-overflow: ellipsis;
 						word-break: break-all;
 					}
-
 				}
 			}
 
@@ -942,12 +978,8 @@
 				display: flex;
 				align-items: center;
 				overflow-x: auto;
-
-
 			}
 		}
-
-
 
 		.deal-info-header {
 			display: flex;
@@ -985,7 +1017,6 @@
 			.item-row {
 				padding: 24rpx 0;
 				border-bottom: 1px solid #F3F3F3;
-				// border: 1rpx solid;
 
 				&:last-child {
 					border-bottom: none;
@@ -998,7 +1029,6 @@
 					border-radius: 8rpx;
 					padding: 0 8rpx;
 					margin-top: 16rpx;
-
 					display: flex;
 					align-items: center;
 					overflow: hidden;
@@ -1012,7 +1042,6 @@
 				}
 
 				.text-tag-zx {
-					// height: 46rpx;
 					width: auto;
 					padding: 12rpx 14rpx;
 					background: #FFF7EF;
@@ -1033,7 +1062,6 @@
 					font-size: 26rpx;
 					color: #ABABAB;
 					line-height: 26rpx;
-
 					white-space: nowrap;
 					overflow: hidden;
 					text-overflow: ellipsis;
@@ -1045,7 +1073,6 @@
 				.view-hang-little {
 					height: 40rpx;
 					display: block;
-
 					white-space: nowrap;
 					overflow: hidden;
 					text-overflow: ellipsis;
@@ -1058,7 +1085,6 @@
 					font-size: 26rpx;
 					color: #BF7D2B;
 					line-height: 26rpx;
-					// min-width: 0;
 				}
 
 				.crownNumbers {
@@ -1066,7 +1092,6 @@
 					font-size: 26rpx;
 					color: #ABABAB;
 					line-height: 26rpx;
-					// min-width: 0;
 				}
 
 				.view-time {
@@ -1079,9 +1104,7 @@
 
 				.top-info {
 					display: flex;
-					// justify-content: space-between;
 					align-items: center;
-					// border: 1rpx solid;
 
 					.view-name {
 						display: flex;
@@ -1131,7 +1154,6 @@
 					border-radius: 6rpx;
 					text-align: center;
 					vertical-align: middle;
-					// margin: -4rpx 0 0 6rpx;
 				}
 
 				.sales-icon {
@@ -1164,7 +1186,6 @@
 						gap: 10rpx;
 						background: #FFFFFF;
 						padding: 16rpx 24rpx 0;
-						// border: 1rpx solid;
 					}
 
 					.text-tag-zx {
@@ -1200,7 +1221,6 @@
 							background: #FFFFFF;
 						}
 					}
-
 
 					.chao-mark {
 						height: 34rpx;
@@ -1304,7 +1324,6 @@
 						background: #FFFFFF;
 						border-radius: 0 0 12rpx 12rpx;
 						padding: 16rpx 16rpx 24rpx;
-						// border: 1rpx solid;
 
 						.ima-avatar {
 							width: 36rpx;
@@ -1318,7 +1337,6 @@
 							font-size: 24rpx;
 							color: #ABABAB;
 							line-height: 24rpx;
-
 							overflow: hidden;
 							text-overflow: ellipsis;
 							display: -webkit-box;
@@ -1329,6 +1347,5 @@
 				}
 			}
 		}
-
 	}
 </style>

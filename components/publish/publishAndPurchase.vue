@@ -22,12 +22,12 @@
 									<view class="text-ss-zhi"><text style="font-size: 32rpx;">¥</text>{{actualTotalPrice?actualTotalPrice:'--'}}</view>
 									<view class="text-yg">&nbsp;&nbsp;预估总价:¥{{referenceTotalPrice}}</view>
 								</view>
-								<view class="text-cs-dui">出售：{{orderQuantity}}{{unit}}</view>
+								<view class="text-cs-dui">购买：{{orderQuantity}}{{unit}}</view>
 							</view>
 						</view>
 						<template v-if="effectiveList&&effectiveList.length>0">
 							<view class="center-style" style="margin-top: 40rpx;">
-								<view class="text-csmx">出售明细</view>
+								<view class="text-csmx">购买明细</view>
 								<view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view>
 							</view>
 							<view class="view-user-hz" v-for="(item,index) in effectiveList">
@@ -67,10 +67,10 @@
 						</template>
 						<view v-else class="shu-center-style">
 							<image class="image-weiqu" src="/static/images/consignmentWarehouse/weiqu.png"></image>
-							<view class="text-bqzcs">藏品已被别人抢先出售了</view>
+							<view class="text-bqzcs">藏品已被别人抢先购买了</view>
 						</view>
 						<template v-if="ineffectiveList&&ineffectiveList.length>0">
-							<view class="text-ysx">已失效(以下藏品已被别人抢先出售了)</view>
+							<view class="text-ysx">已失效(以下藏品已被别人抢先购买了)</view>
 							<view class="view-user-hz " v-for="(item,index) in ineffectiveList">
 								<view class="between-style through-style" style="position: relative;">
 									<view class="center-style">
@@ -97,7 +97,7 @@
 					</view>
 					<template v-if="Number(publishQuantity)>0">
 						<view class="view-sp-box">
-							<view class="view-tou-name">发布出售详情</view>
+							<view class="view-tou-name">发布购买详情</view>
 							<view class="between-style style-line" style="margin-top: 28rpx;">
 								<view>商品名称</view>
 								<view class="text-grey">{{productName}}</view>
@@ -112,13 +112,13 @@
 							</view>
 							<view class="between-style style-line">
 								<view class="center-style">
-									<view>出售数量</view>
-									<view class="text-grey">&nbsp;可出售:{{inventoryCount}}{{unit}}</view>
+									<view>购买数量</view>
+									<view class="text-grey">&nbsp;可购买:{{inventoryCount}}{{unit}}</view>
 								</view>
 								<view class="text-little-black">{{publishQuantity}}{{unit}}</view>
 							</view>
 							<view class="between-style style-line">
-								<view>最小出售数量</view>
+								<view>最小购买数量</view>
 								<view class="text-little-black">1{{unit}}</view>
 							</view>
 							<view class="between-style style-line">
@@ -169,6 +169,35 @@
 				</view>
 			</view>
 		</uni-popup>
+		<uni-popup ref="waitRef" type="center" :is-mask-click="false">
+			<view class="view-wait">
+				<view class="text-ddfbz">订单发布生成中</view>
+				<view class="text-nxdd">请您耐心等待</view>
+				<view class="center-style" style="margin-top: 50rpx;">
+					<image class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
+					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/dui_hao.png"></image> -->
+					<view class="text-dd-name">订单状态生成中</view>
+					<view class="text-gmzj">购买总价:¥100</view>
+				</view>
+				<view class="view-yy">
+					这里写订单没有生成的原因
+				</view>
+				<view class="center-style" style="margin-top: 30rpx;">
+					<image class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
+					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/cuo_hao.png"></image> -->
+					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/gantan_hao.png"></image> -->
+					<view class="text-dd-name">发布求购生成中</view>
+					<view class="text-gmzj">保证金:¥20</view>
+				</view>
+				<view class="view-yy">
+					*订单创建失败，关联发布已暂停
+				</view>
+				<view class="between-style">
+					<button class="btn-all button-white">取消</button>
+					<button class="btn-all button-yellow">重新购买</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -183,6 +212,8 @@
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
 	const validityType = ref(0);
+
+	const waitRef = ref(null);
 
 	const ifAntiShake = ref(false);
 
@@ -251,7 +282,6 @@
 			objBody.value.consignBuyCartId = props.consignmentCartId;
 			// 调用发布接口
 			const res = await savePurchaseOrderByBuyCart(objBody.value);
-			console.log("res: " + JSON.stringify(res));
 
 			// 关闭弹窗
 			purchaseRef.value.close();
@@ -280,7 +310,8 @@
 	}
 
 	onMounted(() => {
-		purchaseRef.value.open();
+		// purchaseRef.value.open();
+		waitRef.value.open();
 	})
 
 	const dealCsh = async () => {
@@ -321,7 +352,6 @@
 			}
 
 			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
-			console.log(djsVo.value);
 		}
 	}
 
@@ -813,6 +843,107 @@
 				}
 			}
 
+		}
+
+		.view-wait {
+			width: 654rpx;
+			height: 574rpx;
+			padding: 50rpx 34rpx;
+			border-radius: 16rpx;
+			background: url('/static/images/consignWait/wait_background.png');
+			background-repeat: no-repeat;
+			background-size: contain;
+
+			.text-ddfbz {
+				font-weight: 600;
+				font-size: 40rpx;
+				color: #2C2E3A;
+				line-height: 62rpx;
+			}
+
+			.text-nxdd {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #ABABAB;
+				line-height: 30rpx;
+				margin-top: 8rpx;
+			}
+
+			.image-wait {
+				width: 32rpx;
+				height: 32rpx;
+				animation: rotate 2s linear infinite;
+
+				@keyframes rotate {
+					from {
+						transform: rotate(0deg);
+					}
+
+					to {
+						transform: rotate(360deg);
+					}
+				}
+			}
+
+			.text-dd-name {
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 32rpx;
+				margin-left: 20rpx;
+				margin-right: 12rpx;
+			}
+
+			.view-yy {
+				height: 30rpx;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #FF5500;
+				line-height: 28rpx;
+				margin-top: 16rpx;
+				margin-left: 56rpx;
+			}
+
+			.text-gmzj {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+			}
+
+			.btn-all {
+				width: 284rpx;
+				height: 84rpx;
+				border-radius: 50rpx;
+				font-weight: 600;
+				font-size: 30rpx;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-top: 50rpx;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			.button-white {
+				background: #FFFFFF;
+				border: 2rpx solid #D8D8D8;
+				color: #2C2E3A;
+			}
+
+			.button-yellow {
+				background: #FFC400;
+				color: #FFFFFF;
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
+			}
 		}
 	}
 </style>
