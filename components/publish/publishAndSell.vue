@@ -113,7 +113,7 @@
 							<view class="between-style style-line">
 								<view class="center-style">
 									<view>出售数量</view>
-									<view class="text-grey">&nbsp;可出售:12{{unit}}</view>
+									<view class="text-grey">&nbsp;可出售:{{inventoryCount}}{{unit}}</view>
 								</view>
 								<view class="text-little-black">{{publishQuantity}}{{unit}}</view>
 							</view>
@@ -151,7 +151,7 @@
 								</view>
 							</view>
 						</view>
-						<view class="center-style" style="margin: 32rpx 28rpx 0;">
+						<view class="center-style" style="margin: 32rpx 28rpx 32rpx;">
 							<image class="image-duihao" @click="objBody.agreeDeal=!objBody.agreeDeal" :src="objBody.agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 							<view class="gou-grey">同意</view>
 							<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
@@ -160,7 +160,12 @@
 
 				</view>
 				<view class="view-foot">
-					<button class="label-sell">{{showText}}</button>
+					<view class="center-style" style="justify-content: center; margin-bottom: 16rpx;" v-if="Number(orderQuantity) > 0">
+						<image class="image-clock" src="/static/images/order/clock.png"></image>
+						<text class="text-sysj">生成订单剩余时间:</text>
+						<uni-countdown :show-day="false" :hour="djsVo?.h" :minute="djsVo?.m" :second="djsVo?.s" />
+					</view>
+					<button class="label-sell" @click="clickPublish">{{showText}}</button>
 				</view>
 			</view>
 		</uni-popup>
@@ -172,6 +177,8 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { consignSalePublish } from '@/api/publish/publish.js';
 	import { lockConsignSellCart, savePublishOrderBySellCart } from '@/api/order/order.js';
+	import { queryUserFloatStock } from '@/api/publish/publish.js';
+	import { diffTime } from '@/utils/common.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
@@ -180,7 +187,11 @@
 	const ifAntiShake = ref(false);
 
 	const showText = ref('');
-	const objBody = ref({});
+	const objBody = ref({
+		consignSellCartId: '',
+		validityPeriodUnit: 1, //代表天
+		validityPeriod: '0', //代表多少天
+	});
 	const ifExtend = ref(false);
 
 	const productName = ref('');
@@ -193,13 +204,21 @@
 	const totalSellingPrice = ref('');
 	const publishQuantity = ref('');
 	const orderQuantity = ref('');
+	const inventoryCount = ref('');
+	const limitPrice = ref('');
 	const effectiveList = ref([]);
 	const ineffectiveList = ref([]);
+
+	const djsVo = ref(null);
 
 
 	const props = defineProps({
 		consignCategoryId: {
-			type: Number,
+			type: String,
+			default: 0
+		},
+		consignmentCartId: {
+			type: String,
 			default: 0
 		}
 	});
@@ -229,11 +248,9 @@
 		try {
 			// 显示加载状态
 			uni.showLoading({ title: '发布中...' });
-			console.log("objBody.value: " + JSON.stringify(objBody.value));
-			const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeDeal } = objBody.value;
-
+			objBody.value.consignSellCartId = props.consignmentCartId;
 			// 调用发布接口
-			const res = await consignSalePublish(objBody.value);
+			const res = await savePublishOrderBySellCart(objBody.value);
 			console.log("res: " + JSON.stringify(res));
 
 			// 关闭弹窗
@@ -266,30 +283,50 @@
 		purchaseRef.value.open();
 	})
 
+	const dealCsh = async () => {
+		queryUserFloatStock({
+			consignCategoryId: props.consignCategoryId
+		}).then(res => {
+			inventoryCount.value = res.data.remainingStock;
+		})
+		const resLock = await lockConsignSellCart({ consignmentCartId: props.consignmentCartId });
+		if (resLock.code == 200) {
+			const dataObj = resLock.data;
+			productName.value = dataObj.productName;
+			referenceTotalPrice.value = dataObj.referenceTotalPrice;
+			actualTotalPrice.value = dataObj.actualTotalPrice;
+			productImageUrl.value = dataObj.imageUrl;
+			tagName.value = dataObj.tagName;
+			unit.value = dataObj.unit;
+			publishUnitPrice.value = dataObj.publishUnitPrice;
+			totalSellingPrice.value = dataObj.totalSellingPrice;
+			publishQuantity.value = dataObj.publishQuantity;
+			orderQuantity.value = dataObj.orderQuantity;
+			limitPrice.value = dataObj.limitPrice;
+			if (dataObj.items && dataObj.items.length > 0) {
+				dataObj.items.forEach(p => {
+					if (p.itemStatus === 'lock') {
+						effectiveList.value.push(p);
+					} else if (p.itemStatus === 'hasSelled') {
+						ineffectiveList.value.push(p);
+					}
+				})
+			}
+			if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
+				showText.value = '生成订单';
+			} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
+				showText.value = '确认出售并发布';
+			} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
+				showText.value = '确认出售';
+			}
+
+			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+			console.log(djsVo.value);
+		}
+	}
+
 	onLoad(() => {
-		lockConsignSellCart({ consignCategoryId: props.consignCategoryId })
-			.then(res => {
-				const dataObj = res.data;
-				productName.value = dataObj.productName;
-				referenceTotalPrice.value = dataObj.referenceTotalPrice;
-				actualTotalPrice.value = dataObj.actualTotalPrice;
-				productImageUrl.value = dataObj.imageUrl;
-				tagName.value = dataObj.tagName;
-				unit.value = dataObj.unit;
-				publishUnitPrice.value = dataObj.publishUnitPrice;
-				totalSellingPrice.value = dataObj.totalSellingPrice;
-				publishQuantity.value = dataObj.publishQuantity;
-				orderQuantity.value = dataObj.orderQuantity;
-				if (dataObj.items && dataObj.items.length > 0) {
-					dataObj.items.forEach(p => {
-						if (p.itemStatus === 'lock') {
-							// effectiveList.value.push(p);
-						} else if (p.itemStatus === 'hasSelled') {
-							ineffectiveList.value.push(p);
-						}
-					})
-				}
-			})
+		dealCsh();
 	})
 </script>
 
@@ -720,10 +757,35 @@
 
 			.view-foot {
 				width: 100vw;
-				height: 172rpx;
 				background: #FFFFFF;
 				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-				// border: 1rpx solid;
+				padding: 24rpx 0 58rpx;
+				border-top: 2rpx solid rgba(171, 171, 171, 0.5);
+
+				.image-clock {
+					width: 26rpx;
+					height: 26rpx;
+				}
+
+				.text-sysj {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
+				}
+
+				.uni-countdown {
+					display: inline-block;
+
+					::v-deep {
+
+						.uni-countdown__number,
+						.uni-countdown__splitor {
+							color: #bf7d2b !important;
+							font-size: 28rpx !important;
+						}
+					}
+				}
 
 				.label-sell {
 					display: flex;
@@ -737,7 +799,7 @@
 					font-size: 30rpx;
 					color: #FFFFFF;
 					line-height: 30rpx;
-					margin: 24rpx auto 0;
+					margin: 0 auto 0;
 
 					&:after {
 						display: none;

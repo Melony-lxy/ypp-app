@@ -148,8 +148,10 @@
 			</view>
 		</view>
 		<view class="view-but-group">
-			<label class="label-white" @click="clickPublishPurchase()">我要买</label>
-			<label class="label-yellow" @click="clickPublishSell()">我要卖</label>
+			<!-- <label class="label-white" @click="clickPublishPurchase()">我要买</label>
+			<label class="label-yellow" @click="clickPublishSell()">我要卖</label> -->
+			<label class="label-white" @click="clickWyBuy()">我要买</label>
+			<label class="label-yellow" @click="clickWySell()">我要卖</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">

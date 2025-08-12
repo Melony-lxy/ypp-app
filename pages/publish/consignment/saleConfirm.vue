@@ -90,7 +90,7 @@
 			<button v-if="currentTabIndex==1" :disabled="ifNotClick" class="label-sell" @click="ifPublishAndSell=true">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
-		<publishAndSell v-if="ifPublishAndSell" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
+		<publishAndSell v-if="ifPublishAndSell" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
 	</view>
 </template>
 
@@ -102,12 +102,13 @@
 	import publishAndSell from '@/components/publish/publishAndSell.vue';
 
 	const consignCategoryId = ref('');
+	const consignmentCartId = ref('');
 	const productName = ref('');
 	const productImageUrl = ref('');
 	const tagName = ref('');
 	const referenceTotalPrice = ref('');
 	const quantity = ref(1);
-	const limitPrice = ref('');
+	const limitPrice = ref('23');
 	const orderQuantity = ref(0);
 	const publishQuantity = ref(0);
 
@@ -166,6 +167,7 @@
 		};
 		try {
 			uni.showLoading({ title: '加载中' });
+
 			const params = {
 				consignCategoryId: consignCategoryId.value,
 				quantity: quantity.value,
@@ -197,6 +199,7 @@
 			const { data: obj } = res;
 			if (obj) {
 				productName.value = obj.productName;
+				consignmentCartId.value = obj.consignmentCartId;
 				tagName.value = obj.tagName;
 				referenceTotalPrice.value = obj.referenceTotalPrice;
 				productImageUrl.value = obj.imageUrl;
@@ -231,7 +234,7 @@
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
 		dealShuju();
-		ifPublishAndSell.value = true;
+		// ifPublishAndSell.value = true;
 	})
 </script>
 
