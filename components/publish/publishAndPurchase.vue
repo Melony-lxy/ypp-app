@@ -193,8 +193,8 @@
 					*订单创建失败，关联发布已暂停
 				</view>
 				<view class="between-style">
-					<button class="btn-all button-white">取消</button>
-					<button class="btn-all button-yellow">重新购买</button>
+					<button :disabled="true" class="btn-all button-white">取消</button>
+					<button :disabled="true" class="btn-all button-yellow">重新购买</button>
 				</view>
 			</view>
 		</uni-popup>

@@ -137,6 +137,7 @@
 	}
 	//图片加载完成方法
 	const loadMethod = () => {
+		if (!virtualList.value || virtualList.value.length === 0) return
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
 		} else {

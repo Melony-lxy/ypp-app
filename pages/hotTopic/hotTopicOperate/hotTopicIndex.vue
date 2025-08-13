@@ -731,7 +731,7 @@
 							font-size: 28rpx;
 							color: #2C2E3A;
 							line-height: 28rpx;
-							max-width: 384rpx;
+							max-width: 300rpx;
 							display: inline-block;
 							overflow: hidden;
 							white-space: nowrap;

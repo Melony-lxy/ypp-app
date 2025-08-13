@@ -229,6 +229,7 @@ export function warehouseStatistic() {
 	return request({
 		url: '/agg/warehouseStatistic',
 		method: 'get',
+		timeout: 60000,
 		productType: null
 	})
 }
