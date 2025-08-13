@@ -386,19 +386,19 @@ export function querySelfSystemMessage(data) {
 	})
 }
 // 创建卖家寄售购物车
-export function createConsignSaleCart(params) {
+export function createConsignSaleCart(data) {
 	return request({
 		url: '/order/cart/createConsignSaleCart',
 		method: 'post',
-		params
+		data
 	})
 }
 // 创建买家寄售购物车
-export function createConsignBuyCart(params) {
+export function createConsignBuyCart(data) {
 	return request({
 		url: '/order/cart/createConsignBuyCart',
 		method: 'post',
-		params
+		data
 	})
 }
 // 锁定买家寄售购物车

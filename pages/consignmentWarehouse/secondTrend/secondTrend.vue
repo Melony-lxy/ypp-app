@@ -2,18 +2,17 @@
 	<view class="view-second-trend">
 		<view class="view-first-header ">
 			<view class="view-title">{{productName}}</view>
-			<swiper style="width: 400rpx; height: 30rpx; margin-top: 10rpx;" :autoplay="true" interval="2000" :vertical="true">
-				<swiper-item v-for="(i,index) in 2">
-					<view v-if="index===0" class="text-ysp">{{tagName}}</view>
-					<view v-if="index===1" class="text-ysp">{{tradingStatusText}}</view>
-				</swiper-item>
-			</swiper>
+			<view class="text-ysp" style="margin-top: 10rpx;">{{tagName}}</view>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
 		<view class="view-body">
 			<view class="view-ms-tou">
 				<view class="between-style">
 					<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
+					<view class="center-style">
+						<view class="text-grey">{{tradingStatusText}}</view>
+						<image style="width: 32rpx; height: 32rpx; margin-left: 6rpx;" src="/static/images/consignWait/question_mark.png" @click="questionRef.open()" />
+					</view>
 				</view>
 				<view class="center-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;">
 					<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifJiantouUp === 1 ? 'up' : 'down'}.png`"></image>
@@ -167,6 +166,14 @@
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublishSell" />
+		<uni-popup type="center" ref="questionRef">
+			<view class="view-question">
+				<view class="view-jysjgz">交易时间规则</view>
+				<view class="text-sj">周一至周五(节假日除外)</view>
+				<view class="text-sj">9:30-11:30&nbsp;&nbsp;&nbsp;13:00-15:00</view>
+				<label class="label-hd" @click="questionRef.close()">好的</label>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -190,6 +197,8 @@
 	const inventoryCount = ref(10);
 
 	const intervalTimer = ref(null);
+
+	const questionRef = ref(null);
 
 	const productName = ref('');
 	const contentDetail = ref('');
@@ -1366,6 +1375,46 @@
 				width: 56rpx;
 				height: 56rpx;
 				margin-top: 80rpx;
+			}
+		}
+
+		.view-question {
+			width: 654rpx;
+			height: 324rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+
+			.view-jysjgz {
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				margin: 34rpx 0 24rpx;
+			}
+
+			.text-sj {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 46rpx;
+			}
+
+			.label-hd {
+				width: 654rpx;
+				height: 106rpx;
+				border-top: 1rpx solid #EAEAEA;
+				margin-top: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #FFC400;
+				line-height: 48rpx;
 			}
 		}
 

@@ -310,8 +310,8 @@
 	}
 
 	onMounted(() => {
-		// purchaseRef.value.open();
-		waitRef.value.open();
+		purchaseRef.value.open();
+		// waitRef.value.open();
 	})
 
 	const dealCsh = async () => {

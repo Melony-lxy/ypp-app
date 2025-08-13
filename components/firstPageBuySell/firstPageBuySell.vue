@@ -419,10 +419,10 @@
 		})
 	}
 	const clickJumpGjbz = () => {
-		toast('开发中敬请期待。。。')
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
-		// });
+		// toast('开发中敬请期待。。。')
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
+		});
 	}
 
 	//金刚页
