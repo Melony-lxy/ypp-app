@@ -386,9 +386,9 @@ export function querySelfSystemMessage(data) {
 	})
 }
 // 创建卖家寄售购物车
-export function createConsignSaleCart(data) {
+export function createConsignSellCart(data) {
 	return request({
-		url: '/order/cart/createConsignSaleCart',
+		url: '/order/cart/createConsignSellCart',
 		method: 'post',
 		data
 	})

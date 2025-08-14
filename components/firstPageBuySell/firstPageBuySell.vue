@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingBuySell" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @onRefresh="pullMethod" @scroll="scrollMethod">
+		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingBuySell" :loading-more-enabled="!ifLoaded" @query="queryList" v-model="virtualList" @onRefresh="pullMethod" @scroll="scrollMethod">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -38,29 +38,23 @@
 					</swiper>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-js-pan">
+				<view class="view-js-pan" @click="openPassword()">
 					<view class="text-jssc">寄售商城</view>
 					<view class="view-hrkq center-style">
 						<text class="text-hrkq">专业寄售｜安心托付</text>
 					</view>
 					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
 					<view class="view-trend-box">
-						<view v-for="(item,index) in [consignDayKList[0]]" @click="openPassword(1)">
-							<view class="text-bq-tou">{{item?.tagName}}</view>
-							<view class="center-style" style="margin-top: 16rpx;">
-								<image class="image-pan-js" src="/static/images/first/l-s-hun.png" style="margin-right: 10rpx;"></image>
-								<view v-if="item&&item.dayK">
-									<view class="center-style">
-										<image class="image-trend" :src="`/static/images/consignmentWarehouse/${item.dayK.f5>=0?'up':'down'}.png`"></image>
-										<view :class="item.dayK.f5>=0?'text-big-red':'text-big-green'">{{item.dayK.f0}}&nbsp;</view>
-									</view>
-									<text :class="item.dayK.f5>=0?'text-little-red':'text-little-green'">{{item.dayK.f5>=0?'+':''}}{{item.dayK.f6}} {{item.dayK.f5>=0?'+':''}}{{item.dayK.f5}}%</text>
-								</view>
+						<view v-for="(item,index) in consignDayKList" class="center-style">
+							<view class="view-js-pz">
+								<image class="image-gjbz" :src="item.imageUrl" mode="aspectFit"></image>
+								<view class="text-bq-tou">{{item?.productName}}</view>
 							</view>
+							<image class="image-line" src="/static/images/firstIndex/straight_line.png"></image>
 						</view>
-						<view @click="openPassword(2)">
-							<view class="text-bq-tou">国家宝藏(统一气象)</view>
-							<image class="image-gjbz" src="/static/images/firstIndex/gjbz-first.png"></image>
+						<view class="view-ckqb">
+							<view class="text-ckqb">查看全部</view>
+							<image src="/static/images/firstIndex/you_jiantou.png" class="image-you"></image>
 						</view>
 						<view class="view-line-box">
 							<view class="view-up-yuan"></view>
@@ -119,60 +113,60 @@
 					<view class="view-time">{{item.timeSpan}}</view>
 				</view>
 			</view>
-			<template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
-				<view class="view-pb-cs">
-					<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
-						<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
-							<view class="view-image-cj">
-								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
+			<!-- <template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1"> -->
+			<view class="view-pb-cs" v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
+				<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
+					<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
+						<view class="view-image-cj">
+							<image class="image-sp-ge" :src="item?.image" mode="widthFix" @load="loadMethod" />
+						</view>
+						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+						<view class="text-box" v-if="props.selfTabIndex == 0">
+							<view class="text-productname">{{ item.productName }}</view>
+							<view class="guarantee-row">
+								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+								<view class="text-desc">{{ item.descriptionDetails }}</view>
 							</view>
-							<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-							<view class="text-box" v-if="props.selfTabIndex == 0">
-								<view class="text-productname">{{ item.productName }}</view>
-								<view class="guarantee-row">
-									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-									<view class="text-desc">{{ item.descriptionDetails }}</view>
-								</view>
-								<view class="detail-row">
-									<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-									<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
-								</view>
-								<view class="price-total-row">
-									<text class="text-yang">¥</text>
-									<text>{{ item.totalSellingPrice }}</text>
-								</view>
+							<view class="detail-row">
+								<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
+								<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
 							</view>
-							<view class="text-box" v-if="props.selfTabIndex == 1">
-								<view class="text-productname">{{ item.productName }}</view>
-								<view class="guarantee-row">
-									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-									<view class="text-desc">{{ item.descriptionDetails }}</view>
-								</view>
-								<view class="detail-row">
-									<text>单价:{{ item.transactionUnitPrice }}</text>
-									<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
-								</view>
-								<view class="price-total-row">
-									<text class="text-yang">¥</text>
-									<text>{{ item.totalPrice }}</text>
-								</view>
+							<view class="price-total-row">
+								<text class="text-yang">¥</text>
+								<text>{{ item.totalSellingPrice }}</text>
 							</view>
-							<view class="view-tag-box" v-if="item.labelInfos">
-								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
+						</view>
+						<view class="text-box" v-if="props.selfTabIndex == 1">
+							<view class="text-productname">{{ item.productName }}</view>
+							<view class="guarantee-row">
+								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+								<view class="text-desc">{{ item.descriptionDetails }}</view>
 							</view>
-							<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
-								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
+							<view class="detail-row">
+								<text>单价:{{ item.transactionUnitPrice }}</text>
+								<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
 							</view>
-							<view class=" view-user-row">
-								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
-								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
+							<view class="price-total-row">
+								<text class="text-yang">¥</text>
+								<text>{{ item.totalPrice }}</text>
 							</view>
+						</view>
+						<view class="view-tag-box" v-if="item.labelInfos">
+							<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
+						</view>
+						<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
+							<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
+						</view>
+						<view class=" view-user-row">
+							<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
+							<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
 						</view>
 					</view>
 				</view>
-			</template>
+			</view>
+			<!-- </template> -->
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
@@ -185,7 +179,7 @@
 	import { onLoad, onShow, onUnload, onTabItemTap, onHide } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
-	import { myPublishList, getPurchaseOrderList, getHotList, getConsignClosedDay } from '@/api/publish/publish.js';
+	import { myPublishList, getPurchaseOrderList, getHotList, consignCategory3 } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -218,6 +212,8 @@
 	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifFirstOnload = ref(true);
 
+	const ifFirstJiazai = ref(true);
+
 	//回顶部相关
 	const ifHide = ref(false);
 	const ifCanTop = ref(false);
@@ -241,6 +237,15 @@
 		[],
 		[]
 	]);
+
+	watch(() => props.currentTabIndex, (newVal, oldVal) => {
+		if (newVal == props.selfTabIndex) {
+			if ((newVal == 1 || newVal == 2) && pagingBuySell.value && ifFirstJiazai.value) {
+				pagingBuySell.value.reload();
+				ifFirstJiazai.value = false;
+			}
+		}
+	});
 
 
 	const queryList = async (pageNo, pageSize) => {
@@ -396,33 +401,18 @@
 
 	//寄售仓库
 	const ifPassword = ref(false);
-	const jsType = ref('');
 	const consignDayKList = ref([]);
-	const openPassword = (type) => {
+	const openPassword = () => {
 		if (!ifLogin.value) {
 			toast('请先登录');
 			return
 		}
-		jsType.value = type;
 		ifPassword.value = true;
 	}
 	const clickJumpCallback = () => {
-		if (jsType.value == 1) {
-			clickJumpJsPan();
-		} else if (jsType.value == 2) {
-			clickJumpGjbz();
-		}
-	}
-	const clickJumpJsPan = () => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/secondTrend/secondTrend?consignCategoryId=1'
+			url: '/pages/consignmentWarehouse/firstTrend/firstTrend'
 		})
-	}
-	const clickJumpGjbz = () => {
-		// toast('开发中敬请期待。。。')
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/firstTrend/firstTrendGjbz?banknoteType=${1}&productName=国家宝藏`
-		});
 	}
 
 	//金刚页
@@ -582,9 +572,9 @@
 				banknoteCarouselList.value.push(group);
 			}
 		});
-		getConsignClosedDay({}).then(res => {
+		consignCategory3().then(res => {
 			consignDayKList.value = res.data;
-		});
+		})
 	};
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
@@ -809,61 +799,68 @@
 					padding: 16rpx;
 					border-radius: 6rpx;
 					background: #FEF8EA;
+
 					margin-top: 16rpx;
 					position: relative;
 					display: flex;
-					justify-content: space-between;
+					overflow-x: hidden;
+					position: relative;
 
-					.image-pan-js {
-						width: 76rpx;
-						height: 76rpx;
+					.view-js-pz {
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						justify-content: space-between;
+						width: 148rpx;
+
+						.text-bq-tou {
+							margin-top: 10rpx;
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #2C2E3A;
+							line-height: 26rpx;
+							white-space: nowrap;
+							overflow: hidden;
+							text-overflow: ellipsis;
+							width: 148rpx;
+							word-break: break-all;
+						}
+
+						.image-gjbz {
+							width: 148rpx;
+							height: 84rpx;
+						}
 					}
 
-					.text-bq-tou {
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #B6802B;
-						line-height: 28rpx;
+					.image-line {
+						width: 2rpx;
+						height: 132rpx;
+						margin: 0 20rpx;
 					}
 
-					.image-gjbz {
-						width: 268rpx;
-						height: 84rpx;
-						margin-top: 12rpx;
-					}
+					.view-ckqb {
+						width: 150rpx;
+						height: 156rpx;
+						display: flex;
+						flex-direction: column;
+						align-items: center;
+						padding-top: 56rpx;
+						background: #FEF8EA;
+						position: absolute;
+						top: 0;
+						right: 0;
 
-					.text-big-red {
-						font-weight: 600;
-						font-size: 24rpx;
-						color: #FF5500;
-						line-height: 24rpx;
-					}
+						.text-ckqb {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #B6802B;
+						}
 
-					.text-little-red {
-						font-weight: 400;
-						font-size: 22rpx;
-						color: #FF5500;
-						line-height: 22rpx;
-					}
-
-					.text-big-green {
-						font-weight: 600;
-						font-size: 24rpx;
-						color: #29C96E;
-						line-height: 24rpx;
-					}
-
-					.text-little-green {
-						font-weight: 400;
-						font-size: 22rpx;
-						color: #29C96E;
-						line-height: 22rpx;
-					}
-
-					.image-trend {
-						width: 14rpx;
-						height: 18rpx;
-						margin-right: 4rpx;
+						.image-you {
+							width: 22rpx;
+							height: 24rpx;
+							margin-top: 10rpx;
+						}
 					}
 
 					.view-line-box {
@@ -871,7 +868,7 @@
 						height: 156rpx;
 						position: absolute;
 						top: 0;
-						left: 322rpx;
+						right: 130rpx;
 						display: flex;
 						flex-direction: column;
 						align-items: center;
@@ -887,7 +884,7 @@
 						.view-line {
 							flex: 1;
 							width: 1rpx;
-							border: 1rpx dashed #F1E0B7;
+							// border: 1rpx dashed #F1E0B7;
 						}
 
 						.view-down-yuan {
@@ -898,6 +895,7 @@
 							border-radius: 100%;
 						}
 					}
+
 				}
 			}
 

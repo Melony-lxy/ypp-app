@@ -3,11 +3,17 @@
 		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false">
 			<view class="view-purchase-pop">
 				<view class="view-head">
-					<view class="text-fbqg">发布寄售求购</view>
+					<view class="center-style" style="height: 40rpx; margin: 18rpx 0 0 28rpx;">
+						<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png"></image>
+						<text class="text-js">寄售/</text>
+						<text class="text-slg">&nbsp;省时.省力.安心购</text>
+					</view>
 					<image class="image-close" @click="purchaseRef.close()" src="/static/images/head/close_grey.png"></image>
+					<image class="image-jianbian" src="/static/images/consignmentWarehouse/jianbian_tou.png"></image>
 				</view>
 				<view class="view-body">
-					<view class="view-cpmc">藏品名称 龙/蛇全同号</view>
+					<view class="text-fbqg">发布寄售求购</view>
+					<view class="view-cpmc">藏品名称 {{props.productName}}</view>
 					<view class="view-sp-box">
 						<view class="view-tou-name">发布求购冠号详情</view>
 						<view class="between-style style-line" style="margin-top: 28rpx;">
@@ -153,6 +159,10 @@
 			default: '',
 		},
 		tagName: {
+			type: String,
+			default: '',
+		},
+		productName: {
 			type: String,
 			default: '',
 		},
@@ -313,7 +323,7 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.view-purchase-pop {
-			height: 80vh;
+			height: 90vh;
 			width: 100vw;
 			background: #F8F8F8;
 			border-radius: 20rpx 20rpx 0rpx 0rpx;
@@ -325,23 +335,46 @@
 			.view-head {
 				position: relative;
 				width: 100vw;
-				height: 92rpx;
+				height: 110rpx;
 				display: flex;
-				align-items: center;
-				justify-content: center;
+				border-radius: 20rpx 20rpx 0rpx 0rpx;
+				background: linear-gradient(90deg, rgba(87, 91, 110, 0.8) 0%, rgba(44, 46, 58, 1) 100%);
 
-				.text-fbqg {
-					font-weight: 600;
-					font-size: 32rpx;
-					color: #656565;
-					line-height: 32rpx;
+				.image-logo {
+					width: 40rpx;
+					height: 40rpx;
+					border-radius: 10rpx;
+					margin-right: 10rpx;
+				}
+
+				.text-js {
+					font-weight: 300;
+					font-size: 26rpx;
+					color: #FFC400;
+					line-height: 26rpx;
+				}
+
+				.text-slg {
+					font-weight: 300;
+					font-size: 26rpx;
+					color: #FFFFFF;
+					line-height: 26rpx;
 				}
 
 				.image-close {
-					width: 34rpx;
-					height: 34rpx;
+					width: 30rpx;
+					height: 30rpx;
 					position: absolute;
-					right: 26rpx;
+					right: 30rpx;
+					top: 24rpx;
+				}
+
+				.image-jianbian {
+					width: 352rpx;
+					height: 110rpx;
+					position: absolute;
+					left: 0;
+					top: 0;
 				}
 			}
 
@@ -351,6 +384,20 @@
 				width: 100vw;
 				overflow-y: auto;
 				padding: 0 28rpx;
+				margin-top: -24rpx;
+				border-radius: 12rpx 12rpx 0rpx 0rpx;
+				overflow-x: hidden;
+				position: relative;
+				background: #F8F8F8;
+
+				.text-fbqg {
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+					margin-top: 24rpx;
+					margin-bottom: 20rpx;
+				}
 
 				.view-cpmc {
 					font-weight: 400;
@@ -563,7 +610,7 @@
 					height: 104rpx;
 					margin-bottom: 54rpx;
 					margin-top: 32rpx;
-					background: #FFC400;
+					background: #FF5500;
 					border-radius: 52rpx;
 					font-weight: 600;
 					font-size: 34rpx;

@@ -186,7 +186,7 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
-	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
+	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock, consignContent } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
 
@@ -394,18 +394,15 @@
 		})
 	}
 
-
 	const clickWyBuy = () => {
-		// ifPurchase.value = true;
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
 		})
-
 	}
+
 	const clickWySell = () => {
-		// ifSell.value = true;
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
 		})
 	}
 
@@ -723,16 +720,16 @@
 			console.log(error);
 		};
 
-		try {
-			queryUserFloatStock({
-				consignCategoryId: consignCategoryId.value
-			}).then(res => {
-				inventoryCount.value = res.data.remainingStock;
-			})
+		// try {
+		// 	queryUserFloatStock({
+		// 		consignCategoryId: consignCategoryId.value
+		// 	}).then(res => {
+		// 		inventoryCount.value = res.data.remainingStock;
+		// 	})
 
-		} catch (error) {
-			console.log(error);
-		};
+		// } catch (error) {
+		// 	console.log(error);
+		// };
 
 	}
 
@@ -786,8 +783,12 @@
 	})
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId || '';
-		contentDetail.value = getCollectionDetailById(consignCategoryId.value).content;
-		featureList.value = getCollectionDetailById(consignCategoryId.value).features;
+		productName.value = options.productName || '';
+		consignContent({ productName: productName.value }).then(res => {
+			const objContent = JSON.parse(res.data.content);
+			contentDetail.value = objContent.content;
+			featureList.value = objContent.features;
+		})
 		uni.$on('getDataIndex', handleDataIndexChange)
 		queryList();
 	});

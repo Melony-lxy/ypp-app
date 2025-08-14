@@ -1,6 +1,6 @@
 <template>
 	<view class="view-purchase">
-		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false">
+		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false" :is-mask-click="false">
 			<view class="view-purchase-pop">
 				<view class="view-head">
 					<view class="center-style" style="height: 40rpx; margin: 18rpx 0 0 28rpx;">
@@ -113,7 +113,6 @@
 							<view class="between-style style-line">
 								<view class="center-style">
 									<view>购买数量</view>
-									<view class="text-grey">&nbsp;可购买:{{inventoryCount}}{{unit}}</view>
 								</view>
 								<view class="text-little-black">{{publishQuantity}}{{unit}}</view>
 							</view>

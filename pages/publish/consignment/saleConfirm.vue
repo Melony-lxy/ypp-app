@@ -75,7 +75,7 @@
 					<view class="text-wpp">未匹配到藏品，试试直接发布吧～</view>
 				</view>
 			</template>
-			<view class="view-ppbf" v-if="currentTabIndex==1&&Number(publishQuantity)>0">
+			<view class="view-ppbf" v-if="currentTabIndex==1&&Number(publishQuantity)>0&&Number(orderQuantity)>0">
 				<view class="center-style">
 					<image class="image-yh" src="/static/images/consignmentWarehouse/yihuo.png"></image>
 					<view class="text-fbb">另外{{publishQuantity}}对试试直接发布藏品吧～</view>
@@ -86,31 +86,39 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<!-- <button v-if="currentTabIndex==0" :disabled="!(sellList&&sellList.length>0)" class="label-sell" @click="ifPublishAndSell=true">确认出售</button> -->
-			<button :disabled="ifNotClick" class="label-sell" @click="ifPublishAndSell=true">{{showText}}</button>
+			<button :disabled="ifNotClick" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
-		<publishAndSell v-if="ifPublishAndSell" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
+		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
+		<publishSell v-if="ifSell" @close="ifSell=false" :inventoryCount="inventoryCount" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 	</view>
 </template>
 
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { createConsignSaleCart, lockConsignSellCart, savePublishOrderBySellCart } from '@/api/order/order.js';
+	import { createConsignSellCart, lockConsignSellCart, savePublishOrderBySellCart } from '@/api/order/order.js';
+	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
 	import publishAndSell from '@/components/publish/publishAndSell.vue';
+	import publishSell from '@/components/publish/publishSell.vue';
 
 	const consignCategoryId = ref('');
-	const consignmentCartId = ref('');
 	const productName = ref('');
-	const productImageUrl = ref('');
 	const tagName = ref('');
+	const consecutiveType = ref(1);
+	const productCategoryId = ref('');
+	const unit = ref('');
+
+	const productImageUrl = ref('');
+	const consignmentCartId = ref('');
 	const referenceTotalPrice = ref('');
 	const quantity = ref(1);
 	const limitPrice = ref('');
 	const orderQuantity = ref(0);
 	const publishQuantity = ref(0);
+
+	const inventoryCount = ref(0);
 
 	const sellList = ref([]);
 
@@ -123,6 +131,7 @@
 	const ifExtend = ref(false);
 
 	const ifPublishAndSell = ref(false);
+	const ifSell = ref(false);
 
 	const tabChange = (i) => {
 		if (currentTabIndex.value == i) return
@@ -158,6 +167,13 @@
 		quantity.value--;
 	};
 
+	const clickGoSell = () => {
+		// if (!sellList.value || sellList.value.length === 0) {
+		// 	ifSell.value = true;
+		// } else {
+			ifPublishAndSell.value = true;
+		// }
+	}
 	const dealShuju = async () => {
 		if (currentTabIndex.value == 1) {
 			if (!limitPrice.value) {
@@ -167,38 +183,12 @@
 		};
 		try {
 			uni.showLoading({ title: '加载中' });
-
 			const params = {
 				consignCategoryId: consignCategoryId.value,
 				quantity: quantity.value,
 				...(limitPrice.value && { limitPrice: limitPrice.value })
 			};
-			const res = await createConsignSaleCart(params);
-			//************************
-			//1.市价单 无
-			res.data.orderQuantity = 0;
-			res.data.items = [];
-			res.data.publishQuantity = 10;
-			//2.市价单 等于搜索
-			// res.data.orderQuantity = 10;
-			// res.data.publishQuantity = 0;
-			//3.市价单 大于搜索
-			// res.data.orderQuantity = 5;
-			// res.data.items=res.data.items.slice(0,5);
-			// res.data.publishQuantity = 0;
-
-			//1.限价单 无
-			// res.data.orderQuantity = 0;
-			// res.data.publishQuantity = 10;
-			// res.data.items = [];
-			//2.限价单 等于搜索
-			// res.data.orderQuantity = 10;
-			// res.data.publishQuantity = 0;
-			//3.限价单 大于搜索
-			// res.data.orderQuantity = 5;
-			// res.data.publishQuantity = 5;
-			// res.data.items = res.data.items.slice(0, 5);
-			//************************
+			const res = await createConsignSellCart(params);
 			const { data: obj } = res;
 			if (obj) {
 				if (currentTabIndex.value == 0) {
@@ -229,6 +219,12 @@
 				}
 				ifNotClick.value = false;
 			}
+			const resUserFloat = await queryUserFloatStock({
+				consignCategoryId: consignCategoryId.value
+			})
+			if (resUserFloat.code == 200) {
+				inventoryCount.value = resUserFloat.data.remainingStock || 0;
+			}
 		} catch (error) {
 			console.error('dealShuju error:', error);
 		} finally {
@@ -239,8 +235,12 @@
 
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
+		productName.value = options.productName;
+		tagName.value = options.tagName;
+		consecutiveType.value = options.consecutiveType;
+		productCategoryId.value = options.productCategoryId;
+		unit.value = options.unit;
 		dealShuju();
-		// ifPublishAndSell.value = true;
 	})
 </script>
 

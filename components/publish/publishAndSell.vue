@@ -1,6 +1,6 @@
 <template>
 	<view class="view-purchase">
-		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false">
+		<uni-popup ref="purchaseRef" type="bottom" @change="changePop" :safe-area="false" :is-mask-click="false">
 			<view class="view-purchase-pop">
 				<view class="view-head">
 					<view class="center-style" style="height: 40rpx; margin: 18rpx 0 0 28rpx;">
@@ -113,7 +113,7 @@
 							<view class="between-style style-line">
 								<view class="center-style">
 									<view>出售数量</view>
-									<view class="text-grey">&nbsp;可出售:{{inventoryCount}}{{unit}}</view>
+									<view class="text-grey">&nbsp;可出售:{{props.inventoryCount}}{{unit}}</view>
 								</view>
 								<view class="text-little-black">{{publishQuantity}}{{unit}}</view>
 							</view>
@@ -177,7 +177,6 @@
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { consignSalePublish } from '@/api/publish/publish.js';
 	import { lockConsignSellCart, savePublishOrderBySellCart } from '@/api/order/order.js';
-	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import { diffTime } from '@/utils/common.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
@@ -204,7 +203,6 @@
 	const totalSellingPrice = ref('');
 	const publishQuantity = ref('');
 	const orderQuantity = ref('');
-	const inventoryCount = ref('');
 	const limitPrice = ref('');
 	const effectiveList = ref([]);
 	const ineffectiveList = ref([]);
@@ -220,7 +218,11 @@
 		consignmentCartId: {
 			type: String,
 			default: 0
-		}
+		},
+		inventoryCount: {
+			type: Number,
+			default: 0
+		},
 	});
 	const emit = defineEmits(['close']);
 
@@ -283,11 +285,6 @@
 	})
 
 	const dealCsh = async () => {
-		queryUserFloatStock({
-			consignCategoryId: props.consignCategoryId
-		}).then(res => {
-			inventoryCount.value = res.data.remainingStock;
-		})
 		const resLock = await lockConsignSellCart({ consignmentCartId: props.consignmentCartId });
 		if (resLock.code == 200) {
 			const dataObj = resLock.data;
