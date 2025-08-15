@@ -91,6 +91,7 @@
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
 		<publishSell v-if="ifSell" @close="ifSell=false" :inventoryCount="inventoryCount" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
+		
 	</view>
 </template>
 
@@ -168,11 +169,11 @@
 	};
 
 	const clickGoSell = () => {
-		// if (!sellList.value || sellList.value.length === 0) {
-		// 	ifSell.value = true;
-		// } else {
+		if (!sellList.value || sellList.value.length === 0) {
+			ifSell.value = true;
+		} else {
 			ifPublishAndSell.value = true;
-		// }
+		}
 	}
 	const dealShuju = async () => {
 		if (currentTabIndex.value == 1) {

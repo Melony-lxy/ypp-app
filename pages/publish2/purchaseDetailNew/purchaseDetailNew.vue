@@ -57,7 +57,7 @@
 					</view>
 					<view class="bottom-summary">
 						<view class="summary-title ver-mid" style="justify-content: right;">
-							出售总价
+							求购总价
 						</view>
 						<view class="summary-value ver-mid" style="justify-content: right;">
 							<view class="value">¥{{ summary.totalSellingPrice }}</view>

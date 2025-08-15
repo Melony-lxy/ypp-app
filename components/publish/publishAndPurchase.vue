@@ -8,7 +8,7 @@
 						<text class="text-js">寄售/</text>
 						<text class="text-slg">&nbsp;省时.省力.安心购</text>
 					</view>
-					<image class="image-close" @click="purchaseRef.close()" src="/static/images/head/close_grey.png"></image>
+					<image class="image-close" @click="clickClosePop" src="/static/images/head/close_grey.png"></image>
 					<image class="image-jianbian" src="/static/images/consignmentWarehouse/jianbian_tou.png"></image>
 				</view>
 				<view class="view-body">
@@ -162,7 +162,7 @@
 					<view class="center-style" style="justify-content: center; margin-bottom: 16rpx;" v-if="Number(orderQuantity) > 0">
 						<image class="image-clock" src="/static/images/order/clock.png"></image>
 						<text class="text-sysj">生成订单剩余时间:</text>
-						<uni-countdown :show-day="false" :hour="djsVo?.h" :minute="djsVo?.m" :second="djsVo?.s" />
+						<uni-countdown :show-day="false" :hour="djsVo?.h" :minute="djsVo?.m" :second="djsVo?.s" @timeup="timeBack" />
 					</view>
 					<button class="label-sell" @click="clickPublish">{{showText}}</button>
 				</view>
@@ -173,30 +173,33 @@
 				<view class="text-ddfbz">订单发布生成中</view>
 				<view class="text-nxdd">请您耐心等待</view>
 				<view class="center-style" style="margin-top: 50rpx;">
-					<image class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
-					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/dui_hao.png"></image> -->
-					<view class="text-dd-name">订单状态生成中</view>
-					<view class="text-gmzj">购买总价:¥100</view>
+					<image v-if="ifAntiShake" class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
+					<image v-else style="height: 32rpx;" mode="heightFix" :src="`/static/images/consignWait/${isCreateOrderSuccess?'dui_hao':'cuo_hao'}.png`"></image>
+					<view v-if="ifAntiShake" class="text-dd-name">订单状态生成中</view>
+					<view v-else class="text-dd-name">{{isCreateOrderSuccess?'订单已创建':'订单创建失败'}}</view>
+					<view class="text-gmzj" v-if="orderPrice>0">购买总价:¥{{orderPrice}}</view>
 				</view>
-				<view class="view-yy">
-					这里写订单没有生成的原因
+				<view class="center-style" style="margin-top: 30rpx;" v-if="showText==='确认购买并发布'">
+					<image v-if="ifAntiShake" class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
+					<image v-if="!ifAntiShake&&!isCreateOrderSuccess" style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/gantan_hao.png"></image>
+					<image v-if="!ifAntiShake&&isCreateOrderSuccess" style="height: 32rpx;" mode="heightFix" :src="`/static/images/consignWait/${isCreatePublishOrderSuccess?'dui_hao':'cuo_hao'}.png`"></image>
+					<view v-if="ifAntiShake" class="text-dd-name">发布求购生成中</view>
+					<view v-if="!ifAntiShake&&!isCreateOrderSuccess" class="text-dd-name">发布求购已暂停</view>
+					<view v-if="!ifAntiShake&&isCreateOrderSuccess" class="text-dd-name">{{isCreatePublishOrderSuccess?'发布求购成功':'发布求购失败'}}</view>
+					<view class="text-gmzj" v-if="publishPrice>0">保证金:¥{{publishPrice}}</view>
 				</view>
-				<view class="center-style" style="margin-top: 30rpx;">
-					<image class="image-wait" src="/static/images/consignWait/wait_quan.png"></image>
-					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/cuo_hao.png"></image> -->
-					<!-- <image style="height: 32rpx;" mode="heightFix" src="/static/images/consignWait/gantan_hao.png"></image> -->
-					<view class="text-dd-name">发布求购生成中</view>
-					<view class="text-gmzj">保证金:¥20</view>
-				</view>
-				<view class="view-yy">
-					*订单创建失败，关联发布已暂停
-				</view>
+				<view v-if="!ifAntiShake&&!isCreateOrderSuccess&&showText==='确认购买并发布'" class="view-yy">*订单创建失败，关联发布已暂停</view>
 				<view class="between-style">
-					<button :disabled="true" class="btn-all button-white">取消</button>
-					<button :disabled="true" class="btn-all button-yellow">重新购买</button>
+					<button :disabled="ifAntiShake" class="btn-all button-white" @click="timeBack">取消</button>
+					<button v-if="!ifAntiShake&&!isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="timeBack">重新购买</button>
+					<button v-if="!ifAntiShake&&isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="payHave = true">{{isCreatePublishOrderSuccess?'立即支付':'仅支付订单'}}</button>
 				</view>
 			</view>
 		</uni-popup>
+		<self-confirm ref="customConfirmCancle" title="确认取消" @sumitEvent="confirmCancle">
+			<view class="text-sfqd">是否确定取消锁定,并返回上一页？</view>
+		</self-confirm>
+		<PayPop v-if="payHave" @close="payHave = false" :orderCodeAndAmountVOList="orderCodeAndAmountVOList" :publishOrderVO="publishOrderVO" :price="(orderPrice+publishPrice)" :orderPageStatus="11" />
 	</view>
 </template>
 
@@ -204,17 +207,24 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { consignSalePublish } from '@/api/publish/publish.js';
-	import { lockConsignBuyCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+	import { lockConsignBuyCart, savePurchaseOrderByBuyCart, thawingConsignBuyCart } from '@/api/order/order.js';
 	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import { diffTime } from '@/utils/common.js';
+	import PayPop from '@/components/payPop/PayPop.vue';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
 	const validityType = ref(0);
 
 	const waitRef = ref(null);
-
 	const ifAntiShake = ref(false);
+	const isCreateOrderSuccess = ref(false);
+	const isCreatePublishOrderSuccess = ref(false);
+	const orderCodeAndAmountVOList = ref([]);
+	const publishOrderVO = ref(null);
+	const orderPrice = ref(0);
+	const publishPrice = ref(0);
+	const payHave = ref(false);
 
 	const showText = ref('');
 	const objBody = ref({
@@ -270,26 +280,15 @@
 		}
 	}
 
-	const clickPublish = async () => {
-		// 防抖处理
-		if (ifAntiShake.value) return;
-		ifAntiShake.value = true;
-
+	const customConfirmCancle = ref(null);
+	const confirmCancle = async () => {
 		try {
-			// 显示加载状态
 			uni.showLoading({ title: '发布中...' });
-			objBody.value.consignBuyCartId = props.consignmentCartId;
-			// 调用发布接口
-			const res = await savePurchaseOrderByBuyCart(objBody.value);
-
-			// 关闭弹窗
-			purchaseRef.value.close();
-
-			// 跳转成功页面
-			uni.redirectTo({
-				url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=3'
-			});
-
+			customConfirmCancle.value.close();
+			const res = await thawingConsignBuyCart({ consignmentCartId: props.consignmentCartId });
+			if (res.code == 200) {
+				uni.navigateBack({ delta: 1 })
+			}
 		} catch (error) {
 			// 隐藏加载状态
 			uni.hideLoading();
@@ -297,6 +296,40 @@
 		} finally {
 			// 隐藏加载状态
 			uni.hideLoading();
+		}
+	}
+	const clickClosePop = () => {
+		customConfirmCancle.value.open();
+	}
+	const timeBack = () => {
+		uni.navigateBack({ delta: 1 })
+	}
+
+	const clickPublish = async () => {
+		// 防抖处理
+		if (ifAntiShake.value) return;
+		ifAntiShake.value = true;
+		try {
+			// 显示加载状态
+			waitRef.value.open();
+			objBody.value.consignBuyCartId = props.consignmentCartId;
+			// 调用发布接口
+			const res = await savePurchaseOrderByBuyCart(objBody.value);
+			if (res.code == 200) {
+				isCreateOrderSuccess.value = res.data.isCreateOrderSuccess;
+				isCreatePublishOrderSuccess.value = res.data.isCreatePublishOrderSuccess;
+				orderCodeAndAmountVOList.value = res.data.orderCodeAndAmountVOList || [];
+				publishOrderVO.value = res.data.publishOrderVO || null;
+				if (orderCodeAndAmountVOList.value && orderCodeAndAmountVOList.value.length > 0) {
+					orderPrice.value = orderCodeAndAmountVOList.value.reduce((sum, item) => sum + item.amount, 0);
+				}
+				if (publishOrderVO.value) {
+					publishPrice.value = publishOrderVO.value.marginAmount;
+				}
+			}
+		} catch (error) {
+			console.error('发布失败:', error);
+		} finally {
 			ifAntiShake.value = false;
 		}
 	}
@@ -310,7 +343,6 @@
 
 	onMounted(() => {
 		purchaseRef.value.open();
-		// waitRef.value.open();
 	})
 
 	const dealCsh = async () => {
@@ -322,6 +354,9 @@
 		const resLock = await lockConsignBuyCart({ consignmentCartId: props.consignmentCartId });
 		if (resLock.code == 200) {
 			const dataObj = resLock.data;
+			if (!dataObj.publishQuantity) {
+				dataObj.publishQuantity = 0;
+			}
 			productName.value = dataObj.productName;
 			referenceTotalPrice.value = dataObj.referenceTotalPrice;
 			actualTotalPrice.value = dataObj.actualTotalPrice;
@@ -347,7 +382,7 @@
 			} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
 				showText.value = '确认购买并发布';
 			} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
-				showText.value = '确认购买';
+				showText.value = '确认发布';
 			}
 
 			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)

@@ -44,9 +44,9 @@ const request = config => {
 	}
 
 	// #ifdef APP-PLUS
-	if (config.url.includes('cart')) {
-		config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
-	}
+	// if (config.url.includes('cart')) {
+	// 	config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
+	// }
 	// #endif
 	
 

@@ -433,6 +433,22 @@ export function savePurchaseOrderByBuyCart(data) {
 		data: data
 	})
 }
+// 解冻卖家寄售购物车
+export function thawingConsignSellCart(data) {
+	return request({
+		url: '/order/cart/thawingConsignSellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 解冻买家寄售购物车
+export function thawingConsignBuyCart(data) {
+	return request({
+		url: '/order/cart/thawingConsignBuyCart',
+		method: 'post',
+		data: data
+	})
+}
 // 外模块调用订单详情
 export function remoteOrderDetail(data) {
 	return request({

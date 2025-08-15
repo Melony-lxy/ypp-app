@@ -39,6 +39,15 @@ export function payWarehouseOrderAmount(data) {
 	})
 }
 
+//调用批量订单支付
+export function accessCartPaymentPage(data) {
+	return request({
+		url: '/order/accessCartPaymentPage',
+		method: 'post',
+		data: data
+	})
+}
+
 //  个人用户实名认证
 export function personalAccountOpening(data) {
 	return request({
