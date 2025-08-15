@@ -190,7 +190,7 @@
 				</view>
 				<view v-if="!ifAntiShake&&!isCreateOrderSuccess&&showText==='确认购买并发布'" class="view-yy">*订单创建失败，关联发布已暂停</view>
 				<view class="between-style">
-					<button :disabled="ifAntiShake" class="btn-all button-white" @click="timeBack">取消</button>
+					<button class="btn-all button-white" @click="customConfirmOrderCancle.open()">取消</button>
 					<button v-if="!ifAntiShake&&!isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="timeBack">重新购买</button>
 					<button v-if="!ifAntiShake&&isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="payHave = true">{{isCreatePublishOrderSuccess?'立即支付':'仅支付订单'}}</button>
 				</view>
@@ -198,6 +198,9 @@
 		</uni-popup>
 		<self-confirm ref="customConfirmCancle" title="确认取消" @sumitEvent="confirmCancle">
 			<view class="text-sfqd">是否确定取消锁定,并返回上一页？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmOrderCancle" title="确认取消" @sumitEvent="confirmCancleOrder">
+			<view class="text-sfqd">是否确定取消订单发布,并返回上一页？</view>
 		</self-confirm>
 		<PayPop v-if="payHave" @close="payHave = false" :orderCodeAndAmountVOList="orderCodeAndAmountVOList" :publishOrderVO="publishOrderVO" :price="(orderPrice+publishPrice)" :orderPageStatus="11" />
 	</view>
@@ -207,7 +210,7 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { consignSalePublish } from '@/api/publish/publish.js';
-	import { lockConsignBuyCart, savePurchaseOrderByBuyCart, thawingConsignBuyCart } from '@/api/order/order.js';
+	import { lockConsignBuyCart, savePurchaseOrderByBuyCart, thawingConsignBuyCart, cancelSavingBuyerOrderCart } from '@/api/order/order.js';
 	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import { diffTime } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
@@ -298,6 +301,26 @@
 			uni.hideLoading();
 		}
 	}
+
+	const customConfirmOrderCancle = ref(null);
+	const confirmCancleOrder = async () => {
+		try {
+			uni.showLoading({ title: '发布中...' });
+			customConfirmOrderCancle.value.close();
+			const res = await cancelSavingBuyerOrderCart({ consignmentCartId: props.consignmentCartId });
+			if (res.code == 200) {
+				uni.navigateBack({ delta: 1 })
+			}
+		} catch (error) {
+			// 隐藏加载状态
+			uni.hideLoading();
+			console.error('发布失败:', error);
+		} finally {
+			// 隐藏加载状态
+			uni.hideLoading();
+		}
+	}
+
 	const clickClosePop = () => {
 		customConfirmCancle.value.open();
 	}

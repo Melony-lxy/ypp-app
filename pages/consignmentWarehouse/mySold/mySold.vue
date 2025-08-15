@@ -127,7 +127,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageSellerOrderList, cancelSavingPurchaseOrder } from '@/api/order/order.js';
+	import { storageSellerOrderList, cancelSavingPurchaseOrder, selectNoCreatedOrder } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
@@ -150,7 +150,7 @@
 		{ name: '待买家支付', code: 1, count: 0 },
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
-		// { name: '创建中订单', code: -1, count: 0 },
+		{ name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);
@@ -233,7 +233,7 @@
 
 		createChatEvent(buyerUserId, _obj)
 	}
-	
+
 	const currentOrderCode = ref('');
 	const customConfirmCreatingQx = ref(null);
 	const cancleCreating = (orderCode) => {
@@ -251,7 +251,7 @@
 		})
 		pagingSold.value.reload()
 	}
-	
+
 
 
 	//支付保证金
@@ -272,14 +272,22 @@
 	const queryList = (pageNo, pageSize) => {
 		let body = {
 			pageNum: pageNo,
-			pageSize: pageSize,
-			orderStatus: tabCode.value
+			pageSize: pageSize
 		}
-		storageSellerOrderList(body).then(res => {
-			pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
-		}).catch(() => {
-			pagingSold.value.complete(false);
-		})
+		if (tabCode.value == -1) {
+			selectNoCreatedOrder(body).then(res => {
+				pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+			}).catch(() => {
+				pagingSold.value.complete(false);
+			})
+		} else {
+			body.orderStatus = tabCode.value
+			storageSellerOrderList(body).then(res => {
+				pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+			}).catch(() => {
+				pagingSold.value.complete(false);
+			})
+		}
 	}
 </script>
 

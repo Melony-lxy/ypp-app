@@ -55,6 +55,15 @@ export function storageSellerOrderList(data) {
 	})
 }
 
+// 获取创建中的订单列表(以购物车形式)
+export function selectNoCreatedOrder(data) {
+	return request({
+		url: '/order/orderSeller/selectNoCreatedOrder',
+		method: 'post',
+		data: data
+	})
+}
+
 //订单列表 卖家
 export function getOrderSellerList(data) {
 	return request({
@@ -453,6 +462,24 @@ export function thawingConsignBuyCart(data) {
 export function remoteOrderDetail(data) {
 	return request({
 		url: '/order/order/remoteOrderDetail',
+		method: 'post',
+		data: data
+	})
+}
+
+// 取消卖家购物车
+export function cancelSavingSellerOrderCart(data) {
+	return request({
+		url: '/order/order/cancelSavingSellerOrderCart',
+		method: 'post',
+		data: data
+	})
+}
+
+// 取消买家购物车
+export function cancelSavingBuyerOrderCart(data) {
+	return request({
+		url: '/order/order/cancelSavingBuyerOrderCart',
 		method: 'post',
 		data: data
 	})

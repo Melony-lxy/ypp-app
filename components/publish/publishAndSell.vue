@@ -191,14 +191,17 @@
 				</view>
 				<view v-if="!ifAntiShake&&!isCreateOrderSuccess&&showText==='确认出售并发布'" class="view-yy">*订单创建失败，关联发布已暂停</view>
 				<view class="between-style">
-					<button :disabled="ifAntiShake" class="btn-all button-white" @click="timeBack">取消</button>
-					<button v-if="!ifAntiShake&&!isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="timeBack">重新出售</button>
+					<button class="btn-all button-white" @click="timeBack">取消</button>
+					<button v-if="!ifAntiShake&&!isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="customConfirmOrderCancle.open()">重新出售</button>
 					<button v-if="!ifAntiShake&&isCreateOrderSuccess" :disabled="ifAntiShake" class="btn-all button-yellow" @click="jumpCg">查看订单</button>
 				</view>
 			</view>
 		</uni-popup>
 		<self-confirm ref="customConfirmCancle" title="确认取消" @sumitEvent="confirmCancle">
 			<view class="text-sfqd">是否确定取消锁定,并返回上一页？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmOrderCancle" title="确认取消" @sumitEvent="confirmCancleOrder">
+			<view class="text-sfqd">是否确定取消订单发布,并返回上一页？</view>
 		</self-confirm>
 	</view>
 </template>
@@ -207,7 +210,7 @@
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { consignSalePublish } from '@/api/publish/publish.js';
-	import { lockConsignSellCart, savePublishOrderBySellCart, thawingConsignSellCart } from '@/api/order/order.js';
+	import { lockConsignSellCart, savePublishOrderBySellCart, thawingConsignSellCart, cancelSavingSellerOrderCart } from '@/api/order/order.js';
 	import { diffTime } from '@/utils/common.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
@@ -300,6 +303,26 @@
 			uni.hideLoading();
 		}
 	}
+
+	const customConfirmOrderCancle = ref(null);
+	const confirmCancleOrder = async () => {
+		try {
+			uni.showLoading({ title: '发布中...' });
+			customConfirmOrderCancle.value.close();
+			const res = await cancelSavingSellerOrderCart({ consignmentCartId: props.consignmentCartId });
+			if (res.code == 200) {
+				uni.navigateBack({ delta: 1 })
+			}
+		} catch (error) {
+			// 隐藏加载状态
+			uni.hideLoading();
+			console.error('发布失败:', error);
+		} finally {
+			// 隐藏加载状态
+			uni.hideLoading();
+		}
+	}
+
 	const clickClosePop = () => {
 		customConfirmCancle.value.open();
 	}
