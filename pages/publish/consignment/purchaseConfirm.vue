@@ -97,11 +97,11 @@
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { createConsignBuyCart, lockConsignBuyCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+	import { createConsignBuyCart, lockConsignBuyCart } from '@/api/order/order.js';
 	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
 	import publishAndPurchase from '@/components/publish/publishAndPurchase.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
-
+	import { buyBackCreateResponse, buyBackLockResponse } from '/enum/Test.js';
 
 	const consignCategoryId = ref('');
 	const productName = ref('');
@@ -166,11 +166,11 @@
 	};
 
 	const clickGoBuy = () => {
-		// if (!sellList.value || sellList.value.length === 0) {
-		// 	ifPurchase.value = true;
-		// } else {
+		if (!sellList.value || sellList.value.length === 0) {
+			ifPurchase.value = true;
+		} else {
 			ifPublishAndPurchase.value = true;
-		// }
+		}
 	}
 
 	const dealShuju = async () => {

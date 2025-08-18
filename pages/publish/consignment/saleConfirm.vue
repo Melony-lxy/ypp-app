@@ -91,18 +91,19 @@
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
 		<publishSell v-if="ifSell" @close="ifSell=false" :inventoryCount="inventoryCount" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
-		
+
 	</view>
 </template>
 
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { createConsignSellCart, lockConsignSellCart, savePublishOrderBySellCart } from '@/api/order/order.js';
+	import { createConsignSellCart, lockConsignSellCart } from '@/api/order/order.js';
 	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
 	import publishAndSell from '@/components/publish/publishAndSell.vue';
 	import publishSell from '@/components/publish/publishSell.vue';
+	import { sellBackCreateResponse, sellBackLockResponse } from '/enum/Test.js';
 
 	const consignCategoryId = ref('');
 	const productName = ref('');

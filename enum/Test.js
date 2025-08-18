@@ -1,1180 +1,621 @@
-export const negotiationList0 = {
-  "msg": "操作成功",
-  "code": 200,
-  "data": [
-    {
-      "bargainId": 3,
-      "productTempId": "c852fab7984a443d8e708c6e438bf901",
-      "productName": "2024生肖龙钞",
-      "sumReferencePrice": 110.5,
-      "bargainDetailVOList": [
-        {
-          "id": 3,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778591",
-          "referencePrice": 57,
-          "appearance1": "全品",
-          "appearance2": "轻微软折/严重污渍",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 4,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "全品",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 5,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "全品",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 6,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "污渍",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "PMG68"
-        }
-      ],
-      "currentServerTime": "2024-12-26 15:11:59",
-      // "currentServerTimestamp": 1735197119964,
-      "createTime": "2024-12-26 11:20:55",
-      "sellUserId": 2192,
-      "sellUserName": "祥瑞的朱雀8888",
-      "sellUserAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/26/1f0277dc-50d0-49c3-957c-e7574b8bcdc9.jpeg",
-      "sellQuotedPrice": 998,
-	  "status": 0,
-      "replyState": 1,
-      "replyStateDesc": "未回复",
-      "replyStateTime": "2024-12-26 11:20:55",
-	  "currentServerTimestamp": 1735268866000,
-	  "quotedEndTimestamp": 1735281533437,
-	  "acceptQuotedPrice": 777,
-	  "sellMostRecentQuotedPrice": 333
-    }
-  ]
+export const buyBackCreateResponse = {
+	"code": 200,
+	"msg": "获取成功1111",
+	"data": {
+		"referenceTotalPrice": 65895.75,
+		"actualTotalPrice": 65895.75,
+		"consignCategoryId": 1,
+		"quantity": 63,
+		"consignmentCartId": 12345,
+		"imageUrl": "/static/images/first/l-s-hun.png",
+		"productName": "人体工程学的软沙拉",
+		"tagName": "针阳",
+		"lockTime": "2024-01-15 14:30:00",
+		"orderQuantity": 10,
+		"publishQuantity": 0,
+		"items": [{
+				"transactionUnitPrice": 1250.50,
+				"unit": "张",
+				"quantity": 10,
+				"totalPrice": 12505.00,
+				"marginAmount": 1250.50,
+				"nickName": "收藏家小王",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 980.00,
+				"unit": "张",
+				"quantity": 5,
+				"totalPrice": 4900.00,
+				"marginAmount": 490.00,
+				"nickName": "钱币爱好者",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 2100.00,
+				"unit": "张",
+				"quantity": 2,
+				"totalPrice": 4200.00,
+				"marginAmount": 420.00,
+				"nickName": "专业收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 850.75,
+				"unit": "张",
+				"quantity": 8,
+				"totalPrice": 6806.00,
+				"marginAmount": 680.60,
+				"nickName": "古币收藏家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 3200.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 3200.00,
+				"marginAmount": 320.00,
+				"nickName": "稀有币种专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 750.25,
+				"unit": "张",
+				"quantity": 15,
+				"totalPrice": 11253.75,
+				"marginAmount": 1125.38,
+				"nickName": "钱币交易员",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 1800.00,
+				"unit": "张",
+				"quantity": 3,
+				"totalPrice": 5400.00,
+				"marginAmount": 540.00,
+				"nickName": "收藏品专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 650.50,
+				"unit": "张",
+				"quantity": 12,
+				"totalPrice": 7806.00,
+				"marginAmount": 780.60,
+				"nickName": "古玩收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 4500.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 4500.00,
+				"marginAmount": 450.00,
+				"nickName": "珍稀币种收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 920.00,
+				"unit": "张",
+				"quantity": 6,
+				"totalPrice": 5520.00,
+				"marginAmount": 552.00,
+				"nickName": "钱币投资专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			}
+		]
+	}
+}
+
+export const buyBackLockResponse = {
+	"code": 200,
+	"msg": "sunt nulla pariatur non proident",
+	"data": {
+		"referenceTotalPrice": 394.75,
+		"actualTotalPrice": 69.8,
+		"consignCategoryId": 36,
+		"imageUrl": "/static/images/first/l-s-hun.png",
+		"productName": "华丽的青铜桌子",
+		"tagName": "简子欣",
+		"quantity": 76,
+		"orderType": 55,
+		"consignmentCartId": 34,
+		"orderQuantity": 11,
+		"publishQuantity": 5,
+		"publishUnitPrice": 233.4,
+		"totalSellingPrice": 433.79,
+		"unit": "对",
+		"marginAmount": 286.35,
+		"lockTimeStamp": 1703130656789,
+		"nowTimeStamp": 1703123456789,
+		"limitPrice": 719.35,
+		"items": [{
+				"transactionUnitPrice": 1250.50,
+				"unit": "张",
+				"quantity": 10,
+				"totalPrice": 12505.00,
+				"marginAmount": 1250.50,
+				"nickName": "收藏家小王",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 980.00,
+				"unit": "张",
+				"quantity": 5,
+				"totalPrice": 4900.00,
+				"marginAmount": 490.00,
+				"nickName": "钱币爱好者",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 2100.00,
+				"unit": "张",
+				"quantity": 2,
+				"totalPrice": 4200.00,
+				"marginAmount": 420.00,
+				"nickName": "专业收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 850.75,
+				"unit": "张",
+				"quantity": 8,
+				"totalPrice": 6806.00,
+				"marginAmount": 680.60,
+				"nickName": "古币收藏家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 3200.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 3200.00,
+				"marginAmount": 320.00,
+				"nickName": "稀有币种专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 750.25,
+				"unit": "张",
+				"quantity": 15,
+				"totalPrice": 11253.75,
+				"marginAmount": 1125.38,
+				"nickName": "钱币交易员",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 1800.00,
+				"unit": "张",
+				"quantity": 3,
+				"totalPrice": 5400.00,
+				"marginAmount": 540.00,
+				"nickName": "收藏品专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 650.50,
+				"unit": "张",
+				"quantity": 12,
+				"totalPrice": 7806.00,
+				"marginAmount": 780.60,
+				"nickName": "古玩收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 4500.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 4500.00,
+				"marginAmount": 450.00,
+				"nickName": "珍稀币种收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 920.00,
+				"unit": "张",
+				"quantity": 6,
+				"totalPrice": 5520.00,
+				"marginAmount": 552.00,
+				"nickName": "钱币投资专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			}
+		],
+		"productCategoryId": "99"
+	}
 }
 
 
-export const negotiationListRecevi0 = {
-  "msg": "操作成功",
-  "code": 200,
-  "data": [
-    {
-      "bargainId": 3,
-      "productTempId": "c852fab7984a443d8e708c6e438bf901",
-      "productName": "2024生肖龙钞",
-      "sumReferencePrice": 110.5,
-      "bargainDetailVOList": [
-        {
-          "id": 3,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778591",
-          "referencePrice": 57,
-          "appearance1": "全品",
-          "appearance2": "轻微软折/严重污渍",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 4,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "全品",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 5,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "全品",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "未评级"
-        },
-        {
-          "id": 6,
-          "bargainId": 3,
-          "crownType": 1,
-          "firstNumber": "J010778594",
-          "referencePrice": 53.5,
-          "appearance1": "全品",
-          "appearance2": "破损",
-          "evaluateCode1": "",
-          "evaluate1": "未评级",
-          "evaluateCode2": "",
-          "evaluate2": "PMG67"
-        }
-      ],
-      "currentServerTime": "2024-12-26 12:53:26",
-      // "currentServerTimestamp": 1735188806197,
-      "createTime": "2024-12-26 11:20:55",
-      "buyUserId": 102,
-      "buyUserName": "收藏玩家9533",
-      "buyUserAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/11/16/b61c761b-58cc-48e7-a030-ea8e7f793ad9.jpeg",
-      "buyQuotedPrice": 666,
-	  "status": 0,
-      "replyState": 1,
-      "replyStateDesc": "未回复",
-      "replyStateTime": "2024-12-26 11:20:55",
-	  "currentServerTimestamp": 1735268866000,
-	  "quotedEndTimestamp": 1735281533437,
-	  "acceptQuotedPrice": 888,
-	  "ƒ": 111
-    }
-  ]
+export const sellBackCreateResponse = {
+	"code": 200,
+	"msg": "获取成功1111",
+	"data": {
+		"referenceTotalPrice": 65895.75,
+		"actualTotalPrice": 65895.75,
+		"consignCategoryId": 1,
+		"quantity": 63,
+		"consignmentCartId": 12345,
+		"imageUrl": "/static/images/first/l-s-hun.png",
+		"productName": "人体工程学的软沙拉",
+		"tagName": "针阳",
+		"lockTime": "2024-01-15 14:30:00",
+		"orderQuantity": 10,
+		"publishQuantity": 0,
+		"items": [{
+				"transactionUnitPrice": 1250.50,
+				"unit": "张",
+				"quantity": 10,
+				"totalPrice": 12505.00,
+				"marginAmount": 1250.50,
+				"nickName": "收藏家小王",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 980.00,
+				"unit": "张",
+				"quantity": 5,
+				"totalPrice": 4900.00,
+				"marginAmount": 490.00,
+				"nickName": "钱币爱好者",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 2100.00,
+				"unit": "张",
+				"quantity": 2,
+				"totalPrice": 4200.00,
+				"marginAmount": 420.00,
+				"nickName": "专业收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 850.75,
+				"unit": "张",
+				"quantity": 8,
+				"totalPrice": 6806.00,
+				"marginAmount": 680.60,
+				"nickName": "古币收藏家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 3200.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 3200.00,
+				"marginAmount": 320.00,
+				"nickName": "稀有币种专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 750.25,
+				"unit": "张",
+				"quantity": 15,
+				"totalPrice": 11253.75,
+				"marginAmount": 1125.38,
+				"nickName": "钱币交易员",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 1800.00,
+				"unit": "张",
+				"quantity": 3,
+				"totalPrice": 5400.00,
+				"marginAmount": 540.00,
+				"nickName": "收藏品专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 650.50,
+				"unit": "张",
+				"quantity": 12,
+				"totalPrice": 7806.00,
+				"marginAmount": 780.60,
+				"nickName": "古玩收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 4500.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 4500.00,
+				"marginAmount": 450.00,
+				"nickName": "珍稀币种收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 920.00,
+				"unit": "张",
+				"quantity": 6,
+				"totalPrice": 5520.00,
+				"marginAmount": 552.00,
+				"nickName": "钱币投资专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			}
+		]
+	}
+}
+
+export const sellBackLockResponse = {
+	"code": 200,
+	"msg": "sunt nulla pariatur non proident",
+	"data": {
+		"referenceTotalPrice": 394.75,
+		"actualTotalPrice": 69.8,
+		"consignCategoryId": 36,
+		"imageUrl": "/static/images/first/l-s-hun.png",
+		"productName": "华丽的青铜桌子",
+		"tagName": "简子欣",
+		"quantity": 76,
+		"orderType": 55,
+		"consignmentCartId": 34,
+		"orderQuantity": 11,
+		"publishQuantity": 5,
+		"publishUnitPrice": 233.4,
+		"totalSellingPrice": 433.79,
+		"unit": "对",
+		"marginAmount": 286.35,
+		"lockTimeStamp": 1703130656789,
+		"nowTimeStamp": 1703123456789,
+		"limitPrice": 719.35,
+		"items": [{
+				"transactionUnitPrice": 1250.50,
+				"unit": "张",
+				"quantity": 10,
+				"totalPrice": 12505.00,
+				"marginAmount": 1250.50,
+				"nickName": "收藏家小王",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 980.00,
+				"unit": "张",
+				"quantity": 5,
+				"totalPrice": 4900.00,
+				"marginAmount": 490.00,
+				"nickName": "钱币爱好者",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 2100.00,
+				"unit": "张",
+				"quantity": 2,
+				"totalPrice": 4200.00,
+				"marginAmount": 420.00,
+				"nickName": "专业收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 850.75,
+				"unit": "张",
+				"quantity": 8,
+				"totalPrice": 6806.00,
+				"marginAmount": 680.60,
+				"nickName": "古币收藏家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 3200.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 3200.00,
+				"marginAmount": 320.00,
+				"nickName": "稀有币种专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 750.25,
+				"unit": "张",
+				"quantity": 15,
+				"totalPrice": 11253.75,
+				"marginAmount": 1125.38,
+				"nickName": "钱币交易员",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 1800.00,
+				"unit": "张",
+				"quantity": 3,
+				"totalPrice": 5400.00,
+				"marginAmount": 540.00,
+				"nickName": "收藏品专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 650.50,
+				"unit": "张",
+				"quantity": 12,
+				"totalPrice": 7806.00,
+				"marginAmount": 780.60,
+				"nickName": "古玩收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			},
+			{
+				"transactionUnitPrice": 4500.00,
+				"unit": "张",
+				"quantity": 1,
+				"totalPrice": 4500.00,
+				"marginAmount": 450.00,
+				"nickName": "珍稀币种收藏",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "lock"
+			},
+			{
+				"transactionUnitPrice": 920.00,
+				"unit": "张",
+				"quantity": 6,
+				"totalPrice": 5520.00,
+				"marginAmount": 552.00,
+				"nickName": "钱币投资专家",
+				"userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+				"itemStatus": "hasSelled"
+			}
+		],
+		"productCategoryId": "99"
+	}
 }
 
 
-
-// export const negotiationList = [
-// 	{
-// 		id: '1',
-// 		status: 'SELLER_CANCELLED', // 卖家取消议价已失效
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户A用户A用户A用户A用户',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		negotiationTime: 3600,
-// 		paymentTime: 7200,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}, {
-// 					label: '有折ajgidsgkasnknk',
-// 					isModified: true
-// 				},{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}, {
-// 					label: '有折ajgidsgkasnknk',
-// 					isModified: true
-// 				},{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}, {
-// 					label: '有折ajgidsgkasnknk',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '2',
-// 		status: 'SENT_CONFIRMATION', // 已发送确认商品
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户B',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 7200,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 10800,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '3',
-// 		status: 'NO_NEGOTIATION', // 已回复无议价
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户C',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 1800,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 3600,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '4',
-// 		status: 'QUOTED', // 已回复已报价
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户D',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		negotiationTime: 5400,
-// 		paymentTime: 7200,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '5',
-// 		status: 'EXPIRED', // 议价时间已失效
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户E',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		negotiationTime: 0,
-// 		paymentTime: 0,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '6',
-// 		status: 'SELLER_CANCELLED', // 卖家取消议价已失效
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户A',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 3600,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 7200,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '7',
-// 		status: 'SENT_CONFIRMATION', // 已发送确认商品
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户B',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 7200,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 10800,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '8',
-// 		status: 'NO_NEGOTIATION', // 已回复无议价
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户C',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 1800,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 3600,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '9',
-// 		status: 'QUOTED', // 已回复已报价
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户D',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 5400,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 7200,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	},
-// 	{
-// 		id: '10',
-// 		status: 'EXPIRED', // 议价时间已失效
-// 		avatar: '/static/images/profile.png',
-// 		nickname: '用户E',
-// 		productName: '2024年贺岁纪念钞',
-// 		totalPrice: 280000,
-// 		sellerPrice: 290000,
-// 		negotiationTime: 0,
-// 		opeTime: '2024-12-12 10:25:00',
-// 		paymentTime: 0,
-// 		items: [{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}, {
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			},
-// 			{
-// 				number: 'J012345608',
-// 				price: 1990,
-// 				labelList: [{
-// 					label: '无光',
-// 					isModified: false
-// 				}, {
-// 					label: '有折',
-// 					isModified: true
-// 				}]
-// 			}
-// 		]
-// 	}
-// ]
+export const aaa = {
+  "code": 200,
+  "msg": "sunt nulla pariatur non proident",
+  "data": {
+    "referenceTotalPrice": 394.75,
+    "actualTotalPrice": 69.8,
+    "consignCategoryId": 36,
+    "imageUrl": "/static/images/first/l-s-hun.png",
+    "productName": "华丽的青铜桌子",
+    "tagName": "简子欣",
+    "quantity": 76,
+    "orderType": 55,
+    "consignmentCartId": 34,
+    "orderQuantity": 10,
+    "publishQuantity": 0,
+    "publishUnitPrice": 233.4,
+    "totalSellingPrice": 433.79,
+    "unit": "对",
+    "marginAmount": 286.35,
+    "lockTimeStamp": 1703130656789,
+    "nowTimeStamp": 1703123456789,
+    "limitPrice": 719.35,
+    "items": [
+      {
+        "transactionUnitPrice": 1250.50,
+        "unit": "张",
+        "quantity": 10,
+        "totalPrice": 12505.00,
+        "marginAmount": 1250.50,
+        "nickName": "收藏家小王",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "lock"
+      },
+      {
+        "transactionUnitPrice": 980.00,
+        "unit": "张",
+        "quantity": 5,
+        "totalPrice": 4900.00,
+        "marginAmount": 490.00,
+        "nickName": "钱币爱好者",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "hasSelled"
+      },
+      {
+        "transactionUnitPrice": 2100.00,
+        "unit": "张",
+        "quantity": 2,
+        "totalPrice": 4200.00,
+        "marginAmount": 420.00,
+        "nickName": "专业收藏",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "lock"
+      },
+      {
+        "transactionUnitPrice": 850.75,
+        "unit": "张",
+        "quantity": 8,
+        "totalPrice": 6806.00,
+        "marginAmount": 680.60,
+        "nickName": "古币收藏家",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "hasSelled"
+      },
+      {
+        "transactionUnitPrice": 3200.00,
+        "unit": "张",
+        "quantity": 1,
+        "totalPrice": 3200.00,
+        "marginAmount": 320.00,
+        "nickName": "稀有币种专家",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "lock"
+      },
+      {
+        "transactionUnitPrice": 750.25,
+        "unit": "张",
+        "quantity": 15,
+        "totalPrice": 11253.75,
+        "marginAmount": 1125.38,
+        "nickName": "钱币交易员",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "hasSelled"
+      },
+      {
+        "transactionUnitPrice": 1800.00,
+        "unit": "张",
+        "quantity": 3,
+        "totalPrice": 5400.00,
+        "marginAmount": 540.00,
+        "nickName": "收藏品专家",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "lock"
+      },
+      {
+        "transactionUnitPrice": 650.50,
+        "unit": "张",
+        "quantity": 12,
+        "totalPrice": 7806.00,
+        "marginAmount": 780.60,
+        "nickName": "古玩收藏",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "hasSelled"
+      },
+      {
+        "transactionUnitPrice": 4500.00,
+        "unit": "张",
+        "quantity": 1,
+        "totalPrice": 4500.00,
+        "marginAmount": 450.00,
+        "nickName": "珍稀币种收藏",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "lock"
+      },
+      {
+        "transactionUnitPrice": 920.00,
+        "unit": "张",
+        "quantity": 6,
+        "totalPrice": 5520.00,
+        "marginAmount": 552.00,
+        "nickName": "钱币投资专家",
+        "userAvatar": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2024/12/03/139cf833-7bc1-42fa-a45d-3f4eeb53d67c.png",
+        "itemStatus": "hasSelled"
+      }
+    ],
+    "productCategoryId": "99"
+  }
+}

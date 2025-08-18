@@ -228,7 +228,6 @@
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow, onUnload, onBackPress } from "@dcloudio/uni-app";
-	import { negotiationList0, negotiationListRecevi0 } from '/enum/Test.js';
 	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate, remindPay } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
