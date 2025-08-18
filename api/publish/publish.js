@@ -681,3 +681,11 @@ export function consignLogin(params) {
 		params
 	})
 }
+//选择支付类型
+export function choosePaymentType(params) {
+	return request({
+		url: '/publish/publish_souvenir_coin_order/choosePaymentType',
+		method: 'post',
+		params
+	})
+}

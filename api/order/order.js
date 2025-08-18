@@ -503,3 +503,11 @@ export function cancelSavingBuyerOrderCart(data) {
 		data: data
 	})
 }
+// 从订单列表.订单明细选择订单支付后，找到对应的支付情况
+export function choosePaymentType(data) {
+	return request({
+		url: '/order/order/choosePaymentType',
+		method: 'post',
+		data: data
+	})
+}
