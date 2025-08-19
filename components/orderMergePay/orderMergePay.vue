@@ -6,7 +6,7 @@
 					<view class="view-yysj">继续支付</view>
 					<image class="image-close" @click="mergePayRef.close()" src="/static/images/head/close_grey.png"></image>
 				</view>
-				<view class="view-white-box">
+				<view class="view-white-box" v-if="props.orderPrice>0">
 					<view class="center-style">
 						<image class="image-dui" src="/static/images/pay/dui_select.png"></image>
 						<view class="text-dd-name">订单金额:</view>
@@ -14,7 +14,7 @@
 					</view>
 
 				</view>
-				<view class="view-white-box">
+				<view class="view-white-box" v-if="props.publishPrice>0">
 					<view class="text-gl">关联发布求购保证金需一起支付</view>
 					<view class="center-style">
 						<image class="image-dui" src="/static/images/pay/dui_select.png"></image>

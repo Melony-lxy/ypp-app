@@ -305,8 +305,8 @@
 						orderPrice.value = payInfo.value.orderCodeAndAmountVOList.reduce((sum, item) => sum + item.amount, 0);
 						payInfo.value.price += orderPrice.value;
 					}
-					if (payInfo.value.publishOrderVO && payInfo.value.publishOrderVO.totalPrice) {
-						publishPrice.value = payInfo.value.publishOrderVO.totalPrice
+					if (payInfo.value.publishOrderVO && payInfo.value.publishOrderVO.marginAmount) {
+						publishPrice.value = payInfo.value.publishOrderVO.marginAmount
 						payInfo.value.price += publishPrice.value
 					}
 					ifOrderMergePay.value = true;

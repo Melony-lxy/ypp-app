@@ -24,7 +24,7 @@
 					</view>
 					<view v-else class="tag-box tag-box-no" @click="clickOpenTagPop">
 						<view class="text-xzghlx">选择冠号标签类型</view>
-						<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
+						<image class="image-jr" mode="aspectFit" src="/static/images/hotTopic/brown_enter.png"></image>
 					</view>
 					<view class="view-gun-bq">
 						<view class="view-cybq">常用标签</view>
