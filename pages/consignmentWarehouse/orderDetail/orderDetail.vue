@@ -205,11 +205,14 @@
 	const cancleOrder = () => {
 		customConfirmQx.value.open();
 	}
-
+	
+	const ifPayDou = ref(false);
 	/** 支付 */
 	const toPay = async () => {
 		console.log('进来支付了');
 		try {
+			if (ifPayDou.value) return
+			ifPayDou.value = true;
 			const { totalPrice, orderCode } = dataInfo.value
 			uni.showLoading({})
 			const res = await choosePaymentType({ orderCode: orderCode })
@@ -241,6 +244,7 @@
 			console.log("error: " + JSON.stringify(error));
 		} finally {
 			uni.hideLoading();
+			ifPayDou.value = false;
 		}
 
 	}

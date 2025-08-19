@@ -169,8 +169,11 @@
 		}, 700)
 	}
 
+	const ifPayDou = ref(false);
 	const goPatMargin = async (publishOrderId, marginAmount) => {
 		try {
+			if (ifPayDou.value) return
+			ifPayDou.value = true;
 			uni.showLoading({})
 			const res = await choosePaymentType({ publishOrderId: publishOrderId })
 			if (res.code == 200) {
@@ -201,6 +204,7 @@
 			console.log("error: " + JSON.stringify(error));
 		} finally {
 			uni.hideLoading();
+			ifPayDou.value = false;
 		}
 	}
 

@@ -86,13 +86,8 @@
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
-					<!-- <view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
-						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
-					</view> -->
-					
-					<view class="view-button-box" >
-						<button class="label-yellow"  @click="toPay(item)">立即支付</button>
 						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
 
@@ -117,8 +112,7 @@
 		</self-confirm>
 		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<!-- 支付 -->
-		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" 
-		:orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="11" :price="payInfo.price" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="11" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -285,9 +279,12 @@
 		createChatEvent(sellerUserId, _obj)
 	}
 
+	const ifPayDou = ref(false);
 	/** 支付 */
 	const toPay = async (item) => {
 		try {
+			if (ifPayDou.value) return
+			ifPayDou.value = true;
 			const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
 			uni.showLoading({})
 			const res = await choosePaymentType({ orderCode: orderCode })
@@ -319,6 +316,7 @@
 			console.log("error: " + JSON.stringify(error));
 		} finally {
 			uni.hideLoading();
+			ifPayDou.value = false;
 		}
 
 	}

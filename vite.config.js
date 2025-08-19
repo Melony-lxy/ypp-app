@@ -7,7 +7,7 @@ export default defineConfig(() => {
 			port: '3002',
 			proxy: {
 				//调用mock假数据方便测试
-				'^/apibehind/.*(consignRecordIn111|cart111|selectNoCreatedOrder|choosePaymentType).*': {
+				'^/apibehind/.*(consignRecordIn111|cart111|selectNoCreatedOrder111|choosePaymentType111).*': {
 					target: 'https://m1.apifoxmock.com/m1/4941976-4599558-default',
 					// target: 'http://192.168.1.66:4523/m1/4941976-4599558-default',
 					changeOrigin: true,

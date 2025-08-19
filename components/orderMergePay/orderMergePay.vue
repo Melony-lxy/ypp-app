@@ -1,6 +1,6 @@
 <template>
 	<view class="page-merge-pay">
-		<uni-popup ref="mergePayRef" type="bottom" :safe-area="false" @change="changePop">
+		<uni-popup ref="mergePayRef" type="bottom" :safe-area="false" @change="changePop" :is-mask-click="false">
 			<view class="view-pay-box">
 				<view class="view-header">
 					<view class="view-yysj">继续支付</view>
