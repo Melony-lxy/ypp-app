@@ -3,6 +3,10 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">订单详情</view>
+			<view class="center-style view-jsms">
+				<image style="width: 28rpx; height: 28rpx; margin-right: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+				<view class="mode-text">寄售模式</view>
+			</view>
 		</view>
 		<view class="view-body">
 			<view class="view-tishi-box" v-if="orderStatus==4">
@@ -18,11 +22,7 @@
 					<image class="image-ls" :src="imageList[0]"></image>
 					<view style="display: flex; flex-direction: column; flex: 1;">
 						<view class="between-style">
-							<view class="center-style">
-								<view class="product-name">{{ dataInfo?.productName}}</view>
-								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
-								<view class="mode-text">寄售模式</view>
-							</view>
+							<view class="product-name">{{ dataInfo?.productName}}</view>
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
 						</view>
 						<view class="between-style" style="margin-top: 20rpx;">
@@ -133,18 +133,20 @@
 				，确定要取消该订单吗？
 			</view>
 		</self-confirm>
+		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<!-- 支付 -->
-		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
 
 <script setup>
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
 	import { computed, reactive, ref, nextTick } from 'vue';
-	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder } from '@/api/order/order.js'
+	import { getBuyerOrderDetail, getSellerOrderDetail, cancelOrder, choosePaymentType } from '@/api/order/order.js'
 	import { diffTime, createChatEvent, dealLabelInfos, makePhoneCall } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
+	import orderMergePay from '@/components/orderMergePay/orderMergePay.vue';
 	const userId = computed(() => store.state.user.userId);
 
 
@@ -169,8 +171,18 @@
 		payHave: false,
 		orderCode: '',
 		type: 0,
-		price: ''
+		price: '',
+		orderCodeAndAmountVOList: [],
+		publishOrderVO: {},
 	})
+
+	const ifOrderMergePay = ref(false);
+	const orderPrice = ref(false);
+	const publishPrice = ref(false);
+	const mergeCallBackMethod = () => {
+		ifOrderMergePay.value = false;
+		payInfo.value.payHave = true;
+	}
 
 	const getAvatar = computed(() => {
 		return ((pageType.value === 1) ? dataInfo.value?.sellerAvatar : dataInfo.value?.buyerAvatar) || '/static/images/profile.png';
@@ -195,13 +207,42 @@
 	}
 
 	/** 支付 */
-	const toPay = () => {
+	const toPay = async () => {
 		console.log('进来支付了');
-		payInfo.value.orderCode = orderCode.value
-		payInfo.value.price = dataInfo.value.totalPrice
-		payInfo.value.payHave = true
-		payInfo.value.type = 0
-		console.log('进来支付2了');
+		try {
+			const { totalPrice, orderCode } = dataInfo.value
+			uni.showLoading({})
+			const res = await choosePaymentType({ orderCode: orderCode })
+			if (res.code == 200) {
+				const data = res.data;
+				if (data.matchAccessPaymentPage) {
+					payInfo.value.type = 0
+					payInfo.value.orderCode = orderCode
+					payInfo.value.price = totalPrice
+					payInfo.value.payHave = true
+				}
+				if (data.matchAccessCartPayment) {
+					payInfo.value.type = 4
+					payInfo.value.orderCodeAndAmountVOList = data.matchAccessCartPaymentInfo.orderCodeAndAmountVOList || []
+					payInfo.value.publishOrderVO = data.matchAccessCartPaymentInfo.publishOrderVO || {}
+					payInfo.value.price = 0
+					if (payInfo.value.orderCodeAndAmountVOList && payInfo.value.orderCodeAndAmountVOList.length > 0) {
+						orderPrice.value = payInfo.value.orderCodeAndAmountVOList.reduce((sum, item) => sum + item.amount, 0);
+						payInfo.value.price += orderPrice.value;
+					}
+					if (payInfo.value.publishOrderVO && payInfo.value.publishOrderVO.totalPrice) {
+						publishPrice.value = payInfo.value.publishOrderVO.totalPrice
+						payInfo.value.price += publishPrice.value
+					}
+					ifOrderMergePay.value = true;
+				}
+			}
+		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
+		} finally {
+			uni.hideLoading();
+		}
+
 	}
 
 	const payMarginHandle = async () => {
@@ -421,6 +462,18 @@
 				line-height: 34rpx;
 				margin-top: 126rpx;
 			}
+
+			.view-jsms {
+				position: absolute;
+				bottom: 20rpx;
+			}
+
+			.mode-text {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #FFC400;
+				line-height: 24rpx;
+			}
 		}
 
 		.view-body {
@@ -491,13 +544,6 @@
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
-				}
-
-				.mode-text {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #FFC400;
-					line-height: 28rpx;
 				}
 
 				.tag-text {

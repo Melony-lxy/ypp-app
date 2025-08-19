@@ -42,7 +42,7 @@ export function payWarehouseOrderAmount(data) {
 //调用批量订单支付
 export function accessCartPaymentPage(data) {
 	return request({
-		url: '/order/accessCartPaymentPage',
+		url: '/order/order/accessCartPaymentPage',
 		method: 'post',
 		data: data
 	})

@@ -3,6 +3,10 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">我卖出的</view>
+			<view class="center-style view-jsms">
+				<image style="width: 28rpx; height: 28rpx; margin-right: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+				<view class="mode-text">寄售模式</view>
+			</view>
 		</view>
 		<view class="view-hsy" @click="goIndexPage">
 			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
@@ -30,11 +34,7 @@
 					<view class="center-style" style="margin-top: 20rpx;">
 						<image class="image-ls-little" :src="item.imageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="center-style">
-								<view class="product-name">{{ item.productName }}</view>
-								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
-								<view class="mode-text">寄售模式</view>
-							</view>
+							<view class="product-name">{{ item.productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
 								<view class="tag-text">标签:{{item.tagName}}</view>
 							</view>
@@ -56,7 +56,7 @@
 						<view class="text-gwc-jg">¥{{itemLittle.totalPrice}}</view>
 					</view>
 					<view class="view-button-box">
-						<button class="label-yellow" @click="cancleCreating('123')">关闭未创建订单</button>
+						<button class="label-yellow" @click="cancleCreating(item.consignmentCartId)">关闭未创建订单</button>
 					</view>
 				</view>
 				<view class="view-record-box" v-else>
@@ -93,11 +93,7 @@
 					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="center-style">
-								<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
-								<view class="mode-text">寄售模式</view>
-							</view>
+							<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
 								<view class="tag-text">标签:{{dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos)}}</view>
 								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
@@ -149,7 +145,7 @@
 		</self-confirm>
 		<self-confirm ref="customConfirmCreatingQx" title="确认关闭" @sumitEvent="canclOrderCreatingCallBack">
 			<view>
-				确定要取关闭创建中的订单吗？
+				确定要关闭创建中的订单吗？
 			</view>
 		</self-confirm>
 		<!-- 支付保证金 -->
@@ -162,7 +158,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageSellerOrderList, cancelSavingPurchaseOrder, selectNoCreatedOrder } from '@/api/order/order.js';
+	import { storageSellerOrderList, cancelSavingPurchaseOrder, selectNoCreatedOrder, cancelSavingSellerOrderCart } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
@@ -188,7 +184,7 @@
 		{ name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
-	const tabCode = ref(-1);
+	const tabCode = ref(0);
 
 	const pagingSold = ref(null);
 	const dataList = ref([]);
@@ -270,14 +266,15 @@
 	}
 
 	const currentOrderCode = ref('');
+	const currentConsignmentCartId = ref('');
 	const customConfirmCreatingQx = ref(null);
-	const cancleCreating = (orderCode) => {
-		currentOrderCode.value = orderCode
+	const cancleCreating = (consignmentCartId) => {
+		currentConsignmentCartId.value = consignmentCartId
 		customConfirmCreatingQx.value.open();
 	}
 	const canclOrderCreatingCallBack = async () => {
 		uni.showLoading({ title: '', mask: true })
-		const res = await cancelSavingPurchaseOrder({ orderCode: currentOrderCode.value })
+		const res = await cancelSavingSellerOrderCart({ consignmentCartId: currentConsignmentCartId.value })
 		customConfirmCreatingQx.value.close()
 		uni.hideLoading()
 		uni.showToast({
@@ -398,6 +395,18 @@
 				color: #2C2E3A;
 				line-height: 34rpx;
 				margin-top: 126rpx;
+			}
+
+			.view-jsms {
+				position: absolute;
+				bottom: 20rpx;
+			}
+
+			.mode-text {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #FFC400;
+				line-height: 24rpx;
 			}
 		}
 
@@ -544,13 +553,6 @@
 					line-height: 30rpx;
 				}
 
-				.mode-text {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #FFC400;
-					line-height: 28rpx;
-				}
-
 				.tag-text {
 					font-weight: 400;
 					font-size: 26rpx;
@@ -679,33 +681,35 @@
 						}
 					}
 				}
-	
-				.view-user-box{
+
+				.view-user-box {
 					height: 84rpx;
 					width: 100%;
 					display: flex;
 					align-items: center;
 					border-bottom: 2rpx solid #F8F8F8;
+
 					view {
 						text-align: center;
-						
+
 						&:first-child {
 							width: 40%;
 						}
-					
+
 						&:nth-child(2) {
 							width: 20%;
 						}
-					
+
 						&:nth-child(3) {
 							width: 20%;
 						}
-					
+
 						&:nth-child(4) {
 							width: 20%;
 						}
 					}
-					.image-tx{
+
+					.image-tx {
 						width: 40rpx;
 						height: 40rpx;
 						border-radius: 100%;
@@ -713,7 +717,8 @@
 						flex-grow: 0;
 						flex-shrink: 0;
 					}
-					.text-nc{
+
+					.text-nc {
 						// height: 40rpx;
 						font-weight: 400;
 						font-size: 24rpx;
@@ -723,28 +728,31 @@
 						overflow: hidden;
 						text-overflow: ellipsis;
 						word-break: break-all;
-						
+
 					}
-					.text-gs{
+
+					.text-gs {
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #2C2E3A;
 						line-height: 24rpx;
 					}
-					.text-bzj{
+
+					.text-bzj {
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #FF5500;
 						line-height: 24rpx;
 					}
-					.text-gwc-jg{
+
+					.text-gwc-jg {
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #2C2E3A;
 						line-height: 24rpx;
 					}
 				}
-				
+
 			}
 		}
 	}

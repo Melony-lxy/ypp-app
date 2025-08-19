@@ -1,0 +1,168 @@
+<template>
+	<view class="page-merge-pay">
+		<uni-popup ref="mergePayRef" type="bottom" :safe-area="false" @change="changePop">
+			<view class="view-pay-box">
+				<view class="view-header">
+					<view class="view-yysj">继续支付</view>
+					<image class="image-close" @click="mergePayRef.close()" src="/static/images/head/close_grey.png"></image>
+				</view>
+				<view class="view-white-box">
+					<view class="center-style">
+						<image class="image-dui" src="/static/images/pay/dui_select.png"></image>
+						<view class="text-dd-name">订单金额:</view>
+						<view class="text-dd-zhi">¥{{props.orderPrice}}</view>
+					</view>
+
+				</view>
+				<view class="view-white-box">
+					<view class="text-gl">关联发布求购保证金需一起支付</view>
+					<view class="center-style">
+						<image class="image-dui" src="/static/images/pay/dui_select.png"></image>
+						<view class="text-dd-name">发布金额:</view>
+						<view class="text-dd-zhi">¥{{props.publishPrice}}</view>
+					</view>
+				</view>
+				<view class="view-button">
+					<label class="label-button" @click="clickPay">立即支付¥{{props.orderPrice+props.publishPrice}}</label>
+				</view>
+			</view>
+		</uni-popup>
+	</view>
+</template>
+
+<script setup>
+	import { ref, onMounted } from "vue";
+	import { onLoad } from "@dcloudio/uni-app";
+
+	const props = defineProps({
+		publishPrice: {
+			type: Number,
+			default: '',
+		},
+		orderPrice: {
+			type: Number,
+			default: '',
+		}
+	});
+	const emit = defineEmits(['mergeCallBack', 'close']);
+
+	const mergePayRef = ref(null);
+
+	const changePop = (e) => {
+		if (!e.show) {
+			emit('close');
+		}
+	};
+
+	const clickPay = () => {
+		emit('mergeCallBack');
+	}
+
+	onMounted(() => {
+		mergePayRef.value.open();
+	})
+</script>
+
+<style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.page-merge-pay {
+		font-family: PingFangSC, PingFang SC;
+
+		.view-pay-box {
+			width: 100vw;
+			background: #F8F8F8;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+
+			.view-header {
+				width: 100vw;
+				height: 90rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-top: 36rpx;
+				position: relative;
+
+				.view-yysj {
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #656565;
+					line-height: 32rpx;
+				}
+
+				.image-close {
+					width: 34rpx;
+					height: 34rpx;
+					position: absolute;
+					right: 26rpx;
+				}
+			}
+
+			.view-white-box {
+				margin: 20rpx 28rpx 0;
+				padding: 30rpx 20rpx;
+				background: #FFFFFF;
+				box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(44, 46, 59, 0.04);
+				border-radius: 12rpx;
+
+				.image-dui {
+					width: 36rpx;
+					height: 36rpx;
+					margin-right: 12rpx;
+				}
+
+				.text-dd-name {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+				}
+
+				.text-dd-zhi {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FF5500;
+					line-height: 28rpx;
+				}
+
+				.text-gl {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #656565;
+					line-height: 28rpx;
+					margin-bottom: 28rpx;
+				}
+			}
+
+			.view-button {
+				width: 100vw;
+				height: 210rpx;
+				background: #FFFFFF;
+				box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+				display: flex;
+				justify-content: center;
+				padding-top: 42rpx;
+				margin-top: 138rpx;
+
+				.label-button {
+					width: 694rpx;
+					height: 90rpx;
+					background: #FF5500;
+					border-radius: 52rpx;
+
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #FFFFFF;
+					line-height: 30rpx;
+
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
+		}
+	}
+</style>

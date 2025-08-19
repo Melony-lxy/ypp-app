@@ -26,7 +26,7 @@
 				<view class="view-shu-add">
 					<image :src="`/static/images/consignmentWarehouse/subtract${quantity<=1?'-none':''}.png`" @click="clickSubtract()"></image>
 					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
-					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
+					<image :src="`/static/images/consignmentWarehouse/add${quantity>=inventoryCount?'-none':''}.png`" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
 				<label class="label-qd-yellow" @click="dealShuju()">查询</label>
@@ -88,10 +88,9 @@
 		<view class="view-foot">
 			<button :disabled="ifNotClick" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
-		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(inventoryCount)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
 		<publishSell v-if="ifSell" @close="ifSell=false" :inventoryCount="inventoryCount" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
-
 	</view>
 </template>
 
@@ -160,6 +159,9 @@
 		quantity.value = count
 	}
 	const clickAdd = () => {
+		if (quantity.value >= inventoryCount.value) {
+			return
+		}
 		quantity.value++;
 	};
 	const clickSubtract = () => {

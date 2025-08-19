@@ -50,7 +50,7 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount } from '@/api/pay/pay.js';
+	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount, accessCartPaymentPage } from '@/api/pay/pay.js';
 	import { getToken } from '@/utils/auth';
 	import QRCode from 'qrcode-generator';
 	const selectType = ref(0);
@@ -125,7 +125,7 @@
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: '/pages/consignmentWarehouse/record/record',
-
+			802: '/pages/consignmentWarehouse/myPublish/myPublish'
 		}
 		let url = _map[props.orderPageStatus]
 		url += props.jumpUrlParams
