@@ -94,7 +94,7 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
+				<view class="view-little-box center-style" >
 					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
@@ -110,7 +110,6 @@
 						<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 					</view>
 				</view>
-
 			</view>
 			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="dataList&&dataList.length>5">
 				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
@@ -775,8 +774,7 @@
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
-
-					queryList();
+					// queryList();
 				}, refreshTime * 1000);
 			}
 		})
@@ -791,6 +789,9 @@
 		})
 		uni.$on('getDataIndex', handleDataIndexChange)
 		queryList();
+		// for (var index = 0; index < 600; index++) {
+		// 	queryList();
+		// }
 	});
 	onUnload(() => {
 		uni.$off('getDataIndex', handleDataIndexChange)

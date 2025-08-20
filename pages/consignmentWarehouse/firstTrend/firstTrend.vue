@@ -18,7 +18,7 @@
 					<image class="image-dpz" :src="bigItem.imageUrl" mode="aspectFit"></image>
 					<view>
 						<view class="text-spmc">{{bigItem.productName}}</view>
-						<view class="text-pzgs">品种个数：{{bigItem.count}}{{bigItem.unit}}</view>
+						<view class="text-pzgs">品种个数：{{bigItem.count}}</view>
 					</view>
 				</view>
 				<view class="view-biaoti between-style">
