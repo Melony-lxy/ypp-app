@@ -7,11 +7,11 @@
 		</view>
 		<view class="view-body">
 			<view class="center-style">
-				<image class="image-sp" :src="productImageUrl"></image>
+				<image class="image-sp" :src="productImageUrl" mode="widthFix"></image>
 				<view>
 					<view class="center-style">
 						<view class="text-yg-name">预估总价:</view>
-						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice}}</view>
+						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice?referenceTotalPrice:'--'}}</view>
 					</view>
 					<view class="text-jgbd">*所看信息会有波动，价格以最终价为准</view>
 				</view>
@@ -29,72 +29,126 @@
 					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
-				<label class="label-qd-yellow" @click="dealShuju()">确定</label>
+				<label class="label-qd-yellow" @click="dealShuju()">查询</label>
 			</view>
-			<view class="text-csmx">购买明细</view>
-			<view class="view-user-hz" v-for="(item,index) in sellList">
-				<view class="between-style">
-					<view class="center-style">
-						<image class="image-avatar" :src="item.userAvatar"></image>
-						<view class="text-nc">{{item.nickName}}</view>
+
+			<template v-if="sellList&&sellList.length>0">
+				<view class="text-csmx">购买明细</view>
+				<view class="view-user-hz" v-for="(item,index) in sellList">
+					<view class="between-style">
+						<view class="center-style">
+							<image class="image-avatar" :src="item.userAvatar"></image>
+							<view class="text-nc">{{item.nickName}}</view>
+						</view>
+						<view class="center-style">
+							<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;求购价</text>
+							<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
+						</view>
 					</view>
-					<view class="center-style">
-						<text>{{item.quantity}}{{item.unit}}&nbsp;&nbsp;出售价</text>
-						<text style="color: #2C2E3A;">&nbsp;{{item.transactionUnitPrice}}/{{item.unit}}</text>
+					<view class="between-style" style="margin-top: 18rpx;">
+						<view></view>
+						<view class="center-style">
+							<text>如违约需赔付保证金:&nbsp;</text>
+							<text style="color: #FF5500">¥{{item.marginAmount}}</text>
+						</view>
 					</view>
 				</view>
-			</view>
-			<view class="view-jinggao">
-				<view class="text-jinggao">
-					*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+				<view class="view-jinggao">
+					<view class="text-jinggao">
+						*为保障交易双方的合法权益，平台对订单取消及保证金的使用作如下规定：
+					</view>
+					<view class="text-jinggao" v-if="ifExtend">
+						1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+					</view>
+					<view class="text-jinggao" v-if="ifExtend">
+						2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+					</view>
+					<view class="center-style view-zk" v-if="!ifExtend" @click="ifExtend=true">
+						<text>展开</text>
+						<image class="image-zk" src="/static/images/first/zhankai_brown.png"></image>
+					</view>
 				</view>
-				<view class="text-jinggao">
-					1. 买家取消订单：若订单因买方原因被取消，平台将依据规则将买家所缴纳的保证金作为补偿支付给您。
+			</template>
+			<template v-else>
+				<view class="between-column-style" style="margin-top: 60rpx;" v-if="!ifFirst">
+					<image class="image-no-content" src="/static/images/consignmentWarehouse/no-content.png"></image>
+					<view class="text-wpp">未匹配到藏品，试试直接发布吧～</view>
 				</view>
-				<view class="text-jinggao">
-					2. 卖家取消订单：如您在订单提交后因个人原因需取消订单，可支付相应违约金进行取消。
+			</template>
+			<view class="view-ppbf" v-if="currentTabIndex==1&&Number(publishQuantity)>0&&Number(orderQuantity)>0">
+				<view class="center-style">
+					<image class="image-yh" src="/static/images/consignmentWarehouse/yihuo.png"></image>
+					<view class="text-fbb">另外{{publishQuantity}}对试试直接发布藏品吧～</view>
+				</view>
+				<view class="text-gjptgz">
+					根据平台规则，您的限价单({{limitPrice}}元)需优先与符合条件的现有发布完成交易后，方可发布藏品。
 				</view>
 			</view>
 		</view>
 		<view class="view-foot">
-			<button disabled="true" class="label-sell">确认购买</button>
+			<button :disabled="ifNotClick" class="label-sell" @click="clickGoBuy">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
+		<publishAndPurchase v-if="ifPublishAndPurchase" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndPurchase=false" />
+		<publishPurchase v-if="ifPurchase" @close="ifPurchase=false" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 	</view>
 </template>
 
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
 	import { onLoad, onUnload } from "@dcloudio/uni-app";
-	import { createConsignSaleCart, createConsignBuyCart, lockConsignBuyCart, lockConsignSellCart, savePublishOrderBySellCart, savePurchaseOrderByBuyCart } from '@/api/order/order.js';
+	import { createConsignBuyCart, lockConsignBuyCart } from '@/api/order/order.js';
 	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
+	import publishAndPurchase from '@/components/publish/publishAndPurchase.vue';
+	import publishPurchase from '@/components/publish/publishPurchase.vue';
+	import { buyBackCreateResponse, buyBackLockResponse } from '/enum/Test.js';
 
 	const consignCategoryId = ref('');
 	const productName = ref('');
-	const productImageUrl = ref('');
 	const tagName = ref('');
+	const consecutiveType = ref(1);
+	const productCategoryId = ref('');
+	const unit = ref('');
+
+	const consignmentCartId = ref('');
+	const productImageUrl = ref('');
 	const referenceTotalPrice = ref('');
 	const quantity = ref(1);
 	const limitPrice = ref('');
+	const orderQuantity = ref(0);
+	const publishQuantity = ref(0);
 
 	const sellList = ref([]);
-	const effectiveList = ref([]);
-	const ineffectiveList = ref([]);
 
 	const subTabMenu = ref(['市价单', '限价单'])
 	const currentTabIndex = ref(0)
 
+	const ifFirst = ref(true);
+	const ifNotClick = ref(true);
+	const showText = ref('确认购买');
+	const ifExtend = ref(false);
+
+	const ifPublishAndPurchase = ref(false);
+	const ifPurchase = ref(false);
+
 	const tabChange = (i) => {
+		if (currentTabIndex.value == i) return
 		currentTabIndex.value = i
 		if (currentTabIndex.value == 0) {
 			limitPrice.value = '';
 		}
+		if (currentTabIndex.value == 1) {
+			ifNotClick.value = true;
+		}
+		ifFirst.value = true;
+		referenceTotalPrice.value = 0;
+		orderQuantity.value = 0;
+		publishQuantity.value = 0;
+		sellList.value = [];
 	}
 
 	const clickBack = () => {
-		uni.navigateBack({
-			delta: 1
-		})
+		uni.navigateBack({ delta: 1 })
 	}
 
 	const ifAddQuantityPop = ref(false)
@@ -103,7 +157,6 @@
 	}
 	const clickAdd = () => {
 		quantity.value++;
-
 	};
 	const clickSubtract = () => {
 		if (quantity.value <= 1) {
@@ -112,9 +165,24 @@
 		quantity.value--;
 	};
 
+	const clickGoBuy = () => {
+		if (!sellList.value || sellList.value.length === 0) {
+			ifPurchase.value = true;
+		} else {
+			ifPublishAndPurchase.value = true;
+		}
+	}
+
 	const dealShuju = async () => {
+		if (currentTabIndex.value == 1) {
+			if (!limitPrice.value) {
+				uni.showToast({ icon: 'none', title: '请输入价格' })
+				return
+			}
+		};
 		try {
 			uni.showLoading({ title: '加载中' });
+
 			const params = {
 				consignCategoryId: consignCategoryId.value,
 				quantity: quantity.value,
@@ -123,21 +191,50 @@
 			const res = await createConsignBuyCart(params);
 			const { data: obj } = res;
 			if (obj) {
+				if (currentTabIndex.value == 0) {
+					if (!obj.items || obj.items.length === 0) {
+						obj.publishQuantity = quantity.value;
+					}
+				}
+				console.log("obj: " + JSON.stringify(obj, null, 2));
 				productName.value = obj.productName;
+				consignmentCartId.value = obj.consignmentCartId;
 				tagName.value = obj.tagName;
 				referenceTotalPrice.value = obj.referenceTotalPrice;
 				productImageUrl.value = obj.imageUrl;
+				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
+				publishQuantity.value = obj.publishQuantity;
+				if (currentTabIndex.value == 0) {
+					if (Number(quantity.value) > Number(obj.orderQuantity) && Number(obj.orderQuantity) > 0) {
+						quantity.value = obj.orderQuantity;
+					}
+				}
+				if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) === 0) {
+					showText.value = '立即购买';
+				} else if (Number(obj.orderQuantity) > 0 && Number(obj.publishQuantity) > 0) {
+					showText.value = '确认购买并发布';
+				} else if (Number(obj.orderQuantity) === 0 && Number(obj.publishQuantity) > 0) {
+					showText.value = '立即发布';
+				}
+
+				ifNotClick.value = false;
 			}
 		} catch (error) {
 			console.error('dealShuju error:', error);
 		} finally {
+			ifFirst.value = false;
 			uni.hideLoading();
 		}
 	};
 
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId;
+		productName.value = options.productName;
+		tagName.value = options.tagName;
+		consecutiveType.value = options.consecutiveType;
+		productCategoryId.value = options.productCategoryId;
+		unit.value = options.unit;
 		dealShuju();
 	})
 </script>
@@ -159,8 +256,7 @@
 	.between-column-style {
 		display: flex;
 		flex-direction: column;
-		align-items: space-between;
-		justify-content: center;
+		align-items: center;
 	}
 
 	.page-wym {
@@ -382,10 +478,25 @@
 				}
 			}
 
+			.image-no-content {
+				width: 106rpx;
+				height: 138rpx;
+			}
+
+			.text-wpp {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 40rpx;
+				margin-top: 20rpx;
+			}
+
 			.view-jinggao {
 				background: #F8F8F8;
 				border-radius: 12rpx;
 				padding: 20rpx;
+				margin-bottom: 20rpx;
+				position: relative;
 
 				.text-jinggao {
 					font-weight: 400;
@@ -393,7 +504,53 @@
 					color: #ABABAB;
 					line-height: 36rpx;
 				}
+
+				.view-zk {
+					position: absolute;
+					right: 20rpx;
+					top: 62rpx;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+
+					.image-zk {
+						width: 24rpx;
+						height: 16rpx;
+						margin-left: 6rpx;
+					}
+				}
+
 			}
+
+			.view-ppbf {
+				margin: 0 0 20rpx;
+				padding: 20rpx;
+				background: #FFF8E0;
+				border-radius: 12rpx;
+
+				.image-yh {
+					width: 52rpx;
+					height: 56rpx;
+					margin-right: 8rpx;
+				}
+
+				.text-fbb {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #2C2E3A;
+					line-height: 40rpx;
+				}
+
+				.text-gjptgz {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #BF7D2B;
+					line-height: 36rpx;
+					margin-top: 10rpx;
+				}
+			}
+
 
 		}
 

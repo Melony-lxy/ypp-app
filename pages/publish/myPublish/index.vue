@@ -176,24 +176,24 @@
 									</view>
 								</view>
 							</navigator>
+							<!-- 求购待支付 -->
+							<view v-if="item.orderStatus == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+								<view class="time">支付剩余时间:
+									<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
+									<text v-else>已超时</text>
+								</view>
+								<view>
+									<button class="btn" @click="confirmXJ(item.id)">撤单</button>
+									<button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+								</view>
+							</view>
+							<!-- 求购已支付 -->
+							<view v-else class="action-row">
+								<view>
+									<button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
+								</view>
+							</view>
 						</template>
-						<!-- 求购待支付 -->
-						<view v-if="item.orderStatus == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
-							<view class="time">支付剩余时间:
-								<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
-								<text v-else>已超时</text>
-							</view>
-							<view>
-								<button class="btn" @click="confirmXJ(item.id)">撤单</button>
-								<button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
-							</view>
-						</view>
-						<!-- 求购已支付 -->
-						<view v-else class="action-row">
-							<view>
-								<button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
-							</view>
-						</view>
 					</template>
 					<!-- 出售 -->
 					<template v-if="current == 0">
@@ -241,24 +241,24 @@
 									</view>
 								</view>
 							</navigator>
+							<!-- 出售待支付 -->
+							<view v-if="item.orderStatus == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
+								<view class="time">支付剩余时间:
+									<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
+									<text v-else>已超时</text>
+								</view>
+								<view>
+									<button class="btn" @click="confirmXJ(item.id)">撤单</button>
+									<button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
+								</view>
+							</view>
+							<!-- 出售已支付 -->
+							<view v-else class="action-row">
+								<view>
+									<button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
+								</view>
+							</view>
 						</template>
-						<!-- 出售待支付 -->
-						<view v-if="item.orderStatus == 4" class="action-row" style="display: flex; align-items: center;justify-content: space-between;">
-							<view class="time">支付剩余时间:
-								<uni-countdown v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="!!diffTime(item.nowTimeStamp, item.payExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
-								<text v-else>已超时</text>
-							</view>
-							<view>
-								<button class="btn" @click="confirmXJ(item.id)">撤单</button>
-								<button class="btn btn-confirm" @click="goPay(item.id)">去支付</button>
-							</view>
-						</view>
-						<!-- 出售已支付 -->
-						<view v-else class="action-row">
-							<view>
-								<button class="btn btn-confirm" @click="confirmXJ(item.id)">撤单</button>
-							</view>
-						</view>
 					</template>
 				</view>
 			</z-paging>

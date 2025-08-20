@@ -19,7 +19,7 @@
 		</view>
 		<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
 			<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-				<firstPageBuySell :selfTabIndex="indexSwiper" />
+				<firstPageBuySell :ref="el => setIndexWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :currentTabIndex="currentTabIndex" />
 			</swiper-item>
 		</swiper>
 	</view>
@@ -27,7 +27,7 @@
 
 <script setup>
 	import { ref, computed, onMounted } from "vue";
-	import { onLoad, onShow, onHide, onTabItemTap } from "@dcloudio/uni-app";
+	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
 	import { toast } from '@/utils/common';
 	import store from '@/store';
 	const ifShowLogin = ref(true);
@@ -42,6 +42,13 @@
 	const bottomHeight = ref('0');
 	const deviceId = ref('');
 
+	const indexWaterRefs = ref([]);
+	const setIndexWaterRef = (el, index) => {
+		if (el) {
+			indexWaterRefs.value[index] = el
+		}
+	}
+
 	//tab切换
 	const subTabMenu = ref(['出售', '求购', '成交'])
 	const currentTabIndex = ref(0)
@@ -51,6 +58,7 @@
 	const tabChange = (i) => {
 		ifClickCheck.value = true;
 		currentTabIndex.value = i
+		indexWaterRefs.value[currentTabIndex.value].setCanTop();
 	}
 	const transitionMethd = (e) => {
 		if (ifClickCheck.value) return;
@@ -77,6 +85,7 @@
 		let index = e.detail.current;
 		currentTabIndex.value = index;
 		ifClickCheck.value = false;
+		indexWaterRefs.value[currentTabIndex.value].setCanTop();
 	}
 
 	const jmupToLogin = () => {
@@ -176,7 +185,6 @@
 				margin-top: 16rpx;
 			}
 		}
-
 	}
 
 
@@ -227,7 +235,6 @@
 					bottom: 8rpx;
 				}
 			}
-
 		}
 
 		.swiper-view {

@@ -3,6 +3,10 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">我卖出的</view>
+			<view class="center-style view-jsms">
+				<image style="width: 28rpx; height: 28rpx; margin-right: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+				<view class="mode-text">寄售模式</view>
+			</view>
 		</view>
 		<view class="view-hsy" @click="goIndexPage">
 			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
@@ -22,7 +26,40 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box">
+				<view class="view-record-box" v-if="tabCode===-1">
+					<view class="center-style zou-tou">
+						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
+						<view class="text-ytj">订单创建中</view>
+					</view>
+					<view class="center-style" style="margin-top: 20rpx;">
+						<image class="image-ls-little" :src="item.imageUrl"></image>
+						<view style="display: flex; flex-direction: column; flex: 1;">
+							<view class="product-name">{{ item.productName }}</view>
+							<view class="between-style" style="margin-top: 20rpx;">
+								<view class="tag-text">标签:{{item.tagName}}</view>
+							</view>
+						</view>
+					</view>
+					<view class="gwc-title">
+						<view>买家</view>
+						<view>数量</view>
+						<view>保证金</view>
+						<view>总金额</view>
+					</view>
+					<view class="view-user-box" v-for="(itemLittle,indexLittle) in item.voList">
+						<view class="center-style">
+							<image class="image-tx" :src="itemLittle.userAvatar"></image>
+							<text class="text-nc">{{itemLittle.nickName}}我叫回复及时的反馈那块</text>
+						</view>
+						<view class="text-gs">{{itemLittle.quantity}}{{itemLittle.unit}}</view>
+						<view class="text-bzj">¥{{itemLittle.marginAmount}}</view>
+						<view class="text-gwc-jg">¥{{itemLittle.totalPrice}}</view>
+					</view>
+					<view class="view-button-box">
+						<button class="label-yellow" @click="cancleCreating(item.consignmentCartId)">关闭未创建订单</button>
+					</view>
+				</view>
+				<view class="view-record-box" v-else>
 					<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">
 						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
 						<view class="text-shijian">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view>
@@ -56,11 +93,7 @@
 					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="center-style">
-								<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
-								<view class="mode-text">寄售模式</view>
-							</view>
+							<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
 								<view class="tag-text">标签:{{dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos)}}</view>
 								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
@@ -99,9 +132,7 @@
 						<button :disabled="Boolean(diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp))" v-if="item.orderSource==='007'" class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 						<!-- <button class="label-white" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">取消订单</button> -->
 					</view>
-					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
-						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
-					</view> -->
+
 				</view>
 			</view>
 		</z-paging>
@@ -114,7 +145,7 @@
 		</self-confirm>
 		<self-confirm ref="customConfirmCreatingQx" title="确认关闭" @sumitEvent="canclOrderCreatingCallBack">
 			<view>
-				确定要取关闭创建中的订单吗？
+				确定要关闭创建中的订单吗？
 			</view>
 		</self-confirm>
 		<!-- 支付保证金 -->
@@ -127,7 +158,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageSellerOrderList, cancelSavingPurchaseOrder } from '@/api/order/order.js';
+	import { storageSellerOrderList, cancelSavingPurchaseOrder, selectNoCreatedOrder, cancelSavingSellerOrderCart } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import store from '@/store';
@@ -150,7 +181,7 @@
 		{ name: '待买家支付', code: 1, count: 0 },
 		{ name: '交易成功', code: 4, count: 0 },
 		{ name: '违约订单', code: 91, count: 0 },
-		// { name: '创建中订单', code: -1, count: 0 },
+		{ name: '创建中订单', code: -1, count: 0 },
 	]);
 	const tabIndex = ref(0);
 	const tabCode = ref(0);
@@ -233,16 +264,17 @@
 
 		createChatEvent(buyerUserId, _obj)
 	}
-	
+
 	const currentOrderCode = ref('');
+	const currentConsignmentCartId = ref('');
 	const customConfirmCreatingQx = ref(null);
-	const cancleCreating = (orderCode) => {
-		currentOrderCode.value = orderCode
+	const cancleCreating = (consignmentCartId) => {
+		currentConsignmentCartId.value = consignmentCartId
 		customConfirmCreatingQx.value.open();
 	}
 	const canclOrderCreatingCallBack = async () => {
 		uni.showLoading({ title: '', mask: true })
-		const res = await cancelSavingPurchaseOrder({ orderCode: currentOrderCode.value })
+		const res = await cancelSavingSellerOrderCart({ consignmentCartId: currentConsignmentCartId.value })
 		customConfirmCreatingQx.value.close()
 		uni.hideLoading()
 		uni.showToast({
@@ -251,7 +283,7 @@
 		})
 		pagingSold.value.reload()
 	}
-	
+
 
 
 	//支付保证金
@@ -272,14 +304,22 @@
 	const queryList = (pageNo, pageSize) => {
 		let body = {
 			pageNum: pageNo,
-			pageSize: pageSize,
-			orderStatus: tabCode.value
+			pageSize: pageSize
 		}
-		storageSellerOrderList(body).then(res => {
-			pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
-		}).catch(() => {
-			pagingSold.value.complete(false);
-		})
+		if (tabCode.value == -1) {
+			selectNoCreatedOrder(body).then(res => {
+				pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+			}).catch(() => {
+				pagingSold.value.complete(false);
+			})
+		} else {
+			body.orderStatus = tabCode.value
+			storageSellerOrderList(body).then(res => {
+				pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+			}).catch(() => {
+				pagingSold.value.complete(false);
+			})
+		}
 	}
 </script>
 
@@ -356,6 +396,18 @@
 				line-height: 34rpx;
 				margin-top: 126rpx;
 			}
+
+			.view-jsms {
+				position: absolute;
+				bottom: 20rpx;
+			}
+
+			.mode-text {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #FFC400;
+				line-height: 24rpx;
+			}
 		}
 
 		.view-tab {
@@ -429,7 +481,12 @@
 					margin-right: 16rpx;
 				}
 
-
+				.image-ls-little {
+					width: 96rpx;
+					height: 96rpx;
+					border-radius: 12rpx;
+					margin-right: 16rpx;
+				}
 
 				.view-jycg {
 					position: absolute;
@@ -494,13 +551,6 @@
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
-				}
-
-				.mode-text {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #FFC400;
-					line-height: 28rpx;
 				}
 
 				.tag-text {
@@ -595,6 +645,111 @@
 						uni-button[disabled] {
 							opacity: 0.3;
 						}
+					}
+				}
+
+				.gwc-title {
+					width: 100%;
+					height: 48rpx;
+					background: #F8F8F8;
+					border-radius: 12rpx;
+					display: flex;
+					align-items: center;
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+					margin-top: 12rpx;
+
+					view {
+						text-align: center;
+
+						&:first-child {
+							width: 40%;
+						}
+
+						&:nth-child(2) {
+							width: 20%;
+						}
+
+						&:nth-child(3) {
+							width: 20%;
+						}
+
+						&:nth-child(4) {
+							width: 20%;
+						}
+					}
+				}
+
+				.view-user-box {
+					height: 84rpx;
+					width: 100%;
+					display: flex;
+					align-items: center;
+					border-bottom: 2rpx solid #F8F8F8;
+
+					view {
+						text-align: center;
+
+						&:first-child {
+							width: 40%;
+						}
+
+						&:nth-child(2) {
+							width: 20%;
+						}
+
+						&:nth-child(3) {
+							width: 20%;
+						}
+
+						&:nth-child(4) {
+							width: 20%;
+						}
+					}
+
+					.image-tx {
+						width: 40rpx;
+						height: 40rpx;
+						border-radius: 100%;
+						margin-right: 6rpx;
+						flex-grow: 0;
+						flex-shrink: 0;
+					}
+
+					.text-nc {
+						// height: 40rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+						white-space: nowrap;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						word-break: break-all;
+
+					}
+
+					.text-gs {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
+					}
+
+					.text-bzj {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #FF5500;
+						line-height: 24rpx;
+					}
+
+					.text-gwc-jg {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #2C2E3A;
+						line-height: 24rpx;
 					}
 				}
 

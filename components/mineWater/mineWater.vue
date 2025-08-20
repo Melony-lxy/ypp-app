@@ -82,33 +82,39 @@
 	]);
 
 	const queryList = async (pageNo, pageSize) => {
-		const params = { pageNum: pageNo, pageSize: pageSize }
-		if (props.selfTabIndex == 0) params.orderStatus = 0
+		try {
+			const params = { pageNum: pageNo, pageSize: pageSize }
+			if (props.selfTabIndex == 0) params.orderStatus = 0
 
-		let res = null;
-		if (props.selfTabIndex == 0) res = await publishOrderMe(params);
-		if (props.selfTabIndex == 1) res = await purchaseOrderPage(params);
+			let res = null;
+			if (props.selfTabIndex == 0) res = await publishOrderMe(params);
+			if (props.selfTabIndex == 1) res = await purchaseOrderPage(params);
 
-		if (res.code == 200) {
-			const data = res.data
-			if (data.hasContent) {
-				const list = data.rows || []
-				list.forEach(item => {
-					if (props.selfTabIndex == 0) {
-						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
-					} else if (props.selfTabIndex == 1) {
-						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
-					}
-				})
-				await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
-				ifLoaded.value = true;
-				dealNextImage();
+			if (res.code == 200) {
+				const data = res.data
+				if (data.hasContent) {
+					const list = data.rows || []
+					list.forEach(item => {
+						if (props.selfTabIndex == 0) {
+							item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+						} else if (props.selfTabIndex == 1) {
+							item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+						}
+					})
+					await pagingMineWater.value.completeByNoMore(list, !data.hasNext)
+					ifLoaded.value = true;
+					dealNextImage();
+				} else {
+					console.log('没有内容进来了');
+					pagingMineWater.value.complete([])
+				}
 			} else {
-				console.log('没有内容进来了');
 				pagingMineWater.value.complete([])
 			}
-		} else {
-			pagingMineWater.value.complete([])
+		} catch (error) {
+			console.error('查询列表失败:', error);
+			// 发生错误时，清空列表并显示错误状态
+			pagingMineWater.value.complete([]);
 		}
 	}
 
@@ -136,6 +142,7 @@
 	}
 	//图片加载完成方法
 	const loadMethod = () => {
+		if (!virtualList.value || virtualList.value.length === 0) return
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
 		} else {

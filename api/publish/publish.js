@@ -399,7 +399,7 @@ export function grailConsignShow() {
 //一级页面列表
 export function getConsignClosedDay(params) {
 	return request({
-		url: '/publish/grailConsign/noToken/closedDay',
+		url: '/publish/grailConsign/noToken/closedDay2',
 		method: 'post',
 		params
 	})
@@ -410,6 +410,14 @@ export function getConsignClosedDayDetail(data) {
 		url: '/publish/grailConsign/noToken/closedDayDetail',
 		method: 'post',
 		data
+	})
+}
+//获取内容
+export function consignContent(params) {
+	return request({
+		url: '/publish/grailConsign/noToken/consignContent',
+		method: 'post',
+		params
 	})
 }
 //二级页面成交列表
@@ -442,6 +450,13 @@ export function getConsignCategory(data) {
 		url: '/publish/grailConsign/noToken/consignCategory2',
 		method: 'post',
 		data
+	})
+}
+//获取分类3
+export function consignCategory3() {
+	return request({
+		url: '/publish/grailConsign/noToken/consignCategory3',
+		method: 'post'
 	})
 }
 //获取小分类
@@ -664,5 +679,13 @@ export function consignLogin(params) {
 		url: '/publish/inventory/consignLogin',
 		method: 'post',
 		params
+	})
+}
+//选择支付类型
+export function choosePaymentType(data) {
+	return request({
+		url: '/publish/publish_souvenir_coin_order/choosePaymentType',
+		method: 'post',
+		data
 	})
 }

@@ -3,6 +3,10 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">我买到的</view>
+			<view class="center-style view-jsms">
+				<image style="width: 28rpx; height: 28rpx; margin-right: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
+				<view class="mode-text">寄售模式</view>
+			</view>
 		</view>
 		<view class="view-hsy" @click="goIndexPage">
 			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
@@ -49,11 +53,7 @@
 					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
 						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="center-style">
-								<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-								<image style="width: 32rpx; height: 32rpx; margin-left: 8rpx;" src="/static/images/consignmentWarehouse/house-order.png"></image>
-								<view class="mode-text">寄售模式</view>
-							</view>
+							<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
 								<view class="tag-text">标签:{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
 								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
@@ -90,6 +90,7 @@
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
 						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
 					</view>
+
 					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
 						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
 					</view> -->
@@ -109,8 +110,9 @@
 				确定要取关闭创建中的订单吗？
 			</view>
 		</self-confirm>
+		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<!-- 支付 -->
-		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :orderPageStatus="11" :price="payInfo.price" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="11" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -119,9 +121,10 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { storageBuyerOrderList, cancelOrder, cancelSavingPurchaseOrder } from '@/api/order/order.js';
+	import { storageBuyerOrderList, cancelOrder, cancelSavingPurchaseOrder, choosePaymentType } from '@/api/order/order.js';
 	import { diffTime, createChatEvent, dealLabelInfos } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
+	import orderMergePay from '@/components/orderMergePay/orderMergePay.vue';
 
 	const orderSource = ref('');
 	const currentOrderCode = ref('');
@@ -154,11 +157,21 @@
 	const dataList = ref([]);
 
 	const payInfo = ref({
+		type: 0,
 		payHave: false,
 		orderCode: '',
-		price: ''
+		price: '',
+		orderCodeAndAmountVOList: [],
+		publishOrderVO: {},
 	})
 
+	const ifOrderMergePay = ref(false);
+	const orderPrice = ref(false);
+	const publishPrice = ref(false);
+	const mergeCallBackMethod = () => {
+		ifOrderMergePay.value = false;
+		payInfo.value.payHave = true;
+	}
 
 	//倒计时
 	const dateFun = (item) => {
@@ -266,13 +279,46 @@
 		createChatEvent(sellerUserId, _obj)
 	}
 
+	const ifPayDou = ref(false);
 	/** 支付 */
-	const toPay = (item) => {
-		const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
-		const { totalPrice, orderCode, marginAmount, transactionMode } = item[idefOrderInfoVO(item.orderSource)]
-		payInfo.value.orderCode = orderCode
-		payInfo.value.price = totalPrice
-		payInfo.value.payHave = true
+	const toPay = async (item) => {
+		try {
+			if (ifPayDou.value) return
+			ifPayDou.value = true;
+			const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
+			uni.showLoading({})
+			const res = await choosePaymentType({ orderCode: orderCode })
+			if (res.code == 200) {
+				const data = res.data;
+				if (data.matchAccessPaymentPage) {
+					payInfo.value.type = 0
+					payInfo.value.orderCode = orderCode
+					payInfo.value.price = totalPrice
+					payInfo.value.payHave = true
+				}
+				if (data.matchAccessCartPayment) {
+					payInfo.value.type = 4
+					payInfo.value.orderCodeAndAmountVOList = data.matchAccessCartPaymentInfo.orderCodeAndAmountVOList || []
+					payInfo.value.publishOrderVO = data.matchAccessCartPaymentInfo.publishOrderVO || {}
+					payInfo.value.price = 0
+					if (payInfo.value.orderCodeAndAmountVOList && payInfo.value.orderCodeAndAmountVOList.length > 0) {
+						orderPrice.value = payInfo.value.orderCodeAndAmountVOList.reduce((sum, item) => sum + item.amount, 0);
+						payInfo.value.price += orderPrice.value;
+					}
+					if (payInfo.value.publishOrderVO && payInfo.value.publishOrderVO.marginAmount) {
+						publishPrice.value = payInfo.value.publishOrderVO.marginAmount
+						payInfo.value.price += publishPrice.value
+					}
+					ifOrderMergePay.value = true;
+				}
+			}
+		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
+		} finally {
+			uni.hideLoading();
+			ifPayDou.value = false;
+		}
+
 	}
 
 	const checkTab = (code) => {
@@ -367,6 +413,19 @@
 				line-height: 34rpx;
 				margin-top: 126rpx;
 			}
+
+			.view-jsms {
+				position: absolute;
+				bottom: 20rpx;
+			}
+
+			.mode-text {
+				font-weight: 500;
+				font-size: 24rpx;
+				color: #FFC400;
+				line-height: 24rpx;
+			}
+
 		}
 
 		.view-tab {
@@ -506,13 +565,6 @@
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
-				}
-
-				.mode-text {
-					font-weight: 500;
-					font-size: 28rpx;
-					color: #FFC400;
-					line-height: 28rpx;
 				}
 
 				.tag-text {

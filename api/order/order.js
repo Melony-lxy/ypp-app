@@ -55,6 +55,15 @@ export function storageSellerOrderList(data) {
 	})
 }
 
+// 获取创建中的订单列表(以购物车形式)
+export function selectNoCreatedOrder(data) {
+	return request({
+		url: '/order/orderSeller/selectNoCreatedOrder',
+		method: 'post',
+		data: data
+	})
+}
+
 //订单列表 卖家
 export function getOrderSellerList(data) {
 	return request({
@@ -386,19 +395,19 @@ export function querySelfSystemMessage(data) {
 	})
 }
 // 创建卖家寄售购物车
-export function createConsignSaleCart(params) {
+export function createConsignSellCart(data) {
 	return request({
-		url: '/order/cart/createConsignSaleCart',
+		url: '/order/cart/createConsignSellCart',
 		method: 'post',
-		params
+		data
 	})
 }
 // 创建买家寄售购物车
-export function createConsignBuyCart(params) {
+export function createConsignBuyCart(data) {
 	return request({
 		url: '/order/cart/createConsignBuyCart',
 		method: 'post',
-		params
+		data
 	})
 }
 // 锁定买家寄售购物车
@@ -417,18 +426,53 @@ export function lockConsignSellCart(data) {
 		data: data
 	})
 }
-// 通过卖家购物车创建寄售发布订单
-export function savePublishOrderBySellCart(data) {
+
+// 卖家购物车创建订单
+export function saveOrderBySellCart(data) {
 	return request({
-		url: '/order/cart/savePublishOrderBySellCart',
+		url: '/order/cart/saveOrderBySellCart',
 		method: 'post',
 		data: data
 	})
 }
-// 通过买家购物车创建寄售出售订单
-export function savePurchaseOrderByBuyCart(data) {
+// 卖家购物车创建发布
+export function savePublishBySellCart(data) {
 	return request({
-		url: '/order/cart/savePurchaseOrderByBuyCart',
+		url: '/order/cart/savePublishBySellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 买家购物车创建订单
+export function saveOrderByBuyCart(data) {
+	return request({
+		url: '/order/cart/saveOrderByBuyCart',
+		method: 'post',
+		data: data
+	})
+}
+// 买家购物车创建发布
+export function savePublishByBuyCart(data) {
+	return request({
+		url: '/order/cart/savePublishByBuyCart',
+		method: 'post',
+		data: data
+	})
+}
+
+
+// 解冻卖家寄售购物车
+export function thawingConsignSellCart(data) {
+	return request({
+		url: '/order/cart/thawingConsignSellCart',
+		method: 'post',
+		data: data
+	})
+}
+// 解冻买家寄售购物车
+export function thawingConsignBuyCart(data) {
+	return request({
+		url: '/order/cart/thawingConsignBuyCart',
 		method: 'post',
 		data: data
 	})
@@ -437,6 +481,32 @@ export function savePurchaseOrderByBuyCart(data) {
 export function remoteOrderDetail(data) {
 	return request({
 		url: '/order/order/remoteOrderDetail',
+		method: 'post',
+		data: data
+	})
+}
+
+// 取消卖家购物车
+export function cancelSavingSellerOrderCart(data) {
+	return request({
+		url: '/order/order/cancelSavingSellerOrderCart',
+		method: 'post',
+		data: data
+	})
+}
+
+// 取消买家购物车
+export function cancelSavingBuyerOrderCart(data) {
+	return request({
+		url: '/order/order/cancelSavingBuyerOrderCart',
+		method: 'post',
+		data: data
+	})
+}
+// 从订单列表.订单明细选择订单支付后，找到对应的支付情况
+export function choosePaymentType(data) {
+	return request({
+		url: '/order/order/choosePaymentType',
 		method: 'post',
 		data: data
 	})

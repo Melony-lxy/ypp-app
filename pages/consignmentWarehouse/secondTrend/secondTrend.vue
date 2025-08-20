@@ -2,18 +2,17 @@
 	<view class="view-second-trend">
 		<view class="view-first-header ">
 			<view class="view-title">{{productName}}</view>
-			<swiper style="width: 400rpx; height: 30rpx; margin-top: 10rpx;" :autoplay="true" interval="2000" :vertical="true">
-				<swiper-item v-for="(i,index) in 2">
-					<view v-if="index===0" class="text-ysp">{{tagName}}</view>
-					<view v-if="index===1" class="text-ysp">{{tradingStatusText}}</view>
-				</swiper-item>
-			</swiper>
+			<view class="text-ysp" style="margin-top: 10rpx;">{{tagName}}</view>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
 		<view class="view-body">
 			<view class="view-ms-tou">
 				<view class="between-style">
 					<text :class="classBigMap[ifUp]">{{volumeLastest}}</text>
+					<view class="center-style">
+						<view class="text-grey">{{tradingStatusText}}</view>
+						<image style="width: 32rpx; height: 32rpx; margin-left: 6rpx;" src="/static/images/consignWait/question_mark.png" @click="questionRef.open()" />
+					</view>
 				</view>
 				<view class="center-style" :class="classLittlegMap[ifUp]" style="margin-top: 12rpx;">
 					<image v-if="ifUp !== 0" class="image-up" :src="`/static/images/price/priceTrend/${ifJiantouUp === 1 ? 'up' : 'down'}.png`"></image>
@@ -96,14 +95,14 @@
 			</view>
 			<view v-for="(item,index) in dataList">
 				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
 						</view>
 						<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 					</view>
-					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(index,item.sell,'grailConsignSale')">
+					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}">
 						<view class=" center-style" v-if="item.sell">
 							<text class="text-red">{{item.sell?.price}}</text>
 							<text class="text-grey">/{{item.sell?.countUnit}}</text>
@@ -148,8 +147,10 @@
 			</view>
 		</view>
 		<view class="view-but-group">
-			<label class="label-white" @click="clickPublishPurchase()">我要买</label>
-			<label class="label-yellow" @click="clickPublishSell()">我要卖</label>
+			<!-- <label class="label-white" @click="clickPublishPurchase()">我要买</label>
+			<label class="label-yellow" @click="clickPublishSell()">我要卖</label> -->
+			<label class="label-white" @click="clickWyBuy()">我要买</label>
+			<label class="label-yellow" @click="clickWySell()">我要卖</label>
 		</view>
 		<uni-popup ref="nonePopRef" type="center">
 			<view class="view-none-pop">
@@ -165,6 +166,14 @@
 		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
 		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublishSell" />
+		<uni-popup type="center" ref="questionRef">
+			<view class="view-question">
+				<view class="view-jysjgz">交易时间规则</view>
+				<view class="text-sj">周一至周五(节假日除外)</view>
+				<view class="text-sj">9:30-11:30&nbsp;&nbsp;&nbsp;13:00-15:00</view>
+				<label class="label-hd" @click="questionRef.close()">好的</label>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -177,7 +186,7 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
-	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock } from '@/api/publish/publish.js';
+	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock, consignContent } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
 
@@ -188,6 +197,8 @@
 	const inventoryCount = ref(10);
 
 	const intervalTimer = ref(null);
+
+	const questionRef = ref(null);
 
 	const productName = ref('');
 	const contentDetail = ref('');
@@ -383,18 +394,15 @@
 		})
 	}
 
-
 	const clickWyBuy = () => {
-		// ifPurchase.value = true;
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
 		})
-
 	}
+
 	const clickWySell = () => {
-		// ifSell.value = true;
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
 		})
 	}
 
@@ -712,16 +720,16 @@
 			console.log(error);
 		};
 
-		try {
-			queryUserFloatStock({
-				consignCategoryId: consignCategoryId.value
-			}).then(res => {
-				inventoryCount.value = res.data.remainingStock;
-			})
+		// try {
+		// 	queryUserFloatStock({
+		// 		consignCategoryId: consignCategoryId.value
+		// 	}).then(res => {
+		// 		inventoryCount.value = res.data.remainingStock;
+		// 	})
 
-		} catch (error) {
-			console.log(error);
-		};
+		// } catch (error) {
+		// 	console.log(error);
+		// };
 
 	}
 
@@ -775,8 +783,12 @@
 	})
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId || '';
-		contentDetail.value = getCollectionDetailById(consignCategoryId.value).content;
-		featureList.value = getCollectionDetailById(consignCategoryId.value).features;
+		productName.value = options.productName || '';
+		consignContent({ productName: productName.value }).then(res => {
+			const objContent = JSON.parse(res.data.content);
+			contentDetail.value = objContent.content;
+			featureList.value = objContent.features;
+		})
 		uni.$on('getDataIndex', handleDataIndexChange)
 		queryList();
 	});
@@ -1364,6 +1376,46 @@
 				width: 56rpx;
 				height: 56rpx;
 				margin-top: 80rpx;
+			}
+		}
+
+		.view-question {
+			width: 654rpx;
+			height: 324rpx;
+			background: #FFFFFF;
+			border-radius: 12rpx;
+			backdrop-filter: blur(10px);
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+
+			.view-jysjgz {
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #2C2E3A;
+				line-height: 34rpx;
+				margin: 34rpx 0 24rpx;
+			}
+
+			.text-sj {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 46rpx;
+			}
+
+			.label-hd {
+				width: 654rpx;
+				height: 106rpx;
+				border-top: 1rpx solid #EAEAEA;
+				margin-top: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #FFC400;
+				line-height: 48rpx;
 			}
 		}
 

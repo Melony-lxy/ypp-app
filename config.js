@@ -15,7 +15,7 @@ const config = {
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.7.7",
+		appVersion: "1.7.8",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",

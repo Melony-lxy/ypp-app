@@ -3,16 +3,7 @@
 		<view class="view-first-header ">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
-				龙蛇全同号
-			</view>
-			<view class="view-biaoti between-style">
-				<view class="view-width1">标签</view>
-				<view class="view-width2"></view>
-				<view class="view-width3">最新成交价(元)</view>
-				<view class="view-width4" :style="{color: sortColor}" @click="clickSort">
-					涨跌幅
-					<image class="image-sort" :src="sortPic"></image>
-				</view>
+				寄售商城
 			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingFirstTrend" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
@@ -22,13 +13,31 @@
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
-			<view class="view-box between-style" v-for="(item,index) in dataList" @click="clickJump(item)">
-				<view class="view-tag view-width1">{{item.tagName}}</view>
-				<view class="view-chart view-width2">
-					<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
+			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
+				<view class="center-style">
+					<image class="image-dpz" :src="bigItem.imageUrl" mode="aspectFit"></image>
+					<view>
+						<view class="text-spmc">{{bigItem.productName}}</view>
+						<view class="text-pzgs">品种个数：{{bigItem.count}}{{bigItem.unit}}</view>
+					</view>
 				</view>
-				<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
-				<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
+				<view class="view-biaoti between-style">
+					<view class="view-width1">品种</view>
+					<view class="view-width2"></view>
+					<view class="view-width3">最新成交价(元)</view>
+					<view class="view-width4">涨跌幅</view>
+				</view>
+				<view class="view-box between-style" v-for="(item,index) in bigItem.list" @click="clickJump(item)">
+					<view class=" view-width1">
+						<view v-if="item.tagCategory" class="view-zs">{{item.tagCategory}}</view>
+						<view class="view-tag">{{item.tagName}}</view>
+					</view>
+					<view class="view-chart view-width2">
+						<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
+					</view>
+					<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
+					<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
+				</view>
 			</view>
 		</z-paging>
 	</view>
@@ -42,9 +51,6 @@
 	import { getConsignClosedDay } from '@/api/publish/publish.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
-	const sortPic = ref('/static/images/tray/sort_default.png');
-	const sortColor = ref('#ABABAB');
-	const selectSortIndex = ref(null);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -110,7 +116,26 @@
 						}
 					}
 				});
-				pagingFirstTrend.value.completeByNoMore(tempList, true);
+
+				const map = new Map();
+				for (const item of tempList) {
+					const key = item.productName;
+					const group = map.get(key);
+					if (group) {
+						group.list.push(item);
+						group.count++;
+					} else {
+						map.set(key, {
+							productName: key,
+							imageUrl: item.imageUrl,
+							unit: item.unit,
+							count: 1,
+							list: [item]
+						});
+					}
+				}
+				const groupedList = Array.from(map.values());
+				pagingFirstTrend.value.completeByNoMore(groupedList, true);
 			}
 		}).catch(res => {
 			pagingFirstTrend.value.complete(false);
@@ -120,26 +145,11 @@
 
 	const clickJump = (item) => {
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}`
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}&productName=${item.productName}`
 		})
 	}
 
-	const clickSort = () => {
-		if (!selectSortIndex.value) {
-			sortPic.value = '/static/images/tray/sort_asc.png';
-			selectSortIndex.value = 1;
-			sortColor.value = '#BF7D2B';
-		} else if (selectSortIndex.value == 1) {
-			sortPic.value = '/static/images/tray/sort_desc.png';
-			selectSortIndex.value = 2;
-			sortColor.value = '#BF7D2B';
-		} else if (selectSortIndex.value == 2) {
-			sortPic.value = '/static/images/tray/sort_default.png';
-			selectSortIndex.value = null;
-			sortColor.value = '#ABABAB';
-		} else {}
-		pagingFirstTrend.value.reload();
-	}
+
 	onLoad((options) => {});
 </script>
 
@@ -158,26 +168,30 @@
 	}
 
 	.view-width1 {
-		width: 26vw;
+		width: 26%;
+		// border: 1rpx solid;
 	}
 
 	.view-width2 {
-		width: 12vw;
+		width: 25%;
 		display: flex;
 		justify-content: center;
+		// border: 1rpx solid;
 	}
 
 	.view-width3 {
-		width: 23vw;
+		width: 30%;
 		display: flex;
 		justify-content: center;
+		// border: 1rpx solid;
 	}
 
 	.view-width4 {
-		width: 17vw;
+		width: 17%;
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		// border: 1rpx solid;
 	}
 
 
@@ -210,25 +224,6 @@
 					margin: 0 16rpx;
 				}
 			}
-
-			.view-biaoti {
-				width: 100vw;
-				height: 74rpx;
-				padding: 0 28rpx;
-				margin-top: 6rpx;
-				background: linear-gradient(180deg, #FFF6E9 0%, #FFFFFF 100%);
-				border-radius: 12rpx 12rpx 0rpx 0rpx;
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #ABABAB;
-				line-height: 24rpx;
-
-				.image-sort {
-					width: 16rpx;
-					height: 16rpx;
-					margin-left: 4rpx;
-				}
-			}
 		}
 
 		.view-paging {
@@ -236,10 +231,47 @@
 			width: 100vw;
 			padding: 0 28rpx;
 
+
+			.image-dpz {
+				width: 148rpx;
+				height: 84rpx;
+			}
+
+			.text-spmc {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #2C2E3A;
+				line-height: 30rpx;
+			}
+
+			.text-pzgs {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-top: 22rpx;
+			}
+
+			.view-biaoti {
+				width: 100%;
+				height: 74rpx;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #C7C7C7;
+				line-height: 24rpx;
+			}
+
 			.view-box {
-				height: 126rpx;
+				height: 136rpx;
 				background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%);
 				border-bottom: 1rpx solid #D8D8D8;
+
+				.view-zs {
+					font-weight: 600;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 40rpx;
+				}
 
 				.view-tag {
 					font-weight: 400;

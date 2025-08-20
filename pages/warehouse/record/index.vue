@@ -31,7 +31,7 @@
 							</text>
 							<text class="text2" v-if="item.opType==2">待入库数量{{item.count}}</text>
 							<text class="text2" v-if="item.opType==1">
-								实际删除数量{{item.count}}({{item.numbers && item.numbers.length > 0 ? item.numbers.length : '0'}}){{item.repeatNumbers && item.repeatNumbers.length > 0 ? '/重复数量'+item.repeatNumbers.length : ''}}
+								实际删除数量{{item.count}}({{item.scanCount||''}}){{item.repeatNumbers && item.repeatNumbers.length > 0 ? '/重复数量'+item.repeatNumbers.length : ''}}
 							</text>
 							<text class="text2">{{item.opDateTime}}</text>
 						</view>

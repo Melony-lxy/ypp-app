@@ -24,7 +24,7 @@
 					</view>
 					<view v-else class="tag-box tag-box-no" @click="clickOpenTagPop">
 						<view class="text-xzghlx">选择冠号标签类型</view>
-						<image class="image-jr" src="/static/images/hotTopic/brown_enter.png"></image>
+						<image class="image-jr" mode="aspectFit" src="/static/images/hotTopic/brown_enter.png"></image>
 					</view>
 					<view class="view-gun-bq">
 						<view class="view-cybq">常用标签</view>
@@ -54,16 +54,20 @@
 				</view>
 				<view class="view-list-box">
 					<view v-for="(item,index) in dataList" class="view-list-detail" @click="goToDetail(item)">
-						<view class="view-black">{{item.tagName||item.name||''}}</view>
+						<view class="between-style">
+							<view class="view-black">{{item.tagName||item.name||''}}</view>
+							<view class="view-rate" v-if="item.rateDesc">{{item.rateDesc||''}}</view>
+						</view>
 						<view class="view-desc-box" v-if="item.descDetails||item.numbers">
 							<view v-if="item.descDetails" class="text-desc">{{item.descDetails||''}}</view>
-							<view v-if="item.numbers" class="view-numbers" k>{{item.numbers}}</view>
+							<view v-if="item.numbers" class="view-numbers">{{item.numbers}}</view>
 						</view>
-						<view v-if="selectTab==1||selectTab==2" class="between-style" style="margin-top: 16rpx;">
-							<view class="center-style">
+						<view class="between-style" style="margin-top: 16rpx;">
+							<view class="center-style" v-if="selectTab==1||selectTab==2">
 								<image :src="item?.userInfo?.avatar||'/static/images/profile.png'" class="image-avater"></image>
 								<text class="view-grey">{{item?.userInfo?.userName||''}}</text>
 							</view>
+							<view v-else></view>
 							<view class="view-grey">{{item.createTime}}</view>
 						</view>
 						<view class="between-style" style="margin-top: 16rpx;">
@@ -727,11 +731,21 @@
 							font-size: 28rpx;
 							color: #2C2E3A;
 							line-height: 28rpx;
-							max-width: 384rpx;
+							max-width: 300rpx;
 							display: inline-block;
 							overflow: hidden;
 							white-space: nowrap;
 							text-overflow: ellipsis;
+						}
+
+						.view-rate {
+							background: #FDF1DE;
+							color: #B6802B;
+							font-weight: 400;
+							font-size: 24rpx;
+							line-height: 24rpx;
+							padding: 6rpx 12rpx;
+							border-radius: 12rpx;
 						}
 
 						.view-desc-box {

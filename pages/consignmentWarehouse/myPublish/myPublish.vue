@@ -66,7 +66,7 @@
 						</view>
 					</view>
 					<view class="view-button-box">
-						<label v-if="item.orderStatus==5&&diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" class="label-yellow" @click="goPatMargin(item.id)">去支付</label>
+						<label v-if="item.orderStatus==5&&diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" class="label-yellow" @click="goPatMargin(item.id,item.tradingMarginAmount)">去支付</label>
 						<label class="label-white" @click="confirmXJ(item.id)">撤单</label>
 					</view>
 				</view>
@@ -95,6 +95,8 @@
 		<custom-confirm ref="confirmPopDom" title="撤单" @sumitEvent="offShelfHandle">
 			<view style="text-align: center;">是否确定撤单该产品？</view>
 		</custom-confirm>
+		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
+		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="802" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
 
@@ -104,7 +106,9 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js';
-	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf } from '@/api/publish/publish.js'
+	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf, choosePaymentType } from '@/api/publish/publish.js';
+	import PayPop from '@/components/payPop/PayPop.vue';
+	import orderMergePay from '@/components/orderMergePay/orderMergePay.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
@@ -119,6 +123,24 @@
 
 	const pagingPublish = ref(null);
 	const dataList = ref([]);
+
+	const payInfo = ref({
+		payHave: false,
+		orderCode: '',
+		type: 0,
+		price: '',
+		orderCodeAndAmountVOList: [],
+		publishOrderVO: {},
+	})
+	const jumpUrlParams = ref('')
+
+	const ifOrderMergePay = ref(false);
+	const orderPrice = ref(false);
+	const publishPrice = ref(false);
+	const mergeCallBackMethod = () => {
+		ifOrderMergePay.value = false;
+		payInfo.value.payHave = true;
+	}
 
 
 	const backClick = () => {
@@ -147,10 +169,43 @@
 		}, 700)
 	}
 
-	const goPatMargin = (publishOrderId) => {
-		uni.redirectTo({
-			url: `/pages/publish/goodsDetail/grailConfirm?id=${publishOrderId}`
-		})
+	const ifPayDou = ref(false);
+	const goPatMargin = async (publishOrderId, marginAmount) => {
+		try {
+			if (ifPayDou.value) return
+			ifPayDou.value = true;
+			uni.showLoading({})
+			const res = await choosePaymentType({ publishOrderId: publishOrderId })
+			if (res.code == 200) {
+				const data = res.data;
+				if (data.matchAccessPaymentPage) {
+					payInfo.value.type = 2
+					payInfo.value.orderCode = publishOrderId
+					payInfo.value.price = marginAmount
+					payInfo.value.payHave = true
+				}
+				if (data.matchAccessCartPayment) {
+					payInfo.value.type = 4
+					payInfo.value.orderCodeAndAmountVOList = data.matchAccessCartPaymentInfo.orderCodeAndAmountVOList || []
+					payInfo.value.publishOrderVO = data.matchAccessCartPaymentInfo.publishOrderVO || {}
+					payInfo.value.price = 0
+					if (payInfo.value.orderCodeAndAmountVOList && payInfo.value.orderCodeAndAmountVOList.length > 0) {
+						orderPrice.value = payInfo.value.orderCodeAndAmountVOList.reduce((sum, item) => sum + item.amount, 0);
+						payInfo.value.price += orderPrice.value;
+					}
+					if (payInfo.value.publishOrderVO && payInfo.value.publishOrderVO.marginAmount) {
+						publishPrice.value = payInfo.value.publishOrderVO.marginAmount
+						payInfo.value.price += publishPrice.value
+					}
+					ifOrderMergePay.value = true;
+				}
+			}
+		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
+		} finally {
+			uni.hideLoading();
+			ifPayDou.value = false;
+		}
 	}
 
 	const getDetailUrl = (item) => {
@@ -213,6 +268,7 @@
 	}
 	onLoad((e) => {
 		let tabId = e.tabId * 1 || 0
+		jumpUrlParams.value = `?tabId=${tabId}`;
 		console.log("tabSecondList.value: " + JSON.stringify(tabSecondList.value));
 		checkTab(tabId);
 	})

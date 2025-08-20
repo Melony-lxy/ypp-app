@@ -50,7 +50,7 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount } from '@/api/pay/pay.js';
+	import { payScan, getPayChannelConfig, grailAccessMarginPaymentPage, accessMarginPaymentPage, payWarehouseOrderAmount, accessCartPaymentPage } from '@/api/pay/pay.js';
 	import { getToken } from '@/utils/auth';
 	import QRCode from 'qrcode-generator';
 	const selectType = ref(0);
@@ -85,6 +85,14 @@
 		orderPageStatus: { // 1: 我买到了 2:我卖出的 8:大盘出售 16:大盘求购 9:寄售仓库出售  11:寄售仓库我买到的  12:寄售仓库我卖出的 13:寄售仓库订单详情
 			type: Number,
 			default: 1
+		},
+		orderCodeAndAmountVOList: {
+			type: Array,
+			default: () => []
+		},
+		publishOrderVO: {
+			type: Object,
+			default: null
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -107,8 +115,6 @@
 		popConfirmZhifu.value.close();
 	};
 	const clickWyzf = () => {
-		// const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
-		// const url = (props.orderPageStatus == 2) ? '/pages/order/mySold/index' : '/pages/order/myBought/index'
 		const _map = {
 			1: '/pages/order/myBought/index',
 			2: '/pages/order/mySold/index',
@@ -119,11 +125,10 @@
 			16: '/pages/publish/myPublish/index?tabId=2&tabSecondId=1',
 			18: '/pages/consignmentWarehouse/successPage/successPage?jumpType=4',
 			801: '/pages/consignmentWarehouse/record/record',
-
+			802: '/pages/consignmentWarehouse/myPublish/myPublish'
 		}
 		let url = _map[props.orderPageStatus]
 		url += props.jumpUrlParams
-
 		uni.redirectTo({ url })
 	};
 	const goPay = () => {
@@ -139,56 +144,32 @@
 			})
 		}
 	};
-	// const gotoZhifubao = () => {
-	// 	console.log('进来支付了')
-	// 	const objData = {
-	// 		"orderCode": props.orderCode,
-	// 		"payType": "ALIPAY"
-	// 	};
-	// 	payScan(objData).then(res => {
-	// 		console.log(JSON.stringify(res))
-	// 		console.log(res.data.qr_code_topic)
-	// 		let qr_code_topic = res.data.qr_code_topic
-	// 		if (uni.getSystemInfoSync().platform == "ios") {
-	// 			qr_code_topic = qr_code_topic.replace(/^alipays/, 'alipay');
-	// 		}
-	// 		plus.runtime.openURL(qr_code_topic, function(error) {
-	// 			console.error('打开第三方应用失败: ' + error.message);
-	// 		})
-	// 		popConfirmZhifu.value.open();
-	// 	})
-	// };
 	const gotoZhifubao = async () => {
-		// console.log('进来支付了')
 		let objData = {
-			// "orderCode": props.orderCode || '',
 			"payType": "ALIPAY"
 		};
-
 		if (props.type == 2) {
 			objData.publishOrderId = props.orderCode
+		} else if (props.type == 4) {
+			objData.orderCodeAndAmountVOList = props.orderCodeAndAmountVOList
+			objData.publishOrderVO = props.publishOrderVO
 		} else {
 			objData.orderCode = props.orderCode
 		}
 		isLoading.value = true
-
 		const _map = {
 			0: payScan,
 			1: accessMarginPaymentPage,
 			2: grailAccessMarginPaymentPage,
-			3: payWarehouseOrderAmount
+			3: payWarehouseOrderAmount,
+			4: accessCartPaymentPage,
 		}
 
 		const ajaxUrl = _map[props.type]
 		const res = await ajaxUrl(objData).catch(() => { isLoading.value = false })
-		// const res = (props.type === 1) ? await accessMarginPaymentPage(objData).catch(() => { isLoading.value = false })
-		// 							   : await payScan(objData).catch(() => { isLoading.value = false })
-
 		setTimeout(() => {
 			isLoading.value = false
 		}, 200)
-		// console.log(JSON.stringify(res))
-		// console.log(res.data.qr_code_topic)
 		let qr_code_topic = res.data.qr_code_topic
 		let qr_code = res.data.qr_code
 
@@ -205,7 +186,6 @@
 		generateQRCode(qr_code)
 		popConfirmZhifu.value.open();
 		// #endif
-
 
 		ifShowConfirm.value = true;
 	};
@@ -276,7 +256,6 @@
 	};
 	onLoad(() => {
 		getPayChannelConfig().then(res => {
-			// console.log(JSON.stringify(res))
 			supportWechat.value = res.data.supportWechat;
 			supportAliPay.value = res.data.supportAliPay;
 		})

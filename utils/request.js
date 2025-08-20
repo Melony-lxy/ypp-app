@@ -4,7 +4,7 @@ import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { toast, showConfirm, tansParams } from '@/utils/common'
 
-let timeout = 50000
+let timeout = 20000
 
 const baseUrl = config.baseUrl
 const appInfo = config.appInfo
@@ -44,11 +44,11 @@ const request = config => {
 	}
 
 	// #ifdef APP-PLUS
-	if (config.url.includes('cart')) {
-		config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
-	}
+	// if (config.url.includes('cart')) {
+	// 	config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
+	// }
 	// #endif
-
+	
 
 	return new Promise((resolve, reject) => {
 		uni.request({
@@ -70,6 +70,8 @@ const request = config => {
 				//    reject('后端接口连接异常')
 				//    return
 				//  }
+
+				
 
 				const res = response
 				const code = res.data.code || 200
