@@ -18,8 +18,8 @@
 					<image style="width: 56rpx; height: 56rpx; margin-right: 8rpx; border-radius: 100%;" :src="getAvatar || '/static/images/profile.png'"></image>
 					<view class="nickname-text">{{ pageType === 1 ? dataInfo?.sellerNickName : dataInfo?.buyerNickName }}</view>
 				</view>
-				<view class="center-style" style="margin-top: 20rpx;" @click="goToProductDetail">
-					<image class="image-ls" :src="imageList[0]"></image>
+				<view class="center-style" style="margin-top: 20rpx;" v-if="dataInfo?.orderKind==6000||dataInfo?.orderKind==7000">
+					<image class="image-ls" :src="imageList[0]" mode="widthFix"></image>
 					<view style="display: flex; flex-direction: column; flex: 1;">
 						<view class="between-style">
 							<view class="product-name">{{ dataInfo?.productName}}</view>
@@ -35,6 +35,25 @@
 						</view>
 					</view>
 				</view>
+				<template v-if="dataInfo?.orderKind==6001||dataInfo?.orderKind==7001">
+					<view class="center-style" style="margin-top: 20rpx;" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
+						<image class="image-ls" :src="item.itemImageUrl"></image>
+						<view style="display: flex; flex-direction: column; flex: 1;">
+							<view class="between-style">
+								<view class="product-name">{{ item.productName}}</view>
+								<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+							</view>
+							<view class="between-style" style="margin-top: 20rpx;">
+								<view class="tag-text" v-if="item&&item.labelInfos">标签:{{ dealLabelInfos(item.labelInfos) }}</view>
+								<view class="quantity-text">数量:{{dataInfo?.totalCount}}{{unit}}</view>
+							</view>
+							<view class="between-style" style="margin-top: 28rpx;">
+								<view class="price-text">¥{{item?.totalPrice}}</view>
+								<view v-if="item?.marginAmount>0" class="price-bzj">保证金：¥{{item?.marginAmount}}</view>
+							</view>
+						</view>
+					</view>
+				</template>
 				<view class="text-gmghbq">商品详情</view>
 				<!-- <view class="view-yellow-box">
 					<view class="product-tag-content" v-if="dataInfo&&dataInfo.labelInfos">{{ `${JSON.parse(dataInfo.labelInfos).tagName}` }}</view>
@@ -205,7 +224,7 @@
 	const cancleOrder = () => {
 		customConfirmQx.value.open();
 	}
-	
+
 	const ifPayDou = ref(false);
 	/** 支付 */
 	const toPay = async () => {
@@ -347,6 +366,20 @@
 
 	const goToProductDetail = () => {
 		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
+		let url = '';
+		if (orderSource.value == '007') {
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
+		} else if (orderSource.value == '008') {
+			url = `/pages/publish/goodsDetail/index?id=${publishId}`
+		}
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
+		}
+		uni.navigateTo({ url })
+	}
+	const goToProductDetail2 = (item) => {
+		const { orderStatus, orderCode } = dataInfo.value
+		const { publishId } = item
 		let url = '';
 		if (orderSource.value == '007') {
 			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`

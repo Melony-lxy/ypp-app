@@ -22,6 +22,8 @@
 						<text class="text-black">{{item.productName}}</text>
 						<image class="image-dun" src="/static/images/information/bzj.png" mode="heightFix"></image>
 						<image class="image-dun" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+						<text v-if="item.productCategoryType=='grailConsignPurchase'" class="purchase-icon">求</text>
+						<text v-if="item.productCategoryType=='grailConsignSale'" class="sales-icon">售</text>
 					</view>
 					<!-- <image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
@@ -29,7 +31,14 @@
 					<text class="text-red">¥{{item.f0}}</text>
 					<text class="text-grey">{{item.quantity}}{{item.unit}}</text>
 				</view>
-				<view class="view-shijian">{{item.t0}}</view>
+				<view class="between-style" style="margin-top: 16rpx;">
+					<!-- <view class="center-style">
+						<image :src="item?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+						<text class="text-grey">{{item?.userName||'匿名用户'}}</text>
+					</view> -->
+					<view class="view-shijian">{{item.t0}}</view>
+				</view>
+				
 			</view>
 		</z-paging>
 	</view>
@@ -73,7 +82,8 @@
 
 	const queryList = (pageNo, pageSize) => {
 		getConsignCjRecords({
-			consignCategoryId: consignCategoryId.value
+			consignCategoryId: consignCategoryId.value,
+			limit: 1000
 		}).then(res => {
 			pagingBuySell.value.completeByNoMore(res.data, true);
 		}).catch(res => {
@@ -177,6 +187,25 @@
 					color: #FF5500;
 					line-height: 34rpx;
 				}
+				
+				.purchase-icon,
+				.sales-icon {
+					background: #43a3f3;
+					color: #fff;
+					font-size: 20rpx;
+					display: inline-block;
+					width: 42rpx;
+					height: 30rpx;
+					line-height: 30rpx;
+					border-radius: 6rpx;
+					text-align: center;
+					vertical-align: middle;
+					margin-left: 12rpx;
+				}
+				
+				.sales-icon {
+					background: #FF5500;
+				}
 
 				.image-extend {
 					width: 12rpx;
@@ -202,6 +231,13 @@
 					color: #ABABAB;
 					line-height: 26rpx;
 					margin-top: 16rpx;
+				}
+				
+				.image-avater{
+					width: 36rpx;
+					height: 36rpx;
+					margin-right: 4rpx;
+					border-radius: 100%;
 				}
 			}
 		}

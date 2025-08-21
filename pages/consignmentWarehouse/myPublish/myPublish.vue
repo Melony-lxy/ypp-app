@@ -26,7 +26,7 @@
 				<!-- 出售 -->
 				<view class="view-record-box" v-if="tabCode===0">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
@@ -44,7 +44,7 @@
 				<!-- 求购 -->
 				<view class="view-record-box" v-if="tabCode===2">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
@@ -73,7 +73,7 @@
 				<!-- 下架 -->
 				<view class="view-record-box" v-if="tabCode===1">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="center-style">
 								<view class="view-black">{{item.productName}}</view>

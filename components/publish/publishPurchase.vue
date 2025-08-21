@@ -50,7 +50,7 @@
 							<view v-if="objBody.totalSellingPrice&&objBody.totalSellingPrice>0" class="text-red">¥{{ objBody.totalSellingPrice}}</view>
 							<view v-else class="text-red">--</view>
 						</view>
-						<view class="center-style" style="margin-top: 36rpx;">
+						<view class="center-style" style="margin-top: 36rpx;" @click="handlePrivacy(5, '保证金说明')">
 							<view>交易保证金</view>
 							<image style="width: 28rpx; height: 28rpx; margin:0 4rpx;" src="/static/images/consignmentWarehouse/wen-hao.png"></image>
 							<view class="text-blue">保证金说明</view>
@@ -102,6 +102,7 @@
 				</view>
 			</view>
 		</uni-popup>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublish" />
 	</view>
 </template>
 
@@ -116,6 +117,8 @@
 	const validityType = ref(0);
 
 	const ifAntiShake = ref(false);
+
+	const ifPassword = ref(false);
 
 	const objBody = ref({
 		consignCategoryId: 0,
@@ -167,6 +170,14 @@
 			default: '',
 		},
 		unit: {
+			type: String,
+			default: '',
+		},
+		identifyQuantity: {
+			type: Number,
+			default: 0,
+		},
+		transactionUnitPrice: {
 			type: String,
 			default: '',
 		}
@@ -296,6 +307,8 @@
 		objBody.value.productCategoryId = props.productCategoryId;
 		objBody.value.tagName = props.tagName;
 		objBody.value.unit = props.unit;
+		objBody.value.identifyQuantity = props.identifyQuantity;
+		objBody.value.transactionUnitPrice = props.transactionUnitPrice;
 	})
 </script>
 

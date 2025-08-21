@@ -15,10 +15,10 @@
 			</template>
 			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
 				<view class="center-style">
-					<image class="image-dpz" :src="bigItem.imageUrl" mode="aspectFit"></image>
+					<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
 					<view>
 						<view class="text-spmc">{{bigItem.productName}}</view>
-						<view class="text-pzgs">品种个数：{{bigItem.count}}{{bigItem.unit}}</view>
+						<view class="text-pzgs">品种个数：{{bigItem.count}}</view>
 					</view>
 				</view>
 				<view class="view-biaoti between-style">
@@ -58,8 +58,10 @@
 		})
 	}
 
-	const queryList = (pageNo, pageSize) => {
-		getConsignClosedDay({}).then(res => {
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			uni.showLoading({});
+			const res = await getConsignClosedDay({});
 			if (res.code == 200) {
 				let tempList = res.data;
 				tempList.forEach(p => {
@@ -137,10 +139,11 @@
 				const groupedList = Array.from(map.values());
 				pagingFirstTrend.value.completeByNoMore(groupedList, true);
 			}
-		}).catch(res => {
+		} catch (error) {
 			pagingFirstTrend.value.complete(false);
-		})
-
+		} finally {
+			uni.hideLoading();
+		}
 	}
 
 	const clickJump = (item) => {
@@ -168,22 +171,19 @@
 	}
 
 	.view-width1 {
-		width: 26%;
-		// border: 1rpx solid;
+		width: 36%;
 	}
 
 	.view-width2 {
-		width: 25%;
+		width: 15%;
 		display: flex;
 		justify-content: center;
-		// border: 1rpx solid;
 	}
 
 	.view-width3 {
 		width: 30%;
 		display: flex;
 		justify-content: center;
-		// border: 1rpx solid;
 	}
 
 	.view-width4 {
@@ -191,7 +191,6 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		// border: 1rpx solid;
 	}
 
 
@@ -233,8 +232,9 @@
 
 
 			.image-dpz {
-				width: 148rpx;
+				// width: 148rpx;
 				height: 84rpx;
+				margin-right: 12rpx;
 			}
 
 			.text-spmc {

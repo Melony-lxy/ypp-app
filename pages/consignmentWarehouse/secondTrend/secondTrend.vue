@@ -94,15 +94,15 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" v-if="(index<5)||(ifShowTradeMore&&index>=5)">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
+				<view class="view-little-box center-style" v-if="index<5">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
 						</view>
 						<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 					</view>
-					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}">
+					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(index,item.sell,'grailConsignSale')">
 						<view class=" center-style" v-if="item.sell">
 							<text class="text-red">{{item.sell?.price}}</text>
 							<text class="text-grey">/{{item.sell?.countUnit}}</text>
@@ -110,11 +110,10 @@
 						<text class="text-black">{{item.sell?.count}}{{item.sell?.countUnit}}</text>
 					</view>
 				</view>
-
 			</view>
-			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="dataList&&dataList.length>5">
-				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
-				<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
+			<view class="view-zk" v-if="dataList&&dataList.length>0" @click="clickJumpQC">
+				<text>查看更多</text>
+				<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 			</view>
 			<view class="between-style" style="margin-top: 28rpx;" @click="clickJumpCj">
 				<view class="text-zxcj">最新成交</view>
@@ -243,6 +242,7 @@
 	const productCategoryType = ref('');
 	const consignCategoryId = ref('');
 	const unit = ref('');
+	const imageUrl = ref('');
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
@@ -360,6 +360,11 @@
 			delta: 1
 		})
 	}
+	const clickJumpQC = () => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/saleAndPurchase/saleAndPurchase?consignCategoryId=${consignCategoryId.value}`
+		})
+	}
 	const clickJumpCj = () => {
 		let obj = {
 			consecutiveType: consecutiveType.value,
@@ -379,14 +384,14 @@
 	}
 
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
-		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
-			uni.showToast({ icon: 'none', title: '请先出售最高价' })
-			return
-		}
-		if (index > 0 && productCategoryType === 'grailConsignSale') {
-			uni.showToast({ icon: 'none', title: '请先购买最低价' })
-			return
-		}
+		// if (index > 0 && productCategoryType === 'grailConsignPurchase') {
+		// 	uni.showToast({ icon: 'none', title: '请先出售最高价' })
+		// 	return
+		// }
+		// if (index > 0 && productCategoryType === 'grailConsignSale') {
+		// 	uni.showToast({ icon: 'none', title: '请先购买最低价' })
+		// 	return
+		// }
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
@@ -396,13 +401,13 @@
 
 	const clickWyBuy = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
 		})
 	}
 
 	const clickWySell = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
 		})
 	}
 
@@ -659,6 +664,7 @@
 				tagName.value = obj.tagName || '';
 				productName.value = obj.productName || '';
 				unit.value = obj.unit;
+				imageUrl.value = obj.imageUrl;
 				allStock.value = obj.allStock || 2520;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;
@@ -775,7 +781,6 @@
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
-
 					queryList();
 				}, refreshTime * 1000);
 			}
@@ -791,6 +796,9 @@
 		})
 		uni.$on('getDataIndex', handleDataIndexChange)
 		queryList();
+		// for (var index = 0; index < 600; index++) {
+		// 	queryList();
+		// }
 	});
 	onUnload(() => {
 		uni.$off('getDataIndex', handleDataIndexChange)
@@ -1056,8 +1064,9 @@
 				line-height: 26rpx;
 
 				.image-extend {
-					width: 24rpx;
-					height: 16rpx;
+					width: 16rpx;
+					height: 24rpx;
+					margin-left: 6rpx;
 				}
 			}
 

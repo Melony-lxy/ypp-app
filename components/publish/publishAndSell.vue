@@ -28,7 +28,7 @@
 						<template v-if="effectiveList&&effectiveList.length>0">
 							<view class="center-style" style="margin-top: 40rpx;">
 								<view class="text-csmx">出售明细</view>
-								<view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view>
+								<!-- <view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view> -->
 							</view>
 							<view class="view-user-hz" v-for="(item,index) in effectiveList">
 								<view class="between-style">
@@ -154,7 +154,7 @@
 							</view>
 						</view>
 						<view class="center-style" style="margin: 32rpx 28rpx 32rpx;">
-							<image class="image-duihao" @click="objBody.agreeDeal=!objBody.agreeDeal" :src="objBody.agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
+							<image class="image-duihao" @click="agreeDeal=!agreeDeal" :src="agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 							<view class="gou-grey">同意</view>
 							<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
 						</view>
@@ -191,7 +191,7 @@
 				</view>
 				<view v-if="!ifAntiShakePublish&&!orderSuccess&&needCreateOrder&&needCreatePublish" class="view-yy">*订单创建失败，关联发布已暂停</view>
 				<view class="between-style btn-box">
-					<button v-if="ifAntiShakeOrder" class="btn-all button-white" @click="timeBack">取消</button>
+					<button v-if="ifAntiShakeOrder" class="btn-all button-white" @click="customConfirmOrderCancle.open()">取消</button>
 					<button v-if="!ifAntiShakeOrder&&!ifAntiShakePublish&&!orderSuccess&&needCreateOrder" class="btn-all button-yellow" @click="customConfirmOrderCancle.open()">重新出售</button>
 					<button v-if="!ifAntiShakeOrder&&!ifAntiShakePublish&&orderSuccess" class="btn-all button-yellow" @click="jumpCg">查看订单</button>
 				</view>
@@ -203,6 +203,7 @@
 		<self-confirm ref="customConfirmOrderCancle" title="确认取消" @sumitEvent="confirmCancleOrder">
 			<view class="text-sfqd">是否确定取消订单发布,并返回上一页？</view>
 		</self-confirm>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublish" />
 	</view>
 </template>
 
@@ -217,6 +218,8 @@
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
 	const validityType = ref(0);
+	
+	const ifPassword = ref(false);
 
 	const waitRef = ref(null);
 	const needCreatePublish = ref(false);
@@ -238,6 +241,7 @@
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
 	});
+	const agreeDeal= ref(false); //同意买卖协议
 	const ifExtend = ref(false);
 
 	const productName = ref('');
@@ -315,6 +319,10 @@
 			customConfirmOrderCancle.value.close();
 			const res = await cancelSavingSellerOrderCart({ consignmentCartId: props.consignmentCartId });
 			if (res.code == 200) {
+				uni.showToast({
+					icon: 'none',
+					title: res.data || ''
+				})
 				uni.navigateBack({ delta: 1 })
 			}
 		} catch (error) {
@@ -343,6 +351,21 @@
 		try {
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
+			}
+			if(needCreatePublish.value){
+				// 验证协议同意
+				if (!agreeDeal.value) {
+					uni.showToast({ title: '请同意买卖协议', icon: 'none' });
+					return;
+				}
+				// 验证有效期
+				if (validityType.value == 1) {
+					const validityPeriod = Number(objBody.value.validityPeriod);
+					if (!objBody.value.validityPeriod || validityPeriod < 0 || validityPeriod > 5) {
+						uni.showToast({ title: '有效期天数必须在0-5天之间', icon: 'none' });
+						return;
+					}
+				}
 			}
 			ifAntiShakeOrder.value = true;
 			ifAntiShakePublish.value = true;

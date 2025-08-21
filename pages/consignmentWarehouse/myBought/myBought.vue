@@ -51,7 +51,7 @@
 						</view>
 					</view>
 					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
-						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl"></image>
+						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl" mode="widthFix"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
@@ -83,6 +83,8 @@
 							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
 							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
 							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
+							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==6">系统撤销正在创建中的订单</view>
+							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==7">对方撤销正在创建中的订单</view>
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
@@ -261,8 +263,11 @@
 		let crownNumbers = ''
 		_img = itemImageUrl || pictureDetails.split(',')[0]
 
-
-		jumpDetailUrl = `/pages/consignmentWarehouse/myBought/myBought?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
+			jumpDetailUrl = `/pages/order/abnormalOrder/index?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		} else {
+			jumpDetailUrl = `/pages/consignmentWarehouse/orderDetail/orderDetail?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		}
 
 		const _obj = {
 			productName,

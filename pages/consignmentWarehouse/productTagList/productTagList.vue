@@ -45,7 +45,7 @@
 						<text :class="item.profitAndLossRate>=0?'text-little-red':'text-little-green'" style="margin-top: 20rpx;">{{item.profitAndLossRate>=0?'+':''}}{{item.profitAndLossRate}}%</text>
 					</view>
 				</view>
-				<view class="view-label-zu" v-if="!productName.includes('国家宝藏')">
+				<view class="view-label-zu">
 					<label class="label-fbcs" @click="openSell(item)">卖出</label>
 					<label class="label-th" @click="openPurchase(item)">买入</label>
 				</view>
@@ -80,22 +80,16 @@
 
 
 	const openPurchase = (item) => {
-		consecutiveType.value = item.consecutiveType;
-		productCategoryId.value = item.productCategoryId;
-		consignCategoryId.value = item.consignCategoryId;
-		tagName.value = item.tagName;
-		unit.value = item.unit;
-		ifPurchase.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
+		})
 	}
 	const openSell = (item) => {
-		inventoryCount.value = item.userFloatStock;
-		consecutiveType.value = item.consecutiveType;
-		productCategoryId.value = item.productCategoryId;
-		consignCategoryId.value = item.consignCategoryId;
-		tagName.value = item.tagName;
-		unit.value = item.unit;
-		ifSell.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
+		})
 	}
+
 	const clickPublishSellClose = () => {
 		ifSell.value = false;
 	}
