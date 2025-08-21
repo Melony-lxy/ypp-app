@@ -234,6 +234,7 @@
 	const orderPrice = ref(0);
 	const publishPrice = ref(0);
 	const payHave = ref(false);
+	
 
 	const showText = ref('');
 	const objBody = ref({
@@ -315,6 +316,10 @@
 			customConfirmOrderCancle.value.close();
 			const res = await cancelSavingBuyerOrderCart({ consignmentCartId: props.consignmentCartId });
 			if (res.code == 200) {
+				uni.showToast({
+					icon: 'none',
+					title: res.data || ''
+				})
 				uni.navigateBack({ delta: 1 })
 			}
 		} catch (error) {

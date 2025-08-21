@@ -80,22 +80,16 @@
 
 
 	const openPurchase = (item) => {
-		consecutiveType.value = item.consecutiveType;
-		productCategoryId.value = item.productCategoryId;
-		consignCategoryId.value = item.consignCategoryId;
-		tagName.value = item.tagName;
-		unit.value = item.unit;
-		ifPurchase.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagName=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}`
+		})
 	}
 	const openSell = (item) => {
-		inventoryCount.value = item.userFloatStock;
-		consecutiveType.value = item.consecutiveType;
-		productCategoryId.value = item.productCategoryId;
-		consignCategoryId.value = item.consignCategoryId;
-		tagName.value = item.tagName;
-		unit.value = item.unit;
-		ifSell.value = true;
+		uni.navigateTo({
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagName=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}`
+		})
 	}
+
 	const clickPublishSellClose = () => {
 		ifSell.value = false;
 	}

@@ -109,6 +109,7 @@
 	const consecutiveType = ref(1);
 	const productCategoryId = ref('');
 	const unit = ref('');
+	const closeDesc = ref('');
 
 	const consignmentCartId = ref('');
 	const productImageUrl = ref('');
@@ -179,7 +180,13 @@
 				uni.showToast({ icon: 'none', title: '请输入价格' })
 				return
 			}
+			if (Number(limitPrice.value) < closeDesc.value * 0.9) {
+				limitPrice.value = (closeDesc.value * 0.9).toFixed(2)
+			} else if (Number(limitPrice.value) > closeDesc.value * 1.1) {
+				limitPrice.value = (closeDesc.value * 1.1).toFixed(2)
+			}
 		};
+
 		try {
 			uni.showLoading({ title: '加载中' });
 
@@ -196,7 +203,7 @@
 						obj.publishQuantity = quantity.value;
 					}
 				}
-				console.log("obj: " + JSON.stringify(obj, null, 2));
+				// console.log("obj: " + JSON.stringify(obj, null, 2));
 				productName.value = obj.productName;
 				consignmentCartId.value = obj.consignmentCartId;
 				tagName.value = obj.tagName;
@@ -235,6 +242,7 @@
 		consecutiveType.value = options.consecutiveType;
 		productCategoryId.value = options.productCategoryId;
 		unit.value = options.unit;
+		closeDesc.value = options.closeDesc;
 		dealShuju();
 	})
 </script>

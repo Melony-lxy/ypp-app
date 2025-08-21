@@ -94,7 +94,7 @@
 				</view>
 			</view>
 			<view v-for="(item,index) in dataList">
-				<view class="view-little-box center-style" >
+				<view class="view-little-box center-style" v-if="index<5">
 					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
@@ -111,9 +111,9 @@
 					</view>
 				</view>
 			</view>
-			<view class="view-zk" @click="ifShowTradeMore=!ifShowTradeMore" v-if="dataList&&dataList.length>5">
-				<text>{{ifShowTradeMore?'收起':'展开'}}</text>
-				<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
+			<view class="view-zk" v-if="dataList&&dataList.length>0" @click="clickJumpQC">
+				<text>查看更多</text>
+				<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
 			</view>
 			<view class="between-style" style="margin-top: 28rpx;" @click="clickJumpCj">
 				<view class="text-zxcj">最新成交</view>
@@ -359,6 +359,11 @@
 			delta: 1
 		})
 	}
+	const clickJumpQC = () => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/saleAndPurchase/saleAndPurchase?consignCategoryId=${consignCategoryId.value}`
+		})
+	}
 	const clickJumpCj = () => {
 		let obj = {
 			consecutiveType: consecutiveType.value,
@@ -395,13 +400,13 @@
 
 	const clickWyBuy = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}`
 		})
 	}
 
 	const clickWySell = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}`
 		})
 	}
 
@@ -774,7 +779,7 @@
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
-					// queryList();
+					queryList();
 				}, refreshTime * 1000);
 			}
 		})
@@ -1057,8 +1062,9 @@
 				line-height: 26rpx;
 
 				.image-extend {
-					width: 24rpx;
-					height: 16rpx;
+					width: 16rpx;
+					height: 24rpx;
+					margin-left: 6rpx;
 				}
 			}
 

@@ -191,7 +191,7 @@
 				</view>
 				<view v-if="!ifAntiShakePublish&&!orderSuccess&&needCreateOrder&&needCreatePublish" class="view-yy">*订单创建失败，关联发布已暂停</view>
 				<view class="between-style btn-box">
-					<button v-if="ifAntiShakeOrder" class="btn-all button-white" @click="timeBack">取消</button>
+					<button v-if="ifAntiShakeOrder" class="btn-all button-white" @click="customConfirmOrderCancle.open()">取消</button>
 					<button v-if="!ifAntiShakeOrder&&!ifAntiShakePublish&&!orderSuccess&&needCreateOrder" class="btn-all button-yellow" @click="customConfirmOrderCancle.open()">重新出售</button>
 					<button v-if="!ifAntiShakeOrder&&!ifAntiShakePublish&&orderSuccess" class="btn-all button-yellow" @click="jumpCg">查看订单</button>
 				</view>
@@ -315,6 +315,10 @@
 			customConfirmOrderCancle.value.close();
 			const res = await cancelSavingSellerOrderCart({ consignmentCartId: props.consignmentCartId });
 			if (res.code == 200) {
+				uni.showToast({
+					icon: 'none',
+					title: res.data || ''
+				})
 				uni.navigateBack({ delta: 1 })
 			}
 		} catch (error) {

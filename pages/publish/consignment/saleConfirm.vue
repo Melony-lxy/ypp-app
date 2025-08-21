@@ -21,6 +21,7 @@
 					<text :class="currentTabIndex === i?'menu-select':'menu-unselect'">{{ item }}</text>
 					<view v-if="currentTabIndex === i" class="view-select-yellow"></view>
 				</view>
+				<view class="text-kskc">可售库存:{{inventoryCount}}{{unit}}</view>
 			</view>
 			<view class="center-style">
 				<view class="view-shu-add">
@@ -86,7 +87,7 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<button :disabled="ifNotClick" class="label-sell" @click="clickGoSell()">{{showText}}</button>
+			<button :disabled="ifNotClick||Number(inventoryCount)===0" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(inventoryCount)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
@@ -110,6 +111,7 @@
 	const consecutiveType = ref(1);
 	const productCategoryId = ref('');
 	const unit = ref('');
+	const closeDesc = ref('');
 
 	const productImageUrl = ref('');
 	const consignmentCartId = ref('');
@@ -184,6 +186,11 @@
 				uni.showToast({ icon: 'none', title: '请输入价格' })
 				return
 			}
+			if (Number(limitPrice.value) < closeDesc.value * 0.9) {
+				limitPrice.value = (closeDesc.value * 0.9).toFixed(2)
+			} else if (Number(limitPrice.value) > closeDesc.value * 1.1) {
+				limitPrice.value = (closeDesc.value * 1.1).toFixed(2)
+			}
 		};
 		try {
 			uni.showLoading({ title: '加载中' });
@@ -200,7 +207,7 @@
 						obj.publishQuantity = quantity.value;
 					}
 				}
-				console.log("obj: " + JSON.stringify(obj));
+				// console.log("obj: " + JSON.stringify(obj));
 				productName.value = obj.productName;
 				consignmentCartId.value = obj.consignmentCartId;
 				tagName.value = obj.tagName;
@@ -244,6 +251,7 @@
 		consecutiveType.value = options.consecutiveType;
 		productCategoryId.value = options.productCategoryId;
 		unit.value = options.unit;
+		closeDesc.value = options.closeDesc;
 		dealShuju();
 	})
 </script>
@@ -351,6 +359,7 @@
 				margin-top: 28rpx;
 				margin-bottom: 20rpx;
 				overflow-x: auto;
+				position: relative;
 
 				.view-menu-little {
 					display: flex;
@@ -383,6 +392,15 @@
 					}
 				}
 
+				.text-kskc {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #BF7D2B;
+					line-height: 26rpx;
+					position: absolute;
+					right: 0;
+					top: 0;
+				}
 			}
 
 			.view-shu-add {

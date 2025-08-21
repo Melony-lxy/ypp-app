@@ -22,6 +22,8 @@
 						<text class="text-black">{{item.productName}}</text>
 						<image class="image-dun" src="/static/images/information/bzj.png" mode="heightFix"></image>
 						<image class="image-dun" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+						<text v-if="item.productCategoryType=='grailConsignPurchase'" class="purchase-icon">求</text>
+						<text v-if="item.productCategoryType=='grailConsignSale'" class="sales-icon">售</text>
 					</view>
 					<!-- <image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
@@ -73,7 +75,8 @@
 
 	const queryList = (pageNo, pageSize) => {
 		getConsignCjRecords({
-			consignCategoryId: consignCategoryId.value
+			consignCategoryId: consignCategoryId.value,
+			limit: 1000
 		}).then(res => {
 			pagingBuySell.value.completeByNoMore(res.data, true);
 		}).catch(res => {
@@ -176,6 +179,25 @@
 					font-size: 34rpx;
 					color: #FF5500;
 					line-height: 34rpx;
+				}
+				
+				.purchase-icon,
+				.sales-icon {
+					background: #43a3f3;
+					color: #fff;
+					font-size: 20rpx;
+					display: inline-block;
+					width: 42rpx;
+					height: 30rpx;
+					line-height: 30rpx;
+					border-radius: 6rpx;
+					text-align: center;
+					vertical-align: middle;
+					margin-left: 12rpx;
+				}
+				
+				.sales-icon {
+					background: #FF5500;
 				}
 
 				.image-extend {
