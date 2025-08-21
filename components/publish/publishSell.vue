@@ -81,6 +81,7 @@
 				</view>
 			</view>
 		</uni-popup>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublish" />
 	</view>
 </template>
 
@@ -94,6 +95,8 @@
 	const validityType = ref(0);
 
 	const ifAntiShake = ref(false);
+	
+	const ifPassword = ref(false);
 
 	const objBody = ref({
 		consignCategoryId: 0,

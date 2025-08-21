@@ -249,7 +249,12 @@
 		let jumpDetailUrl = ''
 		let crownNumbers = ''
 		_img = itemImageUrl || pictureDetails.split(',')[0]
-		jumpDetailUrl = `/pages/consignmentWarehouse/mySold/mySold?orderCode=${orderCode}&sellerUserId=${userId.value}`
+		// jumpDetailUrl = `/pages/consignmentWarehouse/mySold/mySold?orderCode=${orderCode}&sellerUserId=${userId.value}`
+		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
+			jumpDetailUrl = `/pages/order/abnormalOrder/index?orderCode=${orderCode}&sellerUserId=${userId.value}`
+		} else {
+			jumpDetailUrl = `/pages/consignmentWarehouse/orderDetail/orderDetail?orderCode=${orderCode}&sellerUserId=${userId.value}`
+		}
 		const _obj = {
 			productName,
 			totalSellingPrice: totalPrice,

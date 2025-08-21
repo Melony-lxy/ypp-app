@@ -242,6 +242,7 @@
 	const productCategoryType = ref('');
 	const consignCategoryId = ref('');
 	const unit = ref('');
+	const imageUrl = ref('');
 	const panPublishVo = ref(null);
 	const purchasePct = ref(null);
 	const sellPct = ref(null);
@@ -400,13 +401,13 @@
 
 	const clickWyBuy = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
 		})
 	}
 
 	const clickWySell = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagName=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
 		})
 	}
 
@@ -663,6 +664,7 @@
 				tagName.value = obj.tagName || '';
 				productName.value = obj.productName || '';
 				unit.value = obj.unit;
+				imageUrl.value = obj.imageUrl;
 				allStock.value = obj.allStock || 2520;
 				purchasePct.value = obj.purchasePct;
 				sellPct.value = obj.sellPct;

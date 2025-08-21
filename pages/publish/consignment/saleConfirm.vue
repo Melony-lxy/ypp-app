@@ -7,7 +7,7 @@
 		</view>
 		<view class="view-body">
 			<view class="center-style">
-				<image class="image-sp" :src="productImageUrl" mode="widthFix"></image>
+				<image class="image-sp" :src="imageUrl" mode="widthFix"></image>
 				<view>
 					<view class="center-style">
 						<view class="text-yg-name">预估总价:</view>
@@ -30,7 +30,7 @@
 					<image :src="`/static/images/consignmentWarehouse/add${quantity>=inventoryCount?'-none':''}.png`" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
-				<label class="label-qd-yellow" @click="dealShuju()">查询</label>
+				<!-- <label class="label-qd-yellow" @click="dealShuju()">查询</label> -->
 			</view>
 
 			<template v-if="sellList&&sellList.length>0">
@@ -87,7 +87,8 @@
 			</view>
 		</view>
 		<view class="view-foot">
-			<button :disabled="ifNotClick||Number(inventoryCount)===0" class="label-sell" @click="clickGoSell()">{{showText}}</button>
+			<button v-if="ifQuery" @click="dealShuju" class="label-sell">查询</button>
+			<button v-if="!ifQuery" :disabled="ifNotClick||Number(inventoryCount)===0" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(inventoryCount)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
@@ -112,8 +113,8 @@
 	const productCategoryId = ref('');
 	const unit = ref('');
 	const closeDesc = ref('');
+	const imageUrl = ref('');
 
-	const productImageUrl = ref('');
 	const consignmentCartId = ref('');
 	const referenceTotalPrice = ref('');
 	const quantity = ref(1);
@@ -122,8 +123,9 @@
 	const publishQuantity = ref(0);
 
 	const inventoryCount = ref(0);
-
 	const sellList = ref([]);
+
+	const ifQuery = ref(true);
 
 	const subTabMenu = ref(['市价单', '限价单'])
 	const currentTabIndex = ref(0)
@@ -150,6 +152,7 @@
 		orderQuantity.value = 0;
 		publishQuantity.value = 0;
 		sellList.value = [];
+		ifQuery.value = true;
 	}
 
 	const clickBack = () => {
@@ -159,18 +162,21 @@
 	const ifAddQuantityPop = ref(false)
 	const dealQuantityCallback = (count) => {
 		quantity.value = count
+		ifQuery.value = true;
 	}
 	const clickAdd = () => {
 		if (quantity.value >= inventoryCount.value) {
 			return
 		}
 		quantity.value++;
+		ifQuery.value = true;
 	};
 	const clickSubtract = () => {
 		if (quantity.value <= 1) {
 			return
 		}
 		quantity.value--;
+		ifQuery.value = true;
 	};
 
 	const clickGoSell = () => {
@@ -194,6 +200,7 @@
 		};
 		try {
 			uni.showLoading({ title: '加载中' });
+			ifQuery.value = false;
 			const params = {
 				consignCategoryId: consignCategoryId.value,
 				quantity: quantity.value,
@@ -212,7 +219,6 @@
 				consignmentCartId.value = obj.consignmentCartId;
 				tagName.value = obj.tagName;
 				referenceTotalPrice.value = obj.referenceTotalPrice;
-				productImageUrl.value = obj.imageUrl;
 				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
 				publishQuantity.value = obj.publishQuantity;
@@ -244,15 +250,23 @@
 		}
 	};
 
-	onLoad((options) => {
+	onLoad(async (options) => {
 		consignCategoryId.value = options.consignCategoryId;
 		productName.value = options.productName;
-		tagName.value = options.tagName;
+		tagName.value = options.tagNameVo;
 		consecutiveType.value = options.consecutiveType;
 		productCategoryId.value = options.productCategoryId;
 		unit.value = options.unit;
 		closeDesc.value = options.closeDesc;
-		dealShuju();
+		imageUrl.value = options.imageUrl;
+
+		const resUserFloat = await queryUserFloatStock({
+			consignCategoryId: consignCategoryId.value
+		})
+		if (resUserFloat.code == 200) {
+			inventoryCount.value = resUserFloat.data.remainingStock || 0;
+		}
+		// dealShuju();
 	})
 </script>
 

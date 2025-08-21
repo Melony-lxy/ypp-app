@@ -154,7 +154,7 @@
 							</view>
 						</view>
 						<view class="center-style" style="margin: 32rpx 28rpx 32rpx;">
-							<image class="image-duihao" @click="objBody.agreeDeal=!objBody.agreeDeal" :src="objBody.agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
+							<image class="image-duihao" @click="agreeDeal=!agreeDeal" :src="agreeDeal?'/static/images/login/xieyi_.png' : '/static/images/login/xieyi_unselect.png'" mode="widthFix"></image>
 							<view class="gou-grey">同意</view>
 							<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
 						</view>
@@ -203,6 +203,7 @@
 		<self-confirm ref="customConfirmOrderCancle" title="确认取消" @sumitEvent="confirmCancleOrder">
 			<view class="text-sfqd">是否确定取消订单发布,并返回上一页？</view>
 		</self-confirm>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublish" />
 	</view>
 </template>
 
@@ -217,6 +218,8 @@
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
 	const validityType = ref(0);
+	
+	const ifPassword = ref(false);
 
 	const waitRef = ref(null);
 	const needCreatePublish = ref(false);
@@ -238,6 +241,7 @@
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
 	});
+	const agreeDeal= ref(false); //同意买卖协议
 	const ifExtend = ref(false);
 
 	const productName = ref('');
@@ -347,6 +351,21 @@
 		try {
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
+			}
+			if(needCreatePublish.value){
+				// 验证协议同意
+				if (!agreeDeal.value) {
+					uni.showToast({ title: '请同意买卖协议', icon: 'none' });
+					return;
+				}
+				// 验证有效期
+				if (validityType.value == 1) {
+					const validityPeriod = Number(objBody.value.validityPeriod);
+					if (!objBody.value.validityPeriod || validityPeriod < 0 || validityPeriod > 5) {
+						uni.showToast({ title: '有效期天数必须在0-5天之间', icon: 'none' });
+						return;
+					}
+				}
 			}
 			ifAntiShakeOrder.value = true;
 			ifAntiShakePublish.value = true;

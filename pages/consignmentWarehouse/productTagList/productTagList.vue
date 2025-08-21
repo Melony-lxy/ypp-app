@@ -81,12 +81,12 @@
 
 	const openPurchase = (item) => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagName=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
 		})
 	}
 	const openSell = (item) => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagName=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
 		})
 	}
 

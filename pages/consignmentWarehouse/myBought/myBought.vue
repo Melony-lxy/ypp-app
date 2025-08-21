@@ -261,8 +261,11 @@
 		let crownNumbers = ''
 		_img = itemImageUrl || pictureDetails.split(',')[0]
 
-
-		jumpDetailUrl = `/pages/consignmentWarehouse/myBought/myBought?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
+			jumpDetailUrl = `/pages/order/abnormalOrder/index?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		} else {
+			jumpDetailUrl = `/pages/consignmentWarehouse/orderDetail/orderDetail?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		}
 
 		const _obj = {
 			productName,
