@@ -148,6 +148,14 @@
 		unit: {
 			type: String,
 			default: '',
+		},
+		identifyQuantity: {
+			type: Number,
+			default: 0,
+		},
+		transactionUnitPrice: {
+			type: String,
+			default: '',
 		}
 	});
 	const emit = defineEmits(['close']);
@@ -274,6 +282,8 @@
 		objBody.value.productCategoryId = props.productCategoryId;
 		objBody.value.tagName = props.tagName;
 		objBody.value.unit = props.unit;
+		objBody.value.identifyQuantity = props.identifyQuantity;
+		objBody.value.transactionUnitPrice = props.transactionUnitPrice;
 	})
 </script>
 

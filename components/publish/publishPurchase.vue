@@ -117,7 +117,7 @@
 	const validityType = ref(0);
 
 	const ifAntiShake = ref(false);
-	
+
 	const ifPassword = ref(false);
 
 	const objBody = ref({
@@ -170,6 +170,14 @@
 			default: '',
 		},
 		unit: {
+			type: String,
+			default: '',
+		},
+		identifyQuantity: {
+			type: Number,
+			default: 0,
+		},
+		transactionUnitPrice: {
 			type: String,
 			default: '',
 		}
@@ -299,6 +307,8 @@
 		objBody.value.productCategoryId = props.productCategoryId;
 		objBody.value.tagName = props.tagName;
 		objBody.value.unit = props.unit;
+		objBody.value.identifyQuantity = props.identifyQuantity;
+		objBody.value.transactionUnitPrice = props.transactionUnitPrice;
 	})
 </script>
 

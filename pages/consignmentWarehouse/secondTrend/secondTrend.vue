@@ -95,14 +95,14 @@
 			</view>
 			<view v-for="(item,index) in dataList">
 				<view class="view-little-box center-style" v-if="index<5">
-					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}">
+					<view class="view-blue between-style" :style="{background: index===0?'#E8F2F9':'#F6F8FC', borderRadius: index === 0 ? '12rpx 0 0 0' : '0'}" @click="clickJumpBuySell(index,item.purchase,'grailConsignPurchase')">
 						<view class="center-style" v-if="item.purchase">
 							<text class="text-blue">{{item.purchase?.price}}</text>
 							<text class="text-grey">/{{item.purchase?.countUnit}}</text>
 						</view>
 						<text class="text-black">{{item.purchase?.count}}{{item.purchase?.countUnit}}</text>
 					</view>
-					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}">
+					<view class="view-red between-style" :style="{background: index===0?'#FFEFF0':'#FFF9F9', borderRadius: index === 0 ? '0 12rpx 0 0' : '0'}" @click="clickJumpBuySell(index,item.sell,'grailConsignSale')">
 						<view class=" center-style" v-if="item.sell">
 							<text class="text-red">{{item.sell?.price}}</text>
 							<text class="text-grey">/{{item.sell?.countUnit}}</text>
@@ -384,14 +384,14 @@
 	}
 
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
-		if (index > 0 && productCategoryType === 'grailConsignPurchase') {
-			uni.showToast({ icon: 'none', title: '请先出售最高价' })
-			return
-		}
-		if (index > 0 && productCategoryType === 'grailConsignSale') {
-			uni.showToast({ icon: 'none', title: '请先购买最低价' })
-			return
-		}
+		// if (index > 0 && productCategoryType === 'grailConsignPurchase') {
+		// 	uni.showToast({ icon: 'none', title: '请先出售最高价' })
+		// 	return
+		// }
+		// if (index > 0 && productCategoryType === 'grailConsignSale') {
+		// 	uni.showToast({ icon: 'none', title: '请先购买最低价' })
+		// 	return
+		// }
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({

@@ -31,7 +31,14 @@
 					<text class="text-red">¥{{item.f0}}</text>
 					<text class="text-grey">{{item.quantity}}{{item.unit}}</text>
 				</view>
-				<view class="view-shijian">{{item.t0}}</view>
+				<view class="between-style" style="margin-top: 16rpx;">
+					<!-- <view class="center-style">
+						<image :src="item?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+						<text class="text-grey">{{item?.userName||'匿名用户'}}</text>
+					</view> -->
+					<view class="view-shijian">{{item.t0}}</view>
+				</view>
+				
 			</view>
 		</z-paging>
 	</view>
@@ -224,6 +231,13 @@
 					color: #ABABAB;
 					line-height: 26rpx;
 					margin-top: 16rpx;
+				}
+				
+				.image-avater{
+					width: 36rpx;
+					height: 36rpx;
+					margin-right: 4rpx;
+					border-radius: 100%;
 				}
 			}
 		}

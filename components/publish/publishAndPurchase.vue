@@ -26,9 +26,9 @@
 							</view>
 						</view>
 						<template v-if="effectiveList&&effectiveList.length>0">
-							<view class="center-style" style="margin-top: 40rpx;">
+							<view class="center-style" style="margin-top: 40rpx;" v-if="orderQuantity>0">
 								<view class="text-csmx">购买明细</view>
-								<!-- <view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view> -->
+								<view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view>
 							</view>
 							<view class="view-user-hz" v-for="(item,index) in effectiveList">
 								<view class="between-style">
@@ -271,8 +271,8 @@
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
 	});
-	const agreeDeal= ref(false); //同意买卖协议
-	const agreeMarginRules= ref(false); //同意保证金规则
+	const agreeDeal = ref(false); //同意买卖协议
+	const agreeMarginRules = ref(false); //同意保证金规则
 	const ifExtend = ref(false);
 
 	const productName = ref('');
@@ -376,7 +376,7 @@
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
 			}
-			if(needCreatePublish.value){
+			if (needCreatePublish.value) {
 				// 验证保证金规则
 				if (!agreeMarginRules.value) {
 					uni.showToast({ title: '请同意保证金规则', icon: 'none' });

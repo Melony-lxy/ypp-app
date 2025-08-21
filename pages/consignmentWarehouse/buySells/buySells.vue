@@ -26,12 +26,16 @@
 						<image class="image-dun" src="/static/images/information/bzj.png" mode="heightFix"></image>
 						<image class="image-dun" src="/static/images/information/dbjy.png" mode="heightFix"></image>
 					</view>
-					<image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image>
+					<!-- <image class="image-extend" src="/static/images/mine/extend-light-grey.png"></image> -->
 				</view>
-				<view class="view-spxq text-grey">{{item.descriptionDetails}}</view>
-				<view class="between-style">
+				<view v-if="item.descriptionDetails" class="view-spxq text-grey">{{item.descriptionDetails}}</view>
+				<view class="between-style" style="margin-top: 20rpx;">
 					<text class="text-red">¥{{item.sumPrice}}</text>
 					<text class="text-grey">{{item.count}}{{item.unit}}</text>
+				</view>
+				<view class="center-style" style="margin-top: 16rpx;">
+					<image :src="item?.avatar||'/static/images/profile.png'" class="image-avater"></image>
+					<text class="text-grey">{{item?.userName||'匿名用户'}}</text>
 				</view>
 			</view>
 		</z-paging>
@@ -65,15 +69,15 @@
 		})
 	}
 	const clickJumpDetail = (publishId) => {
-		if (productCategoryType.value === 'grailConsignPurchase') {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
-			})
-		} else if (productCategoryType.value === 'grailConsignSale') {
-			uni.navigateTo({
-				url: `/pages/publish/goodsDetail/index?id=${publishId}`
-			})
-		}
+		// if (productCategoryType.value === 'grailConsignPurchase') {
+		// 	uni.navigateTo({
+		// 		url: `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
+		// 	})
+		// } else if (productCategoryType.value === 'grailConsignSale') {
+		// 	uni.navigateTo({
+		// 		url: `/pages/publish/goodsDetail/index?id=${publishId}`
+		// 	})
+		// }
 	}
 
 	const queryList = (pageNo, pageSize) => {
@@ -91,6 +95,7 @@
 		})
 	}
 	onLoad((options) => {
+		
 		consecutiveType.value = Number(options.consecutiveType || '');
 		tagName.value = options.tagNameVo || '';
 		consignCategoryId.value = options.consignCategoryId || '';
@@ -172,12 +177,14 @@
 			padding: 0 28rpx;
 
 			.view-box {
-				height: 198rpx;
+				// height: 198rpx;
 				margin-top: 20rpx;
 				background: #FFFFFF;
 				box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 59, 0.05);
 				border-radius: 12rpx;
 				padding: 30rpx 20rpx;
+				display: flex;
+				flex-direction: column;
 
 				.text-black {
 					font-weight: 500;
@@ -216,6 +223,13 @@
 					overflow: hidden;
 					white-space: nowrap;
 					text-overflow: ellipsis;
+				}
+				
+				.image-avater{
+					width: 36rpx;
+					height: 36rpx;
+					margin-right: 4rpx;
+					border-radius: 100%;
 				}
 			}
 		}

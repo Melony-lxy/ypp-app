@@ -19,7 +19,7 @@
 					<view class="nickname-text">{{ pageType === 1 ? dataInfo?.sellerNickName : dataInfo?.buyerNickName }}</view>
 				</view>
 				<view class="center-style" style="margin-top: 20rpx;" v-if="dataInfo?.orderKind==6000||dataInfo?.orderKind==7000">
-					<image class="image-ls" :src="imageList[0]"></image>
+					<image class="image-ls" :src="imageList[0]" mode="widthFix"></image>
 					<view style="display: flex; flex-direction: column; flex: 1;">
 						<view class="between-style">
 							<view class="product-name">{{ dataInfo?.productName}}</view>

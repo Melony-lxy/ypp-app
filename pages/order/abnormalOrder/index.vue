@@ -230,6 +230,14 @@
 					} else if (orderSource.value == '006' || orderSource.value == '008') {
 						msg = "因您超时未支付，订单已自动关闭。"
 					}
+				} else if (isCreateHuiFuOrder == 6) {
+					if (orderSource.value == '007' || orderSource.value == '008') {
+						msg = "系统撤销正在创建中的订单。"
+					}
+				} else if (isCreateHuiFuOrder == 7) {
+					if (orderSource.value == '007' || orderSource.value == '008') {
+						msg = "对方撤销正在创建中的订单。"
+					}
 				}
 			} else if (_pageType.value == 2) { // 卖家
 				if (isCreateHuiFuOrder == 3) {
@@ -251,6 +259,14 @@
 						msg = `对方超时未支付，¥${marginAmount}保证金将在${violationExecuteTime}赔付到您的账户。`
 					} else if (orderSource.value == '006' || orderSource.value == '008') {
 						msg = "因对方超时未支付，订单已自动关闭。"
+					}
+				} else if (isCreateHuiFuOrder == 6) {
+					if (orderSource.value == '007' || orderSource.value == '008') {
+						msg = "系统撤销正在创建中的订单。"
+					}
+				} else if (isCreateHuiFuOrder == 7) {
+					if (orderSource.value == '007' || orderSource.value == '008') {
+						msg = "您撤销正在创建中的订单。"
 					}
 				}
 			}

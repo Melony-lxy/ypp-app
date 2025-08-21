@@ -91,7 +91,10 @@
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 		<publishAndPurchase v-if="ifPublishAndPurchase" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndPurchase=false" />
-		<publishPurchase v-if="ifPurchase" @close="ifPurchase=false" :productName="productName" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
+		
+		<publishPurchase v-if="ifPurchase" @close="ifPurchase=false" :productName="productName" :productCategoryId="productCategoryId"
+		 :consignCategoryId="Number(consignCategoryId)" :tagName="tagName" :consecutiveType="Number(consecutiveType)" :unit="unit" 
+		 :identifyQuantity="quantity" :transactionUnitPrice="limitPrice"/>
 	</view>
 </template>
 

@@ -28,7 +28,7 @@
 						<template v-if="effectiveList&&effectiveList.length>0">
 							<view class="center-style" style="margin-top: 40rpx;">
 								<view class="text-csmx">出售明细</view>
-								<view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view>
+								<!-- <view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view> -->
 							</view>
 							<view class="view-user-hz" v-for="(item,index) in effectiveList">
 								<view class="between-style">
