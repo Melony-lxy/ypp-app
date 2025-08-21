@@ -29,7 +29,7 @@
 					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
 					<image :src="`/static/images/consignmentWarehouse/add${quantity>=inventoryCount?'-none':''}.png`" @click="clickAdd()"></image>
 				</view>
-				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" />
+				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" @input="inputMethod"/>
 				<!-- <label class="label-qd-yellow" @click="dealShuju()">查询</label> -->
 			</view>
 
@@ -180,6 +180,9 @@
 		quantity.value--;
 		ifQuery.value = true;
 	};
+	const inputMethod=(e)=>{
+		ifQuery.value = true;
+	}
 
 	const clickGoSell = () => {
 		if (!sellList.value || sellList.value.length === 0) {
