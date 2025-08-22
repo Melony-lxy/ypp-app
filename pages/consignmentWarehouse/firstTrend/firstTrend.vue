@@ -1,9 +1,13 @@
 <template>
 	<view class="view-first-trend">
-		<view class="view-first-header ">
+		<view class="view-first-header">
 			<view class="center-style view-title">
 				<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 				寄售商城
+			</view>
+			<view class="center-style" @click="clickJumpJsgz">
+				<image class="image-jsgz" src="/static/images/consignmentWarehouse/jsgz.png"></image>
+				<view class="text-jsgz">交易规则</view>
 			</view>
 		</view>
 		<z-paging class="view-paging" ref="pagingFirstTrend" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
@@ -51,6 +55,9 @@
 	import { getConsignClosedDay } from '@/api/publish/publish.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
+	
+	import config from '@/config.js';
+	const globalConfig = ref(config);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -145,6 +152,13 @@
 			uni.hideLoading();
 		}
 	}
+	
+	const clickJumpJsgz = () => {
+		let site = globalConfig.value.appInfo.agreements[8]
+		uni.navigateTo({
+			url: `/pages/common/webview/index?title=${site.title}&url=${site.url}`
+		})
+	}
 
 	const clickJump = (item) => {
 		uni.navigateTo({
@@ -206,12 +220,13 @@
 		.view-first-header {
 			width: 100vw;
 			display: flex;
-			flex-direction: column;
+			justify-content: space-between;
+			padding: 118rpx 28rpx 40rpx 16rpx;
 
 			.view-title {
 				height: 50rpx;
-				margin-top: 118rpx;
-				margin-bottom: 40rpx;
+				// margin-top: 118rpx;
+				// margin-bottom: 40rpx;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
@@ -220,8 +235,21 @@
 				image {
 					width: 48rpx;
 					height: 48rpx;
-					margin: 0 16rpx;
+					// margin: 0 16rpx;
 				}
+			}
+
+			.image-jsgz {
+				width: 28rpx;
+				height: 32rpx;
+				margin-right: 8rpx;
+			}
+
+			.text-jsgz {
+				font-weight: 400;
+				font-size: 30rpx;
+				color: #ABABAB;
+				line-height: 30rpx;
 			}
 		}
 

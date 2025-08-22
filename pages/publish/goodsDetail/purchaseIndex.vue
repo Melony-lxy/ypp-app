@@ -5,6 +5,7 @@
 			<view class="banner-section" id="bannerDom">
 				<view class="nav-back" :class="isFixedBanner && 'spe'" @click="navBack"><uni-icons custom-prefix="custom-icon" :color="isFixedBanner ? '#333' : '#fff'" type="back" size="24"></uni-icons>
 				</view>
+				<image class="nav-share" v-if="!isFixedBanner" src="/static/images/order/share.png" @click="shareRef.open()"></image>
 				<uni-swiper-dot class="swiper-box" @clickItem="clickItem" :current="current" field="content">
 					<swiper class="swiper-box" @change="change" :current="swiperDotIndex">
 						<swiper-item v-for="(item, index) in bannerList" :key="index" @click="previewImage(index)" :data-src="item">
@@ -239,6 +240,22 @@
 				</view>
 			</view>
 		</custom-confirm>
+		<uni-popup type="bottom" :safe-area="false" ref="shareRef">
+			<view class="view-share">
+				<view class="view-fxz">分享至</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="shareRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge" @click="shareWechat('WXSceneSession')">
+						<image class="image-pyq" src="/static/images/share/wechat_lt.png"></image>
+						微信好友
+					</view>
+					<view class="view-ge" @click="shareWechat('WXSceneTimeline')">
+						<image class="image-pyq" src="/static/images/share/wechat_pyq.png"></image>
+						朋友圈
+					</view>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -253,6 +270,9 @@
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const userId = computed(() => store.state.user.userId);
+
+	const shareRef = ref(null);
+
 	/**
 	 * orderStatus
 	 * 0：在售 1:已下架 3售罄
@@ -316,6 +336,32 @@
 	const map_delivery = ref({
 		0: '包邮'
 	})
+
+	const shareWechat = (shareType) => {
+		let url = 'https://www.yipinpin.com/#/pages/details/detailsPurchase?';
+		url += `id=${publishOrderId.value}`
+		if (orderType.value === 16 || orderType.value === 18) {
+			url += `&orderType=${orderType.value}`
+		}
+		if (orderCode.value) {
+			url += `&orderCode=${orderCode.value}`
+		}
+		uni.share({
+			provider: "weixin",
+			scene: shareType,
+			type: 0,
+			href: url,
+			title: dataObj.value.productName || '',
+			summary: dataObj.value.descriptionDetails || dataObj.value.productName || '',
+			imageUrl: dataObj.value.shareImageUrl || bannerList.value[0] || '',
+			success: function(res) {
+				console.log("success:" + JSON.stringify(res));
+			},
+			fail: function(err) {
+				console.log("fail:" + JSON.stringify(err));
+			}
+		});
+	}
 
 	const authCancelEvent = () => {
 		uni.reLaunch({
@@ -1158,6 +1204,23 @@
 			}
 		}
 
+		.nav-share {
+			position: fixed;
+			right: 28rpx;
+			top: 108rpx;
+			// background: rgba(0, 0, 0, 0.5);
+			width: 60rpx;
+			height: 60rpx;
+			display: inline-block;
+			z-index: 100;
+			text-align: center;
+			line-height: 60rpx;
+
+			&.spe {
+				background: none;
+			}
+		}
+
 		.swiper-detail {
 			position: absolute;
 			right: 26rpx;
@@ -1187,6 +1250,55 @@
 		::v-deep {
 			.uni-swiper__dots-box {
 				display: none;
+			}
+		}
+	}
+
+	.view-share {
+		width: 100vw;
+		height: 358rpx;
+		background: #FFFFFF;
+		border-radius: 20rpx 20rpx 0rpx 0rpx;
+		position: relative;
+
+		.view-fxz {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			display: flex;
+			// align-items: center;
+			justify-content: center;
+			padding: 32rpx 0;
+		}
+
+		.image-close {
+			width: 34rpx;
+			height: 34rpx;
+			position: absolute;
+			right: 24rpx;
+			top: 34rpx;
+		}
+
+		.view-ge-list {
+			display: flex;
+			flex-wrap: wrap;
+
+			.view-ge {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				margin: 0 40rpx;
+			}
+
+			.image-pyq {
+				width: 100rpx;
+				height: 100rpx;
+				margin-bottom: 18rpx;
 			}
 		}
 	}

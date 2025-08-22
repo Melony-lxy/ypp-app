@@ -101,7 +101,7 @@
 					<image class="image-extend" :style="ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 				</view>
 				<view class="view-button-box">
-					<label class="loong-label" @click="clickRecord(item?.consignStockDetailWrapper?.consignStockDetailDTOList[0]?.productCategoryId)">查看记录</label>
+					<label class="loong-label" @click="clickRecord(item?.productCategoryId)">查看记录</label>
 					<label class="loong-label-yellow" @click="clickDetail(item.title)">查看详情</label>
 				</view>
 			</view>
@@ -148,10 +148,12 @@
 				profitAndLossAmount.value = res.data.profitAndLossAmount || 0;
 				profitAndLossRate.value = res.data.profitAndLossRate || 0;
 				amount.value = res.data.amount || 0;
-				res.data.consignStockDetailWrapperList.forEach(p => {
-					p.imageUrl = p.consignStockDetailDTOList[0].imageUrl;
+				const consignStockDetailWrapperList = res.data.consignStockDetailWrapperList || [];
+				consignStockDetailWrapperList.forEach(p => {
+					p.imageUrl = p.consignStockDetailDTOList[0]?.imageUrl;
+					p.productCategoryId = p.consignStockDetailDTOList[0]?.productCategoryId;
 				})
-				pagingWarehouse.value.completeByNoMore(res.data.consignStockDetailWrapperList || [], true);
+				pagingWarehouse.value.completeByNoMore(consignStockDetailWrapperList || [], true);
 				ifHaveContent.value = true;
 			}
 		}).catch(res => {

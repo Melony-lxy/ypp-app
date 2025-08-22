@@ -925,7 +925,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称ks
-			// "path": "pages/indexPbTest/indexPbTest", //启动页面，必选
+			// "path": "/pages/test/test", //启动页面，必选
 			// "query": "photoType=1" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}
