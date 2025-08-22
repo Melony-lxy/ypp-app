@@ -15,7 +15,7 @@ const config = {
 	// 应用信息
 	appInfo: {
 		name: "艺品品",
-		appVersion: "1.8.1",
+		appVersion: "1.8.2",
 		apiVersion: "1.2.1",
 		packageName: "io.dcloud.UNIF957C85",
 		appleAppId: "id6670428854",
@@ -56,6 +56,10 @@ const config = {
 			{
 				title: "寄售仓库规则",
 				url: "https://mp.weixin.qq.com/s/ZABObhC2iUoW1Ix397kGSQ"
+			},
+			{
+				title: "寄售交易规则",
+				url: "https://mp.weixin.qq.com/s/6G_fGZHnNyC1e2uqJUAjfw"
 			}
 		]
 	}

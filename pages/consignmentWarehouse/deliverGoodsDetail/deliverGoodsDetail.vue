@@ -22,7 +22,7 @@
 					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx; border-radius: 12rpx;" :src="item.imageUrl" mode="aspectFit"></image>
 					<view style="flex: 1;">
 						<view class="product-name">{{item.productName}}</view>
-						<view class="product-desc">数量:{{item.count10}}对 标签:{{item.tagName}}</view>
+						<view class="product-desc">数量:{{item.count10}}{{item.unit}} 标签:{{item.tagName}}</view>
 						<view class="product-price">单价:¥{{item.price}}</view>
 					</view>
 				</view>
