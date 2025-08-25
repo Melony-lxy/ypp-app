@@ -218,7 +218,7 @@
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
 	const validityType = ref(0);
-	
+
 	const ifPassword = ref(false);
 
 	const waitRef = ref(null);
@@ -241,9 +241,9 @@
 		validityPeriodUnit: 1, //代表天
 		validityPeriod: '0', //代表多少天
 	});
-	const agreeDeal= ref(false); //同意买卖协议
+	const agreeDeal = ref(false); //同意买卖协议
 	const ifExtend = ref(false);
-
+	
 	const productName = ref('');
 	const productImageUrl = ref('');
 	const referenceTotalPrice = ref('');
@@ -352,7 +352,7 @@
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
 			}
-			if(needCreatePublish.value){
+			if (needCreatePublish.value) {
 				// 验证协议同意
 				if (!agreeDeal.value) {
 					uni.showToast({ title: '请同意买卖协议', icon: 'none' });
@@ -408,44 +408,50 @@
 	})
 
 	const dealCsh = async () => {
-		const resLock = await lockConsignSellCart({ consignmentCartId: props.consignmentCartId });
-		if (resLock.code == 200) {
-			const dataObj = resLock.data;
-			if (!dataObj.publishQuantity) {
-				dataObj.publishQuantity = 0;
-			}
-			needCreatePublish.value = dataObj.needCreatePublish;
-			needCreateOrder.value = dataObj.needCreateOrder;
-			productName.value = dataObj.productName;
-			referenceTotalPrice.value = dataObj.referenceTotalPrice;
-			actualTotalPrice.value = dataObj.actualTotalPrice;
-			productImageUrl.value = dataObj.imageUrl;
-			tagName.value = dataObj.tagName;
-			unit.value = dataObj.unit;
-			publishUnitPrice.value = dataObj.publishUnitPrice;
-			totalSellingPrice.value = dataObj.totalSellingPrice;
-			publishQuantity.value = dataObj.publishQuantity;
-			orderQuantity.value = dataObj.orderQuantity;
-			limitPrice.value = dataObj.limitPrice;
-			if (dataObj.items && dataObj.items.length > 0) {
-				dataObj.items.forEach(p => {
-					if (p.itemStatus === 'lock') {
-						effectiveList.value.push(p);
-					} else if (p.itemStatus === 'hasSelled') {
-						ineffectiveList.value.push(p);
-					}
-				})
-			}
-			if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
-				showText.value = '生成订单';
-			} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
-				showText.value = '确认出售并发布';
-			} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
-				showText.value = '确认发布';
-			}
+		try {
+			const resLock = await lockConsignSellCart({ consignmentCartId: props.consignmentCartId });
+			if (resLock.code == 200) {
+				const dataObj = resLock.data;
+				if (!dataObj.publishQuantity) {
+					dataObj.publishQuantity = 0;
+				}
+				needCreatePublish.value = dataObj.needCreatePublish;
+				needCreateOrder.value = dataObj.needCreateOrder;
+				productName.value = dataObj.productName;
+				referenceTotalPrice.value = dataObj.referenceTotalPrice;
+				actualTotalPrice.value = dataObj.actualTotalPrice;
+				productImageUrl.value = dataObj.imageUrl;
+				tagName.value = dataObj.tagName;
+				unit.value = dataObj.unit;
+				publishUnitPrice.value = dataObj.publishUnitPrice;
+				totalSellingPrice.value = dataObj.totalSellingPrice;
+				publishQuantity.value = dataObj.publishQuantity;
+				orderQuantity.value = dataObj.orderQuantity;
+				limitPrice.value = dataObj.limitPrice;
+				if (dataObj.items && dataObj.items.length > 0) {
+					dataObj.items.forEach(p => {
+						if (p.itemStatus === 'lock') {
+							effectiveList.value.push(p);
+						} else if (p.itemStatus === 'hasSelled') {
+							ineffectiveList.value.push(p);
+						}
+					})
+				}
+				if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
+					showText.value = '生成订单';
+				} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
+					showText.value = '确认出售并发布';
+				} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
+					showText.value = '确认发布';
+				}
 
-			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+			}
+		} catch (error) {
+			console.error('dealCsh执行异常：', error);
+			purchaseRef.value.close();
 		}
+
 	}
 
 	onLoad(() => {

@@ -76,7 +76,7 @@
 					</view>
 				</block>
 				<block v-else-if="orderSource === '007'">
-					<view class="publish-pro-info" @click="goToPurchaseDetail">
+					<view class="publish-pro-info" @click="goToPurchaseDetail" v-if="dataInfo?.orderKind==6000">
 						<view class="img-box">
 							<image class="img" :src="imageList[0]" mode="aspectFit"></image>
 						</view>
@@ -87,9 +87,22 @@
 							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 						</view>
 					</view>
+					<template v-if="dataInfo?.orderKind==6001">
+						<view class="publish-pro-info" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
+							<view class="img-box">
+								<image class="img" :src="item.itemImageUrl" mode="aspectFit"></image>
+							</view>
+							<view class="right-info">
+								<view class="title flex-item">{{ item.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
+								<view class="desc" style="margin: 0rpx auto;"><text>标签:{{ dealLabelInfos(item.labelInfos) }}</text></view>
+								<view class="desc" style="margin: 0rpx auto;" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+								<view class="price"><text class="unit">¥</text><text class="value">{{ item.totalPrice }}</text></view>
+							</view>
+						</view>
+					</template>
 				</block>
 				<block v-else-if="orderSource === '008'">
-					<view class="publish-pro-info" @click="goToPublishDetail">
+					<view class="publish-pro-info" @click="goToPublishDetail" v-if="dataInfo?.orderKind==7000">
 						<view class="img-box">
 							<image class="img" :src="imageList[0]" mode="aspectFit"></image>
 						</view>
@@ -100,6 +113,19 @@
 							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 						</view>
 					</view>
+					<template v-if="dataInfo?.orderKind==7001">
+						<view class="publish-pro-info" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
+							<view class="img-box">
+								<image class="img" :src="item.itemImageUrl" mode="aspectFit"></image>
+							</view>
+							<view class="right-info">
+								<view class="title flex-item">{{ item.productName }}<uni-icons type="right" size="16" color="#ABABAB" /></view>
+								<view class="desc" style="margin: 0rpx auto;"><text>标签:{{ dealLabelInfos(item.labelInfos) }}</text></view>
+								<view class="desc" style="margin: 0rpx auto;" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+								<view class="price"><text class="unit">¥</text><text class="value">{{ item.totalPrice }}</text></view>
+							</view>
+						</view>
+					</template>
 				</block>
 				<block v-else>
 					<view class="pro-info" style="margin-bottom: 12rpx;">商品名称：{{ dataInfo.productName }}</view>
@@ -185,6 +211,8 @@
 		const _itemImageUrl = itemImageUrl ? itemImageUrl.split(',') : []
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		imageList.value = [..._itemImageUrl, ..._pictureDetails]
+
+		console.log("dataInfo.value: " + JSON.stringify(dataInfo.value));
 	}
 
 	const clickBack = () => {
@@ -336,6 +364,21 @@
 		}
 		if (orderSource.value == '007') {
 			url += '&orderType=18'
+		}
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
+		}
+		uni.navigateTo({ url })
+	}
+
+	const goToProductDetail2 = (item) => {
+		const { orderStatus, orderCode } = dataInfo.value
+		const { publishId } = item
+		let url = '';
+		if (orderSource.value == '007') {
+			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
+		} else if (orderSource.value == '008') {
+			url = `/pages/publish/goodsDetail/index?id=${publishId}`
 		}
 		if ([2, 3, 4, 10].includes(orderStatus)) {
 			url += `&orderCode=${orderCode}`

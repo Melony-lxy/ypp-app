@@ -586,10 +586,10 @@
 
 			.quan-cha {
 				display: block;
-				width: 32rpx;
-				height: 32rpx;
+				width: 36rpx;
+				height: 36rpx;
 				margin-top: 30rpx;
-				margin-left: -30rpx;
+				// margin-left: -30rpx;
 			}
 
 			.view-select-div-box {

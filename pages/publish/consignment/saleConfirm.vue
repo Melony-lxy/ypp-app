@@ -88,7 +88,7 @@
 		</view>
 		<view class="view-foot">
 			<button v-if="ifQuery" @click="dealShuju" class="label-sell">查询</button>
-			<button v-if="!ifQuery" :disabled="ifNotClick||Number(inventoryCount)===0" class="label-sell" @click="clickGoSell()">{{showText}}</button>
+			<button v-if="!ifQuery" :disabled="ifNotClick||Number(inventoryCount)===0||!ifTradeTime" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(inventoryCount)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
@@ -134,6 +134,7 @@
 	const ifNotClick = ref(true);
 	const showText = ref('确认出售');
 	const ifExtend = ref(false);
+	const ifTradeTime = ref(false);
 
 	const ifPublishAndSell = ref(false);
 	const ifSell = ref(false);
@@ -186,46 +187,10 @@
 		if (!sellList.value || sellList.value.length === 0) {
 			ifSell.value = true;
 		} else {
-			if (isTradingTime()) {
-				ifPublishAndSell.value = true;
-			} else {
-				// 非交易时间提示
-				uni.showToast({
-					title: '非交易时间，请在工作日9:30-11:30、13:00-15:00操作',
-					icon: 'none',
-					duration: 3000
-				});
-			}
+			ifPublishAndSell.value = true;
 		}
 	}
-	// 判断是否为交易时间的函数
-	const isTradingTime = () => {
-		const now = new Date();
-		const day = now.getDay(); // 0是周日，1-5是周一到周五
-		const hour = now.getHours();
-		const minute = now.getMinutes();
-		const currentTime = hour * 100 + minute; // 转换为时间格式，如930表示9:30
 
-		// 检查是否为工作日（周一到周五）
-		if (day >= 1 && day <= 5) {
-			// 检查是否在交易时间内
-			// 上午：9:30-11:30
-			const morningStart = 930;
-			const morningEnd = 1130;
-
-			// 下午：13:00-15:00
-			const afternoonStart = 1300;
-			const afternoonEnd = 1500;
-
-			// 判断当前时间是否在交易时间内
-			if ((currentTime >= morningStart && currentTime <= morningEnd) ||
-				(currentTime >= afternoonStart && currentTime <= afternoonEnd)) {
-				return true;
-			}
-		}
-
-		return false;
-	};
 	const dealShuju = async () => {
 		if (currentTabIndex.value == 1) {
 			if (!limitPrice.value) {
@@ -265,6 +230,7 @@
 				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
 				publishQuantity.value = obj.publishQuantity;
+				ifTradeTime.value = obj.ifTradeTime;
 				if (currentTabIndex.value == 0) {
 					if (Number(quantity.value) > Number(obj.orderQuantity) && Number(obj.orderQuantity) > 0) {
 						quantity.value = obj.orderQuantity;
@@ -311,7 +277,6 @@
 		if (resUserFloat.code == 200) {
 			inventoryCount.value = resUserFloat.data.remainingStock || 0;
 		}
-		// dealShuju();
 	})
 </script>
 

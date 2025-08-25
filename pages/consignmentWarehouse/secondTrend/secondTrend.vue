@@ -384,14 +384,9 @@
 	}
 
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
-		// if (index > 0 && productCategoryType === 'grailConsignPurchase') {
-		// 	uni.showToast({ icon: 'none', title: '请先出售最高价' })
-		// 	return
-		// }
-		// if (index > 0 && productCategoryType === 'grailConsignSale') {
-		// 	uni.showToast({ icon: 'none', title: '请先购买最低价' })
-		// 	return
-		// }
+		if (index > 0) {
+			return
+		}
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({
