@@ -60,8 +60,11 @@
 			delta: 1
 		})
 	}
-	
+
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
+		if (index > 0) {
+			return
+		}
 		if (objVo == null) return;
 		let grailPublishStatisticDTO = encodeURIComponent(JSON.stringify(objVo))
 		uni.navigateTo({

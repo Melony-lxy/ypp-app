@@ -30,7 +30,7 @@
 								<view class="text-grey">&nbsp;可出售:{{props.inventoryCount}}{{objBody.unit}}</view>
 							</view>
 							<view class="center-style">
-								<input style="color:#2C2E3A; width: 200rpx;" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
+								<input :disabled="true" style="color:#2C2E3A; width: 200rpx;" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
 								<view class="text-grey" v-if="objBody.identifyQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
@@ -44,7 +44,7 @@
 						<view class="between-style style-line">
 							<view>单价</view>
 							<view class="center-style">
-								<input style="color: #FF5500;" v-model.number="objBody.transactionUnitPrice" type="digit" placeholder="请输入" />
+								<input :disabled="Boolean(props.transactionUnitPrice)" style="color: #FF5500;" v-model.number="objBody.transactionUnitPrice" type="digit" placeholder="请输入" />
 								<view class="text-grey" v-if="objBody.transactionUnitPrice>0">¥/{{objBody.unit}}</view>
 							</view>
 						</view>

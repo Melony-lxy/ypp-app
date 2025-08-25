@@ -443,50 +443,61 @@
 		purchaseRef.value.open();
 	})
 
+	
 	const dealCsh = async () => {
-		queryUserFloatStock({
-			consignCategoryId: props.consignCategoryId
-		}).then(res => {
-			inventoryCount.value = res.data.remainingStock;
-		})
-		const resLock = await lockConsignBuyCart({ consignmentCartId: props.consignmentCartId });
-		if (resLock.code == 200) {
-			const dataObj = resLock.data;
-			if (!dataObj.publishQuantity) {
-				dataObj.publishQuantity = 0;
+		try {
+			// 查询用户浮动库存
+			queryUserFloatStock({
+				consignCategoryId: props.consignCategoryId
+			}).then(res => {
+				inventoryCount.value = res.data.remainingStock;
+			})
+			
+			// 锁定寄售购物车
+			const resLock = await lockConsignBuyCart({ consignmentCartId: props.consignmentCartId });
+			if (resLock.code == 200) {
+				const dataObj = resLock.data;
+				if (!dataObj.publishQuantity) {
+					dataObj.publishQuantity = 0;
+				}
+				needCreatePublish.value = dataObj.needCreatePublish;
+				needCreateOrder.value = dataObj.needCreateOrder;
+				productName.value = dataObj.productName;
+				referenceTotalPrice.value = dataObj.referenceTotalPrice;
+				actualTotalPrice.value = dataObj.actualTotalPrice;
+				marginAmount.value = dataObj.marginAmount;
+				productImageUrl.value = dataObj.imageUrl;
+				tagName.value = dataObj.tagName;
+				unit.value = dataObj.unit;
+				publishUnitPrice.value = dataObj.publishUnitPrice;
+				totalSellingPrice.value = dataObj.totalSellingPrice;
+				publishQuantity.value = dataObj.publishQuantity;
+				orderQuantity.value = dataObj.orderQuantity;
+				limitPrice.value = dataObj.limitPrice;
+				
+				if (dataObj.items && dataObj.items.length > 0) {
+					dataObj.items.forEach(p => {
+						if (p.itemStatus === 'lock') {
+							effectiveList.value.push(p);
+						} else if (p.itemStatus === 'hasSelled') {
+							ineffectiveList.value.push(p);
+						}
+					})
+				}
+				
+				if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
+					showText.value = '生成订单';
+				} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
+					showText.value = '确认购买并发布';
+				} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
+					showText.value = '确认发布';
+				}
+	
+				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
 			}
-			needCreatePublish.value = dataObj.needCreatePublish;
-			needCreateOrder.value = dataObj.needCreateOrder;
-			productName.value = dataObj.productName;
-			referenceTotalPrice.value = dataObj.referenceTotalPrice;
-			actualTotalPrice.value = dataObj.actualTotalPrice;
-			marginAmount.value = dataObj.marginAmount;
-			productImageUrl.value = dataObj.imageUrl;
-			tagName.value = dataObj.tagName;
-			unit.value = dataObj.unit;
-			publishUnitPrice.value = dataObj.publishUnitPrice;
-			totalSellingPrice.value = dataObj.totalSellingPrice;
-			publishQuantity.value = dataObj.publishQuantity;
-			orderQuantity.value = dataObj.orderQuantity;
-			limitPrice.value = dataObj.limitPrice;
-			if (dataObj.items && dataObj.items.length > 0) {
-				dataObj.items.forEach(p => {
-					if (p.itemStatus === 'lock') {
-						effectiveList.value.push(p);
-					} else if (p.itemStatus === 'hasSelled') {
-						ineffectiveList.value.push(p);
-					}
-				})
-			}
-			if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
-				showText.value = '生成订单';
-			} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
-				showText.value = '确认购买并发布';
-			} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
-				showText.value = '确认发布';
-			}
-
-			djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+		} catch (error) {
+			console.error('dealCsh执行异常：', error);
+			purchaseRef.value.close();
 		}
 	}
 

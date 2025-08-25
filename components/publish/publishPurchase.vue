@@ -27,7 +27,7 @@
 						<view class="between-style style-line">
 							<view>求购数量</view>
 							<view class="center-style">
-								<input style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
+								<input :disabled="true" style="#2C2E3A" v-model.number="objBody.identifyQuantity" type="digit" placeholder="请输入数量" @input="handleQuantityInput" />
 								<view class="text-grey" v-if="objBody.identifyQuantity>0">{{objBody.unit}}</view>
 							</view>
 						</view>
@@ -41,7 +41,7 @@
 						<view class="between-style style-line">
 							<view>单价</view>
 							<view class="center-style">
-								<input v-model.number="objBody.transactionUnitPrice" style="color: #FF5500;" type="digit" placeholder="请输入" />
+								<input :disabled="Boolean(props.transactionUnitPrice)" v-model.number="objBody.transactionUnitPrice" style="color: #FF5500;" type="digit" placeholder="请输入" />
 								<view class="text-grey" v-if="objBody.transactionUnitPrice>0">¥/{{objBody.unit}}</view>
 							</view>
 						</view>
@@ -309,6 +309,9 @@
 		objBody.value.unit = props.unit;
 		objBody.value.identifyQuantity = props.identifyQuantity;
 		objBody.value.transactionUnitPrice = props.transactionUnitPrice;
+		
+		
+		console.log(' props.transactionUnitPrice: ', Boolean(props.transactionUnitPrice));
 	})
 </script>
 
