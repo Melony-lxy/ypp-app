@@ -190,7 +190,7 @@
 						<text class="text-sysj">生成订单剩余时间:</text>
 						<uni-countdown :show-day="false" :hour="djsVo?.h" :minute="djsVo?.m" :second="djsVo?.s" @timeup="timeBack" />
 					</view>
-					<button class="label-sell" @click="clickPublish">{{showText}}</button>
+					<button class="label-sell" @click="clickCheckLogin">{{showText}}</button>
 				</view>
 			</view>
 		</uni-popup>
@@ -253,6 +253,7 @@
 	const waitRef = ref(null);
 	const needCreatePublish = ref(false);
 	const needCreateOrder = ref(false);
+	const ifAntiShakeLogin = ref(false);
 	const ifAntiShakeOrder = ref(false);
 	const ifAntiShakePublish = ref(false);
 	const orderSuccess = ref(false);
@@ -371,8 +372,13 @@
 		uni.navigateBack({ delta: 1 })
 	}
 
-	const clickPublish = async () => {
+
+	const clickCheckLogin = () => {
 		try {
+			if (ifAntiShakeLogin.value) {
+				return;
+			}
+			ifAntiShakeLogin.value = true;
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
 			}
@@ -396,6 +402,16 @@
 					}
 				}
 			}
+			ifPassword.value = true;
+		} catch (error) {
+			console.error('发布失败:', error);
+		} finally {
+			ifAntiShakeLogin.value = false;
+		}
+	}
+	
+	const clickPublish = async () => {
+		try {
 			ifAntiShakeOrder.value = true;
 			ifAntiShakePublish.value = true;
 			waitRef.value.open();
@@ -443,7 +459,7 @@
 		purchaseRef.value.open();
 	})
 
-	
+
 	const dealCsh = async () => {
 		try {
 			// 查询用户浮动库存
@@ -452,7 +468,7 @@
 			}).then(res => {
 				inventoryCount.value = res.data.remainingStock;
 			})
-			
+
 			// 锁定寄售购物车
 			const resLock = await lockConsignBuyCart({ consignmentCartId: props.consignmentCartId });
 			if (resLock.code == 200) {
@@ -474,7 +490,7 @@
 				publishQuantity.value = dataObj.publishQuantity;
 				orderQuantity.value = dataObj.orderQuantity;
 				limitPrice.value = dataObj.limitPrice;
-				
+
 				if (dataObj.items && dataObj.items.length > 0) {
 					dataObj.items.forEach(p => {
 						if (p.itemStatus === 'lock') {
@@ -484,7 +500,7 @@
 						}
 					})
 				}
-				
+
 				if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) === 0) {
 					showText.value = '生成订单';
 				} else if (Number(dataObj.orderQuantity) > 0 && Number(dataObj.publishQuantity) > 0) {
@@ -492,7 +508,7 @@
 				} else if (Number(dataObj.orderQuantity) === 0 && Number(dataObj.publishQuantity) > 0) {
 					showText.value = '确认发布';
 				}
-	
+
 				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
 			}
 		} catch (error) {

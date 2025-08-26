@@ -77,7 +77,7 @@
 						<view class="gou-grey">同意</view>
 						<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
 					</view>
-					<label class="label-fb" @click="clickPublish">发布</label>
+					<label class="label-fb" @click="clickCheckLogin">发布</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -95,7 +95,8 @@
 	const validityType = ref(0);
 
 	const ifAntiShake = ref(false);
-	
+	const ifAntiShakeLogin = ref(false);
+
 	const ifPassword = ref(false);
 
 	const objBody = ref({
@@ -176,17 +177,12 @@
 		}
 	}
 
-	const clickPublish = async () => {
-		// 防抖处理
-		if (ifAntiShake.value) return;
-		ifAntiShake.value = true;
-
+	const clickCheckLogin = () => {
 		try {
-			// 显示加载状态
-			uni.showLoading({ title: '发布中...' });
-			console.log("objBody.value: " + JSON.stringify(objBody.value));
+			if (ifAntiShakeLogin.value) {
+				return;
+			}
 			const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeDeal } = objBody.value;
-
 			// 验证单价
 			if (!transactionUnitPrice || transactionUnitPrice <= 0) {
 				uni.showToast({ title: '请输入有效单价', icon: 'none' });
@@ -229,6 +225,24 @@
 					return;
 				}
 			}
+			ifPassword.value = true;
+		} catch (error) {
+			console.error('发布失败:', error);
+		} finally {
+			ifAntiShakeLogin.value = false;
+		}
+	}
+
+
+	const clickPublish = async () => {
+
+
+		try {
+			// 防抖处理
+			if (ifAntiShake.value) return;
+			ifAntiShake.value = true;
+			// 显示加载状态
+			uni.showLoading({ title: '发布中...' });
 
 			// 调用发布接口
 			const res = await consignSalePublish(objBody.value);
@@ -327,28 +341,28 @@
 				display: flex;
 				border-radius: 20rpx 20rpx 0rpx 0rpx;
 				background: linear-gradient(90deg, rgba(87, 91, 110, 0.8) 0%, rgba(44, 46, 58, 1) 100%);
-			
+
 				.image-logo {
 					width: 40rpx;
 					height: 40rpx;
 					border-radius: 10rpx;
 					margin-right: 10rpx;
 				}
-			
+
 				.text-js {
 					font-weight: 300;
 					font-size: 26rpx;
 					color: #FFC400;
 					line-height: 26rpx;
 				}
-			
+
 				.text-slg {
 					font-weight: 300;
 					font-size: 26rpx;
 					color: #FFFFFF;
 					line-height: 26rpx;
 				}
-			
+
 				.image-close {
 					width: 30rpx;
 					height: 30rpx;
@@ -356,7 +370,7 @@
 					right: 30rpx;
 					top: 24rpx;
 				}
-			
+
 				.image-jianbian {
 					width: 352rpx;
 					height: 110rpx;
@@ -365,7 +379,7 @@
 					top: 0;
 				}
 			}
-			
+
 
 			.view-body {
 				flex: 1;
@@ -378,8 +392,8 @@
 				overflow-x: hidden;
 				position: relative;
 				background: #F8F8F8;
-				
-				.text-fbqg{
+
+				.text-fbqg {
 					font-weight: 600;
 					font-size: 32rpx;
 					color: #2C2E3A;

@@ -140,8 +140,8 @@
 				{{contentDetail}}
 			</view>
 			<view v-for="(feature,featureIndex) in featureList">
-				<view class="view-black-title">{{feature.title}}</view>
 				<view class="text-td">{{feature.subTitle}}</view>
+				<view class="view-black-title">{{feature.title}}</view>
 				<view class="view-td">{{feature.content}}</view>
 			</view>
 		</view>
@@ -1238,7 +1238,7 @@
 				color: #2C2E3A;
 				line-height: 28rpx;
 				margin-left: 28rpx;
-				margin-top: 28rpx;
+				margin-top: 18rpx;
 			}
 
 			.text-td {

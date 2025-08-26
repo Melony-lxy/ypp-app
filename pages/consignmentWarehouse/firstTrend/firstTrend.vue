@@ -10,13 +10,7 @@
 				<view class="text-jsgz">交易规则</view>
 			</view>
 		</view>
-		<z-paging class="view-paging" ref="pagingFirstTrend" v-model="dataList" :default-page-no="0" :fixed="false" @query="queryList">
-			<template #refresher="{ refresherStatus }">
-				<customRefresher :status="refresherStatus" />
-			</template>
-			<template #loadingMoreNoMore>
-				<customNomore />
-			</template>
+		<view class="view-paging">
 			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
 				<view class="center-style">
 					<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
@@ -43,19 +37,19 @@
 					<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
 				</view>
 			</view>
-		</z-paging>
+		</view>
 	</view>
 </template>
 
 <script setup>
 	import { ref } from 'vue';
-	import { onLoad } from "@dcloudio/uni-app";
+	import { onLoad, onShow } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getConsignClosedDay } from '@/api/publish/publish.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
-	
+
 	import config from '@/config.js';
 	const globalConfig = ref(config);
 
@@ -101,6 +95,7 @@
 						dataPointShape: false,
 						dataLabel: false,
 						enableScroll: false,
+						animation: false,
 						legend: {
 							show: false
 						},
@@ -144,15 +139,13 @@
 					}
 				}
 				const groupedList = Array.from(map.values());
-				pagingFirstTrend.value.completeByNoMore(groupedList, true);
+				dataList.value = groupedList;
 			}
-		} catch (error) {
-			pagingFirstTrend.value.complete(false);
-		} finally {
+		} catch (error) {} finally {
 			uni.hideLoading();
 		}
 	}
-	
+
 	const clickJumpJsgz = () => {
 		let site = globalConfig.value.appInfo.agreements[8]
 		uni.navigateTo({
@@ -166,8 +159,9 @@
 		})
 	}
 
-
-	onLoad((options) => {});
+	onShow(() => {
+		queryList();
+	});
 </script>
 
 <style scoped lang="scss">
@@ -257,6 +251,7 @@
 			flex: 1;
 			width: 100vw;
 			padding: 0 28rpx;
+			overflow-y: auto;
 
 
 			.image-dpz {
