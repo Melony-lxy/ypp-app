@@ -87,7 +87,7 @@
 		</view>
 		<view class="view-foot">
 			<button v-if="ifQuery" @click="dealShuju" class="label-sell">查询</button>
-			<button v-if="!ifQuery" :disabled="ifNotClick||!ifTradeTime" class="label-sell" @click="clickGoBuy">{{showText}}</button>
+			<button v-if="!ifQuery" class="label-sell" @click="clickGoBuy">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(quantity)" />
 		<publishAndPurchase v-if="ifPublishAndPurchase" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndPurchase=false" />
@@ -127,10 +127,8 @@
 	const currentTabIndex = ref(0)
 
 	const ifFirst = ref(true);
-	const ifNotClick = ref(true);
 	const showText = ref('确认购买');
 	const ifExtend = ref(false);
-	const ifTradeTime = ref(false);
 
 	const ifPublishAndPurchase = ref(false);
 	const ifPurchase = ref(false);
@@ -140,9 +138,6 @@
 		currentTabIndex.value = i
 		if (currentTabIndex.value == 0) {
 			limitPrice.value = '';
-		}
-		if (currentTabIndex.value == 1) {
-			ifNotClick.value = true;
 		}
 		ifFirst.value = true;
 		referenceTotalPrice.value = 0;
@@ -178,7 +173,9 @@
 
 	const clickGoBuy = () => {
 		if (!sellList.value || sellList.value.length === 0) {
-			ifPurchase.value = true;
+			if (!ifPurchase.value) {
+				ifPurchase.value = true;
+			}
 		} else {
 			ifPublishAndPurchase.value = true;
 		}
@@ -224,7 +221,6 @@
 				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
 				publishQuantity.value = obj.publishQuantity;
-				ifTradeTime.value = obj.ifTradeTime;
 				if (currentTabIndex.value == 0) {
 					if (Number(quantity.value) > Number(obj.orderQuantity) && Number(obj.orderQuantity) > 0) {
 						quantity.value = obj.orderQuantity;
@@ -237,8 +233,6 @@
 				} else if (Number(obj.orderQuantity) === 0 && Number(obj.publishQuantity) > 0) {
 					showText.value = '立即发布';
 				}
-
-				ifNotClick.value = false;
 			}
 		} catch (error) {
 			console.error('dealShuju error:', error);
@@ -404,7 +398,6 @@
 				width: 280rpx;
 				height: 68rpx;
 				background: #F8F8F8;
-				// border: 1rpx solid;
 				border-radius: 12rpx;
 				padding: 0 8rpx;
 				font-weight: 600;
@@ -419,8 +412,16 @@
 				}
 
 				image {
-					width: 40rpx;
+					width: 80rpx;
 					height: 40rpx;
+
+					&:first-child {
+						padding-right: 40rpx;
+					}
+
+					&:last-child {
+						padding-left: 40rpx;
+					}
 				}
 			}
 

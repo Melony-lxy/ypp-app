@@ -88,13 +88,16 @@
 							<view class="view-black">{{item.productName}}</view>
 							<view class="between-style">
 								<view class="view-grey">标签:{{dealLabelInfos(item.labelInfos)}}</view>
-								<view :class="item.isBuyer?'view-shul-red':'view-shul-green'">数量:{{item.isBuyer?'+':'-'}}{{item.quantity}}{{item.orderUnit}}</view>
 							</view>
-							<view class="between-style">
-								<view class="view-grey">单价:¥{{(item.total/item.quantity).toFixed(2)}}</view>
+							<view class="between-style" style="margin-top: 18rpx;">
+								<view style="margin-top: 0;" class="view-grey">单价:¥{{(item.total/item.quantity).toFixed(2)}}</view>
 								<view class="view-jine">总金额:¥{{item.total}}</view>
 							</view>
-							<view class="view-little-grey">{{item.finishTime}}</view>
+							<view class="between-style" style="margin-top: 18rpx;">
+								<view style="margin-top: 0;" class="view-little-grey">{{item.finishTime}}</view>
+								<view :class="item.isBuyer?'view-shul-red':'view-shul-green'">数量:{{item.isBuyer?'+':'-'}}{{item.quantity}}{{item.orderUnit}}</view>
+							</view>
+							
 						</view>
 					</view>
 				</view>

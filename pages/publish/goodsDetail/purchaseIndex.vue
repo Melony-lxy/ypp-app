@@ -273,6 +273,9 @@
 
 	const shareRef = ref(null);
 
+	const orderTotalPrice = ref('');
+	const orderTotalCount = ref('');
+
 	/**
 	 * orderStatus
 	 * 0：在售 1:已下架 3售罄
@@ -611,8 +614,13 @@
 			nickName: dataOrderInfo.value.sellerNickName,
 			businessType: dataOrderInfo.value.sellerBusinessType,
 		};
-		dataObj.value.totalSellingPrice = dataOrderInfo.value.totalPrice;
-		dataObj.value.identifyQuantity = dataOrderInfo.value.totalCount;
+		if (orderTotalPrice.value && orderTotalCount.value) {
+			dataObj.value.totalSellingPrice = orderTotalPrice.value;
+			dataObj.value.identifyQuantity = orderTotalCount.value;
+		} else {
+			dataObj.value.totalSellingPrice = dataOrderInfo.value.totalPrice;
+			dataObj.value.identifyQuantity = dataOrderInfo.value.totalCount;
+		}
 		console.log('dataOrderInfo.value', dataOrderInfo.value)
 	}
 	onLoad(async (e) => {
@@ -624,6 +632,12 @@
 		} else {
 			getPurchaseDetailHandle(e.id)
 		}
+
+		if (e.orderTotalPrice && e.orderTotalCount) {
+			orderTotalPrice.value = e.orderTotalPrice
+			orderTotalCount.value = e.orderTotalCount
+		}
+
 		nextTick(() => {
 			const query = uni.createSelectorQuery().in(this)
 			query.select('#bannerDom').boundingClientRect(data => {

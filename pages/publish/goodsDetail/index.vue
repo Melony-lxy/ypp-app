@@ -284,6 +284,9 @@
 	const userId = computed(() => store.state.user.userId);
 
 	const shareRef = ref(null);
+	
+	const orderTotalPrice = ref('');
+	const orderTotalCount = ref('');
 
 	/**
 	 * orderStatus
@@ -566,14 +569,25 @@
 			nickName: dataOrderInfo.value.sellerNickName,
 			businessType: dataOrderInfo.value.sellerBusinessType,
 		};
-		dataObj.value.totalSellingPrice = dataOrderInfo.value.totalPrice;
-		dataObj.value.souvenirCoinNumber = dataOrderInfo.value.totalCount;
+		if (orderTotalPrice.value && orderTotalCount.value) {
+			dataObj.value.totalSellingPrice = orderTotalPrice.value;
+			dataObj.value.identifyQuantity = orderTotalCount.value;
+		} else {
+			dataObj.value.totalSellingPrice = dataOrderInfo.value.totalPrice;
+			dataObj.value.identifyQuantity = dataOrderInfo.value.totalCount;
+		}
 		// console.log('dataOrderInfo.value', dataOrderInfo.value)
 	}
 
 	onLoad(async (e) => {
 		publishOrderId.value = e.id
 		orderCode.value = e.orderCode || ''
+		
+		if (e.orderTotalPrice && e.orderTotalCount) {
+			orderTotalPrice.value = e.orderTotalPrice
+			orderTotalCount.value = e.orderTotalCount
+		}
+		
 		gePublishDetailHandle(e.id)
 		nextTick(() => {
 			const query = uni.createSelectorQuery().in(this)

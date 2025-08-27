@@ -166,7 +166,7 @@
 						<text class="text-sysj">生成订单剩余时间:</text>
 						<uni-countdown :show-day="false" :hour="djsVo?.h" :minute="djsVo?.m" :second="djsVo?.s" @timeup="timeBack" />
 					</view>
-					<button class="label-sell" @click="clickPublish">{{showText}}</button>
+					<button class="label-sell" @click="clickCheckLogin">{{showText}}</button>
 				</view>
 			</view>
 		</uni-popup>
@@ -224,6 +224,7 @@
 	const waitRef = ref(null);
 	const needCreatePublish = ref(false);
 	const needCreateOrder = ref(false);
+	const ifAntiShakeLogin = ref(false);
 	const ifAntiShakeOrder = ref(false);
 	const ifAntiShakePublish = ref(false);
 	const orderSuccess = ref(false);
@@ -243,7 +244,7 @@
 	});
 	const agreeDeal = ref(false); //同意买卖协议
 	const ifExtend = ref(false);
-	
+
 	const productName = ref('');
 	const productImageUrl = ref('');
 	const referenceTotalPrice = ref('');
@@ -347,8 +348,11 @@
 		})
 	}
 
-	const clickPublish = async () => {
+	const clickCheckLogin = () => {
 		try {
+			if (ifAntiShakeLogin.value) {
+				return;
+			}
 			if ((needCreateOrder.value && ifAntiShakeOrder.value) || (needCreatePublish.value && ifAntiShakePublish.value)) {
 				return;
 			}
@@ -367,6 +371,16 @@
 					}
 				}
 			}
+			ifPassword.value = true;
+		} catch (error) {
+			console.error('发布失败:', error);
+		} finally {
+			ifAntiShakeLogin.value = false;
+		}
+	}
+
+	const clickPublish = async () => {
+		try {
 			ifAntiShakeOrder.value = true;
 			ifAntiShakePublish.value = true;
 			waitRef.value.open();
@@ -403,8 +417,7 @@
 	}
 
 	onMounted(() => {
-		purchaseRef.value.open();
-		// waitRef.value.open();
+		dealCsh();
 	})
 
 	const dealCsh = async () => {
@@ -446,6 +459,7 @@
 				}
 
 				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+				purchaseRef.value.open();
 			}
 		} catch (error) {
 			console.error('dealCsh执行异常：', error);
@@ -455,7 +469,7 @@
 	}
 
 	onLoad(() => {
-		dealCsh();
+
 	})
 </script>
 

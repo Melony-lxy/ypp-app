@@ -98,7 +98,7 @@
 						<view class="gou-grey">同意</view>
 						<view class="gou-yellow" @click="handlePrivacy(4, '艺品品双方买卖协议')">《艺品品双方买卖协议》</view>
 					</view>
-					<label class="label-fb" @click="clickPublish">发布</label>
+					<label class="label-fb" @click="clickCheckLogin">发布</label>
 				</view>
 			</view>
 		</uni-popup>
@@ -117,6 +117,7 @@
 	const validityType = ref(0);
 
 	const ifAntiShake = ref(false);
+	const ifAntiShakeLogin = ref(false);
 
 	const ifPassword = ref(false);
 
@@ -201,16 +202,12 @@
 		}
 	}
 
-	const clickPublish = async () => {
-		// 防抖处理
-		if (ifAntiShake.value) return;
-		ifAntiShake.value = true;
-
+	const clickCheckLogin = () => {
 		try {
-			// 显示加载状态
-			uni.showLoading({ title: '发布中...' });
+			if (ifAntiShakeLogin.value) {
+				return;
+			}
 			const { transactionUnitPrice, identifyQuantity, minimumConfirmationQuantity, agreeMarginRules, agreeDeal } = objBody.value;
-
 			// 验证单价
 			if (!transactionUnitPrice || transactionUnitPrice <= 0) {
 				uni.showToast({ title: '请输入有效单价', icon: 'none' });
@@ -254,6 +251,24 @@
 					return;
 				}
 			}
+			ifPassword.value = true;
+		} catch (error) {
+			console.error('发布失败:', error);
+		} finally {
+			ifAntiShakeLogin.value = false;
+		}
+	}
+
+
+	const clickPublish = async () => {
+
+
+		try {
+			// 防抖处理
+			if (ifAntiShake.value) return;
+			ifAntiShake.value = true;
+			// 显示加载状态
+			uni.showLoading({ title: '发布中...' });
 
 			// 调用发布接口
 			const res = await consignPurchasePublish(objBody.value);
@@ -309,8 +324,8 @@
 		objBody.value.unit = props.unit;
 		objBody.value.identifyQuantity = props.identifyQuantity;
 		objBody.value.transactionUnitPrice = props.transactionUnitPrice;
-		
-		
+
+
 		console.log(' props.transactionUnitPrice: ', Boolean(props.transactionUnitPrice));
 	})
 </script>

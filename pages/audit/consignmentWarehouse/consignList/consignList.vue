@@ -5,6 +5,12 @@
 				<view class="view-tou-name">{{nameType}}:{{nickName}}</view>
 				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
+			<view class="view-op">
+				<!-- <view class="view-op-box" v-for="(item,index) in opTypeList" @click="checkOpTab(item.code)">
+					<view :class="opCode===item.code?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
+					<view :class="opCode===item.code?'view-yellow':'view-yellow-no'"></view>
+				</view> -->
+			</view>
 			<view class="view-xuan">
 				<view class="view-xuan-box" v-for="(item,index) in tabList" @click="checkTab(item.code)">
 					<view :class="tabCode===item.code?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
@@ -145,6 +151,13 @@ auditStatus
 	const dataList = ref([]);
 	const tabList = ref();
 
+	const opTypeList = ref(
+		[{ name: '入库', code: 0 },
+			{ name: '提货', code: 1 }
+		]
+	);
+	const opCode = ref(0);
+
 	const tabCode = ref(0);
 	const auditType = ref('approve');
 
@@ -239,6 +252,10 @@ auditStatus
 	const checkTab = (code) => {
 		tabCode.value = code;
 		pagingRecord.value.reload();
+	}
+	
+	const checkOpTab = (code) => {
+		opCode.value = code;
 	}
 
 	const clickQuit = () => {
@@ -368,7 +385,7 @@ auditStatus
 			}
 
 			.view-xuan {
-				margin-top: 46rpx;
+				// margin-top: 46rpx;
 				display: flex;
 				padding-top: 36rpx;
 				background: #FFFFFF;
@@ -405,6 +422,49 @@ auditStatus
 					margin-top: 4rpx;
 				}
 
+				.view-no-yellow {
+					width: 52rpx;
+					height: 8rpx;
+					border-radius: 4rpx;
+					margin-top: 4rpx;
+				}
+			}
+			
+			.view-op {
+				display: flex;
+				padding-top: 30rpx;
+				height: 78rpx;
+				border-radius: 24rpx 24rpx 0rpx 0rpx;
+			
+				.view-op-box {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					margin: 0 auto;
+				}
+			
+				.view-xuan-name {
+					font-weight: 600;
+					font-size: 34rpx;
+					color: #FFFFFF;
+					line-height: 34rpx;
+				}
+			
+				.view-no-xuan-name {
+					font-weight: 400;
+					font-size: 30rpx;
+					color: #FFFFFF;
+					line-height: 30rpx;
+				}
+			
+				.view-yellow {
+					width: 52rpx;
+					height: 8rpx;
+					background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
+					border-radius: 4rpx;
+					margin-top: 4rpx;
+				}
+			
 				.view-no-yellow {
 					width: 52rpx;
 					height: 8rpx;

@@ -40,6 +40,8 @@ git push origin --delete test_ys
 8.瀑布流
 
 运行安装命令：
+0.安装整个项目
+npm install
 1.安装mitt
 npm install mitt
 2.安装腾讯云聊天

@@ -62,7 +62,7 @@
 				<view class="view-record-box" v-else>
 					<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">
 						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
-						<view class="text-shijian">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view>
+						<!-- <view class="text-shijian">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view> -->
 					</template>
 					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
@@ -80,6 +80,8 @@
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/waitPaying.png"></image>
 						<view class="text-ytj">待买家支付</view>
 					</view>
+					<view class="text-shijian" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view>
+					<view class="text-shijian" v-else>{{item[idefOrderInfoVO(item.orderSource)].createTime||''}}</view>
 					<view class="between-style">
 						<view class="center-style">
 							<image class="image-avatar" :src="item[idefOrderInfoVO(item.orderSource)].buyerAvatar || '/static/images/profile.png'"></image>
