@@ -88,7 +88,7 @@
 		</view>
 		<view class="view-foot">
 			<button v-if="ifQuery" @click="dealShuju" class="label-sell">查询</button>
-			<button v-if="!ifQuery" :disabled="ifNotClick||Number(inventoryCount)===0||!ifTradeTime" class="label-sell" @click="clickGoSell()">{{showText}}</button>
+			<button v-if="!ifQuery" :disabled="Number(inventoryCount)===0" class="label-sell" @click="clickGoSell()">{{showText}}</button>
 		</view>
 		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(inventoryCount)" :identifyQuantity="Number(quantity)" />
 		<publishAndSell v-if="ifPublishAndSell" :inventoryCount="inventoryCount" :consignmentCartId="consignmentCartId" :consignCategoryId="consignCategoryId" @close="ifPublishAndSell=false" />
@@ -131,10 +131,8 @@
 	const currentTabIndex = ref(0)
 
 	const ifFirst = ref(true);
-	const ifNotClick = ref(true);
 	const showText = ref('确认出售');
 	const ifExtend = ref(false);
-	const ifTradeTime = ref(false);
 
 	const ifPublishAndSell = ref(false);
 	const ifSell = ref(false);
@@ -144,9 +142,6 @@
 		currentTabIndex.value = i
 		if (currentTabIndex.value == 0) {
 			limitPrice.value = '';
-		}
-		if (currentTabIndex.value == 1) {
-			ifNotClick.value = true;
 		}
 		ifFirst.value = true;
 		referenceTotalPrice.value = 0;
@@ -185,7 +180,9 @@
 
 	const clickGoSell = () => {
 		if (!sellList.value || sellList.value.length === 0) {
-			ifSell.value = true;
+			if (!ifSell.value) {
+				ifSell.value = true;
+			}
 		} else {
 			ifPublishAndSell.value = true;
 		}
@@ -230,7 +227,6 @@
 				orderQuantity.value = obj.orderQuantity || 0;
 				sellList.value = obj.items || [];
 				publishQuantity.value = obj.publishQuantity;
-				ifTradeTime.value = obj.ifTradeTime;
 				if (currentTabIndex.value == 0) {
 					if (Number(quantity.value) > Number(obj.orderQuantity) && Number(obj.orderQuantity) > 0) {
 						quantity.value = obj.orderQuantity;
@@ -245,7 +241,6 @@
 				} else if (Number(obj.orderQuantity) === 0 && Number(obj.publishQuantity) > 0) {
 					showText.value = '立即发布';
 				}
-				ifNotClick.value = false;
 			}
 			const resUserFloat = await queryUserFloatStock({
 				consignCategoryId: consignCategoryId.value
@@ -449,8 +444,16 @@
 				}
 
 				image {
-					width: 40rpx;
+					width: 80rpx;
 					height: 40rpx;
+				
+					&:first-child {
+						padding-right: 40rpx;
+					}
+				
+					&:last-child {
+						padding-left: 40rpx;
+					}
 				}
 			}
 

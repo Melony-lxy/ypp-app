@@ -191,7 +191,9 @@
 			...item.hotTagList.map(tag => tag.tagId)
 		];
 		more.value = item.more + '';
-		pagingHot.value.reload();
+		if (pagingHot.value) {
+			pagingHot.value.reload();
+		}
 	};
 	const clickUpdateTag = (objVo) => {
 		console.log("objVo: " + JSON.stringify(objVo));
@@ -419,6 +421,10 @@
 			specificationsName.value = options.specificationsName;
 			year.value = Number(options.year || '0');
 			coinPublishVo.value = options.coinPublishVo;
+		}
+
+		if (options.selectHotTagVo) {
+			clickSelect(JSON.parse(decodeURIComponent(options.selectHotTagVo)))
 		}
 
 		if (moneyType.value === 'banknote') {

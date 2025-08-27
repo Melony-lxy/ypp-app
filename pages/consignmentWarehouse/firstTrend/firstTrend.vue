@@ -28,7 +28,7 @@
 				<view class="view-box between-style" v-for="(item,index) in bigItem.list" @click="clickJump(item)">
 					<view class=" view-width1">
 						<view v-if="item.tagCategory" class="view-zs">{{item.tagCategory}}</view>
-						<view class="view-tag">{{item.tagName}}</view>
+						<view class="view-tag">{{item.briefTagName||item.tagName||''}}</view>
 					</view>
 					<view class="view-chart view-width2">
 						<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
@@ -155,7 +155,7 @@
 
 	const clickJump = (item) => {
 		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consecutiveType=${item.consecutiveType}&tagNameVo=${item.tagName}&consignCategoryId=${item.consignCategoryId}&productName=${item.productName}`
+			url: `/pages/consignmentWarehouse/secondTrend/secondTrend?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}`
 		})
 	}
 

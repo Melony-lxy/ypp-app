@@ -6,10 +6,10 @@
 				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
 			<view class="view-op">
-				<view class="view-op-box" v-for="(item,index) in opTypeList" @click="checkOpTab(item.code)">
+				<!-- <view class="view-op-box" v-for="(item,index) in opTypeList" @click="checkOpTab(item.code)">
 					<view :class="opCode===item.code?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
 					<view :class="opCode===item.code?'view-yellow':'view-yellow-no'"></view>
-				</view>
+				</view> -->
 			</view>
 			<view class="view-xuan">
 				<view class="view-xuan-box" v-for="(item,index) in tabList" @click="checkTab(item.code)">

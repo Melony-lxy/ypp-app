@@ -32,6 +32,19 @@
 					<image class="price-image-wan" src="/static/images/hotTopic/hang-ye.png"></image>
 					<text class="text-yellow">行业最全</text>
 				</view>
+				<view class="view-gun-bq" v-if="moneyType==='banknote'">
+					<view class="view-cybq">选择标签</view>
+					<view class="center-style">
+						<view class="view-bq-list">
+							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(item)" class="view-dg-bq">{{item.tagOnlyNames.join(' ')}}
+								<image v-if="!item.isSelf" class="image-fire-tag" src="/static/images/hotTopic/fire_tag.png"></image>
+							</view>
+						</view>
+						<view @click="clickOpenTagUsePop" class="view-tjbq">添加标签<image src="/static/images/mine/extend-light-grey.png"></image>
+						</view>
+					</view>
+					<view v-if="tagNames && tagNames.length > 0" class="text-yx">已选: {{ tagNames.join('、') }}</view>
+				</view>
 			</view>
 			<view class="view-jcxq">
 				<view class="text-jcxq">基础详情</view>
@@ -132,26 +145,48 @@
 				</view>
 				<view class="view-way" @click="clickSell()">
 					发布出售
-					<view class="text-wcp">(手上有藏品)
-						<image v-if="moneyType === 'banknote'" class="image-extend" :style="ifExtend?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
-					</view>
+					<view class="text-wcp">(手上有藏品)</view>
 				</view>
-				<view class="view-little-way" v-if="ifExtend" @click="cilckNumberDetail()">
-					仓库内发布
-					<text style="color: #ABABAB;">(我的仓库)</text>
+				<!-- <view class="view-little-way" v-if="ifExtend" @click="cilckNumberDetail()">
+					仓库内发布<text style="color: #ABABAB;">(我的仓库)</text>
 				</view>
-				<view class="view-little-way" v-if="ifExtend" @click="cilckJumpPublish()">仓库外发布&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</view>
+				<view class="view-little-way" v-if="ifExtend" @click="cilckJumpPublish()">仓库外发布&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</view> -->
 			</view>
 		</uni-popup>
+		<uni-popup ref="publishWaySecondRef" type="bottom" :safeArea="false">
+			<view class="publish-way-pop">
+				<view class="header-title-pop">
+					请选择发布方式
+					<image class="image-close" @click="publishWaySecondRef.close()" src="/static/images/head/close_grey.png"></image>
+				</view>
+				<view class="view-way" @click="cilckNumberDetail()">仓库内发布</view>
+				<view class="view-way" @click="cilckJumpPublish()">仓库外发布</view>
+			</view>
+		</uni-popup>
+		<FilterTagCommonUse ref="filterTagCommonUseRef" :gdBqList="gdBqList" :productCategoryId="productCategoryId" />
 	</view>
 </template>
 
 <script setup>
-	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { ref, nextTick, onMounted, getCurrentInstance } from 'vue';
-	import { hotspotQuery, hotspotQuerySouvenir, hotView } from '@/api/publish/publish.js';
+	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
+	import { ref, nextTick, onMounted, getCurrentInstance, computed } from 'vue';
+	import { hotspotQuery, hotspotQuerySouvenir, hotView, getUserHotTag } from '@/api/publish/publish.js';
 	import { BanknoteCaregoryEnum } from '@/enum/BanknoteCaregoryEnum.js';
+	import FilterTagCommonUse from '@/components/filterTag/FilterTag333.vue';
+	import store from '@/store';
 	const instance = getCurrentInstance();
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
+
+	const gdBqList = ref([]);
+	const tagNames = ref([]);
+	const crownType = ref('');
+	const tagMapList = ref([]);
+	const tagMapPublishList = ref([]);
+	const tagIds = ref([]);
+	const more = ref('0');
+	const filterTagCommonUseRef = ref(null);
+	const selectHotTagVo = ref(null);
 
 	const topVo = ref(0);
 	const headerOpacity = ref(0);
@@ -177,6 +212,7 @@
 	const sellList = ref([]);
 
 	const publishWayRef = ref(null);
+	const publishWaySecondRef = ref(null);
 	const ifExtend = ref(false);
 
 	const previewImageClick = (index) => {
@@ -197,12 +233,49 @@
 		uni.navigateBack({ delta: 1 });
 	};
 
+	const clickSelect = (item) => {
+		selectHotTagVo.value = item;
+		tagNames.value = [...item.tagNames];
+		crownType.value = item.consecutiveType + '';
+		tagMapList.value = [
+			...item.hotTagList.map(tag => ({
+				type: tag.category,
+				tagId: tag.tagId
+			}))
+		];
+		tagMapPublishList.value = [
+			...item.hotTagList.map(tag => ({
+				category: tag.category,
+				id: tag.tagId,
+				name: tag.tagName
+			}))
+		];
+		tagIds.value = [
+			...item.hotTagList.map(tag => tag.tagId)
+		];
+		more.value = item.more + '';
+		// pagingHot.value.reload();
+		dealInitialize();
+	};
+	const clickOpenTagUsePop = () => {
+		if (ifLogin.value) {
+			filterTagCommonUseRef.value.openFilter();
+		} else {
+			uni.navigateTo({
+				url: '/pages/login?jumpType=self'
+			});
+		}
+	};
+
 	const clickJumpTrad = () => {
 		let url = ``;
 		if (moneyType.value === 'banknote') {
 			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?productCategoryId=${productCategoryId.value}` +
 				`&productName=${productName.value}` +
 				`&moneyType=${moneyType.value}`
+			if (selectHotTagVo.value !== null) {
+				url += `&selectHotTagVo=${encodeURIComponent(JSON.stringify(selectHotTagVo.value))}`
+			}
 		} else if (moneyType.value === 'coin') {
 			url = `/pages/hotTopic/hotTopicOperate/hotTopicIndex?categoryId=${categoryId.value}` +
 				`&categoryName=${categoryName.value}` +
@@ -233,7 +306,8 @@
 
 	const clickSell = () => {
 		if (moneyType.value === 'banknote') {
-			ifExtend.value = !ifExtend.value;
+			// ifExtend.value = !ifExtend.value;
+			publishWaySecondRef.value.open();
 		} else {
 			uni.navigateTo({
 				url: `/pages/publish2/detailNew/detailNew?productCategoryId=${BanknoteCaregoryEnum.GOLD_SILVER_COINS_GENERAL.code}&orderType=1&coinPublishVo=${coinPublishVo.value}`
@@ -243,8 +317,26 @@
 
 	const clickPurchase = () => {
 		if (moneyType.value === 'banknote') {
+			//仓库外纸币求购
+			let url = '';
+			if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
+				let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+				let mType = '';
+				let consecutiveNumType = '';
+				const _map = { '1': 'san', '2': 'shi', '3': 'bai' }
+				if (!more.value || more.value == '0') {
+					mType = _map[crownType.value];
+					consecutiveNumType = crownType.value;
+				} else if (more.value == '1') {
+					consecutiveNumType = -1;
+					mType = 'san';
+				}
+				url = `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}&consecutiveNumType=${consecutiveNumType}`
+			} else {
+				url = `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${productCategoryId.value}`;
+			}
 			uni.navigateTo({
-				url: `/pages/publish2/purchaseDetailNew/purchaseDetailNew?productCategoryId=${productCategoryId.value}`
+				url
 			})
 		} else {
 			uni.navigateTo({
@@ -254,14 +346,54 @@
 	};
 
 	const cilckJumpPublish = () => {
+		//仓库外纸币出售
+		let url = '';
+		if (tagMapPublishList.value && tagMapPublishList.value.length > 0) {
+			let selectTagsListStr = encodeURIComponent(JSON.stringify(tagMapPublishList.value));
+			let mType = '';
+			let consecutiveNumType = '';
+			const _map = {
+				'1': 'san',
+				'2': 'shi',
+				'3': 'bai'
+			}
+			if (!more.value || more.value == '0') {
+				mType = _map[crownType.value];
+				consecutiveNumType = crownType.value;
+			} else if (more.value == '1') {
+				consecutiveNumType = -1;
+				mType = 'san';
+			}
+			url = `/pages/publish2/detailNew/detailNew?orderType=1&productCategoryId=${productCategoryId.value}&selectTagsListStr=${selectTagsListStr}&mType=${mType}&consecutiveNumType=${consecutiveNumType}`;
+		} else {
+			url = `/pages/publish2/detailNew/detailNew?orderType=1&productCategoryId=${productCategoryId.value}`;
+		}
 		uni.navigateTo({
-			url: `/pages/publish2/detailNew/detailNew?orderType=1&productCategoryId=${productCategoryId.value}`
+			url
 		})
 	}
 	const cilckNumberDetail = () => {
-		uni.navigateTo({
-			url: '/pages/warehouse/numberDefaultDetail/index?' + '&productCategoryId=' + productCategoryId.value + '&productName=' + productName.value
-		});
+		let tagIdsStr = encodeURIComponent(JSON.stringify(tagIds.value))
+		let headTagStr = '';
+		if (tagNames.value.length > 0) {
+			for (let i = 0; i < tagNames.value.length; i++) {
+				headTagStr = headTagStr + tagNames.value[i] + '、';
+			}
+			headTagStr = headTagStr.slice(0, -1);
+		}
+
+		if (crownType.value == '1' && more.value != '1') {
+			uni.navigateTo({
+				url: '/pages/warehouse/findLooseNumberDetail/index?crownType=' + crownType.value +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&productName=' + productName.value
+			});
+		} else {
+			uni.navigateTo({
+				url: '/pages/warehouse/findNumberDetail/index?crownType=' + (crownType.value ? crownType.value : '1') +
+					'&tagIds=' + tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&more=' + more.value + '&productName=' + productName.value
+			});
+		}
+
 
 	};
 
@@ -306,7 +438,9 @@
 			let objData = {
 				productCategoryId: productCategoryId.value,
 				pageNo: 0,
-				pageSize: 3
+				pageSize: 3,
+				crownType: crownType.value,
+				tagCategoryList: tagMapList.value,
 			}
 			hotspotQuery({ ...objData, type: 1, priceSort: 1 }).then(res => {
 				sellList.value = res.data.rows || [];
@@ -334,6 +468,34 @@
 			})
 		}
 	};
+	const getUserHotTagMethod = () => {
+		getUserHotTag({ productCategoryId: productCategoryId.value }, ifLogin.value).then(res => {
+			let tempList = res.data;
+			tempList.forEach(p => {
+				let consecutiveType = p.hotTagList[0].consecutiveType;
+				let category = p.hotTagList[0].category;
+				let consecutiveTypeDesc = '';
+				if (consecutiveType == 1) {
+					consecutiveTypeDesc = '散钞';
+				} else if (consecutiveType == 2) {
+					consecutiveTypeDesc = '标十';
+				} else if (consecutiveType == 3) {
+					consecutiveTypeDesc = '标百';
+				}
+				if (category === 'special') {
+					p.more = 1;
+				} else {
+					p.more = 0;
+				}
+				p.consecutiveType = consecutiveType;
+				p.consecutiveTypeDesc = consecutiveTypeDesc;
+				p.tagNames = [p.consecutiveTypeDesc, ...p.hotTagList.map(tag => tag.tagName)];
+				p.tagOnlyNames = [...p.hotTagList.map(tag => tag.tagName)];
+			})
+			gdBqList.value = res.data;
+
+		});
+	}
 	onLoad((options) => {
 		moneyType.value = options.moneyType;
 		rdId.value = options.id;
@@ -346,10 +508,18 @@
 			categoryName.value = options.categoryName;
 			specificationsName.value = options.specificationsName;
 			year.value = Number(options.year || '0');
-
+		}
+		if (moneyType.value === 'banknote') {
+			getUserHotTagMethod();
+			uni.$on('reloadGetUserHotTagMethod', getUserHotTagMethod);
 		}
 		dealInitialize();
 	});
+	onUnload(() => {
+		if (moneyType.value === 'banknote') {
+			uni.$off('reloadGetUserHotTagMethod', getUserHotTagMethod);
+		}
+	})
 </script>
 
 <style lang="scss" scoped>
@@ -515,6 +685,84 @@
 					line-height: 24rpx;
 				}
 
+				.view-gun-bq {
+					display: flex;
+					flex-direction: column;
+					// border: 1rpx solid;
+
+					.view-cybq {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						margin-top: 16rpx;
+					}
+
+					.view-bq-list {
+						flex: 1;
+						height: 60rpx;
+						display: flex;
+						flex-direction: row;
+						align-items: flex-end;
+						position: relative;
+						overflow-x: auto;
+
+						.view-dg-bq {
+							flex-grow: 0;
+							flex-shrink: 0;
+							height: 50rpx;
+							margin-right: 28rpx;
+							background: #F7F7F7;
+							border-radius: 12rpx;
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #2C2E3A;
+							line-height: 26rpx;
+							display: flex;
+							align-items: center;
+							padding: 0 20rpx;
+							flex-wrap: nowrap;
+							position: relative;
+
+
+							.image-fire-tag {
+								width: 22rpx;
+								height: 26rpx;
+								position: absolute;
+								right: -4rpx;
+								top: -8rpx;
+							}
+
+						}
+
+					}
+
+					.view-tjbq {
+						width: 148rpx;
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						// margin-top: 25rpx;
+
+						image:last-child {
+							width: 16rpx;
+							height: 24rpx;
+							margin-left: 6rpx;
+						}
+					}
+
+					.text-yx {
+						font-weight: 400;
+						font-size: 24rpx;
+						color: #BF7D2B;
+						line-height: 24rpx;
+						margin-top: 16rpx;
+					}
+				}
 			}
 
 			.view-jcxq {

@@ -417,8 +417,7 @@
 	}
 
 	onMounted(() => {
-		purchaseRef.value.open();
-		// waitRef.value.open();
+		dealCsh();
 	})
 
 	const dealCsh = async () => {
@@ -460,6 +459,7 @@
 				}
 
 				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+				purchaseRef.value.open();
 			}
 		} catch (error) {
 			console.error('dealCsh执行异常：', error);
@@ -469,7 +469,7 @@
 	}
 
 	onLoad(() => {
-		dealCsh();
+
 	})
 </script>
 

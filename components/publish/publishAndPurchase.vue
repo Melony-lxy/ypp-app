@@ -242,7 +242,6 @@
 	import { queryUserFloatStock } from '@/api/publish/publish.js';
 	import { diffTime } from '@/utils/common.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
-	import { buyBackCreateResponse, buyBackLockResponse } from '/enum/Test.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
 	const purchaseRef = ref(null);
@@ -456,7 +455,7 @@
 	}
 
 	onMounted(() => {
-		purchaseRef.value.open();
+		dealCsh();
 	})
 
 
@@ -510,6 +509,7 @@
 				}
 
 				djsVo.value = diffTime(dataObj.nowTimeStamp, dataObj.lockTimeStamp)
+				purchaseRef.value.open();
 			}
 		} catch (error) {
 			console.error('dealCsh执行异常：', error);
@@ -518,7 +518,7 @@
 	}
 
 	onLoad(() => {
-		dealCsh();
+		
 	})
 </script>
 

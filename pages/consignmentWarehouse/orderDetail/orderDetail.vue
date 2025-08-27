@@ -37,7 +37,7 @@
 				</view>
 				<template v-if="dataInfo?.orderKind==6001||dataInfo?.orderKind==7001">
 					<view class="center-style" style="margin-top: 20rpx;" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
-						<image class="image-ls" :src="item.itemImageUrl"></image>
+						<image class="image-ls" :src="item.itemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="between-style">
 								<view class="product-name">{{ item.productName}}</view>
@@ -45,7 +45,7 @@
 							</view>
 							<view class="between-style" style="margin-top: 20rpx;">
 								<view class="tag-text" v-if="item&&item.labelInfos">标签:{{ dealLabelInfos(item.labelInfos) }}</view>
-								<view class="quantity-text">数量:{{dataInfo?.totalCount}}{{unit}}</view>
+								<view class="quantity-text">数量:{{item?.quantity}}{{unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 28rpx;">
 								<view class="price-text">¥{{item?.totalPrice}}</view>
@@ -377,9 +377,10 @@
 		}
 		uni.navigateTo({ url })
 	}
+
 	const goToProductDetail2 = (item) => {
 		const { orderStatus, orderCode } = dataInfo.value
-		const { publishId } = item
+		const { publishId, totalPrice, quantity } = item
 		let url = '';
 		if (orderSource.value == '007') {
 			url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=18`
@@ -387,6 +388,7 @@
 			url = `/pages/publish/goodsDetail/index?id=${publishId}`
 		}
 		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url +=`&orderTotalPrice=${totalPrice}&orderTotalCount=${quantity}`
 			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
