@@ -21,6 +21,10 @@
 			</view>
 
 			<view class="section-box">
+				<view class="avatar-info">
+					<image class="avatar" :src=" _pageType == 1 ? dataInfo.sellerAvatar : dataInfo.buyerAvatar || '/static/images/profile.png'"></image>
+					<view class="user-name" style="overflow: hidden; height: 38rpx;">{{ _pageType == 1 ? dataInfo.sellerNickName : dataInfo.buyerNickName }}</view>
+				</view>
 				<block v-if="orderSource === '002' || orderSource === '003'">
 					<view class="publish-pro-info" @click="goToPublishDetail">
 						<view class="img-box">
@@ -168,6 +172,18 @@
 				</view>
 			</view>
 		</view>
+		<view class="view-foot">
+			<view class="center-style">
+				<view class="shu-center-style" style="margin-right: 48rpx;" @click="contactFn">
+					<image src="/static/images/order/contact.png"></image>
+					联系
+				</view>
+				<view class="shu-center-style" style="margin-right: 48rpx;" @click="makePhoneCallOther((_pageType==1) ? dataInfo.sellerUserPhone : dataInfo.buyerUserPhone)">
+					<image src="/static/images/order/phone-gray.png"></image>
+					电话
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -178,7 +194,7 @@
 	import SelectedCrownNumberList from '../components/SelectedCrownNumberList.vue'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoinNumbersLabels.vue'
-	import { getPublishPackageItemDTOList, makePhoneCall, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
+	import { getPublishPackageItemDTOList, makePhoneCall, getMoneyImgUrl, dealLabelInfos, createChatEvent } from '@/utils/common.js'
 	import { getReasonMapBuyer, getReasonMapSeller } from '@/utils/reason.js'
 	const dataInfo = ref(null)
 	const orderSource = ref('001')
@@ -347,6 +363,43 @@
 			}
 		})
 	}
+
+	const makePhoneCallOther = async (phoneNumber) => {
+		uni.makePhoneCall({
+			phoneNumber, // 电话号码
+			success: function() {},
+			fail: function() {}
+		})
+	}
+	const contactFn = () => {
+		const { orderCode, orderStatus, sellerUserId, buyerUserId, descriptionDetails, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = dataInfo.value
+		let _img = ''
+		let jumpDetailUrl = ''
+		let crownNumbers = ''
+		if (orderSource.value === '001') {
+			crownNumbers = getCrownNumbers(dataInfo.value.crownNumbers)
+		}
+		if (['002', '003', '005', '006', '007', '008'].includes(orderSource.value)) {
+			_img = itemImageUrl || pictureDetails.split(',')[0]
+		}
+		if (orderSource.value === '004') {
+			_img = getMoneyImgUrl(productCategoryId, goldCoinSpecList)
+		}
+		jumpDetailUrl = `/pages/order/abnormalOrder/index?orderCode=${orderCode}&sellerUserId=${sellerUserId}`
+		const _obj = {
+			productName,
+			totalSellingPrice: totalPrice,
+			img: _img,
+			descriptionDetails,
+			type: "product",
+			pageType: 3, //2: 求购 3:订单
+			numStrs: crownNumbers,
+			id: orderCode,
+			jumpDetailUrl
+		}
+
+		createChatEvent((_pageType.value == 1) ? sellerUserId : buyerUserId, _obj)
+	}
 	const goToPublishDetail = () => {
 		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = dataInfo.value
 		let url = `/pages/publish/goodsDetail/index?id=${publishId}`
@@ -394,6 +447,18 @@
 </script>
 <style scoped lang="scss">
 	@import "@/static/scss/orderCommon.scss";
+
+	.center-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
 
 	.container {
 		width: 750rpx;
@@ -537,6 +602,41 @@
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
+		}
+	}
+
+
+	.view-foot {
+		width: 100vw;
+		height: 172rpx;
+		padding: 26rpx 28rpx 56rpx;
+		background: #FFFFFF;
+		box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+		display: flex;
+		justify-content: space-between;
+
+		.text-price1 {
+			font-weight: 600;
+			font-size: 34rpx;
+			color: #FF5500;
+			line-height: 34rpx;
+		}
+
+		image {
+			width: 44rpx;
+			height: 44rpx;
+			margin-bottom: 10rpx;
+		}
+
+		.label-yellow {
+			background: #FFC400 !important;
+			color: #FFFFFF;
+		}
+
+		.label-white {
+			border: 2rpx solid #D8D8D8;
+			background: #FFFFFF !important;
+			color: #2C2E3A;
 		}
 	}
 </style>

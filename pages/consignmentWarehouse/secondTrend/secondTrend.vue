@@ -146,25 +146,11 @@
 			</view>
 		</view>
 		<view class="view-but-group">
-			<!-- <label class="label-white" @click="clickPublishPurchase()">我要买</label>
-			<label class="label-yellow" @click="clickPublishSell()">我要卖</label> -->
-			<label class="label-white" @click="clickWyBuy()">我要买</label>
-			<label class="label-yellow" @click="clickWySell()">我要卖</label>
+			<label class="label-red" @click="clickWyBuy()">我要买</label>
+			<label class="label-blue" @click="clickWySell()">我要卖</label>
+			<label class="label-grey" @click="clickCancle()">撤单</label>
 		</view>
-		<uni-popup ref="nonePopRef" type="center">
-			<view class="view-none-pop">
-				<view class="none-pop-title">当前标签暂无库存</view>
-				<view class="none-pop-desc">当前标签未开通入库</view>
-				<view class="none-pop-desc">您可以先购买再出售</view>
-				<view class="view-label">
-					<label class="none-pop-btn" @click="clickAdd">去购买</label>
-				</view>
-				<image @click="nonePopRef.close()" class="none-pop-close" src="/static/images/first/guanbi_white.png"></image>
-			</view>
-		</uni-popup>
-		<publishPurchase v-if="ifPurchase" @close="clickPublishPurchaseClose" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
-		<publishSell v-if="ifSell" @close="clickPublishSellClose" :inventoryCount="inventoryCount" :productCategoryId="productCategoryId" :consignCategoryId="consignCategoryId" :tagName="tagName" :consecutiveType="consecutiveType" :unit="unit" />
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickPublishSell" />
+
 		<uni-popup type="center" ref="questionRef">
 			<view class="view-question">
 				<view class="view-jysjgz">交易时间规则</view>
@@ -182,18 +168,9 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
-	import publishSell from '@/components/publish/publishSell.vue';
-	import publishPurchase from '@/components/publish/publishPurchase.vue';
-	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock, consignContent } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
-
-	//发布相关参数
-	const ifPurchase = ref(false);
-	const ifSell = ref(false);
-	const nonePopRef = ref(null);
-	const inventoryCount = ref(10);
 
 	const intervalTimer = ref(null);
 
@@ -212,15 +189,6 @@
 
 	const ifShowChart = ref(false);
 	const ifShowTradeMore = ref(false);
-
-	//密码校验
-	const ifPassword = ref(false);
-	const closePassword = () => {
-		ifPassword.value = false;
-	}
-	const openPassword = () => {
-		ifPassword.value = true;
-	}
 
 	const allStock = ref(2520);
 	const ifUp = ref(0);
@@ -375,13 +343,6 @@
 			url: `/pages/consignmentWarehouse/transacted/transacted?consecutiveType=${consecutiveType.value}&tagNameVo=${tagName.value}&consignCategoryId=${consignCategoryId.value}`
 		})
 	}
-	const clickPublishSell = () => {
-		if (!inventoryCount.value || inventoryCount.value == 0) {
-			nonePopRef.value.open();
-		} else {
-			ifSell.value = true;
-		}
-	}
 
 	const clickJumpBuySell = (index, objVo, productCategoryType) => {
 		if (index > 0) {
@@ -405,20 +366,13 @@
 			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
 		})
 	}
+	const clickCancle = () => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/myPublish/myPublish?consignCategoryId=${consignCategoryId.value}`
+		})
+	}
 
-	const clickAdd = () => {
-		nonePopRef.value.close();
-		pagingSecondTrend.value.scrollToBottom();
-	}
-	const clickPublishPurchase = () => {
-		ifPurchase.value = true;
-	}
-	const clickPublishSellClose = () => {
-		ifSell.value = false;
-	}
-	const clickPublishPurchaseClose = () => {
-		ifPurchase.value = false;
-	}
+
 
 	const dealKlineOptions = (data) => {
 		const processedData = splitData(data);
@@ -720,17 +674,6 @@
 		} catch (error) {
 			console.log(error);
 		};
-
-		// try {
-		// 	queryUserFloatStock({
-		// 		consignCategoryId: consignCategoryId.value
-		// 	}).then(res => {
-		// 		inventoryCount.value = res.data.remainingStock;
-		// 	})
-
-		// } catch (error) {
-		// 	console.log(error);
-		// };
 
 	}
 
@@ -1288,96 +1231,33 @@
 			justify-content: space-between;
 			padding: 30rpx 26rpx 0;
 
-			.label-white {
-				width: 300rpx;
-				height: 88rpx;
-				border-radius: 46rpx;
-				border: 2rpx solid #CCCBCF;
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
+			label {
+				height: 84rpx;
+				border-radius: 42rpx;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-			}
-
-			.label-yellow {
-				width: 300rpx;
-				height: 88rpx;
-				background: #FFC400;
-				border-radius: 46rpx;
 				font-weight: 600;
-				font-size: 28rpx;
+				font-size: 30rpx;
 				color: #FFFFFF;
-				line-height: 28rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
-		}
-
-
-		.view-none-pop {
-			width: 886rpx;
-			height: 786rpx;
-			background: url('/static/images/consignmentWarehouse/none-bottom.png');
-			background-repeat: no-repeat;
-			background-size: 100% 100%;
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-
-			.none-pop-title {
-				font-family: AlibabaPuHuiTi_2_105_Heavy;
-				font-weight: 600;
-				font-size: 40rpx;
-				color: #B05202;
-				line-height: 56rpx;
-				margin-top: 376rpx;
+				line-height: 42rpx;
 			}
 
-			.none-pop-desc {
-				font-family: AlibabaPuHuiTi_2_45_Light;
-				font-size: 28rpx;
-				color: #B05202;
-				line-height: 40rpx;
-				margin-top: 14rpx;
+			.label-red {
+				width: 250rpx;
+				background: #FF5500;
 			}
 
-			.view-label {
-				width: 442rpx;
-				height: 94rpx;
-				margin-top: 10rpx;
-				background: linear-gradient(180deg, #FFFDED 0%, #FFB900 37%, #FFB700 100%);
-				border-radius: 48rpx;
-				border: 4rpx solid #FFFFFF;
-				font-family: AlibabaPuHuiTi_2_105_Heavy;
-				font-size: 34rpx;
-				font-weight: 600;
-				color: #FFFFFF;
-				line-height: 48rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-
-				.none-pop-btn {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					width: 442rpx;
-					height: 94rpx;
-					background: linear-gradient(180deg, #FFFDED 0%, #FFB900 37%, #FFB700 100%);
-					border-radius: 48rpx;
-					border: 4rpx solid #FFFFFF;
-				}
+			.label-blue {
+				width: 250rpx;
+				background: #00B0F9;
 			}
 
-			.none-pop-close {
-				width: 56rpx;
-				height: 56rpx;
-				margin-top: 80rpx;
+			.label-grey {
+				width: 154rpx;
+				background: #ABABAB;
 			}
+
 		}
 
 		.view-question {

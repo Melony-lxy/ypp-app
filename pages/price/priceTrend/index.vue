@@ -19,7 +19,7 @@
 				<label :class="selectTagId==index?'label-tag-select':'label-tag-no-select'" v-for="(tag,index) in tagList" @click="checkChart(index,tag.name,tag.type)">{{tag.name}}</label>
 			</view>
 			<view class="container-eCharts">
-				<qiun-data-charts type="line" :opts="opts" :chartData="chartData" />
+				<UcCharts :option="opts" style="width: 100%; height: 100%;" />
 			</view>
 		</view>
 		<view class="foot1">
@@ -33,6 +33,7 @@
 	import { onMounted, ref } from 'vue';
 	import { onLoad, } from "@dcloudio/uni-app";
 	import { getTrends, getLoongBanknoteEvaluates } from '@/api/product/select.js';
+	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	const groupId = ref('');
 	const productCategoryId = ref('');
 	const dataObj = ref(null);
@@ -74,52 +75,7 @@
 	const priceVariance = ref(0);
 	const priceColor = ref('');
 
-
-
-	const chartData = ref({});
-	const opts = {
-		color: ["#F5C142"],
-		fontColor: "#F5C142",
-		fontSize: 12,
-		padding: [15, 10, 0, 15],
-		enableScroll: false,
-		legend: {
-			show: false
-		},
-		xAxis: {
-			disableGrid: true,
-			fontColor: "#ABABAB",
-			fontSize: 12,
-			lineHeight: 12,
-			scrollAlign: 'left', // 启用滚动对齐方式（left、right、center）
-			enableScroll: true, // 开启横向滚动
-			rotateLabel: true, // 开启旋转
-			rotateAngle: 45, // 设置旋转角度（单位：度）
-		},
-		yAxis: {
-			gridType: "solid",
-			data: [{
-				fontColor: "#ABABAB",
-				fontSize: 12
-			}]
-		},
-		extra: {
-			line: {
-				type: "straight",
-				width: 2,
-				activeType: "hollow"
-			},
-			tooltip: {
-				showArrow: false,
-				borderRadius: 6,
-				bgColor: "#2C2E3A",
-				bgOpacity: 0.6,
-				legendShow: false,
-				fontColor: "#FFFFFF",
-				labelFontColor: "#F5C142",
-			}
-		}
-	};
+	const opts = ref({});
 
 	const getServerData = (name, type) => {
 		let tempObj = null;
@@ -161,18 +117,30 @@
 			// 向下取整到最接近的10的倍数
 			minValue = Math.floor(minValue / 10) * 10;
 
-			// 更新opts中的yAxis配置
-			opts.yAxis.data[0].min = minValue;
-			opts.yAxis.data[0].max = maxValue;
+			opts.value = {
+				xAxis: {
+					type: 'category',
+					data: tempObj.heng
+				},
+				yAxis: {
+					type: 'value',
+					min: minValue,
+					max: maxValue
+				},
+				tooltip: {
+					trigger: 'axis', // 触发类型：坐标轴触发
+					show: true, // 显示提示框
+					axisPointer: { // 坐标轴指示器
+						type: 'cross' // 十字准星指示器
+					}
+				},
+				series: [{
+					data: tempObj.zong,
+					type: 'line',
+					color: '#F5C142',
+				}]
+			};
 		}
-		const res = {
-			categories: tempObj.heng || [],
-			series: [{
-				name: name,
-				data: tempObj.zong || []
-			}]
-		};
-		chartData.value = JSON.parse(JSON.stringify(res));
 	};
 	const checkChart = (index, name, type) => {
 		selectTagId.value = index;
@@ -384,8 +352,6 @@
 				justify-content: center;
 				align-items: center;
 				height: 620rpx;
-				margin-top: 30rpx;
-				overflow-x: scroll;
 			}
 
 		}

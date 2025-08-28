@@ -36,7 +36,8 @@
 					<view class="view-cybq">选择标签</view>
 					<view class="center-style">
 						<view class="view-bq-list">
-							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(item)" class="view-dg-bq">{{item.tagOnlyNames.join(' ')}}
+							<view v-for="(item,index) in gdBqList" :key="index" @click="clickSelect(index,item)" class="view-dg-bq" :class="selectHotIndex==index?'active':''">
+								{{item.tagOnlyNames.join(' ')}}
 								<image v-if="!item.isSelf" class="image-fire-tag" src="/static/images/hotTopic/fire_tag.png"></image>
 							</view>
 						</view>
@@ -187,6 +188,7 @@
 	const more = ref('0');
 	const filterTagCommonUseRef = ref(null);
 	const selectHotTagVo = ref(null);
+	const selectHotIndex = ref(null);
 
 	const topVo = ref(0);
 	const headerOpacity = ref(0);
@@ -233,7 +235,8 @@
 		uni.navigateBack({ delta: 1 });
 	};
 
-	const clickSelect = (item) => {
+	const clickSelect = (index, item) => {
+		selectHotIndex.value = index;
 		selectHotTagVo.value = item;
 		tagNames.value = [...item.tagNames];
 		crownType.value = item.consecutiveType + '';
@@ -723,6 +726,11 @@
 							padding: 0 20rpx;
 							flex-wrap: nowrap;
 							position: relative;
+
+							&.active {
+								background: #FFF0DC;
+								color: #BF7D2B;
+							}
 
 
 							.image-fire-tag {

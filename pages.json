@@ -762,13 +762,6 @@
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/firstTrend/firstTrendGjbz",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
-			}
-		},
-		{
 			"path" : "pages/indexNvueTest/indexNvueTest",
 			"style" : 
 			{

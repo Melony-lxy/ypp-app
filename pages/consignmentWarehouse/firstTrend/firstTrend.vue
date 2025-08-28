@@ -12,7 +12,7 @@
 		</view>
 		<view class="view-paging">
 			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
-				<view class="center-style">
+				<view class="center-style" @click="clickJump(bigItem.list[0])">
 					<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
 					<view>
 						<view class="text-spmc">{{bigItem.productName}}</view>
