@@ -1,17 +1,16 @@
 <template>
 	<view class="page-tihuo">
 		<view class="view-head">
-			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
+			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png" />
 			<view class="text-th">提货</view>
-			<!-- <view class="text-jl" @click="jumpDetail">记录</view> -->
 		</view>
 		<view class="view-body">
 			<view class="card-box">
 				<view class="name-h1">商品信息</view>
 				<view style="display: flex; margin-top: 28rpx; margin-bottom: 32rpx;">
-					<image class="image-cp" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg"></image>
+					<image class="image-cp" :src="dataObj?.imageUrl" mode="aspectFit" />
 					<view>
-						<view class="text-8th">龙/蛇贺岁纪念钞(8同号)</view>
+						<view class="text-8th">{{dataObj?.productName}}</view>
 					</view>
 				</view>
 			</view>
@@ -20,43 +19,41 @@
 				<view class="between-style little-hang">
 					<view class="between-style">
 						<view class="text-black">单位</view>
-						<view class="text-little-grey" style="margin-left: 8rpx;">1对=龙蛇各一张</view>
 					</view>
-					<view class="text-grey">对</view>
+					<view class="text-grey">{{dataObj?.unit}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 34rpx;">
 					<view class="text-black">标签/数量</view>
-					<view class="text-little-grey" style="margin-left: 8rpx;">例:散钞一对请填1，标十一组请填10</view>
 				</view>
-				<view class="between-style big-hang" v-for="(item,index) in tagList">
-					<view class="between-style">
+				<view class="big-hang" v-for="(item,index) in consignDTOList">
+					<view class="between-style" style="margin-top: 22rpx;">
 						<view class="center-style" :class="item.ifSelect?'view-bq':'view-bq-no'">{{item.tagName}}</view>
-						<view class="text-sy">剩余:{{item.remaining}}</view>
+						<view class="view-shu-add">
+							<image :src="`/static/images/consignmentWarehouse/subtract${item.quantity==0?'-none':''}.png`" @click="clickSubtract(item)"></image>
+							<view>{{item.quantity}}</view>
+							<image :src="`/static/images/consignmentWarehouse/add${item.quantity>=item.count?'-none':''}.png`" @click="clickAdd(item)"></image>
+						</view>
 					</view>
-					<view class="view-shu-add" v-if="item.enabled">
-						<image :src="`/static/images/consignmentWarehouse/subtract${item.quantity==0?'-none':''}.png`" @click="clickSubtract(item)"></image>
-						<view>{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
-						<image :src="`/static/images/consignmentWarehouse/add${item.quantity>=item.remaining?'-none':''}.png`" @click="clickAdd(item)"></image>
-					</view>
+					<view class="text-sy">剩余:{{item.count}}</view>
 				</view>
 			</view>
 			<view class="card-box" style="padding-bottom: 32rpx;">
 				<view class="name-h1">选择提货方式</view>
 				<view style="margin-top: 24rpx; display: flex; justify-content: space-between;">
-					<view class=" shu-center-style" :class="tihuoType===0?'view-tihuo-select':'view-tihuo-unselect'" @click="checkFhType(0)">
+					<view class=" shu-center-style" :class="tihuoType===1?'view-tihuo-select':'view-tihuo-unselect'" @click="checkFhType(1)">
 						<view class="text-yyth">预约现场提货</view>
 						<view class="text-yysj">预约时间</view>
 					</view>
-					<view class=" shu-center-style" :class="tihuoType===1?'view-tihuo-select':'view-tihuo-unselect'" @click="checkFhType(1)">
+					<view class=" shu-center-style" :class="tihuoType===2?'view-tihuo-select':'view-tihuo-unselect'" @click="checkFhType(2)">
 						<view class="text-yyth">邮寄提货</view>
 						<view class="text-yysj">填写收货信息</view>
 					</view>
 				</view>
-				<view v-if="tihuoType===0">
+				<view v-if="tihuoType===1">
 					<view class="between-style big-hang">
 						<view class="text-black">提货时间</view>
 						<view class="between-style" @click="isShowDay30Pop=true">
-							<view class="text-black" v-if="deliveryTime">{{deliveryTime}}</view>
+							<view class="text-black" v-if="deliveryTime">{{deliveryDate+' '+deliveryTime}}</view>
 							<view class="text-grey" v-else>请选择提货时间</view>
 							<image class="image-extend-grey" src="/static/images/mine/extend-light-grey.png" style="margin-left: 2rpx;"></image>
 						</view>
@@ -68,7 +65,7 @@
 					<view class="text-black" style="margin-top: 20rpx;">上海&nbsp;上海市&nbsp;黄浦区&nbsp;龙华东路818号海外滩金融A座1607室易品品科技有限公司</view>
 					<view class="text-mzsj">汪雨 15900988808</view>
 				</view>
-				<view v-if="tihuoType===1">
+				<view v-if="tihuoType===2">
 					<view class="view-yfzf">邮寄5个工作日内发货，邮费需到付自理哦～</view>
 					<view class="between-style big-hang">
 						<view class="text-black">收货地址</view>
@@ -81,10 +78,10 @@
 					<view class="text-mzsj">{{address?.receiverName}} {{address?.receiverPhone}}</view>
 				</view>
 			</view>
-			<label class="label-tijiao center-style">提交</label>
+			<label class="label-tijiao center-style" @click="clickSubmit">提交</label>
 		</view>
 		<AddressPop v-if="isShowAddressPop" @close="isShowAddressPop=false" @updateAddress="updateAddress" />
-		<day30Pop v-if="isShowDay30Pop" @close="isShowDay30Pop=false" @updateDay="updateDay" />
+		<day30Pop v-if="isShowDay30Pop" @close="isShowDay30Pop=false" :pickupSpanList="pickupSpanList" @updateDay="updateDay" />
 	</view>
 </template>
 
@@ -94,44 +91,22 @@
 	import AddressPop from '@/components/addressPop/AddressPop.vue';
 	import day30Pop from '@/components/day30Pop/day30Pop.vue';
 	import { addressList } from '/api/trade/trade.js';
-	const tihuoType = ref(0);
+	import { toPickup, pickup, pickupComplete } from '@/api/publish/publish.js';
+
+	const tihuoType = ref(1);
 	const quantity = ref(0);
 	const isShowAddressPop = ref(false);
 	const isShowDay30Pop = ref(false);
 	const address = ref(null);
+	const deliveryDate = ref(null);
 	const deliveryTime = ref(null);
 
-	const tagList = ref([{
-			"id": 1,
-			"productCategoryId": "dc2456b4c0c246eeadfa8161e394f95a",
-			"productName": "龙/蛇贺岁纪念钞(八同号)",
-			"consecutiveType": 1,
-			"tagName": "通货散对",
-			"sort": 1,
-			"price": 2.0,
-			"unit": "对",
-			"deleted": 0,
-			"quantity": 0,
-			"remaining": 5,
-			"imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg",
-			"enabled": true
-		},
-		{
-			"id": 2,
-			"productCategoryId": "dc2456b4c0c246eeadfa8161e394f95a",
-			"productName": "龙/蛇贺岁纪念钞(八同号)",
-			"consecutiveType": 2,
-			"tagName": "通货标十对",
-			"sort": 1,
-			"price": 2.0,
-			"unit": "对",
-			"deleted": 0,
-			"quantity": 0,
-			"remaining": 50,
-			"imageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/loongSnake.jpg",
-			"enabled": true
-		}
-	]);
+	const productName = ref('');
+	const dataObj = ref({});
+	const pickupSpanList = ref([]);
+	const consignDTOList = ref([]);
+
+	const ifDou = ref(false);
 
 	const copyAddress = () => {
 		uni.setClipboardData({
@@ -142,17 +117,11 @@
 		});
 	};
 	const backClick = () => {
-		uni.navigateBack({
-			delta: 1
-		})
+		uni.navigateBack({ delta: 1 })
 	};
-	const jumpDetail = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/record/record'
-		})
-	};
+
 	const clickAdd = (item) => {
-		if (item.quantity >= item.remaining) {
+		if (item.quantity >= item.count) {
 			return
 		}
 		item.quantity++;
@@ -176,8 +145,66 @@
 	};
 	const updateDay = (datetimeVo) => {
 		console.log("datetimeVo: " + JSON.stringify(datetimeVo));
-		deliveryTime.value = datetimeVo;
+		deliveryDate.value = datetimeVo.dateStr;
+		deliveryTime.value = datetimeVo.timeStr;
 	};
+
+	const clickSubmit = async () => {
+		try {
+			if (ifDou.value) return
+			ifDou.value = true;
+			uni.showLoading({});
+
+			const hasSelectedItem = consignDTOList.value && consignDTOList.value.some(item => item.ifSelect);
+			if (!hasSelectedItem) {
+				uni.showToast({ icon: 'none', title: '请至少选择一个商品标签' });
+				return;
+			}
+
+			if (tihuoType.value == 1 && !deliveryTime.value) {
+				uni.showToast({ icon: 'none', title: '请选择日期时间' })
+				return
+			}
+			if (tihuoType.value == 2 && !address.value) {
+				uni.showToast({ icon: 'none', title: '请选择收货地址' })
+				return
+			}
+
+			const bodyData = {
+				productCategoryId: dataObj.value.productCategoryId,
+				productName: dataObj.value.productName,
+				unit: dataObj.value.unit,
+				pickupMethod: tihuoType.value,
+				consignDTOList: []
+			}
+
+			consignDTOList.value.forEach(p => {
+				if (p.ifSelect) {
+					bodyData.consignDTOList.push({ consignCategoryId: p.consignCategoryId, count: p.quantity });
+				}
+			})
+
+			if (tihuoType.value == 1) {
+				bodyData.pickupDate = deliveryDate.value;
+				bodyData.pickupSpanName = deliveryTime.value;
+			}
+			if (tihuoType.value == 2) {
+				bodyData.userAddressId = address.value.id;
+			}
+
+			const resBack = await pickup(bodyData);
+			if (resBack.code == 200) {
+				uni.reLaunch({
+					url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=7'
+				})
+			}
+		} catch (error) {
+			console.log("error: " + JSON.stringify(error));
+		} finally {
+			ifDou.value = false;
+			uni.hideLoading();
+		}
+	}
 
 	const queryCacheCityAndProvinceHandle = async () => {
 		const res = await addressList();
@@ -190,10 +217,20 @@
 		}
 	};
 
-	onLoad(() => {
-		// queryCacheCityAndProvinceHandle();
-
-	})
+	onLoad((options) => {
+		productName.value = options.productName;
+		queryCacheCityAndProvinceHandle();
+		toPickup({ productName: productName.value }).then(res => {
+			if (res.data && res.data.consignDTOList) {
+				res.data.consignDTOList.forEach(p => {
+					p.quantity = 0;
+				})
+			}
+			dataObj.value = res.data;
+			pickupSpanList.value = dataObj.value.pickupSpanList;
+			consignDTOList.value = dataObj.value.consignDTOList;
+		})
+	});
 </script>
 
 <style scoped lang="scss">
@@ -417,6 +454,7 @@
 					color: #BF7D2B;
 					line-height: 24rpx;
 					margin-left: 8rpx;
+					margin-top: 8rpx;
 				}
 
 				.view-shu-add {
@@ -465,8 +503,6 @@
 					margin-top: 16rpx;
 				}
 			}
-
-
 
 			.label-tijiao {
 				width: 694rpx;

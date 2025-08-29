@@ -6,10 +6,10 @@
 				<view class="view-tou-name" @click="clickQuit">退出</view>
 			</view>
 			<view class="view-op">
-				<!-- <view class="view-op-box" v-for="(item,index) in opTypeList" @click="checkOpTab(item.code)">
+				<view class="view-op-box" v-for="(item,index) in opTypeList" @click="checkOpTab(item.code)">
 					<view :class="opCode===item.code?'view-xuan-name':'view-no-xuan-name'">{{item.name}}</view>
 					<view :class="opCode===item.code?'view-yellow':'view-yellow-no'"></view>
-				</view> -->
+				</view>
 			</view>
 			<view class="view-xuan">
 				<view class="view-xuan-box" v-for="(item,index) in tabList" @click="checkTab(item.code)">
@@ -113,8 +113,8 @@
 	</view>
 </template>
 
-<!-- //寄售入库状态
-approveStatus
+<!-- 
+	//寄售入库状态 approveStatus
     //寄售审批状态
     CONSIGN_APPROVE_DELIVERING(151, "发货中", "用户填了发货订单号后", 0),
     CONSIGN_APPROVE_AUDITING(152, "审核中", "操作员收到货拍照审核", 0),
@@ -126,13 +126,34 @@ approveStatus
     CONSIGN_APPROVE_RECEIPT(157, "已完成", "用户签收", 157),
     CONSIGN_APPROVE_RECEIPT_AUTO(158, "已完成", "超时系统自动签收", 157),
 
-auditStatus
-    //寄售审核状态
+    //寄售审核状态 auditStatus
     CONSIGN_AUDIT_DELIVERING(251, "发货中", "待审核", 0),
     CONSIGN_AUDIT_AUDITING(252, "审核中", "可操作：同意入库｜拒绝", 252),
     CONSIGN_AUDIT_REFUSE(262, "审核中", "拒绝后等待操作人员重新审核", 252),
     //审核后有三种情况
     CONSIGN_AUDIT_OVER(253, "审核结束", "同意入库-入库成功", 0), 
+-->
+
+<!-- 
+	//寄售提货-审批：
+    //待审核，审核中，超时未提货
+    //待审核（邮寄），待发货，发货中，
+    CONSIGN_PICKUP_APPROVE_WAITING(170, "待审批", "提交提货申请-预约现场提货70|邮寄提货80", 0),
+    CONSIGN_PICKUP_APPROVE_ING(171, "审核中", "提交审批后-171", 0),
+    CONSIGN_PICKUP_APPROVE_WAIT_PICKUP(172, "待提货", "审核通过273-待现场提货", 0),
+    CONSIGN_PICKUP_APPROVE_WAIT_DELIVER(173, "待发货", "审核通过273-邮寄提货-待发货173", 0),
+    CONSIGN_PICKUP_APPROVE_DELIVERING(174, "发货中", "审批人填完提货发货单,用户的提货状态变为->81邮寄中", 0),
+    CONSIGN_PICKUP_APPROVE_TIMEOUT(177, "超时未提货", "审核通过273-预约现场提货超过一定时间（当天）后-刷新为超时未提货", -1),
+    CONSIGN_PICKUP_APPROVE_COMPLETE(178, "已完成", "审核通过273-现场提货后", 0),
+    CONSIGN_PICKUP_APPROVE_COMPLETE_MAILING(179, "已完成", "审核通过273-邮寄提货-88,89操作后置179", 0),
+
+    //寄售提货-审核：
+    //待审核，审核中，审核通过，审核不通过
+    CONSIGN_PICKUP_AUDIT_WAITING(270, "待审核", "提交提货申请-预约现场提货70|邮寄提货80", 0),
+    CONSIGN_PICKUP_AUDIT_ING(271, "审核中", "提交审批后-271，才可以操作审核", 0),
+    CONSIGN_PICKUP_AUDIT_REFUSE(272, "审核中", "审核未通过-272", 0),
+    CONSIGN_PICKUP_AUDIT_PASS(273, "审核结束", "审核通过-273", 0),
+    CONSIGN_PICKUP_AUDIT_TIMEOUT(277, "超时未提货", "审核通过273-预约现场提货超过一定时间（当天）后-刷新为超时未提货", -1),
 -->
 
 <script setup>
@@ -253,7 +274,7 @@ auditStatus
 		tabCode.value = code;
 		pagingRecord.value.reload();
 	}
-	
+
 	const checkOpTab = (code) => {
 		opCode.value = code;
 	}
@@ -292,24 +313,20 @@ auditStatus
 		})
 	}
 
-	const queryList = (pageNo, pageSize) => {
-		if (auditType.value === 'approve') {
-			approveList({ approveStatus: tabCode.value }).then(res => {
-				// console.log("res: " + JSON.stringify(res));
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			if (auditType.value === 'approve') {
+				const res = await approveList({ approveStatus: tabCode.value });
 				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
-			}).catch(res => {
-				pagingRecord.value.complete(false);
-			});
-		} else if (auditType.value === 'audit') {
-			auditList({ auditStatus: tabCode.value }).then(res => {
-				// console.log("res: " + JSON.stringify(res));
+			} else if (auditType.value === 'audit') {
+				const res = await auditList({ auditStatus: tabCode.value });
 				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
-			}).catch(res => {
-				pagingRecord.value.complete(false);
-			});
+			}
+		} catch (error) {
+			console.error('查询列表失败:', error);
+			pagingRecord.value.complete(false);
 		}
 	}
-
 
 	onLoad((options) => {
 		auditType.value = options.auditType;
@@ -331,7 +348,6 @@ auditStatus
 				{ name: '审核结束', code: 3, count: 0 }
 			]
 		}
-
 	})
 </script>
 
@@ -429,34 +445,34 @@ auditStatus
 					margin-top: 4rpx;
 				}
 			}
-			
+
 			.view-op {
 				display: flex;
 				padding-top: 30rpx;
 				height: 78rpx;
 				border-radius: 24rpx 24rpx 0rpx 0rpx;
-			
+
 				.view-op-box {
 					display: flex;
 					flex-direction: column;
 					align-items: center;
 					margin: 0 auto;
 				}
-			
+
 				.view-xuan-name {
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #FFFFFF;
 					line-height: 34rpx;
 				}
-			
+
 				.view-no-xuan-name {
 					font-weight: 400;
 					font-size: 30rpx;
 					color: #FFFFFF;
 					line-height: 30rpx;
 				}
-			
+
 				.view-yellow {
 					width: 52rpx;
 					height: 8rpx;
@@ -464,7 +480,7 @@ auditStatus
 					border-radius: 4rpx;
 					margin-top: 4rpx;
 				}
-			
+
 				.view-no-yellow {
 					width: 52rpx;
 					height: 8rpx;
@@ -604,15 +620,6 @@ auditStatus
 					}
 				}
 
-				// <view class="center-style">
-				// 	<view class="view-ban-yuan"></view>
-				// 	<view class="view-line"></view>
-				// 	<view class="view-ban-yuan"></view>
-				// </view>
-				// <view class="between-style">
-				// 	<view class="text-kddh-mz">快递单号:</view>
-				// 	<view class="text-kddh">SF302081127131030</view>
-				// </view>
 				.view-ban-yuan {
 					width: 44rpx;
 					height: 44rpx;
@@ -642,7 +649,6 @@ auditStatus
 				}
 
 			}
-
 
 		}
 

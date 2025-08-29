@@ -1,7 +1,10 @@
 <template>
 	<view class="page-wym">
 		<view class="view-first-header ">
-			<view class="view-title">{{productName}}</view>
+			<view class="center-style">
+				<view class="view-title">{{productName}}</view>
+				<view class="view-mr">卖出</view>
+			</view>
 			<view class="text-ysp">{{tagName}}</view>
 			<image src="/static/images/tray/back_image.png" @click="clickBack()"></image>
 		</view>
@@ -324,6 +327,18 @@
 				font-size: 30rpx;
 				color: #2C2E3A;
 				line-height: 30rpx;
+			}
+			
+			.view-mr{
+				background: #05B2F9;
+				border-radius: 8rpx;
+				display: flex;
+				padding: 4rpx 6rpx;
+				margin-left: 10rpx;
+				font-weight: 500;
+				font-size: 22rpx;
+				color: #FFFFFF;
+				line-height: 22rpx;
 			}
 
 			.text-ysp {

@@ -15,12 +15,12 @@
 						<view class="view-riqi-box">
 							<view v-for="(item,index) in day30List" class="view-dan-riqi" @click="selectDay(index)">
 								<view class="text-zhou">{{item.weekDay}}</view>
-								<view class="text-ri" :class="getDatClass(item,index)">{{item.day}}</view>
+								<view class="text-ri" :class="getDatClass(item,index)">{{item.dayOfMonth}}</view>
 							</view>
 						</view>
 					</scroll-view>
 					<view class="view-line"></view>
-					<view class="view-yysj-name between-style">
+					<view class="view-yysj-name between-style" v-if="timeList&&timeList.length>0">
 						<view class="text-kyysd">可预约时段</view>
 						<view class="center-style">
 							<image class="image-i-i" src="/static/images/consignmentWarehouse/image-i.png"></image>
@@ -28,7 +28,7 @@
 						</view>
 					</view>
 					<view class="view-sjd-box">
-						<view class="view-sjd-ge" :class="getDatClassSjd(item)" v-for="(item,index) in timeList" @click="selectTime(index)">{{item.label}}</view>
+						<view class="view-sjd-ge" :class="getDatClassSjd(item)" v-for="(item,index) in timeList" @click="selectTime(index)">{{item.span}}</view>
 					</view>
 				</view>
 				<view class="view-foot">
@@ -41,41 +41,28 @@
 			</view>
 		</uni-popup>
 	</view>
-
 </template>
 
 <script setup>
 	import { ref, onMounted } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
 
 	const day30Pop = ref(null);
 	const day30List = ref([]);
-	const timeList = ref([
-		{ label: "9:30~10:00", enabled: false, selected: false },
-		{ label: "10:00~10:30", enabled: true, selected: false },
-		{ label: "10:30~11:00", enabled: true, selected: false },
-		{ label: "11:00~11:30", enabled: true, selected: false },
-		{ label: "11:30~12:00", enabled: true, selected: false },
-		{ label: "12:00~12:30", enabled: true, selected: false },
-		{ label: "12:30~13:00", enabled: false, selected: false },
-		{ label: "13:00~13:30", enabled: true, selected: false },
-		{ label: "13:30~14:00", enabled: false, selected: false },
-		{ label: "14:00~14:30", enabled: false, selected: false },
-		{ label: "14:30~15:00", enabled: false, selected: false },
-		{ label: "15:00~15:30", enabled: true, selected: false },
-		{ label: "15:30~16:00", enabled: true, selected: false },
-		{ label: "16:30~17:00", enabled: false, selected: false },
-		{ label: "17:00~17:30", enabled: true, selected: false },
-		{ label: "17:30~18:00", enabled: true, selected: false },
-		{ label: "18:00~18:30", enabled: true, selected: false }
-	]);
+	const timeList = ref([]);
+
+	const props = defineProps({
+		pickupSpanList: {
+			type: Array,
+			default: () => [],
+			required: true
+		}
+	});
 
 	const emit = defineEmits(['close', 'updateDay']);
 
 	const scrollLeft = ref(0);
 	const dateStr = ref('');
 	const timeStr = ref('');
-
 
 	const scrollMethod = (e) => {
 		scrollLeft.value = e.detail.scrollLeft;
@@ -92,6 +79,7 @@
 			day30List.value[i].selected = false;
 		}
 		day30List.value[index].selected = true;
+		timeList.value = JSON.parse((JSON.stringify(day30List.value[index].spanList)));
 		dateStr.value = dayVo.date;
 	};
 
@@ -103,7 +91,7 @@
 			timeList.value[i].selected = false;
 		}
 		timeList.value[index].selected = true;
-		timeStr.value = timeVo.label;
+		timeStr.value = timeVo.span;
 	};
 	const tapConfirm = () => {
 		if (!dateStr.value) {
@@ -114,7 +102,7 @@
 			uni.showToast({ icon: 'none', title: '请选择时间' })
 			return
 		}
-		emit('updateDay', dateStr.value + ' ' + timeStr.value);
+		emit('updateDay', { dateStr: dateStr.value, timeStr: timeStr.value });
 		day30Pop.value.close();
 	};
 
@@ -136,7 +124,6 @@
 				} else {
 					return 'text-unselect'
 				}
-
 			}
 		}
 	}
@@ -152,48 +139,19 @@
 		}
 	}
 
-	const get30Days = () => {
-		const result = [];
-		const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-		const today = new Date();
-
-		for (let i = 0; i < 30; i++) {
-			const date = new Date(today);
-			date.setDate(today.getDate() + i);
-
-			const year = date.getFullYear();
-			const month = (date.getMonth() + 1).toString().padStart(2, '0');
-			const day = date.getDate().toString().padStart(2, '0');
-
-			// 判断是否可选（这里示例：周末不可选）
-			const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-
-			result.push({
-				date: `${year}-${month}-${day}`,
-				// monthDay: `${month}-${day}`,
-				day: day,
-				weekDay: weekDays[date.getDay()],
-				selected: false, // 默认未选中
-				enabled: !isWeekend // 示例：周末不可选，其他日期可选
-			});
-		};
-
-		day30List.value = result;
-
-	};
-
-	onShow(() => {
-		get30Days();
-
-		console.log("day30List: " + JSON.stringify(day30List.value));
-		console.log("timeList: " + JSON.stringify(timeList.value));
-	})
-
 	onMounted(() => {
+		day30List.value = props.pickupSpanList;
+		const weekDays = ['一', '二', '三', '四', '五', '六', '日'];
+		day30List.value.forEach(p => {
+			p.selected = false;
+			p.weekDay = weekDays[p.dayOfWeek - 1]
+			p.spanList.forEach(m => {
+				m.selected = false;
+			})
+		})
 		day30Pop.value.open();
 	})
 </script>
-
 <style scoped lang="scss">
 	.center-style {
 		display: flex;

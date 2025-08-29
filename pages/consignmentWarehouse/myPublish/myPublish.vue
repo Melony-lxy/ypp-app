@@ -26,7 +26,7 @@
 				<!-- 出售 -->
 				<view class="view-record-box" v-if="tabCode===0">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
+						<image v-if="ifEdit" class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
 						<image class="image-ls" :src="item.pictureDetails" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
@@ -45,7 +45,7 @@
 				<!-- 求购 -->
 				<view class="view-record-box" v-if="tabCode===2">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
+						<image v-if="ifEdit" class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
 						<image class="image-ls" :src="item.pictureDetails" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
@@ -93,7 +93,7 @@
 				</view>
 			</view>
 		</z-paging>
-		<view class="view-foot">
+		<view class="view-foot" v-if="ifEdit">
 			<view class="between-style">
 				<view class="center-style" @click="selectAll">
 					<image class="image-qx" :src="`/static/images/login/${ifAllSelect?'yellow_quan_dui':'grey_quan'}.png`"></image>
@@ -320,6 +320,9 @@
 			pageNum: pageNo,
 			pageSize: pageSize,
 			isConsign: true
+		}
+		if (consignCategoryId.value) {
+			params.consignCategoryId = consignCategoryId.value;
 		}
 		let _ajaxUrl = ''
 		if (tabCode.value == 0) {

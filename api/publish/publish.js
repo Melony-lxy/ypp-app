@@ -656,7 +656,31 @@ export function auditRefuse(data) {
 		data
 	})
 }
-
+//提货-----------------------------------------------------------------
+// 去提货
+export function toPickup(params) {
+	return request({
+		url: '/publish/inventory/toPickup',
+		method: 'post',
+		params
+	})
+}
+// 提货
+export function pickup(data) {
+	return request({
+		url: '/publish/inventory/pickup',
+		method: 'post',
+		data
+	})
+}
+// 提货完成
+export function pickupComplete(data) {
+	return request({
+		url: '/publish/inventory/pickupComplete',
+		method: 'post',
+		data
+	})
+}
 
 //判断是否登陆
 export function hasLogin() {

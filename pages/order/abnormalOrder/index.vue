@@ -228,7 +228,7 @@
 		const _pictureDetails = pictureDetails ? pictureDetails.split(',') : []
 		imageList.value = [..._itemImageUrl, ..._pictureDetails]
 
-		console.log("dataInfo.value: " + JSON.stringify(dataInfo.value));
+		// console.log("dataInfo.value: " + JSON.stringify(dataInfo.value));
 	}
 
 	const clickBack = () => {
