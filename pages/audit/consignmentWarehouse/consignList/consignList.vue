@@ -26,13 +26,13 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" v-if="auditType === 'approve'">
+				<view class="view-record-box" v-if="auditType === 'approve' && opCode === 'warehousing'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
-								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -66,13 +66,13 @@
 						</view>
 					</template>
 				</view>
-				<view class="view-record-box" v-if="auditType === 'audit'">
+				<view class="view-record-box" v-if="auditType === 'audit' && opCode === 'warehousing'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
-								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
 							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
@@ -88,11 +88,87 @@
 						<button class=" label-white" v-if="[252].includes(item.auditStatus)" @click="openRejectAudit(item.publishId)">拒绝</button>
 					</view>
 				</view>
+
+
+				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+
+
+				<view class="view-record-box" v-if="auditType === 'approve' && opCode === 'pickup'">
+					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
+						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
+						<view style="display: flex; flex-direction: column;">
+							<view class="view-black">{{item.productName}}</view>
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
+							</view>
+							<view class="view-little-grey">{{item.createTime}}</view>
+						</view>
+					</view>
+					<image v-if="[178,179].includes(item.approveStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<view v-if="[170,171,172,173,174,177].includes(item.approveStatus)" class="view-left-tou" :style="{background: colorMap[item.approveStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.approveStatus]"></image>
+						{{textMap[item.approveStatus]}}
+					</view>
+					<view v-if="[170].includes(item.approveStatus)&&item.pickupMethod==1" class="text-24-hour">预约提货时间:{{item.pickupTime||''}}</view>
+					<view v-if="[170].includes(item.approveStatus)&&item.pickupMethod==2" class="text-24-hour">{{item.deadlineForMailing||''}}前发货</view>
+					<view v-if="[171].includes(item.approveStatus)&&[271].includes(item.auditStatus)" class="text-24-hour">*等待审核人员审核</view>
+					<view v-if="[171].includes(item.approveStatus)&&[272].includes(item.auditStatus)" class="text-24-hour">*审核人员已拒，请重新操作</view>
+					<view v-if="[177].includes(item.approveStatus)" class="text-24-hour">*超时用户未提货</view>
+					<view v-if="[172].includes(item.approveStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime||''}}</view>
+					<view v-if="[173].includes(item.approveStatus)" class="text-24-hour">{{item.deadlineForMailing||''}}前发货</view>
+					<view v-if="[174].includes(item.approveStatus)" class="text-24-hour">{{item.deadlineForMailing||''}}已发货</view>
+					<view class="view-button-box">
+						<button class="label-blue" v-if="[170].includes(item.approveStatus)" @click="openBeginAuditPickup(item.publishId)">开始审核</button>
+						<button class="label-blue" v-if="[173].includes(item.approveStatus)" @click="openDeliverGoods(item.publishId)">去发货</button>
+						<button class="label-blue" v-if="[171].includes(item.approveStatus)&&[272].includes(item.auditStatus)" @click="renewBeginAuditPickup(item.publishId)">重新审核</button>
+						<button class="label-white" v-if="[174].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
+					</view>
+					<template v-if="[174].includes(item.approveStatus)">
+						<view class="center-style" style="margin: 14rpx 0;">
+							<view class="view-ban-yuan" style="margin-left: -42rpx;"></view>
+							<view class="view-line"></view>
+							<view class="view-ban-yuan" style="margin-right: -42rpx;"></view>
+						</view>
+						<view class="between-style">
+							<view class="text-kddh-mz">快递单号:</view>
+							<view class="text-kddh">{{item.trackingNumber}}</view>
+						</view>
+					</template>
+				</view>
+				<view class="view-record-box" v-if="auditType === 'audit' && opCode === 'pickup'">
+					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
+						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
+						<view style="display: flex; flex-direction: column;">
+							<view class="view-black">{{item.productName}}</view>
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.consignCategoryCountDTOList">
+								{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.unit}}
+							</view>
+							<view class="view-little-grey">{{item.createTime}}</view>
+						</view>
+					</view>
+					<image v-if="[273].includes(item.auditStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<view v-if="[270,271,272,273,277].includes(item.auditStatus)" class="view-left-tou" :style="{background: colorMap[item.auditStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.auditStatus]"></image>
+						{{textMap[item.auditStatus]}}
+					</view>
+					<view v-if="[270].includes(item.auditStatus)" class="text-24-hour">*请等待操作人员提交审核</view>
+					<view v-if="[271].includes(item.auditStatus)&&item.pickupMethod==1" class="text-24-hour">预约提货时间:{{item.pickupTime||''}}</view>
+					<view v-if="[271].includes(item.auditStatus)&&item.pickupMethod==2" class="text-24-hour">{{item.deadlineForMailing||''}}前发货</view>
+					<view v-if="[272].includes(item.auditStatus)" class="text-24-hour">*请等待操作人员重新提交审核</view>
+					<view v-if="[277].includes(item.auditStatus)" class="text-24-hour">*超时用户未提货</view>
+					<view class="view-button-box">
+						<button class="label-blue" v-if="[271].includes(item.auditStatus)" @click="openConfirmAdd(item.consignCategoryCountDTOList,item.publishId)">同意出库</button>
+						<button class=" label-white" v-if="[271].includes(item.auditStatus)" @click="openRejectAudit(item.publishId)">拒绝</button>
+					</view>
+				</view>
 			</view>
 		</z-paging>
-		<beginAudit v-if="ifBeginAudit" :ifFirst="ifFirst" :publishId="publishId" @close="closeBeginAudit" @reloadPage="reloadMethod" />
-		<rejectAudit v-if="ifRejectAudit" :publishId="publishId" @close="closeRejectAudit" @reloadPage="reloadMethod" />
-		<deliverGoods v-if="ifDeliverGoods" :publishId="publishId" @close="closeDeliverGoods" @reloadPage="reloadMethod" />
+		<beginAudit v-if="ifBeginAudit" :ifFirst="ifFirst" :publishId="String(publishId)" @close="ifBeginAudit=false" @reloadPage="reloadMethod" />
+		<rejectAudit v-if="ifRejectAudit" :publishId="String(publishId)" @close="ifRejectAudit=false;" @reloadPage="reloadMethod" />
+		<deliverGoods v-if="ifDeliverGoods" :publishId="String(publishId)" @close="ifDeliverGoods=false" @reloadPage="reloadMethod" />
+		<beginAuditPickup v-if="ifBeginAuditPickup" :ifFirst="ifFirst" :publishId="String(publishId)" @close="ifBeginAuditPickup=false" @reloadPage="reloadMethod" />
 		<self-confirm ref="customConfirmAdd" title="同意入库" @sumitEvent="confirmAdd">
 			<view class="view-qd-box">
 				<view class="view-grey-box">
@@ -103,7 +179,7 @@
 						</view>
 						<view class="shu-center-style" style="margin-left: 50rpx;">
 							<view class="text-grey">入库数量:</view>
-							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.approveQualifiedCount}}{{tag.consecutiveType==2&&tag.approveQualifiedCount>0?'0':''}}{{tag.unit}}</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.approveQualifiedCount}}{{tag.unit}}</view>
 						</view>
 					</view>
 				</view>
@@ -161,8 +237,9 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { approveList, auditList, auditAgree } from '@/api/publish/publish.js';
+	import { approveList, auditList, auditAgree, pickupApproveList, pickupAuditList } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
+	import beginAuditPickup from '../components/beginAuditPickup.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
 	import store from '@/store';
@@ -173,17 +250,20 @@
 	const tabList = ref();
 
 	const opTypeList = ref(
-		[{ name: '入库', code: 0 },
-			{ name: '提货', code: 1 }
-		]
+		[{ name: '入库', code: 'warehousing' }, { name: '提货', code: 'pickup' }]
 	);
-	const opCode = ref(0);
+	const opCode = ref('pickup');
 
 	const tabCode = ref(0);
 	const auditType = ref('approve');
 
 	const publishId = ref('');
 
+	const reloadMethod = () => {
+		pagingRecord.value.reload();
+	}
+
+	//确认入库
 	const customConfirmAdd = ref(null);
 	const consignCategoryCountDTOList = ref([]);
 	const openConfirmAdd = (consignCategoryCountDTOTempList, id) => {
@@ -191,14 +271,22 @@
 		publishId.value = id;
 		customConfirmAdd.value.open();
 	}
-	const confirmAdd = () => {
-		auditAgree({ publishId: publishId.value }).then(res => {
+	const confirmAdd = async () => {
+		try {
+			uni.showLoading({});
 			customConfirmAdd.value.close();
-			pagingRecord.value.reload();
-		})
-
+			const res = await auditAgree({ publishId: publishId.value });
+			if (res.code == 200) {
+				pagingRecord.value.reload();
+			}
+		} catch (error) {
+			console.error('操作失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
 	}
 
+	//入库开始审核 重新审核
 	const ifBeginAudit = ref(false);
 	const ifFirst = ref(true);
 	const openBeginAudit = (id) => {
@@ -211,28 +299,33 @@
 		ifFirst.value = false;
 		ifBeginAudit.value = true;
 	}
-	const closeBeginAudit = () => {
-		ifBeginAudit.value = false;
-	}
-	const reloadMethod = () => {
-		pagingRecord.value.reload();
-	}
 
+
+	//拒绝审核
 	const ifRejectAudit = ref(false);
 	const openRejectAudit = (id) => {
 		publishId.value = id;
 		ifRejectAudit.value = true;
 	}
-	const closeRejectAudit = () => {
-		ifRejectAudit.value = false;
-	}
+
+	//退货发货
 	const ifDeliverGoods = ref(false);
 	const openDeliverGoods = (id) => {
 		publishId.value = id;
 		ifDeliverGoods.value = true;
 	}
-	const closeDeliverGoods = () => {
-		ifDeliverGoods.value = false;
+
+	//提货开始审核 重新审核
+	const ifBeginAuditPickup = ref(false);
+	const openBeginAuditPickup = (id) => {
+		publishId.value = id;
+		ifFirst.value = true;
+		ifBeginAuditPickup.value = true;
+	}
+	const renewBeginAuditPickup = (id) => {
+		publishId.value = id;
+		ifFirst.value = false;
+		ifBeginAuditPickup.value = true;
 	}
 
 	const imageMap = ref({
@@ -245,6 +338,17 @@
 		252: '/static/images/consignmentWarehouse/left-clock.png',
 		253: '/static/images/consignmentWarehouse/left-guanbi.png',
 		262: '/static/images/consignmentWarehouse/left-clock.png',
+		170: '/static/images/consignmentWarehouse/left-clock.png',
+		171: '/static/images/consignmentWarehouse/left-clock.png',
+		172: '/static/images/consignmentWarehouse/left-clock.png',
+		173: '/static/images/consignmentWarehouse/left-clock.png',
+		174: '/static/images/consignmentWarehouse/left-car.png',
+		177: '/static/images/consignmentWarehouse/left-clock.png',
+		270: '/static/images/consignmentWarehouse/left-clock.png',
+		271: '/static/images/consignmentWarehouse/left-clock.png',
+		272: '/static/images/consignmentWarehouse/left-clock.png',
+		273: '/static/images/consignmentWarehouse/left-guanbi.png',
+		277: '/static/images/consignmentWarehouse/left-clock.png',
 	});
 
 	const colorMap = ref({
@@ -257,7 +361,19 @@
 		252: '#FFC400',
 		253: '#0ECBB3',
 		262: '#FFC400 ',
+		170: '#FFC400',
+		171: '#FFC400',
+		172: '#FFC400',
+		173: '#FFC400',
+		174: '#FFC400',
+		177: '#FF5500',
+		270: '#FFC400',
+		271: '#FFC400',
+		272: '#FFC400',
+		273: '#0ECBB3',
+		277: '#FF5500',
 	});
+
 	const textMap = ref({
 		151: '发货中',
 		152: '审核中',
@@ -268,6 +384,17 @@
 		252: '审核中',
 		253: '审核结束',
 		262: '审核中',
+		170: '待审核',
+		171: '审核中',
+		172: '待提货',
+		173: '待发货',
+		174: '发货中',
+		177: '超时未提货',
+		270: '待审核',
+		271: '审核中',
+		272: '审核中',
+		273: '审核结束',
+		277: '超时未提货',
 	});
 
 	const checkTab = (code) => {
@@ -276,7 +403,10 @@
 	}
 
 	const checkOpTab = (code) => {
+		if (opCode.value === code) return
 		opCode.value = code;
+		dealTabList();
+		pagingRecord.value.reload();
 	}
 
 	const clickQuit = () => {
@@ -315,12 +445,20 @@
 
 	const queryList = async (pageNo, pageSize) => {
 		try {
-			if (auditType.value === 'approve') {
-				const res = await approveList({ approveStatus: tabCode.value });
+			let res = null;
+			if (auditType.value === 'approve' && opCode.value === 'warehousing') {
+				res = await approveList({ approveStatus: tabCode.value });
+			} else if (auditType.value === 'audit' && opCode.value === 'warehousing') {
+				res = await auditList({ auditStatus: tabCode.value });
+			} else if (auditType.value === 'approve' && opCode.value === 'pickup') {
+				res = await pickupApproveList({ approveStatus: tabCode.value });
+			} else if (auditType.value === 'audit' && opCode.value === 'pickup') {
+				res = await pickupAuditList({ auditStatus: tabCode.value });
+			}
+			if (res.code == 200) {
 				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
-			} else if (auditType.value === 'audit') {
-				const res = await auditList({ auditStatus: tabCode.value });
-				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
+			} else {
+				pagingRecord.value.completeByNoMore([], true);
 			}
 		} catch (error) {
 			console.error('查询列表失败:', error);
@@ -328,9 +466,8 @@
 		}
 	}
 
-	onLoad((options) => {
-		auditType.value = options.auditType;
-		if (auditType.value === 'approve') {
+	const dealTabList = () => {
+		if (auditType.value === 'approve' && opCode.value === 'warehousing') {
 			nameType.value = '操作人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
@@ -339,7 +476,7 @@
 				{ name: '审核结束', code: 3, count: 0 },
 				{ name: '退货', code: 4, count: 0 },
 			]
-		} else if (auditType.value === 'audit') {
+		} else if (auditType.value === 'audit' && opCode.value === 'warehousing') {
 			nameType.value = '审核人员';
 			tabList.value = [
 				{ name: '全部', code: 0, count: 0 },
@@ -347,7 +484,31 @@
 				{ name: '审核中', code: 2, count: 0 },
 				{ name: '审核结束', code: 3, count: 0 }
 			]
+		} else if (auditType.value === 'approve' && opCode.value === 'pickup') {
+			nameType.value = '操作人员';
+			tabList.value = [
+				{ name: '全部', code: 0, count: 0 },
+				{ name: '待审核', code: 1, count: 0 },
+				{ name: '审核中', code: 2, count: 0 },
+				{ name: '已完成', code: 3, count: 0 },
+				{ name: '未提货', code: 4, count: 0 },
+			]
+		} else if (auditType.value === 'audit' && opCode.value === 'pickup') {
+			nameType.value = '审核人员';
+			tabList.value = [
+				{ name: '全部', code: 0, count: 0 },
+				{ name: '待审核', code: 1, count: 0 },
+				{ name: '审核中', code: 2, count: 0 },
+				{ name: '审核结束', code: 3, count: 0 },
+				{ name: '未提货', code: 4, count: 0 }
+			]
 		}
+		tabCode.value = 0;
+	}
+
+	onLoad((options) => {
+		auditType.value = options.auditType;
+		dealTabList();
 	})
 </script>
 
@@ -355,7 +516,6 @@
 	.center-style {
 		display: flex;
 		align-items: center;
-		// justify-content: center;
 	}
 
 	.shu-center-style {
@@ -380,7 +540,6 @@
 
 		.view-head {
 			width: 100vw;
-			// height: 252rpx;
 			background: #0F6EFF;
 
 			.view-tou {
@@ -401,7 +560,6 @@
 			}
 
 			.view-xuan {
-				// margin-top: 46rpx;
 				display: flex;
 				padding-top: 36rpx;
 				background: #FFFFFF;
@@ -630,7 +788,6 @@
 				.view-line {
 					flex: 1;
 					height: 1rpx;
-					// border: 2rpx solid #F3F3F3;
 					border-bottom: 2rpx dashed #F3F3F3;
 				}
 

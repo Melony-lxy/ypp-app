@@ -682,6 +682,49 @@ export function pickupComplete(data) {
 	})
 }
 
+// approveList列表
+export function pickupApproveList(params) {
+	return request({
+		url: '/publish/consignManager/pickupApproveList',
+		method: 'post',
+		params
+	})
+}
+
+// pickupAuditList列表
+export function pickupAuditList(params) {
+	return request({
+		url: '/publish/consignManager/pickupAuditList',
+		method: 'post',
+		params
+	})
+}
+
+//开始审批
+export function pickupBeginApprove(params) {
+	return request({
+		url: '/publish/consignManager/pickupBeginApprove',
+		method: 'post',
+		params
+	})
+}
+//提交审批
+export function pickupApproveSubmit(data) {
+	return request({
+		url: '/publish/consignManager/pickupApproveSubmit',
+		method: 'post',
+		data
+	})
+}
+//重新审批
+export function pickupRenewApprove(data) {
+	return request({
+		url: '/publish/consignManager/pickupRenewApprove',
+		method: 'post',
+		data
+	})
+}
+
 //判断是否登陆
 export function hasLogin() {
 	return request({
