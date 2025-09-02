@@ -3,33 +3,25 @@
 		<uni-popup ref="popFahuoRef" type="bottom" :safe-area="false" @change="changePop">
 			<view class="view-pop">
 				<view class="view-pop-head">
-					<text class="text-tou-name">退货发货</text>
+					<text class="text-tou-name">提货发货</text>
 					<image @click="popFahuoRef.close()" class="image-close" src="/static/images/head/close_grey.png"></image>
 				</view>
 				<view class="view-pop-body">
 					<view class="op-box">
-						<view class="text-wlxx">填写收件人信息</view>
-						<view class="between-style" style="padding: 42rpx 0; border-bottom: 2rpx solid #F3F3F3;">
-							<view class="center-style">
-								<view class="text-shr-red">*</view>
-								<view class="text-shr-black">收货人姓名</view>
+
+						<view class="sh-box center-style">
+							<image style="width: 38rpx; height: 167rpx; margin-right: 6rpx;" src="/static/images/order/shou-line.png"></image>
+							<view style="flex: 1;">
+								<view class="between-style">
+									<view class="sh-title">收件人信息</view>
+									<view class="sh-copy" @click="copyAddress">复制</view>
+								</view>
+								<view class="sh-contact">{{consignReceiver}} {{consignReceiverPhone}}</view>
+								<view class="sh-address">{{consignReceiverAddress}}</view>
 							</view>
-							<input v-model="returnName" class="input-shr" placeholder="请输入真实姓名" />
 						</view>
-						<view class="between-style" style="padding: 42rpx 0; border-bottom: 2rpx solid #F3F3F3;">
-							<view class="center-style">
-								<text class="text-shr-red">*</text>
-								<text class="text-shr-black">手机号</text>
-							</view>
-							<input v-model="returnPhone" maxlength="11" type="tel" class="input-shr" placeholder="请输入手机号" />
-						</view>
-						<view class="center-style" style="padding-top: 42rpx;">
-							<text class="text-shr-red">*</text>
-							<text class="text-shr-black">详细地址</text>
-						</view>
-						<textarea v-model="returnAddress" class="input-jjyy" placeholder="请填写详细地址" />
 						<view class="text-wlxx" style="margin-top: 48rpx;">物流信息</view>
-						<input v-model="returnTrackingNumber" class="input-kdh" placeholder="请填写快递单号" />
+						<input v-model="trackingNumber" class="input-kdh" placeholder="请填写快递单号" />
 						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
 							<view class="text-zdsc">*最多上传5张图片</view>
@@ -46,13 +38,13 @@
 <script setup>
 	import { ref, onMounted } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
-	import { returnDeliverySubmit } from '@/api/publish/publish.js';
+	import { pickupDeliverySubmit, pickupToDelivery } from '@/api/publish/publish.js';
 	const popFahuoRef = ref(null);
-	const returnName = ref('');
-	const returnPhone = ref('');
-	const returnAddress = ref('');
-	const returnTrackingNumber = ref('');
+	const consignReceiver = ref('');
+	const consignReceiverPhone = ref('');
+	const consignReceiverAddress = ref('');
 	const returnImages = ref('');
+	const trackingNumber = ref('');
 	const emit = defineEmits(['close', 'reloadPage']);
 	const props = defineProps({
 		publishId: {
@@ -65,8 +57,18 @@
 			emit('close');
 		}
 	};
+	
 	const getUploadImg = (uploadedImgUrlList) => {
-		returnImages.value = uploadedImgUrlList.join(',');
+		returnImages.value = uploadedImgUrlList;
+	};
+
+	const copyAddress = () => {
+		uni.setClipboardData({
+			data: `${consignReceiver.value} ${consignReceiverPhone.value} ${consignReceiverAddress.value}`,
+			success: function() {
+				console.log('success');
+			}
+		});
 	};
 
 	const ifDou = ref(false);
@@ -76,45 +78,21 @@
 			ifDou.value = true;
 
 			// 校验快递单号是否为空
-			if (!returnName.value) {
-				uni.showToast({ title: '收货人姓名不能为空', icon: 'none' })
-				return
-			}
-			// 校验快递单号是否为空
-			if (!returnPhone.value) {
-				uni.showToast({ title: '手机号不能为空', icon: 'none' })
-				return
-			}
-			// 校验快递单号是否为空
-			if (!returnAddress.value) {
-				uni.showToast({ title: '收货地址不能为空', icon: 'none' })
-				return
-			}
-			// 校验快递单号是否为空
-			if (!returnImages.value) {
-				uni.showToast({ title: '请至少上传一张图片', icon: 'none' })
-				return
-			}
-
-			// 校验快递单号是否为空
-			if (!returnTrackingNumber.value) {
+			if (!trackingNumber.value) {
 				uni.showToast({ title: '请输入快递单号', icon: 'none' })
 				return
 			}
 			// 校验快递单号格式（只能包含字母和数字）
-			if (!/^[a-zA-Z0-9]+$/.test(returnTrackingNumber.value)) {
+			if (!/^[a-zA-Z0-9]+$/.test(trackingNumber.value)) {
 				uni.showToast({ title: '快递单号只能包含字母和数字', icon: 'none' })
 				return
 			}
 			let dataBody = {
 				publishId: props.publishId,
-				returnName: returnName.value,
-				returnPhone: returnPhone.value,
-				returnAddress: returnAddress.value,
-				returnTrackingNumber: returnTrackingNumber.value,
+				trackingNumber: trackingNumber.value,
 				returnImages: returnImages.value
 			}
-			const res = await returnDeliverySubmit(dataBody);
+			const res = await pickupDeliverySubmit(dataBody);
 			if (res.code == 200) {
 				emit('reloadPage');
 				popFahuoRef.value.close();
@@ -128,6 +106,16 @@
 	};
 	onMounted(() => {
 		popFahuoRef.value.open();
+	});
+	onLoad(() => {
+		pickupToDelivery({ publishId: props.publishId }).then(res => {
+			if (res.code == 200) {
+				const pickupBeginApproveDTO = res.data?.pickupBeginApproveDTO;
+				consignReceiver.value = pickupBeginApproveDTO.consignReceiver;
+				consignReceiverPhone.value = pickupBeginApproveDTO.consignReceiverPhone;
+				consignReceiverAddress.value = pickupBeginApproveDTO.consignReceiverAddress;
+			}
+		})
 	});
 </script>
 
@@ -196,35 +184,40 @@
 				box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 59, 0.05);
 				border-radius: 12rpx;
 
-				.sh-title {
-					font-weight: 600;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-				}
+				.sh-box {
+					background: #FFFFFF;
+					border-radius: 12rpx;
 
-				.sh-copy {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #BF7D2B;
-					line-height: 28rpx;
-				}
+					.sh-title {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 28rpx;
+					}
 
-				.sh-contact {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #656565;
-					line-height: 28rpx;
-					margin-top: 24rpx;
-				}
+					.sh-copy {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #BF7D2B;
+						line-height: 28rpx;
+					}
 
-				.sh-address {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 40rpx;
-					height: 80rpx;
-					margin-top: 10rpx;
+					.sh-contact {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #656565;
+						line-height: 28rpx;
+						margin-top: 24rpx;
+					}
+
+					.sh-address {
+						font-weight: 400;
+						font-size: 28rpx;
+						color: #2C2E3A;
+						line-height: 40rpx;
+						height: 80rpx;
+						margin-top: 10rpx;
+					}
 				}
 
 				.text-wlxx {
@@ -259,148 +252,6 @@
 							color: #2C2E3A;
 							line-height: 40rpx;
 							margin-left: 20rpx;
-						}
-					}
-				}
-
-				.input-jjyy {
-					margin: 24rpx 0 0;
-					padding: 28rpx 20rpx;
-					width: 100%;
-					display: flex;
-					height: 186rpx;
-					background: #F8F8F8;
-					border-radius: 10rpx;
-					border: 1rpx solid #DFE0E3;
-
-					::v-deep {
-						.input-placeholder {
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #ABABAB;
-							line-height: 40rpx;
-							margin-left: 20rpx;
-						}
-
-						.uni-input-input {
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 40rpx;
-							// margin-left: 20rpx;
-						}
-					}
-				}
-
-				.text-shr-black {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-				}
-
-				.text-shr-red {
-					font-weight: 400;
-					font-size: 30rpx;
-					color: #FF5500;
-					line-height: 30rpx;
-				}
-
-				.input-shr {
-
-					flex: 1;
-					// border: 1rpx solid;
-					display: flex;
-
-					::v-deep {
-						.input-placeholder {
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #ABABAB;
-							line-height: 28rpx;
-							// margin-left: 40rpx;
-							text-align: right;
-						}
-
-						.uni-input-input {
-							font-family: PingFangSC, PingFang SC;
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 40rpx;
-							// margin-left: 20rpx;
-							text-align: right;
-						}
-					}
-				}
-
-				.text-sczp {
-					font-weight: 600;
-					font-size: 28rpx;
-					color: #2C2E3A;
-					line-height: 28rpx;
-				}
-
-				.text-zdsc {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #ABABAB;
-					line-height: 28rpx;
-				}
-
-				.image-zp {
-					width: 144rpx;
-					height: 144rpx;
-				}
-
-				.view-grey-box {
-					background: #F8F8F8;
-					border-radius: 12rpx;
-					margin-top: 16rpx;
-					padding: 28rpx 16rpx;
-
-					.text-grey {
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						line-height: 24rpx;
-					}
-
-					.text-black {
-						font-weight: 400;
-						font-size: 26rpx;
-						color: #2C2E3A;
-						line-height: 26rpx;
-					}
-
-					.text-yellow {
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #BF7D2B;
-						line-height: 24rpx;
-					}
-
-					.view-shu-add {
-						display: flex;
-						align-items: center;
-						justify-content: space-between;
-						width: 214rpx;
-						height: 60rpx;
-						background: #EFEFEF;
-						border-radius: 12rpx;
-						padding: 0 8rpx;
-						font-weight: 600;
-						font-size: 28rpx;
-						color: #2C2E3A;
-						line-height: 28rpx;
-						margin-top: 16rpx;
-
-						image {
-							width: 40rpx;
-							height: 40rpx;
 						}
 					}
 				}

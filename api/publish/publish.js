@@ -700,6 +700,15 @@ export function pickupAuditList(params) {
 	})
 }
 
+// 提货审批详情
+export function pickupApproveDetail(params) {
+	return request({
+		url: '/publish/consignManager/pickupApproveDetail',
+		method: 'post',
+		params
+	})
+}
+
 //开始审批
 export function pickupBeginApprove(params) {
 	return request({
@@ -720,6 +729,40 @@ export function pickupApproveSubmit(data) {
 export function pickupRenewApprove(data) {
 	return request({
 		url: '/publish/consignManager/pickupRenewApprove',
+		method: 'post',
+		data
+	})
+}
+
+// 去发货
+export function pickupToDelivery(params) {
+	return request({
+		url: '/publish/consignManager/pickupToDelivery',
+		method: 'post',
+		params
+	})
+}
+
+//提货发货提交
+export function pickupDeliverySubmit(data) {
+	return request({
+		url: '/publish/consignManager/pickupDeliverySubmit',
+		method: 'post',
+		data
+	})
+}
+//同意出库
+export function pickupAuditAgree(data) {
+	return request({
+		url: '/publish/consignManager/pickupAuditAgree',
+		method: 'post',
+		data
+	})
+}
+//拒绝出库
+export function pickupAuditRefuse(data) {
+	return request({
+		url: '/publish/consignManager/pickupAuditRefuse',
 		method: 'post',
 		data
 	})

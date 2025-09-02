@@ -89,12 +89,6 @@
 					</view>
 				</view>
 
-
-				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-				<!-- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
-
-
 				<view class="view-record-box" v-if="auditType === 'approve' && opCode === 'pickup'">
 					<view style="display: flex;" @click="jumpRecordDetail(item.publishId)">
 						<image class="image-ls" :src="item.imageUrl" mode="aspectFit"></image>
@@ -121,7 +115,7 @@
 					<view v-if="[174].includes(item.approveStatus)" class="text-24-hour">{{item.deadlineForMailing||''}}已发货</view>
 					<view class="view-button-box">
 						<button class="label-blue" v-if="[170].includes(item.approveStatus)" @click="openBeginAuditPickup(item.publishId)">开始审核</button>
-						<button class="label-blue" v-if="[173].includes(item.approveStatus)" @click="openDeliverGoods(item.publishId)">去发货</button>
+						<button class="label-blue" v-if="[173].includes(item.approveStatus)" @click="openDeliverGoodsPickup(item.publishId)">去发货</button>
 						<button class="label-blue" v-if="[171].includes(item.approveStatus)&&[272].includes(item.auditStatus)" @click="renewBeginAuditPickup(item.publishId)">重新审核</button>
 						<button class="label-white" v-if="[174].includes(item.approveStatus)" @click="viewLogisticsTrail(item)">查看物流</button>
 					</view>
@@ -159,8 +153,8 @@
 					<view v-if="[272].includes(item.auditStatus)" class="text-24-hour">*请等待操作人员重新提交审核</view>
 					<view v-if="[277].includes(item.auditStatus)" class="text-24-hour">*超时用户未提货</view>
 					<view class="view-button-box">
-						<button class="label-blue" v-if="[271].includes(item.auditStatus)" @click="openConfirmAdd(item.consignCategoryCountDTOList,item.publishId)">同意出库</button>
-						<button class=" label-white" v-if="[271].includes(item.auditStatus)" @click="openRejectAudit(item.publishId)">拒绝</button>
+						<button class="label-blue" v-if="[271].includes(item.auditStatus)" @click="openConfirmOut(item.consignCategoryCountDTOList,item.publishId)">同意出库</button>
+						<button class=" label-white" v-if="[271].includes(item.auditStatus)" @click="openRejectAuditPickup(item.publishId)">拒绝</button>
 					</view>
 				</view>
 			</view>
@@ -169,6 +163,8 @@
 		<rejectAudit v-if="ifRejectAudit" :publishId="String(publishId)" @close="ifRejectAudit=false;" @reloadPage="reloadMethod" />
 		<deliverGoods v-if="ifDeliverGoods" :publishId="String(publishId)" @close="ifDeliverGoods=false" @reloadPage="reloadMethod" />
 		<beginAuditPickup v-if="ifBeginAuditPickup" :ifFirst="ifFirst" :publishId="String(publishId)" @close="ifBeginAuditPickup=false" @reloadPage="reloadMethod" />
+		<rejectAuditPickup v-if="ifRejectAuditPickup" :publishId="String(publishId)" @close="ifRejectAuditPickup=false;" @reloadPage="reloadMethod" />
+		<deliverGoodsPickup v-if="ifDeliverGoodsPickup" :publishId="String(publishId)" @close="ifDeliverGoodsPickup=false" @reloadPage="reloadMethod" />
 		<self-confirm ref="customConfirmAdd" title="同意入库" @sumitEvent="confirmAdd">
 			<view class="view-qd-box">
 				<view class="view-grey-box">
@@ -184,6 +180,23 @@
 					</view>
 				</view>
 				<view class="text-sfqd">是否确定入库已审核的数据？</view>
+			</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmOut" title="同意出库" @sumitEvent="confirmOut">
+			<view class="view-qd-box">
+				<view class="view-grey-box">
+					<view class="center-style">
+						<view>
+							<view class="text-grey">标签:</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.tagName}}</view>
+						</view>
+						<view class="shu-center-style" style="margin-left: 50rpx;">
+							<view class="text-grey">出库数量:</view>
+							<view class="text-black" v-for="(tag,index) in consignCategoryCountDTOList">{{tag.count}}{{tag.unit}}</view>
+						</view>
+					</view>
+				</view>
+				<view class="text-sfqd">是否确定出库已审核的数据？</view>
 			</view>
 		</self-confirm>
 	</view>
@@ -237,11 +250,13 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { approveList, auditList, auditAgree, pickupApproveList, pickupAuditList } from '@/api/publish/publish.js';
+	import { approveList, auditList, auditAgree, pickupAuditAgree, pickupApproveList, pickupAuditList } from '@/api/publish/publish.js';
 	import beginAudit from '../components/beginAudit.vue';
 	import beginAuditPickup from '../components/beginAuditPickup.vue';
 	import rejectAudit from '../components/rejectAudit.vue';
+	import rejectAuditPickup from '../components/rejectAuditPickup.vue';
 	import deliverGoods from '../components/deliverGoods.vue';
+	import deliverGoodsPickup from '../components/deliverGoodsPickup.vue';
 	import store from '@/store';
 	const nickName = computed(() => store.state.user.nickName);
 	const nameType = ref('');
@@ -262,10 +277,10 @@
 	const reloadMethod = () => {
 		pagingRecord.value.reload();
 	}
+	const consignCategoryCountDTOList = ref([]);
 
 	//确认入库
 	const customConfirmAdd = ref(null);
-	const consignCategoryCountDTOList = ref([]);
 	const openConfirmAdd = (consignCategoryCountDTOTempList, id) => {
 		consignCategoryCountDTOList.value = consignCategoryCountDTOTempList;
 		publishId.value = id;
@@ -276,6 +291,28 @@
 			uni.showLoading({});
 			customConfirmAdd.value.close();
 			const res = await auditAgree({ publishId: publishId.value });
+			if (res.code == 200) {
+				pagingRecord.value.reload();
+			}
+		} catch (error) {
+			console.error('操作失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	}
+
+	//确认出库
+	const customConfirmOut = ref(null);
+	const openConfirmOut = (consignCategoryCountDTOTempList, id) => {
+		consignCategoryCountDTOList.value = consignCategoryCountDTOTempList;
+		publishId.value = id;
+		customConfirmOut.value.open();
+	}
+	const confirmOut = async () => {
+		try {
+			uni.showLoading({});
+			customConfirmOut.value.close();
+			const res = await pickupAuditAgree({ publishId: publishId.value });
 			if (res.code == 200) {
 				pagingRecord.value.reload();
 			}
@@ -300,21 +337,6 @@
 		ifBeginAudit.value = true;
 	}
 
-
-	//拒绝审核
-	const ifRejectAudit = ref(false);
-	const openRejectAudit = (id) => {
-		publishId.value = id;
-		ifRejectAudit.value = true;
-	}
-
-	//退货发货
-	const ifDeliverGoods = ref(false);
-	const openDeliverGoods = (id) => {
-		publishId.value = id;
-		ifDeliverGoods.value = true;
-	}
-
 	//提货开始审核 重新审核
 	const ifBeginAuditPickup = ref(false);
 	const openBeginAuditPickup = (id) => {
@@ -327,6 +349,35 @@
 		ifFirst.value = false;
 		ifBeginAuditPickup.value = true;
 	}
+
+	//拒绝入库审核
+	const ifRejectAudit = ref(false);
+	const openRejectAudit = (id) => {
+		publishId.value = id;
+		ifRejectAudit.value = true;
+	}
+
+	//拒绝出库审核
+	const ifRejectAuditPickup = ref(false);
+	const openRejectAuditPickup = (id) => {
+		publishId.value = id;
+		ifRejectAuditPickup.value = true;
+	}
+
+	//退货发货
+	const ifDeliverGoods = ref(false);
+	const openDeliverGoods = (id) => {
+		publishId.value = id;
+		ifDeliverGoods.value = true;
+	}
+
+	//提货发货
+	const ifDeliverGoodsPickup = ref(false);
+	const openDeliverGoodsPickup = (id) => {
+		publishId.value = id;
+		ifDeliverGoodsPickup.value = true;
+	}
+
 
 	const imageMap = ref({
 		151: '/static/images/consignmentWarehouse/left-car.png',
@@ -438,9 +489,16 @@
 		})
 	}
 	const jumpRecordDetail = (id) => {
-		uni.navigateTo({
-			url: `/pages/audit/consignmentWarehouse/consignDetail/consignDetail?publishId=${id}&auditType=${auditType.value}`
-		})
+		if (opCode.value === 'warehousing') {
+			uni.navigateTo({
+				url: `/pages/audit/consignmentWarehouse/consignDetail/consignDetail?publishId=${id}&auditType=${auditType.value}`
+			})
+		} else if (opCode.value === 'pickup') {
+			uni.navigateTo({
+				url: `/pages/audit/consignmentWarehouse/consignPickupDetail/consignPickupDetail?publishId=${id}&auditType=${auditType.value}`
+			})
+		}
+
 	}
 
 	const queryList = async (pageNo, pageSize) => {
@@ -665,7 +723,6 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 
@@ -824,9 +881,9 @@
 
 				.text-black {
 					font-weight: 400;
-					font-size: 26rpx;
+					font-size: 24rpx;
 					color: #2C2E3A;
-					line-height: 26rpx;
+					line-height: 24rpx;
 					margin-top: 20rpx;
 				}
 

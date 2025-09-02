@@ -196,7 +196,6 @@
 				<view class="text-sfqd">是否确定入库已审核的数据？</view>
 			</view>
 		</self-confirm>
-
 	</view>
 </template>
 
@@ -363,13 +362,10 @@
 
 	const getDetail = () => {
 		approveDetail({ publishId: publishId.value }).then(res => {
-			// console.log("res: " + JSON.stringify(res));
 			let dataObj = res.data;
 			auditStatus.value = dataObj.auditStatus;
 			auditRefusalReason.value = dataObj.auditRefusalReason;
 			auditRefusalReason2.value = dataObj.auditRefusalReason2;
-			// auditRefusalImages.value = dataObj.auditRefusalImages;
-			// auditRefusalImages2.value = dataObj.auditRefusalImages2;
 			if (dataObj.returnImages) {
 				returnImages.value = dataObj.returnImages.split(',');
 			} else {
