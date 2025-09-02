@@ -126,6 +126,7 @@
 								<text v-else>已超时</text>
 							</view>
 							<view v-if="['002','003'].includes(item.orderSource)"><button class="btn btn-confirm" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button></view>
+							<view v-if="['004'].includes(item.orderSource)" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode,item.orderSource)"><button class="btn">取消</button></view>
 						</view>
 					</block>
 					<!-- 待发货 -->
@@ -172,7 +173,7 @@
 							</view>
 						</view>
 						<view class="action-row" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)">
-							<button class="btn" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">取消订单</button>
+							<button class="btn" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode,item.orderSource)">取消订单</button>
 							<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
 						</view>
 					</block>
@@ -289,7 +290,7 @@
 		</custom-confirm>
 		<!-- 取消订单pop -->
 		<custom-confirm ref="cancelOrderPopDom" title="取消订单" @sumitEvent="canclOrderCallBack">
-			没支付保证金之前都可以取消订单，是否确定取消该订单？
+			{{currentOrderSource==='005'?'没支付保证金之前都可以取消订单，':''}}是否确定取消该订单？
 		</custom-confirm>
 		<!-- 支付保证金 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :type="1" :orderCode="payInfo.orderCode" :orderPageStatus="2" :price="payInfo.price" />
@@ -370,6 +371,7 @@
 		price: ''
 	})
 	const _afterSaleInfoVO = ref({})
+	const currentOrderSource = ref('');
 
 	/**
 	 * 卖家 订单状态
@@ -488,8 +490,9 @@
 	//取消订单
 	const cancelOrderPopDom = ref(null)
 	const currentOrderCode = ref('')
-	const openCancleOrder = (orderCode) => {
+	const openCancleOrder = (orderCode, orderSource) => {
 		currentOrderCode.value = orderCode;
+		currentOrderSource.value = orderSource;
 		cancelOrderPopDom.value.open();
 	}
 	const canclOrderCallBack = async () => {

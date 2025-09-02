@@ -9,11 +9,11 @@
 			<view class="product-box">
 				<view class="text-spxx">商品信息</view>
 				<view style="display: flex;">
-					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx;" :src="firstItemImageUrl"></image>
+					<image style="width: 160rpx; height: 160rpx; margin-right: 16rpx;" mode="aspectFit" :src="firstItemImageUrl"></image>
 					<view style="display: flex; flex: 1; flex-direction: column;">
 						<view class="product-name">{{productName}}</view>
 						<view class="product-desc" v-for="(tagVo,index) in recordInItemList">
-							{{tagVo.tagName}}:{{tagVo.count}}{{tagVo.consecutiveType==2&&tagVo.count>0?'0':''}}{{tagVo.unit}}
+							{{tagVo.tagName}}:{{tagVo.consignCount}}{{tagVo.unit}}
 						</view>
 					</view>
 				</view>
@@ -95,7 +95,7 @@
 	}
 	onLoad((options) => {
 		let obj = JSON.parse(decodeURIComponent(options.objStr));
-		// console.log("obj: " + JSON.stringify(obj));
+		console.log("obj: " + JSON.stringify(obj));
 		recordInItemList.value = obj.recordInItemList;
 		firstItemImageUrl.value = recordInItemList.value[0].firstItemImageUrl;
 		productName.value = recordInItemList.value[0].productName;

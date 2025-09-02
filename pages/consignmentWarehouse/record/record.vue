@@ -260,7 +260,7 @@
 
 	const jumpWantFahuo = (item) => {
 		let objStr = encodeURIComponent(JSON.stringify(item))
-		uni.redirectTo({
+		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}

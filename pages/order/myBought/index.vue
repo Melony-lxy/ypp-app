@@ -128,7 +128,8 @@
 								<text v-else class="time">支付已超时</text>
 							</view>
 							<view>
-								<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
+								<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
+								<button v-if="item.orderSource!=='004'" class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
 								<button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
 							</view>
 						</view>
@@ -336,6 +337,8 @@
 				</view>
 			</view>
 		</custom-confirm>
+		<!-- 修改价格 -->
+		<EditPrice ref="editPriceDom" :ifGreater="true" @callBack="paging.reload()" />
 		<!-- 支付 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :price="payInfo.price" />
 		<!-- 选择售后类型pop -->
@@ -356,6 +359,7 @@
 	import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue'
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue'
+	import EditPrice from '../components/EditPrice.vue'
 	import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 	import PayPop from '@/components/payPop/PayPop.vue'
 	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
@@ -451,6 +455,13 @@
 	}
 
 	const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
+	
+	const editPriceDom = ref(null)
+	//编辑价格
+	const editPriceEvent = (row) => {
+		const { totalPrice, orderCode } = row
+		editPriceDom.value.openPop({ totalPrice, orderCode })
+	}
 
 	const getCrownNumbers = (arr = []) => {
 		let str = ''
