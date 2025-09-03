@@ -308,7 +308,9 @@
 			publishIds.clear();
 			ifAllSelect.value = false;
 		}
-		pagingPublish.value.reload();
+		if (pagingPublish.value) {
+			pagingPublish.value.reload();
+		}
 	}
 	const checkSecondTab = (index) => {
 		if (tabSecondCode.value === index) return
