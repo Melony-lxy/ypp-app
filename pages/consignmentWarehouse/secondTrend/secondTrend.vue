@@ -170,7 +170,6 @@
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock, consignContent } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
-	import { getCollectionDetailById } from '@/enum/BanknoteDetailEnum.js';
 
 	const intervalTimer = ref(null);
 
@@ -723,7 +722,7 @@
 				}, refreshTime * 1000);
 			}
 		})
-	})
+	});
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId || '';
 		productName.value = options.productName || '';

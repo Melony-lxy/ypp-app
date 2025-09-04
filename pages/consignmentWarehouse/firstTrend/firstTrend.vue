@@ -42,16 +42,20 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { ref, onMounted } from 'vue';
+	import { onLoad, onShow, onUnload, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getConsignClosedDay } from '@/api/publish/publish.js';
+	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
 
 	import config from '@/config.js';
 	const globalConfig = ref(config);
+
+	const intervalTimer = ref(null);
+	const ifHide = ref(false);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -159,8 +163,34 @@
 		})
 	}
 
-	onShow(() => {
+	onLoad(() => {
 		queryList();
+	});
+
+	onShow(() => {
+		ifHide.value = false;
+	})
+	onHide(() => {
+		ifHide.value = true;
+	})
+
+	onMounted(() => {
+		getPayChannelConfig().then(res => {
+			let refreshTime = res.data.refreshTime || 0;
+			if (refreshTime > 0) {
+				intervalTimer.value = setInterval(() => {
+					if (!ifHide.value) {
+						queryList();
+					}
+				}, 5 * 1000);
+			}
+		})
+	});
+
+	onUnload(() => {
+		if (intervalTimer.value) {
+			clearInterval(intervalTimer.value);
+		}
 	});
 </script>
 

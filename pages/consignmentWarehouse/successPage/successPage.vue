@@ -12,7 +12,7 @@
 				<view class="text-little-yellow">请尽快按照地址邮寄您的藏品</view>
 			</template>
 			<template v-if="jumpType===3||jumpType===4">
-				<view class="text-little-yellow">您的藏品已成功发布至大盘</view>
+				<view class="text-little-yellow">您的藏品已成功发布至链上商城</view>
 			</template>
 		</view>
 

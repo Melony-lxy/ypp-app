@@ -44,18 +44,16 @@
 						<text class="text-hrkq">全程可溯｜真品保障</text>
 					</view>
 					<view class="text-lyts">独一无二 · 链上确权</view>
-					<view class="between-style" style="margin-top: 18rpx;">
+					<view class="between-style">
 						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000001.png" />
-						<view class="view-trend-box">
-							<view class="view-js-pz" v-for="(item,index) in consignDayK1List">
-								<image class="image-gjbz" :src="item?.imageUrl" mode="aspectFit"></image>
-								<view class="text-bq-tou">{{item?.productName}}</view>
-							</view>
-							<view class="view-js-pz-selected" v-if="consignDayKLength&&consignDayKLength>=3">
-								<image class="image-gjbz-selected" :src="consignDayK0?.imageUrl" mode="aspectFit"></image>
-								<view class="text-bq-tou-selected">{{consignDayK0?.productName}}</view>
-							</view>
-						</view>
+						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
+							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
+								<view :class="currentLianIndex==indexSwiper?'view-js-pz-selected':'view-js-pz'">
+									<image class="image-gjbz" :src="itemSwiper?.imageUrl" mode="aspectFit"></image>
+									<view class="text-bq-tou">{{itemSwiper?.productName}}</view>
+								</view>
+							</swiper-item>
+						</swiper>
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 20rpx;">
@@ -395,11 +393,7 @@
 	//寄售仓库
 	const ifPassword = ref(false);
 	const consignDayKList = ref([]);
-	const consignDayK1List = ref([]);
-	const consignDayK0 = ref({});
-	const currentDayKIndex = ref(0);
-	const consignDayKLength = ref(0);
-	const intervalRef = ref(null);
+	const currentLianIndex = ref(0);
 	const openPassword = () => {
 		if (!ifLogin.value) {
 			toast('请先登录');
@@ -411,6 +405,9 @@
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/firstTrend/firstTrend'
 		})
+	}
+	const animationfinishMethod = (e) => {
+		currentLianIndex.value = e.detail.current;
 	}
 
 	//金刚页
@@ -572,29 +569,6 @@
 		});
 		consignCategory3().then(res => {
 			consignDayKList.value = res.data;
-			consignDayKLength.value = consignDayKList.value.length;
-			currentDayKIndex.value = 0;
-			if (consignDayKLength.value < 3) {
-				consignDayK1List.value = consignDayKList.value;
-			} else {
-				consignDayK0.value = consignDayKList.value[0];
-				consignDayK1List.value = [consignDayKList.value[1], consignDayKList.value[2]];
-				if (!intervalRef.value) {
-					intervalRef.value = setInterval(() => {
-						// 数据轮动逻辑
-						currentDayKIndex.value = (currentDayKIndex.value + 1) % consignDayKLength.value;
-						// 更新显示的数据
-						consignDayK0.value = consignDayKList.value[currentDayKIndex.value];
-						// 计算左右两侧显示的数据索引
-						const leftIndex = (currentDayKIndex.value + 1) % consignDayKLength.value;
-						const rightIndex = (currentDayKIndex.value + 2) % consignDayKLength.value;
-						consignDayK1List.value = [
-							consignDayKList.value[leftIndex],
-							consignDayKList.value[rightIndex]
-						];
-					}, 2000)
-				}
-			}
 		})
 	};
 	onLoad(() => {
@@ -610,11 +584,6 @@
 			loadMethod();
 		} else {
 			ifFirstOnload.value = false;
-		}
-	});
-	onUnload(() => {
-		if (intervalRef.value) {
-			clearInterval(intervalRef.value);
 		}
 	});
 	const setCanTop = () => {
@@ -801,7 +770,7 @@
 					font-size: 24rpx;
 					color: #9DA2A9;
 					line-height: 24rpx;
-					margin-top: 20rpx;
+					margin-top: 16rpx;
 				}
 
 				.image-lian {
@@ -810,80 +779,106 @@
 					border-radius: 12rpx;
 				}
 
-				.view-trend-box {
+				.swiper-js-box {
 					width: 340rpx;
-					height: 156rpx;
-					display: flex;
-					align-items: center;
-					justify-content: space-between;
-					position: relative;
+					height: 180rpx;
+					// border: 1rpx solid;
 
-					.view-js-pz {
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: space-between;
-						background: #FFFFFF;
-						box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
-						border-radius: 12rpx;
-						width: 168rpx;
-						height: 132rpx;
-
-						.text-bq-tou {
-							font-weight: 400;
-							font-size: 24rpx;
-							color: #ABABAB;
-							line-height: 24rpx;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							word-break: break-all;
-							width: 168rpx;
-							padding: 8rpx 16rpx;
-							background: #F5F5F5;
+					::v-deep {
+						.uni-swiper-dot {
+							width: 16rpx;
+							height: 4rpx;
+							border-radius: 4rpx;
 						}
 
-						.image-gjbz {
-							width: 100rpx;
-							height: 76rpx;
-							margin-top: 8rpx;
+						.uni-swiper-dots-horizontal {
+							bottom: 0px;
 						}
 					}
 
-					.view-js-pz-selected {
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: space-between;
+
+					.swiper-item-js {
 						width: 200rpx;
-						height: 156rpx;
-						background: #FFFFFF;
-						box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
+						height: 170rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
 						border-radius: 12rpx;
-						position: absolute;
-						left: 70rpx;
+						position: relative;
+						// border: 1rpx solid;
+						// box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
 
-						.text-bq-tou-selected {
-							font-weight: 400;
-							font-size: 26rpx;
-							color: #2C2E3A;
-							line-height: 26rpx;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							word-break: break-all;
-							width: 200rpx;
-							padding: 8rpx 16rpx;
-							background: #F5F5F5;
+						.view-js-pz {
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							justify-content: space-between;
+							background: #FFFFFF;
+							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
+							border-radius: 12rpx;
+							width: 168rpx;
+							height: 132rpx;
+
+							view {
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #ABABAB;
+								line-height: 24rpx;
+								white-space: nowrap;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-all;
+								width: 168rpx;
+								padding: 8rpx 16rpx;
+								background: #F5F5F5;
+							}
+
+							image {
+								width: 100rpx;
+								height: 76rpx;
+								margin-top: 8rpx;
+							}
 						}
 
-						.image-gjbz-selected {
-							width: 148rpx;
-							height: 84rpx;
-							margin-top: 16rpx;
+						.view-js-pz-selected {
+							flex-grow: 0;
+							flex-shrink: 0;
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							justify-content: space-between;
+							width: 200rpx;
+							height: 156rpx;
+							background: #FFFFFF;
+							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
+							border-radius: 12rpx;
+							position: absolute;
+							z-index: 99;
+
+							view {
+								font-weight: 400;
+								font-size: 26rpx;
+								color: #2C2E3A;
+								line-height: 26rpx;
+								white-space: nowrap;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-all;
+								width: 200rpx;
+								padding: 8rpx 16rpx;
+								background: #F5F5F5;
+							}
+
+							image {
+								width: 148rpx;
+								height: 84rpx;
+								margin-top: 16rpx;
+							}
 						}
 					}
+
 				}
+
 			}
 
 			.swiper-view-hot {

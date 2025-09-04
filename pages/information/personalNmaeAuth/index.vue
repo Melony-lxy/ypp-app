@@ -10,17 +10,17 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">请拍摄并上传身份证</text>
 				</view>
-				<view class="between-style" style="margin-top: 20rpx;">
+				<view class="center-style" style="margin-top: 20rpx; justify-content: center;">
 					<view class="rx-big-view" @click="clickJumpIdcard(1)">
 						<image :src="picPortrait" class="image-zw" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">人像面</text></view>
 					</view>
-					<view class="rx-big-view" @click="clickJumpIdcard(2)">
+					<!-- <view class="rx-big-view" @click="clickJumpIdcard(2)">
 						<image :src="picNation" class="image-zw" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">国徽面</text></view>
-					</view>
+					</view> -->
 				</view>
 				<view class="text-psxz" style="margin-top: 26rpx;">
 					拍摄须知
@@ -84,7 +84,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box">
+			<!-- <view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">身份证有效类型</text>
@@ -121,9 +121,9 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
-			<label class="label-qd" @click="clickJumpName">确定</label>
+			<button :disabled="Boolean((finishLevel==2||finishLevel==3)&&businessType==0)" class="label-qd" @click="clickJumpName">确定</button>
 			<view class="view-sjqy" @click="clickJumpEnterprise" v-if="Boolean((finishLevel==2||finishLevel==3)&&businessType==0)">
 				升级至企业用户
 				<image class="image-expand" src="/static/images/realTimeInfo/price-expand.png"></image>
@@ -217,9 +217,9 @@
 		cardType: -1,
 		name: '',
 		certNo: '',
-		certValidityType: '0', // 1 长期。 0 短期
-		certBeginDate: '',
-		certEndDate: '',
+		// certValidityType: '0', // 1 长期。 0 短期
+		// certBeginDate: '',
+		// certEndDate: '',
 		mobileNo: '',
 		backSideIDUrl: '',
 		frontSideIDUrl: ''
@@ -275,8 +275,8 @@
 			const validations = [
 				{ value: addForm.value.name, message: '请输人姓名' },
 				{ value: addForm.value.certNo, message: '请输入身份证号码' },
-				{ value: addForm.value.certBeginDate, message: '请选择证件有效期起始日' },
-				{ value: addForm.value.certValidityType == '1' || addForm.value.certEndDate, message: '请选择证件有效期截止日' },
+				// { value: addForm.value.certBeginDate, message: '请选择证件有效期起始日' },
+				// { value: addForm.value.certValidityType == '1' || addForm.value.certEndDate, message: '请选择证件有效期截止日' },
 			];
 
 			// 执行校验
@@ -287,16 +287,8 @@
 				}
 			}
 			let res;
-			if (finishLevel.value == 2 || finishLevel.value == 3) {
-				res = await updatePersonalAccountInfo({
-					certValidityType: addForm.value.certValidityType,
-					certBeginDate: addForm.value.certBeginDate,
-					certEndDate: addForm.value.certEndDate
-				});
-			} else {
-				addForm.value.mobileNo = phonenumber.value;
-				res = await personalAccountOpeningAndAccountSet(addForm.value);
-			}
+			addForm.value.mobileNo = phonenumber.value;
+			res = await personalAccountOpeningAndAccountSet(addForm.value);
 
 			if (res.code == 200) {
 				await store.dispatch('GetIOSInfo');
@@ -482,7 +474,6 @@
 				noFinishEnashmentCount.value = Number(res.data.noFinishEnashmentCount || 0);
 			});
 		}
-
 	});
 	onUnload(() => {
 		uni.$off('dealSfzPic', dealSfzPic);
@@ -509,12 +500,9 @@
 
 	.canvas-style {
 		position: fixed;
-		// border: 1rpx solid red;
 		left: 0;
 		top: 0;
 		z-index: -999;
-		// width: 1000px;
-		// height: 1000px;
 	}
 
 	.container {
@@ -709,7 +697,6 @@
 			.label-qd {
 				width: 670rpx;
 				height: 104rpx;
-				// margin-top: 160rpx;
 				margin: 98rpx auto 0;
 				background: #FFC400;
 				border-radius: 52rpx;
@@ -724,6 +711,16 @@
 				align-items: center;
 				flex-grow: 0;
 				flex-shrink: 0;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
 			}
 
 			.view-sjqy {

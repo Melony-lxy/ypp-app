@@ -29,7 +29,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="tabIndex==0">
+			<!-- <view class="view-input-box" v-if="tabIndex==0">
 				<view class="view-little-input-box">
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
@@ -45,7 +45,7 @@
 				<view class="view-little-input-box">
 					<input :placeholder="legalCertEndDate" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
-			</view>
+			</view> -->
 
 			<view class="view-input-box" v-if="tabIndex==1">
 				<view class="view-little-input-box">
@@ -414,9 +414,9 @@
 			params.bankCardType = '01';
 			params.cardName = legalName.value;
 			params.certNo = legalCertNo.value;
-			params.certValidityType = legalCertEndDate.value === '长期' ? '1' : '0';
-			params.certBeginDate = legalCertBeginDate.value;
-			params.certEndDate = legalCertEndDate.value === '长期' ? '' : legalCertEndDate.value;
+			// params.certValidityType = legalCertEndDate.value === '长期' ? '1' : '0';
+			// params.certBeginDate = legalCertBeginDate.value;
+			// params.certEndDate = legalCertEndDate.value === '长期' ? '' : legalCertEndDate.value;
 		} else if (tabIndex.value === 1) {
 			// 非法人银行卡
 			params.bankCardType = '02';
@@ -428,19 +428,19 @@
 				toast('请输入持卡人身份证号码');
 				return;
 			}
-			if (!date.value) {
-				toast('请选择证件有效期起始日');
-				return;
-			}
-			if (idLicenseYxlx.value === 0 && !date2.value) {
-				toast('请选择证件有效期截止日');
-				return;
-			}
+			// if (!date.value) {
+			// 	toast('请选择证件有效期起始日');
+			// 	return;
+			// }
+			// if (idLicenseYxlx.value === 0 && !date2.value) {
+			// 	toast('请选择证件有效期截止日');
+			// 	return;
+			// }
 			params.cardName = otherName.value;
 			params.certNo = otherCertNo.value;
-			params.certValidityType = idLicenseYxlx.value === 1 ? '1' : '0';
-			params.certBeginDate = date.value;
-			params.certEndDate = idLicenseYxlx.value === 1 ? '' : date2.value;
+			// params.certValidityType = idLicenseYxlx.value === 1 ? '1' : '0';
+			// params.certBeginDate = date.value;
+			// params.certEndDate = idLicenseYxlx.value === 1 ? '' : date2.value;
 		} else if (tabIndex.value === 2) {
 			// 企业银行卡
 			params.bankCardType = '03';
