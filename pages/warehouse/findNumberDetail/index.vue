@@ -225,6 +225,7 @@
 	const tagIds = ref([]);
 
 	const deleteNumberList = reactive(new Set());
+	const deleteOtherNumberList = reactive(new Set());
 	const saleNumberList = reactive(new Set());
 	const selectTail8List = reactive(new Set());
 	// 监听个数变化
@@ -412,11 +413,46 @@
 		numberMixedMatchPop.value = false;
 	};
 
-	const dealGe = (groupGe, boolType) => {
+	// const dealGe = (groupGe, boolType) => {
+	// 	if (groupGe.ifExist) {
+	// 		groupGe.ifSelectGe = boolType;
+	// 		if (boolType) {
+	// 			deleteNumberList.add(groupGe.number);
+	// 			if (!groupGe.ifOnsale) {
+	// 				saleNumberList.add(groupGe.number);
+	// 			}
+	// 			if (groupGe.ifAllTail8) {
+	// 				selectTail8List.add(groupGe.number);
+	// 			}
+	// 		} else {
+	// 			deleteNumberList.delete(groupGe.number);
+	// 			if (!groupGe.ifOnsale) {
+	// 				saleNumberList.delete(groupGe.number);
+	// 			}
+	// 			if (groupGe.ifAllTail8) {
+	// 				selectTail8List.delete(groupGe.number);
+	// 			}
+	// 		}
+	// 	}
+	// };
+
+	const dealGe = (groupGe, boolType, opeType) => {
 		if (groupGe.ifExist) {
-			groupGe.ifSelectGe = boolType;
 			if (boolType) {
-				deleteNumberList.add(groupGe.number);
+				if (opeType === 'ge') {
+					if (groupGe.ifSelect) {
+						deleteNumberList.add(groupGe.number);
+					} else {
+						deleteOtherNumberList.add(groupGe.number);
+					}
+				}
+				if (['quan', 'bai', 'shi'].includes(opeType)) {
+					if (groupGe.ifSelect) {
+						deleteNumberList.add(groupGe.number);
+					} else {
+						return
+					}
+				}
 				if (!groupGe.ifOnsale) {
 					saleNumberList.add(groupGe.number);
 				}
@@ -424,6 +460,7 @@
 					selectTail8List.add(groupGe.number);
 				}
 			} else {
+				deleteOtherNumberList.delete(groupGe.number);
 				deleteNumberList.delete(groupGe.number);
 				if (!groupGe.ifOnsale) {
 					saleNumberList.delete(groupGe.number);
@@ -432,6 +469,7 @@
 					selectTail8List.delete(groupGe.number);
 				}
 			}
+			groupGe.ifSelectGe = boolType;
 		}
 	};
 
@@ -444,57 +482,62 @@
 				ifQUanxuan.value = !ifQUanxuan.value;
 				banknoteNumberGroupVoList.value.forEach((groupBai) => {
 					groupBai.ifSelectBai = ifQUanxuan.value;
-					groupBai.userSelectCount = ifQUanxuan.value ? groupBai.banknoteQuantities : 0;
+					groupBai.userSelectCount = ifQUanxuan.value ? groupBai.banknoteSelectQuantities : 0;
 					groupBai.banknoteNumberTenGroupList.forEach((groupShi) => {
 						groupShi.ifSelectShi = ifQUanxuan.value;
-						groupShi.userSelectCount = ifQUanxuan.value ? groupShi.banknoteQuantities : 0;
+						groupShi.userSelectCount = ifQUanxuan.value ? groupShi.banknoteSelectQuantities : 0;
 						groupShi.numberList.forEach((groupGe) => {
-							dealGe(groupGe, ifQUanxuan.value);
+							dealGe(groupGe, ifQUanxuan.value, opeType);
 						})
 					})
 				});
 				break;
 			case 'bai':
-				if (baiVo.banknoteQuantities == 0) {
+				if (baiVo.banknoteSelectQuantities == 0) {
 					break;
 				}
 				baiVo.ifSelectBai = !baiVo.ifSelectBai;
-				baiVo.userSelectCount = baiVo.ifSelectBai ? baiVo.banknoteQuantities : 0;
+				baiVo.userSelectCount = baiVo.ifSelectBai ? baiVo.banknoteSelectQuantities : 0;
 				baiVo.banknoteNumberTenGroupList.forEach((groupShi) => {
 					groupShi.ifSelectShi = baiVo.ifSelectBai;
-					groupShi.userSelectCount = baiVo.ifSelectBai ? groupShi.banknoteQuantities : 0;
+					groupShi.userSelectCount = baiVo.ifSelectBai ? groupShi.banknoteSelectQuantities : 0;
 					groupShi.numberList.forEach((groupGe) => {
-						dealGe(groupGe, baiVo.ifSelectBai);
+						dealGe(groupGe, baiVo.ifSelectBai, opeType);
 					})
 				});
 				break;
 			case 'shi':
-				if (shiVo.banknoteQuantities == 0) {
+				if (shiVo.banknoteSelectQuantities == 0) {
 					break;
 				}
 				shiVo.ifSelectShi = !shiVo.ifSelectShi;
-				shiVo.userSelectCount = shiVo.ifSelectShi ? shiVo.banknoteQuantities : 0;
+				shiVo.userSelectCount = shiVo.ifSelectShi ? shiVo.banknoteSelectQuantities : 0;
 				shiVo.numberList.forEach((groupGe) => {
-					dealGe(groupGe, shiVo.ifSelectShi);
+					dealGe(groupGe, shiVo.ifSelectShi, opeType);
 				})
 				baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
 				break;
 			case 'ge':
-				dealGe(geVo, !geVo.ifSelectGe);
+				dealGe(geVo, !geVo.ifSelectGe, opeType);
 				if (geVo.ifExist) {
-					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe).length;
+					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe && num.ifSelect).length;
+					console.log("baiVo.banknoteNumberTenGroupList: " + JSON.stringify(baiVo.banknoteNumberTenGroupList));
 					baiVo.userSelectCount = baiVo.banknoteNumberTenGroupList.reduce((sum, groupShi) => sum + groupShi.userSelectCount, 0);
+					console.log('shiVo.userSelectCount: ', shiVo.userSelectCount);
+					console.log('shiVo.banknoteSelectQuantities: ', shiVo.banknoteSelectQuantities);
+					console.log('baiVo.userSelectCount: ', baiVo.userSelectCount);
+					console.log('baiVo.banknoteSelectQuantities: ', baiVo.banknoteSelectQuantities);
 				}
 				break;
 			default:
 				break;
 		}
-		if (shiVo.userSelectCount == shiVo.banknoteQuantities) {
+		if (shiVo.userSelectCount == shiVo.banknoteSelectQuantities) {
 			shiVo.ifSelectShi = true;
 		} else {
 			shiVo.ifSelectShi = false;
 		}
-		if (baiVo.userSelectCount == baiVo.banknoteQuantities) {
+		if (baiVo.userSelectCount == baiVo.banknoteSelectQuantities) {
 			baiVo.ifSelectBai = true;
 		} else {
 			baiVo.ifSelectBai = false;
@@ -519,7 +562,7 @@
 
 			deleteForm.value.productCategoryId = productCategoryId.value;
 			deleteForm.value.productTempId = productTempId.value;
-			deleteForm.value.numbers = [...deleteNumberList];
+			deleteForm.value.numbers = [...deleteNumberList, ...deleteOtherNumberList];
 
 			const res = await deleteStock(deleteForm.value, productCategoryId.value);
 			// console.log('res: ' + JSON.stringify(res));
@@ -600,6 +643,7 @@
 			const selectSet = new Set(group.selectedNumberList || []);
 			let firstNumber = group.firstNumber;
 			let banknoteQuantities = group.numberList.length;
+			let banknoteSelectQuantities = group.selectedNumberList.length;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
 			//已经有的号码列表
 			const ownerSet = new Set(group.numberList || []);
@@ -637,6 +681,7 @@
 				"lastNumber": group.lastNumber,
 				"eightTop": group.eightTop,
 				"banknoteQuantities": banknoteQuantities,
+				"banknoteSelectQuantities": banknoteSelectQuantities,
 				"price": group.hitPrice || 0,
 				"viewBaiGroup": viewBaiGroup,
 				"textBaiName": textBaiName,
@@ -652,8 +697,9 @@
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
 			};
-			if (banknoteQuantities > 0 && ifEdit.value && ifQUanxuan.value) {
+			if (banknoteSelectQuantities > 0 && ifEdit.value && ifQUanxuan.value) {
 				banknoteNumberGroupVo.ifSelectBai = true;
+				banknoteNumberGroupVo.userSelectCount = banknoteNumberGroupVo.banknoteSelectQuantities;
 			}
 			for (let ten = 0; ten < 10; ten++) {
 				let sliceNum2 = sliceNum1 + ten;
@@ -665,6 +711,7 @@
 					"lastNumber": 'J' + formatNumber(9, sliceNum2 * 10 + 10),
 					"nineTop": nineTop,
 					"banknoteQuantities": 0,
+					"banknoteSelectQuantities": 0,
 					"textShi": '',
 					"geBox": '',
 					"viewGe": '',
@@ -693,7 +740,10 @@
 					let ifOnsale = false;
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
-						existAllNumCount.value++;
+						if (ifSelect) {
+							banknoteNumberTen.banknoteSelectQuantities++;
+							existAllNumCount.value++;
+						}
 						ifHhpp = hhppSet.has(number);
 						ifSelfTail8 = selfTail8Set.has(number);
 						ifAllTail8 = allTail8Set.has(number);
@@ -727,7 +777,7 @@
 						"ifOnsale": ifOnsale,
 						"textGe": ''
 					}
-					if (ifExist && ifEdit.value && ifQUanxuan.value) {
+					if (ifExist && ifSelect && ifEdit.value && ifQUanxuan.value) {
 						numberVo.ifSelectGe = true;
 						deleteNumberList.add(number);
 						if (!ifOnsale) {
@@ -766,6 +816,9 @@
 				}
 				if (banknoteNumberTen.banknoteQuantities > 0 && ifEdit.value && ifQUanxuan.value) {
 					banknoteNumberTen.ifSelectShi = true;
+					if (banknoteNumberTen.banknoteSelectQuantities > 0) {
+						banknoteNumberTen.userSelectCount = banknoteNumberTen.banknoteSelectQuantities;
+					}
 				}
 				banknoteNumberTen.textShi = textShi;
 				banknoteNumberTen.geBox = geBox;
@@ -797,7 +850,6 @@
 					} else {
 
 					}
-
 
 				});
 				banknoteNumberGroupVo.banknoteNumberTenGroupList.push(banknoteNumberTen);
