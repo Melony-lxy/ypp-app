@@ -120,11 +120,13 @@
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js';
-	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf, offShelfIds, choosePaymentType } from '@/api/publish/publish.js';
+	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf, offShelfIds, choosePaymentType, refreshConsignLogin } from '@/api/publish/publish.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import orderMergePay from '@/components/orderMergePay/orderMergePay.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
+
+	const intervalLoginTimer = ref(null);
 
 	const ifEdit = ref(false);
 	const ifAllSelect = ref(false);
@@ -356,7 +358,18 @@
 		jumpUrlParams.value = `?tabId=${tabId}`;
 		console.log("tabSecondList.value: " + JSON.stringify(tabSecondList.value));
 		checkTab(tabId);
+
+		if (!intervalLoginTimer.value) {
+			intervalLoginTimer.value = setInterval(() => {
+				refreshConsignLogin();
+			}, 10 * 1000)
+		}
 	})
+	onUnload(() => {
+		if (intervalLoginTimer.value) {
+			clearInterval(intervalLoginTimer.value);
+		}
+	});
 </script>
 
 <style scoped lang="scss">

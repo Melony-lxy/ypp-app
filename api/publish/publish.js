@@ -799,6 +799,13 @@ export function consignLogin(params) {
 		params
 	})
 }
+//刷新寄售登录，延时2h
+export function refreshConsignLogin() {
+	return request({
+		url: '/publish/inventory/refreshConsignLogin',
+		method: 'post'
+	})
+}
 //选择支付类型
 export function choosePaymentType(data) {
 	return request({

@@ -46,7 +46,7 @@
 	import { onLoad, onShow, onUnload, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getConsignClosedDay } from '@/api/publish/publish.js';
+	import { getConsignClosedDay, refreshConsignLogin } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
@@ -55,6 +55,7 @@
 	const globalConfig = ref(config);
 
 	const intervalTimer = ref(null);
+	const intervalLoginTimer = ref(null);
 	const ifHide = ref(false);
 
 	const clickBack = () => {
@@ -65,7 +66,7 @@
 
 	const queryList = async (pageNo, pageSize) => {
 		try {
-			uni.showLoading({});
+			// uni.showLoading({});
 			const res = await getConsignClosedDay({});
 			if (res.code == 200) {
 				let tempList = res.data;
@@ -145,8 +146,10 @@
 				const groupedList = Array.from(map.values());
 				dataList.value = groupedList;
 			}
-		} catch (error) {} finally {
-			uni.hideLoading();
+		} catch (error) {
+
+		} finally {
+			// uni.hideLoading();
 		}
 	}
 
@@ -163,11 +166,8 @@
 		})
 	}
 
-	onLoad(() => {
-		queryList();
-	});
-
 	onShow(() => {
+		queryList();
 		ifHide.value = false;
 	})
 	onHide(() => {
@@ -177,19 +177,29 @@
 	onMounted(() => {
 		getPayChannelConfig().then(res => {
 			let refreshTime = res.data.refreshTime || 0;
-			if (refreshTime > 0) {
+			if (refreshTime > 0 && !intervalTimer.value) {
 				intervalTimer.value = setInterval(() => {
 					if (!ifHide.value) {
 						queryList();
 					}
-				}, 5 * 1000);
+				}, refreshTime * 1000);
 			}
 		})
+
+		if (!intervalLoginTimer.value) {
+			intervalLoginTimer.value = setInterval(() => {
+				refreshConsignLogin();
+			}, 10 * 1000)
+		}
+
 	});
 
 	onUnload(() => {
 		if (intervalTimer.value) {
 			clearInterval(intervalTimer.value);
+		}
+		if (intervalLoginTimer.value) {
+			clearInterval(intervalLoginTimer.value);
 		}
 	});
 </script>

@@ -164,7 +164,7 @@
 
 <script setup>
 	import { ref, reactive, onMounted } from 'vue';
-	import { onLoad, onUnload } from "@dcloudio/uni-app";
+	import { onLoad, onUnload, onShow, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
@@ -172,6 +172,7 @@
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 
 	const intervalTimer = ref(null);
+	const ifHide = ref(false);
 
 	const questionRef = ref(null);
 
@@ -718,11 +719,20 @@
 			let refreshTime = res.data.refreshTime || 0;
 			if (refreshTime > 0) {
 				intervalTimer.value = setInterval(() => {
-					queryList();
+					if (!ifHide.value) {
+						queryList();
+					}
 				}, refreshTime * 1000);
 			}
 		})
 	});
+	onShow(() => {
+		queryList();
+		ifHide.value = false;
+	})
+	onHide(() => {
+		ifHide.value = true;
+	})
 	onLoad((options) => {
 		consignCategoryId.value = options.consignCategoryId || '';
 		productName.value = options.productName || '';
@@ -732,7 +742,7 @@
 			featureList.value = objContent.features;
 		})
 		uni.$on('getDataIndex', handleDataIndexChange)
-		queryList();
+		// queryList();
 	});
 	onUnload(() => {
 		uni.$off('getDataIndex', handleDataIndexChange)
