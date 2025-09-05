@@ -97,64 +97,56 @@
 		dtask.start();
 	};
 
-
-
 	const clickImport = async () => {
 		try {
-			const platform = uni.getSystemInfoSync().platform;
-			let result;
-
-			if (platform === 'android') {
-				result = await new Promise((resolve, reject) => {
-					lemonjkFileSelect.showNativePicker({
-						pathScope: "/Download",
-						mimeType: "*/*",
-						utisType: ["public.data"],
-					}, res => {
+			const result = await new Promise((resolve, reject) => {
+				lemonjkFileSelect.showNativePicker({
+					pathScope: "/Download",
+					mimeType: "*/*",
+					utisType: ["public.data"],
+				}, res => {
+					console.log(JSON.stringify(res));
+					// 状态码:
+					// 0 成功
+					// 1 未知错误
+					// 1001 未授权文件读取权限(没有权限或权限被拒绝)
+					// 1004 用户取消了选择
+					// 206 当前加载的文件百分比进度值
+					
+					// 进度更新
+					if (res && res.code === 206) {
+						console.log(`文件加载进度: ${res.data}%`);
+						return;
+					}
+					// 成功结果
+					if (res && res.code === 0) {
 						resolve(res);
-					});
-				});
-			} else if (platform === 'ios') {
-				result = await new Promise((resolve, reject) => {
-					lemonjkFileSelect.showPicker({
-						pathScope: "/Download",
-						mimeType: "*/*",
-						utisType: ["public.data"],
-					}, res => {
-						resolve(res);
-					});
-				});
-			}
-			uni.showLoading({
-				title: '导入中...'
+					} else if (res && res.code !== 206) {
+						reject(new Error(res?.msg || `文件选择失败，错误码: ${res.code}`));
+					}
+				})
 			});
-			// console.log(result);
+			uni.showLoading({ title: '导入中...' });
+			// console.log(JSON.stringify(result));
 			const url = await uploadToCloud(result.files[0].filePath);
 			// console.log('url: ', url);
 			const res = await batchImport({ url });
 			// console.log("res: " + JSON.stringify(res));
-			uni.showToast({
-				title: res.data.message,
-				icon: 'none'
-			});
+			uni.showToast({ title: res.data.message, icon: 'none' });
 			if (res.data.templateData && res.data.templateData.length > 0) {
-
 				let objStr = encodeURIComponent(JSON.stringify(res.data));
 				uni.navigateTo({
 					url: `/pages/warehouse/addWarehouseExcel/addExcelList?objStr=${objStr}`
 				});
 			}
 		} catch (error) {
-			uni.showToast({
-				title: '文件导入失败',
-				icon: 'none'
-			});
+			console.log(error);
 		} finally {
 			uni.hideLoading();
 		}
 	};
 
-	
+
 	onLoad(() => {
 
 	})

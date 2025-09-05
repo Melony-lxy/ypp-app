@@ -38,7 +38,7 @@
 	const chat = TencentCloudChat.create({
 		SDKAppID: config.appInfo.SDKAppID,
 	});
-	chat.setLogLevel(0); // 0普通级别，日志量较多，接入时建议使用     1release 级别，SDK 输出关键信息，生产环境时建议使用
+	chat.setLogLevel(1); // 0普通级别，日志量较多，接入时建议使用     1release 级别，SDK 输出关键信息，生产环境时建议使用
 	// #ifdef APP-HARMONY 
 	// 注册腾讯云即时通信 IM 上传插件
 	chat.registerPlugin({ 'tim-upload-plugin': TIMUploadPlugin });

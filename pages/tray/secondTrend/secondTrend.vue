@@ -129,6 +129,9 @@
 		<view class="view-foot">
 			<image class="image-button" src="/static/images/hotTopic/publish_buy.png" @click="clickPublish(16,'grail_purchase')"></image>
 			<image class="image-button" src="/static/images/hotTopic/publish_sell.png" @click="clickPublish(8,'grail_sell')"></image>
+			<!-- <label class="label-red" @click="clickPublish(16,'grail_purchase')">我要买</label>
+			<label class="label-blue" @click="clickPublish(8,'grail_sell')">我要卖</label>
+			<label class="label-grey" @click="clickCancle()">撤单</label> -->
 		</view>
 	</view>
 </template>

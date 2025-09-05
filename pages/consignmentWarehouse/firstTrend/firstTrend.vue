@@ -12,7 +12,7 @@
 		</view>
 		<view class="view-paging">
 			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
-				<view class="center-style">
+				<view class="center-style" @click="clickJump(bigItem.list[0])">
 					<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
 					<view>
 						<view class="text-spmc">{{bigItem.productName}}</view>
@@ -42,16 +42,21 @@
 </template>
 
 <script setup>
-	import { ref } from 'vue';
-	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { ref, onMounted } from 'vue';
+	import { onLoad, onShow, onUnload, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getConsignClosedDay } from '@/api/publish/publish.js';
+	import { getConsignClosedDay, refreshConsignLogin } from '@/api/publish/publish.js';
+	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
 
 	import config from '@/config.js';
 	const globalConfig = ref(config);
+
+	const intervalTimer = ref(null);
+	const intervalLoginTimer = ref(null);
+	const ifHide = ref(false);
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -61,7 +66,7 @@
 
 	const queryList = async (pageNo, pageSize) => {
 		try {
-			uni.showLoading({});
+			// uni.showLoading({});
 			const res = await getConsignClosedDay({});
 			if (res.code == 200) {
 				let tempList = res.data;
@@ -141,8 +146,10 @@
 				const groupedList = Array.from(map.values());
 				dataList.value = groupedList;
 			}
-		} catch (error) {} finally {
-			uni.hideLoading();
+		} catch (error) {
+
+		} finally {
+			// uni.hideLoading();
 		}
 	}
 
@@ -161,6 +168,39 @@
 
 	onShow(() => {
 		queryList();
+		ifHide.value = false;
+	})
+	onHide(() => {
+		ifHide.value = true;
+	})
+
+	onMounted(() => {
+		getPayChannelConfig().then(res => {
+			let refreshTime = res.data.refreshTime || 0;
+			if (refreshTime > 0 && !intervalTimer.value) {
+				intervalTimer.value = setInterval(() => {
+					if (!ifHide.value) {
+						queryList();
+					}
+				}, refreshTime * 1000);
+			}
+		})
+
+		if (!intervalLoginTimer.value) {
+			intervalLoginTimer.value = setInterval(() => {
+				refreshConsignLogin();
+			}, 10 * 1000)
+		}
+
+	});
+
+	onUnload(() => {
+		if (intervalTimer.value) {
+			clearInterval(intervalTimer.value);
+		}
+		if (intervalLoginTimer.value) {
+			clearInterval(intervalLoginTimer.value);
+		}
 	});
 </script>
 

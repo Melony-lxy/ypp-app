@@ -28,7 +28,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" v-if="xuanType===0">
+				<view class="view-record-box" v-if="xuanType===0" @click="jumpRecordInDetail(item.publishId)">
 					<view style="display: flex;">
 						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
@@ -42,8 +42,7 @@
 					<image v-if="[56].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
 					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
 					<view v-if="[49,50,51,52,53,54,55].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
-						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>
-						{{textMap[item.consignStatus]}}
+						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>{{textMap[item.consignStatus]}}
 					</view>
 					<view v-if="[52].includes(item.consignStatus)" class="text-24-hour">*平台将在72小时内完成藏品的验货与入库流程</view>
 					<view v-if="[55].includes(item.consignStatus)" class="text-24-hour">*审核已完成，稍后货品会完成入库</view>
@@ -57,28 +56,30 @@
 						<label v-if="[49,50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="xuanType===1">
+				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
 					<view style="display: flex;">
 						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
-							<view class="view-grey">数量:{{item.count}}{{item.consecutiveType==2&&item.count>0?'0':''}}{{item.unit}}</view>
-							<view class="view-grey">标签:{{item.tagName}}</view>
+							<view class="view-grey" v-for="(tagVo,indexTag) in item.recordOutItemList">
+								{{tagVo.tagName}}:{{tagVo.consignCount}}{{tagVo.unit}}
+							</view>
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="[56].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
-					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
-					<image v-if="[60,61,62,63,65,66,67].includes(item.consignStatus)" class="image-left-tou" :src="imageMap[item.consignStatus]" mode="heightFix"></image>
+					<image v-if="[90].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<view v-if="[70,71,69,80,81,88,89].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
+						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>{{textMap[item.consignStatus]}}
+					</view>
 					<view v-if="[66].includes(item.consignStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime}}</view>
 					<view v-if="[63].includes(item.consignStatus)" class="text-24-hour">已发货</view>
 					<view v-if="[62].includes(item.consignStatus)" class="text-24-hour">{{item.pickupTime}}前发货</view>
 					<view v-if="[61].includes(item.consignStatus)" class="text-24-hour">已到预约时间</view>
 					<view v-if="[60].includes(item.consignStatus)" class="text-cs">预约已超时</view>
 					<view class="view-button-box">
-						<label v-if="[61,65].includes(item.consignStatus)" class="label-yellow">完成提货</label>
-						<label v-if="[63,65,67].includes(item.consignStatus)" class="label-yellow" @click="jumpLogistics">查看物流</label>
-						<label v-if="[60].includes(item.consignStatus)" class="label-white">重新预约</label>
+						<label v-if="[88].includes(item.consignStatus)" class="label-yellow" @click="customConfirmTh.open();publishId=item.publishId;">完成提货</label>
+						<label v-if="[81,88,89].includes(item.consignStatus)" class="label-white" @click="viewLogisticsTrail(item)">查看物流</label>
+						<label v-if="[69].includes(item.consignStatus)" class="label-white" @click="clickReTakeDelivery(item.productName)">重新预约</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===2">
@@ -97,25 +98,27 @@
 								<view style="margin-top: 0;" class="view-little-grey">{{item.finishTime}}</view>
 								<view :class="item.isBuyer?'view-shul-red':'view-shul-green'">数量:{{item.isBuyer?'+':'-'}}{{item.quantity}}{{item.orderUnit}}</view>
 							</view>
-							
 						</view>
 					</view>
 				</view>
 			</view>
 		</z-paging>
 
-		<self-confirm ref="customConfirmSh" title="确认收货" @sumitEvent="confirmTh">
+		<self-confirm ref="customConfirmSh" title="确认收货" @sumitEvent="confirmSh">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定收货？</view>
 		</self-confirm>
 		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="cancleAdd">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消入库？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmTh" title="确认取消" @sumitEvent="confirmTh">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定完成提货？</view>
 		</self-confirm>
 		<PayPop v-if="payHave" @close="closePayPop" :orderCode="orderCode" :price="totalPrice" :type="3" :orderPageStatus="801" />
 	</view>
 </template>
 
 <!-- 
-consignStatus
+	consignStatus
     CONSIGN_APPROVE_NO_DELIVERY(49, "待支付", "", 0),
     CONSIGN_APPROVE_NO_DELIVERY(50, "待发货", "入库未发货", 0),
     CONSIGN_DELIVERING(51, "发货中", "用户填了发货订单号后|151|251", 0),
@@ -126,14 +129,29 @@ consignStatus
     CONSIGN_IN_STORAGING(55, "入库中", "全部审核通过入库-待同步入库", 0),
     //增加入库中，将已入库-》已完成（包含全部入库，部分入库，全部退货三种情况）
     CONSIGN_IN_STORAGE(56, "已完成", "全部审核通过入库", 0),
-    CONSIGN_CANCEL(59, "已取消", "发货前取消", 0), -->
+    CONSIGN_CANCEL(59, "已取消", "发货前取消", 0), 
+-->
+
+<!-- 
+	//region 寄售-提货状态
+	//现场提货
+	CONSIGN_PICKUP_PREPARE(70, "待提货", "提交提货申请-预约现场提货", 0),
+	CONSIGN_PICKUP_TO_BE_DONE(71, "待完成", "审核通过-273-后-显示待完成", 0),
+	CONSIGN_PICKUP_NONE(69, "待预约", "提货超时-过了提货日期当天算超时-预扣提货库存退回", -1),
+	//邮寄提货
+	CONSIGN_PICKUP_TO_BE_MAILED(80, "待邮寄", "提交提货申请-邮寄提货", 0),
+	CONSIGN_PICKUP_MAILING(81, "邮寄中", "审核通过->审批人填完提货发货单->发货中174-邮寄中", 0),
+	CONSIGN_PICKUP_OUT_STOCKING(88, "系统出库中", "点击->提货已完成（现场提货｜邮寄）-", 0),
+	CONSIGN_PICKUP_TIMEOUT_COMPLETE(89, "系统出库中", "超时完成-审批通过的，过了提货时间｜发货超过N天，刷新为超时完成", -1),
+	CONSIGN_PICKUP_OUT_STOCK_COMPLETE(90, "已完成", "超时完成-审批通过的，过了提货时间｜发货超过N天，刷新为超时完成", -1),
+-->
 
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery } from '@/api/publish/publish.js';
+	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery, pickupComplete } from '@/api/publish/publish.js';
 	import { saveWarehouseOrder, storageJyOrderList } from '@/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import { toast, dealLabelInfos } from "@/utils/common";
@@ -172,7 +190,14 @@ consignStatus
 		52: '/static/images/consignmentWarehouse/left-gth.png',
 		53: '/static/images/consignmentWarehouse/left-gth.png',
 		54: '/static/images/consignmentWarehouse/left-car.png',
-		55: '/static/images/consignmentWarehouse/left-car.png'
+		55: '/static/images/consignmentWarehouse/left-car.png',
+		70: '/static/images/consignmentWarehouse/left-clock.png',
+		71: '/static/images/consignmentWarehouse/left-clock.png',
+		69: '/static/images/consignmentWarehouse/left-clock.png',
+		80: '/static/images/consignmentWarehouse/left-clock.png',
+		81: '/static/images/consignmentWarehouse/left-car.png',
+		88: '/static/images/consignmentWarehouse/left-car.png',
+		89: '/static/images/consignmentWarehouse/left-car.png'
 	});
 
 	const colorMap = ref({
@@ -182,7 +207,14 @@ consignStatus
 		52: '#FFC400',
 		53: '#FF5500',
 		54: '#FF5500',
-		55: '#FFC400'
+		55: '#FFC400',
+		70: '#FFC400',
+		71: '#FFC400',
+		69: '#FF5500',
+		80: '#FFC400',
+		81: '#FFC400',
+		88: '#FFC400',
+		89: '#FFC400'
 	});
 	const textMap = ref({
 		49: '待支付',
@@ -191,11 +223,19 @@ consignStatus
 		52: '审核中',
 		53: '部分退货',
 		54: '待退货',
-		55: '入库中'
+		55: '入库中',
+		70: '待提货',
+		71: '待完成',
+		69: '待预约',
+		80: '待邮寄',
+		81: '邮寄中',
+		88: '系统出库中',
+		89: '系统出库中'
 	});
 
 	const customConfirmSh = ref(null);
 	const customConfirmQx = ref(null);
+	const customConfirmTh = ref(null);
 	const publishId = ref('');
 
 	const checkTab = (type) => {
@@ -203,40 +243,65 @@ consignStatus
 		pagingRecord.value.reload();
 	}
 
+	const clickReTakeDelivery = (productName) => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/takeDelivery/takeDelivery?productName=${productName}`
+		})
+	}
+
 	const viewLogisticsTrail = (item) => {
 		let trackingCompany = '';
-		let trackingNumbers = item.trackingNumbers;
-		let toAddress = item.toAddress;
-		let phone = item.phone;
+		let trackingNumbers = item.trackingNumbers || '';
+		let toAddress = item.toAddress || '';
+		let phone = item.phone || '';
 		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
 		uni.navigateTo({ url })
 	}
 
 	const jumpWantFahuo = (item) => {
 		let objStr = encodeURIComponent(JSON.stringify(item))
-		uni.redirectTo({
+		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/wantDeliverGoods/wantDeliverGoods?objStr=${objStr}`
 		})
 	}
-	const cancleAdd = () => {
-		uni.showLoading({ title: '取消中' })
-		cancelConsignDelivery({ publishId: publishId.value }).then(res => {
+
+	const cancleAdd = async () => {
+		try {
+			uni.showLoading({ title: '取消中' })
+			const res = await cancelConsignDelivery({ publishId: publishId.value });
 			pagingRecord.value.reload();
 			customConfirmQx.value.close();
-		}).finally(res => {
+		} catch (error) {
+			console.error('取消入库失败:', error);
+		} finally {
 			uni.hideLoading();
-		})
-
+		}
 	}
-	const confirmTh = () => {
-		uni.showLoading({ title: '确认中' })
-		confirmReturnDelivery({ publishId: publishId.value }).then(res => {
+
+	const confirmSh = async () => {
+		try {
+			uni.showLoading({ title: '确认中' })
+			const res = await confirmReturnDelivery({ publishId: publishId.value });
 			pagingRecord.value.reload();
 			customConfirmSh.value.close();
-		}).finally(res => {
+		} catch (error) {
+			console.error('确认收货失败:', error);
+		} finally {
 			uni.hideLoading();
-		})
+		}
+	}
 
+	const confirmTh = async () => {
+		try {
+			uni.showLoading({ title: '确认中' })
+			const res = await pickupComplete({ publishId: publishId.value });
+			pagingRecord.value.reload();
+			customConfirmSh.value.close();
+		} catch (error) {
+			console.error('完成提货失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
 	}
 
 	const jumpRecordInDetail = (id) => {
@@ -245,34 +310,38 @@ consignStatus
 		// })
 	}
 	const jumpRecordOutDetail = (id) => {
-		uni.navigateTo({
-			url: `/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?publishId=${id}`
-		})
+		// uni.navigateTo({
+		// 	url: `/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?publishId=${id}`
+		// })
 	}
 
-	const queryList = (pageNo, pageSize) => {
-		if (xuanType.value == 0) {
-			consignRecordIn().then(res => {
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			if (xuanType.value == 0) {
+				const res = await consignRecordIn();
 				let recordInList = res.data.recordInList || [];
 				recordInList.forEach(p => {
 					let recordInItemList = p.recordInItemList || [];
 					p.firstItemImageUrl = recordInItemList[0].firstItemImageUrl;
 					p.productName = recordInItemList[0].productName;
-
 				})
 				pagingRecord.value.completeByNoMore(recordInList, true);
-			}).catch(res => {
-				pagingRecord.value.complete(false);
-			});
-		} else if (xuanType.value == 1) {
-			pagingRecord.value.completeByNoMore([], true);
-		} else if (xuanType.value == 2) {
-			storageJyOrderList({ productId: productCategoryId.value, pageNum: pageNo, pageSize: pageSize }).then(res => {
+			} else if (xuanType.value == 1) {
+				const res = await consignRecordOut();
+				let recordOutList = res.data.recordOutList || [];
+				recordOutList.forEach(p => {
+					let recordOutItemList = p.recordOutItemList || [];
+					p.firstItemImageUrl = recordOutItemList[0].firstItemImageUrl;
+					p.productName = recordOutItemList[0].productName;
+				})
+				pagingRecord.value.completeByNoMore(recordOutList, true);
+			} else if (xuanType.value == 2) {
+				const res = await storageJyOrderList({ productId: productCategoryId.value, pageNum: pageNo, pageSize: pageSize });
 				pagingRecord.value.completeByNoMore(res.data.rows, !res.data.hasNext);
-			}).catch(res => {
-				pagingRecord.value.complete(false);
-			});
-			pagingRecord.value.completeByNoMore([], true);
+			}
+		} catch (error) {
+			console.error('查询列表失败:', error);
+			pagingRecord.value.complete(false);
 		}
 	}
 
@@ -281,6 +350,7 @@ consignStatus
 	}
 	onLoad((options) => {
 		productCategoryId.value = options.productCategoryId || ''
+		xuanType.value = Number(options.xuanType) || 0;
 	})
 </script>
 
@@ -497,6 +567,7 @@ consignStatus
 					display: flex;
 					flex-direction: row-reverse;
 					column-gap: 24rpx;
+					margin-top: 10rpx;
 
 					.label-yellow {
 						padding: 14rpx 28rpx;

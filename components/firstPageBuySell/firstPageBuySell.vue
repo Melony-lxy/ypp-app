@@ -39,28 +39,21 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
 				<view class="view-js-pan" @click="openPassword()">
-					<view class="text-jssc">寄售商城</view>
+					<view class="text-jssc">链上商城</view>
 					<view class="view-hrkq center-style">
-						<text class="text-hrkq">专业寄售｜安心托付</text>
+						<text class="text-hrkq">全程可溯｜真品保障</text>
 					</view>
-					<view class="text-lyts">交易便捷 · 正品保障 · 品相严审</view>
-					<view class="view-trend-box">
-						<view v-for="(item,index) in consignDayKList" class="center-style">
-							<view class="view-js-pz">
-								<image class="image-gjbz" :src="item.imageUrl" mode="aspectFit"></image>
-								<view class="text-bq-tou">{{item?.productName}}</view>
-							</view>
-							<image class="image-line" src="/static/images/firstIndex/straight_line.png"></image>
-						</view>
-						<view class="view-ckqb">
-							<view class="text-ckqb">查看全部</view>
-							<image src="/static/images/firstIndex/you_jiantou.png" class="image-you"></image>
-						</view>
-						<view class="view-line-box">
-							<view class="view-up-yuan"></view>
-							<view class="view-line"></view>
-							<view class="view-down-yuan"></view>
-						</view>
+					<view class="text-lyts">独一无二 · 链上确权</view>
+					<view class="between-style">
+						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000001.png" />
+						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
+							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
+								<view :class="currentLianIndex==indexSwiper?'view-js-pz-selected':'view-js-pz'">
+									<image class="image-gjbz" :src="itemSwiper?.imageUrl" mode="aspectFit"></image>
+									<view class="text-bq-tou">{{itemSwiper?.productName}}</view>
+								</view>
+							</swiper-item>
+						</swiper>
 					</view>
 				</view>
 				<view class="between-style" style="margin-top: 20rpx;">
@@ -113,60 +106,60 @@
 					<view class="view-time">{{item.timeSpan}}</view>
 				</view>
 			</view>
-			<!-- <template v-if="props.selfTabIndex == 0||props.selfTabIndex == 1"> -->
 			<view class="view-pb-cs" v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
 				<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
 					<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
-						<view class="view-image-cj">
-							<image class="image-sp-ge" :src="item?.image" mode="widthFix" @load="loadMethod" />
-						</view>
-						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-						<view class="text-box" v-if="props.selfTabIndex == 0">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
+						<view class="view-sp-box" v-if="item&&item.image">
+							<view class="view-image-cj">
+								<image class="image-sp-ge" :src="item?.image" mode="widthFix" @load="loadMethod" />
 							</view>
-							<view class="detail-row">
-								<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-								<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
+							<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+							<view class="text-box" v-if="props.selfTabIndex == 0">
+								<view class="text-productname">{{ item.productName }}</view>
+								<view class="guarantee-row">
+									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+									<view class="text-desc">{{ item.descriptionDetails }}</view>
+								</view>
+								<view class="detail-row">
+									<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
+									<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
+								</view>
+								<view class="price-total-row">
+									<text class="text-yang">¥</text>
+									<text>{{ item.totalSellingPrice }}</text>
+								</view>
 							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalSellingPrice }}</text>
+							<view class="text-box" v-if="props.selfTabIndex == 1">
+								<view class="text-productname">{{ item.productName }}</view>
+								<view class="guarantee-row">
+									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+									<view class="text-desc">{{ item.descriptionDetails }}</view>
+								</view>
+								<view class="detail-row">
+									<text>单价:{{ item.transactionUnitPrice }}</text>
+									<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
+								</view>
+								<view class="price-total-row">
+									<text class="text-yang">¥</text>
+									<text>{{ item.totalPrice }}</text>
+								</view>
 							</view>
-						</view>
-						<view class="text-box" v-if="props.selfTabIndex == 1">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
+							<view class="view-tag-box" v-if="item.labelInfos">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
 							</view>
-							<view class="detail-row">
-								<text>单价:{{ item.transactionUnitPrice }}</text>
-								<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
+							<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
+								<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
 							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalPrice }}</text>
+							<view class=" view-user-row">
+								<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
+								<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
 							</view>
-						</view>
-						<view class="view-tag-box" v-if="item.labelInfos">
-							<view class="text-tag-zx" v-for="(tag,tagIndex) in item.labelInfos">{{tag.name}}</view>
-						</view>
-						<view class="view-tag-box" v-if="item.publishPackageItemDTOList&&item.publishPackageItemDTOList.length>0">
-							<view class="text-tag-zx" v-for="(tag,tagIndex) in item.publishPackageItemDTOList">{{ tag.bankNoteNumberTags || tag.noteNumberTags || tag.tagName || tag.horizontalTagName||'' }}</view>
-						</view>
-						<view class=" view-user-row">
-							<image class="ima-avatar" :src="item.avatar||'/static/images/profile.png'"></image>
-							<text class="text-nc">{{item.nickName||'暂无待定'}}</text>
 						</view>
 					</view>
 				</view>
 			</view>
-			<!-- </template> -->
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
@@ -394,14 +387,13 @@
 	}
 
 
-
-
 	//问候语
 	const helloStr = ref('');
 
 	//寄售仓库
 	const ifPassword = ref(false);
 	const consignDayKList = ref([]);
+	const currentLianIndex = ref(0);
 	const openPassword = () => {
 		if (!ifLogin.value) {
 			toast('请先登录');
@@ -413,6 +405,9 @@
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/firstTrend/firstTrend'
 		})
+	}
+	const animationfinishMethod = (e) => {
+		currentLianIndex.value = e.detail.current;
 	}
 
 	//金刚页
@@ -591,14 +586,13 @@
 			ifFirstOnload.value = false;
 		}
 	});
-
 	const setCanTop = () => {
 		if (ifCanTop.value) {
 			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
 		} else {
 			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
 		}
-	}
+	};
 	defineExpose({ setCanTop })
 </script>
 
@@ -769,20 +763,6 @@
 					font-size: 30rpx;
 					color: #17171A;
 					line-height: 30rpx;
-					position: relative;
-					z-index: 1;
-
-					&::before {
-						content: '';
-						width: 134rpx;
-						height: 12rpx;
-						background: linear-gradient(270deg, #FFF8DF 0%, #FFC400 100%);
-						border-radius: 6rpx;
-						position: absolute;
-						bottom: 0;
-						left: 0;
-						z-index: -1;
-					}
 				}
 
 				.text-lyts {
@@ -790,112 +770,115 @@
 					font-size: 24rpx;
 					color: #9DA2A9;
 					line-height: 24rpx;
-					margin-top: 20rpx;
+					margin-top: 16rpx;
 				}
 
-				.view-trend-box {
-					width: 646rpx;
+				.image-lian {
+					width: 276rpx;
 					height: 156rpx;
-					padding: 16rpx;
-					border-radius: 6rpx;
-					background: #FEF8EA;
+					border-radius: 12rpx;
+				}
 
-					margin-top: 16rpx;
-					position: relative;
-					display: flex;
-					overflow-x: hidden;
-					position: relative;
+				.swiper-js-box {
+					width: 340rpx;
+					height: 180rpx;
 
-					.view-js-pz {
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-						justify-content: space-between;
-						width: 148rpx;
-
-						.text-bq-tou {
-							margin-top: 10rpx;
-							font-weight: 400;
-							font-size: 26rpx;
-							color: #2C2E3A;
-							line-height: 26rpx;
-							white-space: nowrap;
-							overflow: hidden;
-							text-overflow: ellipsis;
-							width: 148rpx;
-							word-break: break-all;
+					::v-deep {
+						.uni-swiper-dot {
+							width: 16rpx;
+							height: 4rpx;
+							border-radius: 4rpx;
 						}
 
-						.image-gjbz {
-							width: 148rpx;
-							height: 84rpx;
+						.uni-swiper-dots-horizontal {
+							bottom: 0px;
 						}
 					}
 
-					.image-line {
-						width: 2rpx;
-						height: 132rpx;
-						margin: 0 20rpx;
-					}
 
-					.view-ckqb {
-						width: 150rpx;
-						height: 156rpx;
+					.swiper-item-js {
+						width: 200rpx;
+						height: 170rpx;
 						display: flex;
-						flex-direction: column;
 						align-items: center;
-						padding-top: 56rpx;
-						background: #FEF8EA;
-						position: absolute;
-						top: 0;
-						right: 0;
+						justify-content: center;
+						border-radius: 12rpx;
+						position: relative;
 
-						.text-ckqb {
-							font-weight: 400;
-							font-size: 26rpx;
-							color: #B6802B;
-						}
-
-						.image-you {
-							width: 22rpx;
-							height: 24rpx;
-							margin-top: 10rpx;
-						}
-					}
-
-					.view-line-box {
-						width: 20rpx;
-						height: 156rpx;
-						position: absolute;
-						top: 0;
-						right: 130rpx;
-						display: flex;
-						flex-direction: column;
-						align-items: center;
-
-						.view-up-yuan {
-							width: 20rpx;
-							height: 20rpx;
-							margin-top: -14rpx;
+						.view-js-pz {
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							justify-content: space-between;
 							background: #FFFFFF;
-							border-radius: 100%;
+							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
+							border-radius: 12rpx;
+							width: 168rpx;
+							height: 132rpx;
+							transition: all 0.3s ease-in-out;
+							transform: scale(1);
+
+							view {
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #ABABAB;
+								line-height: 24rpx;
+								white-space: nowrap;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-all;
+								width: 168rpx;
+								padding: 8rpx 16rpx;
+								background: #F5F5F5;
+								transition: all 0.3s ease-in-out;
+							}
+
+							image {
+								width: 100rpx;
+								height: 76rpx;
+								margin-top: 8rpx;
+								transition: all 0.3s ease-in-out;
+							}
 						}
 
-						.view-line {
-							flex: 1;
-							width: 1rpx;
-							// border: 1rpx dashed #F1E0B7;
-						}
-
-						.view-down-yuan {
-							width: 20rpx;
-							height: 20rpx;
-							margin-bottom: -14rpx;
+						.view-js-pz-selected {
+							// flex-grow: 0;
+							// flex-shrink: 0;
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							justify-content: space-between;
+							width: 168rpx;
+							height: 156rpx;
 							background: #FFFFFF;
-							border-radius: 100%;
+							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
+							border-radius: 12rpx;
+							transition: all 0.3s ease-in-out;
+							transform: scale(1.1);
+
+							view {
+								font-weight: 400;
+								font-size: 26rpx;
+								color: #2C2E3A;
+								line-height: 26rpx;
+								white-space: nowrap;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								word-break: break-all;
+								width: 168rpx;
+								padding: 8rpx 16rpx;
+								background: #F5F5F5;
+								transition: all 0.3s ease-in-out;
+							}
+
+							image {
+								width: 100rpx;
+								height: 84rpx;
+								margin-top: 16rpx;
+								transition: all 0.3s ease-in-out;
+							}
 						}
 					}
-
 				}
 			}
 

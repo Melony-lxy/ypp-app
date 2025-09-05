@@ -54,6 +54,14 @@ export function offShelf(publishOrderId) {
 		method: 'post',
 	})
 }
+//下架
+export function offShelfIds(data) {
+	return request({
+		url: '/publish/publish-order/offShelfIds',
+		method: 'post',
+		data
+	})
+}
 //删除
 export function deleteShelf(publishOrderId) {
 	return request({
@@ -648,7 +656,117 @@ export function auditRefuse(data) {
 		data
 	})
 }
+//提货-----------------------------------------------------------------
+// 去提货
+export function toPickup(params) {
+	return request({
+		url: '/publish/inventory/toPickup',
+		method: 'post',
+		params
+	})
+}
+// 提货
+export function pickup(data) {
+	return request({
+		url: '/publish/inventory/pickup',
+		method: 'post',
+		data
+	})
+}
+// 提货完成
+export function pickupComplete(data) {
+	return request({
+		url: '/publish/inventory/pickupComplete',
+		method: 'post',
+		data
+	})
+}
 
+// approveList列表
+export function pickupApproveList(params) {
+	return request({
+		url: '/publish/consignManager/pickupApproveList',
+		method: 'post',
+		params
+	})
+}
+
+// pickupAuditList列表
+export function pickupAuditList(params) {
+	return request({
+		url: '/publish/consignManager/pickupAuditList',
+		method: 'post',
+		params
+	})
+}
+
+// 提货审批详情
+export function pickupApproveDetail(params) {
+	return request({
+		url: '/publish/consignManager/pickupApproveDetail',
+		method: 'post',
+		params
+	})
+}
+
+//开始审批
+export function pickupBeginApprove(params) {
+	return request({
+		url: '/publish/consignManager/pickupBeginApprove',
+		method: 'post',
+		params
+	})
+}
+//提交审批
+export function pickupApproveSubmit(data) {
+	return request({
+		url: '/publish/consignManager/pickupApproveSubmit',
+		method: 'post',
+		data
+	})
+}
+//重新审批
+export function pickupRenewApprove(data) {
+	return request({
+		url: '/publish/consignManager/pickupRenewApprove',
+		method: 'post',
+		data
+	})
+}
+
+// 去发货
+export function pickupToDelivery(params) {
+	return request({
+		url: '/publish/consignManager/pickupToDelivery',
+		method: 'post',
+		params
+	})
+}
+
+//提货发货提交
+export function pickupDeliverySubmit(data) {
+	return request({
+		url: '/publish/consignManager/pickupDeliverySubmit',
+		method: 'post',
+		data
+	})
+}
+//同意出库
+export function pickupAuditAgree(data) {
+	return request({
+		url: '/publish/consignManager/pickupAuditAgree',
+		method: 'post',
+		data
+	})
+}
+//拒绝出库
+export function pickupAuditRefuse(data) {
+	return request({
+		url: '/publish/consignManager/pickupAuditRefuse',
+		method: 'post',
+		data
+	})
+}
 
 //判断是否登陆
 export function hasLogin() {
@@ -679,6 +797,13 @@ export function consignLogin(params) {
 		url: '/publish/inventory/consignLogin',
 		method: 'post',
 		params
+	})
+}
+//刷新寄售登录，延时2h
+export function refreshConsignLogin() {
+	return request({
+		url: '/publish/inventory/refreshConsignLogin',
+		method: 'post'
 	})
 }
 //选择支付类型

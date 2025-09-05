@@ -11,6 +11,7 @@
 			<text v-if="opType==1" class="middle-text-num">实际删除数量 {{recordObj.count}}</text>
 			<text class="middle-text-time">{{recordObj.opDateTime}}</text>
 			<view v-if="opType!=2" class="middle-text-bz">备注：{{recordObj.remark}}</view>
+			<view v-if="recordObj.repeatDesc" class="text-repeat-desc">{{recordObj.repeatDesc||''}}</view>
 		</view>
 		<view class="view-ppcg" v-if="recordObj.matchSuccessList&&recordObj.matchSuccessList.length>0">
 			<text class="text-ppcg-mc">匹配成功冠号</text>
@@ -461,6 +462,14 @@
 				line-height: 28rpx;
 				display: block;
 				margin: 28rpx 0 0 28rpx;
+			}
+			
+			.text-repeat-desc{
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #BF7D2B;
+				line-height: 36rpx;
+				margin: 18rpx 0 0 28rpx;
 			}
 		}
 

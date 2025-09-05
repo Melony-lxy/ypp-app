@@ -26,7 +26,8 @@
 				<!-- 出售 -->
 				<view class="view-record-box" v-if="tabCode===0">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
+						<image v-if="ifEdit" class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
@@ -44,7 +45,8 @@
 				<!-- 求购 -->
 				<view class="view-record-box" v-if="tabCode===2">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
+						<image v-if="ifEdit" class="image-quan" :src="`/static/images/login/${publishIds.has(item.id)?'yellow_quan_dui':'grey_quan'}.png`"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="view-black">{{item.productName}}</view>
 							<view class="view-grey">{{dealLabelInfos(item.labelInfos)}}</view>
@@ -73,7 +75,7 @@
 				<!-- 下架 -->
 				<view class="view-record-box" v-if="tabCode===1">
 					<view style="display: flex;" @click="getDetailUrl(item)">
-						<image class="image-ls" :src="item.pictureDetails" mode="widthFix"></image>
+						<image class="image-ls" :src="item.pictureDetails" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;flex: 1;">
 							<view class="center-style">
 								<view class="view-black">{{item.productName}}</view>
@@ -91,9 +93,21 @@
 				</view>
 			</view>
 		</z-paging>
+		<view class="view-foot" v-if="ifEdit">
+			<view class="between-style">
+				<view class="center-style" @click="selectAll">
+					<image class="image-qx" :src="`/static/images/login/${ifAllSelect?'yellow_quan_dui':'grey_quan'}.png`"></image>
+					<view class="text-qx">全选</view>
+				</view>
+				<button :disabled="Boolean(!publishIds||publishIds.size===0)" class="label-cs" @click="clickOffShelfIds">撤单</button>
+			</view>
+		</view>
 		<!-- 撤单 确认-->
 		<custom-confirm ref="confirmPopDom" title="撤单" @sumitEvent="offShelfHandle">
 			<view style="text-align: center;">是否确定撤单该产品？</view>
+		</custom-confirm>
+		<custom-confirm ref="confirmPopIdsDom" title="撤单" @sumitEvent="offShelfsHandle">
+			<view style="text-align: center;">是否确定撤单这些产品？</view>
 		</custom-confirm>
 		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="802" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
@@ -101,18 +115,25 @@
 </template>
 
 <script setup>
-	import { ref, computed, onMounted } from 'vue';
+	import { ref, computed, onMounted, reactive, watch } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { getUnitByNumType, diffTime, dealLabelInfos } from '@/utils/common.js';
-	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf, choosePaymentType } from '@/api/publish/publish.js';
+	import { grailPage, getOffShelfGrailPage, salesGrailPage, offShelf, offShelfIds, choosePaymentType, refreshConsignLogin } from '@/api/publish/publish.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import orderMergePay from '@/components/orderMergePay/orderMergePay.vue';
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 
+	const intervalLoginTimer = ref(null);
 
+	const ifEdit = ref(false);
+	const ifAllSelect = ref(false);
+	const publishIds = reactive(new Set());
+	const consignCategoryId = ref('');
+
+	const confirmPopIdsDom = ref(null)
 	const confirmPopDom = ref(null)
 	const currentId = ref('')
 
@@ -169,6 +190,21 @@
 		}, 700)
 	}
 
+	//下架
+	const offShelfsHandle = async () => {
+		uni.showLoading({ title: '', mask: true })
+		const res = await offShelfIds({ publishIds: [...publishIds] })
+		confirmPopDom.value.close()
+		if (res.code !== 200) return
+		uni.showToast({
+			title: '下架成功',
+			duration: 2000
+		})
+		setTimeout(() => {
+			pagingPublish.value.reload()
+		}, 700)
+	}
+
 	const ifPayDou = ref(false);
 	const goPatMargin = async (publishOrderId, marginAmount) => {
 		try {
@@ -208,7 +244,44 @@
 		}
 	}
 
+	watch(
+		() => publishIds.size,
+		(newSize) => {
+			// 如果两个长度都为0，说明没有数据，全选状态应该为false
+			if (dataList.value.length === 0) {
+				ifAllSelect.value = false;
+			} else if (newSize === dataList.value.length) {
+				ifAllSelect.value = true;
+			} else {
+				ifAllSelect.value = false;
+			}
+		}, { immediate: true }
+	);
+	const clickOffShelfIds = () => {
+		confirmPopIdsDom.value.open();
+		console.log("publishIds: " + JSON.stringify([...publishIds]));
+	}
+	const selectAll = () => {
+		if (!dataList.value || dataList.value.length === 0) return
+		let oldSize = dataList.value.length;
+		let newSize = publishIds.size;
+		if (oldSize > newSize) {
+			dataList.value.forEach(item => publishIds.add(item.id));
+			// ifAllSelect.value = true;
+		} else {
+			publishIds.clear();
+			// ifAllSelect.value = false;
+		}
+	}
 	const getDetailUrl = (item) => {
+		if (ifEdit.value) {
+			if (publishIds.has(item.id)) {
+				publishIds.delete(item.id);
+			} else {
+				publishIds.add(item.id);
+			}
+			return
+		}
 		let url = '';
 		if (item.orderType === 9) {
 			url = `/pages/publish/goodsDetail/index?id=${item.id}`;
@@ -233,7 +306,13 @@
 		} else if (tabCode.value == 1) { //下架
 			tabSecondList.value = [{ name: '全部', code: '' }, { name: '出售撤单', code: 9 }, { name: '求购撤单', code: 18 }];
 		}
-		pagingPublish.value.reload();
+		if (ifEdit.value) {
+			publishIds.clear();
+			ifAllSelect.value = false;
+		}
+		if (pagingPublish.value) {
+			pagingPublish.value.reload();
+		}
 	}
 	const checkSecondTab = (index) => {
 		if (tabSecondCode.value === index) return
@@ -245,6 +324,9 @@
 			pageNum: pageNo,
 			pageSize: pageSize,
 			isConsign: true
+		}
+		if (consignCategoryId.value) {
+			params.consignCategoryId = consignCategoryId.value;
 		}
 		let _ajaxUrl = ''
 		if (tabCode.value == 0) {
@@ -268,10 +350,26 @@
 	}
 	onLoad((e) => {
 		let tabId = e.tabId * 1 || 0
+		if (e.consignCategoryId) {
+			consignCategoryId.value = e.consignCategoryId;
+			ifEdit.value = true;
+			tabList.value.splice(2, 1);
+		}
 		jumpUrlParams.value = `?tabId=${tabId}`;
 		console.log("tabSecondList.value: " + JSON.stringify(tabSecondList.value));
 		checkTab(tabId);
+
+		if (!intervalLoginTimer.value) {
+			intervalLoginTimer.value = setInterval(() => {
+				refreshConsignLogin();
+			}, 10 * 1000)
+		}
 	})
+	onUnload(() => {
+		if (intervalLoginTimer.value) {
+			clearInterval(intervalLoginTimer.value);
+		}
+	});
 </script>
 
 <style scoped lang="scss">
@@ -435,6 +533,12 @@
 				margin-top: 20rpx;
 				position: relative;
 
+				.image-quan {
+					width: 32rpx;
+					height: 32rpx;
+					margin: auto 20rpx auto 0;
+				}
+
 				.image-ls {
 					width: 160rpx;
 					height: 160rpx;
@@ -527,6 +631,52 @@
 					}
 				}
 
+			}
+		}
+
+		.view-foot {
+			width: 100vw;
+			height: 172rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			padding: 26rpx 28rpx 0;
+
+			.image-qx {
+				width: 32rpx;
+				height: 32rpx;
+				margin-right: 16rpx;
+			}
+
+			.text-qx {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #141C20;
+				line-height: 28rpx;
+			}
+
+			.label-cs {
+				width: 200rpx;
+				height: 80rpx;
+				background: #FFC400;
+				border-radius: 40rpx;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin: 0;
+
+				&:after {
+					display: none;
+				}
+			}
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
 			}
 		}
 	}

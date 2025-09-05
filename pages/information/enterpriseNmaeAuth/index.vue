@@ -79,7 +79,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box">
+			<!-- <view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">证照有效期类型</text>
@@ -116,7 +116,7 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
 			<view class="view-input-box" @click="clickAreaOpen">
 				<view class="view-little-input-box">
@@ -145,17 +145,17 @@
 					<text class="text-xing">*</text>
 					<text class="text-zdm">请拍摄并上传身份证</text>
 				</view>
-				<view class="between-style" style="margin-top: 20rpx;">
+				<view class="center-style" style="margin-top: 20rpx; justify-content: center;">
 					<view class="rx-big-view" @click="clickJumpIdcard(1)">
 						<image :src="picPortrait" style="height: 174rpx;" mode="heightFix" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">人像面</text></view>
 					</view>
-					<view class="rx-big-view" @click="clickJumpIdcard(2)">
+					<!-- <view class="rx-big-view" @click="clickJumpIdcard(2)">
 						<image :src="picNation" style="height: 174rpx;" mode="heightFix" />
 						<image class="image-camera" src="/static/images/idcard/camera.png"></image>
 						<view class="view-scts">点击上传&nbsp;&nbsp;<text class="text-sc-yellow">国徽面</text></view>
-					</view>
+					</view> -->
 				</view>
 				<view class="text-psxz" style="margin-top: 26rpx;">
 					拍摄须知
@@ -213,7 +213,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box">
+			<!-- <view class="view-input-box">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">法人证件有效期类型</text>
@@ -250,7 +250,7 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
 			<view class="view-input-box">
 				<view class="view-little-input-box">
@@ -428,14 +428,14 @@
 			const validations = [
 				{ value: regName.value, message: '请输入企业名称' },
 				{ value: licenseCode.value, message: '请输入营业执照编号' },
-				{ value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
-				{ value: licenseValidityType.value == 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
+				// { value: licenseBeginDate.value, message: '请选择证照有效期起始日' },
+				// { value: licenseValidityType.value == 1 || licenseEndDate.value, message: '请选择证照有效期截止日' },
 				{ value: areaAll.value, message: '请选择注册地址' },
 				{ value: regDetail.value, message: '请输入注册地址详细信息' },
 				{ value: legalName.value, message: '请输入法人姓名' },
 				{ value: legalCertNo.value, message: '请输入法人身份证号码' },
-				{ value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
-				{ value: legalCertValidityType.value == 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
+				// { value: legalCertBeginDate.value, message: '请选择法人证件有效期起始日' },
+				// { value: legalCertValidityType.value == 1 || legalCertEndDate.value, message: '请选择法人证件有效期截止日' },
 				{ value: contactName.value, message: '请输入联系人姓名' },
 			];
 
@@ -451,9 +451,9 @@
 			let params = {
 				regName: regName.value,
 				licenseCode: licenseCode.value,
-				licenseValidityType: licenseValidityType.value,
-				licenseBeginDate: licenseBeginDate.value,
-				licenseEndDate: licenseValidityType.value == 1 ? '' : licenseEndDate.value,
+				// licenseValidityType: licenseValidityType.value,
+				// licenseBeginDate: licenseBeginDate.value,
+				// licenseEndDate: licenseValidityType.value == 1 ? '' : licenseEndDate.value,
 				regProvId: shengCode.value,
 				regAreaId: shiCode.value,
 				regDistrictId: quCode.value,
@@ -463,9 +463,9 @@
 				regDetail: regDetail.value,
 				legalName: legalName.value,
 				legalCertNo: legalCertNo.value,
-				legalCertValidityType: legalCertValidityType.value,
-				legalCertBeginDate: legalCertBeginDate.value,
-				legalCertEndDate: legalCertValidityType.value == 1 ? '' : legalCertEndDate.value,
+				// legalCertValidityType: legalCertValidityType.value,
+				// legalCertBeginDate: legalCertBeginDate.value,
+				// legalCertEndDate: legalCertValidityType.value == 1 ? '' : legalCertEndDate.value,
 				contactName: contactName.value,
 				contactMobile: phonenumber.value,
 				backSideIDUrl: backSideIDUrl.value,
@@ -749,7 +749,7 @@
 
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
-		console.log("systemInfo:", JSON.stringify(systemInfo));
+		// console.log("systemInfo:", JSON.stringify(systemInfo));
 		screenWidth.value = systemInfo.screenWidth;
 		screenHeight.value = systemInfo.screenHeight;
 		platform.value = systemInfo.platform;

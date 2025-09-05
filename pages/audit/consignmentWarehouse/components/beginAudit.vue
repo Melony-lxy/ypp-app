@@ -14,14 +14,14 @@
 								<view class="text-grey">标签:</view>
 								<view class="text-black">{{item.tagName}}</view>
 								<view class="text-grey" style="margin-left: 44rpx;">总数量:</view>
-								<view class="text-black">{{item.count}}{{item.consecutiveType==2&&item.count>0?'0':''}}{{item.unit}}</view>
+								<view class="text-black">{{item.count}}{{item.unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 32rpx;">
 								<view class="shu-center-style">
 									<view class="center-style text-yellow">合格数量</view>
 									<view class="view-shu-add">
 										<image :src="`/static/images/consignmentWarehouse/subtract${item.approveQualifiedCount==0?'-none':''}.png`" @click="clickSubtract(item,true)"></image>
-										<view>{{item.approveQualifiedCount}}{{item.consecutiveType==2&&item.approveQualifiedCount>0?'0':''}}</view>
+										<view>{{item.approveQualifiedCount}}</view>
 										<image :src="`/static/images/consignmentWarehouse/add.png`" @click="clickAdd(item,true)"></image>
 									</view>
 								</view>
@@ -29,7 +29,7 @@
 									<view class="center-style text-yellow">不合格数量</view>
 									<view class="view-shu-add">
 										<image :src="`/static/images/consignmentWarehouse/subtract${item.approveNoQualifiedCount==0?'-none':''}.png`" @click="clickSubtract(item,false)"></image>
-										<view>{{item.approveNoQualifiedCount}}{{item.consecutiveType==2&&item.approveNoQualifiedCount>0?'0':''}}</view>
+										<view>{{item.approveNoQualifiedCount}}</view>
 										<image :src="`/static/images/consignmentWarehouse/add.png`" @click="clickAdd(item,false)"></image>
 									</view>
 								</view>
@@ -109,23 +109,36 @@
 			emit('close');
 		}
 	};
-	const clickAudit = () => {
-		let dataBody = {
-			publishId: props.publishId,
-			consignCategoryApproveDTOList: consignCategoryApproveDTOList.value,
-			approveImages: approveImages.value,
-			approveRemark: approveRemark.value
-		}
-		if (props.ifFirst) {
-			approveSubmit(dataBody).then(res => {
-				popAuditRef.value.close();
+
+
+	const ifDou = ref(false);
+	const clickAudit = async () => {
+		try {
+			if (ifDou.value) return
+			ifDou.value = true;
+			uni.showLoading({ title: '提交中...' });
+			let dataBody = {
+				publishId: props.publishId,
+				consignCategoryApproveDTOList: consignCategoryApproveDTOList.value,
+				approveImages: approveImages.value,
+				approveRemark: approveRemark.value
+			};
+			let res = null;
+			if (props.ifFirst) {
+				res = await approveSubmit(dataBody);
+			} else {
+				res = await renewApprove(dataBody);
+			}
+			if (res.code == 200) {
+				console.log('1111111111');
 				emit('reloadPage');
-			})
-		} else {
-			renewApprove(dataBody).then(res => {
 				popAuditRef.value.close();
-				emit('reloadPage');
-			})
+			}
+		} catch (error) {
+			console.error('提交失败:', error);
+		} finally {
+			uni.hideLoading();
+			ifDou.value = false;
 		}
 	};
 	onMounted(() => {

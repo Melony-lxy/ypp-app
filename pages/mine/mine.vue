@@ -97,7 +97,7 @@
 								<text class="text-hong-shu" v-if="jsCount&&jsCount>0">{{jsCount}}</text>
 								<image style="height: 36rpx;" mode="heightFix" src="/static/images/consignmentWarehouse/js-wd.png"></image>
 							</view>
-							<view class="text-ckbb" v-if="isAuthentication" @click="openPassword">
+							<view class="text-ckbb" v-if="isAuthentication" @click="openPassword(1)">
 								查看仓库
 								<image class="image-grey-extend" src="/static/images/mine/extend-dark-yellow.png"></image>
 							</view>
@@ -120,15 +120,16 @@
 								<view class="text-jryk">今日盈亏(元)</view>
 							</view>
 						</view>
+						<view class="view-js-qc">
+							<view @click="openPassword(2)" class="qg-box">求购中
+								<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+							</view>
+							<view @click="openPassword(3)" class="qg-box">出售中
+								<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+							</view>
+						</view>
 					</view>
-					<!-- <view class="view-js-qc">
-						<view class="qg-box">求购中
-							<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-						</view>
-						<view class="qg-box">出售中
-							<image style="width: 12rpx; height: 20rpx;margin-left: 4rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-						</view>
-					</view> -->
+
 				</view>
 				<view class="view-wdjy">
 					<view class="text-wdjy">我的交易</view>
@@ -195,7 +196,7 @@
 
 			</uni-popup>
 		</view>
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="gotoJsWarehouse" />
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="passwordJump" />
 	</view>
 </template>
 
@@ -295,13 +296,29 @@
 
 	//密码校验
 	const ifPassword = ref(false);
+	const jumpType = ref('');
 	const closePassword = () => {
 		ifPassword.value = false;
 	}
-	const openPassword = () => {
+	const openPassword = (type) => {
+		jumpType.value = type;
 		ifPassword.value = true;
 	}
-
+	const passwordJump = () => {
+		if (jumpType.value == 1) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myWarehouse/myWarehouse'
+			});
+		} else if (jumpType.value == 2) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=2'
+			})
+		} else if (jumpType.value == 3) {
+			uni.navigateTo({
+				url: '/pages/consignmentWarehouse/myPublish/myPublish?tabId=0'
+			})
+		}
+	}
 
 	//tab切换
 	const subTabMenu = ref(['出售', '求购'])
@@ -359,11 +376,7 @@
 			url: '/pages/warehouse/myWarehouse/index'
 		});
 	};
-	const gotoJsWarehouse = () => {
-		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/myWarehouse/myWarehouse'
-		});
-	};
+
 
 	const clickViewBalance = () => {
 		ifWalletLook.value = !ifWalletLook.value;
@@ -872,11 +885,13 @@
 				.view-jsck {
 					margin: 20rpx 0 0;
 					padding: 8rpx 16rpx 0;
-					height: 134rpx;
+					height: 190rpx;
 					background: url('/static/images/mine/jsck-background.png');
 					background-repeat: no-repeat;
 					background-size: 100% 100%;
+					border-radius: 12rpx;
 					// border: 1rpx solid;
+					position: relative;
 
 					.text-jsck {
 						font-weight: 600;
@@ -960,30 +975,37 @@
 						margin-top: 8rpx;
 					}
 
-				}
-
-				.view-js-qc {
-					height: 58rpx;
-					background: #F8F8F8;
-					border-radius: 12rpx;
-					display: flex;
-					align-items: center;
-
-					.qg-box {
-						width: 50%;
+					.view-js-qc {
+						width: 100%;
+						height: 58rpx;
+						background: #F8F8F8;
+						border-radius: 12rpx;
 						display: flex;
 						align-items: center;
-						justify-content: center;
-						font-weight: 400;
-						font-size: 24rpx;
-						color: #ABABAB;
-						line-height: 24rpx;
+						margin-top: 16rpx;
+						position: absolute;
+						left: 0;
+						bottom: 0;
 
-						&:first-child {
-							border-right: 1rpx solid #E8E7E7;
+						.qg-box {
+							width: 50%;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							font-weight: 400;
+							font-size: 24rpx;
+							color: #ABABAB;
+							line-height: 24rpx;
+
+							&:first-child {
+								border-right: 1rpx solid #E8E7E7;
+							}
 						}
 					}
+
 				}
+
+
 			}
 
 			.view-wdjy {

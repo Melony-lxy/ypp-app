@@ -66,56 +66,65 @@
 		}
 	};
 	const getUploadImg = (uploadedImgUrlList) => {
-		// console.log("uploadedImgUrlList: " + JSON.stringify(uploadedImgUrlList));
-		// returnImages.value = uploadedImgUrlList[0];
 		returnImages.value = uploadedImgUrlList.join(',');
 	};
-	const clickTh = () => {
-		// 校验快递单号是否为空
-		if (!returnName.value) {
-			uni.showToast({ title: '收货人姓名不能为空', icon: 'none' })
-			return
-		}
-		// 校验快递单号是否为空
-		if (!returnPhone.value) {
-			uni.showToast({ title: '手机号不能为空', icon: 'none' })
-			return
-		}
-		// 校验快递单号是否为空
-		if (!returnAddress.value) {
-			uni.showToast({ title: '收货地址不能为空', icon: 'none' })
-			return
-		}
-		// 校验快递单号是否为空
-		if (!returnImages.value) {
-			uni.showToast({ title: '请至少上传一张图片', icon: 'none' })
-			return
-		}
-		
-		// 校验快递单号是否为空
-		if (!returnTrackingNumber.value) {
-			uni.showToast({ title: '请输入快递单号', icon: 'none' })
-			return
-		}
-		// 校验快递单号格式（只能包含字母和数字）
-		if (!/^[a-zA-Z0-9]+$/.test(returnTrackingNumber.value)) {
-			uni.showToast({ title: '快递单号只能包含字母和数字', icon: 'none' })
-			return
-		}
-		let dataBody = {
-			publishId: props.publishId,
-			returnName: returnName.value,
-			returnPhone: returnPhone.value,
-			returnAddress: returnAddress.value,
-			returnTrackingNumber: returnTrackingNumber.value,
-			returnImages: returnImages.value
-		}
-		console.log("dataBody: " + JSON.stringify(dataBody));
-		returnDeliverySubmit(dataBody).then(res => {
-			popFahuoRef.value.close();
-			emit('reloadPage');
-		})
 
+	const ifDou = ref(false);
+	const clickTh = async () => {
+		try {
+			if (ifDou.value) return
+			ifDou.value = true;
+
+			// 校验快递单号是否为空
+			if (!returnName.value) {
+				uni.showToast({ title: '收货人姓名不能为空', icon: 'none' })
+				return
+			}
+			// 校验快递单号是否为空
+			if (!returnPhone.value) {
+				uni.showToast({ title: '手机号不能为空', icon: 'none' })
+				return
+			}
+			// 校验快递单号是否为空
+			if (!returnAddress.value) {
+				uni.showToast({ title: '收货地址不能为空', icon: 'none' })
+				return
+			}
+			// 校验快递单号是否为空
+			if (!returnImages.value) {
+				uni.showToast({ title: '请至少上传一张图片', icon: 'none' })
+				return
+			}
+
+			// 校验快递单号是否为空
+			if (!returnTrackingNumber.value) {
+				uni.showToast({ title: '请输入快递单号', icon: 'none' })
+				return
+			}
+			// 校验快递单号格式（只能包含字母和数字）
+			if (!/^[a-zA-Z0-9]+$/.test(returnTrackingNumber.value)) {
+				uni.showToast({ title: '快递单号只能包含字母和数字', icon: 'none' })
+				return
+			}
+			let dataBody = {
+				publishId: props.publishId,
+				returnName: returnName.value,
+				returnPhone: returnPhone.value,
+				returnAddress: returnAddress.value,
+				returnTrackingNumber: returnTrackingNumber.value,
+				returnImages: returnImages.value
+			}
+			const res = await returnDeliverySubmit(dataBody);
+			if (res.code == 200) {
+				emit('reloadPage');
+				popFahuoRef.value.close();
+			}
+		} catch (error) {
+			console.error('提交失败:', error);
+		} finally {
+			uni.hideLoading();
+			ifDou.value = false;
+		}
 	};
 	onMounted(() => {
 		popFahuoRef.value.open();
@@ -127,7 +136,6 @@
 	.center-style {
 		display: flex;
 		align-items: center;
-		// justify-content: center;
 	}
 
 	.shu-center-style {

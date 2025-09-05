@@ -209,10 +209,18 @@ export function queryStorageOrderCount(data) {
 	})
 }
 
-// 修改价格
-export function updateOrderAmount(data) {
+// 卖家修改价格
+export function updateOrderSellerAmount(data) {
 	return request({
 		url: '/order/orderSeller/updateOrderAmount',
+		method: 'post',
+		data: data
+	})
+}
+// 买家修改价格
+export function updateOrderBuyerAmount(data) {
+	return request({
+		url: '/order/orderBuyer/updateOrderAmount',
 		method: 'post',
 		data: data
 	})

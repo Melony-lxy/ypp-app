@@ -46,19 +46,31 @@
 	const getUploadImg = (uploadedImgUrlList) => {
 		auditImages.value = uploadedImgUrlList.join(',');
 	};
-	const clickJj = () => {
-		let dataBody = {
-			publishId: props.publishId,
-			auditImages: auditImages.value,
-			auditRefusalReason: auditRefusalReason.value
+
+	const ifDou = ref(false);
+	const clickJj = async () => {
+		try {
+			if (ifDou.value) return
+			ifDou.value = true;
+			uni.showLoading({ title: '提交中...' });
+			let dataBody = {
+				publishId: props.publishId,
+				auditImages: auditImages.value,
+				auditRefusalReason: auditRefusalReason.value
+			}
+			const res = await auditRefuse(dataBody);
+			if (res.code == 200) {
+				emit('reloadPage');
+				popRejectRef.value.close();
+			}
+		} catch (error) {
+			console.error('提交失败:', error);
+		} finally {
+			uni.hideLoading();
+			ifDou.value = false;
 		}
-
-		auditRefuse(dataBody).then(res => {
-			popRejectRef.value.close();
-			emit('reloadPage');
-		})
-
 	};
+
 	onMounted(() => {
 		popRejectRef.value.open();
 	})

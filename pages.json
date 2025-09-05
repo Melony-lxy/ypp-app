@@ -762,13 +762,6 @@
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/firstTrend/firstTrendGjbz",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
-			}
-		},
-		{
 			"path" : "pages/indexNvueTest/indexNvueTest",
 			"style" : 
 			{
@@ -798,6 +791,13 @@
 		},
 		{
 			"path" : "pages/consignmentWarehouse/saleAndPurchase/saleAndPurchase",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/audit/consignmentWarehouse/consignPickupDetail/consignPickupDetail",
 			"style" : 
 			{
 				"navigationBarTitleText" : ""

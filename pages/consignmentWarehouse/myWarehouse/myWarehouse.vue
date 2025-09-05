@@ -114,10 +114,12 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { ref, computed, onMounted } from "vue";
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
-	import { getInventoryList } from '@/api/publish/publish.js';
+	import { getInventoryList, refreshConsignLogin } from '@/api/publish/publish.js';
 	import { queryStorageOrderCount } from '@/api/order/order.js';
 	import config from '@/config.js';
 	const globalConfig = ref(config);
+
+	const intervalLoginTimer = ref(null);
 
 	//分页相关参数
 	const items = ref([]);
@@ -212,6 +214,19 @@
 	onShow(() => {
 		initData();
 	})
+	onLoad(() => {
+		if (!intervalLoginTimer.value) {
+			intervalLoginTimer.value = setInterval(() => {
+				refreshConsignLogin();
+			}, 10 * 1000)
+		}
+	});
+
+	onUnload(() => {
+		if (intervalLoginTimer.value) {
+			clearInterval(intervalLoginTimer.value);
+		}
+	});
 </script>
 
 <style scoped lang="scss">

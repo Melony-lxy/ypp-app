@@ -113,7 +113,7 @@
 
 	const clickTakeDelivery = () => {
 		uni.navigateTo({
-			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
+			url: `/pages/consignmentWarehouse/takeDelivery/takeDelivery?productName=${productName.value}`
 		})
 	}
 

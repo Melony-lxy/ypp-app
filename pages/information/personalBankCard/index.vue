@@ -29,7 +29,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="tabIndex==0">
+			<!-- <view class="view-input-box" v-if="tabIndex==0">
 				<view class="view-little-input-box">
 					<text class="text-zdm">证件有效期起始日</text>
 				</view>
@@ -45,7 +45,7 @@
 				<view class="view-little-input-box">
 					<input :placeholder="certEndDate" :disabled="true" placeholder-style="color: #ABABAB;" class="text-zhi" />
 				</view>
-			</view>
+			</view> -->
 
 			<view class="view-input-box" v-if="tabIndex==1">
 				<view class="view-little-input-box">
@@ -93,7 +93,7 @@
 				</view>
 			</view>
 
-			<view class="view-input-box" v-if="tabIndex==1">
+			<!-- <view class="view-input-box" v-if="tabIndex==1">
 				<view class="view-little-input-box">
 					<text class="text-xing">*</text>
 					<text class="text-zdm">身份证有效期类型</text>
@@ -130,7 +130,7 @@
 					</picker>
 					<image class="image-shuru" src="/static/images/user/enter.png" />
 				</view>
-			</view>
+			</view> -->
 
 			<view class="view-input-box" style="border: none;">
 				<view class="view-little-input-box" @click="ifJiesuan=!ifJiesuan">
@@ -312,14 +312,14 @@
 				toast('请输入持卡人身份证号码');
 				return;
 			}
-			if (!date.value) {
-				toast('请选择证件有效期起始日');
-				return;
-			}
-			if (idLicenseYxlx.value == 0 && !date2.value) {
-				toast('请选择证件有效期截止日');
-				return;
-			}
+			// if (!date.value) {
+			// 	toast('请选择证件有效期起始日');
+			// 	return;
+			// }
+			// if (idLicenseYxlx.value == 0 && !date2.value) {
+			// 	toast('请选择证件有效期截止日');
+			// 	return;
+			// }
 		}
 
 		let params = {
@@ -331,9 +331,9 @@
 			areaName: shiName.value,
 			cardName: tabIndex.value == 0 ? name.value : otherName.value,
 			certNo: tabIndex.value == 0 ? certNo.value : otherCertNo.value,
-			certValidityType: tabIndex.value == 0 ? certValidityType.value : (idLicenseYxlx.value === 1 ? '1' : '0'), // 1-长期 0-非长期
-			certBeginDate: tabIndex.value == 0 ? certBeginDate.value : date.value,
-			certEndDate: tabIndex.value == 0 ? (certEndDate.value === '长期' ? '' : certEndDate.value) : (idLicenseYxlx.value == 1 ? '' : date2.value),
+			// certValidityType: tabIndex.value == 0 ? certValidityType.value : (idLicenseYxlx.value === 1 ? '1' : '0'), // 1-长期 0-非长期
+			// certBeginDate: tabIndex.value == 0 ? certBeginDate.value : date.value,
+			// certEndDate: tabIndex.value == 0 ? (certEndDate.value === '长期' ? '' : certEndDate.value) : (idLicenseYxlx.value == 1 ? '' : date2.value),
 			isSettleDefault: ifJiesuan.value ? 'Y' : 'N' //是否是默认卡 N-不是默认卡 Y-默认卡
 		};
 		console.log("params: " + JSON.stringify(params, null, 2));

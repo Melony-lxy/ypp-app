@@ -177,6 +177,7 @@
 	const tagIds = ref([]);
 
 	const deleteNumberList = reactive(new Set());
+	const deleteOtherNumberList = reactive(new Set());
 	const saleNumberList = reactive(new Set());
 	const selectTail8List = reactive(new Set());
 	// 监听个数变化
@@ -332,11 +333,23 @@
 		numberMixedMatchPop.value = false;
 	};
 
-	const dealGe = (groupGe, boolType) => {
+	const dealGe = (groupGe, boolType, opeType) => {
 		if (groupGe.ifExist) {
-			groupGe.ifSelectGe = boolType;
 			if (boolType) {
-				deleteNumberList.add(groupGe.number);
+				if (opeType === 'ge') {
+					if (groupGe.ifSelect) {
+						deleteNumberList.add(groupGe.number);
+					} else {
+						deleteOtherNumberList.add(groupGe.number);
+					}
+				}
+				if (['quan', 'shi'].includes(opeType)) {
+					if (groupGe.ifSelect) {
+						deleteNumberList.add(groupGe.number);
+					} else {
+						return
+					}
+				}
 				if (!groupGe.ifOnsale) {
 					saleNumberList.add(groupGe.number);
 				}
@@ -344,6 +357,7 @@
 					selectTail8List.add(groupGe.number);
 				}
 			} else {
+				deleteOtherNumberList.delete(groupGe.number);
 				deleteNumberList.delete(groupGe.number);
 				if (!groupGe.ifOnsale) {
 					saleNumberList.delete(groupGe.number);
@@ -352,6 +366,7 @@
 					selectTail8List.delete(groupGe.number);
 				}
 			}
+			groupGe.ifSelectGe = boolType;
 		}
 	};
 
@@ -365,7 +380,7 @@
 					groupShi.ifSelectShi = ifQUanxuan.value;
 					groupShi.userSelectCount = ifQUanxuan.value ? groupShi.banknoteQuantities : 0;
 					groupShi.numberList.forEach((groupGe) => {
-						dealGe(groupGe, ifQUanxuan.value);
+						dealGe(groupGe, ifQUanxuan.value, opeType);
 					})
 				});
 				break;
@@ -376,13 +391,13 @@
 				shiVo.ifSelectShi = !shiVo.ifSelectShi;
 				shiVo.userSelectCount = shiVo.ifSelectShi ? shiVo.banknoteQuantities : 0;
 				shiVo.numberList.forEach((groupGe) => {
-					dealGe(groupGe, shiVo.ifSelectShi);
+					dealGe(groupGe, shiVo.ifSelectShi, opeType);
 				})
 				break;
 			case 'ge':
-				dealGe(geVo, !geVo.ifSelectGe);
+				dealGe(geVo, !geVo.ifSelectGe, opeType);
 				if (geVo.ifExist) {
-					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe).length;
+					shiVo.userSelectCount = shiVo.numberList.filter(num => num.ifExist && num.ifSelectGe && num.ifSelect).length;
 				}
 				break;
 			default:
@@ -400,6 +415,7 @@
 		}
 
 		console.log('deleteNumberCount: ', deleteNumberCount.value);
+		console.log('deleteOtherNumberList: ', deleteOtherNumberList.size);
 		console.log('saleNumberCount: ', saleNumberCount.value);
 		console.log('selectTail8Count: ', selectTail8Count.value);
 	};
@@ -413,7 +429,7 @@
 
 			deleteForm.value.productCategoryId = productCategoryId.value;
 			deleteForm.value.productTempId = productTempId.value;
-			deleteForm.value.numbers = [...deleteNumberList];
+			deleteForm.value.numbers = [...deleteNumberList, ...deleteOtherNumberList];
 
 			const res = await deleteStock(deleteForm.value, productCategoryId.value);
 			// console.log('res: ' + JSON.stringify(res));
@@ -538,10 +554,10 @@
 				let ifAllTail8 = false;
 				let ifOnsale = false;
 				if (ifExist) {
-					existAllNumCount.value++;
-					banknoteNumberGroupVo.banknoteQuantities++;
 					viewTextMargin = 'view-text-margin2';
 					if (ifSelect) {
+						existAllNumCount.value++;
+						banknoteNumberGroupVo.banknoteQuantities++;
 						textGe = 'text-ge2b';
 					} else {
 						textGe = 'text-ge2a';
@@ -577,7 +593,7 @@
 					"viewTextMargin": viewTextMargin,
 					"textGe": textGe
 				}
-				if (ifExist && ifEdit.value && ifQUanxuan.value) {
+				if (ifExist && ifSelect && ifEdit.value && ifQUanxuan.value) {
 					numberVo.ifSelectGe = true;
 					deleteNumberList.add(number);
 					if (!ifOnsale) {
