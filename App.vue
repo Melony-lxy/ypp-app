@@ -124,13 +124,17 @@
 		});
 		uni.addInterceptor('navigateTo', {
 			invoke(e) {
+				console.log("e: " + JSON.stringify(e));
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/warehouse/numberDefaultDetail/index',
 					'/pages/warehouse/myWarehouse/index',
 					'/pages/publish2/detailNew/detailNew',
 					'/pages/publish2/purchaseDetailNew/purchaseDetailNew',
-					'/pages/first/searchNumber/searchNumber'
+					'/pages/first/searchNumber/searchNumber',
+					// '/pages/publish/consignment/purchaseConfirm',
+					// '/pages/publish/consignment/saleConfirm',
+					// '/pages/consignmentWarehouse/myPublish/myPublish'
 				]
 				let ifContain = false;
 				interceptorList.forEach(p => {

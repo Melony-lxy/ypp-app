@@ -5,7 +5,7 @@
 			<view class="view-title-first">
 				<image class="image-back" @click="clickBack" src="/static/images/head/back_white_image.png"></image>
 				<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png"></image>
-				<view class="text-status">{{ dataInfo?.orderStatusDesc }} {{!dataInfo?.orderStatus?'订单取消中':''}} {{dataInfo?.violationType?dataInfo?.violationType:'' }}</view>
+				<view class="text-status">{{ dataInfo?.orderStatusDesc }} {{!dataInfo?.orderStatus?'订单取消中':''}} {{['001','002','003','004','005','006'].includes(orderSource)?dataInfo?.violationType||'':'' }}</view>
 			</view>
 			<view class="text-tishi-yellow">{{ getMarginInfo() }}</view>
 		</view>

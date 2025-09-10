@@ -194,7 +194,7 @@
 
 			const resBack = await pickup(bodyData);
 			if (resBack.code == 200) {
-				uni.reLaunch({
+				uni.redirectTo({
 					url: '/pages/consignmentWarehouse/successPage/successPage?jumpType=7'
 				})
 			}

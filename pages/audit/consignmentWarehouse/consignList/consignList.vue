@@ -267,7 +267,7 @@
 	const opTypeList = ref(
 		[{ name: '入库', code: 'warehousing' }, { name: '提货', code: 'pickup' }]
 	);
-	const opCode = ref('pickup');
+	const opCode = ref('warehousing');
 
 	const tabCode = ref(0);
 	const auditType = ref('approve');

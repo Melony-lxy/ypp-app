@@ -16,15 +16,14 @@
 		<!-- view-body -->
 		<view class="view-body" v-if="dataInfo">
 			<!-- 待支付 待收货-->
-			<view class="card-section" v-if="orderStatus === 1 || orderStatus === 2 && dataInfo.transactionMode">
+			<view class="card-section" v-if="orderStatus === 1 || orderStatus === 2 && dataInfo.transactionMode" @click="openAddress" style="position: relative;">
 				<view class="address">{{ dataInfo.address }}</view>
 				<view class="user-info"><text class="nickName">{{ dataInfo.addressUserName }}</text><text>{{ dataInfo.addressUserPhone }}</text></view>
 				<view v-if="dataInfo.currentCargoStatus" style="font-size:24rpx;color: #BF7D2B; margin: 10rpx 0 0 30rpx;">
 					该商品为预售，最晚发货时间:
-					{{ dataInfo.sentExpireTime ? 
-					moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') 
-					: (dataInfo.lastSentDate ? dataInfo.lastSentDate : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')) }}
+					{{ dataInfo.sentExpireTime ? moment(dataInfo.sentExpireTime).format('YYYY-MM-DD') : (dataInfo.lastSentDate ? dataInfo.lastSentDate : moment().add('days', dataInfo.lastSentDays).format('YYYY-MM-DD')) }}
 				</view>
+				<text v-if="pageType==1" class="text-bianji">修改地址</text>
 			</view>
 
 			<view class="card-section" :class="orderSource === '001' && 'calendar-bind'">
@@ -325,12 +324,13 @@
 		<custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
 			当前商品为预售，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
 		</custom-confirm>
+		<AddressPop v-if="addressHave" @close="addressHave=false" @updateAddress="updateAddress" />
 	</view>
 </template>
 
 <script setup>
 	import { getBuyerOrderDetail, getSellerOrderDetail, urgReceiptOrderItems, receiveOrderItems, urgMarginPay, cancelOrder, urgSentItem, shipOrderItems, closeOrder } from '@/api/order/order.js'
-	import { confirmAfterSales, cancelAfterSales } from '@/api/order/order.js'
+	import { confirmAfterSales, cancelAfterSales, updateBuyerShippingAddress } from '@/api/order/order.js'
 	import moment from 'moment'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
 	import SelectAfterSalesTypePop from '../components/SelectAfterSalesTypePop/Index.vue'
@@ -342,6 +342,7 @@
 	import PayPop from '@/components/payPop/PayPop.vue'
 	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
 	import { computed, reactive, ref, nextTick } from 'vue'
+	import AddressPop from '@/components/addressPop/AddressPop.vue'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
 	const IS_SHOW_ALL = ref(false)
@@ -703,6 +704,23 @@
 		createChatEvent((pageType.value == 1) ? sellerUserId : buyerUserId, _obj)
 	}
 
+	const addressHave = ref(false);
+	const openAddress = () => {
+		if (pageType.value == 1) {
+			addressHave.value = true;
+		}
+	}
+	const updateAddress = async (addressVo) => {
+		console.log("addressVo: " + JSON.stringify(addressVo));
+		const res = await updateBuyerShippingAddress({
+			orderCode: orderCode.value,
+			addressId: addressVo.id
+		})
+		if (res.code == 200) {
+			getOrderDetailHandle(orderCode.value);
+		}
+	}
+
 
 	onLoad((e) => {
 		if (e.orderStatus) { orderStatus.value = e.orderStatus * 1 }
@@ -853,6 +871,16 @@
 						transform: rotate(-360deg);
 					}
 				}
+			}
+
+			.text-bianji {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #BF7D2B;
+				line-height: 26rpx;
+				position: absolute;
+				top: 24rpx;
+				right: 20rpx;
 			}
 		}
 	}

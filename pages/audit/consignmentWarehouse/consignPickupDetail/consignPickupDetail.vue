@@ -395,7 +395,7 @@
 			imageUrl.value = pickupBeginApproveDTO.imageUrl;
 			productName.value = pickupBeginApproveDTO.productName;
 			trackingNumber.value = pickupBeginApproveDTO.trackingNumber;
-			trackingImages.value = pickupBeginApproveDTO.returnImages || [];
+			trackingImages.value = pickupBeginApproveDTO.pickupImageList || [];
 			consignReceiverAddress.value = pickupBeginApproveDTO.consignReceiverAddress;
 			consignReceiverPhone.value = pickupBeginApproveDTO.consignReceiverPhone;
 			consignReceiver.value = pickupBeginApproveDTO.consignReceiver;

@@ -6,7 +6,7 @@
 		</view>
 		<view class="view-body">
 			<template v-if="orderType===0">
-				<PackagePublishProduct ref="packagePBRef" :publishPackageItemDTOList="publishPackageItemDTOList" :productName="initParams?.productName||''" @updatePackageList="updatePackageListMethod" />
+				<PackagePublishProduct ref="packagePBRef" :productName="initParams?.productName||''" @updatePackageList="updatePackageListMethod" />
 			</template>
 			<template v-if="[1,4,8].includes(orderType)">
 				<view class="section-card" style="padding-bottom: 28rpx; margin-top: 20rpx;">
@@ -173,7 +173,7 @@
 						</view> -->
 					</block>
 				</block>
-				<view class="cell-row" v-if="orderType===0">
+				<view class="cell-row" v-if="orderType===0&&packageType==2">
 					<view class="label">最小确认数量</view>
 					<view class="value ver-mid">
 						<input style="flex: 1; text-align: right; font-size: 28rpx; font-weight: 600; margin-right: 6rpx;" class="input" type="digit" v-model="normalOtherData.minimumConfirmationQuantity" placeholder="请输入" @input="handleMinQuantityInput">
@@ -435,6 +435,8 @@
 	const recognitionNumbers = ref('')
 	const ifRecognition = ref(false)
 
+	const packageType = ref('')
+
 	const formData = ref({
 		lastSentDays: '',
 		lastSentDate: '',
@@ -480,7 +482,7 @@
 	const markDom = ref(null)
 	const _markInfo = ref('')
 	const markInfo = computed(() => {
-		console.log("selectTagsList.value: " + JSON.stringify(selectTagsList.value));
+		// console.log("selectTagsList.value: " + JSON.stringify(selectTagsList.value));
 		return selectTagsList.value.map(item => item.name).join('、')
 	})
 
@@ -767,6 +769,13 @@
 			}
 		}
 
+		if (orderType.value === 0 && packageType.value == 2) {
+			if (!minimumConfirmationQuantity) {
+				uni.showToast({ title: '请输入最小数量', icon: 'none', duration: 2000 })
+				return false
+			}
+		}
+
 		if (validityPeriodUnit === 0 && (validityPeriod > MAX_HOUR)) periodErrorMsg = `有效期最长${MAX_HOUR}小时`
 		if (validityPeriodUnit === 1 && (validityPeriod > MAX_DAY)) periodErrorMsg = `有效期最长${MAX_DAY}天`
 		if (periodErrorMsg) {
@@ -822,6 +831,9 @@
 		} else { //打包发布
 			isLoading.value = true
 			uni.showLoading({ title: '', mask: true })
+			if (orderType.value === 0 && packageType.value == 2) {
+				params.minimumConfirmationQuantity = normalOtherData.value.minimumConfirmationQuantity
+			}
 			const res = id.value ? await updatePublishPackage(params).catch(() => {
 				isLoading.value = false
 				uni.hideLoading()
@@ -831,7 +843,7 @@
 			})
 			if (res.code !== 200) return
 			submitAfter()
-			console.log("params: " + JSON.stringify({ ...params, ...initParams.value }));
+			// console.log("params: " + JSON.stringify({ ...params, ...initParams.value }));
 
 		}
 	}
@@ -871,13 +883,15 @@
 	const getPublishPackageDetailsHandle = async (sellVo) => {
 		uni.showLoading({ title: '' })
 		const _params = JSON.parse(decodeURIComponent(sellVo))
-		const { productTempId, productName, numbers, productCategoryId } = _params
+		console.log("_params: " + JSON.stringify(_params));
+		packageType.value = _params.packageType;
+		const { productName, numbers, productCategoryId } = _params
 		initParams.value = {
 			productCategoryId,
 			productName,
 			bankNoteNumbers: numbers
 		}
-		console.log("initParams.value: " + JSON.stringify(initParams.value));
+		// console.log("initParams.value: " + JSON.stringify(initParams.value));
 		const res = await getPublishPackageDetails(initParams.value).catch(() => { uni.hideLoading() })
 
 		uni.hideLoading()
@@ -1011,8 +1025,8 @@
 				let selectTagsListTemp = JSON.parse(decodeURIComponent(e.selectTagsListStr));
 				let mType = e.mType;
 				let consecutiveNumType = e.consecutiveNumType;
-				console.log("selectTagsListTemp: " + JSON.stringify(selectTagsListTemp));
-				console.log("mType: " + JSON.stringify(mType));
+				// console.log("selectTagsListTemp: " + JSON.stringify(selectTagsListTemp));
+				// console.log("mType: " + JSON.stringify(mType));
 				getMark(selectTagsListTemp, mType, consecutiveNumType);
 			}
 		};
@@ -1071,7 +1085,7 @@
 			grailCategoryDTO.value = _grailCategoryDTO
 		};
 		if (operateType.value === 'update') {
-			console.log('进来打包发布更新了');
+			// console.log('进来打包发布更新了');
 			gePublishDetailHandle(e.id);
 		};
 		if (operateType.value === 'add' && orderType.value === 0) {

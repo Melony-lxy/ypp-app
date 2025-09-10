@@ -43,7 +43,7 @@
 	const consignReceiver = ref('');
 	const consignReceiverPhone = ref('');
 	const consignReceiverAddress = ref('');
-	const returnImages = ref('');
+	const returnImages = ref([]);
 	const trackingNumber = ref('');
 	const emit = defineEmits(['close', 'reloadPage']);
 	const props = defineProps({
@@ -57,7 +57,7 @@
 			emit('close');
 		}
 	};
-	
+
 	const getUploadImg = (uploadedImgUrlList) => {
 		returnImages.value = uploadedImgUrlList;
 	};
@@ -90,7 +90,7 @@
 			let dataBody = {
 				publishId: props.publishId,
 				trackingNumber: trackingNumber.value,
-				returnImages: returnImages.value
+				pickupImageList: returnImages.value
 			}
 			const res = await pickupDeliverySubmit(dataBody);
 			if (res.code == 200) {

@@ -46,7 +46,7 @@
 	import { onLoad, onShow, onUnload, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getConsignClosedDay, refreshConsignLogin } from '@/api/publish/publish.js';
+	import { getConsignClosedDay } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
@@ -55,7 +55,6 @@
 	const globalConfig = ref(config);
 
 	const intervalTimer = ref(null);
-	const intervalLoginTimer = ref(null);
 	const ifHide = ref(false);
 
 	const clickBack = () => {
@@ -186,20 +185,11 @@
 			}
 		})
 
-		if (!intervalLoginTimer.value) {
-			intervalLoginTimer.value = setInterval(() => {
-				refreshConsignLogin();
-			}, 10 * 1000)
-		}
-
 	});
 
 	onUnload(() => {
 		if (intervalTimer.value) {
 			clearInterval(intervalTimer.value);
-		}
-		if (intervalLoginTimer.value) {
-			clearInterval(intervalLoginTimer.value);
 		}
 	});
 </script>
