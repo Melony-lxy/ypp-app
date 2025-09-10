@@ -274,7 +274,7 @@
 <script setup>
 	import { computed, ref, reactive, nextTick } from "vue"
 	import BankNotes from './components/BankNotes.vue'
-	import { gePublishDetail, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js'
+	import { gePublishDetail, gePublishDetailDgg, offShelf, getPublishSouvenirCoinOrderDetails } from '@/api/publish/publish.js'
 	import { statisticsOrderCountAndAmount, savePublishOrder, getThirdOrderDetail } from '@/api/order/order.js'
 	import { onLoad, onUnload, onPageScroll } from "@dcloudio/uni-app"
 	import { createChatEvent, goToNameAuth, getMoneyImgUrl } from '@/utils/common.js'
@@ -284,7 +284,7 @@
 	const userId = computed(() => store.state.user.userId);
 
 	const shareRef = ref(null);
-	
+
 	const orderTotalPrice = ref('');
 	const orderTotalCount = ref('');
 
@@ -519,6 +519,10 @@
 		_specItemList.forEach(item => {
 			if (item.imageUrl) imageUrls.push(item.imageUrl)
 		})
+		// if (_orderType == 0) {
+		// 	const dggRes = await gePublishDetailDgg(publishOrderId)
+		// 	console.log("dggRes: " + JSON.stringify(dggRes));
+		// }
 		if (_orderType == 8 || _orderType == 1) {
 			const imgUrl = getMoneyImgUrl(productCategoryId)
 			imageUrls = [imgUrl]
@@ -551,7 +555,6 @@
 			statisticsOrderCountAndAmountHandle(userId)
 		}
 
-
 	}
 	const getOrderDetailHandle = async () => {
 		const res = await getThirdOrderDetail({ orderCode: orderCode.value })
@@ -582,12 +585,12 @@
 	onLoad(async (e) => {
 		publishOrderId.value = e.id
 		orderCode.value = e.orderCode || ''
-		
+
 		if (e.orderTotalPrice && e.orderTotalCount) {
 			orderTotalPrice.value = e.orderTotalPrice
 			orderTotalCount.value = e.orderTotalCount
 		}
-		
+
 		gePublishDetailHandle(e.id)
 		nextTick(() => {
 			const query = uni.createSelectorQuery().in(this)

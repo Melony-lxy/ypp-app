@@ -194,6 +194,8 @@
 	const headShuliang = ref('');
 	const headPrice = ref(0);
 	const headTagStr = ref('');
+	
+	const more = ref('0');
 
 	const numberDetailPop = ref(false);
 	const numberDiscussDetailPop = ref(false);
@@ -265,7 +267,8 @@
 			productTempId: productTempId.value,
 			crownType: crownType.value,
 			fuzzyStr: fuzzyStr.value,
-			tagIds: tagIds.value
+			tagIds: tagIds.value,
+			more: more.value
 		}, productCategoryId.value).then(res => {
 			// console.log('res: ' + JSON.stringify(res))
 			if (res.code == 200) {
@@ -487,6 +490,7 @@
 			productName.value = options.productName || "";
 			crownType.value = options.crownType || "";
 			fuzzyStr.value = options.fuzzyStr || "";
+			more.value = options.more || "";
 			tagIds.value = JSON.parse(decodeURIComponent(options.tagIds)) || [];
 			headTagStr.value = options.tagNames || "";
 			if (![BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code].includes(productCategoryId.value)) {

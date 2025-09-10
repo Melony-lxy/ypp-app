@@ -275,6 +275,14 @@ export function cancelAfterSales(data) {
 		data: data
 	})
 }
+//修改买家发货地址
+export function updateBuyerShippingAddress(data) {
+	return request({
+		url: '/order/orderBuyer/updateBuyerShippingAddress',
+		method: 'post',
+		data: data
+	})
+}
 // 确认买方已退货
 export function confirmReturnItem(data) {
 	return request({

@@ -1,169 +1,254 @@
 <template>
 	<view class="page-take">
 		<image @click="backClick" class="image-back" src="/static/images/head/product_back.png"></image>
-		<image class="image-product-tou" :src="dataObj?.firstItemImageUrl" mode="aspectFit"></image>
-		<view class="view-guige">
-			<view class="between-style">
-				<view class="text-name">{{dataObj?.productName}}</view>
-				<image class="image-left-tou" src="/static/images/consignmentWarehouse/nei-dai-fahuo.png" mode="heightFix"></image>
+
+
+		<view class="view-up">
+			<image v-if="[90].includes(dataObj?.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+			<image v-if="[59].includes(dataObj?.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
+			<view v-if="[70,71,69,80,81,88,89].includes(dataObj?.consignStatus)" class="view-left-tou" :style="{background: colorMap[dataObj?.consignStatus]}">
+				<image class="image-left-tou" :src="imageMap[dataObj?.consignStatus]"></image>{{textMap[dataObj?.consignStatus]}}
 			</view>
-			<view class="text-grey">提货数量: {{dataObj?.count}}对</view>
-			<view class="text-shijian">{{dataObj?.createTime}}</view>
-		</view>
-		<view class="view-xq">
-			<view class="text-bqxq">标签详情</view>
-			<view>
-				<view class="text-thsd">{{dataObj?.tagName}}</view>
+			<image class="image-product-tou" :src="dataObj?.firstItemImageUrl" mode="aspectFit"></image>
+			<view class="view-name">{{dataObj?.productName}}</view>
+			<view v-if="[70,71].includes(dataObj?.consignStatus)" class="text-24-hour">预约提货时间:{{dataObj?.pickupTime}}</view>
+			<view v-if="[81].includes(dataObj?.consignStatus)&&[174].includes(dataObj?.approveStatus)" class="text-24-hour">已发货</view>
+			<view v-if="[80].includes(dataObj?.consignStatus)" class="text-24-hour">{{dataObj?.deadlineForMailing}}前发货</view>
+			<view v-if="[177].includes(dataObj?.approveStatus)" class="text-cs">预约已超时</view>
+			<view class="title-name" style="margin-top: 20rpx;">
+				提货明细
 			</view>
-		</view>
-		<view class="view-foot">
-			<!-- <view class="view-brown">
-				<text>预约提货时间</text>
-				<text>2025-05-20 11:30~12:00</text>
-			</view> -->
-			<!-- <view class="view-brown">
-				2025-05-25:24:00前发货，邮费需到付自理哦～
-			</view> -->
-			<!-- <view class="text-black">已到预约时间，提货后请点击完成按钮完成本次提货</view>
-			<view class="text-grey">预约提货时间:2025-05-20 11:30~12:00</view>
-			<label class="label-wcth">完成提货</label> -->
-			<view class="view-yqs">
-				<image style="width: 36rpx; height: 36rpx; margin-right: 8rpx;" src="/static/images/pay/dui_select.png"></image>
-				已签收
+			<view class="view-tab-box">
+				<view class="view-tab-ge">
+					<view class="text-grey">标签</view>
+					<view class="text-black" style="margin:30rpx 0; width: 100%;" v-for="(tagVo,indexTag) in tagOutItemList">{{tagVo.tagName}}</view>
+				</view>
+				<view class="view-tab-ge">
+					<view class="text-grey">总数量</view>
+					<view class="text-black" style="margin:30rpx 0;" v-for="(tagVo,indexTag) in tagOutItemList">{{tagVo.consignCount}}{{tagVo.unit}}</view>
+				</view>
 			</view>
-			<view class="view-brown" style="margin-top: 12rpx;">
-				签收7日后未操作完成提货，系统将自动完成提货
+			<view class="view-grey-box">
+				<view class="between-style">
+					<view>提货方式:</view>
+					<view class="text-black">{{dataObj?.pickupMethod==1?'现场提货':'邮寄提货'}}</view>
+				</view>
+				<view class="between-style" style="margin-top: 32rpx;">
+					<view>申请时间:</view>
+					<view class="text-black">{{dataObj?.createTime}}</view>
+				</view>
+				<view v-if="dataObj?.pickupMethod==1" class="between-style" style="margin-top: 32rpx;">
+					<view>预约提货时间:</view>
+					<view class="text-black">{{dataObj?.pickupTime}}</view>
+				</view>
+				<view class="between-style" style="margin-top: 32rpx;" v-if="dataObj?.trackingNumbers">
+					<view>快递单号：</view>
+					<view class="center-style">
+						<view>{{dataObj?.trackingNumbers}}&nbsp;|&nbsp;</view>
+						<view class="text-black" @click="copyClipboar(dataObj?.trackingNumbers)">复制</view>
+					</view>
+				</view>
 			</view>
-			<view class="text-grey">预约提货时间:2025-05-20 11:30~12:00</view>
-			<view class="text-grey">预约提货时间:2025-05-20 11:30~12:00</view>
+
+			<view class="view-grey-box" v-if="dataObj?.pickupMethod==2&&dataObj?.toAddress">
+				<view class="between-style">
+					<view class="sh-contact">{{dataObj?.consignReceiver}} {{dataObj?.phone}}</view>
+					<view class="sh-copy" @click="copyClipboar(`${dataObj?.consignReceiver} ${dataObj?.phone} ${dataObj?.toAddress}`)">复制</view>
+				</view>
+				<view class="sh-address">{{dataObj?.toAddress}}</view>
+			</view>
+
 			<view class="view-button">
-				<label class="label-qx center-style">取消</label>
-				<label class="label-qfh center-style">去发货</label>
+				<label v-if="[71,81].includes(dataObj?.consignStatus)&&[273].includes(dataObj?.auditStatus)" class="label-yellow" @click="customConfirmTh.open()">完成提货</label>
+				<label v-if="[81,88,89].includes(dataObj?.consignStatus)&&dataObj?.pickupMethod==2" class="label-white" @click="viewLogisticsTrail(dataObj)">查看物流</label>
+				<label v-if="[69].includes(dataObj?.consignStatus)" class="label-white" @click="clickReTakeDelivery(dataObj?.productName)">重新预约</label>
+				<label v-if="[70,80].includes(dataObj?.consignStatus)" class="label-white" @click="customConfirmThQx.open()">取消</label>
+				<label v-if="[170].includes(dataObj?.approveStatus)&&dataObj?.pickupMethod==2&&![59].includes(dataObj?.consignStatus)" class="label-white" @click="addressHave=true">修改地址</label>
 			</view>
 		</view>
+		<self-confirm ref="customConfirmTh" title="确认取消" @sumitEvent="confirmTh">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定完成提货？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmThQx" title="确认取消提货" @sumitEvent="cancleThQx">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消提货？</view>
+		</self-confirm>
+		<AddressPop v-if="addressHave" @close="addressHave=false" @updateAddress="updateAddress" />
 	</view>
 </template>
+
+<!-- 
+	//region 寄售-提货状态
+	//现场提货
+	CONSIGN_PICKUP_PREPARE(70, "待提货", "提交提货申请-预约现场提货", 0),
+	CONSIGN_PICKUP_TO_BE_DONE(71, "待完成", "审核通过-273-后-显示待完成", 0),
+	CONSIGN_PICKUP_NONE(69, "待预约", "提货超时-过了提货日期当天算超时-预扣提货库存退回", -1),
+	//邮寄提货
+	CONSIGN_PICKUP_TO_BE_MAILED(80, "待邮寄", "提交提货申请-邮寄提货", 0),
+	CONSIGN_PICKUP_MAILING(81, "邮寄中", "审核通过->审批人填完提货发货单->发货中174-邮寄中", 0),
+	CONSIGN_PICKUP_OUT_STOCKING(88, "系统出库中", "点击->提货已完成（现场提货｜邮寄）-", 0),
+	CONSIGN_PICKUP_TIMEOUT_COMPLETE(89, "系统出库中", "超时完成-审批通过的，过了提货时间｜发货超过N天，刷新为超时完成", -1),
+	CONSIGN_PICKUP_OUT_STOCK_COMPLETE(90, "已完成", "超时完成-审批通过的，过了提货时间｜发货超过N天，刷新为超时完成", -1),
+-->
 
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
-	import { outDetail } from '@/api/publish/publish.js';
-	const pagingRecord = ref(null);
+	import AddressPop from '@/components/addressPop/AddressPop.vue'
+	import { outDetail, pickupComplete, cancelPickup, updatePickupAddress } from '@/api/publish/publish.js';
+	const publishId = ref('');
 	const dataObj = ref(null);
+	const tagOutItemList = ref([]);
+	const imageMap = ref({
+		70: '/static/images/consignmentWarehouse/left-clock.png',
+		71: '/static/images/consignmentWarehouse/left-clock.png',
+		69: '/static/images/consignmentWarehouse/left-clock.png',
+		80: '/static/images/consignmentWarehouse/left-clock.png',
+		81: '/static/images/consignmentWarehouse/left-car.png',
+		88: '/static/images/consignmentWarehouse/left-car.png',
+		89: '/static/images/consignmentWarehouse/left-car.png'
+	});
+
+	const colorMap = ref({
+		70: '#FFC400',
+		71: '#FFC400',
+		69: '#FF5500',
+		80: '#FFC400',
+		81: '#FFC400',
+		88: '#FFC400',
+		89: '#FFC400'
+	});
+	const textMap = ref({
+		70: '待提货',
+		71: '待完成',
+		69: '待预约',
+		80: '待邮寄',
+		81: '邮寄中',
+		88: '系统出库中',
+		89: '系统出库中'
+	});
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
-	onLoad((options) => {
-		let outList = [{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 1,
-				"consignStatus": 60
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 2,
-				"consignStatus": 61
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 1,
-				"consignStatus": 62
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 2,
-				"consignStatus": 63
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 1,
-				"consignStatus": 65
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 2,
-				"consignStatus": 66
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 1,
-				"consignStatus": 67
-			},
-			{
-				"publishId": "80",
-				"firstItemImageUrl": "https://loremflickr.com/400/400?lock=3794281124861143",
-				"productName": "龙/蛇贺岁纪念钞(8同号)",
-				"tagName": "标十对(非尾41)",
-				"count": 40,
-				"createTime": "2016-06-09 18:23:00",
-				"pickupTime": "1988-01-22 16:22:22",
-				"pickupDate": "2014-03-27 15:12:27",
-				"pickupSpan": "https://loremflickr.com/400/400?lock=973228453939606",
-				"pickupMethod": 2,
-				"consignStatus": 61
+	// 复制
+	const copyClipboar = async (value) => {
+		uni.setClipboardData({
+			data: value,
+			success: function() {
+				// console.log('success')
 			}
-		];
-		let publishId = options.publishId;
-		outDetail({ publishId }).then(res => {
-			dataObj.value = res.data;
-			console.log("res: " + JSON.stringify(res));
 		})
+	}
+	const viewLogisticsTrail = (item) => {
+		let trackingCompany = '';
+		let trackingNumbers = item.trackingNumbers || '';
+		let toAddress = item.toAddress || '';
+		let phone = item.phone || '';
+		const url = `/pages/consignmentWarehouse/logisticsTrail/logisticsTrail?trackingCompany=${trackingCompany}&trackingNumbers=${trackingNumbers}&toAddress=${toAddress}&phone=${phone}`
+		uni.navigateTo({ url })
+	}
+	const clickReTakeDelivery = (productName) => {
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/takeDelivery/takeDelivery?productName=${productName}`
+		})
+	}
+	const customConfirmTh = ref(null);
+	const confirmTh = async () => {
+		try {
+			uni.showLoading({ title: '确认中' })
+			const res = await pickupComplete({ publishId: publishId.value });
+			dealInit();
+			customConfirmSh.value.close();
+		} catch (error) {
+			console.error('完成提货失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	}
+	const customConfirmThQx = ref(null);
+	const cancleThQx = async () => {
+		try {
+			uni.showLoading({ title: '取消中' })
+			const res = await cancelPickup({ publishId: publishId.value });
+			dealInit();
+			customConfirmThQx.value.close();
+		} catch (error) {
+			console.error('取消入库失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	}
+	const addressHave = ref(false);
+	const updateAddress = async (addressVo) => {
+		console.log("addressVo: " + JSON.stringify(addressVo));
+		try {
+			uni.showLoading({ title: '取消中' })
+			const res = await updatePickupAddress({ publishId: publishId.value, addressId: addressVo.id });
+			dealInit();
+			customConfirmThQx.value.close();
+		} catch (error) {
+			console.error('取消入库失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	}
+
+	const dealInit = () => {
+		outDetail({ publishId: publishId.value }).then(res => {
+			res.data = {
+				"publishId": 991,
+				"recordOutItemList": [{
+						"consignCategoryId": 6,
+						"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/08/4699169a-cf32-4a25-a5ab-2c9a416adae7.jpg",
+						"productName": "国家宝藏（统一气象）",
+						"tagName": "封装版（证书无347及以上）",
+						"consecutiveType": 1,
+						"unit": "套",
+						"appraisalFee": 17.5,
+						"technicalServiceFee": 35,
+						"consignCount": 1,
+						"approveQualifiedCount": 1,
+						"approveNoQualifiedCount": 0
+					},
+					{
+						"consignCategoryId": 7,
+						"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/08/4699169a-cf32-4a25-a5ab-2c9a416adae7.jpg",
+						"productName": "国家宝藏（统一气象）",
+						"tagName": "非封装版（证书带4、无4、无34）",
+						"consecutiveType": 1,
+						"unit": "套",
+						"appraisalFee": 12.5,
+						"technicalServiceFee": 25,
+						"consignCount": 1,
+						"approveQualifiedCount": 1,
+						"approveNoQualifiedCount": 0
+					}
+				],
+				"createTime": "2025-08-07 10:18:33",
+				"pickupTime": "2025-08-07 10:18:33",
+				"orderStatus": 1,
+				"consignStatus": 70,
+				"approveStatus": 170,
+				"whOrderCodes": "WH2508071018321483",
+				"totalFee": 90,
+				"pickupMethod": 2,
+				"consignReceiver": "古天乐",
+				"trackingNumbers": "682067924860924862",
+				"toAddress": "上海市黄浦区龙华东路818号海外滩金融A座1607室 汪雨（收）",
+				"phone": "15900988808"
+			};
+			let recordOutItemList = res.data.recordOutItemList;
+			res.data.firstItemImageUrl = recordOutItemList[0].firstItemImageUrl;
+			res.data.productName = recordOutItemList[0].productName;
+			dataObj.value = res.data;
+			if (dataObj.value.orderStatus == 1) {
+				dataObj.value.consignStatus = 59;
+			}
+			tagOutItemList.value = [...recordOutItemList];
+		})
+	}
+	onLoad((options) => {
+		publishId.value = options.publishId;
+		dealInit();
 	})
 </script>
 
@@ -186,8 +271,9 @@
 		display: flex;
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
-		background: #F8F8F8;
-		overflow-y: auto;
+		background: #FFFFFF;
+		overflow: hidden;
+		position: relative;
 
 		.image-back {
 			width: 56rpx;
@@ -198,201 +284,222 @@
 			z-index: 10;
 		}
 
-		.image-product-tou {
-			width: 100vw;
-			height: 762rpx;
-			background: #FFF8DE;
-			// border: 1rpx solid;
-			flex-grow: 0;
-			flex-shrink: 0;
-		}
 
-		.view-guige {
+
+		.view-up {
+			flex: 1;
 			display: flex;
 			flex-direction: column;
-			background: #FFFFFF;
-			padding: 34rpx 28rpx 24rpx;
+			width: 100vw;
+			overflow-y: auto;
 			position: relative;
-			flex-grow: 0;
-			flex-shrink: 0;
 
 			.image-zhang {
 				height: 120rpx;
 				position: absolute;
-				right: 36rpx;
-				top: 78rpx;
+				right: 46rpx;
+				top: 788rpx;
 			}
 
-			.image-left-tou {
+			.view-left-tou {
 				height: 48rpx;
-				margin-top: 16rpx;
-			}
-
-			.text-name {
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-			}
-
-			.text-shijian {
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-				margin-top: 24rpx;
-			}
-
-			.text-grey {
-				font-weight: 400;
-				font-size: 28rpx;
-				color: #656565;
-				line-height: 28rpx;
-				margin-top: 24rpx;
-			}
-
-			.text-yellow {
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #BF7D2B;
-				line-height: 24rpx;
-				margin-top: 18rpx;
-			}
-
-			.text-dh {
-				display: flex;
-				align-items: center;
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #ABABAB;
-				line-height: 24rpx;
-				margin-top: 16rpx;
-			}
-		}
-
-		.view-xq {
-			display: flex;
-			flex-direction: column;
-			flex-wrap: wrap;
-			background: #FFFFFF;
-			margin-top: 20rpx;
-			padding: 24rpx 28rpx 0;
-			height: 162rpx;
-			flex-grow: 0;
-			flex-shrink: 0;
-
-			.text-bqxq {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 28rpx;
-			}
-
-			.text-thsd {
-				padding: 14rpx 28rpx;
-				background: #FFF0DC;
 				border-radius: 12rpx;
+				padding: 0 12rpx;
 				display: inline-flex;
 				align-items: center;
-				justify-content: center;
-				margin-top: 24rpx;
+				position: absolute;
+				right: 28rpx;
+				top: 788rpx;
 				font-weight: 600;
-				font-size: 28rpx;
-				color: #BF7D2B;
-				line-height: 28rpx;
-			}
-		}
+				font-size: 24rpx;
+				color: #FFFFFF;
+				line-height: 24rpx;
 
-		.view-foot {
-			background: #FFFFFF;
-			margin-top: 20rpx;
-			height: 456rpx;
-			padding: 20rpx 28rpx 0;
-			flex-grow: 0;
-			flex-shrink: 0;
-
-			.view-brown {
-				background: #FFF0DC;
-				border-radius: 12rpx;
-				padding: 20rpx 0;
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				font-weight: 500;
-				font-size: 28rpx;
-				color: #BF7D2B;
-				line-height: 38rpx;
+				.image-left-tou {
+					width: 28rpx;
+					height: 28rpx;
+					margin-right: 6rpx;
+				}
 			}
 
-			.text-black {
-				font-weight: 500;
-				font-size: 28rpx;
+			.image-product-tou {
+				width: 100vw;
+				height: 762rpx;
+				background: #FFF8DE;
+				flex-grow: 0;
+				flex-shrink: 0;
+			}
+
+			.view-name {
+				font-weight: 600;
+				font-size: 32rpx;
 				color: #2C2E3A;
-				line-height: 28rpx;
+				line-height: 32rpx;
+				margin-left: 28rpx;
+				margin-top: 34rpx;
 			}
 
-			.text-grey {
+			.text-24-hour {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #BF7D2B;
+				line-height: 24rpx;
+				margin-top: 20rpx;
+				margin-left: 28rpx;
+			}
+
+			.text-cs {
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #FF5500;
+				line-height: 26rpx;
+				margin-top: 20rpx;
+				margin-left: 28rpx;
+			}
+
+
+			.title-name {
 				font-weight: 500;
+				font-size: 26rpx;
+				color: #ABABAB;
+				line-height: 26rpx;
+				margin-left: 28rpx;
+			}
+
+			.view-tab-box {
+				display: flex;
+				align-items: center;
+				overflow-x: auto;
+				padding: 24rpx 20rpx;
+				column-gap: 50rpx;
+				border-radius: 12rpx;
+				justify-content: space-between;
+				margin: 18rpx 28rpx 0;
+				background: #F8F8F8;
+				flex-grow: 0;
+				flex-shrink: 0;
+
+				.text-black {
+					font-weight: 400;
+					font-size: 26rpx;
+					line-height: 26rpx;
+				}
+
+				.text-grey {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #ABABAB;
+					line-height: 24rpx;
+				}
+
+				.view-tab-ge {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					white-space: nowrap;
+				}
+			}
+
+			.view-grey-box {
+				margin: 16rpx 28rpx 0;
+				padding: 28rpx 16rpx 30rpx;
+				background: #F8F8F8;
+				border-radius: 12rpx;
+				font-weight: 400;
 				font-size: 24rpx;
 				color: #ABABAB;
 				line-height: 24rpx;
-				margin-top: 20rpx;
-			}
 
-			.label-wcth {
-				width: 694rpx;
-				height: 104rpx;
-				background: #FFC400;
-				border-radius: 52rpx;
-				font-weight: 600;
-				font-size: 32rpx;
-				color: #FFFFFF;
-				line-height: 32rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				margin-top: 188rpx;
-			}
+				.text-black {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+				}
 
-			.view-yqs {
-				display: flex;
-				align-items: center;
-				font-weight: 500;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 28rpx;
+				.text-yellow {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #BF7D2B;
+					line-height: 24rpx;
+				}
+
+				.text-red {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #FF5500;
+					line-height: 24rpx;
+				}
+
+				.sh-contact {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 28rpx;
+				}
+
+				.sh-copy {
+					font-weight: 400;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
+				}
+
+				.sh-address {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #656565;
+					line-height: 40rpx;
+					margin-top: 10rpx;
+				}
+
 			}
 
 			.view-button {
+				margin-top: 20rpx;
+				margin-bottom: 50rpx;
+				width: 100vw;
+				height: 172rpx;
 				background: #FFFFFF;
-				bottom: 0;
+				// box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
 				display: flex;
+				flex-direction: row-reverse;
 				column-gap: 24rpx;
-				margin-top: 74rpx;
+				padding: 34rpx 28rpx 0;
+				// border-top: 2rpx solid #F8F8F8;
 
-				.label-qx {
-					width: 328rpx;
-					height: 104rpx;
-					border-radius: 52rpx;
+				.label-white {
+					width: 172rpx;
+					height: 76rpx;
+					border-radius: 46rpx;
 					border: 2rpx solid #D8D8D8;
 					font-weight: 400;
 					font-size: 28rpx;
 					color: #2C2E3A;
 					line-height: 28rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
 
-				.label-qfh {
-					width: 328rpx;
-					height: 104rpx;
+				.label-yellow {
+					width: 172rpx;
+					height: 76rpx;
 					background: #FFC400;
-					border-radius: 52rpx;
+					border-radius: 38rpx;
 					font-weight: 600;
 					font-size: 28rpx;
 					color: #FFFFFF;
 					line-height: 28rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
 				}
+
 			}
 		}
+
+
+
 	}
 </style>

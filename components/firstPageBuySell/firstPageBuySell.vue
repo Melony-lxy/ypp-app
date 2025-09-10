@@ -38,14 +38,14 @@
 					</swiper>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-				<view class="view-js-pan" @click="openPassword()">
+				<view class="view-js-pan" @click="clickJumpCallback()">
 					<view class="text-jssc">链上商城</view>
 					<view class="view-hrkq center-style">
 						<text class="text-hrkq">全程可溯｜真品保障</text>
 					</view>
 					<view class="text-lyts">独一无二 · 链上确权</view>
 					<view class="between-style">
-						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000001.png" />
+						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000006.webp" />
 						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
 							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
 								<view :class="currentLianIndex==indexSwiper?'view-js-pz-selected':'view-js-pz'">
@@ -163,7 +163,6 @@
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
-		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpCallback" />
 	</view>
 </template>
 
@@ -176,12 +175,11 @@
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
-	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
+	import { getMoneyImgUrl, getPublishPackageItemDTOList, toast } from '@/utils/common';
 	import store from '@/store';
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
-	import { toast } from '@/utils/common';
 	const instance = getCurrentInstance().proxy;
 
 	const props = defineProps({
@@ -391,16 +389,8 @@
 	const helloStr = ref('');
 
 	//寄售仓库
-	const ifPassword = ref(false);
 	const consignDayKList = ref([]);
 	const currentLianIndex = ref(0);
-	const openPassword = () => {
-		if (!ifLogin.value) {
-			toast('请先登录');
-			return
-		}
-		ifPassword.value = true;
-	}
 	const clickJumpCallback = () => {
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/firstTrend/firstTrend'

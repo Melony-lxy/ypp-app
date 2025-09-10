@@ -76,6 +76,13 @@ export function gePublishDetail(publishOrderId) {
 		method: 'get',
 	})
 }
+//获取多规格发布详情
+export function gePublishDetailDgg(publishOrderId) {
+	return request({
+		url: `/publish/publish-order/noToken/getPublishDetails/${publishOrderId}`,
+		method: 'get'
+	})
+}
 
 //保存发布普通订单
 export function saveNormalPublishPackage(data) {
@@ -567,6 +574,22 @@ export function cancelConsignDelivery(params) {
 		params
 	})
 }
+//取消提货
+export function cancelPickup(params) {
+	return request({
+		url: '/publish/inventory/cancelPickup',
+		method: 'post',
+		params
+	})
+}
+//修改地址
+export function updatePickupAddress(data) {
+	return request({
+		url: '/publish/inventory/updatePickupAddress',
+		method: 'post',
+		data
+	})
+}
 //寄售发货填物流单号
 export function consignDelivery(data) {
 	return request({
@@ -674,11 +697,11 @@ export function pickup(data) {
 	})
 }
 // 提货完成
-export function pickupComplete(data) {
+export function pickupComplete(params) {
 	return request({
 		url: '/publish/inventory/pickupComplete',
 		method: 'post',
-		data
+		params
 	})
 }
 

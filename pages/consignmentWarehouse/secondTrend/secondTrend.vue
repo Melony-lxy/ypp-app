@@ -146,9 +146,9 @@
 			</view>
 		</view>
 		<view class="view-but-group">
-			<label class="label-red" @click="clickWyBuy()">我要买</label>
-			<label class="label-blue" @click="clickWySell()">我要卖</label>
-			<label class="label-grey" @click="clickCancle()">撤单</label>
+			<label class="label-red" @click="openPassword(1)">我要买</label>
+			<label class="label-blue" @click="openPassword(2)">我要卖</label>
+			<label class="label-grey" @click="openPassword(3)">撤单</label>
 		</view>
 
 		<uni-popup type="center" ref="questionRef">
@@ -159,17 +159,22 @@
 				<label class="label-hd" @click="questionRef.close()">好的</label>
 			</view>
 		</uni-popup>
+		<confirmPassword v-if="ifPassword" @close="ifPassword=false" @callSuccess="clickJumpCallback" />
 	</view>
 </template>
 
 <script setup>
-	import { ref, reactive, onMounted } from 'vue';
+	import { ref, reactive, onMounted, computed } from 'vue';
 	import { onLoad, onUnload, onShow, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import UcCharts from '@/components/uc-charts/uc-charts.vue';
 	import { getConsignClosedDayDetail, getConsignCjRecords, queryUserFloatStock, consignContent } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
+	import { toast } from '@/utils/common';
+	import store from '@/store';
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const intervalTimer = ref(null);
 	const ifHide = ref(false);
@@ -370,6 +375,29 @@
 		uni.navigateTo({
 			url: `/pages/consignmentWarehouse/myPublish/myPublish?consignCategoryId=${consignCategoryId.value}`
 		})
+	}
+
+	//寄售仓库
+	const ifPassword = ref(false);
+	const passJumpType = ref('');
+	const openPassword = (type) => {
+		if (!ifLogin.value) {
+			uni.navigateTo({
+				url: '/pages/login?jumpType=self'
+			});
+		} else {
+			passJumpType.value = type;
+			ifPassword.value = true;
+		}
+	}
+	const clickJumpCallback = () => {
+		if (passJumpType.value == '1') {
+			clickWyBuy()
+		} else if (passJumpType.value == '2') {
+			clickWySell()
+		} else if (passJumpType.value == '3') {
+			clickCancle()
+		}
 	}
 
 
@@ -742,7 +770,6 @@
 			featureList.value = objContent.features;
 		})
 		uni.$on('getDataIndex', handleDataIndexChange)
-		// queryList();
 	});
 	onUnload(() => {
 		uni.$off('getDataIndex', handleDataIndexChange)

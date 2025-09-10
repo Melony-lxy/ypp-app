@@ -10,11 +10,11 @@
 					<view class="op-box">
 						<view class="text-wlxx">添加拒绝原因</view>
 						<textarea class="input-jjyy" v-model="auditRefusalReason" placeholder="请填写拒绝原因" />
-						<view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
+						<!-- <view class="center-style" style="margin-top: 40rpx; margin-bottom: 24rpx;">
 							<view class="text-sczp">上传照片</view>
 							<view class="text-zdsc">*最多上传5张图片</view>
 						</view>
-						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" />
+						<custom-upload-image ref="uploadImg" @callBack="getUploadImg" :MAX_COUNT="5" /> -->
 					</view>
 					<label class="label-blue" @click="clickJj">确定拒绝</label>
 				</view>
@@ -98,7 +98,7 @@
 
 	.view-pop {
 		width: 100vw;
-		height: 70vh;
+		height: 50vh;
 		display: flex;
 		flex-direction: column;
 		background: #F8F8F8;

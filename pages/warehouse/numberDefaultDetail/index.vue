@@ -348,13 +348,9 @@
 	};
 
 	const clickJumpSale = () => {
-		deleteForm.value.productCategoryId = productCategoryId.value;
-		deleteForm.value.productTempId = productTempId.value;
-		deleteForm.value.productName = productName.value;
-		deleteForm.value.numbers = [...saleNumberList];
-		console.log(JSON.stringify(deleteForm.value))
+		const paramsObj = { productName: productName.value, numbers: [...saleNumberList], productCategoryId: productCategoryId.value, packageType: publishType.value }
 		uni.redirectTo({
-			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(deleteForm.value))
+			url: '/pages/publish2/detailNew/detailNew?sellVo=' + encodeURIComponent(JSON.stringify(paramsObj))
 		})
 	}
 	const clickOpenPoupSc = () => {
@@ -683,17 +679,18 @@
 			headTagStr = headTagStr.slice(0, -1);
 		}
 
-		if (crownType.value == '1' && !fuzzyStr.value && more.value != '1') {
+		if (crownType.value == '1' && !fuzzyStr.value) {
 			uni.navigateTo({
 				url: '/pages/warehouse/findLooseNumberDetail/index?productTempId=' + productTempId.value +
 					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '&tagIds=' + tagIdsStr +
-					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr + '&productName=' + productName.value
+					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
+					'&more=' + more.value + '&productName=' + productName.value
 			});
 		} else {
 			uni.navigateTo({
 				url: '/pages/warehouse/findNumberDetail/index?productTempId=' + productTempId.value +
-					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' +
-					tagIdsStr + '&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
+					'&crownType=' + crownType.value + '&fuzzyStr=' + fuzzyStr.value + '' + '&tagIds=' + tagIdsStr +
+					'&productCategoryId=' + productCategoryId.value + '&tagNames=' + headTagStr +
 					'&more=' + more.value + '&productName=' + productName.value
 			});
 		}

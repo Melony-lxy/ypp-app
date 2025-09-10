@@ -433,12 +433,12 @@
 	};
 	const clickInviteList = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/inviteList/index'
+			url: '/pages/member/inviteList/index'
 		});
 	};
 	const clickPoints = () => {
 		uni.navigateTo({
-			url: '/pages/warehouse/inviteList/points'
+			url: '/pages/member/points/points'
 		});
 	};
 

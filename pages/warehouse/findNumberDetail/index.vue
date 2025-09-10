@@ -645,6 +645,7 @@
 			let banknoteQuantities = group.numberList.length;
 			let banknoteSelectQuantities = group.selectedNumberList.length;
 			let sliceNum1 = parseInt(firstNumber.slice(1, -1), 10);
+			console.log("sliceNum1: " + JSON.stringify(sliceNum1));
 			//已经有的号码列表
 			const ownerSet = new Set(group.numberList || []);
 			//龙龙配/蛇蛇配的号码列表
@@ -865,7 +866,7 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-
+		console.log("tempList: " + JSON.stringify(tempList));
 		return tempList;
 
 	};

@@ -28,8 +28,8 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-record-box" v-if="xuanType===0" @click="jumpRecordInDetail(item.publishId)">
-					<view style="display: flex;">
+				<view class="view-record-box" v-if="xuanType===0">
+					<view style="display: flex;" @click="jumpRecordInDetail(item.publishId)">
 						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
@@ -56,8 +56,8 @@
 						<label v-if="[49,50].includes(item.consignStatus)" class="label-white" @click="customConfirmQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
-				<view class="view-record-box" v-if="xuanType===1" @click="jumpRecordOutDetail(item.publishId)">
-					<view style="display: flex;">
+				<view class="view-record-box" v-if="xuanType===1">
+					<view style="display: flex;" @click="jumpRecordOutDetail(item.publishId)">
 						<image class="image-ls" :src="item.firstItemImageUrl" mode="aspectFit"></image>
 						<view style="display: flex; flex-direction: column;">
 							<view class="view-black">{{item.productName}}</view>
@@ -68,18 +68,19 @@
 						</view>
 					</view>
 					<image v-if="[90].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[59].includes(item.consignStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-quxiao.png" mode="heightFix"></image>
 					<view v-if="[70,71,69,80,81,88,89].includes(item.consignStatus)" class="view-left-tou" :style="{background: colorMap[item.consignStatus]}">
 						<image class="image-left-tou" :src="imageMap[item.consignStatus]"></image>{{textMap[item.consignStatus]}}
 					</view>
-					<view v-if="[66].includes(item.consignStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime}}</view>
-					<view v-if="[63].includes(item.consignStatus)" class="text-24-hour">已发货</view>
-					<view v-if="[62].includes(item.consignStatus)" class="text-24-hour">{{item.pickupTime}}前发货</view>
-					<view v-if="[61].includes(item.consignStatus)" class="text-24-hour">已到预约时间</view>
-					<view v-if="[60].includes(item.consignStatus)" class="text-cs">预约已超时</view>
+					<view v-if="[70,71].includes(item.consignStatus)" class="text-24-hour">预约提货时间:{{item.pickupTime}}</view>
+					<view v-if="[81].includes(item.consignStatus)&&[174].includes(item.approveStatus)" class="text-24-hour">已发货</view>
+					<view v-if="[80].includes(item.consignStatus)" class="text-24-hour">{{item.deadlineForMailing}}前发货</view>
+					<view v-if="[177].includes(item.approveStatus)" class="text-cs">预约已超时</view>
 					<view class="view-button-box">
-						<label v-if="[88].includes(item.consignStatus)" class="label-yellow" @click="customConfirmTh.open();publishId=item.publishId;">完成提货</label>
-						<label v-if="[81,88,89].includes(item.consignStatus)" class="label-white" @click="viewLogisticsTrail(item)">查看物流</label>
+						<label v-if="[71,81].includes(item.consignStatus)&&[273].includes(item.auditStatus)" class="label-yellow" @click="customConfirmTh.open();publishId=item.publishId;">完成提货</label>
+						<label v-if="[81,88,89].includes(item.consignStatus)&&item.pickupMethod==2" class="label-white" @click="viewLogisticsTrail(item)">查看物流</label>
 						<label v-if="[69].includes(item.consignStatus)" class="label-white" @click="clickReTakeDelivery(item.productName)">重新预约</label>
+						<label v-if="[70,80].includes(item.consignStatus)" class="label-white" @click="customConfirmThQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===2">
@@ -109,6 +110,9 @@
 		</self-confirm>
 		<self-confirm ref="customConfirmQx" title="确认取消" @sumitEvent="cancleAdd">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消入库？</view>
+		</self-confirm>
+		<self-confirm ref="customConfirmThQx" title="确认取消提货" @sumitEvent="cancleThQx">
+			<view style="width: 100%; display: flex; justify-content: center;">是否确定取消提货？</view>
 		</self-confirm>
 		<self-confirm ref="customConfirmTh" title="确认取消" @sumitEvent="confirmTh">
 			<view style="width: 100%; display: flex; justify-content: center;">是否确定完成提货？</view>
@@ -151,7 +155,7 @@
 	import { onLoad } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery, pickupComplete } from '@/api/publish/publish.js';
+	import { consignRecordIn, consignRecordOut, cancelConsignDelivery, confirmReturnDelivery, pickupComplete, cancelPickup, updatePickupAddress } from '@/api/publish/publish.js';
 	import { saveWarehouseOrder, storageJyOrderList } from '@/api/order/order.js';
 	import PayPop from '@/components/payPop/PayPop.vue';
 	import { toast, dealLabelInfos } from "@/utils/common";
@@ -236,6 +240,7 @@
 	const customConfirmSh = ref(null);
 	const customConfirmQx = ref(null);
 	const customConfirmTh = ref(null);
+	const customConfirmThQx = ref(null);
 	const publishId = ref('');
 
 	const checkTab = (type) => {
@@ -278,6 +283,19 @@
 		}
 	}
 
+	const cancleThQx = async () => {
+		try {
+			uni.showLoading({ title: '取消中' })
+			const res = await cancelPickup({ publishId: publishId.value });
+			pagingRecord.value.reload();
+			customConfirmThQx.value.close();
+		} catch (error) {
+			console.error('取消入库失败:', error);
+		} finally {
+			uni.hideLoading();
+		}
+	}
+
 	const confirmSh = async () => {
 		try {
 			uni.showLoading({ title: '确认中' })
@@ -310,9 +328,9 @@
 		// })
 	}
 	const jumpRecordOutDetail = (id) => {
-		// uni.navigateTo({
-		// 	url: `/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?publishId=${id}`
-		// })
+		uni.navigateTo({
+			url: `/pages/consignmentWarehouse/takeDeliveryDetail/takeDeliveryDetail?publishId=${id}`
+		})
 	}
 
 	const queryList = async (pageNo, pageSize) => {
@@ -330,6 +348,9 @@
 				const res = await consignRecordOut();
 				let recordOutList = res.data.recordOutList || [];
 				recordOutList.forEach(p => {
+					if (p.orderStatus == 1) {
+						p.consignStatus = 59;
+					}
 					let recordOutItemList = p.recordOutItemList || [];
 					p.firstItemImageUrl = recordOutItemList[0].firstItemImageUrl;
 					p.productName = recordOutItemList[0].productName;
