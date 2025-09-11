@@ -194,48 +194,6 @@
 
 	const dealInit = () => {
 		outDetail({ publishId: publishId.value }).then(res => {
-			res.data = {
-				"publishId": 991,
-				"recordOutItemList": [{
-						"consignCategoryId": 6,
-						"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/08/4699169a-cf32-4a25-a5ab-2c9a416adae7.jpg",
-						"productName": "国家宝藏（统一气象）",
-						"tagName": "封装版（证书无347及以上）",
-						"consecutiveType": 1,
-						"unit": "套",
-						"appraisalFee": 17.5,
-						"technicalServiceFee": 35,
-						"consignCount": 1,
-						"approveQualifiedCount": 1,
-						"approveNoQualifiedCount": 0
-					},
-					{
-						"consignCategoryId": 7,
-						"firstItemImageUrl": "https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/2025/07/08/4699169a-cf32-4a25-a5ab-2c9a416adae7.jpg",
-						"productName": "国家宝藏（统一气象）",
-						"tagName": "非封装版（证书带4、无4、无34）",
-						"consecutiveType": 1,
-						"unit": "套",
-						"appraisalFee": 12.5,
-						"technicalServiceFee": 25,
-						"consignCount": 1,
-						"approveQualifiedCount": 1,
-						"approveNoQualifiedCount": 0
-					}
-				],
-				"createTime": "2025-08-07 10:18:33",
-				"pickupTime": "2025-08-07 10:18:33",
-				"orderStatus": 1,
-				"consignStatus": 70,
-				"approveStatus": 170,
-				"whOrderCodes": "WH2508071018321483",
-				"totalFee": 90,
-				"pickupMethod": 2,
-				"consignReceiver": "古天乐",
-				"trackingNumbers": "682067924860924862",
-				"toAddress": "上海市黄浦区龙华东路818号海外滩金融A座1607室 汪雨（收）",
-				"phone": "15900988808"
-			};
 			let recordOutItemList = res.data.recordOutItemList;
 			res.data.firstItemImageUrl = recordOutItemList[0].firstItemImageUrl;
 			res.data.productName = recordOutItemList[0].productName;
