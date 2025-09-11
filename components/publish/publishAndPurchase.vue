@@ -28,7 +28,7 @@
 						<template v-if="effectiveList&&effectiveList.length>0">
 							<view class="center-style" style="margin-top: 40rpx;" v-if="orderQuantity>0">
 								<view class="text-csmx">购买明细</view>
-								<view class="text-djkc">&nbsp;&nbsp;已冻结您的{{orderQuantity}}{{unit}}库存，请在2分钟内生成订单</view>
+								<view class="text-djkc">&nbsp;&nbsp;已锁定{{orderQuantity}}{{unit}}商品，请在2分钟内生成订单</view>
 							</view>
 							<view class="view-user-hz" v-for="(item,index) in effectiveList">
 								<view class="between-style">
@@ -408,7 +408,7 @@
 			ifAntiShakeLogin.value = false;
 		}
 	}
-	
+
 	const clickPublish = async () => {
 		try {
 			ifAntiShakeOrder.value = true;
@@ -518,7 +518,7 @@
 	}
 
 	onLoad(() => {
-		
+
 	})
 </script>
 

@@ -23,7 +23,6 @@
 			</view>
 		</view>
 		<view class="view-body">
-
 			<z-paging ref="paging" v-model="yiJiaList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="15">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
@@ -47,51 +46,67 @@
 						<text class="text-shijian">{{item.replyStateTime}}</text>
 					</view>
 					<view class="view-touxiang">
-						<image class="image-avatar" :src="(ifmyYijia?item.sellUserAvatar:item.buyUserAvatar)||'/static/images/profile.png'"></image>
-						<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
-						<text class="text-lxmj" @click="clickLxmj(item)">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
-						<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
+						<view class="center-style">
+							<image class="image-avatar" :src="(ifmyYijia?item.sellUserAvatar:item.buyUserAvatar)||'/static/images/profile.png'"></image>
+							<text class="text-nc">{{ifmyYijia?item.sellUserName:item.buyUserName}}</text>
+						</view>
+						<view class="center-style" @click="clickLxmj(item)">
+							<text class="text-lxmj">{{ifmyYijia?'联系卖家':'联系买家'}}</text>
+							<image class="image-kuozhan" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
+						</view>
 					</view>
 					<text class="text-spmc">商品名称：{{item.productName}}</text>
 					<view class="view-number-title">
-						<view>已选冠号</view>
+						<view>已选冠号({{item.quantity}}张)</view>
 						<view>参考价格</view>
 					</view>
 					<view v-if="item.replyState==4||item.replyState==8" class="view-num-box view-num-box-grey">
-						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
-							<view class="view-num-little-first">
-								<view class="view-num-num-gery">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
-								<view class="view-num-price-gery">¥{{numVo.referencePrice}}</view>
-							</view>
-							<view class="view-num-little-second">
-								<view class="tag-putong tag-wuxiao">{{numVo.appearance2}}
+						<view v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
+							<view class="view-num-little-box" v-if="(indexNumVo<1)||(item.ifShowTradeMore&&indexNumVo>=1)">
+								<view class="view-num-little-first">
+									<view class="view-num-num-gery">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
+									<view class="view-num-price-gery">¥{{numVo.referencePrice}}</view>
 								</view>
-								<view class="tag-putong tag-wuxiao">{{numVo.evaluate2}}
+								<view class="view-num-little-second">
+									<view class="tag-putong tag-wuxiao">{{numVo.appearance2}}
+									</view>
+									<view class="tag-putong tag-wuxiao">{{numVo.evaluate2}}
+									</view>
 								</view>
 							</view>
 						</view>
 						<image v-if="ifmyYijia&&item.status==-1" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
+						<view class="view-zk" @click="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
+							<text>{{item.ifShowTradeMore?'收起':'展开'}}</text>
+							<image class="image-extend" :style="item.ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
+						</view>
 					</view>
 					<view v-if="item.replyState==1||item.replyState==2" class="view-num-box view-num-box-yellow">
-						<view class="view-num-little-box" v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
-							<view class="view-num-little-first">
-								<view class="view-num-num-black">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
-								<view class="view-num-price-black">¥{{numVo.referencePrice}}</view>
-							</view>
-							<view class="view-num-little-second">
-								<view class="tag-putong" :class="numVo.appearance1==numVo.appearance2?'tag-no-update':'tag-update'">
-									{{numVo.appearance2}}
+						<view v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
+							<view class="view-num-little-box" v-if="(indexNumVo<1)||(item.ifShowTradeMore&&indexNumVo>=1)">
+								<view class="view-num-little-first">
+									<view class="view-num-num-black">{{numVo.firstNumber}}{{numVo.lastNumber?'...':''}}{{numVo.lastNumber}}</view>
+									<view class="view-num-price-black">¥{{numVo.referencePrice}}</view>
 								</view>
-								<view class="tag-putong" :class="numVo.evaluate1==numVo.evaluate2?'tag-no-update':'tag-update'">
-									{{numVo.evaluate2}}
+								<view class="view-num-little-second">
+									<view class="tag-putong" :class="numVo.appearance1==numVo.appearance2?'tag-no-update':'tag-update'">
+										{{numVo.appearance2}}
+									</view>
+									<view class="tag-putong" :class="numVo.evaluate1==numVo.evaluate2?'tag-no-update':'tag-update'">
+										{{numVo.evaluate2}}
+									</view>
+								</view>
+								<view class="view-xiugai" v-if="!ifmyYijia">
+									<text class="text-xiugai" @click="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">修改</text>
+									<image class="image-brown-pen" @click="clickUpdateOpen" src="/static/images/first/little_brown_pen.png"></image>
+									<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)">查看仓库</text>
+									<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)" src="/static/images/first/little_brown_eye.png"></image>
 								</view>
 							</view>
-							<view class="view-xiugai" v-if="!ifmyYijia">
-								<text class="text-xiugai" @click="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">修改</text>
-								<image class="image-brown-pen" @click="clickUpdateOpen" src="/static/images/first/little_brown_pen.png"></image>
-								<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)">查看仓库</text>
-								<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)" src="/static/images/first/little_brown_eye.png"></image>
-							</view>
+						</view>
+						<view class="view-zk" @click="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
+							<text>{{item.ifShowTradeMore?'收起':'展开'}}</text>
+							<image class="image-extend" :style="item.ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 						</view>
 					</view>
 
@@ -216,12 +231,16 @@
 			</uni-popup>
 		</view>
 	</view>
-	<NumberViewWarehouse v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true" :productCategoryId="currentProductCategoryId">
-	</NumberViewWarehouse>
+	<NumberViewWarehouse v-if="numberDetailPop" @close="closePopNumberDetail" :productName="currentProductName" :crownType="crownType" :numberFirst="firstNumber" :if-beizhu="true" :productCategoryId="currentProductCategoryId" />
 
 	<!-- 实名认证pop -->
 	<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 		您还未实名认证，请先去实名哦～
+	</custom-confirm>
+
+	<!-- 实名认证pop -->
+	<custom-confirm ref="confirmCancle" title="实名认证" @sumitEvent="confirmCancleYJ" :title="取消议价">
+		确认取消议价吗？
 	</custom-confirm>
 </template>
 
@@ -240,6 +259,7 @@
 	import store from '@/store'
 
 	const authPopDom = ref(null)
+	const confirmCancle = ref(null)
 
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 
@@ -530,6 +550,9 @@
 	};
 	const clickCancleYJ = (bargainIdParam) => {
 		bargainId.value = bargainIdParam;
+		confirmCancle.value.open();
+	};
+	const confirmCancleYJ = (bargainIdParam) => {
 		cancelBargaining(bargainId.value).then(res => {
 			// console.log(JSON.stringify(res))
 			paging.value.reload();
@@ -540,30 +563,47 @@
 		if (ifmyYijia.value) {
 			// console.log('进入我发起的议价')
 			myBargaining({ status: status.value }).then(res => {
-				// console.log(JSON.stringify(res))
 				newItems.push(...res.data)
-				// noReplayCount.value = res.otherData;
+				newItems.forEach(p => {
+					p.quantity = p.bargainDetailVOList.reduce((total, detail) => {
+						let count = 1; // 默认值
+						if (Number(detail.crownType) === 1) {
+							count = 1;
+						} else if (Number(detail.crownType) === 2) {
+							count = 10;
+						} else if (Number(detail.crownType) === 3) {
+							count = 100;
+						}
+						return total + count;
+					}, 0);
+				});
 				paging.value.completeByNoMore(newItems, true);
-				// console.log(JSON.stringify(yiJiaList.value))
 			})
 		} else {
 			// console.log('进入我收到的议价')
 			myReceivedBargaining({ status: status.value }).then(res => {
-				// console.log(JSON.stringify(res))
 				newItems.push(...res.data)
-				// noReplayCount.value = res.otherData;
+				newItems.forEach(p => {
+					p.quantity = p.bargainDetailVOList.reduce((total, detail) => {
+						let count = 1; // 默认值
+						if (Number(detail.crownType) === 1) {
+							count = 1;
+						} else if (Number(detail.crownType) === 2) {
+							count = 10;
+						} else if (Number(detail.crownType) === 3) {
+							count = 100;
+						}
+						return total + count;
+					}, 0);
+				});
 				paging.value.completeByNoMore(newItems, true);
-				// console.log(JSON.stringify(yiJiaList.value))
 			})
 		}
 
 		bargainingCount2().then(res => {
-			// console.log(JSON.stringify(res))
 			discussCountList.value = res.data;
-
 			initiateBargainingCount.value = discussCountList.value[2];
 			receivedBargainingCount.value = discussCountList.value[5];
-
 			if (ifmyYijia.value) {
 				// console.log('进入我发起的议价')
 				tabList.value[0].count = discussCountList.value[1];
@@ -644,16 +684,26 @@
 		}
 	}
 
+	.between-style {
+		display: flex;
+		justify-content: space-between;
+	}
+
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
-		background: #FFFFFF;
+		background: #F8F8F8;
 		display: flex;
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
 
 		.view-header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
 			padding-top: 80rpx;
 			background: #FFFFFF;
@@ -725,18 +775,16 @@
 		}
 
 		.view-tab {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 80rpx;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: row;
 			padding-left: 28rpx;
-			// margin-bottom: 18rpx;
 
 			.view-tab-little {
 				display: flex;
 				flex-direction: column;
-				// border: 1rpx solid;
 				align-items: center;
 				justify-content: center;
 				margin-right: 44rpx;
@@ -781,23 +829,17 @@
 				}
 			}
 
-
 		}
 
 		.view-body {
 			flex: 1;
 			display: flex;
-			// flex-direction: column;
-			// align-items: center;
 			background: #F8F8F8;
 			overflow-y: auto;
-			// border: 1rpx solid;
 
 			.view-yijia-box {
-				width: 694rpx;
 				padding-bottom: 32rpx;
-				margin-top: 18rpx;
-				margin-left: 28rpx;
+				margin: 18rpx 28rpx 0;
 				background: #FFFFFF;
 				box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(44, 46, 58, 0.04);
 				border-radius: 12rpx;
@@ -810,7 +852,6 @@
 					left: 280rpx;
 					top: 376rpx;
 				}
-
 
 				.view-grey-head {
 					background-image: url('/static/images/discussPrice/grey_head.png');
@@ -825,9 +866,8 @@
 				}
 
 				.view-color-head {
-					width: 694rpx;
 					height: 60rpx;
-					background-size: cover;
+					background-size: 100% 60rpx;
 					background-position: center;
 					display: flex;
 					flex-direction: row;
@@ -881,15 +921,11 @@
 				}
 
 				.view-touxiang {
-					width: 656rpx;
 					height: 56rpx;
-					// border: 1rpx solid;
-					margin-left: 20rpx;
-					margin-top: 18rpx;
+					margin: 18rpx 20rpx 0;
 					display: flex;
-					flex-direction: row;
 					align-items: center;
-					position: relative;
+					justify-content: space-between;
 
 					.image-avatar {
 						width: 56rpx;
@@ -902,8 +938,7 @@
 						font-size: 28rpx;
 						color: #656565;
 						line-height: 28rpx;
-						position: absolute;
-						left: 64rpx;
+						margin-left: 8rpx;
 					}
 
 					.text-lxmj {
@@ -911,28 +946,22 @@
 						font-size: 26rpx;
 						color: #FFC400;
 						line-height: 26rpx;
-						position: absolute;
-						right: 22rpx;
 					}
 
 					.image-kuozhan {
 						width: 16rpx;
 						height: 24rpx;
-						position: absolute;
-						right: 0;
+						margin-left: 8rpx;
 					}
 				}
 
 				.view-number-title {
-					width: 656rpx;
 					height: 30rpx;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 					display: flex;
 					flex-direction: row;
 					align-items: center;
 					justify-content: space-between;
-					// border: 1rpx solid;
 					font-weight: 400;
 					font-size: 26rpx;
 					color: #ABABAB;
@@ -945,8 +974,7 @@
 					font-size: 28rpx;
 					color: #2C2E3A;
 					line-height: 28rpx;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 				}
 
 				.view-num-box-grey {
@@ -958,25 +986,22 @@
 				}
 
 				.view-num-box {
-					width: 654rpx;
-					max-height: 396rpx;
-					margin-left: 20rpx;
-					margin-top: 12rpx;
-					overflow-y: scroll;
-					padding-left: 20rpx;
+					margin: 12rpx 20rpx 0;
 					border-radius: 12rpx 12rpx 0rpx 0rpx;
 
 					.view-num-little-box {
-						width: 614rpx;
-						height: 118rpx;
 						border-bottom: 1rpx solid #D8D8D8;
+						margin: 10rpx 20rpx 0;
+						padding-bottom: 10rpx;
+						display: flex;
+						flex-direction: column;
 
-						&:last-child {
-							border-bottom: none;
-						}
+
+						// &:last-child {
+						// 	border-bottom: none;
+						// }
 
 						.view-num-little-first {
-							width: 614rpx;
 							height: 30rpx;
 							display: flex;
 							flex-direction: row;
@@ -1014,14 +1039,12 @@
 						}
 
 						.view-num-little-second {
-							width: 614rpx;
 							height: 40rpx;
 							margin-top: 12rpx;
 							display: flex;
 							flex-direction: row;
 							align-items: center;
 							overflow-x: scroll;
-							// border: 1rpx solid;
 
 							.tag-putong {
 								border-radius: 16rpx;
@@ -1051,7 +1074,6 @@
 						}
 
 						.view-xiugai {
-							width: 614rpx;
 							height: 30rpx;
 							display: flex;
 							flex-direction: row-reverse;
@@ -1084,7 +1106,25 @@
 							}
 						}
 					}
+
+					.view-zk {
+						margin: 0 28rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
+
+						.image-extend {
+							width: 24rpx;
+							height: 16rpx;
+						}
+					}
 				}
+
+
 
 				.view-jiage-box-grey {
 					background: #EEEEEE;
@@ -1095,9 +1135,8 @@
 				}
 
 				.view-jiage-box {
-					width: 654rpx;
 					height: 84rpx;
-					margin-left: 20rpx;
+					margin: 0 20rpx;
 					border-radius: 0rpx 0rpx 12rpx 12rpx;
 					display: flex;
 					flex-direction: row-reverse;
@@ -1153,11 +1192,8 @@
 				}
 
 				.view-clock {
-					width: 654rpx;
 					height: 30rpx;
-					// border: 1rpx solid;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 					display: flex;
 					align-items: center;
 
@@ -1179,27 +1215,25 @@
 				}
 
 				.view-que-xian {
-					width: 654rpx;
 					height: 46rpx;
-					// border: 1rpx solid;
-					margin-left: 20rpx;
 					margin-top: 20rpx;
 					display: flex;
 					flex-direction: row;
 					align-items: center;
-					position: relative;
+					overflow: hidden;
 
 					.view-qian-banyuan {
 						width: 44rpx;
 						height: 44rpx;
 						border-radius: 100%;
+						flex-grow: 0;
+						flex-shrink: 0;
 						background: #F8F8F8;
-						position: absolute;
-						right: 650rpx;
+						margin-left: -22rpx;
 					}
 
 					.view-yuan-xian {
-						width: 650rpx;
+						flex: 1;
 						height: 2rpx;
 						border: 2rpx dashed #F3F3F3;
 					}
@@ -1208,18 +1242,16 @@
 						width: 44rpx;
 						height: 44rpx;
 						border-radius: 100%;
+						flex-grow: 0;
+						flex-shrink: 0;
 						background: #F8F8F8;
-						position: absolute;
-						left: 650rpx;
+						margin-right: -22rpx;
 					}
 				}
 
 				.view-mjty {
-					width: 654rpx;
 					height: 30rpx;
-					// border: 1rpx solid;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 					display: flex;
 					flex-direction: row-reverse;
 					align-items: center;
@@ -1252,11 +1284,8 @@
 				}
 
 				.view-mjjj {
-					width: 654rpx;
 					height: 30rpx;
-					// border: 1rpx solid;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 					display: flex;
 					flex-direction: row;
 					align-items: center;
@@ -1274,14 +1303,9 @@
 					}
 				}
 
-
 				.view-button {
-					width: 654rpx;
 					height: 70rpx;
-					// border: 1rpx solid;
-					padding-top: 10rpx;
-					margin-left: 20rpx;
-					margin-top: 20rpx;
+					margin: 20rpx 20rpx 0;
 					display: flex;
 					flex-direction: row-reverse;
 					align-items: center;

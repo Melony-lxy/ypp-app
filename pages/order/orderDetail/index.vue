@@ -171,7 +171,7 @@
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</button>
-				<button class="contact-btn" v-if="(pageType==1) && (orderStatus === 1)" @click="cancelOrderPopDom.open()">
+				<button class="contact-btn" v-if="(orderStatus === 1)&&((pageType==1&&orderSource!=='004')||(pageType==2&&orderSource==='004'))" @click="cancelOrderPopDom.open()">
 					<image src="/static/images/order/cancel.png"></image>
 					取消
 				</button>
@@ -282,7 +282,7 @@
 						</view>
 					</block>
 					<!-- 待发货 -->
-					<block v-if="orderStatus === 1">
+					<block v-if="orderStatus === 1&&((pageType==1&&orderSource==='004')||(pageType==2&&['002','003'].includes(orderSource)))">
 						<view class="right-info">
 							<view class="pay-btn">
 								<view class="pay" @click="editPriceEvent">修改价格</view>
@@ -317,7 +317,7 @@
 			<view style="text-align: center;">是否确定您的货品已收到？</view>
 		</custom-confirm>
 		<!-- 修改价格 -->
-		<EditPrice ref="editPriceDom" @callBack="getOrderDetailHandle(orderCode)" />
+		<EditPrice ref="editPriceDom" :ifGreater="Boolean(pageType==1)" @callBack="getOrderDetailHandle(orderCode)" />
 		<!-- 选择售后类型pop -->
 		<SelectAfterSalesTypePop ref="selectAfterSalesDom" v-if="isShowAfterSales" @callBack="goToList(1)" @closePop="isShowAfterSales=false" />
 		<!-- 预售提示pop -->
