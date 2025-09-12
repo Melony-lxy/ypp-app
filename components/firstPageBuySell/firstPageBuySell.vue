@@ -45,7 +45,7 @@
 					</view>
 					<view class="text-lyts">独一无二 · 链上确权</view>
 					<view class="between-style">
-						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000006.webp" />
+						<image class="image-lian" src="/static/images/first/lianshang_000001.png" />
 						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
 							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
 								<view :class="currentLianIndex==indexSwiper?'view-js-pz-selected':'view-js-pz'">

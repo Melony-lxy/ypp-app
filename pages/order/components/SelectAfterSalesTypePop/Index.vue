@@ -23,21 +23,16 @@
 						</view>
 					</view>
 				</view>
-
 				<view class="section-box" style="height: 832rpx;">
 					<view class="header-title">请选择退货原因</view>
 					<uni-forms :modelValue="formData" ref="formDom" :rules="rules">
-
 						<uni-forms-item label="" name="reason" required>
 							<uni-data-checkbox class="radio-define" v-model="formData.reason" @change="reaonChange" :localdata="(formData.type === 1) ? reBackReasonList : reBackReason2List" />
 						</uni-forms-item>
-
 						<view class="header-title">上传照片<text class="tip">*最多上传4张图片(选填)</text></view>
-
 						<custom-upload-image ref="uploadImg" :MAX_COUNT="4" @callBack="getUploadImg" />
 					</uni-forms>
 				</view>
-
 				<button class="subimt-btn" @tap="nextStepEvent">下一步</button>
 			</view>
 			<view class="confirm-refund-information" v-if="showType === 2">
@@ -75,13 +70,16 @@
 					<view v-if="formData.submitAfterReasonPictUrls.length">退款上传图片</view>
 					<custom-upload-image ref="uploadImg" style="margin-bottom: 12rpx;" :isNeedEdit="false" :uploadUrl="formData.submitAfterReasonPictUrls.join(',')" />
 					<!-- 仅退款可以修改金额 -->
-					<view class="ver-mid item-row" v-if="formData.reason == 23 && data.transactionMode">
+
+					<!-- 与商家协商一致，并且是担保交易-->
+					<view class="ver-mid item-row" v-if="(formData.reason == 14||formData.reason == 23) && data.transactionMode">
 						<view class="label">申请退款金额</view>
 						<view class="value">
 							<input class="input" v-model="refundPrice" placeholder="请输入" />
 							<image class="edit" src="/static/images/order/edit-icon.png"></image>
 						</view>
 					</view>
+					<!-- 未收到货 -->
 					<view class="ver-mid item-row" v-if="formData.reason == 22">
 						<view class="label">申请退款金额</view>
 						<view class="value">¥{{ data.totalPrice }}</view>
@@ -225,7 +223,12 @@
 				{ text: '与商家协商一致', value: 23, msg: '将各自退回双方保证金' }
 			]
 		}
-		refundPrice.value = v.totalPrice
+		if (v.transactionMode == 1) {
+			refundPrice.value = v.totalPrice
+		} else if (v.transactionMode == 0) {
+			refundPrice.value = v.marginAmount
+		}
+
 		popup.value.open()
 	}
 
@@ -239,8 +242,8 @@
 	const goToPublishDetail = () => {
 		const { publishId, buyerUserId, sellerUserId, orderStatus, orderCode } = data.value
 		let url = `/pages/publish/goodsDetail/index?id=${publishId}`
-		if ([2,3,4,10].includes(orderStatus)) {
-			url+=`&orderCode=${orderCode}`
+		if ([2, 3, 4, 10].includes(orderStatus)) {
+			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
 	}

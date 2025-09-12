@@ -12,7 +12,30 @@
 				<image class="image-dwcdj" src="/static/images/lottery/click-me.gif" mode="widthFix" />
 			</view>
 			<view class="view-up-xia">
-				<view class="view-wdcjm"></view>
+				<view class="view-wdcjm">
+					<view class="between-style" style="padding: 20rpx 50rpx 0 56rpx;">
+						<view class="center-style">
+							<view class="text-wdcjm1">我的抽奖码</view>
+							<view class="text-wdcjm2">(共{{lotteryCodeCount}}张)</view>
+						</view>
+						<view class="center-style">
+							<image class="image-ice" src="/static/images/lottery/ice.png"></image>
+							<view class="text-zjgl">中奖概率:{{rate}}‰</view>
+						</view>
+					</view>
+					<view class="view-cjm-box">
+						<view v-for="(item,index) in lotteryCodeList">
+							<view class="center-style" v-if="index<4" style="display: flex; align-items: center; justify-content: center;">
+								<view class="text-cjm-name">抽奖码：</view>
+								<view class="text-cjm-value">{{item}}</view>
+							</view>
+						</view>
+					</view>
+					<view class="view-ckqb">
+						<view class="text-ckqb">查看全部</view>
+						<image class="image-kz" src="/static/images/head/brown_kuozhan.png"></image>
+					</view>
+				</view>
 				<view class="view-yqhy"></view>
 				<view class="view-lszj">
 
@@ -47,8 +70,41 @@
 </template>
 
 <script setup>
+	import { ref } from 'vue';
+	import { onLoad, onShow } from "@dcloudio/uni-app";
+	import { myLotteryCode, historyWinners, invitedUserStatistic } from '@/api/lottery/lottery.js';
 
+	const activityPrizeRecordList = ref([]);
+	const lotteryCodeList = ref([]);
+	const lotteryCodeCount = ref([]);
+	const rate = ref('');
+	const count = ref('');
+	const point = ref('');
 
+	const dealInit = () => {
+		myLotteryCode().then(res => {
+			console.log("res: " + JSON.stringify(res));
+			lotteryCodeList.value = res.data.lotteryCodeList;
+			lotteryCodeCount.value = res.data.lotteryCodeList.length;
+			rate.value = res.data.rate;
+		})
+		historyWinners().then(res => {
+			console.log("res: " + JSON.stringify(res));
+			activityPrizeRecordList.value = res.data.activityPrizeRecordList;
+		})
+		invitedUserStatistic().then(res => {
+			console.log("res: " + JSON.stringify(res));
+			count.value = res.data.count;
+			point.value = res.data.point;
+		})
+	}
+
+	onShow(() => {
+
+	})
+	onLoad(() => {
+		dealInit();
+	})
 </script>
 
 <style scoped lang="scss">
@@ -77,6 +133,7 @@
 		font-family: PingFangSC, PingFang SC;
 		overflow-y: hidden;
 		position: relative;
+		font-family: PingFangSC, PingFang SC;
 
 		.image-back {
 			width: 48rpx;
@@ -157,6 +214,84 @@
 					background-size: 100% 100%;
 					background-repeat: no-repeat;
 					margin-top: -120rpx;
+					// border: 1rpx solid;
+
+					.text-wdcjm1 {
+						font-weight: 600;
+						font-size: 32rpx;
+						color: #FFFFFF;
+						line-height: 44rpx;
+					}
+
+					.text-wdcjm2 {
+						font-weight: 600;
+						font-size: 26rpx;
+						color: #FFFFFF;
+						line-height: 36rpx;
+					}
+
+					.image-ice {
+						width: 48rpx;
+						height: 46rpx;
+					}
+
+					.text-zjgl {
+						font-weight: 600;
+						font-size: 28rpx;
+						color: #FF5500;
+						line-height: 40rpx;
+					}
+
+					.view-cjm-box {
+						// width: 614rpx;
+						height: 132rpx;
+						margin: 28px auto 0;
+						// border: 1rpx solid;
+						display: grid;
+						grid-template-columns: 1fr 1fr;
+						grid-template-rows: 1fr 1fr;
+						// gap: 10rpx;
+						row-gap: 28rpx;
+
+						.text-cjm-name {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #ABABAB;
+							line-height: 36rpx;
+						}
+
+						.text-cjm-value {
+							width: 178rpx;
+							height: 52rpx;
+							background: url(/static/images/lottery/cjm.png);
+							background-size: contain;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+						}
+					}
+
+					.view-ckqb {
+						width: 100%;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						margin-top: 20rpx;
+
+						.text-ckqb {
+							font-weight: 400;
+							font-size: 26rpx;
+							color: #BD6D00;
+							line-height: 26rpx;
+						}
+
+						.image-kz {
+							width: 16rpx;
+							height: 24rpx;
+							margin-left: 6rpx;
+						}
+					}
+
 				}
 
 				.view-yqhy {
