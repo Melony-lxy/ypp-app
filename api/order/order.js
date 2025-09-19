@@ -527,3 +527,11 @@ export function choosePaymentType(data) {
 		data: data
 	})
 }
+// 查看订单类系统消息的订单信息
+export function queryOrderSystemMessageInfo(data) {
+	return request({
+		url: '/order/order/queryOrderSystemMessageInfo',
+		method: 'post',
+		data: data
+	})
+}

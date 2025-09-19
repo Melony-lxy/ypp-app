@@ -195,6 +195,7 @@
 	const ifShowChart = ref(false);
 	const ifShowTradeMore = ref(false);
 
+	const tradeLimitCount = ref(1);
 	const allStock = ref(2520);
 	const ifUp = ref(0);
 	const ifJiantouUp = ref(0);
@@ -362,13 +363,13 @@
 
 	const clickWyBuy = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}&tradeLimitCount=${tradeLimitCount.value}`
 		})
 	}
 
 	const clickWySell = () => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${consignCategoryId.value}&productName=${productName.value}&tagNameVo=${tagName.value}&consecutiveType=${consecutiveType.value}&productCategoryId=${productCategoryId.value}&unit=${unit.value}&closeDesc=${closeDesc.value}&imageUrl=${imageUrl.value}&tradeLimitCount=${tradeLimitCount.value}`
 		})
 	}
 	const clickCancle = () => {
@@ -634,6 +635,7 @@
 				} else {
 					ifJiantouUp.value = 2;
 				}
+				tradeLimitCount.value = obj.tradeLimitCount;
 				productCategoryType.value = obj.productCategoryType;
 				productCategoryId.value = obj.productCategoryId;
 				consignCategoryId.value = obj.consignCategoryId;

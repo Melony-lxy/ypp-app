@@ -28,7 +28,7 @@
 			<view class="center-style">
 				<view class="view-shu-add">
 					<image :src="`/static/images/consignmentWarehouse/subtract${quantity<=1?'-none':''}.png`" @click="clickSubtract()"></image>
-					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
+					<view class="text-shu"><text @click="ifAddQuantityPop=true">{{quantity}}</text></view>
 					<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" @input="inputMethod" />
@@ -107,6 +107,7 @@
 	import publishPurchase from '@/components/publish/publishPurchase.vue';
 	import { buyBackCreateResponse, buyBackLockResponse } from '/enum/Test.js';
 
+	const tradeLimitCount = ref(1);
 	const consignCategoryId = ref('');
 	const productName = ref('');
 	const tagName = ref('');
@@ -156,18 +157,25 @@
 
 	const ifAddQuantityPop = ref(false)
 	const dealQuantityCallback = (count) => {
+		if (count % tradeLimitCount.value > 0) {
+			uni.showToast({ icon: 'none', title: `填写内容需要是${tradeLimitCount.value}的倍数` })
+			return
+		}
 		quantity.value = count
 		ifQuery.value = true;
 	}
 	const clickAdd = () => {
-		quantity.value++;
+		quantity.value += tradeLimitCount.value;
 		ifQuery.value = true;
 	};
 	const clickSubtract = () => {
 		if (quantity.value <= 1) {
 			return
 		}
-		quantity.value--;
+		if (quantity.value - tradeLimitCount.value < tradeLimitCount.value) {
+			return
+		}
+		quantity.value -= tradeLimitCount.value;
 		ifQuery.value = true;
 	};
 	const inputMethod = (e) => {
@@ -254,6 +262,8 @@
 		unit.value = options.unit;
 		closeDesc.value = options.closeDesc;
 		imageUrl.value = options.imageUrl;
+		tradeLimitCount.value = Number(options.tradeLimitCount || 1);
+		quantity.value = tradeLimitCount.value;
 	})
 </script>
 
@@ -307,8 +317,8 @@
 				color: #2C2E3A;
 				line-height: 30rpx;
 			}
-			
-			.view-mr{
+
+			.view-mr {
 				background: #FF5500;
 				border-radius: 8rpx;
 				display: flex;
@@ -427,16 +437,8 @@
 				}
 
 				image {
-					width: 80rpx;
+					width: 40rpx;
 					height: 40rpx;
-
-					&:first-child {
-						padding-right: 40rpx;
-					}
-
-					&:last-child {
-						padding-left: 40rpx;
-					}
 				}
 			}
 

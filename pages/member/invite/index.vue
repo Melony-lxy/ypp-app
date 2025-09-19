@@ -56,11 +56,18 @@
 	const qrCodeUrl = ref("");
 	const imagePath = ref("");
 
+	const source = ref('');
+
 	// 生成二维码
 	const generateQRCode = () => {
 		return new Promise((resolve) => {
 			const qr = QRCode(0, 'L');
-			qr.addData(config.appInfo.invite_url + '?inviteCode=' + inviterCode2.value);
+			let url = config.appInfo.invite_url + '?inviteCode=' + inviterCode2.value;
+			if (source.value) {
+				url += '&source=' + source.value;
+			}
+			console.log("url: " + JSON.stringify(url));
+			qr.addData(url);
 			qr.make();
 			const qrCodeImageUrl = qr.createDataURL(4);
 			qrCodeUrl.value = qrCodeImageUrl;
@@ -224,7 +231,10 @@
 	};
 
 	// 页面加载
-	onLoad(() => {
+	onLoad((options) => {
+		if (options.source) {
+			source.value = options.source;
+		}
 		initData();
 	});
 

@@ -2,63 +2,111 @@
 	<view class="container">
 		<view class="view-header">
 			<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
-			<text class="title-text">积分明细</text>
+			<text class="title-text">我的积分</text>
 		</view>
-		<view class="view-body">
-			<view class="view-list-box" v-for="item in invitedVOs">
-				<image class="image-touxiang" :src="item.avatar||'/static/images/profile.png'" />
-				<text class="text-nicheng">{{item.nickName||'未知'}}</text>
-				<text class="text-phone">注册时间：{{item.createTime}}</text>
-				<text class="text-shijian">+{{item.reward}}</text>
+		<view class="view-zjf">
+			<view class="text-zjf-name">总积分</view>
+			<view class="text-zjf-value">{{totalPoint}}</view>
+			<image class="image-jb" src="/static/images/lottery/jinbi-hezi.png"></image>
+		</view>
+		<z-paging ref="pagingRef" class="view-body" v-model="dataList" :fixed="false" @query="queryList">
+			<template #refresher="{ refresherStatus }">
+				<customRefresher :status="refresherStatus" />
+			</template>
+			<template #loadingMoreNoMore>
+				<customNomore />
+			</template>
+			<view class="text-jfmx">积分明细</view>
+			<view class="view-list-box" v-for="item in dataList">
+				<view class="between-style">
+					<view class="text-reason">{{item.reason}}</view>
+					<view class="text-jf-add" v-if="Number(item.reward)>=0">+{{item.reward}}</view>
+					<view class="text-jf-subtract" v-else>{{item.reward}}</view>
+				</view>
+				<view class="between-style" style="margin-top: 24rpx;">
+					<view class="text-sj">时间：{{item.createTime}}</view>
+					<view class="center-style" v-if="item.nickName">
+						<image class="image-touxiang" :src="item.avatar||'/static/images/profile.png'" />
+						<text class="text-nicheng">{{item.nickName||'未知'}}</text>
+					</view>
+				</view>
 			</view>
-		</view>
+		</z-paging>
 	</view>
 </template>
 
 <script setup>
 	import { ref } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { getPoints } from '@/api/member/member.js'
-	const invitedVOs = ref([]);
+	import { getPoints } from '@/api/member/member.js';
+	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
+	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	const pagingRef = ref(null);
+	const dataList = ref([]);
+	const totalPoint = ref(0);
 	const clickBack = () => {
-		uni.navigateBack({
-			delta: 1
-		});
+		uni.navigateBack({ delta: 1 });
 	};
-	onLoad(() => {
-		getPoints().then(res => {
-			console.log('res1:' + JSON.stringify(res))
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			const res = await getPoints({ pageNum: pageNo, pageSize: pageSize })
 			if (res.code == 200) {
-				invitedVOs.value = res.rows;
+				totalPoint.value = res.otherData || 0
+				pagingRef.value.completeByNoMore(res.rows, !res.hasNext);
+			} else {
+				pagingRef.value.completeByNoMore([], true);
 			}
-		})
-	});
+		} catch (error) {
+			console.error('查询列表失败:', error);
+			pagingRef.value.complete(false);
+		}
+	}
 </script>
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.shu-center-style {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
-		background: #FFFFFF;
+		background: #F8F8F8;
 		display: flex;
 		flex-direction: column;
 		font-family: PingFangSC, PingFang SC;
 
 		.view-header {
-			width: 750rpx;
+			width: 100vw;
 			height: 204rpx;
-			padding-top: 80rpx;
 			background-image: url('/static/images/warehouse/inviteList/invite_head.png');
 			background-size: cover;
 			background-position: center;
 			display: flex;
-			flex-direction: row;
-			align-items: center;
+			justify-content: center;
+			position: relative;
 
 			.back-button {
 				width: 48rpx;
 				height: 48rpx;
-				margin-left: 16rpx;
+				position: absolute;
+				left: 16rpx;
+				top: 122rpx;
 			}
 
 			.title-text {
@@ -66,7 +114,39 @@
 				font-size: 34rpx;
 				color: #2C2E3B;
 				line-height: 34rpx;
-				margin-left: 244rpx;
+				margin-top: 128rpx;
+			}
+		}
+
+		.view-zjf {
+			margin: 20rpx 28rpx;
+			height: 136rpx;
+			background: #FFFFFF;
+			border-radius: 24rpx;
+			position: relative;
+			padding: 20rpx 28rpx;
+
+			.text-zjf-name {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #BF7D2B;
+				line-height: 40rpx;
+			}
+
+			.text-zjf-value {
+				font-weight: 600;
+				font-size: 44rpx;
+				color: #BF7D2B;
+				line-height: 48rpx;
+				margin-top: 8rpx;
+			}
+
+			.image-jb {
+				width: 224rpx;
+				height: 104rpx;
+				position: absolute;
+				bottom: 0;
+				right: 20rpx;
 			}
 		}
 
@@ -74,57 +154,68 @@
 			flex: 1;
 			display: flex;
 			flex-direction: column;
-			padding-left: 28rpx;
 			overflow-y: scroll;
+			background: #FFFFFF;
+			border-radius: 32rpx 32rpx 0rpx 0rpx;
+			padding: 24rpx 28rpx;
+
+			.text-jfmx {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #ABABAB;
+				line-height: 28rpx;
+			}
 
 			.view-list-box {
-				width: 696rpx;
-				flex: 0 0 144rpx;
+				flex-grow: 0;
+				flex-shrink: 0;
 				border-bottom: 2rpx solid #F3F3F3;
 				position: relative;
+				padding: 28rpx 0;
 
-				display: flex;
-				flex-direction: row;
-				align-items: center;
 
-				.image-touxiang {
-					width: 80rpx;
-					height: 80rpx;
-					border-radius: 100%;
-				}
-
-				.text-nicheng {
+				.text-reason {
 					font-weight: 400;
 					font-size: 30rpx;
 					color: #2C2E3A;
 					line-height: 30rpx;
-					position: absolute;
-					left: 92rpx;
-					top: 38rpx;
 				}
 
-				.text-phone {
-					font-weight: 400;
-					font-size: 28rpx;
-					color: #ABABAB;
-					line-height: 28rpx;
-					position: absolute;
-					left: 92rpx;
-					bottom: 34rpx;
-				}
-
-				.text-shijian {
+				.text-jf-add {
 					font-weight: 600;
 					font-size: 32rpx;
 					color: #FF5500;
 					line-height: 32rpx;
-					position: absolute;
-					right: 0rpx;
-					top: 44rpx;
+				}
+
+				.text-jf-subtract {
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+				}
+
+				.text-sj {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 26rpx;
+				}
+
+				.image-touxiang {
+					width: 36rpx;
+					height: 36rpx;
+					border-radius: 100%;
+					margin-right: 8rpx;
+				}
+
+				.text-nicheng {
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #ABABAB;
+					line-height: 26rpx;
 				}
 			}
-
-
 
 		}
 	}

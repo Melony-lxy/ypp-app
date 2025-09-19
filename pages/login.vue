@@ -72,6 +72,7 @@
 		code: "",
 		uuid: '',
 		inviteCode: '',
+		source: '',
 	});
 	const timer = ref(null);
 	const agreePop = ref(null);
@@ -270,8 +271,14 @@
 		openinstall.getInstall(
 			8,
 			function(result) {
+				if (!result || !result.bindData || result.bindData === '') {
+					console.log("openinstall result 或 bindData 为空");
+					return;
+				}
 				let bindData = JSON.parse(result.bindData);
-				loginForm.value.inviteCode = bindData.inviteCode;
+				console.log("bindData: " + JSON.stringify(bindData));
+				loginForm.value.inviteCode = bindData.inviteCode || '';
+				loginForm.value.source = bindData.source || '';
 				console.log('loginForm:' + JSON.stringify(loginForm.value))
 			}
 		);

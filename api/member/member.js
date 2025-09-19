@@ -17,10 +17,11 @@ export function getInvitedList() {
 }
 
 // 查看会员积分列表
-export function getPoints() {
+export function getPoints(params) {
 	return request({
 		url: '/member/record/points',
-		method: 'get'
+		method: 'get',
+		params
 	})
 }
 
@@ -30,5 +31,13 @@ export function registryMember(data) {
 		url: '/member/operation/registryMember',
 		method: 'post',
 		data: data
+	})
+}
+
+// 获取会员积分
+export function myTotalPoint() {
+	return request({
+		url: '/member/record/myTotalPoint',
+		method: 'get'
 	})
 }

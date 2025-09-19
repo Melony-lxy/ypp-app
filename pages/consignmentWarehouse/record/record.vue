@@ -80,7 +80,7 @@
 						<label v-if="[71,81].includes(item.consignStatus)&&[273].includes(item.auditStatus)" class="label-yellow" @click="customConfirmTh.open();publishId=item.publishId;">完成提货</label>
 						<label v-if="[81,88,89].includes(item.consignStatus)&&item.pickupMethod==2" class="label-white" @click="viewLogisticsTrail(item)">查看物流</label>
 						<label v-if="[69].includes(item.consignStatus)" class="label-white" @click="clickReTakeDelivery(item.productName)">重新预约</label>
-						<label v-if="[70,80].includes(item.consignStatus)" class="label-white" @click="customConfirmThQx.open();publishId=item.publishId;">取消</label>
+						<label v-if="[70,80].includes(item.consignStatus)&&item.orderStatus==0" class="label-white" @click="customConfirmThQx.open();publishId=item.publishId;">取消</label>
 					</view>
 				</view>
 				<view class="view-record-box" v-if="xuanType===2">
