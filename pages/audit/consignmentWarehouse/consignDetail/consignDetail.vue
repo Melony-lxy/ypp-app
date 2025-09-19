@@ -427,7 +427,6 @@
 	.center-style {
 		display: flex;
 		align-items: center;
-		// justify-content: center;
 	}
 
 	.shu-center-style {
@@ -460,7 +459,6 @@
 				align-items: center;
 				justify-content: center;
 				position: relative;
-				// height: 50rpx;
 				margin-top: 116rpx;
 				padding: 0 28rpx;
 				position: relative;
@@ -518,7 +516,6 @@
 					width: 160rpx;
 					height: 160rpx;
 					border-radius: 12rpx;
-					// border: 1rpx solid;
 					margin-right: 16rpx;
 				}
 
@@ -672,7 +669,6 @@
 					padding: 24rpx 20rpx;
 					column-gap: 50rpx;
 					border-radius: 12rpx;
-					// border: 1rpx solid;
 
 					.text-black {
 						font-weight: 400;
@@ -689,11 +685,9 @@
 					}
 
 					.view-tab-ge {
-						// margin-right: 30rpx;
 						display: flex;
 						flex-direction: column;
 						align-items: center;
-						// flex-wrap: nowrap;
 						white-space: nowrap;
 					}
 				}
@@ -797,7 +791,6 @@
 					margin-top: 16rpx;
 				}
 			}
-
 
 		}
 

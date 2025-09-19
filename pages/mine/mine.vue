@@ -209,6 +209,7 @@
 	import mineWater from '@/components/mineWater/mineWater.vue';
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
+	import { myTotalPoint } from '@/api/member/member.js';
 	import { queryOrderCount, queryStorageOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
 	import { getInventoryList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
@@ -224,7 +225,6 @@
 	const ifSpecial = computed(() => store.state.user.ifSpecial);
 	const ifMember = computed(() => store.state.user.ifMember);
 	const memberNumber = computed(() => store.state.user.memberNumber);
-	const rewardPoint = computed(() => store.state.user.rewardPoint);
 	const inviterCount = computed(() => store.state.user.inviterCount);
 	const userId = computed(() => store.state.user.userId);
 	const isAuthentication = computed(() => [2, 3].includes(store.state.user.finishLevel));
@@ -232,6 +232,8 @@
 
 	const screenWidth = ref('');
 	const timer = ref(null);
+
+	const rewardPoint = ref(0);
 
 	//交易个数统计
 	const jsCount = ref(0);
@@ -469,6 +471,9 @@
 		queryStorageOrderCount().then(res => {
 			jsCount.value = (res.data.buyerTotalCount || 0) + (res.data.sellerTotalCount || 0)
 		});
+		myTotalPoint().then(res => {
+			rewardPoint.value = res.data;
+		})
 		const isAuthentication = store.state.user.finishLevel >= 2
 		if (isAuthentication) {
 			balanceQuery({ userId: userId.value }).then(res => {

@@ -29,6 +29,7 @@
 						<text class="text-jg">{{item.name}}</text>
 					</view>
 				</view>
+				<image v-if="ifShowLottery" class="image-chou-jiang" src="/static/images/lottery/first-0chou.png" @click="clickJumpLottery" />
 				<view class="view-zixun" @click="jumpZixun">
 					<image class="image-redian" src="/static/images/firstIndex/rdzx.png"></image>
 					<swiper class="swiper-class" vertical :autoplay="true" :interval="3000" :duration="1000" circular>
@@ -38,6 +39,7 @@
 					</swiper>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
+
 				<view class="view-js-pan" @click="clickJumpCallback()">
 					<view class="text-jssc">链上商城</view>
 					<view class="view-hrkq center-style">
@@ -45,7 +47,7 @@
 					</view>
 					<view class="text-lyts">独一无二 · 链上确权</view>
 					<view class="between-style">
-						<image class="image-lian" src="https://ypp-china-1325306284.cos.ap-shanghai.myqcloud.com/yph/common/lianshang_000006.webp" />
+						<image class="image-lian" src="/static/images/first/lianshang_000001.png" />
 						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
 							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
 								<view :class="currentLianIndex==indexSwiper?'view-js-pz-selected':'view-js-pz'">
@@ -163,6 +165,13 @@
 		</z-paging>
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
+		<uni-popup type="center" ref="cdjRef" @change="changeMethod">
+			<view class="view-cdj">
+				<image class="image-close" src="/static/images/lottery/white-close.png" @click="cdjRef.close()" />
+				<image class="image-nr" src="/static/images/lottery/kqcdj-di.png" />
+				<label class="label-qcj" @click="clickJumpLottery">去抽奖</label>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -175,6 +184,7 @@
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
+	import { showLottery } from '@/api/lottery/lottery.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList, toast } from '@/utils/common';
 	import store from '@/store';
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
@@ -204,6 +214,9 @@
 	const ifFirstOnload = ref(true);
 
 	const ifFirstJiazai = ref(true);
+
+	const ifShowLottery = ref(false);
+	const cdjRef = ref(null);
 
 	//回顶部相关
 	const ifHide = ref(false);
@@ -434,6 +447,12 @@
 			url: '/pages/first/searchNumber/searchNumber'
 		});
 	};
+	const clickJumpLottery = () => {
+		uni.navigateTo({
+			url: '/pages/member/lottery/lottery'
+		});
+		cdjRef.value.close();
+	};
 
 	//热点相关参数
 	const banknoteCategoryVOList = ref([]);
@@ -514,6 +533,12 @@
 		}
 	})
 
+	const changeMethod = (e) => {
+		if (!e.show) {
+			uni.setStorageSync('open_chouj_tishi', 1)
+		}
+	}
+
 	const getHello = () => {
 		const date = new Date();
 		const hour = date.getHours();
@@ -559,7 +584,17 @@
 		});
 		consignCategory3().then(res => {
 			consignDayKList.value = res.data;
-		})
+		});
+		showLottery().then(res => {
+			console.log("res: " + JSON.stringify(res));
+			ifShowLottery.value = res.data || false;
+			if (ifShowLottery.value) {
+				let tishiFlag = uni.getStorageSync('open_chouj_tishi');
+				if (!tishiFlag) {
+					cdjRef.value.open();
+				}
+			}
+		});
 	};
 	onLoad(() => {
 		const systemInfo = uni.getSystemInfoSync();
@@ -648,6 +683,12 @@
 				margin-bottom: 24rpx;
 			}
 
+			.image-chou-jiang {
+				width: 694rpx;
+				height: 136rpx;
+				margin-top: 28rpx;
+			}
+
 			.image-jg {
 				width: 84rpx;
 				height: 84rpx;
@@ -683,7 +724,7 @@
 
 			.view-zixun {
 				height: 64rpx;
-				margin-top: 32rpx;
+				margin-top: 22rpx;
 				background: #F8F8F8;
 				border-radius: 200rpx;
 				border: 2rpx solid #F3F3F3;
@@ -1318,6 +1359,39 @@
 					}
 				}
 			}
+		}
+	}
+
+	.view-cdj {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+
+		.image-close {
+			width: 44rpx;
+			height: 44rpx;
+			margin-left: 514rpx;
+		}
+
+		.image-nr {
+			width: 560rpx;
+			height: 620rpx;
+		}
+
+		.label-qcj {
+			width: 456rpx;
+			height: 98rpx;
+			background: url(/static/images/lottery/btn-qcj.png);
+			background-size: contain;
+			background-repeat: no-repeat;
+			font-weight: 600;
+			font-size: 34rpx;
+			color: #FFFFFF;
+			line-height: 34rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-top: 30rpx;
 		}
 	}
 </style>

@@ -37,7 +37,8 @@
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
-					<image v-if="[155,157,158].includes(item.approveStatus)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[157,158].includes(item.approveStatus)||([155].includes(item.approveStatus)&&item.consignStatus==56)" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[155].includes(item.approveStatus)&&item.consignStatus==55" class="image-zhang" src="/static/images/consignmentWarehouse/rukuzhong.png" mode="heightFix"></image>
 					<view v-if="[151,152,153,154,156].includes(item.approveStatus)" class="view-left-tou" :style="{background: colorMap[item.approveStatus]}">
 						<image class="image-left-tou" :src="imageMap[item.approveStatus]"></image>
 						{{textMap[item.approveStatus]}}
@@ -77,6 +78,8 @@
 							<view class="view-little-grey">{{item.createTime}}</view>
 						</view>
 					</view>
+					<image v-if="[253].includes(item.auditStatus)&&item.consignStatus==56" class="image-zhang" src="/static/images/consignmentWarehouse/yi-wancheng.png" mode="heightFix"></image>
+					<image v-if="[253].includes(item.auditStatus)&&item.consignStatus==55" class="image-zhang" src="/static/images/consignmentWarehouse/rukuzhong.png" mode="heightFix"></image>
 					<view v-if="[251,252,253,262].includes(item.auditStatus)" class="view-left-tou" :style="{background: colorMap[item.auditStatus]}">
 						<image class="image-left-tou" :src="imageMap[item.auditStatus]"></image>
 						{{textMap[item.auditStatus]}}

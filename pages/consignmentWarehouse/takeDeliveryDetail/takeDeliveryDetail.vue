@@ -62,7 +62,7 @@
 				<label v-if="[71,81].includes(dataObj?.consignStatus)&&[273].includes(dataObj?.auditStatus)" class="label-yellow" @click="customConfirmTh.open()">完成提货</label>
 				<label v-if="[81,88,89].includes(dataObj?.consignStatus)&&dataObj?.pickupMethod==2" class="label-white" @click="viewLogisticsTrail(dataObj)">查看物流</label>
 				<label v-if="[69].includes(dataObj?.consignStatus)" class="label-white" @click="clickReTakeDelivery(dataObj?.productName)">重新预约</label>
-				<label v-if="[70,80].includes(dataObj?.consignStatus)" class="label-white" @click="customConfirmThQx.open()">取消</label>
+				<label v-if="[70,80].includes(dataObj?.consignStatus)&&dataObj?.orderStatus==0" class="label-white" @click="customConfirmThQx.open()">取消</label>
 				<label v-if="[170].includes(dataObj?.approveStatus)&&dataObj?.pickupMethod==2&&![59].includes(dataObj?.consignStatus)" class="label-white" @click="addressHave=true">修改地址</label>
 			</view>
 		</view>

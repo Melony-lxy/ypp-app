@@ -132,6 +132,7 @@
 					'/pages/publish2/detailNew/detailNew',
 					'/pages/publish2/purchaseDetailNew/purchaseDetailNew',
 					'/pages/first/searchNumber/searchNumber',
+					'/pages/member/lottery/lottery',
 					// '/pages/publish/consignment/purchaseConfirm',
 					// '/pages/publish/consignment/saleConfirm',
 					// '/pages/consignmentWarehouse/myPublish/myPublish'
@@ -241,7 +242,7 @@
 		}
 
 		getQiangGeng().then(res => {
-			console.log(JSON.stringify(res))
+			// console.log(JSON.stringify(res))
 			flag.value = res.data;
 			// flag.value = 1;
 			// #ifdef APP-PLUS

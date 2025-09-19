@@ -29,7 +29,7 @@
 			<view class="center-style">
 				<view class="view-shu-add">
 					<image :src="`/static/images/consignmentWarehouse/subtract${quantity<=1?'-none':''}.png`" @click="clickSubtract()"></image>
-					<view class="text-shu" @click="ifAddQuantityPop=true">{{quantity}}</view>
+					<view class="text-shu"><text @click="ifAddQuantityPop=true">{{quantity}}</text></view>
 					<image :src="`/static/images/consignmentWarehouse/add${quantity>=inventoryCount?'-none':''}.png`" @click="clickAdd()"></image>
 				</view>
 				<input v-if="currentTabIndex==1" type="digit" placeholder="请输入价格" v-model="limitPrice" class="view-xj" @input="inputMethod" />
@@ -109,6 +109,7 @@
 	import publishSell from '@/components/publish/publishSell.vue';
 	import { sellBackCreateResponse, sellBackLockResponse } from '/enum/Test.js';
 
+	const tradeLimitCount = ref(1);
 	const consignCategoryId = ref('');
 	const productName = ref('');
 	const tagName = ref('');
@@ -160,6 +161,10 @@
 
 	const ifAddQuantityPop = ref(false)
 	const dealQuantityCallback = (count) => {
+		if (count % tradeLimitCount.value > 0) {
+			uni.showToast({ icon: 'none', title: `填写内容需要是${tradeLimitCount.value}的倍数` })
+			return
+		}
 		quantity.value = count
 		ifQuery.value = true;
 	}
@@ -167,14 +172,20 @@
 		if (quantity.value >= inventoryCount.value) {
 			return
 		}
-		quantity.value++;
+		if (quantity.value + tradeLimitCount.value > inventoryCount.value) {
+			return
+		}
+		quantity.value += tradeLimitCount.value;
 		ifQuery.value = true;
 	};
 	const clickSubtract = () => {
 		if (quantity.value <= 1) {
 			return
 		}
-		quantity.value--;
+		if (quantity.value - tradeLimitCount.value < tradeLimitCount.value) {
+			return
+		}
+		quantity.value -= tradeLimitCount.value;
 		ifQuery.value = true;
 	};
 	const inputMethod = (e) => {
@@ -268,6 +279,8 @@
 		unit.value = options.unit;
 		closeDesc.value = options.closeDesc;
 		imageUrl.value = options.imageUrl;
+		tradeLimitCount.value = Number(options.tradeLimitCount || 1);
+		quantity.value = tradeLimitCount.value;
 
 		const resUserFloat = await queryUserFloatStock({
 			consignCategoryId: consignCategoryId.value
@@ -328,8 +341,8 @@
 				color: #2C2E3A;
 				line-height: 30rpx;
 			}
-			
-			.view-mr{
+
+			.view-mr {
 				background: #05B2F9;
 				border-radius: 8rpx;
 				display: flex;
@@ -444,7 +457,6 @@
 				width: 280rpx;
 				height: 68rpx;
 				background: #F8F8F8;
-				// border: 1rpx solid;
 				border-radius: 12rpx;
 				padding: 0 8rpx;
 				font-weight: 600;
@@ -459,16 +471,8 @@
 				}
 
 				image {
-					width: 80rpx;
+					width: 40rpx;
 					height: 40rpx;
-				
-					&:first-child {
-						padding-right: 40rpx;
-					}
-				
-					&:last-child {
-						padding-left: 40rpx;
-					}
 				}
 			}
 

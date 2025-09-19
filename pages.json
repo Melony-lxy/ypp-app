@@ -802,6 +802,48 @@
 			{
 				"navigationBarTitleText" : ""
 			}
+		},
+		{
+			"path" : "pages/member/lottery/lottery",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/rankingList/rankingList",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/myAward/myAward",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/awardDetail/awardDetail",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/activityRules/activityRules",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
+		},
+		{
+			"path" : "pages/member/checkIn/checkIn",
+			"style" : 
+			{
+				"navigationBarTitleText" : ""
+			}
 		}
 	],
 
@@ -925,7 +967,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称ks
-			// "path": "/pages/test/test", //启动页面，必选
+			// "path": "/pages/member/lottery/lottery", //启动页面，必选
 			// "query": "photoType=1" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}

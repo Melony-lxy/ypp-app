@@ -12,7 +12,7 @@
 				<customNomore />
 			</template>
 			<view v-for="(item,index) in dataList">
-				<view class="view-notice">
+				<view class="view-notice" @click="clickJumpDetail(item)">
 					<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png"></image>
 					<view class="between-style">
 						<view class="text-title">{{item.title}}</view>
@@ -30,7 +30,7 @@
 	import { onHide, onShow, onLoad, onUnload } from '@dcloudio/uni-app';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { querySelfSystemMessage } from '@/api/order/order.js'
+	import { querySelfSystemMessage, queryOrderSystemMessageInfo } from '@/api/order/order.js';
 
 	const pagingNotice = ref(null);
 	const dataList = ref([]);
@@ -38,6 +38,39 @@
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	}
+
+	const clickJumpDetail = (item) => {
+		queryOrderSystemMessageInfo({ systemMessageId: item.systemMessageId }).then(res => {
+			if (res.code == 200) {
+				const data = res.data;
+				const { orderStatus, sellerUserId, orderCode, orderSource, isCreateHuiFuOrder } = data;
+				let pageType = data.isBuyer ? 1 : 2;
+				const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=${pageType}`
+
+				if (['001', '002', '003', '004', '005', '006'].includes(orderSource)) {
+					let url = `/pages/order/orderDetail/index?${paramsUrl}`
+					if (orderStatus.toString().includes('990') || [8, 10].includes(orderStatus)) {
+						// pageType: 1 我买到的  2:我卖出的
+						url = `/pages/order/orderDetail/afterSalesDetail?${paramsUrl}`
+					}
+					//异常订单
+					if ([5, 6, 7, 9].includes(orderStatus)) url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+					uni.navigateTo({ url })
+				} else {
+					let url = ''
+					if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
+						url = `/pages/order/abnormalOrder/index?${paramsUrl}`
+					} else {
+						url = `/pages/consignmentWarehouse/orderDetail/orderDetail?${paramsUrl}`
+					}
+
+					uni.navigateTo({ url })
+				}
+			}
+
+		})
+	}
+
 
 	const queryList = async (pageNo, pageSize) => {
 		uni.showLoading({

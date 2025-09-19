@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-	import { ref, computed, onMounted } from "vue";
+	import { ref, computed, nextTick } from "vue";
 	import { onLoad, onShow, onHide } from "@dcloudio/uni-app";
 	import { toast } from '@/utils/common';
 	import store from '@/store';
@@ -243,5 +243,6 @@
 			overflow: hidden;
 			background: #F8F8F8;
 		}
+
 	}
 </style>
