@@ -109,7 +109,7 @@
 		<custom-confirm ref="confirmPopIdsDom" title="撤单" @sumitEvent="offShelfsHandle">
 			<view style="text-align: center;">是否确定撤单这些产品？</view>
 		</custom-confirm>
-		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
+		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="802" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>
 </template>
@@ -214,7 +214,7 @@
 			const res = await choosePaymentType({ publishOrderId: publishOrderId })
 			if (res.code == 200) {
 				const data = res.data;
-				if (data.matchAccessPaymentPage) {
+				if (data.matchAccessMarginPayment) {
 					payInfo.value.type = 2
 					payInfo.value.orderCode = publishOrderId
 					payInfo.value.price = marginAmount
