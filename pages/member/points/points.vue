@@ -20,7 +20,7 @@
 			<view class="view-list-box" v-for="item in dataList">
 				<view class="between-style">
 					<view class="text-reason">{{item.reason}}</view>
-					<view class="text-jf-add" v-if="Number(item.reward)>=0">+{{item.reward}}</view>
+					<view class="text-jf-add" v-if="Number(item.reward)>0">+{{item.reward}}</view>
 					<view class="text-jf-subtract" v-else>{{item.reward}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 24rpx;">

@@ -119,3 +119,10 @@ export function toWager(params) {
 		params
 	})
 }
+//  最新的10个投注列表
+export function last10Wagers(activityId) {
+	return request({
+		url: `/lottery/activity/last10Wagers/${activityId}`,
+		method: 'post'
+	})
+}

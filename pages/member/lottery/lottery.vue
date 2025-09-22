@@ -7,6 +7,14 @@
 				<image class="image-0-yuane" src="/static/images/lottery/0-yuan-cdj.png" />
 				<image class="image-10-jf" src="/static/images/lottery/10-jf-ndj.png" />
 				<view class="view-hdgz" @click="clickJumphdgz">活动规则</view>
+				<view class="scroll-dm">
+					<view class="view-dm-box danmu-scroll">
+						<view class="view-ge-box " v-for="(item,index) in last10WagerList" :key="index">
+							<image :src="item.userInfo?.avatar" class="image-tx"></image>
+							<view class="text-trjf">{{item.userInfo?.userName}}投入{{item.point||0}}积分</view>
+						</view>
+					</view>
+				</view>
 				<view class="view-gift">
 					<view class="view-djs center-style" v-if="ifCurrent">
 						<view class="text-djs-tip">参与截止倒计时&nbsp;</view>
@@ -139,6 +147,17 @@
 				<label class="label-lqck" @click="sendCodeRef.close()">领取查看</label>
 			</view>
 		</uni-popup>
+		<uni-popup type="center" ref="winPrizeRef" @change="changeMethod">
+			<view class="view-pop-win">
+				<view class="view-content-win">
+					<image class="image-close" src="/static/images/lottery/white-close.png" @click="winPrizeRef.close()" />
+					<view class="text-hdck">可至活动页-我的奖品查看</view>
+					<image class="image-win" :src="currentActivity?.awardImage" mode="aspectFit"></image>
+					<view class="text-award-win">{{currentActivity?.awardName}}</view>
+				</view>
+				<label class="label-lqck" @click="winPrizeRef.close(),clickAwards()">领取查看</label>
+			</view>
+		</uni-popup>
 		<uni-popup type="center" ref="noPointRef">
 			<view class="view-pop-nopoint">
 				<image class="image-close" src="/static/images/lottery/white-close.png" @click="noPointRef.close()" />
@@ -208,8 +227,8 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { myLotteryCode, historyWinners, invitedUserStatistic, activityPage, activityBet, sendLotteryCode, taskToInvite, toWager } from '@/api/lottery/lottery.js';
-	import { diffTime } from '@/utils/common.js'
+	import { myLotteryCode, historyWinners, invitedUserStatistic, activityPage, activityBet, sendLotteryCode, taskToInvite, toWager, last10Wagers } from '@/api/lottery/lottery.js';
+	import { diffTime } from '@/utils/common.js';
 
 	const activityPrizeRecordList = ref([]);
 	const ifShowMore = ref(false);
@@ -227,14 +246,18 @@
 	const wager = ref(1);
 	const ifSendLotteryCode = ref(false);
 	const betPoints = ref(0);
+	const happy = ref(false);
 
 	const cjmRef = ref(null);
 	const sendCodeRef = ref(null);
 	const noPointRef = ref(null);
 	const manyPointRef = ref(null);
 	const invitePointRef = ref(null);
+	const winPrizeRef = ref(null);
 
 	const source = ref('');
+
+	const last10WagerList = ref([]);
 
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
@@ -262,7 +285,14 @@
 
 	const dealInit = () => {
 		historyWinners().then(res => {
-			activityPrizeRecordList.value = res.data.activityPrizeRecordList;
+			const _activityPrizeRecordList = res.data.activityPrizeRecordList || []
+			_activityPrizeRecordList?.forEach(p => {
+				if (p.userName) {
+					const userName = p.userName;
+					p.userName = userName.charAt(0) + '******' + userName.charAt(userName.length - 1);
+				}
+			})
+			activityPrizeRecordList.value = _activityPrizeRecordList;
 		});
 		taskToInvite().then(res => {
 			source.value = res.data?.source;
@@ -276,6 +306,14 @@
 			ifCurrent.value = !currentActivity.value.open;
 			currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
 			countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
+			data.happy = true;
+			happy.value = data.happy;
+
+			let tishiFlag = uni.getStorageSync('open_zhongjaing_tishi' + '_' + currentActivity.value.id);
+			if (happy.value && !tishiFlag) {
+				winPrizeRef.value.open();
+			}
+
 			sendLotteryCode({ activityId: currentActivity.value.id }).then(res => {
 				ifSendLotteryCode.value = res.data;
 				if (ifSendLotteryCode.value) {
@@ -295,9 +333,23 @@
 				totalPoint.value = res.data.totalPoint;
 				wager.value = res.data.wager;
 			});
+			last10Wagers(currentActivity.value.id).then(res => {
+				const data = res.data || [];
+				data?.forEach(p => {
+					if (p.userInfo?.userName) {
+						const userName = p.userInfo.userName;
+						p.userInfo.userName = userName.charAt(0) + '******' + userName.charAt(userName.length - 1);
+					}
+				})
+				last10WagerList.value = data;
+			})
 		});
-
 	};
+	const changeMethod = (e) => {
+		if (!e.show) {
+			uni.setStorageSync('open_zhongjaing_tishi' + '_' + currentActivity.value.id, 1)
+		}
+	}
 	const clickChou = () => {
 		if (Number(totalPoint.value) > 0) {
 			manyPointRef.value.open();
@@ -362,8 +414,7 @@
 
 	});
 	onMounted(() => {
-		// sendCodeRef.value.open();
-		// invitePointRef.value.open();
+
 	});
 </script>
 
@@ -443,6 +494,62 @@
 					height: 64rpx;
 					margin-top: 32rpx;
 				}
+
+				.scroll-dm {
+					position: absolute;
+					left: calc((100vw - 690rpx)/2);
+					top: 416rpx;
+					overflow: hidden;
+					width: 690rpx;
+					height: 50rpx;
+
+					.view-dm-box {
+						height: 50rpx;
+						display: flex;
+						align-items: center;
+						white-space: nowrap;
+
+						&.danmu-scroll {
+							animation: scroll-left 20s linear infinite;
+						}
+
+						.view-ge-box {
+							display: flex;
+							align-items: center;
+							height: 42rpx;
+							background: rgba(44, 46, 58, 0.4);
+							border-radius: 22rpx;
+							margin-right: 34rpx;
+							flex-shrink: 0;
+
+							.image-tx {
+								width: 42rpx;
+								height: 42rpx;
+								border-radius: 100%;
+								margin-right: 10rpx;
+							}
+
+							.text-trjf {
+								font-weight: 400;
+								font-size: 24rpx;
+								color: #FFFFFF;
+								line-height: 34rpx;
+								white-space: nowrap;
+							}
+						}
+					}
+				}
+
+				@keyframes scroll-left {
+					0% {
+						transform: translateX(100%);
+					}
+
+					100% {
+						transform: translateX(-100%);
+					}
+				}
+
 
 				.view-hdgz {
 					width: 124rpx;
@@ -1185,6 +1292,72 @@
 				}
 			}
 		}
+
+		.view-pop-win {
+			display: flex;
+			flex-direction: column;
+
+			.view-content-win {
+				display: flex;
+				flex-direction: column;
+				width: 712rpx;
+				height: 778rpx;
+				background: url(/static/images/lottery/zhongjaing-di.png);
+				background-size: contain;
+
+				.image-close {
+					width: 44rpx;
+					height: 44rpx;
+					margin-left: 582rpx;
+					margin-top: 52rpx;
+				}
+
+				.text-hdck {
+					width: 384rpx;
+					height: 52rpx;
+					background: #FFE4E2;
+					border-radius: 38rpx;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #FF5500;
+					line-height: 36rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					margin: 290rpx auto 0;
+				}
+
+				.image-win {
+					width: 240rpx;
+					height: 138rpx;
+					margin: 24rpx auto 0;
+				}
+
+				.text-award-win {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 34rpx;
+					margin: 24rpx auto 0;
+				}
+			}
+
+			.label-lqck {
+				width: 456rpx;
+				height: 98rpx;
+				background: url(/static/images/lottery/zhongjaing-btn.png);
+				background-size: contain;
+				margin: 40rpx auto 0;
+				font-weight: 600;
+				font-size: 34rpx;
+				color: #FFFFFF;
+				line-height: 34rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+
 
 	}
 </style>
