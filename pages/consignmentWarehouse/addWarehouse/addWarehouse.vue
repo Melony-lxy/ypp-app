@@ -165,7 +165,7 @@
 					}
 				}
 			}
-
+			if (!productName.value) return
 			const category2Res = await getCategory2({ productName: productName.value });
 			category2Res.data.forEach(p => {
 				p.quantity = 0;
