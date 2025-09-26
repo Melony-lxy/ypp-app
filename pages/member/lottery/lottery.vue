@@ -179,7 +179,11 @@
 						<image :src="`/static/images/consignmentWarehouse/add${Number(betPoints)>=Number(totalPoint)?'-none':''}.png`" @click="clickAdd(item)"></image>
 					</view>
 					<view class="text-3">您当前剩余{{totalPoint}}积分 <text @click="clickAllIn">全部投入</text></view>
-					<label class="label-ljtz" :style="{opacity: Number(betPoints) === 0 ? 0.5 : 1}" @click="clickBet">立即投注</label>
+					<label class="label-ljtz" :style="{opacity: (Number(betPoints) === 0||!ifCurrent) ? 0.5 : 1}" @click="clickBet">立即投注</label>
+					<view class="center-style" style="margin-top: 32rpx;" @click="clickZjf">
+						<view class="text-zjf">赚积分</view>
+						<image class="image-zjf" src="/static/images/head/brown_kuozhan.png" />
+					</view>
 				</view>
 			</view>
 		</uni-popup>
@@ -216,7 +220,8 @@
 								<view class="text-jf">完成签到可得<text>积分+5</text></view>
 							</view>
 						</view>
-						<label class="label-qyq" @click="clickCheckIn">去签到</label>
+						<label class="label-qyq" v-if="!hasCheckIn" @click="clickCheckIn">去签到</label>
+						<label class="label-qyq" v-else style="opacity: 0.3;" @click="clickCheckIn">已签到</label>
 					</view>
 				</view>
 			</view>
@@ -225,10 +230,13 @@
 </template>
 
 <script setup>
-	import { ref, onMounted } from 'vue';
+	import { ref, onMounted, computed } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { myLotteryCode, historyWinners, invitedUserStatistic, activityPage, activityBet, sendLotteryCode, taskToInvite, toWager, last10Wagers } from '@/api/lottery/lottery.js';
+	import { myLotteryCode, historyWinners, invitedUserStatistic, activityPage, activityBet, sendLotteryCode, taskToInvite, toWager, last10Wagers, myCheckIn } from '@/api/lottery/lottery.js';
 	import { diffTime } from '@/utils/common.js';
+	import store from '@/store';
+
+	const userId = computed(() => store.state.user.userId);
 
 	const activityPrizeRecordList = ref([]);
 	const ifShowMore = ref(false);
@@ -247,6 +255,7 @@
 	const ifSendLotteryCode = ref(false);
 	const betPoints = ref(0);
 	const happy = ref(false);
+	const hasCheckIn = ref(false);
 
 	const cjmRef = ref(null);
 	const sendCodeRef = ref(null);
@@ -270,6 +279,9 @@
 		if (Number(betPoints.value) >= Number(totalPoint.value)) {
 			return
 		}
+		if (Number(betPoints.value) + Number(wager.value) > Number(totalPoint.value)) {
+			return
+		}
 		betPoints.value += wager.value;
 	};
 	const clickSubtract = () => {
@@ -280,6 +292,9 @@
 		}
 	};
 	const clickAllIn = () => {
+		if (Number(wager.value) > Number(totalPoint.value)) {
+			return
+		}
 		betPoints.value = totalPoint.value
 	};
 
@@ -306,8 +321,9 @@
 			ifCurrent.value = !currentActivity.value.open;
 			currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
 			countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
-			data.happy = true;
-			happy.value = data.happy;
+
+			const activityPrizeRecord = data.activityPrizeRecord || null;
+			happy.value = activityPrizeRecord?.userId == userId.value;
 
 			let tishiFlag = uni.getStorageSync('open_zhongjaing_tishi' + '_' + currentActivity.value.id);
 			if (happy.value && !tishiFlag) {
@@ -333,6 +349,9 @@
 				totalPoint.value = res.data.totalPoint;
 				wager.value = res.data.wager;
 			});
+			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
+				hasCheckIn.value = res.data.hasCheckIn;
+			})
 			last10Wagers(currentActivity.value.id).then(res => {
 				const data = res.data || [];
 				data?.forEach(p => {
@@ -373,12 +392,12 @@
 	};
 	const clickRanks = () => {
 		uni.navigateTo({
-			url: `/pages/member/rankingList/rankingList?activityId=${currentActivity.value.id}`
+			url: `/pages/member/rankingList/rankingList?activityId=${currentActivity.value?.id}`
 		});
 	};
 	const clickCheckIn = () => {
 		uni.navigateTo({
-			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value.id}`
+			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
 		});
 	};
 	const clickAwards = () => {
@@ -393,7 +412,7 @@
 	};
 	const clickBet = async () => {
 		try {
-			if (Number(betPoints.value) === 0) return
+			if (Number(betPoints.value) === 0 || !ifCurrent.value) return
 			uni.showLoading({});
 			manyPointRef.value.close();
 			const res = await activityBet({ activityId: currentActivity.value.id, point: betPoints.value });
@@ -414,7 +433,7 @@
 
 	});
 	onMounted(() => {
-
+		// invitePointRef.value.open();
 	});
 </script>
 
@@ -535,6 +554,7 @@
 								color: #FFFFFF;
 								line-height: 34rpx;
 								white-space: nowrap;
+								margin-right: 12rpx;
 							}
 						}
 					}
@@ -1094,7 +1114,7 @@
 
 			.view-nr {
 				width: 654rpx;
-				height: 574rpx;
+				height: 618rpx;
 				background: url(/static/images/lottery/tz-di.png);
 				background-size: contain;
 				display: flex;
@@ -1165,6 +1185,18 @@
 					font-size: 32rpx;
 					color: #FFFFFF;
 					line-height: 32rpx;
+				}
+
+				.text-zjf {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
+				}
+
+				.image-zjf {
+					width: 16rpx;
+					height: 24rpx;
 				}
 			}
 		}

@@ -49,6 +49,15 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
 			</view>
+			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('audit')||roles.includes('approve')">
+				<view class="view-line-box" @click="clickJumpOcr">
+					<view class="view-name">
+						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/consign-menu.png"></image>
+						ocr识别
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+			</view>
 			<view @click="outUser" class="view-out">
 				退出登录
 			</view>
@@ -188,6 +197,11 @@
 	const clickJumpAbout = () => {
 		uni.navigateTo({
 			url: '/pages/user/accountSet/accountAbout'
+		})
+	};
+	const clickJumpOcr = () => {
+		uni.navigateTo({
+			url: '/pages/tool/ocrIndex/ocrIndex'
 		})
 	};
 

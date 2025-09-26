@@ -266,11 +266,13 @@
 		console.log(JSON.stringify(options))
 		jumpUrl.value = options.jumpUrl || '';
 		jumpType.value = options.jumpType || '';
-
+		
+		
 		// #ifdef APP-PLUS
 		openinstall.getInstall(
 			8,
 			function(result) {
+				console.log("result: " + JSON.stringify(result));
 				if (!result || !result.bindData || result.bindData === '') {
 					console.log("openinstall result 或 bindData 为空");
 					return;

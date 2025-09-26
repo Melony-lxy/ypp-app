@@ -64,3 +64,15 @@ await new Promise(resolve => setTimeout(resolve, 5000));
 
 
 @touchstart="touchstartMethod" @touchmove="touchMoveMethod" @touchend="touchEndMethod"
+
+
+
+
+出售跳转参数
+let url = `/pages/publish/goodsDetail/index?id=${publishId}`
+let urlVo = encodeURIComponent(JSON.stringify(url))
+
+
+求购跳转参数
+let url = `/pages/publish/goodsDetail/purchaseIndex?id=${publishId}&orderType=${orderType}`
+let urlVo = encodeURIComponent(JSON.stringify(url))

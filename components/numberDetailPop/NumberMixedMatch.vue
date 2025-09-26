@@ -110,14 +110,12 @@
 								<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
 									<view v-if="!item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
 									<image v-if="item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-									<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 									<view class="view-ckjg-zi">共{{item.locationTag10List.length}}张</view>
 								</view>
 							</view>
 							<view class="view-ge-box">
 								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
 									<view class="view-ge" @click="openDetailHead(locationVo,0,index,locationIndex)">{{locationVo.twoLast}}</view>
-									<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 									<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
 									<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 								</view>
@@ -175,7 +173,6 @@
 												{{column.locationTag10FirstNumber}}
 											</view>
 											<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
-												<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 												<view v-if="!column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
 												<image v-if="column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 												<view class="view-ckjg-zi">共{{column.locationTag10List.length}}张</view>
@@ -186,7 +183,6 @@
 												<view class="view-ge" @click="openDetailHead(locationVo,rowIndex,columnIndex,locationIndex)">{{locationVo.twoLast}}</view>
 												<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
 												<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-												<!-- <view class="view-unselect" style="margin-left: 0rpx;"></view> -->
 											</view>
 										</view>
 									</view>
@@ -462,7 +458,6 @@
 			str += newBzOther;
 		}
 		updateRemarkForm.value.remark = str;
-		// console.log('updateRemarkForm.value.remark:' + updateRemarkForm.value.remark)
 	});
 
 	// 格式化数字，保留两位小数
@@ -500,8 +495,6 @@
 			userVo.productType = productType.value;
 			userVo.avatar = userCrownNumberVo.avatar ? userCrownNumberVo.avatar : '/static/images/profile.png';
 			userVo.userName = userCrownNumberVo.userName;
-			// userVo.productTempId = crownNumberInfo.value.productTempId;
-			// userVo.productName = crownNumberInfo.value.productName;
 			userVo.crownNumber = props.numberFirst;
 			userVo.confirmProductDetailDTOList = [];
 			let ifPush = false;
@@ -545,10 +538,7 @@
 			}
 		}
 		if (yijiaBodyList.value.length == 0) {
-			uni.showToast({
-				icon: 'none',
-				title: '请至少选择一个号码'
-			})
+			uni.showToast({ icon: 'none', title: '请至少选择一个号码' })
 		} else {
 			popupConfirm.value.open();
 		}
@@ -558,9 +548,7 @@
 		popupConfirm.value.close()
 	}
 	const clickWeiList = (index) => {
-		uni.showLoading({
-			title: '加载中...' // 这里的文本可以根据需要自行调整
-		});
+		uni.showLoading({ title: '加载中...' });
 		if (weiList.value[index].ifSelect == true) {
 			uni.hideLoading();
 			return;
@@ -576,21 +564,18 @@
 		let obj = { crownNumber: props.numberFirst, firstNumber: props.numberFirst, lastNumber: props.numberLast, tailN: weiNum.value }
 		if (props.crownType == '1') {
 			mixLoongSnake(obj, props.productCategoryId).then(res => {
-				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
 				uni.hideLoading();
 			});
 		} else if (props.crownType == '2') {
 			mixLoongSnake10(obj, props.productCategoryId).then(res => {
-				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
 				uni.hideLoading();
 			});
 		} else if (props.crownType == '3') {
 			mixLoongSnake100(obj, props.productCategoryId).then(res => {
-				// console.log(JSON.stringify(res))
 				dealResult(res.data);
 			}).finally(() => {
 				uni.hideLoading();
@@ -632,7 +617,6 @@
 		rateEdit.value = !rateEdit.value;
 	}
 	const openDetailHead = (locationVo, rowIndexParam, columnIndexParam, locationIndexParam) => {
-		// console.log(JSON.stringify(locationVo))
 		crownNumberLcation.value = locationVo.firstNumber;
 		referencePriceLcation.value = locationVo.referencePrice;
 		locationTags.value = locationVo.tagVOList;
@@ -674,7 +658,6 @@
 	const clickRateQD = () => {
 		updateRateForm.value.crownType = props.crownType;
 		updateRateForm.value.number = props.numberFirst;
-		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
 		updateRate(updateRateForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
@@ -685,7 +668,6 @@
 	const clickRemarkQD = () => {
 		updateRemarkForm.value.crownType = props.crownType;
 		updateRemarkForm.value.firstNumber = props.numberFirst;
-		// console.log('updateRateForm.value:' + JSON.stringify(updateRateForm.value))
 		addRemark(updateRemarkForm.value, props.productCategoryId).then(res => {
 
 		}).finally(() => {
@@ -701,7 +683,6 @@
 			rateId: rateId.value
 		}, ifLogin.value, props.productCategoryId).then(res => {
 			let objData = res.data;
-			// console.log('objData:' + JSON.stringify(objData))
 			userPrice.value = objData.price;
 			userRate.value = objData.rate;
 			userTagList.value = objData.tagList;
@@ -719,13 +700,10 @@
 		confirmProduct({
 			confirmProductDTOList: yijiaBodyList.value
 		}).then(res => {
-			// console.log(JSON.stringify(res))
 			uni.redirectTo({
 				url: '/pages/discussPrice/discussPriceSuccess/index'
 			});
 		})
-
-
 	}
 
 	const clickSelect = (rowIndex, columnIndex, select) => {
@@ -819,7 +797,6 @@
 	}
 
 	onLoad(() => {
-		// console.log('props:' + JSON.stringify(props));
 		if (props.crownType == '1') {
 			title.value = '散钞';
 			guanhao.value = '冠号:' + props.numberFirst;
@@ -888,9 +865,7 @@
 		color: #FFC400;
 		line-height: 26rpx;
 		display: flex;
-		// justify-content: center;
 		align-items: center;
-		// border: 1rpx solid;
 		margin-top: 16rpx;
 		margin-bottom: 10rpx;
 	}
@@ -971,8 +946,6 @@
 		margin-right: 20rpx;
 		border-radius: 12rpx;
 		white-space: nowrap;
-
-
 		font-family: PingFangSC, PingFang SC;
 		font-weight: 600;
 		font-size: 26rpx;
@@ -989,8 +962,6 @@
 		margin-right: 20rpx;
 		border-radius: 12rpx;
 		white-space: nowrap;
-
-
 		font-family: PingFangSC, PingFang SC;
 		font-weight: 600;
 		font-size: 26rpx;
@@ -1001,7 +972,6 @@
 
 	.pop-number-detail {
 		width: 750rpx;
-		// height: 1246rpx;
 		height: 90vh;
 		background: #FFFFFF;
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
@@ -1040,7 +1010,6 @@
 			position: relative;
 			width: 694rpx;
 			margin-left: 28rpx;
-			// background: rgba(255, 255, 255, 0);
 			background-image: url('/static/components/numberDiscuss/yellow_head.png');
 			background-size: 100% 100%;
 			background-repeat: no-repeat;
@@ -1048,7 +1017,6 @@
 			background-position: top center;
 			border-radius: 12rpx;
 
-			// border: 1rpx solid;
 			.text-gh {
 				display: block;
 				font-weight: 600;
@@ -1130,7 +1098,6 @@
 				}
 			}
 
-
 		}
 
 
@@ -1142,13 +1109,11 @@
 			width: 694rpx;
 			margin-left: 28rpx;
 			display: flex;
-			// align-items: center;
 			flex-direction: column;
 
 			.view-yellow1 {
 				display: flex;
 				align-items: center;
-				// border-style: solid;
 				width: 694rpx;
 				height: 72rpx;
 
@@ -1203,7 +1168,6 @@
 				.view-yellow-a {
 					width: 686rpx;
 					background: linear-gradient(180deg, rgba(249, 225, 136, 0.3) 0%, #FFFFFF 100%);
-					// border: 1rpx dotted black;
 					display: flex;
 					flex-direction: column;
 
@@ -1232,7 +1196,6 @@
 					}
 
 					.view-yellow-a2 {
-						// border: 1rpx dotted red;
 						display: flex;
 						flex-direction: column;
 
@@ -1246,7 +1209,6 @@
 						}
 
 						.view-tag-zs {
-							// border: 1rpx dotted green;
 							display: flex;
 							flex-direction: row;
 							flex-wrap: wrap;
@@ -1404,8 +1366,6 @@
 		}
 
 		.view-tishi {
-			// width: 694rpx;
-			// height: 80rpx;
 			font-weight: 600;
 			font-size: 28rpx;
 			color: #804E29;
@@ -1432,7 +1392,6 @@
 				flex: 0 0 108rpx;
 				height: 54rpx;
 				margin-left: 28rpx;
-
 				border-radius: 28rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
@@ -1461,7 +1420,6 @@
 			margin-left: 280rpx;
 			margin-top: 112rpx;
 
-			// border: 1rpx solid;
 			.image-wupp {
 				width: 190rpx;
 				height: 144rpx;
@@ -1491,7 +1449,6 @@
 			height: 60rpx;
 			flex-grow: 0;
 			flex-shrink: 0;
-			// border: 1rpx solid;
 			background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
 			display: flex;
 			align-items: center;
@@ -1514,28 +1471,23 @@
 
 		.view-list-dan {
 			flex: 1;
-			// margin-top: -25rpx;
 			padding-top: 10rpx;
 			width: 694rpx;
 			background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
 			border-radius: 12rpx 12rpx 12rpx 0rpx;
 			border: 2rpx solid #F8F8F8;
 			margin-left: 28rpx;
-			// padding-left: 28rpx;
 
 			display: flex;
 			flex-direction: column;
 			overflow-y: auto;
-			// position: relative;
 
 
 
 			.view-hezi-dan {
 				width: 654rpx;
-				// flex: 0 0 242rpx;
 				flex: 0 0 auto;
 				min-height: 242rpx;
-
 				margin-left: 20rpx;
 				border-bottom: 2rpx dashed #D8D8D8;
 
@@ -1551,7 +1503,6 @@
 				.view-dan-box {
 					width: 188rpx;
 					min-height: 186rpx;
-					// border: 1rpx solid;
 					margin-left: 14rpx;
 				}
 
@@ -1567,7 +1518,6 @@
 				.view-tag-box-content {
 					width: 380rpx;
 					height: 186rpx;
-					// border: 1rpx solid;
 
 
 					display: flex;
@@ -1684,15 +1634,12 @@
 				overflow-x: visible;
 				display: flex;
 				flex-direction: column;
-				// z-index: 1;
 
 				.view-first-row {
 					width: 648rpx;
-					// height: 104rpx;
 					flex: 0 0 104rpx;
 
 					border-radius: 12rpx 12rpx 0rpx 0rpx;
-					// border-right: 2rpx solid #F8F8F8;
 					display: flex;
 					flex-direction: row;
 
@@ -1702,7 +1649,6 @@
 					.view-row-content {
 						flex: 0 0 280rpx;
 						height: 100%;
-						// background: #FFFDF7;
 						border-right: 1rpx solid #D8D8D8;
 						border-left: 1rpx solid #D8D8D8;
 						background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
@@ -1713,6 +1659,8 @@
 							width: 56rpx;
 							height: 56rpx;
 							border-radius: 56rpx;
+							flex-grow: 0;
+							flex-shrink: 0;
 						}
 
 						.text--nc {
@@ -1726,8 +1674,6 @@
 				}
 
 				.view-content-row-box {
-					// width: 280*7rpx;
-					// min-height: 392rpx;
 					flex: 1;
 					display: flex;
 					flex-direction: row;
@@ -1736,9 +1682,7 @@
 
 					.view-content-row {
 						flex: 0 0 280rpx;
-						// min-height: 392rpx;
 						flex: 1;
-						// border-bottom: 2rpx solid #D8D8D8;
 
 						display: flex;
 						flex-direction: column;
@@ -1753,13 +1697,10 @@
 							border-bottom: 2rpx solid #D8D8D8;
 							border-right: 1rpx solid #D8D8D8;
 							border-left: 1rpx solid #D8D8D8;
-							// border: 1rpx solid;
 
 							.view-location-box {
 								width: 248rpx;
-								// height: 152rpx;
 								margin-bottom: 26rpx;
-								// margin-left: 40rpx;
 								background: #F8F8F8;
 								border-radius: 12rpx;
 								display: flex;
@@ -1768,7 +1709,6 @@
 								.view-ten-box {
 									width: 248rpx;
 									height: 152rpx;
-									// border-right: 2rpx solid #D8D8D8;
 									padding-top: 40rpx;
 									display: flex;
 									flex-direction: column;
@@ -1777,14 +1717,9 @@
 
 								.view-ge-box {
 									width: 248rpx;
-									// height: 152rpx;
 									display: flex;
 									flex-direction: row;
 									flex-wrap: wrap;
-
-									// align-items: center;
-									// overflow-x: scroll;
-
 								}
 							}
 						}
@@ -1804,11 +1739,9 @@
 			width: 750rpx;
 			height: 176rpx;
 			background: #FFFFFF;
-			// border: 1rpx solid;
 			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
 			display: flex;
 			align-items: center;
-
 
 
 			.text-quanxuan {
@@ -1905,7 +1838,6 @@
 				width: 680rpx;
 				display: flex;
 				justify-content: center;
-				// position: absolute;
 			}
 
 
@@ -1936,7 +1868,6 @@
 			flex: 1;
 			overflow-y: scroll;
 
-			// background: #EA3752;
 			.view-number-list-dan {
 				background: #FEFBEB;
 			}
@@ -1970,7 +1901,6 @@
 		}
 
 		.view-text-list-base {
-			// padding: 28rpx 9rpx;
 			padding-top: 14rpx;
 			padding-bottom: 14rpx;
 			font-family: PingFangSC, PingFang SC;
@@ -2017,7 +1947,6 @@
 			height: 96rpx;
 			display: flex;
 			align-items: center;
-			// border: 1rpx solid;
 
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
@@ -2039,7 +1968,6 @@
 			width: 750rpx;
 			height: 60rpx;
 			margin-top: 32rpx;
-			// border: 1rpx solid;
 			display: flex;
 			flex-direction: row;
 			align-items: center;
@@ -2057,7 +1985,6 @@
 				width: 414rpx;
 				height: 50rpx;
 				margin-left: 12rpx;
-				// border: 1rpx solid;
 				white-space: nowrap;
 				overflow-x: scroll;
 
@@ -2113,9 +2040,7 @@
 
 		.view-gmjg {
 			width: 750rpx;
-			// height: 70rpx;
 			margin-top: 32rpx;
-			// border: 1rpx solid;
 			display: flex;
 			flex-direction: row;
 			align-items: center;
@@ -2132,7 +2057,6 @@
 			.input-gmjg {
 				margin-left: 12rpx;
 				padding-left: 20rpx;
-				// padding-top: 10rpx;
 				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 26rpx;
@@ -2189,7 +2113,6 @@
 	.view-popup-tag {
 		width: 674rpx;
 		height: 848rpx;
-		// border-style: solid;
 		background-image: url('/static/images/first/bottom_iamge.png');
 		background-size: cover;
 		background-position: center;
@@ -2204,7 +2127,6 @@
 			margin-top: 56rpx;
 			padding-left: 66rpx;
 			padding-right: 66rpx;
-			// border: 1rpx solid red;
 			background-image: url('/static/images/first/zhuangshi.png');
 			background-size: 100% 18rpx;
 			background-position: center;
@@ -2216,8 +2138,6 @@
 			line-height: 40rpx;
 
 			display: flex;
-			// align-items: center;
-			// justify-content: center;
 		}
 
 		.text-hanyi {
@@ -2241,7 +2161,6 @@
 			line-height: 44rpx;
 			text-align: justify;
 			font-style: normal;
-			// border: 1rpx solid red;
 
 		}
 
@@ -2293,10 +2212,8 @@
 		.view-middle {
 			flex: 1;
 			display: flex;
-			// border: 1rpx solid;
 			flex-direction: column;
 			padding-left: 16rpx;
-			// row-gap: 12rpx;
 			overflow-y: auto;
 
 			.view-middle-first {
@@ -2342,7 +2259,6 @@
 					line-height: 40rpx;
 					flex-grow: 0;
 					flex-shrink: 0;
-					// border: 1rpx solid;
 				}
 
 				.text-number {
@@ -2354,7 +2270,6 @@
 					display: flex;
 					flex-direction: row;
 					flex-wrap: wrap;
-					// border: 1rpx solid red;
 
 					.text-content:not(:last-child):after {
 						content: '、';

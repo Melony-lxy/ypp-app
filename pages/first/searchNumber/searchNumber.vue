@@ -4,6 +4,7 @@
 			<view class="view-header1">
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 				<view class="title-xq">一键寻号</view>
+				<view class="view-jrsy">今日剩余{{oneKeyTimes}}次</view>
 			</view>
 			<view class="view-header2">
 				<view class="view-pp" @click="clickPipei">
@@ -20,63 +21,63 @@
 				</view>
 			</view>
 			<view class="view-header3">
-				<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiListOpera(index)">
-					{{item.name}}
+				<view class="center-style">
+					<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiListOpera(index)">
+						{{item.name}}
+					</view>
 				</view>
-				<view class="view-jrsy">今日剩余{{oneKeyTimes}}次</view>
+				<view class="center-style" @click="popScRef.open()">
+					<view class="text-scqb">{{sanTypeList[selectSanIndex]}}</view>
+					<image class="image-select" :style="{ transform: ifDown ? 'rotate(0deg)' : 'rotate(180deg)' }" src="/static/images/warehouse/numberDetail/brown-expand.png" />
+				</view>
 			</view>
 		</view>
-		<view class="view-body-box">
-			<z-paging ref="paging" v-model="dataList" :default-page-no="0" :auto="false" :fixed="false" @query="queryList" :refresher-enabled="Boolean(ifFirst)">
-				<template #refresher="{ refresherStatus }">
-					<customRefresher :status="refresherStatus" />
-				</template>
-				<template #loadingMoreNoMore>
-					<customNomore />
-				</template>
-				<view class="view-num-box" v-for="(item,index) in dataList" :key="index">
-					<!-- 第一行：号码和价格 -->
-					<view class="num-price-row">
-						<view class="number">{{item.number}}</view>
-						<view class="price-box">
-							<text class="price-label">参考价</text>
-							<text class="price-value">¥{{item.referencePrice}}</text>
-						</view>
-					</view>
-
-					<!-- 第二行：品相 -->
-					<view class="quality-row">{{item.rateName}}</view>
-
-					<!-- 第三行：标签标题 -->
-					<view class="label-title">冠号标签</view>
-
-					<!-- 第四行：标签列表 -->
-					<view class="label-list">
-						<view class="label-item" v-for="(tag,tagIndex) in item.tagNames" :key="tagIndex">{{tag}}</view>
-					</view>
-
-					<!-- 第五行：操作区域 -->
-					<view class="operation-row">
-						<view class="operation-buttons" @click="clickLxmj(item)">
-							<image class="operation-avatar" :src="item?.userInfo?.avatar||'/static/images/profile.png'"></image>
-							<text class="operation-text">{{item?.userInfo?.userName}}</text>
-							<image class="operation-enter" src="/static/images/user/enter.png"></image>
-						</view>
-						<label class="operation-label" @click="openPopDiscussNumberDetail(item)">去议价</label>
+		<z-paging class="view-body-box" ref="paging" v-model="dataList" :default-page-no="0" :auto="false" :fixed="false" @query="queryList" :refresher-enabled="Boolean(ifFirst)">
+			<template #refresher="{ refresherStatus }">
+				<customRefresher :status="refresherStatus" />
+			</template>
+			<template #loadingMoreNoMore>
+				<customNomore />
+			</template>
+			<view class="view-num-box" v-for="(item,index) in dataList" :key="index">
+				<view class="num-price-row">
+					<view class="number">{{item.number}}</view>
+					<view class="price-box">
+						<text class="price-label">参考价</text>
+						<text class="price-value">¥{{item.referencePrice}}</text>
 					</view>
 				</view>
-			</z-paging>
-		</view>
-		<view>
-			<uni-popup ref="popChaxun" type="left" mask-background-color="rgba(248, 248, 248, 0)">
-				<view class="pop-chaxun">
-					<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
-					<view class="view-box">
-						<text class="text-xuanze-zi" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item.productName}}</text>
-					</view>
+				<view class="quality-row">{{item.rateName}}</view>
+				<view class="label-title">冠号标签</view>
+				<view class="label-list">
+					<view class="label-item" v-for="(tag,tagIndex) in item.tagNames" :key="tagIndex">{{tag}}</view>
 				</view>
-			</uni-popup>
-		</view>
+				<view class="operation-row">
+					<view class="operation-buttons" @click="clickLxmj(item)">
+						<image class="operation-avatar" :src="item?.userInfo?.avatar||'/static/images/profile.png'"></image>
+						<text class="operation-text">{{item?.userInfo?.userName}}</text>
+						<image class="operation-enter" src="/static/images/user/enter.png"></image>
+					</view>
+					<label class="operation-label" @click="openPopDiscussNumberDetail(item)">去议价</label>
+				</view>
+			</view>
+		</z-paging>
+		<uni-popup ref="popChaxun" type="left" mask-background-color="rgba(248, 248, 248, 0)">
+			<view class="pop-chaxun">
+				<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
+				<view class="view-box">
+					<text class="text-xuanze-zi" @click="clickXuanze(index)" v-for="(item,index) in matchSelectList" :key="index">{{item.productName}}</text>
+				</view>
+			</view>
+		</uni-popup>
+		<uni-popup ref="popScRef" type="right" mask-background-color="rgba(248, 248, 248, 0)" @change="changeMethod">
+			<view class="pop-chaxun-sc">
+				<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
+				<view class="view-box">
+					<text class="text-xuanze-zi" @click="clickOperateSc(index)" v-for="(item,index) in sanTypeList" :key="index">{{item}}</text>
+				</view>
+			</view>
+		</uni-popup>
 		<NumberDiscussPrice v-if="numberDiscussDetailPop" :numberFirst="numberFirst" @close="closePopDiscussNumberDetail" :productName="productName" :productCategoryId="productCategoryId" />
 		<sliderQRcode />
 	</view>
@@ -110,9 +111,14 @@
 	const matchSelectList = ref([{ productCategoryId: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.code, productName: BanknoteCaregoryEnum.SNAKE_2025_BANKNOTE.xunhaoName },
 		{ productCategoryId: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.code, productName: BanknoteCaregoryEnum.LOONG_2024_BANKNOTE.xunhaoName }
 	]);
-	const weiList = ref([{ name: '全部', code: 0, ifSelect: false }, { name: '头号', code: 1, ifSelect: false }, { name: '尾号', code: 2, ifSelect: false }]);
 	const selectIndex = ref(0);
 	const popChaxun = ref(null);
+
+	const weiList = ref([{ name: '全部', code: 0, ifSelect: false }, { name: '头号', code: 1, ifSelect: false }, { name: '尾号', code: 2, ifSelect: false }]);
+	const sanTypeList = ref(['综合', '散钞', '散钞带4', '散钞不带4']);
+	const ifDown = ref(true);
+	const selectSanIndex = ref(0);
+	const popScRef = ref(null);
 
 	const paging = ref(null);
 	const dataList = ref([]);
@@ -128,10 +134,7 @@
 	const openPopDiscussNumberDetail = (item) => {
 		let oppositeUserId = item.userInfo.userId;
 		if (oppositeUserId == userId.value) {
-			uni.showToast({
-				icon: 'none',
-				title: '不能向自己发起议价'
-			})
+			uni.showToast({ icon: 'none', title: '不能向自己发起议价' })
 			return;
 		}
 		numberFirst.value = item.number;
@@ -139,10 +142,7 @@
 	};
 	const clickSearch = () => {
 		if (fuzzyStr.value.length < 3) {
-			uni.showToast({
-				title: '号码位数至少3位',
-				icon: 'none'
-			})
+			uni.showToast({ title: '号码位数至少3位', icon: 'none' })
 			return;
 		}
 		ifFirst.value = '1';
@@ -168,6 +168,21 @@
 		}
 	}
 
+	const clickOperateSc = (index) => {
+		selectSanIndex.value = index;
+		if (ifFirst.value == '0') {
+			paging.value.reload();
+		}
+		popScRef.value.close();
+	}
+	const changeMethod = (e) => {
+		if (e.show) {
+			ifDown.value = false;
+		} else {
+			ifDown.value = true;
+		}
+	}
+
 	const clickClearNum = () => {
 		fuzzyStr.value = '';
 	};
@@ -179,22 +194,27 @@
 		popChaxun.value.close();
 	}
 	const dealXuanze = (index) => {
-		// console.log('222');
 		selectIndex.value = index;
 		productCategoryId.value = matchSelectList.value[index].productCategoryId;
-		// uni.setStorageSync('productType', productCategoryId.value);
 		productName.value = matchSelectList.value[index].productName;
 		dataList.value = [];
 	}
 
 	const queryList = async (pageNo, pageSize) => {
-		oneKeySearchNumber({ pageNum: pageNo, pageSize: pageSize }, {
+		let objBody = {
 			productCategoryId: productCategoryId.value,
 			fuzzyStr: fuzzyStr.value,
 			fuzzyLocation: fuzzyLocation.value,
 			keyStr: keyStr.value,
 			ifFirst: ifFirst.value
-		}).then(res => {
+		};
+		if (selectSanIndex.value == 0) {
+			objBody.onlyLoose = false
+		} else {
+			objBody.onlyLoose = true
+			objBody.tagFilter = selectSanIndex.value - 1;
+		}
+		oneKeySearchNumber({ pageNum: pageNo, pageSize: pageSize }, objBody).then(res => {
 			ifFirst.value = '0';
 			getSearchTimes({ keyStr: keyStr.value }, ifLogin.value).then(res => {
 				oneKeyTimes.value = res.data.oneKeyTimes;
@@ -216,27 +236,21 @@
 				icon: 'none',
 				title: '不能向自己发起聊天'
 			})
-
 			return;
 		}
 		let publishProInfo = {
 			"productName": item.productName,
 			"totalSellingPrice": item.referencePrice,
 			"numStrs": item.number,
-			"type": "discuss",
-			// "bargainId": item.bargainId,
-			// "payUrl": `/pages/order/confirmOrder/index?bargainId=${item.bargainId}`
+			"type": "discuss"
 		};
 		uni.setStorageSync('publish_pro_info', publishProInfo)
 		createChatChannel({ oppositeUserId: item.userInfo.userId }).then(res => {
-			// console.log(JSON.stringify(res))
 			const conversationID = 'C2C' + res.data.oppositeChatId;
-			// const conversationID = 'C2C' + '463680222';
 			uni.navigateTo({
 				url: `/TUIKit/components/TUIChat/index?conversationID=${conversationID}`
 			});
 		})
-
 	};
 
 	onLoad(() => {
@@ -245,15 +259,25 @@
 		getSearchTimes({ keyStr: keyStr.value }, ifLogin.value).then(res => {
 			oneKeyTimes.value = res.data.oneKeyTimes;
 		});
-		// console.log('111');
 		dealXuanze(0);
 		clickWeiList(0);
-	})
+	});
 </script>
 
 <style scoped lang="scss">
+	.center-style {
+		display: flex;
+		align-items: center;
+	}
+
+	.between-style {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	.container-xunhao {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -261,22 +285,26 @@
 		overflow-y: hidden;
 
 		.view-header-box {
-			width: 750rpx;
+			width: 100vw;
 			background: #FFFFFF;
 			display: flex;
 			flex-direction: column;
 
+
 			.view-header1 {
-				width: 750rpx;
+				width: 100vw;
 				height: 60rpx;
 				margin-top: 118rpx;
 				display: flex;
 				align-items: center;
+				justify-content: center;
+				position: relative;
 
 				.back-button {
 					width: 48rpx;
 					height: 48rpx;
-					margin-left: 16rpx;
+					position: absolute;
+					left: 16rpx;
 				}
 
 				.title-xq {
@@ -284,15 +312,24 @@
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					margin-left: 244rpx;
+				}
+
+				.view-jrsy {
+					position: absolute;
+					right: 28rpx;
+					height: 54rpx;
+					display: flex;
+					align-items: center;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #ABABAB;
+
 				}
 			}
 
 			.view-header2 {
-				width: 694rpx;
 				height: 72rpx;
-				margin-top: 35rpx;
-				margin-left: 28rpx;
+				margin: 35rpx 28rpx 0;
 				display: flex;
 				flex-direction: row;
 				align-items: center;
@@ -330,7 +367,6 @@
 					background: #F8F8F8;
 					border-radius: 12rpx;
 					margin-left: 22rpx;
-					// border: 1rpx solid red;
 
 					.image-search {
 						width: 28rpx;
@@ -373,21 +409,15 @@
 						justify-content: center;
 					}
 				}
-
-
-
 			}
 
 			.view-header3 {
-				width: 750rpx;
+				width: 100vw;
 				padding-top: 24rpx;
 				padding-bottom: 24rpx;
 				display: flex;
-				flex-direction: row;
-				overflow-x: scroll;
+				justify-content: space-between;
 				background: #FFFFFF;
-				// border: 1rpx solid;
-				position: relative;
 
 				.wei-tag {
 					flex-grow: 0;
@@ -398,7 +428,6 @@
 					padding-right: 20rpx;
 
 					border-radius: 28rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 26rpx;
 
@@ -418,19 +447,23 @@
 					color: #2C2E3A;
 				}
 
-				.view-jrsy {
-					position: absolute;
-					right: 28rpx;
-					top: 24rpx;
-					height: 54rpx;
-					// border: 1rpx solid;
-					display: flex;
-					align-items: center;
-					font-weight: 600;
-					font-size: 26rpx;
-					color: #ABABAB;
-
+				.image-select {
+					width: 16rpx;
+					height: 10rpx;
+					margin-right: 28rpx;
+					margin-left: 8rpx;
+					flex-grow: 0;
+					flex-shrink: 0;
 				}
+
+				.text-scqb {
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #BF7D2B;
+					line-height: 28rpx;
+					// margin-right: 28rpx;
+				}
+
 			}
 		}
 
@@ -444,15 +477,11 @@
 			background: #F8F8F8;
 
 			.view-num-box {
-				margin-top: 20rpx;
-				margin-left: 28rpx;
-				width: 694rpx;
-				// height: 372rpx;
+				margin: 20rpx 28rpx 0;
 				background: #FFFFFF;
 				box-shadow: 0rpx 0rpx 8rpx 0rpx rgba(44, 46, 59, 0.05);
 				border-radius: 12rpx;
 				padding: 28rpx 20rpx 0;
-
 
 				// 号码和价格行
 				.num-price-row {
@@ -539,9 +568,6 @@
 					}
 				}
 
-
-
-
 				// 操作区域
 				.operation-row {
 					margin-top: 16rpx;
@@ -550,8 +576,7 @@
 					display: flex;
 					justify-content: space-between;
 					align-items: center;
-
-					width: 694rpx;
+					width: calc(100% + 40rpx);
 					height: 76rpx;
 					background: rgba(255, 196, 0, 0.08);
 					border-radius: 0rpx 0rpx 12rpx 12rpx;
@@ -599,7 +624,6 @@
 		}
 
 		.pop-chaxun {
-			// width: 220rpx;
 			display: flex;
 			flex-direction: column;
 
@@ -625,17 +649,17 @@
 			}
 
 			.text-xuanze-zi {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
 				line-height: 28rpx;
 				height: 50rpx;
-				padding-left: 20rpx;
-				padding-right: 20rpx;
+				padding-left: 50rpx;
+				// padding-right: 20rpx;
 				margin-top: 5rpx;
 				display: flex;
 				align-items: center;
+				width: 200rpx;
 
 				// 点击时的样式
 				&:active {
@@ -644,6 +668,50 @@
 			}
 		}
 
+		.pop-chaxun-sc {
+			display: flex;
+			flex-direction: column;
+
+			margin-right: 28rpx;
+			margin-top: 358rpx;
+
+			.view-box {
+				background: #F8F8F8;
+				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: column;
+				padding-top: 20rpx;
+				padding-bottom: 20rpx;
+				margin-top: -2rpx;
+			}
+
+			.image-heijian {
+				width: 20rpx;
+				height: 14rpx;
+				margin-left: 180rpx;
+			}
+
+			.text-xuanze-zi {
+				flex-grow: 0;
+				flex-shrink: 0;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				height: 52rpx;
+				padding-left: 28rpx;
+				margin-top: 5rpx;
+				display: flex;
+				align-items: center;
+				width: 200rpx;
+
+				// 点击时的样式
+				&:active {
+					background: #EEEEEE;
+				}
+			}
+		}
 
 	}
 </style>

@@ -7,7 +7,10 @@
 		<view class="view-zjf">
 			<view class="text-zjf-name">总积分</view>
 			<view class="text-zjf-value">{{totalPoint}}</view>
-			<image class="image-jb" src="/static/images/lottery/jinbi-hezi.png"></image>
+			<view class="view-zjf-ab-hz" @click="invitePointRef.open()">
+				<image class="image-ydyb" src="/static/images/lottery/ydyb.png"></image>
+				<view class="text-zjf-btn">赚积分</view>
+			</view>
 		</view>
 		<z-paging ref="pagingRef" class="view-body" v-model="dataList" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
@@ -32,6 +35,45 @@
 				</view>
 			</view>
 		</z-paging>
+		<uni-popup type="bottom" ref="invitePointRef">
+			<view class="view-invite">
+				<image class="image-close" src="/static/images/lottery/white-close.png" @click="invitePointRef.close()" />
+				<view class="view-sh"></view>
+				<view class="view-x">
+					<view class="little-box" style="margin-top: -100rpx;">
+						<view class="center-style">
+							<image class="image-txhy" src="/static/images/lottery/yaoqing.png" />
+							<view>
+								<view class="text-yqhy">邀请好友一起玩</view>
+								<view class="text-jf">每邀请一位好友<text>积分+100</text></view>
+							</view>
+						</view>
+						<label class="label-qyq" @click="toInviteShare">去邀请</label>
+					</view>
+					<view class="little-box">
+						<view class="center-style">
+							<image class="image-txhy" src="/static/images/lottery/jiaoyi.png" />
+							<view>
+								<view class="text-yqhy">每日完成交易满20元</view>
+								<view class="text-jf">每日一次完成可得<text>积分+10</text></view>
+							</view>
+						</view>
+						<label class="label-qyq" @click="clickJumpFirst">去完成</label>
+					</view>
+					<view class="little-box">
+						<view class="center-style">
+							<image class="image-txhy" src="/static/images/lottery/qiandao.png" />
+							<view>
+								<view class="text-yqhy">每日签到</view>
+								<view class="text-jf">完成签到可得<text>积分+5</text></view>
+							</view>
+						</view>
+						<label class="label-qyq" v-if="!hasCheckIn" @click="clickCheckIn">去签到</label>
+						<label class="label-qyq" v-else style="opacity: 0.3;" @click="clickCheckIn">已签到</label>
+					</view>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -41,12 +83,34 @@
 	import { getPoints } from '@/api/member/member.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import { activityPage, myCheckIn, taskToInvite } from '@/api/lottery/lottery.js';
 	const pagingRef = ref(null);
 	const dataList = ref([]);
 	const totalPoint = ref(0);
+	const invitePointRef = ref(null);
+
+	const currentActivity = ref(null);
+	const hasCheckIn = ref(false);
+	const source = ref('');
+
 	const clickBack = () => {
 		uni.navigateBack({ delta: 1 });
 	};
+	const clickCheckIn = () => {
+		uni.navigateTo({
+			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
+		});
+	};
+	const toInviteShare = () => {
+		uni.navigateTo({
+			url: `/pages/member/invite/index?source=${source.value}`
+		});
+	};
+	const clickJumpFirst = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
+	}
 	const queryList = async (pageNo, pageSize) => {
 		try {
 			const res = await getPoints({ pageNum: pageNo, pageSize: pageSize })
@@ -60,7 +124,22 @@
 			console.error('查询列表失败:', error);
 			pagingRef.value.complete(false);
 		}
-	}
+	};
+	const dealInit = () => {
+		taskToInvite().then(res => {
+			source.value = res.data?.source;
+		});
+		activityPage().then(res => {
+			const data = res.data;
+			currentActivity.value = data.currentActivity;
+			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
+				hasCheckIn.value = res.data.hasCheckIn;
+			})
+		});
+	};
+	onShow(() => {
+		dealInit();
+	});
 </script>
 
 <style scoped lang="scss">
@@ -121,7 +200,8 @@
 		.view-zjf {
 			margin: 20rpx 28rpx;
 			height: 136rpx;
-			background: #FFFFFF;
+			background: linear-gradient(180deg, #FFEACD 0%, #FFFFFF 100%);
+			border-radius: 24rpx;
 			border-radius: 24rpx;
 			position: relative;
 			padding: 20rpx 28rpx;
@@ -141,12 +221,33 @@
 				margin-top: 8rpx;
 			}
 
-			.image-jb {
-				width: 224rpx;
-				height: 104rpx;
+			.view-zjf-ab-hz {
+				display: flex;
+				align-items: end;
 				position: absolute;
-				bottom: 0;
 				right: 20rpx;
+				top: 22rpx;
+
+				.text-zjf-btn {
+					width: 182rpx;
+					height: 56rpx;
+					margin-left: -50rpx;
+					margin-bottom: 8rpx;
+					background: #FFC400;
+					border-radius: 28rpx;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.image-ydyb {
+					width: 74rpx;
+					height: 92rpx;
+				}
 			}
 		}
 
@@ -217,6 +318,85 @@
 				}
 			}
 
+		}
+
+
+		.view-invite {
+			display: flex;
+			flex-direction: column;
+			width: 100vw;
+
+			.image-close {
+				width: 44rpx;
+				height: 44rpx;
+				margin-left: 674rpx;
+			}
+
+			.view-sh {
+				width: 100vw;
+				height: 308rpx;
+				background: url(/static/images/lottery/zrw-di.png);
+				background-size: 750rpx 308rpx;
+				background-repeat: no-repeat;
+			}
+
+			.view-x {
+				width: 100vw;
+				height: 591rpx;
+				background: #FFE9E5;
+
+				.little-box {
+					height: 164rpx;
+					margin: 24rpx 28rpx 0;
+					background: #FFFFFF;
+					box-shadow: 0rpx 6rpx 12rpx 0rpx rgba(0, 0, 0, 0.07);
+					border-radius: 20rpx;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					padding: 0 16rpx;
+
+					.image-txhy {
+						width: 100rpx;
+						height: 102rpx;
+						margin-right: 12rpx;
+					}
+
+					.text-yqhy {
+						font-weight: 500;
+						font-size: 30rpx;
+						color: #2C2E3A;
+						line-height: 30rpx;
+					}
+
+					.text-jf {
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 26rpx;
+						margin-top: 24rpx;
+
+						text {
+							font-weight: 600;
+							color: #FF5500;
+						}
+					}
+
+					.label-qyq {
+						width: 148rpx;
+						height: 66rpx;
+						background: url(/static/images/lottery/little-red-btn.png);
+						background-size: contain;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-weight: 500;
+						font-size: 28rpx;
+						color: #FFFFFF;
+						line-height: 28rpx;
+					}
+				}
+			}
 		}
 	}
 </style>
