@@ -196,13 +196,16 @@
 			console.log('-------------getWakeup : channel=' + result.channelCode + ', data=' + result.bindData);
 			if (result && result.bindData) {
 				let bindData = JSON.parse(result.bindData);
-				let _jumpUrl = decodeURIComponent(bindData.jumpUrl)
+				let _jumpUrl = decodeURIComponent(bindData.jumpUrl).replace(/^"(.*)"$/, '$1');
 				console.log('_jumpUrl: ', _jumpUrl);
+				console.log('另外的值为: ', '/pages/publish/goodsDetail/index?id=7339');
+				console.log("比值为: " + JSON.stringify(_jumpUrl == '/pages/publish/goodsDetail/index?id=7339'));
 				uni.navigateTo({
 					url: _jumpUrl
 				})
 			}
 		});
+
 
 		if (ifLogin.value) {
 			Push.setRegistrationID(chatId.value, () => {
