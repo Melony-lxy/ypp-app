@@ -258,7 +258,12 @@
 		if (Number(wager.value) > Number(totalPoint.value)) {
 			return
 		}
-		betPoints.value = totalPoint.value
+		let yuShu = totalPoint.value % wager.value
+		if (yuShu > 0) {
+			betPoints.value = totalPoint.value - yuShu
+		} else {
+			betPoints.value = totalPoint.value
+		}
 	};
 
 	const dealInit = () => {
