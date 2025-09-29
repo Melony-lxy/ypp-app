@@ -142,9 +142,9 @@
 		</uni-popup>
 		<uni-popup type="center" ref="sendCodeRef">
 			<view class="view-pop-sendcode">
-				<image class="image-close" src="/static/images/lottery/white-close.png" @click="sendCodeRef.close()" />
+				<image class="image-close" src="/static/images/lottery/white-close.png" @click="sendCodeRef.close(),dealInit()" />
 				<image class="image-sncdj" src="/static/images/lottery/sncjm.png" />
-				<label class="label-lqck" @click="sendCodeRef.close()">领取查看</label>
+				<label class="label-lqck" @click="sendCodeRef.close(),dealInit()">领取查看</label>
 			</view>
 		</uni-popup>
 		<uni-popup type="center" ref="winPrizeRef" @change="changeMethod">
@@ -400,8 +400,9 @@
 	onShow(() => {
 		dealInit();
 	});
-	onLoad(() => {
-
+	onMounted(() => {
+		// dealInit();
+		sendCodeRef.value.open();
 	});
 </script>
 
