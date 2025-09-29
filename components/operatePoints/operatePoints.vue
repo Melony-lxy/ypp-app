@@ -59,6 +59,7 @@
 		uni.navigateTo({
 			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
 		});
+		invitePointRef.value.close();
 	};
 	const toInviteShare = () => {
 		if (!source.value) return
@@ -93,6 +94,9 @@
 	};
 	onLoad(() => {
 		dealInit();
+	});
+	onShow(() => {
+		// dealInit();
 	});
 	onMounted(() => {
 		invitePointRef.value.open();
