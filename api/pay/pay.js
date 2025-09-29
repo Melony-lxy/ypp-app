@@ -243,3 +243,11 @@ export function selectByHeadOfficeCodeAndCity(data) {
 		data: data
 	})
 }
+// orc识别
+export function yppOcrAll(data) {
+	return request({
+		url: '/pay/pays/user/yppOcrAll',
+		method: 'post',
+		data: data
+	})
+}

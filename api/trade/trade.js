@@ -19,19 +19,21 @@ export function confirmProduct1(bargainId) {
 	})
 }
 // 我发出的议价：暂时不分页，根据buyUserId查  mark7
-export function myBargaining(data) {
+export function myBargaining(params, data) {
 	return request({
 		url: '/trade/bargain/myBargaining',
 		method: 'post',
-		data: data
+		data,
+		params
 	})
 }
 // 我收到的议价 mark6
-export function myReceivedBargaining(data) {
+export function myReceivedBargaining(params, data) {
 	return request({
 		url: '/trade/bargain/myReceivedBargaining',
 		method: 'post',
-		data: data
+		data,
+		params
 	})
 }
 // 卖家取消议价 mark4
@@ -114,13 +116,6 @@ export function deleteAddress(addressId) {
 export function buyer2Pay(bargainId) {
 	return request({
 		url: '/trade/bargain/buyer2Pay/' + bargainId,
-		method: 'post'
-	})
-}
-// bargainingCount
-export function bargainingCount() {
-	return request({
-		url: '/trade/bargain/bargainingCount',
 		method: 'post'
 	})
 }

@@ -124,7 +124,6 @@
 		});
 		uni.addInterceptor('navigateTo', {
 			invoke(e) {
-				console.log("e: " + JSON.stringify(e));
 				const interceptorList = ['/pages/warehouse/findLooseNumberDetail/index',
 					'/pages/warehouse/findNumberDetail/index',
 					'/pages/warehouse/numberDefaultDetail/index',
@@ -132,10 +131,7 @@
 					'/pages/publish2/detailNew/detailNew',
 					'/pages/publish2/purchaseDetailNew/purchaseDetailNew',
 					'/pages/first/searchNumber/searchNumber',
-					'/pages/member/lottery/lottery',
-					// '/pages/publish/consignment/purchaseConfirm',
-					// '/pages/publish/consignment/saleConfirm',
-					// '/pages/consignmentWarehouse/myPublish/myPublish'
+					'/pages/member/lottery/lottery'
 				]
 				let ifContain = false;
 				interceptorList.forEach(p => {
@@ -196,6 +192,21 @@
 		// #ifdef APP-PLUS
 		splashScreenView();
 		openinstall.init();
+		openinstall.registerWakeUp(function(result) {
+			console.log('-------------getWakeup : channel=' + result.channelCode + ', data=' + result.bindData);
+			if (result && result.bindData) {
+				let bindData = JSON.parse(result.bindData);
+				let _jumpUrl = decodeURIComponent(bindData.jumpUrl).replace(/^"(.*)"$/, '$1');
+				console.log('_jumpUrl: ', _jumpUrl);
+				console.log('另外的值为: ', '/pages/publish/goodsDetail/index?id=7339');
+				console.log("比值为: " + JSON.stringify(_jumpUrl == '/pages/publish/goodsDetail/index?id=7339'));
+				uni.navigateTo({
+					url: _jumpUrl
+				})
+			}
+		});
+
+
 		if (ifLogin.value) {
 			Push.setRegistrationID(chatId.value, () => {
 				console.log('setRegistrationID ok', chatId.value);

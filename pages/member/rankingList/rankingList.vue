@@ -61,7 +61,14 @@
 			console.log("res: " + JSON.stringify(res));
 			myRank.value = res.data.myRank;
 			myLotteryCodeCount.value = res.data.myLotteryCodeCount;
-			lotteryRankList.value = res.data.lotteryRankList || [];
+			const _lotteryRankList = res.data.lotteryRankList || [];
+			_lotteryRankList?.forEach(p => {
+				if (p.userName) {
+					const userName = p.userName;
+					p.userName = userName.charAt(0) + '******' + userName.charAt(userName.length - 1);
+				}
+			})
+			lotteryRankList.value = _lotteryRankList;
 		})
 	})
 </script>

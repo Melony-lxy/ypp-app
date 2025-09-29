@@ -152,7 +152,7 @@
 				，确定要取消该订单吗？
 			</view>
 		</self-confirm>
-		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
+		<orderMergePay v-if="ifOrderMergePay" :orderPrice="orderPrice" :publishPrice="publishPrice" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" @mergeCallBack="mergeCallBackMethod" @close="ifOrderMergePay=false" />
 		<!-- 支付 -->
 		<PayPop v-if="payInfo.payHave" @close="payInfo.payHave = false" :orderCode="payInfo.orderCode" :type="payInfo.type" :orderCodeAndAmountVOList="payInfo.orderCodeAndAmountVOList" :publishOrderVO="payInfo.publishOrderVO" :orderPageStatus="13" :jumpUrlParams="jumpUrlParams" :price="payInfo.price" />
 	</view>

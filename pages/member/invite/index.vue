@@ -12,17 +12,24 @@
 				<view class="view-content-head-box">
 					<image class="avatar-image" :src="avatar"></image>
 					<view class="text-name">{{nickName}}</view>
-					<view class="text-member-code">会员码:{{memberNumber}}</view>
+					<view class="view-member-1" v-if="memberNumber">
+						<image class="image-big-v" src="/static/images/mine/big-v.png"></image>
+						<text class="text-cwhy">会员码:{{memberNumber}}</text>
+					</view>
 				</view>
-				<image class="image-yinhao" style="margin-left: 46rpx; margin-top: 48rpx;" src="/static/images/member/up_yinhao.png"></image>
-				<view class="view-ljnw"> 每一次收藏都是传承的开始，连接财富，连接你我……</view>
-				<image class="image-yinhao" style="margin-left: 580rpx; margin-top: 0rpx;" src="/static/images/member/down_yinhao.png"></image>
-				<view class="view-wd">我的邀请码</view>
-				<view class="view-yqm">{{inviterCode2}}</view>
-				<view class="view-smzcts">扫码注册或注册时填写邀请码， 即可接受邀请</view>
-				<view class="view-invite-code">
-					<image class="image-invite-code" :src="qrCodeUrl"></image>
-					<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png" />
+				<image class="image-yinhao" style="margin-left: 46rpx; margin-top: 28rpx;" src="/static/images/member/up_yinhao.png"></image>
+				<view class="view-ljnw">我们用Al拆掉艺术的高墙，用区块链重写交易的规则。在这里，您收藏的每一笔色彩，都将汇入人类文明的璀璨星河。</view>
+				<image class="image-yinhao" style="margin-left: 580rpx;" src="/static/images/member/down_yinhao.png"></image>
+				<view class="view-xia">
+					<view>
+						<image class="image-ypp-zi" src="/static/images/member/ypp-zi.png"></image>
+						<view class="view-zffl">输入我的邀请码 <text>【{{inviterCode2}}】</text></view>
+						<view class="view-zffl">解锁专属福利！</view>
+					</view>
+					<view class="view-invite-code">
+						<image class="image-invite-code" :src="qrCodeUrl"></image>
+						<image class="image-logo" src="/static/logo/mipmap-hdpi/1024-1024.png" />
+					</view>
 				</view>
 			</view>
 			<view class="view-button" style="margin-left: 100rpx;" @click="saveToAlbum">
@@ -34,7 +41,7 @@
 				分享
 			</view>
 		</view>
-		<!-- <image style="width: 670rpx; height: 888rpx; z-index: 9999;" v-if="imagePath" :src="imagePath"></image> -->
+		<!-- <image style="width: 670rpx; height: 888rpx; z-index: 9999; position: fixed; top: 200rpx; left: 40rpx;" v-if="imagePath" :src="imagePath"></image> -->
 	</view>
 	<view class="container-huabu">
 		<canvas canvas-id="myCanvas" style="width: 335px; height:444px;" @touchstart="handleCanvasTouchStart"></canvas>
@@ -89,8 +96,12 @@
 			ctx.drawImage(headBackground, 3, 0, 327, 177); // 654rpx -> 327px, 354rpx -> 177px
 
 			// 3. 绘制头像
-			ctx.drawImage('/static/images/profile.png', 20, 26, 58, 58);
-			ctx.drawImage(avatar.value, 20, 26, 58, 58);
+			ctx.save();
+			ctx.beginPath();
+			ctx.arc(20 + 29, 26 + 29, 29, 0, 2 * Math.PI); // 圆心在头像中心，半径29
+			ctx.clip();
+			ctx.drawImage(avatar.value || '/static/images/profile.png', 20, 26, 58, 58);
+			ctx.restore();
 
 			// 4. 绘制名称
 			ctx.setFillStyle('#FFFFFF');
@@ -98,37 +109,42 @@
 			ctx.fillText(nickName.value, 23, 106);
 
 			// 5. 绘制会员码
-			ctx.setFontSize(14); // 28rpx -> 14px
-			ctx.fillText(`会员码:${memberNumber.value}`, 23, 132);
+			if (memberNumber.value) {
+				ctx.drawImage('/static/images/member/member-number.png', 23, 125, 137, 24);
+
+				ctx.setFillStyle('#67310D');
+				ctx.setFontSize(10); // 28rpx -> 14px
+				ctx.fillText(`会员码:${memberNumber.value}`, 50, 141);
+			}
 
 			// 6. 绘制引号和文字
 			const quoteImage1 = '/static/images/member/up_yinhao.png';
 			const quoteImage2 = '/static/images/member/down_yinhao.png';
-			ctx.drawImage(quoteImage1, 23, 203, 20, 20); // 40rpx -> 20px
-			ctx.drawImage(quoteImage2, 290, 248, 20, 20);
+			ctx.drawImage(quoteImage1, 23, 193, 20, 20); // 40rpx -> 20px
+			ctx.drawImage(quoteImage2, 290, 279, 20, 20);
 
-			// 绘制中间文字
+			// 7.绘制中间文字
 			ctx.setFillStyle('#2C2E3A');
 			ctx.setFontSize(14);
-			ctx.fillText('每一次收藏都是传承的开始，连接财富，', 46, 237);
-			ctx.fillText('连接你我……', 46, 253);
+			ctx.fillText('我们用Al拆掉艺术的高墙，用区块链重写', 41, 227);
+			ctx.fillText('交易的规则。在这里，您收藏的每一笔色', 41, 247);
+			ctx.fillText('彩，都将汇入人类文明的璀璨星河。', 41, 267);
 
-			// 7. 绘制邀请码部分
+			// 8.绘制艺品品3个字
+			ctx.drawImage('/static/images/member/ypp-zi.png', 19, 344, 54, 18); // 654rpx -> 327px, 354rpx -> 177px
+
+			// 9. 输入我的邀请码 解锁专属福利！
 			ctx.setFillStyle('#ABABAB');
 			ctx.setFontSize(13); // 26rpx -> 13px
-			ctx.fillText('我的邀请码', 23, 338);
+			ctx.fillText('输入我的邀请码', 19, 378);
+			ctx.fillText('解锁专属福利！', 19, 396);
 
+			// 10. 邀请码
 			ctx.setFillStyle('#323440');
-			ctx.setFontSize(18); // 36rpx -> 18px
-			ctx.fillText(inviterCode2.value, 24, 361);
+			ctx.setFontSize(14);
+			ctx.fillText('【' + inviterCode2.value + '】', 110, 378);
 
-			// 8. 绘制提示文字
-			ctx.setFillStyle('#ABABAB');
-			ctx.setFontSize(12); // 24rpx -> 12px
-			ctx.fillText('扫码注册或注册时填写邀请码，', 23, 395);
-			ctx.fillText('即可接受邀请', 23, 410);
-
-			// 9. 绘制二维码区域
+			// 11. 绘制二维码区域
 			// 绘制二维码背景
 			ctx.setFillStyle('rgba(255, 196, 0, 0.2)');
 			ctx.fillRect(218, 328, 92, 92); // 184rpx -> 92px
@@ -246,7 +262,7 @@
 
 <style scoped lang="scss">
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -254,12 +270,14 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			height: 206rpx;
 			background: #FFFFFF;
 			position: relative;
 			flex-grow: 0;
 			flex-shrink: 0;
+			display: flex;
+			justify-content: center;
 
 			.back-button {
 				width: 48rpx;
@@ -274,9 +292,7 @@
 				font-size: 34rpx;
 				color: #2C2E3A;
 				line-height: 34rpx;
-				position: absolute;
-				left: 308rpx;
-				top: 126rpx;
+				margin-top: 126rpx;
 			}
 
 			.share-button {
@@ -286,7 +302,6 @@
 				right: 28rpx;
 				top: 126rpx;
 			}
-
 		}
 
 
@@ -334,12 +349,27 @@
 						margin-top: 20rpx;
 					}
 
-					.text-member-code {
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #FFFFFF;
-						line-height: 28rpx;
-						margin-top: 16rpx;
+					.view-member-1 {
+						height: 48rpx;
+						background: linear-gradient(180deg, #FEEED7 0%, #FCD1A5 100%);
+						border-radius: 6rpx;
+						display: inline-flex;
+						align-items: center;
+						margin-top: 18rpx;
+						width: fit-content;
+
+						.image-big-v {
+							width: 54rpx;
+							height: 48rpx;
+						}
+
+						.text-cwhy {
+							font-weight: 500;
+							font-size: 24rpx;
+							color: #67310D;
+							line-height: 24rpx;
+							margin-right: 10rpx;
+						}
 					}
 				}
 
@@ -350,7 +380,6 @@
 
 				.view-ljnw {
 					width: 504rpx;
-					height: 80rpx;
 					margin-left: 92rpx;
 					font-weight: 300;
 					font-size: 28rpx;
@@ -358,61 +387,57 @@
 					line-height: 40rpx;
 				}
 
-				.view-wd {
-					font-weight: 400;
-					font-size: 26rpx;
-					color: #ABABAB;
-					line-height: 36rpx;
-					margin-left: 46rpx;
-					margin-top: 100rpx;
-				}
 
-				.view-yqm {
-					font-weight: 400;
-					font-size: 36rpx;
-					color: #323440;
-					line-height: 28rpx;
-					margin-left: 48rpx;
-					margin-top: 10rpx;
-				}
-
-				.view-smzcts {
-					width: 336rpx;
-					height: 60rpx;
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #ABABAB;
-					line-height: 30rpx;
-					margin-left: 46rpx;
-					margin-top: 40rpx;
-				}
-
-				.view-invite-code {
-					width: 184rpx;
-					height: 184rpx;
-					background: rgba(255, 196, 0, 0.2);
-					border-radius: 20rpx;
-					// opacity: 0.5;
-					position: absolute;
-					right: 50rpx;
-					bottom: 48rpx;
+				.view-xia {
 					display: flex;
+					justify-content: space-between;
 					align-items: center;
-					justify-content: center;
+					margin-top: 70rpx;
+					padding-left: 38rpx;
+					padding-right: 50rpx;
 
-					.image-invite-code {
-						width: 155rpx;
-						height: 160rpx;
-						position: absolute;
+					.image-ypp-zi {
+						width: 108rpx;
+						height: 36rpx;
+						margin-bottom: 12rpx;
 					}
 
-					.image-logo {
-						width: 30rpx;
-						height: 30rpx;
-						position: absolute;
+					.view-zffl {
+						font-weight: 400;
+						font-size: 26rpx;
+						color: #ABABAB;
+						line-height: 36rpx;
+
+						text {
+							font-weight: 500;
+							font-size: 28rpx;
+							color: #323440;
+							line-height: 28rpx;
+						}
+					}
+
+					.view-invite-code {
+						width: 184rpx;
+						height: 184rpx;
+						background: rgba(255, 196, 0, 0.2);
+						border-radius: 20rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+
+						.image-invite-code {
+							width: 155rpx;
+							height: 160rpx;
+							position: absolute;
+						}
+
+						.image-logo {
+							width: 30rpx;
+							height: 30rpx;
+							position: absolute;
+						}
 					}
 				}
-
 			}
 
 

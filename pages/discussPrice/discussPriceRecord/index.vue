@@ -4,7 +4,6 @@
 
 		<view class="view-body" v-if="dataInfo">
 			<scroll-view>
-				<!-- top-detail  start-->
 				<view class="discussprice-section top-detail calendar-bind">
 					<view class="avatar-info">
 						<image class="avatar" :src="_params.userType === 'seller' ? dataInfo.buyUserAvatar : dataInfo.sellUserAvatar"></image>
@@ -12,7 +11,6 @@
 					</view>
 					<view class="info-row">商品名称：{{ dataInfo.productName }}</view>
 					<view class="info-row gray-color">创建时间：{{ _params.createTime }}</view>
-
 					<view class="selected-info">
 						<view class="selected-title">已选冠号(共{{ dataInfo.crownNumbers.split(',').length }}张)</view>
 						<view class="selected-main">
@@ -23,18 +21,13 @@
 						</view>
 					</view>
 				</view>
-				<!-- top-detail  start-->
-
 				<view class="discussprice-section">
-					<!-- 相关议价记录 -->
 					<RelatedBargainingRecords :data="dataInfo.multipleQuotesVO" :pageType="_params.userType === 'seller' ? 2 : 1" />
 					<text class="text-mjtyyj" v-if="dataInfo.status==51">卖家同意议价</text>
 					<text class="text-mjtyyj" v-if="dataInfo.status==71">卖家同意议价</text>
 				</view>
 			</scroll-view>
-
 		</view>
-		<!-- view-body END-->
 	</view>
 </template>
 
@@ -60,6 +53,13 @@
 		const res = await viewRecords(bargainId)
 		if (res.code !== 200) return
 		dataInfo.value = res.data
+
+		if (!dataInfo.value.sellUserAvatar) {
+			dataInfo.value.sellUserAvatar = '/static/images/profile.png';
+		}
+		if (!dataInfo.value.buyUserAvatar) {
+			dataInfo.value.buyUserAvatar = '/static/images/profile.png';
+		}
 	}
 
 	onLoad((options) => {
@@ -96,7 +96,7 @@
 				box-shadow: 2rpx 4rpx 8rpx 0rpx rgba(44, 46, 58, 0.04);
 				border-radius: 12rpx;
 				margin-bottom: 16rpx;
-				
+
 				.text-mjtyyj {
 					display: block;
 					font-weight: 400;

@@ -7,7 +7,10 @@
 		<view class="view-zjf">
 			<view class="text-zjf-name">总积分</view>
 			<view class="text-zjf-value">{{totalPoint}}</view>
-			<image class="image-jb" src="/static/images/lottery/jinbi-hezi.png"></image>
+			<view class="view-zjf-ab-hz" @click="ifInvitePoint=true">
+				<image class="image-ydyb" src="/static/images/lottery/ydyb.png"></image>
+				<view class="text-zjf-btn">赚积分</view>
+			</view>
 		</view>
 		<z-paging ref="pagingRef" class="view-body" v-model="dataList" :fixed="false" @query="queryList">
 			<template #refresher="{ refresherStatus }">
@@ -20,7 +23,7 @@
 			<view class="view-list-box" v-for="item in dataList">
 				<view class="between-style">
 					<view class="text-reason">{{item.reason}}</view>
-					<view class="text-jf-add" v-if="Number(item.reward)>=0">+{{item.reward}}</view>
+					<view class="text-jf-add" v-if="Number(item.reward)>0">+{{item.reward}}</view>
 					<view class="text-jf-subtract" v-else>{{item.reward}}</view>
 				</view>
 				<view class="between-style" style="margin-top: 24rpx;">
@@ -32,6 +35,7 @@
 				</view>
 			</view>
 		</z-paging>
+		<operatePoints v-if="ifInvitePoint" @close="ifInvitePoint=false" />
 	</view>
 </template>
 
@@ -41,12 +45,18 @@
 	import { getPoints } from '@/api/member/member.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
+	import operatePoints from '@/components/operatePoints/operatePoints.vue';
+
 	const pagingRef = ref(null);
 	const dataList = ref([]);
 	const totalPoint = ref(0);
+	const ifInvitePoint = ref(false);
+
+
 	const clickBack = () => {
 		uni.navigateBack({ delta: 1 });
 	};
+
 	const queryList = async (pageNo, pageSize) => {
 		try {
 			const res = await getPoints({ pageNum: pageNo, pageSize: pageSize })
@@ -60,7 +70,7 @@
 			console.error('查询列表失败:', error);
 			pagingRef.value.complete(false);
 		}
-	}
+	};
 </script>
 
 <style scoped lang="scss">
@@ -121,7 +131,8 @@
 		.view-zjf {
 			margin: 20rpx 28rpx;
 			height: 136rpx;
-			background: #FFFFFF;
+			background: linear-gradient(180deg, #FFEACD 0%, #FFFFFF 100%);
+			border-radius: 24rpx;
 			border-radius: 24rpx;
 			position: relative;
 			padding: 20rpx 28rpx;
@@ -141,12 +152,33 @@
 				margin-top: 8rpx;
 			}
 
-			.image-jb {
-				width: 224rpx;
-				height: 104rpx;
+			.view-zjf-ab-hz {
+				display: flex;
+				align-items: end;
 				position: absolute;
-				bottom: 0;
 				right: 20rpx;
+				top: 22rpx;
+
+				.text-zjf-btn {
+					width: 182rpx;
+					height: 56rpx;
+					margin-left: -50rpx;
+					margin-bottom: 8rpx;
+					background: #FFC400;
+					border-radius: 28rpx;
+					font-weight: 600;
+					font-size: 28rpx;
+					color: #FFFFFF;
+					line-height: 28rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+
+				.image-ydyb {
+					width: 74rpx;
+					height: 92rpx;
+				}
 			}
 		}
 
@@ -218,5 +250,6 @@
 			}
 
 		}
+
 	}
 </style>

@@ -45,8 +45,16 @@
 					<view class="view-hrkq center-style">
 						<text class="text-hrkq">全程可溯｜真品保障</text>
 					</view>
-					<view class="text-lyts">独一无二 · 链上确权</view>
-					<view class="between-style">
+					<view class="between-style" style="margin-top: 10rpx;">
+						<view class="text-lyts">独一无二 · 链上确权</view>
+						<view class="view-trend-box" v-if="trendObj?.price">
+							<view class="view-cjj" :style="{ color: trendObj.trendColor }">¥{{trendObj.price}}</view>
+							<view class="view-zdf" :style="{ backgroundColor: trendObj.trendColor }">{{trendObj.percent}}
+							</view>
+						</view>
+					</view>
+
+					<view class="between-style" style="margin-top: 10rpx;">
 						<image class="image-lian" src="/static/images/first/lianshang_000001.png" />
 						<swiper class="swiper-js-box" previous-margin="70rpx" next-margin="70rpx" :autoplay="true" :circular="true" interval="3000" @animationfinish="animationfinishMethod" easing-function="easeInOutCubic" :indicator-dots="true" indicator-color="rgba(241, 241, 241)" indicator-active-color="rgba(255, 196, 0)">
 							<swiper-item class="swiper-item-js" v-for="(itemSwiper,indexSwiper) in consignDayKList" :key="indexSwiper">
@@ -166,7 +174,12 @@
 		<oneQueryPrice v-if="ifOneQuery" :oneQueryTimes="oneQueryTimes" :popType="popTypeQueryPrice" :platform="platform" @close="ifOneQuery=false" />
 		<loongSnakeSelect v-if="ifLoongSnakeSelect" @close="ifLoongSnakeSelect=false" :popType="popTypeLoong" />
 		<uni-popup type="center" ref="cdjRef" @change="changeMethod">
-			<view class="view-cdj">
+			<view class="view-cdj" v-if="showFirstView">
+				<image class="image-up" src="/static/images/first/chouiang/cjg-up.png"></image>
+				<image class="image-zhuti" src="/static/images/first/chouiang/cj-zhuti.png"></image>
+				<image class="image-down" src="/static/images/first/chouiang/cjg-down.png"></image>
+			</view>
+			<view class="view-cdj" v-else>
 				<image class="image-close" src="/static/images/lottery/white-close.png" @click="cdjRef.close()" />
 				<image class="image-nr" src="/static/images/lottery/kqcdj-di.png" />
 				<label class="label-qcj" @click="clickJumpLottery">去抽奖</label>
@@ -180,7 +193,7 @@
 	import { onLoad, onShow, onUnload, onTabItemTap, onHide } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
-	import { myPublishList, getPurchaseOrderList, getHotList, consignCategory3 } from '@/api/publish/publish.js';
+	import { myPublishList, getPurchaseOrderList, getHotList, consignCategory3, getConsignClosedDay } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
@@ -403,6 +416,12 @@
 
 	//寄售仓库
 	const consignDayKList = ref([]);
+	const closedDay2List = ref([]);
+	const trendObj = ref({
+		price: 0,
+		percent: '0%',
+		trendColor: '',
+	});
 	const currentLianIndex = ref(0);
 	const clickJumpCallback = () => {
 		uni.navigateTo({
@@ -411,6 +430,27 @@
 	}
 	const animationfinishMethod = (e) => {
 		currentLianIndex.value = e.detail.current;
+		dealTrend(currentLianIndex);
+	}
+
+	const dealTrend = (index) => {
+		const productName = consignDayKList.value[index.value].productName;
+		if (closedDay2List.value) {
+			for (let i = 0; i < closedDay2List.value.length; i++) {
+				const p = closedDay2List.value[i];
+				if (p.productName === productName) {
+					trendObj.value.price = p.dayK.f0
+					trendObj.value.percent = p.dayK.f5 + '%'
+					if (p.dayK.f5 >= 0) {
+						trendObj.value.trendColor = '#FF5500';
+						trendObj.value.percent = '+' + trendObj.value.percent;
+					} else {
+						trendObj.value.trendColor = '#29C96E';
+					}
+					break;
+				}
+			}
+		}
 	}
 
 	//金刚页
@@ -533,9 +573,15 @@
 		}
 	})
 
+	const showFirstView = ref(true);
 	const changeMethod = (e) => {
 		if (!e.show) {
 			uni.setStorageSync('open_chouj_tishi', 1)
+		} else {
+			// 弹窗打开时，2秒后切换到第二个视图
+			setTimeout(() => {
+				showFirstView.value = false;
+			}, 5500);
 		}
 	}
 
@@ -585,8 +631,11 @@
 		consignCategory3().then(res => {
 			consignDayKList.value = res.data;
 		});
+		getConsignClosedDay().then(res => {
+			closedDay2List.value = res.data;
+			dealTrend(currentLianIndex);
+		});
 		showLottery().then(res => {
-			console.log("res: " + JSON.stringify(res));
 			ifShowLottery.value = res.data || false;
 			if (ifShowLottery.value) {
 				let tishiFlag = uni.getStorageSync('open_chouj_tishi');
@@ -769,7 +818,7 @@
 
 			.view-js-pan {
 				width: 694rpx;
-				height: 296rpx;
+				height: 304rpx;
 				margin-top: 20rpx;
 				padding: 28rpx 24rpx;
 				background: url(/static/images/firstIndex/jssc_background.png);
@@ -801,7 +850,39 @@
 					font-size: 24rpx;
 					color: #9DA2A9;
 					line-height: 24rpx;
-					margin-top: 16rpx;
+				}
+
+				.view-trend-box {
+					width: 340rpx;
+					height: 34rpx;
+					// border: 1rpx solid;
+					display: flex;
+					justify-content: center;
+					align-items: center;
+
+					.view-cjj {
+						font-weight: 600;
+						font-size: 20rpx;
+						color: #FF5500;
+						line-height: 24rpx;
+						margin-right: 4rpx;
+					}
+
+					.view-zdf {
+						// width: 102rpx;
+						height: 34rpx;
+						padding: 0 10rpx;
+						background: #FF5500;
+						border-radius: 4rpx;
+
+						font-weight: 600;
+						font-size: 20rpx;
+						color: #FFFFFF;
+						line-height: 20rpx;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+					}
 				}
 
 				.image-lian {
@@ -835,6 +916,7 @@
 						justify-content: center;
 						border-radius: 12rpx;
 						position: relative;
+						// border: 1rpx solid;
 
 						.view-js-pz {
 							display: flex;
@@ -873,8 +955,6 @@
 						}
 
 						.view-js-pz-selected {
-							// flex-grow: 0;
-							// flex-shrink: 0;
 							display: flex;
 							flex-direction: column;
 							align-items: center;
@@ -1366,6 +1446,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		// border: 1rpx solid;
+		overflow: hidden;
 
 		.image-close {
 			width: 44rpx;
@@ -1392,6 +1474,48 @@
 			align-items: center;
 			justify-content: center;
 			margin-top: 30rpx;
+		}
+
+		.image-up {
+			width: 180rpx;
+			height: 80rpx;
+			margin-bottom: -40rpx;
+			z-index: 20;
+			animation: moveLeftToRight 1s infinite;
+		}
+
+		.image-zhuti {
+			width: 750rpx;
+			height: 300rpx;
+			z-index: 10;
+		}
+
+		.image-down {
+			width: 180rpx;
+			height: 80rpx;
+			margin-top: -40rpx;
+			z-index: 20;
+			animation: moveRightToLeft 1s infinite;
+		}
+
+		@keyframes moveLeftToRight {
+			0% {
+				transform: translateX(-500rpx);
+			}
+
+			100% {
+				transform: translateX(500rpx);
+			}
+		}
+
+		@keyframes moveRightToLeft {
+			0% {
+				transform: translateX(500rpx);
+			}
+
+			100% {
+				transform: translateX(-500rpx);
+			}
 		}
 	}
 </style>

@@ -150,6 +150,10 @@
 						<label>成交总价:</label>
 						<view class="value price">¥{{ dataInfo.totalPrice }}</view>
 					</view>
+					<view class="order-item" v-if="dataInfo.unitPrice">
+						<label>单价:</label>
+						<view class="value price">¥{{ dataInfo.unitPrice }}</view>
+					</view>
 					<view class="order-item" v-if="dataInfo.needMargin">
 						<label>保证金:</label>
 						<view class="value price">

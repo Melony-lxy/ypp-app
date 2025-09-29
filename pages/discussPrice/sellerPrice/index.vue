@@ -23,7 +23,7 @@
 			</view>
 		</view>
 		<view class="view-body">
-			<z-paging ref="paging" v-model="yiJiaList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="15">
+			<z-paging ref="paging" v-model="yiJiaList" @query="queryList" :fixed="false" :default-page-no="0" :default-page-size="10">
 				<template #refresher="{refresherStatus}">
 					<customRefresher :status="refresherStatus" />
 				</template>
@@ -60,7 +60,7 @@
 						<view>已选冠号({{item.quantity}}张)</view>
 						<view>参考价格</view>
 					</view>
-					<view v-if="item.replyState==4||item.replyState==8" class="view-num-box view-num-box-grey">
+					<view v-if="item.replyState==4||item.replyState==8" class="view-num-box view-num-box-grey" @click="clickRecordYJ(item.bargainId,item.createTime)">
 						<view v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-box" v-if="(indexNumVo<1)||(item.ifShowTradeMore&&indexNumVo>=1)">
 								<view class="view-num-little-first">
@@ -76,12 +76,12 @@
 							</view>
 						</view>
 						<image v-if="ifmyYijia&&item.status==-1" class="image-zz" src="/static/images/discussPrice/zhongzhi.png"></image>
-						<view class="view-zk" @click="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
+						<view class="view-zk" @click.stop="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
 							<text>{{item.ifShowTradeMore?'收起':'展开'}}</text>
 							<image class="image-extend" :style="item.ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 						</view>
 					</view>
-					<view v-if="item.replyState==1||item.replyState==2" class="view-num-box view-num-box-yellow">
+					<view v-if="item.replyState==1||item.replyState==2" class="view-num-box view-num-box-yellow" @click="clickRecordYJ(item.bargainId,item.createTime)">
 						<view v-for="(numVo,indexNumVo) in item.bargainDetailVOList" :key="indexNumVo">
 							<view class="view-num-little-box" v-if="(indexNumVo<1)||(item.ifShowTradeMore&&indexNumVo>=1)">
 								<view class="view-num-little-first">
@@ -97,14 +97,18 @@
 									</view>
 								</view>
 								<view class="view-xiugai" v-if="!ifmyYijia">
-									<text class="text-xiugai" @click="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">修改</text>
-									<image class="image-brown-pen" @click="clickUpdateOpen" src="/static/images/first/little_brown_pen.png"></image>
-									<text class="text-ckck" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)">查看仓库</text>
-									<image class="image-brown-eye" @click="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)" src="/static/images/first/little_brown_eye.png"></image>
+									<view class="center-style" @click.stop="clickUpdateOpen(numVo.id,numVo.appearance2,numVo.evaluateCode2)">
+										<image class="image-brown-pen" src="/static/images/first/little_brown_pen.png"></image>
+										<text class="text-xiugai">修改</text>
+									</view>
+									<view class="center-style" @click.stop="openPopNumberDetail(numVo.crownType,numVo.firstNumber, item)">
+										<image class="image-brown-eye" src="/static/images/first/little_brown_eye.png"></image>
+										<text class="text-ckck">查看仓库</text>
+									</view>
 								</view>
 							</view>
 						</view>
-						<view class="view-zk" @click="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
+						<view class="view-zk" @click.stop="item.ifShowTradeMore=!item.ifShowTradeMore" v-if="item.bargainDetailVOList&&item.bargainDetailVOList.length>1">
 							<text>{{item.ifShowTradeMore?'收起':'展开'}}</text>
 							<image class="image-extend" :style="item.ifShowTradeMore?'transform: rotate(180deg)':''" src="/static/images/head/extend_down_grey.png"></image>
 						</view>
@@ -238,8 +242,8 @@
 		您还未实名认证，请先去实名哦～
 	</custom-confirm>
 
-	<!-- 实名认证pop -->
-	<custom-confirm ref="confirmCancle" title="实名认证" @sumitEvent="confirmCancleYJ" :title="取消议价">
+	<!-- 取消议价pop -->
+	<custom-confirm ref="confirmCancle" @sumitEvent="confirmCancleYJ" title="取消议价">
 		确认取消议价吗？
 	</custom-confirm>
 </template>
@@ -247,14 +251,13 @@
 <script setup>
 	import { ref, computed, onMounted } from 'vue';
 	import { onLoad, onShow, onUnload, onBackPress } from "@dcloudio/uni-app";
-	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate, remindPay } from '/api/trade/trade.js';
+	import { myBargaining, myReceivedBargaining, startBargaining, alterCrownNumber, acceptBargaining, confirmProduct1, cancelBargaining, remindNegotiate, remindPay, bargainingCount2 } from '/api/trade/trade.js';
 	import { createChatChannel } from '/api/chat/chat.js';
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import RateSelect from '@/components/rateSelect/RateSelect.vue';
 	import AppearanceSelect from '@/components/appearanceSelect/AppearanceSelect.vue';
 	import NumberViewWarehouse from '@/components/numberDetailPop/NumberViewWarehouse.vue';
-	import { bargainingCount, bargainingCount2 } from '@/api/trade/trade.js';
 	import { diffTime, goToNameAuth } from '@/utils/common.js'
 	import store from '@/store'
 
@@ -372,9 +375,6 @@
 		crownType.value = crownTypeParam + '';
 		firstNumber.value = firstNumberParam;
 		numberDetailPop.value = true;
-
-		// const { productName, productCategoryId } = item
-		// uni.setStorageSync('productType', productCategoryId)
 
 		currentProductName.value = item.productName
 		currentProductCategoryId.value = item.productCategoryId
@@ -558,64 +558,49 @@
 			paging.value.reload();
 		})
 	};
-	const queryList = (pageNo, pageSize) => {
-		let newItems = [];
-		if (ifmyYijia.value) {
-			// console.log('进入我发起的议价')
-			myBargaining({ status: status.value }).then(res => {
-				newItems.push(...res.data)
-				newItems.forEach(p => {
-					p.quantity = p.bargainDetailVOList.reduce((total, detail) => {
-						let count = 1; // 默认值
-						if (Number(detail.crownType) === 1) {
-							count = 1;
-						} else if (Number(detail.crownType) === 2) {
-							count = 10;
-						} else if (Number(detail.crownType) === 3) {
-							count = 100;
-						}
-						return total + count;
-					}, 0);
-				});
-				paging.value.completeByNoMore(newItems, true);
-			})
-		} else {
-			// console.log('进入我收到的议价')
-			myReceivedBargaining({ status: status.value }).then(res => {
-				newItems.push(...res.data)
-				newItems.forEach(p => {
-					p.quantity = p.bargainDetailVOList.reduce((total, detail) => {
-						let count = 1; // 默认值
-						if (Number(detail.crownType) === 1) {
-							count = 1;
-						} else if (Number(detail.crownType) === 2) {
-							count = 10;
-						} else if (Number(detail.crownType) === 3) {
-							count = 100;
-						}
-						return total + count;
-					}, 0);
-				});
-				paging.value.completeByNoMore(newItems, true);
-			})
-		}
-
-		bargainingCount2().then(res => {
-			discussCountList.value = res.data;
-			initiateBargainingCount.value = discussCountList.value[2];
-			receivedBargainingCount.value = discussCountList.value[5];
-			if (ifmyYijia.value) {
-				// console.log('进入我发起的议价')
-				tabList.value[0].count = discussCountList.value[1];
-				tabList.value[1].count = discussCountList.value[3];
-				tabList.value[2].count = discussCountList.value[2];
-			} else {
-				// console.log('进入我收到的议价')
-				tabList.value[0].count = discussCountList.value[4];
-				tabList.value[1].count = discussCountList.value[6];
-				tabList.value[2].count = discussCountList.value[5];
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			let res;
+			if (ifmyYijia.value) { // 我发起的议价
+				res = await myBargaining({ pageNum: pageNo, pageSize: pageSize }, { status: status.value })
+			} else { // 我收到的议价
+				res = await myReceivedBargaining({ pageNum: pageNo, pageSize: pageSize }, { status: status.value })
 			}
-		});
+			const data = res.otherData;
+			const newItems = data.rows || [];
+			newItems.forEach(p => {
+				p.quantity = p.bargainDetailVOList.reduce((total, detail) => {
+					let count = 1;
+					if (Number(detail.crownType) === 1) {
+						count = 1;
+					} else if (Number(detail.crownType) === 2) {
+						count = 10;
+					} else if (Number(detail.crownType) === 3) {
+						count = 100;
+					}
+					return total + count;
+				}, 0);
+			});
+			paging.value.completeByNoMore(newItems, !data.hasNext);
+
+			bargainingCount2().then(res => {
+				discussCountList.value = res.data;
+				initiateBargainingCount.value = discussCountList.value[2];
+				receivedBargainingCount.value = discussCountList.value[5];
+				if (ifmyYijia.value) { // 我发起的议价
+					tabList.value[0].count = discussCountList.value[1];
+					tabList.value[1].count = discussCountList.value[3];
+					tabList.value[2].count = discussCountList.value[2];
+				} else { // 我收到的议价
+					tabList.value[0].count = discussCountList.value[4];
+					tabList.value[1].count = discussCountList.value[6];
+					tabList.value[2].count = discussCountList.value[5];
+				}
+			});
+		} catch (error) {
+			console.error('查询议价列表失败:', error);
+			paging.value.completeByNoMore([], true);
+		}
 	};
 	const clickSelectTab = (index) => {
 		for (let i = 0; i < tabList.value.length; i++) {
@@ -661,11 +646,9 @@
 		return false // 返回 false 使用默认返回行为
 	});
 	onLoad(() => {
-		// console.log('调用onLoad方法')
 		uni.$on('reloadDiscussList', reloadPageDiscuss)
 	});
 	onUnload(() => {
-		// console.log('调用onUnload方法')
 		uni.$off('reloadDiscussList', reloadPageDiscuss)
 	});
 </script>
@@ -995,7 +978,7 @@
 						padding-bottom: 10rpx;
 						display: flex;
 						flex-direction: column;
-
+						// border: 1rpx solid;
 
 						// &:last-child {
 						// 	border-bottom: none;

@@ -165,7 +165,7 @@
 					}
 				}
 			}
-
+			if (!productName.value) return
 			const category2Res = await getCategory2({ productName: productName.value });
 			category2Res.data.forEach(p => {
 				p.quantity = 0;
@@ -369,6 +369,8 @@
 							flex-direction: column;
 							align-items: center;
 							margin-right: 20rpx;
+							flex-grow: 0;
+							flex-shrink: 0;
 
 							.label-common-big {
 								padding: 12rpx 28rpx;
