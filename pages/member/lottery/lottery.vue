@@ -402,7 +402,7 @@
 	});
 	onMounted(() => {
 		// dealInit();
-		sendCodeRef.value.open();
+		// sendCodeRef.value.open();
 	});
 </script>
 
