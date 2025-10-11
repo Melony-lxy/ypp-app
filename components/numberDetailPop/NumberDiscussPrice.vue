@@ -272,50 +272,7 @@
 	const closePopNumberDetail = () => {
 		popNumberDetail.value.close()
 	}
-	// const clickOpenPopupConfirm = () => {
-	// 	yijiaBodyList.value = [];
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
-	// 		let userVo = {};
-	// 		userVo.sellUserId = userCrownNumberVo.userId;
-	// 		userVo.avatar = userCrownNumberVo.avatar ? userCrownNumberVo.avatar : '/static/images/profile.png';
-	// 		userVo.userName = userCrownNumberVo.userName;
-	// 		userVo.productType = productType.value;
-	// 		userVo.productTempId = crownNumberInfo.value.productTempId;
-	// 		userVo.crownNumber = crownNumberInfo.value.crownNumber;
-	// 		userVo.confirmProductDetailDTOList = [];
-	// 		let ifPush = false;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList.length; columnIndex++) {
-	// 			let confirmProductDetailDTO = {};
-	// 			let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
-	// 			if (!userCrownNumberDetail.ifSelect) {
-	// 				continue;
-	// 			}
-	// 			confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
-	// 			confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
-	// 			confirmProductDetailDTO.lastNumber = userCrownNumberDetail.lastNumber;
-	// 			confirmProductDetailDTO.referencePrice = userCrownNumberDetail.referencePrice;
-	// 			confirmProductDetailDTO.appearance = userCrownNumberDetail.appearance;
-	// 			confirmProductDetailDTO.evaluate = userCrownNumberDetail.evaluate;
-	// 			confirmProductDetailDTO.appearanceCode = userCrownNumberDetail.appearanceCode;
-	// 			confirmProductDetailDTO.evaluateCode = userCrownNumberDetail.evaluateCode
-	// 			userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
-	// 			ifPush = true;
-	// 		}
-	// 		if (ifPush) {
-	// 			yijiaBodyList.value.push(userVo);
-	// 		}
-	// 	}
-	// 	if (yijiaBodyList.value.length == 0) {
-	// 		uni.showToast({
-	// 			icon: 'none',
-	// 			title: '请至少选择一个号码'
-	// 		})
-	// 	} else {
-	// 		popupConfirm.value.open();
-	// 	}
 
-	// };
 	const clickOpenPopupConfirm = () => {
 		yijiaBodyList.value = [];
 		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
@@ -392,32 +349,6 @@
 			});
 		})
 	}
-
-	// const clickSelect = (rowIndex, columnIndex, select) => {
-	// 	userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifSelect = select;
-
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
-	// 			if (!userCrownNumberDetailList[columnIndex].ifSelect) {
-	// 				ifAllSelect.value = false;
-	// 				return;
-	// 			}
-	// 		}
-	// 	}
-	// 	ifAllSelect.value = true;
-	// }
-
-	// const clickAllSelect = (select) => {
-	// 	ifAllSelect.value = select;
-
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
-	// 			userCrownNumberDetailList[columnIndex].ifSelect = select;
-	// 		}
-	// 	}
-	// }
 
 	const clickSelect = (rowIndex, columnIndex, select) => {
 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifSelect = select;
@@ -863,7 +794,8 @@
 
 			.view-hezi-dan {
 				width: 654rpx;
-				flex: 0 0 242rpx;
+				flex: 0 0 auto;
+				min-height: 242rpx;
 				margin-left: 20rpx;
 				border-bottom: 2rpx dashed #D8D8D8;
 
@@ -873,12 +805,17 @@
 					display: flex;
 					flex-direction: row;
 					align-items: center;
+					// border: 1rpx solid;
+					margin-top: 20rpx;
+					margin-bottom: 20rpx;
 				}
 
 				.view-dan-box {
 					width: 188rpx;
-					height: 186rpx;
+					min-height: 186rpx;
+					// height: 186rpx;
 					margin-left: 14rpx;
+
 				}
 
 				.view-line {
@@ -893,7 +830,6 @@
 				.view-tag-box-content {
 					width: 380rpx;
 					height: 186rpx;
-
 
 					display: flex;
 					flex-direction: row;

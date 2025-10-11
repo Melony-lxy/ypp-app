@@ -612,10 +612,12 @@
 				display: flex;
 				justify-content: center;
 				padding-top: 146rpx;
+				// border: 1rpx solid;
 
 				.image-tu {
-					width: 324rpx;
+					width: 600rpx;
 					height: 324rpx;
+					// border: 1rpx solid;
 				}
 			}
 
@@ -848,7 +850,8 @@
 				}
 
 				.image-ckty {
-					width: 322rpx;
+					// width: 322rpx;
+					width: 600rpx;
 					display: flex;
 					margin: 0 auto 60rpx;
 				}

@@ -606,7 +606,7 @@
 		}
 		getHello();
 		if (ifLogin.value) {
-			store.dispatch('GetIOSInfo');
+			store.dispatch('GetIOSInfo').then();
 		};
 		if (deviceId.value) {
 			getSearchTimes({
