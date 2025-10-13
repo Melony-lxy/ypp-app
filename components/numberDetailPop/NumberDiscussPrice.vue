@@ -84,10 +84,10 @@
 								</view>
 							</view>
 							<view class="view-ge-box">
-								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
-									<view class="view-ge" @click="openDetailHead(locationVo,0,index,locationIndex)">{{locationVo.twoLast}}</view>
-									<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex" @click="clickLocationSelect(0,index,locationIndex,!locationVo.ifSelect)">
+									<view class="view-ge">{{locationVo.twoLast}}</view>
+									<view v-if="!locationVo.ifSelect" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="locationVo.ifSelect" src="/static/images/first/selected.png" class="image-dui-select" />
 								</view>
 							</view>
 						</view>
@@ -147,10 +147,10 @@
 											</view>
 										</view>
 										<view class="view-ge-box">
-											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex">
-												<view class="view-ge" @click="openDetailHead(locationVo,rowIndex,columnIndex,locationIndex)">{{locationVo.twoLast}}</view>
-												<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-												<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,!locationVo.ifSelect)">
+												<view class="view-ge">{{locationVo.twoLast}}</view>
+												<view v-if="!locationVo.ifSelect" class="view-unselect" style="margin-left: 0rpx;"></view>
+												<image v-if="locationVo.ifSelect" src="/static/images/first/selected.png" class="image-dui-select" />
 											</view>
 										</view>
 									</view>
@@ -274,6 +274,7 @@
 	}
 
 	const clickOpenPopupConfirm = () => {
+		// console.log("userCrownNumberVoList.value: " + JSON.stringify(userCrownNumberVoList.value, null, 2));
 		yijiaBodyList.value = [];
 		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
 			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
@@ -327,7 +328,7 @@
 		if (yijiaBodyList.value.length == 0) {
 			uni.showToast({ icon: 'none', title: '请至少选择一个号码' })
 		} else {
-			console.log("yijiaBodyList.value: " + JSON.stringify(yijiaBodyList.value));
+			console.log("yijiaBodyList.value: " + JSON.stringify(yijiaBodyList.value, null, 2));
 			popupConfirm.value.open();
 		}
 
@@ -386,15 +387,23 @@
 			}
 		} else {
 			locationTag10List[locationTagIndex].ifSelect = select;
+			// for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
+			// 	if (locationTag10List[locationIndex].ifSelect != select) {
+			// 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = false
+			// 		break;
+			// 	}
+			// 	if (locationIndex == locationTag10List.length - 1) {
+			// 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = true
+			// 	}
+			// }
+			let allSelected = true;
 			for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
-				if (locationTag10List[locationIndex].ifSelect != select) {
-					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = false
-					break;
-				}
-				if (locationIndex == locationTag10List.length - 1) {
-					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = true
-				}
+			    if (!locationTag10List[locationIndex].ifSelect) {
+			        allSelected = false;
+			        break;
+			    }
 			}
+			userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = allSelected;
 		}
 
 

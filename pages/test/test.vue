@@ -1,98 +1,151 @@
 <template>
-	<view class="container">
-		<button @click="clickShare">分享</button>
+	<view>
+		<scroll-view scroll-y :refresher-enabled="true" class="scroll-style" @scroll="onScroll">
+			<view class="view-gnq"></view>
+			<view class="sticky-box" :class="['sticky-box', isFixed ? 'fixed' : '']">
+				<view class="view-menu-little" v-for="(item, i) in subTabMenu" @click="tabChange(i)">
+					<text :class="currentTabIndex === i?'menu-select':'menu-unselect'">{{ item }}</text>
+					<view v-if="currentTabIndex === i" class="view-select-yellow" :style="selectStyle"></view>
+				</view>
+			</view>
+			<view class="view-content">
+				<view v-for="(item,index) in 250" :key="index">
+					{{item}}
+				</view>
+			</view>
+		</scroll-view>
 	</view>
 </template>
 
 <script setup>
-	import { ref } from 'vue'
-	import { onLoad, onUnload, onBackPress } from "@dcloudio/uni-app"
-	import { uploadToCloud } from '@/utils/uploadHelper';
+	import { ref, computed } from 'vue'
+	import { onLoad, onUnload } from "@dcloudio/uni-app"
+	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
+	import { finishedOrderDetail } from '@/api/order/order.js';
+	import { getMoneyImgUrl, getPublishPackageItemDTOList, toast } from '@/utils/common';
 
-	const clickShare = async () => {
-		const res = await uni.request({
-			url: '/aaa/yipinpin_com/regionsEnum.js'
-		});
-		// 使用配置
-		console.log('远程配置:', res.data);
-	};
+	const isFixed = ref(false);
+	const scrollTop = ref(0);
 
-
-
-
-	// ios登录
-	const aaa = {
-		"authResult": {
-			"access_token": "eyJraWQiOiJZUXJxZE1ENGJxIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiYXVkIjoiY29tLnlwcC5jaGluYS55cHAiLCJleHAiOjE3NjAwNzY5NjksImlhdCI6MTc1OTk5MDU2OSwic3ViIjoiMDAxMjUyLmQzZDg5ZmQxZGZjNDRhYzZhNmY3OGI5NWFhY2NmZTU0LjA2MTYiLCJjX2hhc2giOiJzZWQ2VzlZalM4Mlc3Y2hzcDJXZjh3IiwiZW1haWwiOiI1aDJnODVjZmc1QHByaXZhdGVyZWxheS5hcHBsZWlkLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJhdXRoX3RpbWUiOjE3NTk5OTA1NjksIm5vbmNlX3N1cHBvcnRlZCI6dHJ1ZSwicmVhbF91c2VyX3N0YXR1cyI6Mn0.c0c3HSFq5b_WgRnGQn06p62ur5CROOI1vXpDXJUulgeCYHeEybErjw9QD86RAs8GhsmadhdJeFpjGAzc_QpYmCtI29Hb73abMbRipi9nlz3v8TbpxhYsJ2IwUi3uPcpOn121W1Qbb4NWr64XOo3cy4OKR31ZzNtWQgP390qXoWf8e657VaooLg30_h9xy5s3g_C6B7paoDBZ_iMLcTaJgG2SUHqrvx-r8rfvB-YgwkWyfWBQfoXsC_sa7gkEFOdN146XP541GmzZuEM47HjZRVIdFMBGGWgBRYQ4c4An1AeH_9r49tmjagLcBh_2FyFppZMozV6ytTpQDEiCXkWArw",
-			"openid": "001252.d3d89fd1dfc44ac6a6f78b95aaccfe54.0616"
-		},
-		"appleInfo": {
-			"authorizationCode": "ca771ca9bf8d64f65bc560099b589862e.0.srsvs.gZ2ok6SjQJdAJH0nZzwQDg",
-			"email": "5h2g85cfg5@privaterelay.appleid.com",
-			"fullName": { "familyName": "Wang", "giveName": "Alfred", "givenName": "Alfred" },
-			"identityToken": "eyJraWQiOiJZUXJxZE1ENGJxIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiYXVkIjoiY29tLnlwcC5jaGluYS55cHAiLCJleHAiOjE3NjAwNzY5NjksImlhdCI6MTc1OTk5MDU2OSwic3ViIjoiMDAxMjUyLmQzZDg5ZmQxZGZjNDRhYzZhNmY3OGI5NWFhY2NmZTU0LjA2MTYiLCJjX2hhc2giOiJzZWQ2VzlZalM4Mlc3Y2hzcDJXZjh3IiwiZW1haWwiOiI1aDJnODVjZmc1QHByaXZhdGVyZWxheS5hcHBsZWlkLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJhdXRoX3RpbWUiOjE3NTk5OTA1NjksIm5vbmNlX3N1cHBvcnRlZCI6dHJ1ZSwicmVhbF91c2VyX3N0YXR1cyI6Mn0.c0c3HSFq5b_WgRnGQn06p62ur5CROOI1vXpDXJUulgeCYHeEybErjw9QD86RAs8GhsmadhdJeFpjGAzc_QpYmCtI29Hb73abMbRipi9nlz3v8TbpxhYsJ2IwUi3uPcpOn121W1Qbb4NWr64XOo3cy4OKR31ZzNtWQgP390qXoWf8e657VaooLg30_h9xy5s3g_C6B7paoDBZ_iMLcTaJgG2SUHqrvx-r8rfvB-YgwkWyfWBQfoXsC_sa7gkEFOdN146XP541GmzZuEM47HjZRVIdFMBGGWgBRYQ4c4An1AeH_9r49tmjagLcBh_2FyFppZMozV6ytTpQDEiCXkWArw",
-			"realUserStatus": 2,
-			"user": "001252.d3d89fd1dfc44ac6a6f78b95aaccfe54.0616"
-		},
-		"errMsg": "login:ok"
-	};
-	// ios获取用户信息
-	const bbb = {
-		"userInfo": {
-			"openId": "001252.d3d89fd1dfc44ac6a6f78b95aaccfe54.0616",
-			"fullName": {
-				"familyName": "Wang",
-				"giveName": "Alfred",
-				"givenName": "Alfred"
-			},
-			"email": "5h2g85cfg5@privaterelay.appleid.com",
-			"authorizationCode": "ca771ca9bf8d64f65bc560099b589862e.0.srsvs.gZ2ok6SjQJdAJH0nZzwQDg",
-			"identityToken": "eyJraWQiOiJZUXJxZE1ENGJxIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiYXVkIjoiY29tLnlwcC5jaGluYS55cHAiLCJleHAiOjE3NjAwNzY5NjksImlhdCI6MTc1OTk5MDU2OSwic3ViIjoiMDAxMjUyLmQzZDg5ZmQxZGZjNDRhYzZhNmY3OGI5NWFhY2NmZTU0LjA2MTYiLCJjX2hhc2giOiJzZWQ2VzlZalM4Mlc3Y2hzcDJXZjh3IiwiZW1haWwiOiI1aDJnODVjZmc1QHByaXZhdGVyZWxheS5hcHBsZWlkLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJhdXRoX3RpbWUiOjE3NTk5OTA1NjksIm5vbmNlX3N1cHBvcnRlZCI6dHJ1ZSwicmVhbF91c2VyX3N0YXR1cyI6Mn0.c0c3HSFq5b_WgRnGQn06p62ur5CROOI1vXpDXJUulgeCYHeEybErjw9QD86RAs8GhsmadhdJeFpjGAzc_QpYmCtI29Hb73abMbRipi9nlz3v8TbpxhYsJ2IwUi3uPcpOn121W1Qbb4NWr64XOo3cy4OKR31ZzNtWQgP390qXoWf8e657VaooLg30_h9xy5s3g_C6B7paoDBZ_iMLcTaJgG2SUHqrvx-r8rfvB-YgwkWyfWBQfoXsC_sa7gkEFOdN146XP541GmzZuEM47HjZRVIdFMBGGWgBRYQ4c4An1AeH_9r49tmjagLcBh_2FyFppZMozV6ytTpQDEiCXkWArw",
-			"realUserStatus": 2
-		},
-		"errMsg": "getUserInfo:ok"
-	};
-
-
-	// 微信登录
-	const ccc = {
-		"authResult": {
-			"access_token": "96_JsDiWY4bqFZERLFb9C2NeSPcFxcpBDjEiF6FEiJZnhpdxyGsUGkXzcSNQbpounESJH4xgxuTkI9xbaUGY-amNydB6R7COT9_hy-569_KLjs",
-			"expires_in": 7200,
-			"refresh_token": "96_jZucOB2zEUaLi8jsdNFbsEqJEqnqjksyKMMpCDvDRvVJqP8VitCzZJE18xPGp76wNRlvDFuU17s9jeD31LQQRk9euqJfTm30TQInNl5NJtg",
-			"openid": "oCKXN67DKb4dERx0R0XZ4M2VQ5hw",
-			"scope": "snsapi_userinfo",
-			"unionid": "oIe4g6623N2VsRod7bSBSZhHn6Yk"
-		},
-		"errMsg": "login:ok"
+	const onScroll = (e) => {
+		const scrollTop = e.detail.scrollTop;
+		console.log('scrollTop: ',scrollTop);
+		const threshold = 250
+		isFixed.value = scrollTop >= threshold;
 	}
-	
-	
-	// 微信获取用户信息
-	const ddd = {
-		"userInfo": {
-			"openId": "oCKXN67DKb4dERx0R0XZ4M2VQ5hw",
-			"nickName": "下里巴人",
-			"gender": 0,
-			"city": "",
-			"province": "",
-			"country": "",
-			"avatarUrl": "https://thirdwx.qlogo.cn/mmopen/vi_32/6vkMDYqhY4fXP6SdRxR0QggtdUuUsLZlJM5iav6AicZ7MZ2EA6nVDykPXmMnEjud2njr8gJuB4OMBkhKzvjdnT852gTzsE9C0iakq0T0RxL2kw/132",
-			"unionId": "oIe4g6623N2VsRod7bSBSZhHn6Yk"
-		},
-		"errMsg": "getUserInfo:ok"
+
+	//tab切换
+	const subTabMenu = ref(['出售', '求购', '成交'])
+	const currentTabIndex = ref(0)
+	const selectStyle = ref({});
+
+	const tabChange = (i) => {
+		currentTabIndex.value = i
+		queryList();
 	}
+
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			const params = { pageNum: 1, pageSize: 1 }
+			if (currentTabIndex.value == 0) params.orderStatus = 0
+			if (currentTabIndex.value == 2) {
+				params.orderSourceIds = ["001", "002", "003", "004"]
+			}
+
+			let res = null;
+			if (currentTabIndex.value == 0) res = await myPublishList(params);
+			if (currentTabIndex.value == 1) res = await getPurchaseOrderList(params);
+			if (currentTabIndex.value == 2) res = await finishedOrderDetail(params);
+
+			if (res.code == 200) {
+				const data = res.data
+				const list = data.rows || []
+				list.forEach(item => {
+					if (currentTabIndex.value == 0) {
+						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+					} else if (currentTabIndex.value == 1) {
+						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+					}
+				})
+
+				if (currentTabIndex.value == 0 || currentTabIndex.value == 1) {
+
+				}
+			}
+		} catch (error) {
+			console.error('查询列表失败:', error);
+		}
+	}
+
+	onLoad(() => {
+		queryList();
+	})
 </script>
 <style scoped lang="scss">
-	.container {
-		width: 750rpx;
+	.scroll-style {
+		width: 100vw;
 		height: 100vh;
-		display: flex;
-		flex-direction: column;
-		font-family: PingFangSC, PingFang SC;
-		overflow: hidden;
-		background: #F8F8F8;
-		align-items: center;
-		justify-content: center;
+		background: red;
+		overflow-y: auto;
+
+		.view-gnq {
+			width: 100vw;
+			height: 500rpx;
+			background: green;
+		}
+
+		.sticky-box {
+			display: flex;
+			align-items: end;
+			width: 100vw;
+			height: 138rpx;
+			padding: 0 28rpx 0;
+			overflow-x: auto;
+			background: #FFFFFF;
+
+			&.fixed {
+				position: fixed;
+				top: 0;
+				left: 0;
+				z-index: 999;
+			}
+
+			.view-menu-little {
+				display: flex;
+				height: 50rpx;
+				min-width: 68rpx;
+				margin-right: 68rpx;
+				position: relative;
+
+				.menu-select {
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #2C2E3A;
+					line-height: 32rpx;
+				}
+
+				.menu-unselect {
+					font-weight: 600;
+					font-size: 30rpx;
+					color: #ABABAB;
+					line-height: 30rpx;
+				}
+
+				.view-select-yellow {
+					width: 68rpx;
+					height: 8rpx;
+					background: linear-gradient(270deg, #FFFFFF 0%, #FFC400 100%);
+					border-radius: 4rpx;
+					position: absolute;
+					bottom: 8rpx;
+				}
+			}
+		}
+
+		.view-content {
+			width: 100vw;
+			height: 9999rpx;
+			background: #FFC400;
+		}
 	}
 </style>
