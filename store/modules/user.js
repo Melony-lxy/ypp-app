@@ -1,8 +1,8 @@
-import config from '@/config'
-import storage from '@/utils/storage'
-import constant from '@/utils/constant'
-import { login, logout, getInfo, getIOSInfo, loginPhone, destroyUser } from '@/api/login'
-import { getToken, setToken, removeToken } from '@/utils/auth'
+import config from '@/config';
+import storage from '@/utils/storage';
+import constant from '@/utils/constant';
+import { login, logout, getInfo, getIOSInfo, loginPhone, destroyUser, thirdLogin } from '@/api/login';
+import { getToken, setToken, removeToken } from '@/utils/auth';
 
 const baseUrl = config.baseUrl
 
@@ -146,14 +146,31 @@ const user = {
 		LoginPhone({
 			commit
 		}, userInfo) {
-			const phone = userInfo.phone
-			const code = userInfo.code
-			const inviterCode = userInfo.inviteCode
 			return new Promise((resolve, reject) => {
-				loginPhone(phone, code, inviterCode).then(res => {
+				loginPhone(userInfo).then(res => {
+					console.log("res: " + JSON.stringify(res));
 					setToken(res.data.access_token)
 					commit('SET_TOKEN', res.data.access_token)
 					commit('SET_IF_LOGIN', 1)
+					resolve(res)
+				}).catch(error => {
+					reject(error)
+				})
+			})
+		},
+
+		// 三方登录
+		ThirdLogin({
+			commit
+		}, loginInfo) {
+			return new Promise((resolve, reject) => {
+				thirdLogin(loginInfo).then(res => {
+					console.log("res: " + JSON.stringify(res));
+					if (res.code == 200 && res.data && res.data.access_token) {
+						setToken(res.data.access_token)
+						commit('SET_TOKEN', res.data.access_token)
+						commit('SET_IF_LOGIN', 1)
+					}
 					resolve(res)
 				}).catch(error => {
 					reject(error)

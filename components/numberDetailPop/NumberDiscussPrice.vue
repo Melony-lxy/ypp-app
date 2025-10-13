@@ -84,10 +84,10 @@
 								</view>
 							</view>
 							<view class="view-ge-box">
-								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
-									<view class="view-ge" @click="openDetailHead(locationVo,0,index,locationIndex)">{{locationVo.twoLast}}</view>
-									<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex" @click="clickLocationSelect(0,index,locationIndex,!locationVo.ifSelect)">
+									<view class="view-ge">{{locationVo.twoLast}}</view>
+									<view v-if="!locationVo.ifSelect" class="view-unselect" style="margin-left: 0rpx;"></view>
+									<image v-if="locationVo.ifSelect" src="/static/images/first/selected.png" class="image-dui-select" />
 								</view>
 							</view>
 						</view>
@@ -147,10 +147,10 @@
 											</view>
 										</view>
 										<view class="view-ge-box">
-											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex">
-												<view class="view-ge" @click="openDetailHead(locationVo,rowIndex,columnIndex,locationIndex)">{{locationVo.twoLast}}</view>
-												<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-												<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,!locationVo.ifSelect)">
+												<view class="view-ge">{{locationVo.twoLast}}</view>
+												<view v-if="!locationVo.ifSelect" class="view-unselect" style="margin-left: 0rpx;"></view>
+												<image v-if="locationVo.ifSelect" src="/static/images/first/selected.png" class="image-dui-select" />
 											</view>
 										</view>
 									</view>
@@ -272,51 +272,9 @@
 	const closePopNumberDetail = () => {
 		popNumberDetail.value.close()
 	}
-	// const clickOpenPopupConfirm = () => {
-	// 	yijiaBodyList.value = [];
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
-	// 		let userVo = {};
-	// 		userVo.sellUserId = userCrownNumberVo.userId;
-	// 		userVo.avatar = userCrownNumberVo.avatar ? userCrownNumberVo.avatar : '/static/images/profile.png';
-	// 		userVo.userName = userCrownNumberVo.userName;
-	// 		userVo.productType = productType.value;
-	// 		userVo.productTempId = crownNumberInfo.value.productTempId;
-	// 		userVo.crownNumber = crownNumberInfo.value.crownNumber;
-	// 		userVo.confirmProductDetailDTOList = [];
-	// 		let ifPush = false;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberVo.userCrownNumberDetailList.length; columnIndex++) {
-	// 			let confirmProductDetailDTO = {};
-	// 			let userCrownNumberDetail = userCrownNumberVo.userCrownNumberDetailList[columnIndex];
-	// 			if (!userCrownNumberDetail.ifSelect) {
-	// 				continue;
-	// 			}
-	// 			confirmProductDetailDTO.crownType = userCrownNumberDetail.crownType;
-	// 			confirmProductDetailDTO.firstNumber = userCrownNumberDetail.firstNumber;
-	// 			confirmProductDetailDTO.lastNumber = userCrownNumberDetail.lastNumber;
-	// 			confirmProductDetailDTO.referencePrice = userCrownNumberDetail.referencePrice;
-	// 			confirmProductDetailDTO.appearance = userCrownNumberDetail.appearance;
-	// 			confirmProductDetailDTO.evaluate = userCrownNumberDetail.evaluate;
-	// 			confirmProductDetailDTO.appearanceCode = userCrownNumberDetail.appearanceCode;
-	// 			confirmProductDetailDTO.evaluateCode = userCrownNumberDetail.evaluateCode
-	// 			userVo.confirmProductDetailDTOList.push(confirmProductDetailDTO);
-	// 			ifPush = true;
-	// 		}
-	// 		if (ifPush) {
-	// 			yijiaBodyList.value.push(userVo);
-	// 		}
-	// 	}
-	// 	if (yijiaBodyList.value.length == 0) {
-	// 		uni.showToast({
-	// 			icon: 'none',
-	// 			title: '请至少选择一个号码'
-	// 		})
-	// 	} else {
-	// 		popupConfirm.value.open();
-	// 	}
 
-	// };
 	const clickOpenPopupConfirm = () => {
+		// console.log("userCrownNumberVoList.value: " + JSON.stringify(userCrownNumberVoList.value, null, 2));
 		yijiaBodyList.value = [];
 		for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
 			let userCrownNumberVo = userCrownNumberVoList.value[rowIndex];
@@ -370,7 +328,7 @@
 		if (yijiaBodyList.value.length == 0) {
 			uni.showToast({ icon: 'none', title: '请至少选择一个号码' })
 		} else {
-			console.log("yijiaBodyList.value: " + JSON.stringify(yijiaBodyList.value));
+			console.log("yijiaBodyList.value: " + JSON.stringify(yijiaBodyList.value, null, 2));
 			popupConfirm.value.open();
 		}
 
@@ -392,32 +350,6 @@
 			});
 		})
 	}
-
-	// const clickSelect = (rowIndex, columnIndex, select) => {
-	// 	userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifSelect = select;
-
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
-	// 			if (!userCrownNumberDetailList[columnIndex].ifSelect) {
-	// 				ifAllSelect.value = false;
-	// 				return;
-	// 			}
-	// 		}
-	// 	}
-	// 	ifAllSelect.value = true;
-	// }
-
-	// const clickAllSelect = (select) => {
-	// 	ifAllSelect.value = select;
-
-	// 	for (let rowIndex = 0; rowIndex < userCrownNumberVoList.value.length; rowIndex++) {
-	// 		let userCrownNumberDetailList = userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList;
-	// 		for (let columnIndex = 0; columnIndex < userCrownNumberDetailList.length; columnIndex++) {
-	// 			userCrownNumberDetailList[columnIndex].ifSelect = select;
-	// 		}
-	// 	}
-	// }
 
 	const clickSelect = (rowIndex, columnIndex, select) => {
 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifSelect = select;
@@ -455,15 +387,23 @@
 			}
 		} else {
 			locationTag10List[locationTagIndex].ifSelect = select;
+			// for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
+			// 	if (locationTag10List[locationIndex].ifSelect != select) {
+			// 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = false
+			// 		break;
+			// 	}
+			// 	if (locationIndex == locationTag10List.length - 1) {
+			// 		userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = true
+			// 	}
+			// }
+			let allSelected = true;
 			for (let locationIndex = 0; locationIndex < locationTag10List.length; locationIndex++) {
-				if (locationTag10List[locationIndex].ifSelect != select) {
-					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = false
-					break;
-				}
-				if (locationIndex == locationTag10List.length - 1) {
-					userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = true
-				}
+			    if (!locationTag10List[locationIndex].ifSelect) {
+			        allSelected = false;
+			        break;
+			    }
 			}
+			userCrownNumberVoList.value[rowIndex].userCrownNumberDetailList[columnIndex].ifLocationSelect = allSelected;
 		}
 
 
@@ -863,7 +803,8 @@
 
 			.view-hezi-dan {
 				width: 654rpx;
-				flex: 0 0 242rpx;
+				flex: 0 0 auto;
+				min-height: 242rpx;
 				margin-left: 20rpx;
 				border-bottom: 2rpx dashed #D8D8D8;
 
@@ -873,12 +814,17 @@
 					display: flex;
 					flex-direction: row;
 					align-items: center;
+					// border: 1rpx solid;
+					margin-top: 20rpx;
+					margin-bottom: 20rpx;
 				}
 
 				.view-dan-box {
 					width: 188rpx;
-					height: 186rpx;
+					min-height: 186rpx;
+					// height: 186rpx;
 					margin-left: 14rpx;
+
 				}
 
 				.view-line {
@@ -893,7 +839,6 @@
 				.view-tag-box-content {
 					width: 380rpx;
 					height: 186rpx;
-
 
 					display: flex;
 					flex-direction: row;

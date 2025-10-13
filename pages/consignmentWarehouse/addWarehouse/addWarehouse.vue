@@ -44,19 +44,21 @@
 					<view v-if="!item.enabled" class="center-style view-bq-no" style="color: #ABABAB;">{{item.tagName}}</view>
 					<view class="view-shu-add" v-if="item.enabled">
 						<image :src="`/static/images/consignmentWarehouse/subtract${item.quantity==0?'-none':''}.png`" @click="clickSubtract(item)"></image>
-						<view>{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
+						<view @click="clickOpenInput(index)">{{item.quantity}}{{item.consecutiveType==2&&item.quantity>0?'0':''}}</view>
 						<image src="/static/images/consignmentWarehouse/add.png" @click="clickAdd(item)"></image>
 					</view>
 					<view v-if="!item.enabled" style="font-size: 22rpx;">*当前标签未开通入库</view>
 				</view>
 			</view>
 		</view>
+		<addQuantityPop v-if="ifAddQuantityPop" @close="ifAddQuantityPop=false" @quantityCallback="dealQuantityCallback" :min="Number(1)" :max="Number(9999)" :identifyQuantity="Number(tagList[currentTagIndex].quantity)" />
 	</view>
 </template>
 
 <script setup>
 	import { ref } from "vue";
 	import { onLoad } from "@dcloudio/uni-app";
+	import addQuantityPop from '@/components/addQuantityPop/addQuantityPop.vue';
 	import { getCategory2, getConsignCategory } from '@/api/publish/publish.js';
 
 	const quantity = ref(0);
@@ -131,6 +133,17 @@
 		})
 	};
 
+
+	const ifAddQuantityPop = ref(false)
+	const currentTagIndex = ref(0);
+	const clickOpenInput = (index) => {
+		currentTagIndex.value = index;
+		ifAddQuantityPop.value = true;
+	}
+	const dealQuantityCallback = (count) => {
+		tagList.value[currentTagIndex.value].quantity = count
+		tagList.value[currentTagIndex.value].ifSelect = true
+	}
 	const clickAdd = (item) => {
 		item.quantity += countLimit.value;
 		item.ifSelect = true;

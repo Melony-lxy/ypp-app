@@ -44,58 +44,53 @@ const request = config => {
 	}
 
 	// #ifdef APP-PLUS
-	// if (config.url.includes('lottery')||config.url.includes('points')) {
+	// const logList = ['lottery', 'points'];
+	// if (logList.some(api => config.url.includes(api))) {
 	// 	config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
 	// }
 	// #endif
-	
+
 
 	return new Promise((resolve, reject) => {
 		uni.request({
-				method: config.method || 'get',
-				timeout: config.timeout || timeout,
-				url: (config.baseUrl || baseUrl) + config.url,
-				data: config.data,
-				header: config.header,
-				dataType: 'json'
-			}).then(response => {
+			method: config.method || 'get',
+			timeout: config.timeout || timeout,
+			url: (config.baseUrl || baseUrl) + config.url,
+			data: config.data,
+			header: config.header,
+			dataType: 'json'
+		}).then(response => {
+
+			const logList = ['login_or_register111', 'thirdLogin111', 'codePhone'];
+			if (logList.some(api => config.url.includes(api))) {
 				// console.log('URL:' + ((config.baseUrl || baseUrl) + config.url))
 				// console.log('auth:' + JSON.stringify(config.header))
 				// console.log('data:' + JSON.stringify(config.data))
-				// console.log('------------------------header是：' + JSON.stringify(config.header))
-				// console.log('response:'+JSON.stringify(response))
-				// let [error, res] = response
-				//  if (error) {
-				//    toast('后端接口连接异常')
-				//    reject('后端接口连接异常')
-				//    return
-				//  }
+				// console.log('header是：' + JSON.stringify(config.header))
+				console.log('response:' + JSON.stringify(response))
+			}
 
-				
-
-				const res = response
-				const code = res.data.code || 200
-				const msg = errorCode[code] || res.data.msg || errorCode['default']
-				if (code === 401) {
-					uni.navigateTo({
-						url: `/pages/login?jumpType=request&jumpUrl=${config.url}`
-					});
-					reject('无效的会话，或者会话已过期，请重新登录。')
-				} else if (code === 500) {
-					toast(msg)
-					reject('500')
-				} else if (code !== 200) {
-					toast(msg)
-					reject(code)
-				}
-				resolve(res.data)
-			})
-			.catch(error => {
-				console.log('---------------------------' + JSON.stringify(error))
-				let message = error.message || error.errMsg || '未知错误'
-				// toast(message)
-				reject(error)
-			})
+			const res = response
+			const code = res.data.code || 200
+			const msg = errorCode[code] || res.data.msg || errorCode['default']
+			if (code === 401) {
+				uni.navigateTo({
+					url: `/pages/login?jumpType=request&jumpUrl=${config.url}`
+				});
+				reject('无效的会话，或者会话已过期，请重新登录。')
+			} else if (code === 500) {
+				toast(msg)
+				reject('500')
+			} else if (code !== 200) {
+				toast(msg)
+				reject(code)
+			}
+			resolve(res.data)
+		}).catch(error => {
+			console.log('---------------------------' + JSON.stringify(error))
+			let message = error.message || error.errMsg || '未知错误'
+			reject(error)
+		})
 	})
 }
 

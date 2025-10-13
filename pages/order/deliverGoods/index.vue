@@ -58,7 +58,7 @@
 						<view class="right-info">
 							<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 							</view>
-							<view class="desc" style="margin: 0rpx auto;">{{ (dataInfo.labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
 							<view class="desc" style="margin: 0rpx auto;" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 						</view>

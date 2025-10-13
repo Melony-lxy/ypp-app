@@ -12,8 +12,7 @@
 			"style": {
 				"navigationBarTitleText": "登录"
 			}
-		},
-		{
+		}, {
 			"path": "pages/common/webview/index",
 			"style": {
 				"navigationBarTitleText": "浏览网页",
@@ -762,91 +761,85 @@
 			}
 		},
 		{
-			"path" : "pages/indexNvueTest/indexNvueTest",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/indexNvueTest/indexNvueTest",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/publish/consignment/saleConfirm",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/publish/consignment/saleConfirm",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/publish/consignment/purchaseConfirm",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/publish/consignment/purchaseConfirm",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/test/test",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/test/test",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/consignmentWarehouse/saleAndPurchase/saleAndPurchase",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/consignmentWarehouse/saleAndPurchase/saleAndPurchase",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/audit/consignmentWarehouse/consignPickupDetail/consignPickupDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/audit/consignmentWarehouse/consignPickupDetail/consignPickupDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/lottery/lottery",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/lottery/lottery",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/rankingList/rankingList",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/rankingList/rankingList",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/myAward/myAward",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/myAward/myAward",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/awardDetail/awardDetail",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/awardDetail/awardDetail",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/activityRules/activityRules",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/activityRules/activityRules",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/member/checkIn/checkIn",
-			"style" : 
-			{
-				"navigationBarTitleText" : ""
+			"path": "pages/member/checkIn/checkIn",
+			"style": {
+				"navigationBarTitleText": ""
 			}
 		},
 		{
-			"path" : "pages/tool/ocrIndex/ocrIndex",
+			"path": "pages/tool/ocrIndex/ocrIndex",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path" : "pages/index222",
 			"style" : 
 			{
 				"navigationBarTitleText" : ""
@@ -974,7 +967,7 @@
 		"current": 0, //当前激活的模式(list 的索引项)
 		"list": [{
 			// "name": "test", //模式名称ks
-			// "path": "/pages/member/lottery/lottery", //启动页面，必选
+			// "path": "/pages/index222", //启动页面，必选
 			// "query": "photoType=1" //启动参数，在页面的onLoad函数里面得到
 		}]
 	}
