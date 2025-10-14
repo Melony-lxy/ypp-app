@@ -4,6 +4,11 @@
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
+			<template #top>
+				<view style="height: 88rpx;">
+
+				</view>
+			</template>
 			<view class="view-header" id="headerId">
 				<view class="view-hello">{{helloStr}}</view>
 				<view class="between-style">
@@ -217,15 +222,15 @@
 	//父组件ref及其相关方法
 	const pagingFirst = ref(null);
 	const scrollMethod = (e) => {
-		console.log('e.detail.scrollTop   headerHeight.value: ', e.detail.scrollTop, (headerHeight.value + headerTop.value));
-		if (e.detail.scrollTop + 1 >= (headerHeight.value + headerTop.value)) {
+		console.log('e.detail.scrollTop   headerHeight.value: ', e.detail.scrollTop, headerHeight.value);
+		if (e.detail.scrollTop + 1 >= headerHeight.value) {
 			ifSticky.value = true;
 			for (var index = 0; index < scrollTopList.value.length; index++) {
 				var p = scrollTopList.value[index];
 				if (index == currentTabIndex.value) {
 					scrollTopList.value[index] = e.detail.scrollTop;
 				} else {
-					if (p <= (headerHeight.value + headerTop.value)) {
+					if (p <= headerHeight.value) {
 						scrollTopList.value[index] = headerHeight.value;
 					}
 				}
@@ -495,23 +500,25 @@
 		screenHeight.value = systemInfo.screenHeight;
 	});
 	onMounted(() => {
-		const query = uni.createSelectorQuery().in(instance);
-		query
-			.selectAll("#pageId,#headerId,#tabId")
-			.boundingClientRect((data) => {
-				console.log("data: " + JSON.stringify(data, null, 2));
-				pageHeight.value = data[0].height;
-				headerHeight.value = data[1].height;
-				headerTop.value = data[1].top;
-				tabIdHeight.value = data[2].height;
+		setTimeout(() => {
+			const query = uni.createSelectorQuery().in(instance);
+			query
+				.selectAll("#pageId,#headerId,#tabId")
+				.boundingClientRect((data) => {
+					console.log("data: " + JSON.stringify(data, null, 2));
+					pageHeight.value = data[0].height;
+					headerHeight.value = data[1].height;
+					headerTop.value = data[1].top;
+					tabIdHeight.value = data[2].height;
 
-				for (var index = 0; index < swiperHeight.value.length; index++) {
-					swiperHeight.value[index] = pageHeight.value - tabIdHeight.value - headerTop.value;
-				}
-				swiperHeight.value[2] = swiperHeight.value[2] - (tabIdHeight.value * 2);
-				swiperHeightReal.value = swiperHeight.value[0]
-			})
-			.exec();
+					for (var index = 0; index < swiperHeight.value.length; index++) {
+						swiperHeight.value[index] = pageHeight.value - tabIdHeight.value - headerTop.value;
+					}
+					swiperHeight.value[2] = swiperHeight.value[2] - (tabIdHeight.value * 2);
+					swiperHeightReal.value = swiperHeight.value[0]
+				})
+				.exec();
+		}, 500)
 	});
 </script>
 
@@ -608,7 +615,7 @@
 		font-family: PingFangSC, PingFang SC;
 		background: #FFFFFF;
 		overflow-y: hidden;
-		padding-top: 88rpx;
+		// padding-top: 88rpx;
 
 		.view-header {
 			width: 100vw;
@@ -616,6 +623,7 @@
 			display: flex;
 			flex-direction: column;
 			background: #FFFFFF;
+
 
 			.view-hello {
 				font-weight: 500;
