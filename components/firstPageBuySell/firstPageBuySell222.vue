@@ -1,23 +1,8 @@
 <template>
 	<view>
-		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingBuySell" @query="queryList" 
-		v-model="virtualList" @onRefresh="pullMethod" :scrollable="false" :refresher-enabled="false" :to-bottom-loading-more-enabled="false">
+		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingBuySell" @query="queryList" v-model="virtualList" @onRefresh="pullMethod" :scrollable="false" :refresher-enabled="false" :to-bottom-loading-more-enabled="false" @contentHeightChanged="contentHeightChangedMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
-			</template>
-			<template #top>
-				<view v-if="props.selfTabIndex==2">
-					<view class="view-second-menu">
-						<view v-for="(item, i) in subSecondTabMenu" @click="secondTabChange(i)">
-							<text :class="currentSecondTabIndex === i?'text-munu-select':'text-munu-unselect'">{{ item }}</text>
-						</view>
-					</view>
-					<view class="deal-info-header">
-						<view class="name-col">名称</view>
-						<view class="count-col">数量</view>
-						<view class="price-col">单价</view>
-					</view>
-				</view>
 			</template>
 			<view class="view-cj" v-if="props.selfTabIndex == 2">
 				<view class="item-row" v-for="item in virtualList" @tap="goToDetail(item)">
@@ -109,20 +94,12 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, watch, nextTick, computed, getCurrentInstance } from 'vue';
-	import { onLoad, onShow, onUnload, onTabItemTap, onHide } from "@dcloudio/uni-app";
+	import { ref, watch, getCurrentInstance } from 'vue';
+	import { onShow } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
-	import { myPublishList, getPurchaseOrderList, getHotList, consignCategory3, getConsignClosedDay } from '@/api/publish/publish.js';
+	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
-	import { getSearchTimes } from '@/api/product/productTemp.js';
-	import { getNoticeTop, getAudit } from '@/api/system/user.js';
-	import { showLottery } from '@/api/lottery/lottery.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList, toast } from '@/utils/common';
-	import store from '@/store';
-	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
-	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
-	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
 	const instance = getCurrentInstance().proxy;
 
 	const props = defineProps({
@@ -133,41 +110,21 @@
 		currentTabIndex: {
 			type: Number,
 			default: 0,
+		},
+		currentSecondTabIndex: {
+			type: Number,
+			default: 0,
 		}
 	});
 	const emit = defineEmits(['setParentHeight']);
 
-	//系统参数
-	const platform = ref('');
-	const screenWidth = ref('');
-	const screenHeight = ref('');
-	const bottomHeight = ref('0');
-	const deviceId = ref('');
-
-	const ifLogin = computed(() => store.state.user.ifLogin);
 	const ifFirstOnload = ref(true);
-
 	const ifFirstJiazai = ref(true);
-
-	const ifShowLottery = ref(false);
-	const cdjRef = ref(null);
-
-	//回顶部相关
-	const ifHide = ref(false);
-	const ifCanTop = ref(false);
-
-	const subSecondTabMenu = ref(['发布成交', '配号成交']);
-	const currentSecondTabIndex = ref(0);
-	const secondTabChange = (i) => {
-		currentSecondTabIndex.value = i;
-		pagingBuySell.value.reload();
-	}
 
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingBuySell = ref(null);
 	const virtualList = ref([]);
-	const scrollable = ref(false);
 	const ifLoaded = ref(false);
 	const leftColumnListSize = ref(0);
 	const rightColumnListSize = ref(0);
@@ -191,9 +148,9 @@
 			const params = { pageNum: pageNo, pageSize: pageSize }
 			if (props.selfTabIndex == 0) params.orderStatus = 0
 			if (props.selfTabIndex == 2) {
-				if (currentSecondTabIndex.value == 0) {
+				if (props.currentSecondTabIndex == 0) {
 					params.orderSourceIds = ["002", "003", "004"]
-				} else if (currentSecondTabIndex.value == 1) {
+				} else if (props.currentSecondTabIndex == 1) {
 					params.orderSourceIds = ["001"]
 				}
 			}
@@ -241,15 +198,11 @@
 			initData();
 		}
 	}
-	const scrollMethod = (e) => {
-		if (Number(e.detail.scrollTop) > 500 && !ifCanTop.value) {
-			ifCanTop.value = true;
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
+	const contentHeightChangedMethod = (e) => {
+		if (props.currentTabIndex == 2) {
+			emit('setParentHeight', { index: props.currentTabIndex, height: e })
 		}
-		if (Number(e.detail.scrollTop) < 500 && ifCanTop.value) {
-			ifCanTop.value = false;
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
-		}
+		// console.log("z-paging高度改变e----------------: " + JSON.stringify(e));
 	}
 	//计算瀑布流高度并分配图片
 	const dealNextImage = () => {
@@ -288,13 +241,10 @@
 				if (!data || data.length == 0) return
 				let leftHeight = Number(data[0].height);
 				let rightHeight = Number(data[1].height);
-				if (leftHeight <= rightHeight) {
-					emit('setParentHeight', rightHeight)
-				} else {
-					emit('setParentHeight', leftHeight)
-				}
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight : leftHeight })
 			})
 			.exec();
+
 
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
@@ -348,72 +298,14 @@
 		}
 	}
 
-
-	onTabItemTap((e) => {
-		if (props.currentTabIndex == props.selfTabIndex) {
-			if (!ifHide.value) {
-				if (ifCanTop.value) {
-					ifCanTop.value = false;
-					pagingBuySell.value.scrollToTop();
-					uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
-				}
-			} else {
-				ifHide.value = false;
-			}
-		}
-	})
-
-	onHide(() => {
-		if (props.currentTabIndex == props.selfTabIndex) {
-			ifHide.value = true;
-		}
-	})
-
-	const showFirstView = ref(true);
-	const changeMethod = (e) => {
-		if (!e.show) {
-			uni.setStorageSync('open_chouj_tishi', 1)
-		} else {
-			// 弹窗打开时，2秒后切换到第二个视图
-			setTimeout(() => {
-				showFirstView.value = false;
-			}, 5500);
-		}
-	}
-
-
-	const initData = () => {
-		if (props.selfTabIndex == 1 || props.selfTabIndex == 2) {
-			return;
-		}
-		if (ifLogin.value) {
-			store.dispatch('GetIOSInfo').then();
-		};
-
-
-	};
-	onLoad(() => {
-		const systemInfo = uni.getSystemInfoSync();
-		deviceId.value = systemInfo.deviceId;
-		platform.value = systemInfo.platform;
-		screenWidth.value = systemInfo.screenWidth;
-		screenHeight.value = systemInfo.screenHeight;
-	})
 	onShow(() => {
-		initData();
 		if (!ifFirstOnload.value) {
 			loadMethod();
 		} else {
 			ifFirstOnload.value = false;
 		}
 	});
-	const setCanTop = () => {
-		if (ifCanTop.value) {
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/go_top.png' })
-		} else {
-			uni.setTabBarItem({ index: 0, selectedIconPath: '/static/images/tabbar/home_.png' })
-		}
-	};
+
 	//设置下拉刷新
 	const setReload = () => {
 		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
@@ -426,12 +318,14 @@
 		}
 		pagingBuySell.value.reload();
 	}
-	//设置下拉刷新
+	//设置上拉加载更多
 	const setLoadmore = () => {
-		console.log('进来里面了');
-		pagingBuySell.value.doLoadMore();
+		// console.log('进来里面了');
+		if (!ifLoaded.value) {
+			pagingBuySell.value.doLoadMore();
+		}
 	}
-	defineExpose({ setCanTop, setReload, setLoadmore })
+	defineExpose({ setReload, setLoadmore })
 </script>
 
 <style lang="scss" scoped>
@@ -457,386 +351,6 @@
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;
 
-		.view-second-menu {
-			display: flex;
-			align-items: center;
-			padding: 10rpx 28rpx;
-			border-top: 2rpx solid rgba(171, 171, 171, 0.2);
-			border-bottom: 2rpx solid rgba(171, 171, 171, 0.2);
-			column-gap: 40rpx;
-			background: #FFFFFF;
-
-			.text-munu-select {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #2C2E3A;
-				line-height: 32rpx;
-			}
-
-			.text-munu-unselect {
-				font-weight: 600;
-				font-size: 28rpx;
-				color: #ABABAB;
-				line-height: 30rpx;
-			}
-		}
-
-		.view-header {
-			width: 100vw;
-			padding: 24rpx 28rpx 0;
-			display: flex;
-			flex-direction: column;
-			background: #FFFFFF;
-
-			.view-hello {
-				font-weight: 500;
-				font-size: 36rpx;
-				color: #2C2E3A;
-				line-height: 36rpx;
-				margin-bottom: 24rpx;
-			}
-
-			.image-chou-jiang {
-				width: 694rpx;
-				height: 136rpx;
-				margin-top: 28rpx;
-			}
-
-			.image-jg {
-				width: 84rpx;
-				height: 84rpx;
-				margin-bottom: 12rpx;
-			}
-
-			.text-jg {
-				font-weight: 400;
-				font-size: 24rpx;
-				color: #2C2E3A;
-				line-height: 24rpx;
-			}
-
-			.text-rdzj {
-				font-weight: 600;
-				font-size: 30rpx;
-				color: #17171A;
-				line-height: 30rpx;
-			}
-
-			.text-ckqb {
-				font-weight: 400;
-				font-size: 26rpx;
-				color: #ABABAB;
-				line-height: 26rpx;
-			}
-
-			.image-ckqb {
-				width: 16rpx;
-				height: 24rpx;
-				margin-left: 6rpx;
-			}
-
-			.view-zixun {
-				height: 64rpx;
-				margin-top: 22rpx;
-				background: #F8F8F8;
-				border-radius: 200rpx;
-				border: 2rpx solid #F3F3F3;
-				display: flex;
-				align-items: center;
-
-				.image-redian {
-					width: 154rpx;
-					height: 64rpx;
-					margin-right: 12rpx;
-					opacity: 1;
-				}
-
-				.swiper-class {
-					height: 64rpx;
-					flex: 1;
-
-					.swiper-item-class {
-						width: 100%;
-						height: 64rpx;
-						display: flex;
-						align-items: center;
-
-						.text-redian-ming {
-							font-weight: 400;
-							font-size: 28rpx;
-							color: #2C2E3A;
-							line-height: 28rpx;
-							overflow-x: hidden;
-							text-overflow: ellipsis;
-							white-space: nowrap;
-						}
-					}
-				}
-
-				.image-enter {
-					width: 16rpx;
-					height: 24rpx;
-					margin: 0 18rpx;
-				}
-			}
-
-			.view-js-pan {
-				width: 694rpx;
-				height: 304rpx;
-				margin-top: 20rpx;
-				padding: 28rpx 24rpx;
-				background: url(/static/images/firstIndex/jssc_background.png);
-				background-size: contain;
-				position: relative;
-
-				.view-hrkq {
-					position: absolute;
-					right: 18rpx;
-					top: 20rpx;
-
-					.text-hrkq {
-						font-weight: 600;
-						font-size: 26rpx;
-						color: #FFE000;
-						line-height: 26rpx;
-					}
-				}
-
-				.text-jssc {
-					font-weight: 600;
-					font-size: 30rpx;
-					color: #17171A;
-					line-height: 30rpx;
-				}
-
-				.text-lyts {
-					font-weight: 400;
-					font-size: 24rpx;
-					color: #9DA2A9;
-					line-height: 24rpx;
-				}
-
-				.view-trend-box {
-					width: 340rpx;
-					height: 34rpx;
-					// border: 1rpx solid;
-					display: flex;
-					justify-content: center;
-					align-items: center;
-
-					.view-cjj {
-						font-weight: 600;
-						font-size: 20rpx;
-						color: #FF5500;
-						line-height: 24rpx;
-						margin-right: 4rpx;
-					}
-
-					.view-zdf {
-						// width: 102rpx;
-						height: 34rpx;
-						padding: 0 10rpx;
-						background: #FF5500;
-						border-radius: 4rpx;
-
-						font-weight: 600;
-						font-size: 20rpx;
-						color: #FFFFFF;
-						line-height: 20rpx;
-						display: flex;
-						align-items: center;
-						justify-content: center;
-					}
-				}
-
-				.image-lian {
-					width: 276rpx;
-					height: 156rpx;
-					border-radius: 12rpx;
-				}
-
-				.swiper-js-box {
-					width: 340rpx;
-					height: 180rpx;
-
-					::v-deep {
-						.uni-swiper-dot {
-							width: 16rpx;
-							height: 4rpx;
-							border-radius: 4rpx;
-						}
-
-						.uni-swiper-dots-horizontal {
-							bottom: 0px;
-						}
-					}
-
-
-					.swiper-item-js {
-						width: 200rpx;
-						height: 170rpx;
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						border-radius: 12rpx;
-						position: relative;
-						// border: 1rpx solid;
-
-						.view-js-pz {
-							display: flex;
-							flex-direction: column;
-							align-items: center;
-							justify-content: space-between;
-							background: #FFFFFF;
-							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
-							border-radius: 12rpx;
-							width: 168rpx;
-							height: 132rpx;
-							transition: all 0.3s ease-in-out;
-							transform: scale(1);
-
-							view {
-								font-weight: 400;
-								font-size: 24rpx;
-								color: #ABABAB;
-								line-height: 24rpx;
-								white-space: nowrap;
-								overflow: hidden;
-								text-overflow: ellipsis;
-								word-break: break-all;
-								width: 168rpx;
-								padding: 8rpx 16rpx;
-								background: #F5F5F5;
-								transition: all 0.3s ease-in-out;
-							}
-
-							image {
-								width: 100rpx;
-								height: 76rpx;
-								margin-top: 8rpx;
-								transition: all 0.3s ease-in-out;
-							}
-						}
-
-						.view-js-pz-selected {
-							display: flex;
-							flex-direction: column;
-							align-items: center;
-							justify-content: space-between;
-							width: 168rpx;
-							height: 156rpx;
-							background: #FFFFFF;
-							box-shadow: 2rpx 2rpx 12rpx 0rpx rgba(0, 0, 0, 0.09);
-							border-radius: 12rpx;
-							transition: all 0.3s ease-in-out;
-							transform: scale(1.1);
-
-							view {
-								font-weight: 400;
-								font-size: 26rpx;
-								color: #2C2E3A;
-								line-height: 26rpx;
-								white-space: nowrap;
-								overflow: hidden;
-								text-overflow: ellipsis;
-								word-break: break-all;
-								width: 168rpx;
-								padding: 8rpx 16rpx;
-								background: #F5F5F5;
-								transition: all 0.3s ease-in-out;
-							}
-
-							image {
-								width: 100rpx;
-								height: 84rpx;
-								margin-top: 16rpx;
-								transition: all 0.3s ease-in-out;
-							}
-						}
-					}
-				}
-			}
-
-			.swiper-view-hot {
-				height: 260rpx;
-				width: 100%;
-				padding-top: 20rpx;
-
-				::v-deep {
-					.uni-swiper-dot {
-						width: 16rpx;
-						height: 4rpx;
-						border-radius: 4rpx;
-					}
-				}
-
-				.swiper-item-style {
-					display: flex;
-					justify-content: space-between;
-					align-items: start;
-					position: relative;
-					height: 220rpx;
-					flex-grow: 0;
-					flex-shrink: 0;
-				}
-
-				.hot-cell {
-					flex-grow: 0;
-					flex-shrink: 0;
-					display: flex;
-					flex-direction: column;
-					align-items: center;
-					width: 192rpx;
-					position: relative;
-
-					&.active:after {
-						content: '最新';
-						width: 72rpx;
-						height: 36rpx;
-						background: #FFC400;
-						border-radius: 8rpx 0rpx 8rpx 0rpx;
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						font-weight: 600;
-						font-size: 22rpx;
-						color: #FFFFFF;
-						line-height: 22rpx;
-						position: absolute;
-						left: 20rpx;
-						top: 0rpx;
-					}
-
-					.img {
-						height: 136rpx;
-						width: 136rpx;
-						flex-grow: 0;
-						flex-shrink: 0;
-					}
-
-					.title {
-						font-weight: 400;
-						font-size: 28rpx;
-						color: #2C2E3A;
-						line-height: 36rpx;
-						display: -webkit-box;
-						-webkit-box-orient: vertical;
-						-webkit-line-clamp: 2;
-						overflow: hidden;
-						text-overflow: ellipsis;
-						word-break: break-all;
-					}
-				}
-			}
-
-			.hot-info {
-				background: #fff;
-				border-radius: 12rpx;
-				display: flex;
-				align-items: center;
-				overflow-x: auto;
-			}
-		}
 
 		.deal-info-header {
 			display: flex;
@@ -848,6 +362,8 @@
 			margin-left: 28rpx;
 			margin-right: 28rpx;
 			background: #F8F8F8;
+			position: fixed;
+			top: 0;
 
 			.name-col {
 				padding-left: 30rpx;
@@ -1202,83 +718,6 @@
 						}
 					}
 				}
-			}
-		}
-	}
-
-	.view-cdj {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		// border: 1rpx solid;
-		overflow: hidden;
-
-		.image-close {
-			width: 44rpx;
-			height: 44rpx;
-			margin-left: 514rpx;
-		}
-
-		.image-nr {
-			width: 560rpx;
-			height: 620rpx;
-		}
-
-		.label-qcj {
-			width: 456rpx;
-			height: 98rpx;
-			background: url(/static/images/lottery/btn-qcj.png);
-			background-size: contain;
-			background-repeat: no-repeat;
-			font-weight: 600;
-			font-size: 34rpx;
-			color: #FFFFFF;
-			line-height: 34rpx;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			margin-top: 30rpx;
-		}
-
-		.image-up {
-			width: 180rpx;
-			height: 80rpx;
-			margin-bottom: -40rpx;
-			z-index: 20;
-			animation: moveLeftToRight 1s infinite;
-		}
-
-		.image-zhuti {
-			width: 750rpx;
-			height: 300rpx;
-			z-index: 10;
-		}
-
-		.image-down {
-			width: 180rpx;
-			height: 80rpx;
-			margin-top: -40rpx;
-			z-index: 20;
-			animation: moveRightToLeft 1s infinite;
-		}
-
-		@keyframes moveLeftToRight {
-			0% {
-				transform: translateX(-500rpx);
-			}
-
-			100% {
-				transform: translateX(500rpx);
-			}
-		}
-
-		@keyframes moveRightToLeft {
-			0% {
-				transform: translateX(500rpx);
-			}
-
-			100% {
-				transform: translateX(-500rpx);
 			}
 		}
 	}
