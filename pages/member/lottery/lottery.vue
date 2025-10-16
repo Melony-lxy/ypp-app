@@ -16,13 +16,13 @@
 					</view>
 				</view>
 				<view class="view-gift">
-					<view class="view-djs center-style" v-if="ifCurrent">
+					<view class="view-djs center-style">
 						<view class="text-djs-tip">参与截止倒计时&nbsp;</view>
 						<uni-countdown :day="countdownVo?.d" :hour="countdownVo?.h" :minute="countdownVo?.m" :second="countdownVo?.s"></uni-countdown>
 					</view>
-					<view class="view-djs center-style" v-else>
+					<!-- <view class="view-djs center-style" v-else>
 						<view class="text-djs-tip">本期抽奖已结束</view>
-					</view>
+					</view> -->
 					<template v-if="ifCurrent">
 						<image class="image-award" :src="currentActivity?.awardImage" mode="aspectFit" />
 						<view class="text-award-name">{{currentActivity?.awardName}}</view>
@@ -35,16 +35,25 @@
 						</view>
 					</template>
 					<template v-else>
-						<image class="image-award expired" :src="nextActivity?.awardImage" mode="aspectFit" />
+						<!-- <image class="image-award expired" :src="nextActivity?.awardImage" mode="aspectFit" />
 						<view class="text-award-name expired">{{nextActivity?.awardName}}</view>
 						<view class="view-xccj">
 							<text>下次抽奖时间</text>
 							<text>{{nextActivity?.beginTime}}</text>
+						</view> -->
+						<image class="image-award" :src="nextActivity?.awardImage" mode="aspectFit" />
+						<view class="text-award-name">{{nextActivity?.awardName}}</view>
+						<view class="view-scj">市场价: ¥{{nextActivity?.marketPrice}}</view>
+						<view class="view-jdt-big">
+							<view class="view-jdt-little" :style="{width: nextActivity?.percent}"></view>
+						</view>
+						<view class="view-bqjd">
+							本期进度{{nextActivity?.currentCount}}/{{nextActivity?.targetCount}}
 						</view>
 					</template>
 				</view>
-				<image v-if="ifCurrent" class="image-dwcdj" src="/static/images/lottery/click-me.gif" mode="widthFix" @click="clickChou" />
-				<image v-else class="image-zdcdj" src="/static/images/lottery/zdcdj.png" mode="widthFix" />
+				<image class="image-dwcdj" src="/static/images/lottery/click-me.gif" mode="widthFix" @click="clickChou" />
+				<!-- <image v-else class="image-zdcdj" src="/static/images/lottery/zdcdj.png" mode="widthFix" /> -->
 			</view>
 			<view class="view-up-xia">
 				<view class="view-wdcjm">
@@ -179,7 +188,7 @@
 						<image :src="`/static/images/consignmentWarehouse/add${Number(betPoints)>=Number(totalPoint)?'-none':''}.png`" @click="clickAdd(item)"></image>
 					</view>
 					<view class="text-3">您当前剩余{{totalPoint}}积分 <text @click="clickAllIn">全部投入</text></view>
-					<label class="label-ljtz" :style="{opacity: (Number(betPoints) === 0||!ifCurrent) ? 0.5 : 1}" @click="clickBet">立即投注</label>
+					<label class="label-ljtz" :style="{opacity: (Number(betPoints) === 0) ? 0.5 : 1}" @click="clickBet">立即投注</label>
 					<view class="center-style" style="margin-top: 32rpx;" @click="clickZjf">
 						<view class="text-zjf">赚积分</view>
 						<image class="image-zjf" src="/static/images/head/brown_kuozhan.png" />
@@ -218,7 +227,7 @@
 	const ifSendLotteryCode = ref(false);
 	const betPoints = ref(0);
 	const happy = ref(false);
-	const hasCheckIn = ref(false);
+	const activityId = ref('');
 
 	const cjmRef = ref(null);
 	const sendCodeRef = ref(null);
@@ -288,41 +297,46 @@
 			currentActivity.value = data.currentActivity;
 			nextActivity.value = data.nextActivity;
 			nowTimestamp.value = data.timestamp;
+
 			ifCurrent.value = !currentActivity.value.open;
-			currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
-			countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
+
+			if (ifCurrent.value) {
+				activityId.value = currentActivity.value.id;
+				currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
+				countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
+			} else {
+				activityId.value = nextActivity.value.id;
+				nextActivity.value.percent = (nextActivity.value.currentCount / nextActivity.value.targetCount) * 100 + '%';
+				countdownVo.value = diffTime(nowTimestamp.value * 1000, nextActivity.value.endTimestamp * 1000);
+			}
 
 			const activityPrizeRecord = data.activityPrizeRecord || null;
 			happy.value = activityPrizeRecord?.userId == userId.value;
-
 			let tishiFlag = uni.getStorageSync('open_zhongjaing_tishi' + '_' + currentActivity.value.id);
 			if (happy.value && !tishiFlag) {
 				winPrizeRef.value.open();
 			}
 
-			sendLotteryCode({ activityId: currentActivity.value.id }).then(res => {
+			sendLotteryCode({ activityId: activityId.value }).then(res => {
 				ifSendLotteryCode.value = res.data;
 				if (ifSendLotteryCode.value) {
 					sendCodeRef.value.open();
 				}
 			});
-			myLotteryCode({ activityId: currentActivity.value.id }).then(res => {
+			myLotteryCode({ activityId: activityId.value }).then(res => {
 				lotteryCodeList.value = res.data.lotteryCodeList;
 				lotteryCodeCount.value = res.data.lotteryCodeList.length;
 				rate.value = res.data.rate;
 			});
-			invitedUserStatistic(currentActivity.value.id).then(res => {
+			invitedUserStatistic(activityId.value).then(res => {
 				count.value = res.data.count;
 				point.value = res.data.point;
 			});
-			toWager({ activityId: currentActivity.value.id }).then(res => {
+			toWager({ activityId: activityId.value }).then(res => {
 				totalPoint.value = res.data.totalPoint;
 				wager.value = res.data.wager;
 			});
-			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
-				hasCheckIn.value = res.data.hasCheckIn;
-			})
-			last10Wagers(currentActivity.value.id).then(res => {
+			last10Wagers(activityId.value).then(res => {
 				const data = res.data || [];
 				data?.forEach(p => {
 					if (p.userInfo?.userName) {
@@ -362,12 +376,7 @@
 	};
 	const clickRanks = () => {
 		uni.navigateTo({
-			url: `/pages/member/rankingList/rankingList?activityId=${currentActivity.value?.id}`
-		});
-	};
-	const clickCheckIn = () => {
-		uni.navigateTo({
-			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
+			url: `/pages/member/rankingList/rankingList?activityId=${activityId.value}`
 		});
 	};
 	const clickAwards = () => {
@@ -383,10 +392,10 @@
 
 	const clickBet = async () => {
 		try {
-			if (Number(betPoints.value) === 0 || !ifCurrent.value) return
+			if (Number(betPoints.value) === 0) return
 			uni.showLoading({});
 			manyPointRef.value.close();
-			const res = await activityBet({ activityId: currentActivity.value.id, point: betPoints.value });
+			const res = await activityBet({ activityId: activityId.value, point: betPoints.value });
 			if (res.code == 200) {
 				betPoints.value = 0;
 				dealInit();

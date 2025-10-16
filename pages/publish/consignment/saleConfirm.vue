@@ -15,6 +15,7 @@
 					<view class="center-style">
 						<view class="text-yg-name">预估总价:</view>
 						<view class="text-yg-zhi"><text style="font-size: 32rpx;">¥</text>{{referenceTotalPrice?referenceTotalPrice:'--'}}</view>
+						<view class="text-yg-name">&nbsp;&nbsp;成交价:¥{{volumeLastest}}</view>
 					</view>
 					<view class="text-jgbd">*所看信息会有波动，价格以最终价为准</view>
 				</view>
@@ -118,6 +119,7 @@
 	const unit = ref('');
 	const closeDesc = ref('');
 	const imageUrl = ref('');
+	const volumeLastest = ref(0);
 
 	const consignmentCartId = ref('');
 	const referenceTotalPrice = ref('');
@@ -281,6 +283,7 @@
 		imageUrl.value = options.imageUrl;
 		tradeLimitCount.value = Number(options.tradeLimitCount || 1);
 		quantity.value = tradeLimitCount.value;
+		volumeLastest.value=options.volumeLastest;
 
 		const resUserFloat = await queryUserFloatStock({
 			consignCategoryId: consignCategoryId.value

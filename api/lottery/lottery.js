@@ -119,6 +119,13 @@ export function toWager(params) {
 		params
 	})
 }
+//  获取积分操作页面
+export function taskList() {
+	return request({
+		url: 'lottery/task/list',
+		method: 'get'
+	})
+}
 //  最新的10个投注列表
 export function last10Wagers(activityId) {
 	return request({

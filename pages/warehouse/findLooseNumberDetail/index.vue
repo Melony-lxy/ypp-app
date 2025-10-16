@@ -126,7 +126,7 @@
 						<text>您已选中{{deleteNumberCount}}张号码,</text>
 						<text style="color: #FF5500;" v-if="deleteNumberCount-saleNumberCount>0">含有{{deleteNumberCount-saleNumberCount}}张在售,</text>
 						<text style="color: #FF5500;" v-if="selectTail8Count>0">含有{{selectTail8Count}}张可配8同号,</text>
-						<text>确定要出售剩余的{{saleNumberCount}}张号码吗？</text>
+						<text>确定要出售这{{saleNumberCount}}张号码吗？</text>
 					</view>
 					<view class="view-qx" @click="clickClosePoupSale">重新选择</view>
 					<view class="view-qd" @click="clickJumpSale">确定</view>

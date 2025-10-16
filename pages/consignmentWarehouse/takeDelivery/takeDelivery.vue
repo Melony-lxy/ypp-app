@@ -6,11 +6,24 @@
 		</view>
 		<view class="view-body">
 			<view class="card-box">
-				<view class="name-h1">商品信息</view>
-				<view style="display: flex; margin-top: 28rpx; margin-bottom: 32rpx;">
+				<view class="name-h1">添加提货商品</view>
+				<!-- <view style="display: flex; margin-top: 28rpx; margin-bottom: 32rpx;">
 					<image class="image-cp" :src="dataObj?.imageUrl" mode="aspectFit" />
 					<view>
 						<view class="text-8th">{{dataObj?.productName}}</view>
+					</view>
+				</view> -->
+				<view class="view-rate">
+					<view class="view-rate-big">
+						<view class="label-common-big-box" @click="getElementAttributes(index)" v-for="(item, index) in bigCategoryList" :key="index">
+							<label class="label-common-big" :class="oneIndex === index ? 'label-rate-selected' : 'label-rate'">{{ item.category }}</label>
+							<image v-if="oneIndex === index" class="image-select" src="/static/images/warehouse/addWarehouse/select.png"></image>
+						</view>
+					</view>
+					<view class="view-rate-little" v-if="littleCategoryList.length>0">
+						<label class="label-common" :class="secondIndex === index ? 'label-rate-little-selected' : 'label-rate-little'" @click="clickRate2(index,item.productName)" v-for="(item, index) in littleCategoryList" :key="index">
+							{{ item.productName }}
+						</label>
 					</view>
 				</view>
 			</view>
@@ -91,7 +104,7 @@
 	import AddressPop from '@/components/addressPop/AddressPop.vue';
 	import day30Pop from '@/components/day30Pop/day30Pop.vue';
 	import { addressList } from '/api/trade/trade.js';
-	import { toPickup, pickup, pickupComplete } from '@/api/publish/publish.js';
+	import { toPickup, pickup, pickupComplete, getConsignCategory } from '@/api/publish/publish.js';
 
 	const tihuoType = ref(1);
 	const quantity = ref(0);
@@ -119,6 +132,78 @@
 	const backClick = () => {
 		uni.navigateBack({ delta: 1 })
 	};
+
+	const bigCategoryList = ref([]);
+	const littleCategoryList = ref([]);
+	const oneIndex = ref(null);
+	const secondIndex = ref(null);
+	const getElementAttributes = (index) => {
+		if (oneIndex.value == index) return
+		oneIndex.value = index;
+		secondIndex.value = null;
+		littleCategoryList.value = bigCategoryList.value[index].consignContentDTOList || [];
+	};
+
+	const clickRate2 = async (index, name) => {
+		if (secondIndex.value == index) return
+		secondIndex.value = index;
+		productName.value = name;
+
+		try {
+			uni.showLoading({ title: '加载中...' });
+			const pickupRes = await toPickup({ productName: productName.value });
+			if (pickupRes.data && pickupRes.data.consignDTOList) {
+				pickupRes.data.consignDTOList.forEach(p => {
+					p.quantity = 0;
+				})
+			}
+			dataObj.value = pickupRes.data;
+			pickupSpanList.value = dataObj.value.pickupSpanList;
+			consignDTOList.value = dataObj.value.consignDTOList;
+
+		} catch (error) {
+			console.error("加载分类数据失败:", error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
+	const dealCsh = async () => {
+		try {
+			uni.showLoading({ title: '加载中...' });
+			const categoryRes = await getConsignCategory();
+			bigCategoryList.value = categoryRes.data;
+
+			for (let i = 0; i < bigCategoryList.value.length; i++) {
+				let element = bigCategoryList.value[i];
+				let consignContentDTOList = element.consignContentDTOList;
+				for (let j = 0; j < consignContentDTOList.length; j++) {
+					let element2 = consignContentDTOList[j];
+					if (element2.selectTag) {
+						oneIndex.value = i;
+						secondIndex.value = j;
+						littleCategoryList.value = consignContentDTOList || [];
+						productName.value = element2.productName;
+					}
+				}
+			}
+
+			const pickupRes = await toPickup({ productName: productName.value });
+			if (pickupRes.data && pickupRes.data.consignDTOList) {
+				pickupRes.data.consignDTOList.forEach(p => {
+					p.quantity = 0;
+				})
+			}
+			dataObj.value = pickupRes.data;
+			pickupSpanList.value = dataObj.value.pickupSpanList;
+			consignDTOList.value = dataObj.value.consignDTOList;
+
+		} catch (error) {
+			console.error("加载分类数据失败:", error);
+		} finally {
+			uni.hideLoading();
+		}
+	};
+
 
 	const clickAdd = (item) => {
 		if (item.quantity >= item.count) {
@@ -218,18 +303,9 @@
 	};
 
 	onLoad((options) => {
-		productName.value = options.productName;
 		queryCacheCityAndProvinceHandle();
-		toPickup({ productName: productName.value }).then(res => {
-			if (res.data && res.data.consignDTOList) {
-				res.data.consignDTOList.forEach(p => {
-					p.quantity = 0;
-				})
-			}
-			dataObj.value = res.data;
-			pickupSpanList.value = dataObj.value.pickupSpanList;
-			consignDTOList.value = dataObj.value.consignDTOList;
-		})
+		dealCsh();
+
 	});
 </script>
 
@@ -501,6 +577,95 @@
 					color: #BF7D2B;
 					line-height: 26rpx;
 					margin-top: 16rpx;
+				}
+
+				.view-rate {
+					width: 100%;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 26rpx;
+					line-height: 26rpx;
+					margin-top: 22rpx;
+					margin-bottom: 32rpx;
+
+					.view-rate-big {
+						width: 100%;
+						display: flex;
+						flex-direction: row;
+						overflow-x: scroll;
+
+						.label-common-big-box {
+							display: flex;
+							flex-direction: column;
+							align-items: center;
+							margin-right: 20rpx;
+							flex-grow: 0;
+							flex-shrink: 0;
+
+							.label-common-big {
+								padding: 12rpx 28rpx;
+								height: 50rpx;
+								border-radius: 12rpx;
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								flex-wrap: nowrap;
+								flex-shrink: 0
+							}
+
+							.label-rate {
+								background: #F8F8F8;
+								color: #2C2E3A;
+							}
+
+
+							.label-rate-selected {
+								background: #FDF1DE;
+								color: #B6802B;
+							}
+
+							.image-select {
+								display: block;
+								width: 38rpx;
+								height: 16rpx;
+								margin-top: 10rpx;
+							}
+						}
+					}
+
+					.view-rate-little {
+						height: 110rpx;
+						width: 100%;
+						background: #F8F8F8;
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						overflow-x: scroll;
+						border-radius: 12rpx;
+
+						.label-common {
+							height: 50rpx;
+							padding: 12rpx 28rpx;
+							margin-left: 10rpx;
+							margin-right: 10rpx;
+							border-radius: 12rpx;
+							display: flex;
+							align-items: center;
+							justify-content: center;
+							flex-wrap: nowrap;
+							white-space: nowrap;
+						}
+
+						.label-rate-little {
+							background: #FFFFFF;
+							color: #2C2E3A;
+						}
+
+						.label-rate-little-selected {
+							background: #FDF1DE;
+							color: #B6802B;
+						}
+					}
 				}
 			}
 

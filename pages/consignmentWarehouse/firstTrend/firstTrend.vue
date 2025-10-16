@@ -10,32 +10,41 @@
 				<view class="text-jsgz">交易规则</view>
 			</view>
 		</view>
+		<view class="view-xuan-box">
+			<view v-for="(item,index) in categoryNameList" :key="index" :class="['view-nr', { active: categoryNameSelect === item }]">
+				<text @click="clickSelect(item)">{{item}}</text>
+			</view>
+		</view>
 		<view class="view-paging">
 			<view v-for="(bigItem,bigIndex) in dataList" style="margin-bottom: 40rpx;">
-				<view class="center-style" @click="clickJump(bigItem.list[0])">
-					<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
-					<view>
-						<view class="text-spmc">{{bigItem.productName}}</view>
-						<view class="text-pzgs">品种个数：{{bigItem.count}}</view>
+				<view v-if="!categoryNameSelect||categoryNameSelect===bigItem.categoryName">
+					<view class="center-style" @click="clickJump(bigItem.list[0])">
+						<image class="image-dpz" :src="bigItem.imageUrl" mode="heightFix" />
+						<view>
+							<view class="text-spmc">{{bigItem.productName}}</view>
+							<view class="text-pzgs">品种个数：{{bigItem.count}}</view>
+						</view>
+					</view>
+					<view class="view-biaoti between-style">
+						<view class="view-width1">品种</view>
+						<view class="view-width2"></view>
+						<view class="view-width3">最新成交价(元)</view>
+						<view class="view-width4">涨跌幅</view>
+					</view>
+					<view class="view-box between-style" v-for="(item,index) in bigItem.list" @click="clickJump(item)">
+						<view class=" view-width1">
+							<view v-if="item.tagCategory" class="view-zs">{{item.tagCategory}}</view>
+							<view class="view-tag">{{item.briefTagName||item.tagName||''}}</view>
+						</view>
+						<view class="view-chart view-width2">
+							<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
+						</view>
+						<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
+						<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
 					</view>
 				</view>
-				<view class="view-biaoti between-style">
-					<view class="view-width1">品种</view>
-					<view class="view-width2"></view>
-					<view class="view-width3">最新成交价(元)</view>
-					<view class="view-width4">涨跌幅</view>
-				</view>
-				<view class="view-box between-style" v-for="(item,index) in bigItem.list" @click="clickJump(item)">
-					<view class=" view-width1">
-						<view v-if="item.tagCategory" class="view-zs">{{item.tagCategory}}</view>
-						<view class="view-tag">{{item.briefTagName||item.tagName||''}}</view>
-					</view>
-					<view class="view-chart view-width2">
-						<qiun-data-charts type="line" :opts="item.opts" :chartData="item.chartData" />
-					</view>
-					<view class="view-cjj view-width3" :style="{ color: item.trendColor }">{{item.dayK.f0}}</view>
-					<view class="view-zdf view-width4" :style="{ backgroundColor: item.trendColor }">{{item.dayK.f5}}%</view>
-				</view>
+
+
 			</view>
 		</view>
 	</view>
@@ -46,7 +55,7 @@
 	import { onLoad, onShow, onUnload, onHide } from "@dcloudio/uni-app";
 	import customRefresher from '@/components/custom-refresher/custom-refresher.vue';
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
-	import { getConsignClosedDay } from '@/api/publish/publish.js';
+	import { getConsignClosedDay, categoryNames2 } from '@/api/publish/publish.js';
 	import { getPayChannelConfig } from '@/api/pay/pay.js';
 	const pagingFirstTrend = ref(null);
 	const dataList = ref([]);
@@ -56,6 +65,7 @@
 
 	const intervalTimer = ref(null);
 	const ifHide = ref(false);
+
 
 	const clickBack = () => {
 		uni.navigateBack({
@@ -138,7 +148,8 @@
 							imageUrl: item.imageUrl,
 							unit: item.unit,
 							count: 1,
-							list: [item]
+							list: [item],
+							categoryName: item.categoryName
 						});
 					}
 				}
@@ -165,9 +176,22 @@
 		})
 	}
 
+	const categoryNameList = ref([]);
+	const categoryNameSelect = ref('');
+	const clickSelect = (name) => {
+		if (categoryNameSelect.value === name) {
+			categoryNameSelect.value = '';
+		} else {
+			categoryNameSelect.value = name;
+		}
+	};
+
 	onShow(() => {
 		queryList();
 		ifHide.value = false;
+		categoryNames2().then(res => {
+			categoryNameList.value = res.data || [];
+		})
 	})
 	onHide(() => {
 		ifHide.value = true;
@@ -184,7 +208,6 @@
 				}, refreshTime * 1000);
 			}
 		})
-
 	});
 
 	onUnload(() => {
@@ -249,8 +272,6 @@
 
 			.view-title {
 				height: 50rpx;
-				// margin-top: 118rpx;
-				// margin-bottom: 40rpx;
 				font-weight: 500;
 				font-size: 34rpx;
 				color: #2C2E3A;
@@ -259,7 +280,6 @@
 				image {
 					width: 48rpx;
 					height: 48rpx;
-					// margin: 0 16rpx;
 				}
 			}
 
@@ -276,6 +296,38 @@
 				line-height: 30rpx;
 			}
 		}
+
+		.view-xuan-box {
+			width: 100vw;
+			padding: 0 28rpx;
+			height: 60rpx;
+			margin-bottom: 24rpx;
+			display: flex;
+			align-items: center;
+			overflow-x: auto;
+			column-gap: 20rpx;
+
+			.view-nr {
+				background: #F5F5F5;
+				border-radius: 12rpx;
+				padding: 12rpx 16rpx;
+				font-weight: 400;
+				font-size: 26rpx;
+				color: #2C2E3A;
+				line-height: 26rpx;
+				display: flex;
+				flex-grow: 0;
+				flex-shrink: 0;
+
+				&.active {
+					background: #FFF0DC;
+					font-weight: 600;
+					color: #BF7D2B;
+				}
+			}
+		}
+
+
 
 		.view-paging {
 			flex: 1;

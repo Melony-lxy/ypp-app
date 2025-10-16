@@ -4,8 +4,8 @@
 			<view class="head-tou">
 				<image @click="backClick" class="image-back" src="/static/images/head/back_image.png"></image>
 				<view class="text-jsck">寄售仓库</view>
+				<view class="text-guanli" @click="popGlRef.open()">管理</view>
 			</view>
-			<image @click="clickAdd" class="image-fz" mode="heightFix" src="/static/images/consignmentWarehouse/js-add-dong.png"></image>
 		</view>
 
 		<view class="view-js-tou">
@@ -106,6 +106,21 @@
 				</view>
 			</view>
 		</z-paging>
+		<uni-popup ref="popGlRef" type="right" mask-background-color="rgba(248, 248, 248, 0)">
+			<view class="pop-chaxun-sc">
+				<image class="image-heijian" src="/static/images/warehouse/numberDetail/white_jian.png"></image>
+				<view class="view-box">
+					<view class="text-xuanze-zi" @click="clickAdd">
+						<image class="image-before" src="/static/images/consignmentWarehouse/fangzi-ru.png"></image>
+						添加入库
+					</view>
+					<view class="text-xuanze-zi" @click="clickTakeDelivery">
+						<image class="image-before" src="/static/images/consignmentWarehouse/fangzi-chu.png"></image>
+						提货出库
+					</view>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -179,10 +194,19 @@
 		})
 	}
 
+
+	const popGlRef = ref(null);
 	const clickAdd = () => {
 		uni.navigateTo({
 			url: '/pages/consignmentWarehouse/addWarehouse/addWarehouse'
 		})
+		popGlRef.value.close();
+	}
+	const clickTakeDelivery = () => {
+		uni.navigateTo({
+			url: '/pages/consignmentWarehouse/takeDelivery/takeDelivery'
+		})
+		popGlRef.value.close();
 	}
 	const clickBought = () => {
 		uni.navigateTo({
@@ -269,6 +293,7 @@
 			height: 491rpx;
 			background: url(/static/images/consignmentWarehouse/jsck-background.png);
 			background-size: contain;
+			border: 1rpx solid;
 
 			.head-tou {
 				display: flex;
@@ -290,14 +315,18 @@
 					color: #2C2E3A;
 					line-height: 34rpx;
 				}
+
+				.text-guanli {
+					font-weight: 500;
+					font-size: 30rpx;
+					color: #2C2E3A;
+					line-height: 30rpx;
+					position: absolute;
+					right: 28rpx;
+				}
 			}
 
-			.image-fz {
-				height: 54rpx;
-				position: fixed;
-				top: 110rpx;
-				right: 40rpx;
-			}
+
 		}
 
 		.view-js-tou {
@@ -591,6 +620,57 @@
 				}
 			}
 
+		}
+
+		.pop-chaxun-sc {
+			display: flex;
+			flex-direction: column;
+
+			margin-right: 26rpx;
+			margin-top: 172rpx;
+
+			.view-box {
+				background: #F8F8F8;
+				box-shadow: 0rpx 10rpx 16rpx 0rpx rgba(44, 46, 59, 0.16);
+				border-radius: 8rpx;
+				display: flex;
+				flex-direction: column;
+				padding-top: 20rpx;
+				padding-bottom: 20rpx;
+				margin-top: -2rpx;
+			}
+
+			.image-heijian {
+				width: 20rpx;
+				height: 14rpx;
+				margin-left: 200rpx;
+			}
+
+			.image-before {
+				width: 34rpx;
+				height: 32rpx;
+				margin-right: 14rpx;
+			}
+
+			.text-xuanze-zi {
+				flex-grow: 0;
+				flex-shrink: 0;
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #2C2E3A;
+				line-height: 28rpx;
+				height: 70rpx;
+				padding-left: 28rpx;
+				margin-top: 5rpx;
+				display: flex;
+				align-items: center;
+				width: 242rpx;
+
+				// 点击时的样式
+				&:active {
+					background: #EEEEEE;
+				}
+			}
 		}
 	}
 </style>

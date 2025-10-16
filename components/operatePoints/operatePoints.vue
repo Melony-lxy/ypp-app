@@ -5,36 +5,15 @@
 				<image class="image-close" src="/static/images/lottery/white-close.png" @click="invitePointRef.close()" />
 				<view class="view-sh"></view>
 				<view class="view-x">
-					<view class="little-box" style="margin-top: -100rpx;">
+					<view v-for="(item,index) in activityTaskList" :key="index" class="little-box">
 						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/yaoqing.png" />
+							<image class="image-txhy" :src="item.image" />
 							<view>
-								<view class="text-yqhy">邀请好友一起玩</view>
-								<view class="text-jf">每邀请一位好友<text>积分+100</text></view>
+								<view class="text-yqhy">{{item.name}}</view>
+								<view class="text-jf">{{item.description}}<text>积分+{{item.point}}</text></view>
 							</view>
 						</view>
-						<label class="label-qyq" @click="toInviteShare">去邀请</label>
-					</view>
-					<view class="little-box">
-						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/jiaoyi.png" />
-							<view>
-								<view class="text-yqhy">每日完成交易满20元</view>
-								<view class="text-jf">每日一次完成可得<text>积分+10</text></view>
-							</view>
-						</view>
-						<label class="label-qyq" @click="clickJumpFirst">去完成</label>
-					</view>
-					<view class="little-box">
-						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/qiandao.png" />
-							<view>
-								<view class="text-yqhy">每日签到</view>
-								<view class="text-jf">完成签到可得<text>积分+5</text></view>
-							</view>
-						</view>
-						<label class="label-qyq" v-if="!hasCheckIn" @click="clickCheckIn">去签到</label>
-						<label class="label-qyq" v-else style="opacity: 0.3;" @click="clickCheckIn">已签到</label>
+						<label class="label-qyq" :style="`opacity: ${item.complete ? 0.3 : 1}`" @click="clickJump(item.url,item.remark)">{{item.buttonName}}</label>
 					</view>
 				</view>
 			</view>
@@ -45,58 +24,40 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { activityPage, myCheckIn, taskToInvite } from '@/api/lottery/lottery.js';
+	import { taskList } from '@/api/lottery/lottery.js';
 
-	const currentActivity = ref(null);
-	const hasCheckIn = ref(false);
-	const source = ref('');
 	const invitePointRef = ref(null);
+	const activityTaskList = ref([]);
 
 	const emit = defineEmits(['close']);
 
-	const clickCheckIn = () => {
-		if (!currentActivity.value) return
-		uni.navigateTo({
-			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
-		});
+	const clickJump = (url, remark) => {
+		if (remark === 'navigateTo') {
+			uni.navigateTo({
+				url
+			});
+		} else if (remark === 'switchTab') {
+			uni.switchTab({
+				url
+			});
+		}
 		invitePointRef.value.close();
 	};
-	const toInviteShare = () => {
-		if (!source.value) return
-		uni.navigateTo({
-			url: `/pages/member/invite/index?source=${source.value}`
-		});
-	};
-	const clickJumpFirst = () => {
-		uni.switchTab({
-			url: '/pages/index'
-		})
-	};
+
 
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
 		}
-	}
-
-
-	const dealInit = () => {
-		taskToInvite().then(res => {
-			source.value = res.data?.source;
-		});
-		activityPage().then(res => {
-			const data = res.data;
-			currentActivity.value = data.currentActivity;
-			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
-				hasCheckIn.value = res.data.hasCheckIn;
-			})
-		});
 	};
-	onLoad(() => {
-		dealInit();
-	});
+	const dealInit = () => {
+		taskList().then(res => {
+			console.log("res: " + JSON.stringify(res, null, 2));
+			activityTaskList.value = res.data?.activityTaskList || [];
+		})
+	};
 	onShow(() => {
-		// dealInit();
+		dealInit();
 	});
 	onMounted(() => {
 		invitePointRef.value.open();
@@ -158,6 +119,10 @@
 				align-items: center;
 				justify-content: space-between;
 				padding: 0 16rpx;
+
+				&:first-child {
+					margin-top: -100rpx;
+				}
 
 				.image-txhy {
 					width: 100rpx;

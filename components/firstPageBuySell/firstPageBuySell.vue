@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingBuySell" @query="queryList" v-model="virtualList" @onRefresh="pullMethod" :scrollable="false" :refresher-enabled="false" :to-bottom-loading-more-enabled="false" @contentHeightChanged="contentHeightChangedMethod">
+		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingBuySell" @query="queryList" v-model="virtualList" :scrollable="false" :refresher-enabled="false" :to-bottom-loading-more-enabled="false" @contentHeightChanged="contentHeightChangedMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -37,7 +37,7 @@
 			</view>
 			<view class="view-pb-cs" v-if="props.selfTabIndex == 0||props.selfTabIndex == 1">
 				<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
-					<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
+					<view v-for="(item,index) in columnList" :key="index" @click="goToProductDetail(item.id)">
 						<view class="view-sp-box" v-if="item&&item.image">
 							<view class="view-image-cj">
 								<image class="image-sp-ge" :src="item?.image" mode="widthFix" @load="loadMethod" />
@@ -185,19 +185,6 @@
 		}
 	}
 
-	const pullMethod = () => {
-		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
-			bigColumnList.value = [
-				[],
-				[]
-			];
-			leftColumnListSize.value = 0;
-			rightColumnListSize.value = 0;
-		}
-		if (props.selfTabIndex == 0) {
-			initData();
-		}
-	}
 	const contentHeightChangedMethod = (e) => {
 		if (props.currentTabIndex == 2) {
 			emit('setParentHeight', { index: props.currentTabIndex, height: e })
@@ -241,7 +228,7 @@
 				if (!data || data.length == 0) return
 				let leftHeight = Number(data[0].height);
 				let rightHeight = Number(data[1].height);
-				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight : leftHeight })
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 150 : leftHeight + 150 })
 			})
 			.exec();
 
