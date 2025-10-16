@@ -175,7 +175,7 @@
 					<image src="/static/images/order/phone-gray.png"></image>
 					电话
 				</button>
-				<button class="contact-btn" v-if="(orderStatus === 1)&&((pageType==1&&orderSource!=='004')||(pageType==2&&orderSource==='004'))" @click="cancelOrderPopDom.open()">
+				<button class="contact-btn" v-if="(orderStatus === 1)&&(pageType==1||(pageType==2&&['002','003','004'].includes(orderSource)))" @click="cancelOrderPopDom.open()">
 					<image src="/static/images/order/cancel.png"></image>
 					取消
 				</button>
@@ -246,19 +246,31 @@
 								<view class="price">¥{{ dataInfo.marginAmount }}</view>
 							</view>
 							<!-- v-if="dataInfo.marginCoolingOffTimeStamp" -->
-							<view class="pay-btn disabled" @click="invalidMarginPay" v-if="dataInfo.marginCoolingOffTimeStamp > dataInfo.nowTimeStamp">
-								<view class="pay">支付保证金</view>
-								<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp)">剩余
-									<uni-countdown :show-day="false" @timeup="timeup" :hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).h" :minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).m" :second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).s" />
+							<template v-if="['002', '003', '004'].includes(orderSource)">
+								<view class="pay-btn">
+									<view class="pay" @click="payMarginHandle">支付保证金</view>
+									<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp)">剩余
+										<uni-countdown :show-day="false" :hour="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).h" :minute="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).m" :second="diffTime(dataInfo.nowTimeStamp, dataInfo.payExpireTimeStamp).s" />
+									</view>
+									<view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
 								</view>
-							</view>
-							<view class="pay-btn" v-else>
-								<view class="pay" @click="payMarginHandle">支付保证金</view>
-								<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp)">剩余
-									<uni-countdown :show-day="false" :hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).h" :minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).m" :second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).s" />
+							</template>
+							<template v-else>
+								<view class="pay-btn disabled" @click="invalidMarginPay" v-if="dataInfo.marginCoolingOffTimeStamp > dataInfo.nowTimeStamp">
+									<view class="pay">支付保证金</view>
+									<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp)">剩余
+										<uni-countdown :show-day="false" @timeup="timeup" :hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).h" :minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).m" :second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginCoolingOffTimeStamp).s" />
+									</view>
 								</view>
-								<view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
-							</view>
+								<view class="pay-btn" v-else>
+									<view class="pay" @click="payMarginHandle">支付保证金</view>
+									<view class="remaining-time" v-if="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp)">剩余
+										<uni-countdown :show-day="false" :hour="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).h" :minute="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).m" :second="diffTime(dataInfo.nowTimeStamp, dataInfo.marginPayExpireTimeStamp).s" />
+									</view>
+									<view v-else class="remaining-time" style="margin-top: 8rpx;">支付已超时</view>
+								</view>
+							</template>
+
 						</view>
 					</block>
 					<!-- 卖家去发货（待发货） -->
@@ -328,6 +340,10 @@
 		<custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
 			当前商品为预售，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
 		</custom-confirm>
+		<!-- 实名认证pop -->
+		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
+			<view style="text-align: center;">为确保您的退款顺利进行并保障合法权益，请先完成实名认证。</view>
+		</custom-confirm>
 		<AddressPop v-if="addressHave" @close="addressHave=false" @updateAddress="updateAddress" />
 	</view>
 </template>
@@ -344,11 +360,12 @@
 	import BankNotes from "../../publish/goodsDetail/components/BankNotes.vue"
 	import GoldCoinNumbersLabels from '../../publish/goodsDetail/components/GoldCoinNumbersLabels.vue'
 	import PayPop from '@/components/payPop/PayPop.vue'
-	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
+	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getMoneyImgUrl, dealLabelInfos, goToNameAuth } from '@/utils/common.js'
 	import { computed, reactive, ref, nextTick } from 'vue'
 	import AddressPop from '@/components/addressPop/AddressPop.vue'
 	import store from '@/store';
 	const userId = computed(() => store.state.user.userId);
+	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
 	const IS_SHOW_ALL = ref(false)
 	const orderStatus = ref('')
 	const pageType = ref(1) //1：我买到的 2:我卖出的
@@ -466,11 +483,17 @@
 	const selectAfterSalesDom = ref(null)
 	//isUpdate是否更新售后，只显示退款
 	const applyAfterSales = (orderSource, item, isUpdate = false) => {
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		isShowAfterSales.value = true
 		nextTick(() => {
 			selectAfterSalesDom.value.openPop({ ...item, orderSource }, isUpdate)
 		})
 	}
+	const authPopDom = ref(null)
+
 	//售后 跳回列表售后
 	const goToList = (type) => {
 		uni.showToast({

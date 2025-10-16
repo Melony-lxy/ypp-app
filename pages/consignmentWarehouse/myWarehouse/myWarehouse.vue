@@ -293,7 +293,7 @@
 			height: 491rpx;
 			background: url(/static/images/consignmentWarehouse/jsck-background.png);
 			background-size: contain;
-			border: 1rpx solid;
+			// border: 1rpx solid;
 
 			.head-tou {
 				display: flex;

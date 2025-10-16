@@ -267,10 +267,10 @@
 	const openPayPop = async () => {
 		console.log(": " + JSON.stringify());
 		//实名认证
-		if (!isAuthenticationBank.value) {
-			authPopDom.value.open()
-			return
-		}
+		// if (!isAuthenticationBank.value) {
+		// 	authPopDom.value.open()
+		// 	return
+		// }
 		if (!addressInfo.value && ifNeedAddress.value) {
 			uni.showToast({
 				title: '请选择收货地址',
