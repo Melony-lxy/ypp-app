@@ -8,7 +8,7 @@
 				<view class="header-info">
 					<image @click="navigateBackHandle" src="/static/images/head/back_image.png"></image>
 					<view class="title">{{ userId == otherUserId ? '我的店铺' : '他的店铺' }}</view>
-					<view class="text-ddd" @click="moreRef.open()">...</view>
+					<!-- <view class="text-ddd" @click="moreRef.open()">...</view> -->
 				</view>
 				<view class="user-info">
 					<view class="avatar-info">
@@ -186,9 +186,9 @@
 		screenWidth.value = systemInfo.screenWidth;
 		dealInit(e);
 		
-		contactBlackList().then(res=>{
-			console.log("res: " + JSON.stringify(res));
-		})
+		// contactBlackList().then(res=>{
+		// 	console.log("res: " + JSON.stringify(res));
+		// })
 	})
 </script>
 <style scoped lang="scss">

@@ -142,7 +142,7 @@
 						<view class="action-row">
 							<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
 							<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
-							<button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
+							<button v-if="currentTabStatus!=11" @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
 						</view>
 					</block>
 					<!-- 售后中 -->

@@ -2,7 +2,7 @@
 	<view class="container">
 		<image @click="clickBack" class="back-button" src="/static/images/head/product_back.png" />
 		<view class="header">
-			<image class="image-image" :src="imageSrc" />
+			<image class="image-image" :src="imageSrc" mode="aspectFit"/>
 		</view>
 		<view class="middle">
 			<view class="middle-text-name">{{recordObj.productName}}</view>
@@ -407,6 +407,7 @@
 			.image-image {
 				width: 750rpx;
 				height: 762rpx;
+				background: #FFF7DE;
 			}
 		}
 

@@ -122,7 +122,7 @@ export function toWager(params) {
 //  获取积分操作页面
 export function taskList() {
 	return request({
-		url: 'lottery/task/list',
+		url: '/lottery/task/list',
 		method: 'get'
 	})
 }

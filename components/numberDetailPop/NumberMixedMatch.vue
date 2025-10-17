@@ -1,196 +1,194 @@
 <template>
 	<view>
 		<uni-popup ref="popNumberDetail" type="bottom" @change="changePop" :safeArea="false">
-			<view class="pop-number-detail">
-				<view class="view-pop-head">
-					<text class="text-title">{{props.productName}}/{{title}}</text>
-					<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
-				</view>
-				<view class="view-yellow">
-					<view class="view-yellow1">
-						<text class="text-guanhao">{{guanhao}}</text>
-						<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
-						<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
+			<view class="view-big-box">
+				<view class="pop-number-detail">
+					<view class="view-pop-head">
+						<view class="view-tishi-heng"></view>
+						<text class="text-title">{{props.productName}}/{{title}}</text>
+						<image class="image-cha" @click="closePopNumberDetail" src="/static/images/head/close_grey.png" />
 					</view>
-					<view class="view-white">
-						<view class="view-yellow-a">
-							<view class="view-yellow-a1">
-								<text class="text-yelow-jg">¥{{userPrice}}</text>
-								<text class="text-yelow-cktm">参考价格</text>
-							</view>
-							<view class="view-yellow-a2" v-if="!rateEdit">
-								<text class="text-ghbq">冠号标签</text>
-								<view class="view-tag-zs">
-									<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
-								</view>
-							</view>
-							<view class="view-kuozhan" v-if="!rateEdit&&(props.crownType=='2'||props.crownType=='3')" @click="openPopNumberDetailList">
-								查看该{{title}}更多冠号信息
-								<image class="image-kuozhan" src="/static/images/user/enter.png"></image>
-							</view>
-							<view class="view-yellow-a2" v-if="rateEdit">
-								<text class="text-xgpj">修改评级</text>
-								<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id||''" />
-								<label class="label-rate-qd" @click="clickRateQD">确定</label>
-							</view>
+					<view class="view-yellow">
+						<view class="view-yellow1">
+							<text class="text-guanhao">{{guanhao}}</text>
+							<text :class="userRate.id=='6999f6792e3143af938010bf7c8fb159'?'text-rate2':'text-rate1'">{{userRate.name}}</text>
+							<image @click="clickRateEdit" class="image-pen" src="/static/images/first/brown_pen.png" />
 						</view>
-					</view>
-				</view>
-				<view class="view-8t-purple" v-if="props.ifSelfTail8">
-					• 此号码与本人{{yearType}}钞为同号(尾8同)
-				</view>
-				<view class="view-8t-red" v-if="props.ifOtherTail8">
-					• 此号码与他人{{yearType}}钞为同号(尾8同)
-				</view>
-				<view class="view-remark" v-if="props.ifBeizhu">
-					<image class="image-edit" src="/static/images/first/edit.png" />
-					<text class="text-beizhu">备注</text>
-					<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
-					<text class="text-bianji">编辑</text>
-					<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
-				</view>
-				<view class="view-tishi">
-					<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
-					选择匹配同号{{yearType}}钞
-				</view>
-				<view class="view-wei-box">
-					<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
-						{{item.name}}
-					</view>
-				</view>
-				<view class="view-wupipei" v-if="weiNum>0&&!hasPeiBool">
-					<image class="image-wupp" src="/static/images/warehouse/numberDetail/wu_pipei.png"></image>
-					<view class="text-zwpp">暂无匹配号码</view>
-				</view>
-				<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-dan-avatar">
-					<image class="image-dan-touxiang" :src="userCrownNumberVoList[0].avatar||'/static/images/profile.png'"></image>
-					<text class="text-dan-nc">{{userCrownNumberVoList[0].userName}}</text>
-				</view>
-				<image v-if="ifDan&&weiNum>0&&hasPeiBool" class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
-				<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-list-dan">
-					<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
-						<view class="view-dan-box-box">
-							<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-							<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-							<view class="view-dan-box">
-								<view class="view-hm">
-									<text class="view-hm-black">{{weiNum==0?item.firstNumber:item.firstNumber.slice(0,-weiNum)}}</text>
-									<text class="view-ckjg-red">{{weiNum==0?'':item.firstNumber.slice(-weiNum)}}</text>
+						<view class="view-white">
+							<view class="view-yellow-a">
+								<view class="view-yellow-a1">
+									<text class="text-yelow-jg">¥{{userPrice}}</text>
+									<text class="text-yelow-cktm">参考价格</text>
 								</view>
-								<view class="view-hm view-hm-black" v-if="item.lastNumber">...</view>
-								<view class="view-hm" v-if="item.lastNumber">
-									<text class="view-hm-black">{{weiNum==0?item.lastNumber:item.lastNumber.slice(0,-weiNum)}}</text>
-									<text class="view-ckjg-red">{{weiNum==0?'':item.lastNumber.slice(-weiNum)}}</text>
+								<view class="view-yellow-a2" v-if="!rateEdit">
+									<text class="text-ghbq">冠号标签</text>
+									<view class="view-tag-zs">
+										<text class="text-tag-zs" @click="clickTag(tag.name,tag.introduction)" v-for="(tag,index) in userTagList">{{tag.name}}</text>
+									</view>
 								</view>
-								<view>
-									<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
+								<view class="view-kuozhan" v-if="!rateEdit&&(props.crownType=='2'||props.crownType=='3')" @click="openPopNumberDetailList">
+									查看该{{title}}更多冠号信息
+									<image class="image-kuozhan" src="/static/images/user/enter.png"></image>
 								</view>
-								<view class="view-ckjg view-ckjg-red">
-									¥{{item.referencePrice}}
-								</view>
-								<view class="view-ckjg-zi">参考价格</view>
-								<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&!item.ifExpand" @click="item.ifExpand=true">标十匹配
-									<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_expand.png"></image>
-								</view>
-								<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand" @click="item.ifExpand=false">收起匹配
-									<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_collapse.png"></image>
-								</view>
-							</view>
-							<view class="view-line"></view>
-							<view class="view-tag-box-content">
-								<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
-							</view>
-						</view>
-
-						<view class="view-location-box" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand">
-							<view class="view-ten-box">
-								<view class="view-hm view-hm-black">
-									{{item.locationTag10FirstNumber}}
-								</view>
-								<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
-									<view v-if="!item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-									<view class="view-ckjg-zi">共{{item.locationTag10List.length}}张</view>
-								</view>
-							</view>
-							<view class="view-ge-box">
-								<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
-									<view class="view-ge" @click="openDetailHead(locationVo,0,index,locationIndex)">{{locationVo.twoLast}}</view>
-									<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+								<view class="view-yellow-a2" v-if="rateEdit">
+									<text class="text-xgpj">修改评级</text>
+									<RateSelect style="width: 646rpx; margin-left: 24rpx; margin-top: 24rpx;" @updateRate="updateRateId" :rateId="userRate.id||''" />
+									<label class="label-rate-qd" @click="clickRateQD">确定</label>
 								</view>
 							</view>
 						</view>
 					</view>
-				</view>
-				<view v-if="!ifDan&&weiNum>0&&hasPeiBool" class="view-list">
-					<view class="view-first-column">
-						<view class="view-first-column-head">用户</view>
-						<view class="view-first-column-contentd">冠号详情</view>
+					<view class="view-8t-purple" v-if="props.ifSelfTail8">
+						• 此号码与本人{{yearType}}钞为同号(尾8同)
 					</view>
-
-					<view class="view-content-column">
-						<view class="view-first-row">
-							<view class="view-row-content" v-for="column in userCrownNumberVoList">
-								<image class="image-touxiang" :src="column.avatar||'/static/images/profile.png'"></image>
-								<text class="text--nc">{{column.userName}}</text>
-							</view>
+					<view class="view-8t-red" v-if="props.ifOtherTail8">
+						• 此号码与他人{{yearType}}钞为同号(尾8同)
+					</view>
+					<view class="view-remark" v-if="props.ifBeizhu">
+						<image class="image-edit" src="/static/images/first/edit.png" />
+						<text class="text-beizhu">备注</text>
+						<image @click="openRemark" class="image-pen" src="/static/images/first/brown_pen.png" />
+						<text class="text-bianji">编辑</text>
+						<text class="text-neirong">{{userRemark?userRemark:'暂无备注'}}</text>
+					</view>
+					<view class="view-tishi">
+						<image class="image-jian" src="../../static/components/numberDiscuss/jian_ba.png"></image>
+						选择匹配同号{{yearType}}钞
+					</view>
+					<view class="view-wei-box">
+						<view class="wei-tag" :class="item.ifSelect?'wei-tag-select':'wei-tag-unselect'" v-for="(item,index) in weiList" :key="index" @click="clickWeiList(index)">
+							{{item.name}}
 						</view>
-						<view class="view-content-row-box" :style="{width: boxWidth+'rpx'}">
-							<view class="view-content-row" v-for="(row,rowIndex) in userCrownNumberVoList">
-								<view class="view-content-content" :class="rowIndex%2==0?'view-content-content-yellow':''" v-for="(column,columnIndex) in row.userCrownNumberDetailList">
-									<view v-if="!column.ifSelect" @click="clickSelect(rowIndex,columnIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-									<image v-if="column.ifSelect" @click="clickSelect(rowIndex,columnIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-									<view class="view-hm" style="margin-top: 10rpx;">
-										<text class="view-hm-black">{{weiNum==0?column.firstNumber:column.firstNumber.slice(0,-weiNum)}}</text>
-										<text class="view-ckjg-red">{{weiNum==0?'':column.firstNumber.slice(-weiNum)}}</text>
+					</view>
+					<view class="view-wupipei" v-if="weiNum>0&&!hasPeiBool">
+						<image class="image-wupp" src="/static/images/warehouse/numberDetail/wu_pipei.png"></image>
+						<view class="text-zwpp">暂无匹配号码</view>
+					</view>
+					<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-dan-avatar">
+						<image class="image-dan-touxiang" :src="userCrownNumberVoList[0].avatar||'/static/images/profile.png'"></image>
+						<text class="text-dan-nc">{{userCrownNumberVoList[0].userName}}</text>
+					</view>
+					<image v-if="ifDan&&weiNum>0&&hasPeiBool" class="image-line" src="/static/components/numberDiscuss/left_right_line.png"></image>
+					<view v-if="ifDan&&weiNum>0&&hasPeiBool" class="view-list-dan">
+						<view class="view-hezi-dan" v-for="(item,index) in userCrownNumberVoList[0].userCrownNumberDetailList" :key="index">
+							<view class="view-dan-box-box">
+								<view v-if="!item.ifSelect" @click="clickSelect(0,index,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+								<image v-if="item.ifSelect" @click="clickSelect(0,index,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+								<view class="view-dan-box">
+									<view class="view-hm">
+										<text class="view-hm-black">{{weiNum==0?item.firstNumber:item.firstNumber.slice(0,-weiNum)}}</text>
+										<text class="view-ckjg-red">{{weiNum==0?'':item.firstNumber.slice(-weiNum)}}</text>
 									</view>
-									<view class="view-hm view-hm-black" v-if="column.lastNumber">...
+									<view class="view-hm view-hm-black" v-if="item.lastNumber">...</view>
+									<view class="view-hm" v-if="item.lastNumber">
+										<text class="view-hm-black">{{weiNum==0?item.lastNumber:item.lastNumber.slice(0,-weiNum)}}</text>
+										<text class="view-ckjg-red">{{weiNum==0?'':item.lastNumber.slice(-weiNum)}}</text>
 									</view>
-									<view class="view-hm" style="margin-bottom: 10rpx;" v-if="column.lastNumber">
-										<text class="view-hm-black">{{weiNum==0?column.lastNumber:column.lastNumber.slice(0,-weiNum)}}</text>
-										<text class="view-ckjg-red">{{weiNum==0?'':column.lastNumber.slice(-weiNum)}}</text>
+									<view>
+										<text class="text-tag-cai" v-for="tag in [item.appearance,item.evaluate]">{{tag}}</text>
 									</view>
-									<view style="margin-top: 10rpx;">
-										<text class="text-tag-cai" v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
+									<view class="view-ckjg view-ckjg-red">
+										¥{{item.referencePrice}}
 									</view>
-									<view class="view-ckjg view-ckjg-red" style="margin-top: 10rpx;">
-										¥{{column.referencePrice}}
-									</view>
-									<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
-									<view class="view-tag-box-content" style="margin-top: 16rpx;">
-										<text class="text-tag-bq text-tag-bq-black" v-for="tag in column.tagNames">{{tag}}</text>
-									</view>
-									<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&!column.ifExpand" @click="column.ifExpand=true">标十匹配
+									<view class="view-ckjg-zi">参考价格</view>
+									<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&!item.ifExpand" @click="item.ifExpand=true">标十匹配
 										<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_expand.png"></image>
 									</view>
-									<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand" @click="column.ifExpand=false">收起匹配
+									<view class="view-expand" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand" @click="item.ifExpand=false">收起匹配
 										<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_collapse.png"></image>
 									</view>
-									<view class="view-location-box" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand">
-										<view class="view-ten-box">
-											<view class="view-hm view-hm-black">
-												{{column.locationTag10FirstNumber}}
-											</view>
-											<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
-												<view v-if="!column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-												<image v-if="column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-												<view class="view-ckjg-zi">共{{column.locationTag10List.length}}张</view>
-											</view>
-										</view>
-										<view class="view-ge-box">
-											<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex">
-												<view class="view-ge" @click="openDetailHead(locationVo,rowIndex,columnIndex,locationIndex)">{{locationVo.twoLast}}</view>
-												<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
-												<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
-											</view>
-										</view>
+								</view>
+								<view class="view-line"></view>
+								<view class="view-tag-box-content">
+									<text class="text-tag-bq text-tag-bq-black" v-for="tag in item.tagNames">{{tag}}</text>
+								</view>
+							</view>
+
+							<view class="view-location-box" v-if="item.locationTag10List&&item.locationTag10List.length>1&&item.ifExpand">
+								<view class="view-ten-box">
+									<view class="view-hm view-hm-black">
+										{{item.locationTag10FirstNumber}}
+									</view>
+									<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
+										<view v-if="!item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+										<image v-if="item.ifLocationSelect" @click="clickLocationSelect(0,index,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+										<view class="view-ckjg-zi">共{{item.locationTag10List.length}}张</view>
+									</view>
+								</view>
+								<view class="view-ge-box">
+									<view class="view-ge-little-box" v-for="(locationVo,locationIndex) in item.locationTag10List" :key="locationIndex">
+										<view class="view-ge" @click="openDetailHead(locationVo,0,index,locationIndex)">{{locationVo.twoLast}}</view>
+										<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+										<image v-if="locationVo.ifSelect" @click="clickLocationSelect(0,index,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
 									</view>
 								</view>
 							</view>
 						</view>
 					</view>
-					<view class="view-yh-line"></view>
+					<view v-if="!ifDan&&weiNum>0&&hasPeiBool" class="view-yh-line"></view>
+					<view v-if="!ifDan&&weiNum>0&&hasPeiBool" class="view-list">
+						<view class="view-content-column">
+							<view class="view-content-row" v-for="(row,rowIndex) in userCrownNumberVoList">
+								<view class="view-tou-box">
+									<image class="image-touxiang" :src="row.avatar||'/static/images/profile.png'"></image>
+									<text class="text--nc">{{row.userName}}</text>
+								</view>
+								<view class="view-nr-box">
+									<view class="view-content-content" :class="rowIndex%2==0?'view-content-content-yellow':''" v-for="(column,columnIndex) in row.userCrownNumberDetailList">
+										<view v-if="!column.ifSelect" @click="clickSelect(rowIndex,columnIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+										<image v-if="column.ifSelect" @click="clickSelect(rowIndex,columnIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+										<view class="view-hm" style="margin-top: 10rpx;">
+											<text class="view-hm-black">{{weiNum==0?column.firstNumber:column.firstNumber.slice(0,-weiNum)}}</text>
+											<text class="view-ckjg-red">{{weiNum==0?'':column.firstNumber.slice(-weiNum)}}</text>
+										</view>
+										<view class="view-hm view-hm-black" v-if="column.lastNumber">...
+										</view>
+										<view class="view-hm" style="margin-bottom: 10rpx;" v-if="column.lastNumber">
+											<text class="view-hm-black">{{weiNum==0?column.lastNumber:column.lastNumber.slice(0,-weiNum)}}</text>
+											<text class="view-ckjg-red">{{weiNum==0?'':column.lastNumber.slice(-weiNum)}}</text>
+										</view>
+										<view style="margin-top: 10rpx;">
+											<text class="text-tag-cai" v-for="tag in [column.appearance,column.evaluate]">{{tag}}</text>
+										</view>
+										<view class="view-ckjg view-ckjg-red" style="margin-top: 10rpx;">
+											¥{{column.referencePrice}}
+										</view>
+										<view class="view-ckjg-zi" style="margin-top: 10rpx;">参考价格</view>
+										<view class="view-tag-box-content" style="margin-top: 16rpx;">
+											<text class="text-tag-bq text-tag-bq-black" v-for="tag in column.tagNames">{{tag}}</text>
+										</view>
+										<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&!column.ifExpand" @click="column.ifExpand=true">标十匹配
+											<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_expand.png"></image>
+										</view>
+										<view class="view-expand" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand" @click="column.ifExpand=false">收起匹配
+											<image class="image-expand" src="/static/images/warehouse/numberDetail/yellow_collapse.png"></image>
+										</view>
+										<view class="view-location-box" v-if="column.locationTag10List&&column.locationTag10List.length>1&&column.ifExpand">
+											<view class="view-ten-box">
+												<view class="view-hm view-hm-black">
+													{{column.locationTag10FirstNumber}}
+												</view>
+												<view style="display: flex; flex-direction: row; margin-top: 12rpx;">
+													<view v-if="!column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+													<image v-if="column.ifLocationSelect" @click="clickLocationSelect(rowIndex,columnIndex,-1,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+													<view class="view-ckjg-zi">共{{column.locationTag10List.length}}张</view>
+												</view>
+											</view>
+											<view class="view-ge-box">
+												<view class="view-ge-little-box" style="margin-bottom: 50rpx;" v-for="(locationVo,locationIndex) in column.locationTag10List" :key="locationIndex">
+													<view class="view-ge" @click="openDetailHead(locationVo,rowIndex,columnIndex,locationIndex)">{{locationVo.twoLast}}</view>
+													<view v-if="!locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,true)" class="view-unselect" style="margin-left: 0rpx;"></view>
+													<image v-if="locationVo.ifSelect" @click="clickLocationSelect(rowIndex,columnIndex,locationIndex,false)" src="/static/images/first/selected.png" class="image-dui-select" />
+												</view>
+											</view>
+										</view>
+									</view>
+								</view>
+
+
+							</view>
+						</view>
+					</view>
 				</view>
 				<view class="view-button" v-if="hasPeiBool">
 					<view v-if="!ifAllSelect" @click="clickAllSelect(true)" class="view-unselect"></view>
@@ -970,21 +968,84 @@
 		font-style: normal;
 	}
 
+	.view-big-box {
+		width: 750rpx;
+		height: 100vh;
+		overflow-y: auto;
+		position: relative;
+		
+
+		.view-button {
+			width: 750rpx;
+			height: 176rpx;
+			background: #FFFFFF;
+			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
+			display: flex;
+			align-items: center;
+			position: fixed;
+			z-index: 333;
+			left: 0;
+			bottom: 0;
+
+			.text-quanxuan {
+				font-weight: 500;
+				font-size: 28rpx;
+				color: #161C1F;
+				line-height: 28rpx;
+				margin-left: 10rpx;
+			}
+
+			.label-qqrspxx {
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				width: 370rpx;
+				height: 90rpx;
+				background: #FFC400;
+				border-radius: 52rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-left: 8rpx;
+			}
+		}
+
+	}
+
 	.pop-number-detail {
 		width: 750rpx;
-		height: 90vh;
+		min-height: 60vh;
+		margin-top: 40vh;
 		background: #FFFFFF;
 		border-radius: 20rpx 20rpx 0rpx 0rpx;
 		display: flex;
 		flex-direction: column;
 		position: relative;
+		border: 1rpx solid;
+		padding-bottom: 186rpx;
 
 		.view-pop-head {
 			width: 750rpx;
-			height: 96rpx;
+			flex: 0 0 150rpx;
+			padding-top: 60rpx;
 			display: flex;
 			align-items: center;
-			position: relative;
+			position: sticky;
+			top: 0;
+			z-index: 99;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+
+			.view-tishi-heng {
+				width: 72rpx;
+				height: 10rpx;
+				border-radius: 5rpx;
+				background: #d8d8d8;
+				position: absolute;
+				top: 16rpx;
+				left: 339rpx;
+			}
 
 			.text-title {
 				font-family: PingFangSC, PingFang SC;
@@ -1387,6 +1448,11 @@
 			flex-direction: row;
 			overflow-x: scroll;
 			margin-bottom: 18rpx;
+			// border: 1rpx solid;
+			position: sticky;
+			top: 150rpx;
+			z-index: 333;
+			background: #FFFFFF;
 
 			.wei-tag {
 				flex: 0 0 108rpx;
@@ -1581,84 +1647,45 @@
 			}
 		}
 
+		.view-yh-line {
+			width: 750rpx;
+			height: 4rpx;
+			background: linear-gradient(301deg, #C2E9B7 0%, #FFC400 100%);
+			margin-top: 20rpx;
+			margin-bottom: 10rpx;
+		}
+
 		.view-list {
-			flex: 1;
 			display: flex;
 			flex-direction: row;
 			overflow: auto;
 			position: relative;
 
-			.view-first-column {
-				width: 100rpx;
-				height: 100%;
-				border-right: 2rpx solid #D8D8D8;
-				display: flex;
-				flex-direction: column;
-
-				font-weight: 400;
-				font-size: 26rpx;
-				color: #ABABAB;
-				line-height: 26rpx;
-
-				.view-first-column-head {
-					height: 104rpx;
-					background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
-					display: flex;
-					align-items: center;
-					justify-content: center;
-				}
-
-				.view-first-column-contentd {
-					width: 100rpx;
-					flex: 1;
-					padding-left: 20rpx;
-					padding-right: 20rpx;
-					padding-top: 32rpx;
-					display: flex;
-				}
-			}
-
-			.view-yh-line {
-				width: 750rpx;
-				height: 4rpx;
-				background: linear-gradient(301deg, #C2E9B7 0%, #FFC400 100%);
-				position: absolute;
-				left: 0rpx;
-				top: 102rpx;
-			}
-
 			.view-content-column {
-				width: 648rpx;
-				height: 100%;
-				overflow-y: hidden;
-				overflow-x: visible;
+				width: 694rpx;
+				margin-left: 28rpx;
+				overflow-y: visible;
+				overflow-x: hidden;
 				display: flex;
 				flex-direction: column;
 
-				.view-first-row {
-					width: 648rpx;
-					flex: 0 0 104rpx;
+				.view-content-row {
+					flex: 0 0 280rpx;
+					flex: 1;
 
-					border-radius: 12rpx 12rpx 0rpx 0rpx;
 					display: flex;
-					flex-direction: row;
+					flex-direction: column;
 
-					position: sticky;
-					top: 0rpx;
-
-					.view-row-content {
-						flex: 0 0 280rpx;
-						height: 100%;
-						border-right: 1rpx solid #D8D8D8;
-						border-left: 1rpx solid #D8D8D8;
-						background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
+					.view-tou-box {
 						display: flex;
 						align-items: center;
+						margin: 20rpx 0;
 
 						.image-touxiang {
 							width: 56rpx;
 							height: 56rpx;
 							border-radius: 56rpx;
+							margin-right: 10rpx;
 							flex-grow: 0;
 							flex-shrink: 0;
 						}
@@ -1669,24 +1696,12 @@
 							color: #2C2E3A;
 							line-height: 28rpx;
 						}
-
 					}
-				}
 
-				.view-content-row-box {
-					flex: 1;
-					display: flex;
-					flex-direction: row;
-					overflow-y: scroll;
-					overflow-x: visible;
 
-					.view-content-row {
-						flex: 0 0 280rpx;
-						flex: 1;
-
+					.view-nr-box {
 						display: flex;
-						flex-direction: column;
-
+						overflow-x: auto;
 
 						.view-content-content {
 							width: 280rpx;
@@ -1694,9 +1709,7 @@
 							min-height: 392rpx;
 							padding-left: 16rpx;
 							padding-top: 16rpx;
-							border-bottom: 2rpx solid #D8D8D8;
-							border-right: 1rpx solid #D8D8D8;
-							border-left: 1rpx solid #D8D8D8;
+							border: 1rpx solid #D8D8D8;
 
 							.view-location-box {
 								width: 248rpx;
@@ -1723,49 +1736,15 @@
 								}
 							}
 						}
+					}
 
-						.view-content-content-yellow {
-							background: #FFFDF7;
-						}
+					.view-content-content-yellow {
+						background: #FFFDF7;
 					}
 				}
 
-
-
-			}
-		}
-
-		.view-button {
-			width: 750rpx;
-			height: 176rpx;
-			background: #FFFFFF;
-			box-shadow: 0rpx -1rpx 0rpx 0rpx #EBEBEB;
-			display: flex;
-			align-items: center;
-
-
-			.text-quanxuan {
-				font-weight: 500;
-				font-size: 28rpx;
-				color: #161C1F;
-				line-height: 28rpx;
-				margin-left: 10rpx;
 			}
 
-			.label-qqrspxx {
-				font-weight: 600;
-				font-size: 30rpx;
-				color: #FFFFFF;
-				line-height: 30rpx;
-				width: 370rpx;
-				height: 90rpx;
-				background: #FFC400;
-				border-radius: 52rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				margin-left: 8rpx;
-			}
 		}
 
 

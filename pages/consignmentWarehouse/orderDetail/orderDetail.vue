@@ -36,22 +36,28 @@
 					</view>
 				</view>
 				<template v-if="dataInfo?.orderKind==6001||dataInfo?.orderKind==7001">
-					<view class="center-style" style="margin-top: 20rpx;" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
-						<image class="image-ls" :src="item.itemImageUrl" mode="aspectFit"></image>
-						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="between-style">
-								<view class="product-name">{{ item.productName}}</view>
-								<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
-							</view>
-							<view class="between-style" style="margin-top: 20rpx;">
-								<view class="tag-text" v-if="item&&item.labelInfos">标签:{{ dealLabelInfos(item.labelInfos) }}</view>
-								<view class="quantity-text">数量:{{item?.quantity}}{{unit}}</view>
-							</view>
-							<view class="between-style" style="margin-top: 28rpx;">
-								<view class="price-text">¥{{item?.totalPrice}}</view>
-								<view v-if="item?.marginAmount>0" class="price-bzj">保证金：¥{{item?.marginAmount}}</view>
+					<view style="margin-top: 20rpx;" @click="goToProductDetail2(item)" v-for="(item,index) in dataInfo?.cartOrderItemVOList">
+						<view class="center-style">
+							<image class="image-ls2" :src="item.itemImageUrl" mode="aspectFit"></image>
+							<view style="display: flex; flex-direction: column; flex: 1;">
+								<view class="between-style">
+									<view class="product-name">{{ item.productName}}</view>
+									<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/mine/extend-light-grey.png"></image>
+								</view>
+								<view class="between-style" style="margin-top: 20rpx;">
+									<view class="tag-text" v-if="item&&item.labelInfos">标签:{{ dealLabelInfos(item.labelInfos) }}</view>
+									<view class="quantity-text">数量:{{item?.quantity}}{{unit}}</view>
+								</view>
 							</view>
 						</view>
+						<view class="between-style" style="margin-top: 12rpx;">
+							<view class="price-text">¥{{item?.totalPrice}}</view>
+							<view class="center-style">
+								<view v-if="item?.marginAmount>0" class="quantity-text" style="margin-right: 16rpx;">保证金:¥{{item?.marginAmount}}</view>
+								<view class="price-dj">单价:¥{{item?.unitPrice}}</view>
+							</view>
+						</view>
+						<view style="border: 1rpx solid #F3F3F3; margin: 24rpx 0 20rpx;"></view>
 					</view>
 				</template>
 				<view class="text-gmghbq">商品详情</view>
@@ -388,7 +394,7 @@
 			url = `/pages/publish/goodsDetail/index?id=${publishId}`
 		}
 		if ([2, 3, 4, 10].includes(orderStatus)) {
-			url +=`&orderTotalPrice=${totalPrice}&orderTotalCount=${quantity}`
+			url += `&orderTotalPrice=${totalPrice}&orderTotalCount=${quantity}`
 			url += `&orderCode=${orderCode}`
 		}
 		uni.navigateTo({ url })
@@ -564,6 +570,14 @@
 					margin-right: 16rpx;
 				}
 
+				.image-ls2 {
+					width: 90rpx;
+					height: 90rpx;
+					border-radius: 12rpx;
+					// border: 1rpx solid;
+					margin-right: 16rpx;
+				}
+
 				.nickname-text {
 					font-weight: 400;
 					font-size: 28rpx;
@@ -612,6 +626,14 @@
 					color: #2C2E3A;
 					line-height: 26rpx;
 				}
+
+				.price-dj {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #FF5500;
+					line-height: 24rpx;
+				}
+
 
 				.deposit-text {
 					font-weight: 400;

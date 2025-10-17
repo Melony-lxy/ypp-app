@@ -1,7 +1,7 @@
 <template>
 	<view class="view-lottery">
 		<image class="image-back" @click="backClick" src="/static/images/lottery/back.png" />
-		<image class="image-share" @click="toInviteShare" src="/static/images/lottery/share.png" />
+		<image class="image-share" @click="shareRef.open()" src="/static/images/lottery/share.png" />
 		<view class="view-up">
 			<view class="vew-up-up">
 				<image class="image-0-yuane" src="/static/images/lottery/0-yuan-cdj.png" />
@@ -83,7 +83,7 @@
 				<view class="view-yqhy">
 					<image class="image-yqhydjf" src="/static/images/lottery/yqhydjf.png" />
 					<view class="view-jfrs">已有<text>{{count}}</text>人免费获得了<text>{{point}}</text>积分</view>
-					<view class="label-ljyq" @click="toInviteShare">立即邀请</view>
+					<view class="label-ljyq" @click="shareRef.open()">立即邀请</view>
 				</view>
 				<view class="view-lszj">
 					<view class="center-style" style="margin-top: 24rpx; margin-bottom: 32rpx;">
@@ -196,6 +196,22 @@
 				</view>
 			</view>
 		</uni-popup>
+		<uni-popup type="bottom" :safe-area="false" ref="shareRef">
+			<view class="view-share">
+				<view class="view-fxz">分享至</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="shareRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge" @click="shareWechat('WXSceneSession')">
+						<image class="image-pyq" src="/static/images/share/wechat_lt.png"></image>
+						微信好友
+					</view>
+					<view class="view-ge" @click="shareWechat('WXSceneTimeline')">
+						<image class="image-pyq" src="/static/images/share/wechat_pyq.png"></image>
+						朋友圈
+					</view>
+				</view>
+			</view>
+		</uni-popup>
 		<operatePoints v-if="ifInvitePoint" @close="ifInvitePoint=false" />
 	</view>
 </template>
@@ -209,6 +225,7 @@
 	import store from '@/store';
 
 	const userId = computed(() => store.state.user.userId);
+	const inviterCode2 = computed(() => store.state.user.inviterCode2);
 
 	const activityPrizeRecordList = ref([]);
 	const ifShowMore = ref(false);
@@ -384,11 +401,26 @@
 			url: '/pages/member/myAward/myAward'
 		});
 	};
-	const toInviteShare = () => {
-		uni.navigateTo({
-			url: `/pages/member/invite/index?source=${source.value}`
+
+	const shareRef = ref(null);
+	const shareWechat = (shareType) => {
+		let url = `https://www.yipinpin.com/#/pages/lottery/lottery?inviteCode=${inviterCode2.value}&source=${source.value}`;
+		uni.share({
+			provider: "weixin",
+			scene: shareType,
+			type: 0,
+			href: url,
+			title: '抽奖活动',
+			summary: ifCurrent.value ? currentActivity.value.awardName : nextActivity.value.awardName,
+			imageUrl: ifCurrent.value ? currentActivity.value.awardImage : nextActivity.value.awardImage,
+			success: function(res) {
+				console.log("success:" + JSON.stringify(res));
+			},
+			fail: function(err) {
+				console.log("fail:" + JSON.stringify(err));
+			}
 		});
-	};
+	}
 
 	const clickBet = async () => {
 		try {
@@ -1290,6 +1322,53 @@
 			}
 		}
 
+		.view-share {
+			width: 100vw;
+			height: 358rpx;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			position: relative;
 
+			.view-fxz {
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 32rpx;
+				display: flex;
+				// align-items: center;
+				justify-content: center;
+				padding: 32rpx 0;
+			}
+
+			.image-close {
+				width: 34rpx;
+				height: 34rpx;
+				position: absolute;
+				right: 24rpx;
+				top: 34rpx;
+			}
+
+			.view-ge-list {
+				display: flex;
+				flex-wrap: wrap;
+
+				.view-ge {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					margin: 0 40rpx;
+				}
+
+				.image-pyq {
+					width: 100rpx;
+					height: 100rpx;
+					margin-bottom: 18rpx;
+				}
+			}
+		}
 	}
 </style>

@@ -13,7 +13,23 @@
 								<view class="text-jf">{{item.description}}<text>积分+{{item.point}}</text></view>
 							</view>
 						</view>
-						<label class="label-qyq" :style="`opacity: ${item.complete ? 0.3 : 1}`" @click="clickJump(item.url,item.remark)">{{item.buttonName}}</label>
+						<label class="label-qyq" :style="`opacity: ${item.complete ? 0.3 : 1}`" @click="clickJump(item.url,item.remark,item.shareInfo||'')">{{item.buttonName}}</label>
+					</view>
+				</view>
+			</view>
+		</uni-popup>
+		<uni-popup type="bottom" :safe-area="false" ref="shareRef">
+			<view class="view-share">
+				<view class="view-fxz">分享至</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="shareRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge" @click="shareWechat('WXSceneSession')">
+						<image class="image-pyq" src="/static/images/share/wechat_lt.png"></image>
+						微信好友
+					</view>
+					<view class="view-ge" @click="shareWechat('WXSceneTimeline')">
+						<image class="image-pyq" src="/static/images/share/wechat_pyq.png"></image>
+						朋友圈
 					</view>
 				</view>
 			</view>
@@ -29,20 +45,51 @@
 	const invitePointRef = ref(null);
 	const activityTaskList = ref([]);
 
+	const shareInfo = ref({});
+	const urlJump = ref('');
+
 	const emit = defineEmits(['close']);
 
-	const clickJump = (url, remark) => {
+	const clickJump = (url, remark, _shareInfo) => {
 		if (remark === 'navigateTo') {
 			uni.navigateTo({
 				url
 			});
+			invitePointRef.value.close();
 		} else if (remark === 'switchTab') {
 			uni.switchTab({
 				url
 			});
+			invitePointRef.value.close();
+		} else if (remark === 'wx') {
+			shareInfo.value = _shareInfo;
+			urlJump.value = url;
+			shareRef.value.open();
 		}
-		invitePointRef.value.close();
 	};
+
+	const shareRef = ref(null);
+	const shareWechat = (shareType) => {
+		let url = urlJump.value;
+		uni.share({
+			provider: "weixin",
+			scene: shareType,
+			type: 0,
+			href: url,
+			title: shareInfo.value.title,
+			summary: shareInfo.value.summary,
+			imageUrl: shareInfo.value.imageUrl,
+			success: function(res) {
+				console.log("success:" + JSON.stringify(res));
+				invitePointRef.value.close();
+			},
+			fail: function(err) {
+				console.log("fail:" + JSON.stringify(err));
+				invitePointRef.value.close();
+			}
+		});
+	}
+
 
 
 	const changePop = (e) => {
@@ -163,6 +210,55 @@
 					color: #FFFFFF;
 					line-height: 28rpx;
 				}
+			}
+		}
+	}
+
+	.view-share {
+		width: 100vw;
+		height: 358rpx;
+		background: #FFFFFF;
+		border-radius: 20rpx 20rpx 0rpx 0rpx;
+		position: relative;
+
+		.view-fxz {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			display: flex;
+			// align-items: center;
+			justify-content: center;
+			padding: 32rpx 0;
+		}
+
+		.image-close {
+			width: 34rpx;
+			height: 34rpx;
+			position: absolute;
+			right: 24rpx;
+			top: 34rpx;
+		}
+
+		.view-ge-list {
+			display: flex;
+			flex-wrap: wrap;
+
+			.view-ge {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				margin: 0 40rpx;
+			}
+
+			.image-pyq {
+				width: 100rpx;
+				height: 100rpx;
+				margin-bottom: 18rpx;
 			}
 		}
 	}
