@@ -92,6 +92,7 @@
 						</view>
 						<view class="right-info">
 							<view class="title">{{ item.purchaseOrderInfoVO.productName }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="item[idefOrderInfoVO(item.orderSource)].labelInfos">{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
 							<view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">{{ item.purchaseOrderInfoVO.descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ item.purchaseOrderInfoVO.totalPrice}}</text>
 							</view>

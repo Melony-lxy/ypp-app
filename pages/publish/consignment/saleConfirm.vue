@@ -83,7 +83,7 @@
 			<view class="view-ppbf" v-if="currentTabIndex==1&&Number(publishQuantity)>0&&Number(orderQuantity)>0">
 				<view class="center-style">
 					<image class="image-yh" src="/static/images/consignmentWarehouse/yihuo.png"></image>
-					<view class="text-fbb">另外{{publishQuantity}}对试试直接发布藏品吧～</view>
+					<view class="text-fbb">另外{{publishQuantity}}{{unit}}试试直接发布藏品吧～</view>
 				</view>
 				<view class="text-gjptgz">
 					根据平台规则，您的限价单({{limitPrice}}元)需优先与符合条件的现有发布完成交易后，方可发布藏品。
