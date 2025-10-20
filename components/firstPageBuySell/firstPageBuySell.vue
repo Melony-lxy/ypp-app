@@ -228,7 +228,7 @@
 				if (!data || data.length == 0) return
 				let leftHeight = Number(data[0].height);
 				let rightHeight = Number(data[1].height);
-				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 150 : leftHeight + 150 })
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 100 : leftHeight + 100 })
 			})
 			.exec();
 

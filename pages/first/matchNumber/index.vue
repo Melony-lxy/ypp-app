@@ -186,9 +186,7 @@
 				banknoteNumberGroupVoList.value[currentIndex.value].rateName = rateName.value;
 			})
 		} else {
-			loongTemplateGetPrice({ strList: 'J013459001, J013457101, J012457201', rateId: rateId.value ? rateId.value : '6999f6792e3143af938010bf7c8fb159', crownType: '1' }, productCategoryId.value).then(res => {
-				console.log("res: " + JSON.stringify(res));
-			})
+			pagingMatch.value.reload();
 		}
 
 	}
@@ -197,6 +195,9 @@
 	const queryList = async (pageNo, pageSize) => {
 		try {
 			let res;
+			if (rateId.value) {
+				searchForm.value.rateId = rateId.value;
+			}
 			if (fromType.value == 1) {
 				res = await matchNumber({ pageNum: pageNo, pageSize: pageSize }, searchForm.value, ifLogin.value, productCategoryId.value);
 			} else {
