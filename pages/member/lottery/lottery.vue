@@ -1,7 +1,7 @@
 <template>
 	<view class="view-lottery">
 		<image class="image-back" @click="backClick" src="/static/images/lottery/back.png" />
-		<image class="image-share" @click="toInviteShare" src="/static/images/lottery/share.png" />
+		<image class="image-share" @click="shareRef.open()" src="/static/images/lottery/share.png" />
 		<view class="view-up">
 			<view class="vew-up-up">
 				<image class="image-0-yuane" src="/static/images/lottery/0-yuan-cdj.png" />
@@ -16,13 +16,13 @@
 					</view>
 				</view>
 				<view class="view-gift">
-					<view class="view-djs center-style" v-if="ifCurrent">
+					<view class="view-djs center-style">
 						<view class="text-djs-tip">参与截止倒计时&nbsp;</view>
 						<uni-countdown :day="countdownVo?.d" :hour="countdownVo?.h" :minute="countdownVo?.m" :second="countdownVo?.s"></uni-countdown>
 					</view>
-					<view class="view-djs center-style" v-else>
+					<!-- <view class="view-djs center-style" v-else>
 						<view class="text-djs-tip">本期抽奖已结束</view>
-					</view>
+					</view> -->
 					<template v-if="ifCurrent">
 						<image class="image-award" :src="currentActivity?.awardImage" mode="aspectFit" />
 						<view class="text-award-name">{{currentActivity?.awardName}}</view>
@@ -35,16 +35,25 @@
 						</view>
 					</template>
 					<template v-else>
-						<image class="image-award expired" :src="nextActivity?.awardImage" mode="aspectFit" />
+						<!-- <image class="image-award expired" :src="nextActivity?.awardImage" mode="aspectFit" />
 						<view class="text-award-name expired">{{nextActivity?.awardName}}</view>
 						<view class="view-xccj">
 							<text>下次抽奖时间</text>
 							<text>{{nextActivity?.beginTime}}</text>
+						</view> -->
+						<image class="image-award" :src="nextActivity?.awardImage" mode="aspectFit" />
+						<view class="text-award-name">{{nextActivity?.awardName}}</view>
+						<view class="view-scj">市场价: ¥{{nextActivity?.marketPrice}}</view>
+						<view class="view-jdt-big">
+							<view class="view-jdt-little" :style="{width: nextActivity?.percent}"></view>
+						</view>
+						<view class="view-bqjd">
+							本期进度{{nextActivity?.currentCount}}/{{nextActivity?.targetCount}}
 						</view>
 					</template>
 				</view>
-				<image v-if="ifCurrent" class="image-dwcdj" src="/static/images/lottery/click-me.gif" mode="widthFix" @click="clickChou" />
-				<image v-else class="image-zdcdj" src="/static/images/lottery/zdcdj.png" mode="widthFix" />
+				<image class="image-dwcdj" src="/static/images/lottery/click-me.gif" mode="widthFix" @click="clickChou" />
+				<!-- <image v-else class="image-zdcdj" src="/static/images/lottery/zdcdj.png" mode="widthFix" /> -->
 			</view>
 			<view class="view-up-xia">
 				<view class="view-wdcjm">
@@ -74,7 +83,7 @@
 				<view class="view-yqhy">
 					<image class="image-yqhydjf" src="/static/images/lottery/yqhydjf.png" />
 					<view class="view-jfrs">已有<text>{{count}}</text>人免费获得了<text>{{point}}</text>积分</view>
-					<view class="label-ljyq" @click="toInviteShare">立即邀请</view>
+					<view class="label-ljyq" @click="shareRef.open()">立即邀请</view>
 				</view>
 				<view class="view-lszj">
 					<view class="center-style" style="margin-top: 24rpx; margin-bottom: 32rpx;">
@@ -179,10 +188,26 @@
 						<image :src="`/static/images/consignmentWarehouse/add${Number(betPoints)>=Number(totalPoint)?'-none':''}.png`" @click="clickAdd(item)"></image>
 					</view>
 					<view class="text-3">您当前剩余{{totalPoint}}积分 <text @click="clickAllIn">全部投入</text></view>
-					<label class="label-ljtz" :style="{opacity: (Number(betPoints) === 0||!ifCurrent) ? 0.5 : 1}" @click="clickBet">立即投注</label>
+					<label class="label-ljtz" :style="{opacity: (Number(betPoints) === 0) ? 0.5 : 1}" @click="clickBet">立即投注</label>
 					<view class="center-style" style="margin-top: 32rpx;" @click="clickZjf">
 						<view class="text-zjf">赚积分</view>
 						<image class="image-zjf" src="/static/images/head/brown_kuozhan.png" />
+					</view>
+				</view>
+			</view>
+		</uni-popup>
+		<uni-popup type="bottom" :safe-area="false" ref="shareRef">
+			<view class="view-share">
+				<view class="view-fxz">分享至</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="shareRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge" @click="shareWechat('WXSceneSession')">
+						<image class="image-pyq" src="/static/images/share/wechat_lt.png"></image>
+						微信好友
+					</view>
+					<view class="view-ge" @click="shareWechat('WXSceneTimeline')">
+						<image class="image-pyq" src="/static/images/share/wechat_pyq.png"></image>
+						朋友圈
 					</view>
 				</view>
 			</view>
@@ -200,6 +225,7 @@
 	import store from '@/store';
 
 	const userId = computed(() => store.state.user.userId);
+	const inviterCode2 = computed(() => store.state.user.inviterCode2);
 
 	const activityPrizeRecordList = ref([]);
 	const ifShowMore = ref(false);
@@ -218,7 +244,7 @@
 	const ifSendLotteryCode = ref(false);
 	const betPoints = ref(0);
 	const happy = ref(false);
-	const hasCheckIn = ref(false);
+	const activityId = ref('');
 
 	const cjmRef = ref(null);
 	const sendCodeRef = ref(null);
@@ -288,41 +314,46 @@
 			currentActivity.value = data.currentActivity;
 			nextActivity.value = data.nextActivity;
 			nowTimestamp.value = data.timestamp;
+
 			ifCurrent.value = !currentActivity.value.open;
-			currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
-			countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
+
+			if (ifCurrent.value) {
+				activityId.value = currentActivity.value.id;
+				currentActivity.value.percent = (currentActivity.value.currentCount / currentActivity.value.targetCount) * 100 + '%';
+				countdownVo.value = diffTime(nowTimestamp.value * 1000, currentActivity.value.endTimestamp * 1000);
+			} else {
+				activityId.value = nextActivity.value.id;
+				nextActivity.value.percent = (nextActivity.value.currentCount / nextActivity.value.targetCount) * 100 + '%';
+				countdownVo.value = diffTime(nowTimestamp.value * 1000, nextActivity.value.endTimestamp * 1000);
+			}
 
 			const activityPrizeRecord = data.activityPrizeRecord || null;
 			happy.value = activityPrizeRecord?.userId == userId.value;
-
 			let tishiFlag = uni.getStorageSync('open_zhongjaing_tishi' + '_' + currentActivity.value.id);
 			if (happy.value && !tishiFlag) {
 				winPrizeRef.value.open();
 			}
 
-			sendLotteryCode({ activityId: currentActivity.value.id }).then(res => {
+			sendLotteryCode({ activityId: activityId.value }).then(res => {
 				ifSendLotteryCode.value = res.data;
 				if (ifSendLotteryCode.value) {
 					sendCodeRef.value.open();
 				}
 			});
-			myLotteryCode({ activityId: currentActivity.value.id }).then(res => {
+			myLotteryCode({ activityId: activityId.value }).then(res => {
 				lotteryCodeList.value = res.data.lotteryCodeList;
 				lotteryCodeCount.value = res.data.lotteryCodeList.length;
 				rate.value = res.data.rate;
 			});
-			invitedUserStatistic(currentActivity.value.id).then(res => {
+			invitedUserStatistic(activityId.value).then(res => {
 				count.value = res.data.count;
 				point.value = res.data.point;
 			});
-			toWager({ activityId: currentActivity.value.id }).then(res => {
+			toWager({ activityId: activityId.value }).then(res => {
 				totalPoint.value = res.data.totalPoint;
 				wager.value = res.data.wager;
 			});
-			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
-				hasCheckIn.value = res.data.hasCheckIn;
-			})
-			last10Wagers(currentActivity.value.id).then(res => {
+			last10Wagers(activityId.value).then(res => {
 				const data = res.data || [];
 				data?.forEach(p => {
 					if (p.userInfo?.userName) {
@@ -362,12 +393,7 @@
 	};
 	const clickRanks = () => {
 		uni.navigateTo({
-			url: `/pages/member/rankingList/rankingList?activityId=${currentActivity.value?.id}`
-		});
-	};
-	const clickCheckIn = () => {
-		uni.navigateTo({
-			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
+			url: `/pages/member/rankingList/rankingList?activityId=${activityId.value}`
 		});
 	};
 	const clickAwards = () => {
@@ -375,18 +401,33 @@
 			url: '/pages/member/myAward/myAward'
 		});
 	};
-	const toInviteShare = () => {
-		uni.navigateTo({
-			url: `/pages/member/invite/index?source=${source.value}`
+
+	const shareRef = ref(null);
+	const shareWechat = (shareType) => {
+		let url = `https://www.yipinpin.com/#/pages/lottery/lottery?inviteCode=${inviterCode2.value}&source=${source.value}`;
+		uni.share({
+			provider: "weixin",
+			scene: shareType,
+			type: 0,
+			href: url,
+			title: '抽奖活动',
+			summary: ifCurrent.value ? currentActivity.value.awardName : nextActivity.value.awardName,
+			imageUrl: ifCurrent.value ? currentActivity.value.awardImage : nextActivity.value.awardImage,
+			success: function(res) {
+				console.log("success:" + JSON.stringify(res));
+			},
+			fail: function(err) {
+				console.log("fail:" + JSON.stringify(err));
+			}
 		});
-	};
+	}
 
 	const clickBet = async () => {
 		try {
-			if (Number(betPoints.value) === 0 || !ifCurrent.value) return
+			if (Number(betPoints.value) === 0) return
 			uni.showLoading({});
 			manyPointRef.value.close();
-			const res = await activityBet({ activityId: currentActivity.value.id, point: betPoints.value });
+			const res = await activityBet({ activityId: activityId.value, point: betPoints.value });
 			if (res.code == 200) {
 				betPoints.value = 0;
 				dealInit();
@@ -1281,6 +1322,53 @@
 			}
 		}
 
+		.view-share {
+			width: 100vw;
+			height: 358rpx;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			position: relative;
 
+			.view-fxz {
+				font-weight: 600;
+				font-size: 32rpx;
+				color: #2C2E3A;
+				line-height: 32rpx;
+				display: flex;
+				// align-items: center;
+				justify-content: center;
+				padding: 32rpx 0;
+			}
+
+			.image-close {
+				width: 34rpx;
+				height: 34rpx;
+				position: absolute;
+				right: 24rpx;
+				top: 34rpx;
+			}
+
+			.view-ge-list {
+				display: flex;
+				flex-wrap: wrap;
+
+				.view-ge {
+					font-weight: 400;
+					font-size: 24rpx;
+					color: #2C2E3A;
+					line-height: 24rpx;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					margin: 0 40rpx;
+				}
+
+				.image-pyq {
+					width: 100rpx;
+					height: 100rpx;
+					margin-bottom: 18rpx;
+				}
+			}
+		}
 	}
 </style>

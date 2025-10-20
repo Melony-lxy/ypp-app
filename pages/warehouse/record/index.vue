@@ -20,7 +20,7 @@
 				</template>
 				<view class="foot1">
 					<view class="view-little" @click="cilckRecordDetail(item.id,item.opType)" :key="item.zp_index" :id="`zp-id-${item.zp_index}`" v-for="(item,index) in virtualList">
-						<image class="record-image" :src="item.imageUrls && item.imageUrls[0] ? item.imageUrls[0] : ''">
+						<image class="record-image" mode="aspectFit" :src="item.imageUrls && item.imageUrls[0] ? item.imageUrls[0] : ''">
 						</image>
 						<!-- <view>第：{{item.zp_index}}</view> -->
 						<view class="view-text">
@@ -251,6 +251,7 @@
 					height: 160rpx;
 					border-radius: 12rpx;
 					margin-left: 20rpx;
+					background: #FFF7DE;
 				}
 
 				.view-text {

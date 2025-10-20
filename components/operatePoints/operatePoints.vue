@@ -5,36 +5,31 @@
 				<image class="image-close" src="/static/images/lottery/white-close.png" @click="invitePointRef.close()" />
 				<view class="view-sh"></view>
 				<view class="view-x">
-					<view class="little-box" style="margin-top: -100rpx;">
+					<view v-for="(item,index) in activityTaskList" :key="index" class="little-box">
 						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/yaoqing.png" />
+							<image class="image-txhy" :src="item.image" />
 							<view>
-								<view class="text-yqhy">邀请好友一起玩</view>
-								<view class="text-jf">每邀请一位好友<text>积分+100</text></view>
+								<view class="text-yqhy">{{item.name}}</view>
+								<view class="text-jf">{{item.description}}<text>积分+{{item.point}}</text></view>
 							</view>
 						</view>
-						<label class="label-qyq" @click="toInviteShare">去邀请</label>
+						<label class="label-qyq" :style="`opacity: ${item.complete ? 0.3 : 1}`" @click="clickJump(item.url,item.remark,item.shareInfo||'')">{{item.buttonName}}</label>
 					</view>
-					<view class="little-box">
-						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/jiaoyi.png" />
-							<view>
-								<view class="text-yqhy">每日完成交易满20元</view>
-								<view class="text-jf">每日一次完成可得<text>积分+10</text></view>
-							</view>
-						</view>
-						<label class="label-qyq" @click="clickJumpFirst">去完成</label>
+				</view>
+			</view>
+		</uni-popup>
+		<uni-popup type="bottom" :safe-area="false" ref="shareRef">
+			<view class="view-share">
+				<view class="view-fxz">分享至</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="shareRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge" @click="shareWechat('WXSceneSession')">
+						<image class="image-pyq" src="/static/images/share/wechat_lt.png"></image>
+						微信好友
 					</view>
-					<view class="little-box">
-						<view class="center-style">
-							<image class="image-txhy" src="/static/images/lottery/qiandao.png" />
-							<view>
-								<view class="text-yqhy">每日签到</view>
-								<view class="text-jf">完成签到可得<text>积分+5</text></view>
-							</view>
-						</view>
-						<label class="label-qyq" v-if="!hasCheckIn" @click="clickCheckIn">去签到</label>
-						<label class="label-qyq" v-else style="opacity: 0.3;" @click="clickCheckIn">已签到</label>
+					<view class="view-ge" @click="shareWechat('WXSceneTimeline')">
+						<image class="image-pyq" src="/static/images/share/wechat_pyq.png"></image>
+						朋友圈
 					</view>
 				</view>
 			</view>
@@ -45,58 +40,71 @@
 <script setup>
 	import { ref, onMounted } from 'vue';
 	import { onLoad, onShow } from "@dcloudio/uni-app";
-	import { activityPage, myCheckIn, taskToInvite } from '@/api/lottery/lottery.js';
+	import { taskList } from '@/api/lottery/lottery.js';
 
-	const currentActivity = ref(null);
-	const hasCheckIn = ref(false);
-	const source = ref('');
 	const invitePointRef = ref(null);
+	const activityTaskList = ref([]);
+
+	const shareInfo = ref({});
+	const urlJump = ref('');
 
 	const emit = defineEmits(['close']);
 
-	const clickCheckIn = () => {
-		if (!currentActivity.value) return
-		uni.navigateTo({
-			url: `/pages/member/checkIn/checkIn?activityId=${currentActivity.value?.id}`
+	const clickJump = (url, remark, _shareInfo) => {
+		if (remark === 'navigateTo') {
+			uni.navigateTo({
+				url
+			});
+			invitePointRef.value.close();
+		} else if (remark === 'switchTab') {
+			uni.switchTab({
+				url
+			});
+			invitePointRef.value.close();
+		} else if (remark === 'wx') {
+			shareInfo.value = _shareInfo;
+			urlJump.value = url;
+			shareRef.value.open();
+		}
+	};
+
+	const shareRef = ref(null);
+	const shareWechat = (shareType) => {
+		let url = urlJump.value;
+		uni.share({
+			provider: "weixin",
+			scene: shareType,
+			type: 0,
+			href: url,
+			title: shareInfo.value.title,
+			summary: shareInfo.value.summary,
+			imageUrl: shareInfo.value.imageUrl,
+			success: function(res) {
+				console.log("success:" + JSON.stringify(res));
+				invitePointRef.value.close();
+			},
+			fail: function(err) {
+				console.log("fail:" + JSON.stringify(err));
+				invitePointRef.value.close();
+			}
 		});
-		invitePointRef.value.close();
-	};
-	const toInviteShare = () => {
-		if (!source.value) return
-		uni.navigateTo({
-			url: `/pages/member/invite/index?source=${source.value}`
-		});
-	};
-	const clickJumpFirst = () => {
-		uni.switchTab({
-			url: '/pages/index'
-		})
-	};
+	}
+
+
 
 	const changePop = (e) => {
 		if (!e.show) {
 			emit('close');
 		}
-	}
-
-
-	const dealInit = () => {
-		taskToInvite().then(res => {
-			source.value = res.data?.source;
-		});
-		activityPage().then(res => {
-			const data = res.data;
-			currentActivity.value = data.currentActivity;
-			myCheckIn({ activityId: currentActivity.value.id }).then(res => {
-				hasCheckIn.value = res.data.hasCheckIn;
-			})
-		});
 	};
-	onLoad(() => {
-		dealInit();
-	});
+	const dealInit = () => {
+		taskList().then(res => {
+			console.log("res: " + JSON.stringify(res, null, 2));
+			activityTaskList.value = res.data?.activityTaskList || [];
+		})
+	};
 	onShow(() => {
-		// dealInit();
+		dealInit();
 	});
 	onMounted(() => {
 		invitePointRef.value.open();
@@ -159,6 +167,10 @@
 				justify-content: space-between;
 				padding: 0 16rpx;
 
+				&:first-child {
+					margin-top: -100rpx;
+				}
+
 				.image-txhy {
 					width: 100rpx;
 					height: 102rpx;
@@ -198,6 +210,55 @@
 					color: #FFFFFF;
 					line-height: 28rpx;
 				}
+			}
+		}
+	}
+
+	.view-share {
+		width: 100vw;
+		height: 358rpx;
+		background: #FFFFFF;
+		border-radius: 20rpx 20rpx 0rpx 0rpx;
+		position: relative;
+
+		.view-fxz {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			display: flex;
+			// align-items: center;
+			justify-content: center;
+			padding: 32rpx 0;
+		}
+
+		.image-close {
+			width: 34rpx;
+			height: 34rpx;
+			position: absolute;
+			right: 24rpx;
+			top: 34rpx;
+		}
+
+		.view-ge-list {
+			display: flex;
+			flex-wrap: wrap;
+
+			.view-ge {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				margin: 0 40rpx;
+			}
+
+			.image-pyq {
+				width: 100rpx;
+				height: 100rpx;
+				margin-bottom: 18rpx;
 			}
 		}
 	}

@@ -6,20 +6,23 @@
 			</template>
 			<view class="store-section">
 				<view class="header-info">
-					<image style="width: 48rpx; height: 48rpx;" @click="navigateBackHandle" src="/static/images/head/back_image.png"></image>
+					<image @click="navigateBackHandle" src="/static/images/head/back_image.png"></image>
 					<view class="title">{{ userId == otherUserId ? '我的店铺' : '他的店铺' }}</view>
-					<view style="width: 140rpx; text-align: right;">
-						<view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
-							<image class="img" src="/static/images/information/contact-2.png"></image>
-							私聊
-						</view>
-					</view>
+					<!-- <view class="text-ddd" @click="moreRef.open()">...</view> -->
 				</view>
 				<view class="user-info">
 					<view class="avatar-info">
 						<image class="avatar" :src="statisticsInfo.userAvatar || '/static/images/profile.png'"></image>
 						<view>
-							<view class="user-name">{{ statisticsInfo.nickName }}</view>
+							<view class="name-box">
+								<view class="user-name">{{ statisticsInfo.nickName }}</view>
+								<view style="width: 140rpx; text-align: right;">
+									<view class="contact" v-if="!chatId" @click="createChatEvent(otherUserId)">
+										<image class="img" src="/static/images/information/contact-2.png"></image>
+										私聊
+									</view>
+								</view>
+							</view>
 							<image class="icon-type" :src="(statisticsInfo.businessType == 0) ? '/static/images/information/personal.png' : '/static/images/information/enterprise.png'"></image>
 						</view>
 					</view>
@@ -42,12 +45,24 @@
 				</swiper-item>
 			</swiper>
 		</z-paging>
+		<uni-popup type="bottom" :safe-area="false" ref="moreRef">
+			<view class="view-more">
+				<view class="view-fxz">更多</view>
+				<image class="image-close" src="/static/images/head/close_grey.png" @click="moreRef.close()"></image>
+				<view class="view-ge-list">
+					<view class="view-ge">
+						<image class="image-pyq" src="/static/images/information/lahei.png"></image>
+						拉黑该用户
+					</view>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 <script setup>
 	import { onLoad } from '@dcloudio/uni-app'
 	import { ref, nextTick, computed } from 'vue'
-	import { statisticsOrderCountAndAmount } from '@/api/order/order.js'
+	import { statisticsOrderCountAndAmount, contactBlackAdd, contactBlackDelete, contactBlackList } from '@/api/order/order.js'
 	import myStoreWater from '@/components/myStoreWater/myStoreWater.vue';
 	import { getUserIdByChatId } from '@/api/publish/publish.js'
 	import { createChatEvent } from '@/utils/common.js'
@@ -131,6 +146,11 @@
 		})
 	}
 
+
+	const moreRef = ref(null);
+
+
+
 	const statisticsOrderCountAndAmountHandle = async (userId) => {
 		let params = { userId }
 		const res = await statisticsOrderCountAndAmount(params)
@@ -165,6 +185,10 @@
 		const systemInfo = uni.getSystemInfoSync();
 		screenWidth.value = systemInfo.screenWidth;
 		dealInit(e);
+		
+		// contactBlackList().then(res=>{
+		// 	console.log("res: " + JSON.stringify(res));
+		// })
 	})
 </script>
 <style scoped lang="scss">
@@ -186,10 +210,16 @@
 				position: relative;
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				padding: 0 28rpx;
+				justify-content: center;
 				height: 48rpx;
 				margin-bottom: 30rpx;
+
+				image {
+					width: 48rpx;
+					height: 48rpx;
+					position: absolute;
+					left: 28rpx;
+				}
 
 				.title {
 					font-weight: 500;
@@ -197,27 +227,14 @@
 					color: #2C2E3A;
 				}
 
-				.contact {
-					font-weight: 600;
-					font-size: 24rpx;
-					color: #fff;
-					height: 48rpx;
-					line-height: 48rpx;
-					background: #BF7D2B;
-					border-radius: 24rpx;
-					padding: 0 20rpx;
-					display: inline-block;
-
-					image {
-						width: 24rpx;
-						height: 24rpx;
-						display: inline-block;
-						vertical-align: middle;
-						margin-top: -6rpx;
-
-					}
-
+				.text-ddd {
+					font-size: 60rpx;
+					color: #2C2E3A;
+					position: absolute;
+					right: 28rpx;
+					top: -40rpx;
 				}
+
 			}
 
 			.user-info {
@@ -239,18 +256,45 @@
 						margin-right: 12rpx;
 					}
 
+
+					.icon-type {
+						width: 72rpx;
+						height: 34rpx;
+						margin-right: 6rpx;
+					}
+
+					.name-box {
+						display: flex;
+						align-items: center;
+						margin-bottom: 5rpx;
+					}
+
 					.user-name {
 						font-weight: 500;
 						font-size: 28rpx;
 						color: #2C2E3A;
-						margin-bottom: 12rpx;
 					}
 
-					.icon-type {
-						// display: block;
-						width: 72rpx;
-						height: 34rpx;
-						margin-right: 6rpx;
+
+					.contact {
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #fff;
+						height: 48rpx;
+						line-height: 48rpx;
+						background: #BF7D2B;
+						border-radius: 24rpx;
+						padding: 0 20rpx;
+						display: inline-block;
+
+						image {
+							width: 24rpx;
+							height: 24rpx;
+							display: inline-block;
+							vertical-align: middle;
+							margin-top: -6rpx;
+						}
+
 					}
 				}
 
@@ -321,6 +365,54 @@
 			overflow: hidden;
 			background: #F8F8F8;
 		}
+	}
 
+	.view-more {
+		width: 100vw;
+		height: 358rpx;
+		background: #FFFFFF;
+		border-radius: 20rpx 20rpx 0rpx 0rpx;
+		position: relative;
+
+		.view-fxz {
+			font-weight: 600;
+			font-size: 32rpx;
+			color: #2C2E3A;
+			line-height: 32rpx;
+			display: flex;
+			// align-items: center;
+			justify-content: center;
+			padding: 32rpx 0;
+		}
+
+		.image-close {
+			width: 34rpx;
+			height: 34rpx;
+			position: absolute;
+			right: 24rpx;
+			top: 34rpx;
+		}
+
+		.view-ge-list {
+			display: flex;
+			flex-wrap: wrap;
+
+			.view-ge {
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #2C2E3A;
+				line-height: 24rpx;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				margin: 0 40rpx;
+			}
+
+			.image-pyq {
+				width: 100rpx;
+				height: 100rpx;
+				margin-bottom: 18rpx;
+			}
+		}
 	}
 </style>

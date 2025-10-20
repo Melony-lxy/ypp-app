@@ -3,7 +3,6 @@
 		<view class="view-head">
 			<image @click="backClick" class="image-head" src="/static/images/head/back_image.png"></image>
 			<view class="text-th">签到有礼</view>
-			<view class="view-jf">{{totalPoint}}<text>积分</text></view>
 			<label class="label-qd" v-if="!hasCheckIn" @click="dealPostCheck">立即签到</label>
 			<label class="label-qd" v-else style="opacity: 0.3;">今日已签到</label>
 		</view>

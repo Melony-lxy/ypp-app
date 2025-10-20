@@ -117,6 +117,17 @@
 							</view>
 						</view>
 					</block>
+					<block v-if="[5,6,7,9].includes(item[idefOrderInfoVO(item.orderSource)].orderStatus)&&['005', '006'].includes(item.orderSource)">
+						<view class="time-row" style="padding-top: 0;">
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
+						</view>
+					</block>
 					<!-- 待支付 -->
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
 						<view class="time-row">
@@ -127,17 +138,16 @@
 								</view>
 								<text v-else class="time">支付已超时</text>
 							</view>
-							<view>
-								<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
-								<button v-if="item.orderSource!=='004'" class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
-								<button @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
-							</view>
+						</view>
+						<view class="action-row">
+							<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
+							<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
+							<button v-if="currentTabStatus!=11" @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
 						</view>
 					</block>
 					<!-- 售后中 -->
 					<block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
 						<view class="action-row">
-
 							<!-- 等待卖家处理 -->
 							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
 								<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
@@ -181,43 +191,41 @@
 							</block>
 						</view>
 					</block>
-
-					<block v-if="[5,6,7,9].includes(item[idefOrderInfoVO(item.orderSource)].orderStatus)&&['005', '006'].includes(item.orderSource)">
-						<view class="time-row" style="padding-top: 0;">
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
-						</view>
-					</block>
 					<!-- 待卖家支付保证金 11-->
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 						<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 						<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
+						<template v-if="['002', '003', '004'].includes(item.orderSource)">
+							<view class="time-row" style="padding-top: 0;">
+								<view class="time">
+									保证金支付剩余时间:
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+									<text v-else>已超时</text>
+								</view>
+							</view>
+						</template>
 
-						<!-- 冷静期 15min -->
-						<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
-							<view class="time spe">
-								待支付保证金开始时间:
-								<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" @timeup="timeup" />
+						<template v-else>
+							<!-- 冷静期 15min -->
+							<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
+								<view class="time spe">
+									待支付保证金开始时间:
+									<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" @timeup="timeup" />
+								</view>
+								<view>
+								</view>
 							</view>
-							<view>
-							</view>
-						</view>
-						<view class="time-row" style="padding-top: 0;" v-else>
-							<view class="time">
-								支付剩余时间:
-								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
+							<view class="time-row" style="padding-top: 0;" v-else>
+								<view class="time">
+									保证金支付剩余时间:
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
 
-								<text v-else>已超时</text>
+									<text v-else>已超时</text>
+								</view>
+								<view>
+								</view>
 							</view>
-							<view>
-							</view>
-						</view>
-
+						</template>
 						<view class="action-row">
 							<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消订单</button>
 							<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
@@ -348,10 +356,15 @@
 		<custom-confirm ref="currentCargoDom" title="提醒发货" confirmText="好的" :showCancelBtn="false" @sumitEvent="currentCargoDom.close()">
 			当前商品为预售，商家最晚与{{ _sentExpireTime }}发货，请您耐心等待。
 		</custom-confirm>
+
+		<!-- 实名认证pop -->
+		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
+			<view style="text-align: center;">为确保您的退款顺利进行并保障合法权益，请先完成实名认证。</view>
+		</custom-confirm>
 	</view>
 </template>
 <script setup>
-	import { ref, nextTick } from "vue";
+	import { ref, nextTick, computed } from "vue";
 	import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
 	import { platformIntervention, urgShipAfterSaleItems } from '@/api/order/order.js'
 	import moment from 'moment'
@@ -362,12 +375,25 @@
 	import EditPrice from '../components/EditPrice.vue'
 	import { saveBargainOrder, urgSentItem } from '/api/order/order.js'
 	import PayPop from '@/components/payPop/PayPop.vue'
-	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl, dealLabelInfos } from '@/utils/common.js'
+	import { diffTime, createChatEvent, getPublishPackageItemDTOList, getUnitByNumType, getMoneyImgUrl, dealLabelInfos, goToNameAuth } from '@/utils/common.js'
 	import { getCurrentInstance } from 'vue'
 	const { proxy } = getCurrentInstance()
 	const isShowLoaing = ref(true)
 	const dataList = ref([])
 	const paging = ref(null)
+
+	import store from '@/store'
+	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
+
+	// BARGAIN("001", "议价订单"),
+	// PACKAGE("002", "打包发布订单"),
+	// COMMON("003", "普通发布订单"),
+	// PURCHASE("004", "求购订单"),
+	// GRAIL_PURCHASE("005", "大盘求购"),
+	// GRAIL_PUBLISH("006", "大盘出售"),
+	// STORAGE_PURCHASE("007", "寄存仓库求购"),
+	// STORAGE_PUBLISH("008", "寄存仓库出售"),
+
 	/**
 	 * 买家 订单状态
 	 * 【1-待支付】、【2-待收货】 、【3-待签收】、【4-交易成功】、【9-异常】、【99-售后】、【11-待卖家支付保证金】
@@ -455,7 +481,7 @@
 	}
 
 	const idefOrderInfoVO = (orderSource) => orderInfo_map[orderSource]
-	
+
 	const editPriceDom = ref(null)
 	//编辑价格
 	const editPriceEvent = (row) => {
@@ -645,6 +671,10 @@
 	const selectAfterSalesDom = ref(null)
 	//isUpdate是否更新售后，只显示仅退款，仅退款中与商家协商一致有更新售后
 	const applyAfterSales = (orderSource, item, isUpdate = false) => {
+		if (!isAuthenticationBank.value) {
+			authPopDom.value.open()
+			return
+		}
 		isShowAfterSales.value = true
 		nextTick(() => {
 			selectAfterSalesDom.value.openPop({ ...item, orderSource }, isUpdate)
@@ -661,6 +691,8 @@
 		isShowAfterSales.value = false
 		paging.value.reload()
 	}
+
+	const authPopDom = ref(null)
 
 	//平台介入
 	const platformInterventionHandle = async (_o) => {
@@ -1098,7 +1130,7 @@
 
 			.time {
 				color: #bf7d2b;
-				font-size: 24rpx;
+				font-size: 28rpx;
 				padding-left: 26rpx;
 				background: url('/static/images/order/clock.png') no-repeat left center;
 				background-size: 24rpx 24rpx;

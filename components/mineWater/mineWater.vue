@@ -1,48 +1,51 @@
 <template>
 	<view>
-		<z-paging class="view-page" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" back-to-top-img="/static/images/mine/up-to-top.png" :auto-show-back-to-top="true" :loading-more-enabled="!ifLoaded" :scrollable="scrollable" @query="queryList" v-model="virtualList">
+		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" :to-bottom-loading-more-enabled="false" :scrollable="false" @query="queryList" v-model="virtualList" @contentHeightChanged="contentHeightChangedMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
 			<view class="view-pb-cs">
 				<view class="view-left-right-bx" :key="indexPb" :id="`pbId${indexPb}`" v-for="(columnList,indexPb) in bigColumnList">
-					<view v-for="(item,index) in columnList" :key="index" class="view-sp-box" @click="goToProductDetail(item.id)">
-						<view class="view-image-cj">
-							<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
+					<view v-for="(item,index) in columnList" :key="index" @click="goToProductDetail(item.id)">
+						<view class="view-sp-box" v-if="item&&item.image">
+							<view class="view-image-cj">
+								<image class="image-sp-ge" :src="item.image" mode="widthFix" @load="loadMethod" />
+							</view>
+							<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
+							<view class="text-box" v-if="props.selfTabIndex == 0">
+								<view class="text-productname">{{ item.productName }}</view>
+								<view class="guarantee-row">
+									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+									<view class="text-desc">{{ item.descriptionDetails }}</view>
+								</view>
+								<view class="detail-row">
+									<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
+									<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
+								</view>
+								<view class="price-total-row">
+									<text class="text-yang">¥</text>
+									<text>{{ item.totalSellingPrice }}</text>
+								</view>
+							</view>
+							<view class="text-box" v-if="props.selfTabIndex == 1">
+								<view class="text-productname">{{ item.productName }}</view>
+								<view class="guarantee-row">
+									<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
+									<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
+									<view class="text-desc">{{ item.descriptionDetails }}</view>
+								</view>
+								<view class="detail-row">
+									<text>单价:{{ item.transactionUnitPrice }}</text>
+									<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
+								</view>
+								<view class="price-total-row">
+									<text class="text-yang">¥</text>
+									<text>{{ item.totalPrice }}</text>
+								</view>
+							</view>
 						</view>
-						<view class="chao-mark" v-if="item.identifyType">{{ map_identifyType[item.identifyType] }}</view>
-						<view class="text-box" v-if="props.selfTabIndex == 0">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
-							</view>
-							<view class="detail-row">
-								<text>单价:{{ (item.totalSellingPrice/item.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-								<text>{{ item.souvenirCoinNumber }}{{ item.unit ? item.unit : '张' }}</text>
-							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalSellingPrice }}</text>
-							</view>
-						</view>
-						<view class="text-box" v-if="props.selfTabIndex == 1">
-							<view class="text-productname">{{ item.productName }}</view>
-							<view class="guarantee-row">
-								<image v-if="item.needTradeMargin" class="zan-icon" src="/static/images/information/bzj.png" mode="heightFix"></image>
-								<image v-if="item.transactionMode" class="zan-icon" src="/static/images/information/dbjy.png" mode="heightFix"></image>
-								<view class="text-desc">{{ item.descriptionDetails }}</view>
-							</view>
-							<view class="detail-row">
-								<text>单价:{{ item.transactionUnitPrice }}</text>
-								<text>{{ item.identifyQuantity }}{{ item.unit ? item.unit : '张' }}</text>
-							</view>
-							<view class="price-total-row">
-								<text class="text-yang">¥</text>
-								<text>{{ item.totalPrice }}</text>
-							</view>
-						</view>
+
 					</view>
 				</view>
 			</view>
@@ -51,7 +54,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, getCurrentInstance } from 'vue';
+	import { ref, onMounted, getCurrentInstance, watch } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { publishOrderMe, purchaseOrderPage } from '@/api/publish/publish.js';
@@ -63,16 +66,21 @@
 		selfTabIndex: {
 			type: Number,
 			default: 0,
+		},
+		currentTabIndex: {
+			type: Number,
+			default: 0,
 		}
 	});
+	const emit = defineEmits(['setParentHeight']);
 
 	const ifFirstOnload = ref(true);
+	const ifFirstJiazai = ref(true);
 
 	//瀑布流
 	const map_identifyType = ref({ 1: '散钞', 2: '标十', 3: '标百', 4: '多规格' });
 	const pagingMineWater = ref(null);
 	const virtualList = ref([]);
-	const scrollable = ref(false);
 	const ifLoaded = ref(false);
 	const leftColumnListSize = ref(0);
 	const rightColumnListSize = ref(0);
@@ -80,6 +88,16 @@
 		[],
 		[]
 	]);
+
+	watch(() => props.currentTabIndex, (newVal, oldVal) => {
+		if (newVal == props.selfTabIndex) {
+			if (pagingMineWater.value && ifFirstJiazai.value) {
+				pagingMineWater.value.reload();
+				ifFirstJiazai.value = false;
+			}
+		}
+	});
+
 
 	const queryList = async (pageNo, pageSize) => {
 		try {
@@ -118,6 +136,10 @@
 		}
 	}
 
+	const contentHeightChangedMethod = (e) => {
+		// emit('setParentHeight', { index: props.currentTabIndex, height: e })
+	}
+
 	//计算瀑布流高度并分配图片
 	const dealNextImage = () => {
 		if (leftColumnListSize.value == 0) {
@@ -143,16 +165,26 @@
 	//图片加载完成方法
 	const loadMethod = () => {
 		if (!virtualList.value || virtualList.value.length === 0) return
+
+		const query = uni.createSelectorQuery().in(instance);
+		if (!query) return
+		query
+			.selectAll("#pbId0, #pbId1")
+			.boundingClientRect((data) => {
+				if (!data || data.length == 0) return
+				let leftHeight = Number(data[0].height);
+				let rightHeight = Number(data[1].height);
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight+150 : leftHeight+150 })
+			})
+			.exec();
+
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
 		} else {
 			ifLoaded.value = false;
 		}
 	}
-	//设置z-paging列表是否可以滚动
-	const setToScroll = (boolVo) => {
-		scrollable.value = boolVo;
-	}
+
 	//设置下拉刷新
 	const setReload = () => {
 		if (props.selfTabIndex == 0 || props.selfTabIndex == 1) {
@@ -165,7 +197,13 @@
 		}
 		pagingMineWater.value.reload();
 	}
-
+	//设置上拉加载更多
+	const setLoadmore = () => {
+		// console.log('进来里面了');
+		if (!ifLoaded.value) {
+			pagingMineWater.value.doLoadMore();
+		}
+	}
 
 	const goToProductDetail = (id) => {
 		if (props.selfTabIndex == 0) {
@@ -186,7 +224,7 @@
 			ifFirstOnload.value = false;
 		}
 	});
-	defineExpose({ setReload, setToScroll })
+	defineExpose({ setReload, setLoadmore })
 </script>
 
 <style lang="scss" scoped>
@@ -208,7 +246,6 @@
 	}
 
 	.view-page {
-		height: calc(100vh - 234rpx);
 		width: 100%;
 		overflow-y: hidden;
 		font-family: PingFangSC, PingFang SC;

@@ -535,3 +535,27 @@ export function queryOrderSystemMessageInfo(data) {
 		data: data
 	})
 }
+// 查看登陆用户黑名单用户
+export function contactBlackList(data) {
+	return request({
+		url: '/order/ubt/contactBlackList/list',
+		method: 'post',
+		data
+	})
+}
+// 移除登陆用户黑名单用户
+export function contactBlackDelete(data) {
+	return request({
+		url: '/order/ubt/contactBlackList/delete',
+		method: 'post',
+		data
+	})
+}
+// 增加登陆用户黑名单用户
+export function contactBlackAdd(data) {
+	return request({
+		url: '/order/ubt/contactBlackList/add',
+		method: 'post',
+		data
+	})
+}

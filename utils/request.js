@@ -44,7 +44,7 @@ const request = config => {
 	}
 
 	// #ifdef APP-PLUS
-	// const logList = ['lottery', 'points'];
+	// const logList = ['lottery111', 'points111','mixLoongSnake111','toNegotiate111'];
 	// if (logList.some(api => config.url.includes(api))) {
 	// 	config.baseUrl = 'https://m1.apifoxmock.com/m1/4941976-4599558-default';
 	// }

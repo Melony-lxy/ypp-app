@@ -125,8 +125,10 @@
 								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
 								<text v-else>已超时</text>
 							</view>
-							<view v-if="['002','003'].includes(item.orderSource)"><button class="btn btn-confirm" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button></view>
-							<view v-if="['004'].includes(item.orderSource)" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode,item.orderSource)"><button class="btn">取消</button></view>
+						</view>
+						<view class="action-row">
+							<button v-if="['002','003'].includes(item.orderSource)" class="btn btn-confirm" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
+							<button v-if="['002','003','004'].includes(item.orderSource)" @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode,item.orderSource)" class="btn">取消</button>
 						</view>
 					</block>
 					<!-- 待发货 -->
@@ -142,20 +144,19 @@
 									<template v-else>
 										<uni-countdown style="display: inline-block;" :show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" :day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
 									</template>
-
 								</block>
 								<text v-else>该订单已超时请您尽快发货</text>
 							</view>
-							<view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0) && !item[idefOrderInfoVO(item.orderSource)].needMargin">
-								<button class="btn" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>
-								<button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button>
-							</view>
-							<view v-else>
-								<button class="btn" @click="clickQxfh(item[idefOrderInfoVO(item.orderSource)].marginAmount,item.orderCode)">取消发货</button>
-								<navigator :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
-									<button class="btn btn-confirm">去发货</button>
-								</navigator>
-							</view>
+						</view>
+						<view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0) && !item[idefOrderInfoVO(item.orderSource)].needMargin" class="action-row">
+							<button class="btn" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>
+							<button class="btn btn-confirm" @click="confirmOrder(item[idefOrderInfoVO(item.orderSource)].orderCode)">确认订单</button>
+						</view>
+						<view v-else class="action-row">
+							<button class="btn" @click="clickQxfh(item[idefOrderInfoVO(item.orderSource)].marginAmount,item.orderCode)">取消发货</button>
+							<navigator style="display: inline;" :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}`">
+								<button class="btn btn-confirm">去发货</button>
+							</navigator>
 						</view>
 						<view class="remind-wrap" v-if="item[idefOrderInfoVO(item.orderSource)].urgSentItem">
 							<view class="receipt-tip">
@@ -187,28 +188,41 @@
 					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
 						<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
 						<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
-						<!-- 冷静期 15min -->
-						<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
-							<view class="time spe">
-								待支付保证金开始时间:
-								<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" @timeup="timeup" />
+						<template v-if="['002', '003', '004'].includes(item.orderSource)">
+							<view class="time-row" style="padding-top: 0;">
+								<view class="time">
+									保证金支付剩余时间:
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+									<text v-else>已超时</text>
+								</view>
 							</view>
-							<view>
-								<button class="btn disabled" @click="invalidMarginPay">支付保证金</button>
-							</view>
-						</view>
-						<view class="time-row" style="padding-top: 0;" v-else>
-							<view class="time">
-								支付剩余时间:
-								<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
-
-								<text v-else>已超时</text>
-							</view>
-							<view>
+							<view class="action-row">
 								<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+								<button @click="openCancleOrder(item[idefOrderInfoVO(item.orderSource)].orderCode,item.orderSource)" class="btn">取消</button>
 							</view>
-						</view>
-
+						</template>
+						<template v-else>
+							<!-- 冷静期 15min -->
+							<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
+								<view class="time spe">
+									待支付保证金开始时间:
+									<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" @timeup="timeup" />
+								</view>
+								<view>
+									<button class="btn disabled" @click="invalidMarginPay">支付保证金</button>
+								</view>
+							</view>
+							<view class="time-row" style="padding-top: 0;" v-else>
+								<view class="time">
+									保证金支付剩余时间:
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
+									<text v-else>已超时</text>
+								</view>
+								<view>
+									<button class="btn btn-confirm" @click="payMarginHandle(item[idefOrderInfoVO(item.orderSource)])">支付保证金</button>
+								</view>
+							</view>
+						</template>
 						<view class="remind-wrap" v-if="item[idefOrderInfoVO(item.orderSource)].urgMarginPay">
 							<view class="receipt-tip">
 								买家提醒您尽快支付保证金哦～
@@ -372,6 +386,15 @@
 	})
 	const _afterSaleInfoVO = ref({})
 	const currentOrderSource = ref('');
+
+	// BARGAIN("001", "议价订单"),
+	// PACKAGE("002", "打包发布订单"),
+	// COMMON("003", "普通发布订单"),
+	// PURCHASE("004", "求购订单"),
+	// GRAIL_PURCHASE("005", "大盘求购"),
+	// GRAIL_PUBLISH("006", "大盘出售"),
+	// STORAGE_PURCHASE("007", "寄存仓库求购"),
+	// STORAGE_PUBLISH("008", "寄存仓库出售"),
 
 	/**
 	 * 卖家 订单状态

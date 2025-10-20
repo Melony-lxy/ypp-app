@@ -411,6 +411,13 @@ export function grailConsignShow() {
 		method: 'post'
 	})
 }
+//一级页面列表筛选条件
+export function categoryNames2() {
+	return request({
+		url: '/publish/grailConsign/noToken/categoryNames2',
+		method: 'post'
+	})
+}
 //一级页面列表
 export function getConsignClosedDay(params) {
 	return request({

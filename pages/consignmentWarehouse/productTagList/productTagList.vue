@@ -6,10 +6,10 @@
 					<image @click="backClick" style="width: 48rpx; height: 48rpx; margin-left: 16rpx;" src="/static/images/head/back_image.png"></image>
 					<view class="view-name">{{productName}}</view>
 				</view>
-				<view @click="clickTakeDelivery" style="display: flex; align-items: center; margin-right: 28rpx;">
+				<!-- <view @click="clickTakeDelivery" style="display: flex; align-items: center; margin-right: 28rpx;">
 					<image style="width: 34rpx; height: 34rpx; margin-right: 6rpx;" src="/static/images/consignmentWarehouse/tihuo.png"></image>
 					<view class="view-tihuo">提货</view>
-				</view>
+				</view> -->
 			</view>
 			<view style="display: flex; align-items: center; margin-top: 16rpx;">
 				<image style="width: 30rpx; height: 20rpx; margin-left: 80rpx; margin-right: 2rpx;" src="/static/images/consignmentWarehouse/red-flag.png"></image>
@@ -81,12 +81,12 @@
 
 	const openPurchase = (item) => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
+			url: `/pages/publish/consignment/purchaseConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}&volumeLastest=${item.f0}`
 		})
 	}
 	const openSell = (item) => {
 		uni.navigateTo({
-			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}`
+			url: `/pages/publish/consignment/saleConfirm?consignCategoryId=${item.consignCategoryId}&productName=${item.productName}&tagNameVo=${item.tagName}&consecutiveType=${item.consecutiveType}&productCategoryId=${item.productCategoryId}&unit=${item.unit}&closeDesc=${item.f2}&imageUrl=${item.imageUrl}&volumeLastest=${item.f0}`
 		})
 	}
 

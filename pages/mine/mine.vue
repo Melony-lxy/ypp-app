@@ -7,8 +7,9 @@
 				<view class="view-nickname">{{nickName}}</view>
 			</template>
 		</view>
-		<image class="image-setting" @click="clickSetting" src="/static/images/mine/gear.png"></image>
-		<z-paging class="view-mine" ref="pagingMine" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod">
+		<image class="image-setting" @click="clickSetting()" src="/static/images/mine/gear.png"></image>
+		<image class="image-share" @click="clickInvite()" src="/static/images/mine/share.png"></image>
+		<z-paging class="view-mine" ref="pagingMine" :hide-empty-view="true" @query="queryList" @scroll="scrollMethod" @onRefresh="pullMethod" @scrolltolower="loadingStatusChangeMethod" id="pageId" back-to-top-img="/static/images/mine/up-to-top.png" :auto-show-back-to-top="true">
 			<template #refresher="{ refresherStatus }">
 				<customRefresher :status="refresherStatus" />
 			</template>
@@ -162,9 +163,9 @@
 				</view>
 			</view>
 
-			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex">
-				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper">
-					<mineWater :ref="el => setMineWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" />
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex" :style="{height: swiperHeightReal+'px'}">
+				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper" class="swiper-item-view">
+					<mineWater :ref="el => setMineWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :currentTabIndex="currentTabIndex" @setParentHeight="setParentHeight" />
 				</swiper-item>
 			</swiper>
 		</z-paging>
@@ -208,6 +209,7 @@
 	import confirmPassword from '@/components/confirmPassword/confirmPassword.vue';
 	import { bargainingCount2 } from '@/api/trade/trade.js';
 	import { myTotalPoint } from '@/api/member/member.js';
+	import { taskToInvite } from '@/api/lottery/lottery.js';
 	import { queryOrderCount, queryStorageOrderCount, statisticsOrderCountAndAmount } from '@/api/order/order.js';
 	import { getInventoryList } from '@/api/publish/publish.js';
 	import { balanceQuery } from '@/api/pay/pay.js';
@@ -251,13 +253,20 @@
 	const profitAndLossRate = ref(0);
 	const amount = ref(0);
 
-	//分页相关参数
+
 	//伸缩头部
 	const ifLittleHead = ref(false);
 	const littleHeaderHeight = ref(0);
 	const upHeight = ref(0);
 	const bigHeaderHeight = ref(0);
+	const pageHeight = ref(0);
+	const tabHeight = ref(0);
 	const headerOpacity = ref(0);
+	const swiperHeight = ref([0, 0]);
+	const swiperHeightReal = ref(0);
+	const scrollTopList = ref([0, 0]);
+
+	//分页相关参数
 	const pagingMine = ref(null);
 	const ifShowTop = ref(false);
 	const queryList = () => {
@@ -265,6 +274,9 @@
 	};
 	const pullMethod = () => {
 		mineWaterRefs.value[currentTabIndex.value].setReload();
+	}
+	const loadingStatusChangeMethod = () => {
+		mineWaterRefs.value[currentTabIndex.value].setLoadmore();
 	}
 	const scrollMethod = (e) => {
 		const scrollTop = e.detail.scrollTop;
@@ -275,15 +287,24 @@
 				headerOpacity.value = 1;
 			}
 		}
-		if (scrollTop >= (upHeight.value - littleHeaderHeight.value - 1) && !canScroll.value) {
-			canScroll.value = true;
-			mineWaterRefs.value[0].setToScroll(true);
-			mineWaterRefs.value[1].setToScroll(true);
-		}
-		if (scrollTop < (upHeight.value - littleHeaderHeight.value - 1) && canScroll.value) {
-			canScroll.value = false;
-			mineWaterRefs.value[0].setToScroll(false);
-			mineWaterRefs.value[1].setToScroll(false);
+
+		if (e.detail.scrollTop + 1 >= upHeight.value) {
+			ifSticky.value = true;
+			for (var index = 0; index < scrollTopList.value.length; index++) {
+				var p = scrollTopList.value[index];
+				if (index == currentTabIndex.value) {
+					scrollTopList.value[index] = e.detail.scrollTop;
+				} else {
+					if (p <= upHeight.value) {
+						scrollTopList.value[index] = upHeight.value;
+					}
+				}
+			}
+		} else {
+			ifSticky.value = false;
+			for (var index = 0; index < scrollTopList.value.length; index++) {
+				scrollTopList.value[index] = e.detail.scrollTop;
+			}
 		}
 	}
 
@@ -323,22 +344,32 @@
 		}
 	}
 
-	//tab切换
-	const subTabMenu = ref(['出售', '求购'])
-	const currentTabIndex = ref(0)
-	const selectStyle = ref({});
-	const ifClickCheck = ref(false);
 	const mineWaterRefs = ref([]);
-	const topValue = ref(0);
-	const canScroll = ref(false);
 	const setMineWaterRef = (el, index) => {
 		if (el) {
 			mineWaterRefs.value[index] = el
 		}
 	}
+	const setParentHeight = (obj) => {
+		if (obj.height > swiperHeight.value[currentTabIndex.value]) {
+			swiperHeight.value[obj.index] = obj.height
+			swiperHeightReal.value = swiperHeight.value[currentTabIndex.value]
+		}
+	}
+
+	//tab切换
+	const subTabMenu = ref(['出售', '求购'])
+	const currentTabIndex = ref(0)
+	const selectStyle = ref({});
+	const ifClickCheck = ref(false);
+	const topValue = ref(0);
+	const ifSticky = ref(false);
 	const tabChange = (i) => {
 		ifClickCheck.value = true;
-		currentTabIndex.value = i
+		currentTabIndex.value = i;
+
+		swiperHeightReal.value = swiperHeight.value[currentTabIndex.value]
+		pagingMine.value.scrollToY(scrollTopList.value[currentTabIndex.value])
 	}
 	const transitionMethd = (e) => {
 		if (ifClickCheck.value) return;
@@ -361,9 +392,14 @@
 		}
 	}
 	const animationfinishMethod = (e) => {
+		let oldIndex = currentTabIndex.value;
 		selectStyle.value = {};
 		let index = e.detail.current;
 		currentTabIndex.value = index;
+		if (e.detail.current != oldIndex) {
+			swiperHeightReal.value = swiperHeight.value[currentTabIndex.value]
+			pagingMine.value.scrollToY(scrollTopList.value[currentTabIndex.value])
+		}
 		ifClickCheck.value = false;
 	}
 
@@ -455,9 +491,22 @@
 		uni.showTabBar();
 	};
 
+	const source = ref('');
+	const toInviteShare = () => {
+		if (!source.value) return
+		uni.navigateTo({
+			url: `/pages/member/invite/index?source=${source.value}`
+		});
+	};
+
+
 
 	const initData = () => {
 		store.dispatch('GetIOSInfo');
+		taskToInvite().then(res => {
+			source.value = res.data?.source;
+		});
+
 		bargainingCount2().then(res => {
 			discussCount.value = res.data[0];
 		});
@@ -505,11 +554,18 @@
 		timer.value = setTimeout(() => {
 			const query = uni.createSelectorQuery().in(instance);
 			query
-				.selectAll("#littleHeaderId,#upId,#bigHeaderId,#tabId")
+				.selectAll("#pageId,#littleHeaderId,#upId,#bigHeaderId,#tabId")
 				.boundingClientRect((data) => {
 					littleHeaderHeight.value = data[0].height;
-					upHeight.value = data[1].height;
-					bigHeaderHeight.value = data[2].height;
+					pageHeight.value = data[1].height;
+					upHeight.value = data[2].height;
+					bigHeaderHeight.value = data[3].height;
+					tabHeight.value = data[4].height;
+
+					for (var index = 0; index < swiperHeight.value.length; index++) {
+						swiperHeight.value[index] = pageHeight.value - littleHeaderHeight.value - tabHeight.value;
+					}
+					swiperHeightReal.value = swiperHeight.value[0];
 				})
 				.exec();
 		}, 300)
@@ -556,6 +612,15 @@
 		position: fixed;
 		top: 80rpx;
 		right: 26rpx;
+		z-index: 100;
+	}
+
+	.image-share {
+		width: 40rpx;
+		height: 40rpx;
+		position: fixed;
+		top: 80rpx;
+		right: 128rpx;
 		z-index: 100;
 	}
 
@@ -607,7 +672,9 @@
 		background-repeat: no-repeat;
 		background-size: contain;
 		font-family: PingFangSC, PingFang SC;
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		overflow-y: hidden;
 
 		.view-up-box {
 			width: 100vw;
@@ -1118,6 +1185,9 @@
 			overflow-x: auto;
 			border-radius: 28rpx 28rpx 0 0;
 			background: #FFFFFF;
+			position: sticky;
+			top: 160rpx;
+			z-index: 222;
 
 			.view-menu-little {
 				display: flex;
@@ -1155,9 +1225,15 @@
 
 		.swiper-view {
 			width: 100vw;
-			height: calc(100vh - 234rpx);
+			display: flex;
+			flex-direction: column;
 			overflow: hidden;
 			background: #F8F8F8;
+
+			.swiper-item-view {
+				display: flex;
+				flex-direction: column;
+			}
 		}
 
 	}
