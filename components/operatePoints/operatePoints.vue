@@ -78,7 +78,7 @@
 			href: url,
 			title: shareInfo.value.title,
 			summary: shareInfo.value.summary,
-			imageUrl: shareInfo.value.imageUrl,
+			imageUrl: shareInfo.value.imageUrl + '?imageMogr2/thumbnail/200x',
 			success: function(res) {
 				console.log("success:" + JSON.stringify(res));
 				invitePointRef.value.close();

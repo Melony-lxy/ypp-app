@@ -356,7 +356,7 @@
 			href: url,
 			title: dataObj.value.productName || '',
 			summary: dataObj.value.descriptionDetails || dataObj.value.productName || '',
-			imageUrl: dataObj.value.shareImageUrl || bannerList.value[0] || '',
+			imageUrl: (dataObj.value.shareImageUrl || bannerList.value[0] || '') + '?imageMogr2/thumbnail/200x',
 			success: function(res) {
 				console.log("success:" + JSON.stringify(res));
 			},

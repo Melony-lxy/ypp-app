@@ -5,7 +5,7 @@
 				<image @click="clickBack" class="back-button" src="/static/images/head/back_image.png"></image>
 			</view>
 		</view>
-		<image class="image-background" src="/static/images/information/certificate-background.png"></image>
+		<image class="image-background" src="/static/images/information/certificate-background.png" mode="widthFix"></image>
 		<view class="view-body">
 			<view>统一社会信用代码：<text class="text-blue" @click="clickLicense">91310101MADNDP2P8J </text></view>
 			<view>App服务备案号：<text class="text-blue" @click="jumpGxb">沪ICP备2024081529号-3A </text></view>
@@ -22,7 +22,7 @@
 			</view>
 			<movable-area class="view-license-box">
 				<movable-view class="view-move" :scale="true" direction="all" :out-of-bounds="true">
-					<image class="image-license" src="/static/images/business_license.jpg"></image>
+					<image class="image-license" src="/static/images/business_license.jpg" mode="widthFix"></image>
 				</movable-view>
 			</movable-area>
 		</view>
@@ -57,20 +57,20 @@
 
 <style scoped lang="scss">
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
 		overflow-y: hidden;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
 			background: #FFFFFF;
 
 
 			.header-little {
-				width: 750rpx;
+				width: 100vw;
 				height: 60rpx;
 				margin-top: 118rpx;
 				display: flex;
@@ -83,7 +83,6 @@
 				}
 
 				.title-text {
-					// width: 136rpx;
 					height: 34rpx;
 					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
@@ -97,13 +96,13 @@
 		}
 
 		.image-background {
-			width: 750rpx;
+			width: 100vw;
 			height: 306rpx;
 		}
 
 		.view-body {
 			flex: 1;
-			width: 750rpx;
+			width: 100vw;
 			margin-top: -78rpx;
 			background: #FFFFFF;
 			border-radius: 40rpx 40rpx 12rpx 12rpx;
@@ -137,7 +136,7 @@
 			flex-direction: column;
 
 			.view-head {
-				width: 750rpx;
+				width: 100vw;
 				height: 228rpx;
 				background: #FFFFFF;
 				display: flex;
@@ -154,22 +153,18 @@
 			.view-license-box {
 				flex: 1;
 				background: rgba(44, 46, 58, 0.5);
-				width: 750rpx;
+				width: 100vw;
 
 				.view-move {
-					width: 750rpx;
+					width: 100vw;
 					height: 530rpx;
 
 					.image-license {
-						width: 750rpx;
+						width: 100vw;
 						height: 530rpx;
 					}
 				}
 			}
 		}
-
-
-
-
 	}
 </style>

@@ -30,9 +30,9 @@ export function updatePublishPackage(data) {
 }
 
 //我的发布订单页面列表
-export function myPublishList(params) {
+export function myPublishList(params, ifLogin) {
 	return request({
-		url: '/publish/publish-order/noToken/page',
+		url: ifLogin ? '/publish/publish-order/page' : '/publish/publish-order/noToken/page',
 		method: 'get',
 		timeout: 1000 * 60,
 		params
@@ -201,9 +201,9 @@ export function goldCoinPackageType(data) {
 }
 
 //求购列表, 首页和我的店铺在用
-export function getPurchaseOrderList(params) {
+export function getPurchaseOrderList(params, ifLogin) {
 	return request({
-		url: `/publish/purchase-order/noToken/page`,
+		url: ifLogin ? '/publish/purchase-order/page' : '/publish/purchase-order/noToken/page',
 		method: 'get',
 		params
 	})

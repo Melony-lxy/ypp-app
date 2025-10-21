@@ -106,7 +106,7 @@
 				</view>
 				<view class="plcj-text">
 					<image src="/static/images/first/plcj-brown.png" />
-					修改评级查看冠号价格
+					修改评级{{currentIndex==-999?'批量':''}}查看冠号价格
 				</view>
 				<text class="text-xgpj">修改评级</text>
 				<RateSelect style=" margin: 24rpx 28rpx; width: 694rpx;" @updateRate="updateRateId" :rateId="rateId" />
@@ -334,6 +334,8 @@
 				"selectCount": group.selectedNumberList.length,
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
+				"rateId": group.rate?.id,
+				"rateName": group.rate?.name,
 			};
 			for (let ten = 0; ten < 10; ten++) {
 				let sliceNum2 = sliceNum1 + ten;

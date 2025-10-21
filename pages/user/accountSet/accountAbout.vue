@@ -10,7 +10,7 @@
 		<view class="view-body">
 			<view class="view-ypp">
 				<image class="image-ypp" src="/static/logo/kpy-ypp.gif" mode="widthFix"></image>
-				<view class="text-version">Version {{globalConfig.appInfo.appVersion}}</view>
+				<view class="text-version">Version {{appVersion}}_{{appVersionCode}}</view>
 			</view>
 			<view class="view-little-many">
 				<view class="view-line-box" @click="clickPolicy(1)">
@@ -46,9 +46,12 @@
 
 <script setup>
 	import { ref, computed } from 'vue';
-	import { onShow } from "@dcloudio/uni-app";
+	import { onLoad } from "@dcloudio/uni-app";
 	import config from '@/config.js';
 	const globalConfig = ref(config);
+
+	const appVersion = ref('');
+	const appVersionCode = ref('');
 
 	const clickPolicy = (index) => {
 		let site = globalConfig.value.appInfo.agreements[index]
@@ -66,11 +69,16 @@
 			delta: 1
 		});
 	};
+	onLoad(() => {
+		const systemInfo = uni.getSystemInfoSync();
+		appVersion.value = systemInfo.appVersion;
+		appVersionCode.value = systemInfo.appVersionCode;
+	})
 </script>
 
 <style scoped lang="scss">
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -79,41 +87,39 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
 			background: #FFFFFF;
 
 
 			.header-little {
-				width: 750rpx;
+				width: 100vw;
 				height: 60rpx;
-				margin-top: 118rpx;
 				display: flex;
-				align-items: center;
+				justify-content: center;
+				position: relative;
 
 				.back-button {
 					width: 48rpx;
 					height: 48rpx;
-					margin-left: 16rpx;
+					position: absolute;
+					left: 16rpx;
+					top: 118rpx;
 				}
 
 				.title-text {
-					// width: 136rpx;
-					height: 34rpx;
-
+					margin-top: 126rpx;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					text-align: left;
-					margin-left: 200rpx;
 				}
 			}
 		}
 
 		.view-body {
 			flex: 1;
-			width: 750rpx;
+			width: 100vw;
 			display: flex;
 			flex-direction: column;
 			padding: 28rpx;
@@ -121,7 +127,6 @@
 
 
 			.view-ypp {
-				width: 694rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -130,7 +135,7 @@
 				padding: 100rpx 0;
 
 				.image-ypp {
-					width: 50%;
+					width: 300rpx;
 				}
 
 				.text-version {
@@ -140,27 +145,23 @@
 				}
 			}
 
-
 			.view-little-many {
-				width: 694rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
 				background: #FFFFFF;
 				border-radius: 0 0 20rpx 20rpx;
+				padding: 0 28rpx;
 
 				.view-line-box {
-					width: 646rpx;
+					width: 100%;
 					height: 102rpx;
+
 					display: flex;
 					flex-direction: row;
 					align-items: center;
 					justify-content: space-between;
 					border-top: 2rpx solid #F3F3F3;
-
-					// &:last-child {
-					// 	border-bottom: none;
-					// }
 
 					.view-name {
 						display: flex;
@@ -182,7 +183,6 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				width: 694rpx;
 				height: 102rpx;
 				margin-top: 20rpx;
 				background: #FFFFFF;
