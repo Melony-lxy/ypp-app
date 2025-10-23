@@ -354,7 +354,7 @@
 <script setup>
 	import { ref, nextTick, computed } from "vue";
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
-	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, cancelShipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment, cancelSellerOrder } from '@/api/order/order.js'
+	import { getOrderSellerList, getOrderBuyerList, urgReceiptOrderItems, confirmAfterSales, confirmReturnItem, shipOrderItems, cancelShipOrderItems, closeOrder, urgAfterSaleSentItem, interceptionShipment, cancelSellerOrder, updateTrackingNumber } from '@/api/order/order.js'
 	import EditPrice from '../components/EditPrice.vue'
 	import Refuse from '../components/Refuse.vue'
 	import SelectGoodsStatus from '../components/SelectGoodsStatus.vue'
@@ -471,7 +471,7 @@
 			return
 		}
 
-		const res = await shipOrderItems({ orderCode: currentClickOrderCode.value, trackingNumber: v })
+		const res = await updateTrackingNumber({ orderCode: currentClickOrderCode.value, trackingNumber: v, type: 1 })
 
 		if (res.code === 200) {
 			uni.showToast({

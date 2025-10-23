@@ -51,13 +51,16 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, getCurrentInstance } from 'vue';
+	import { ref, onMounted, getCurrentInstance, computed } from 'vue';
 	import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList } from '@/utils/common';
+	import store from '@/store';
 	const instance = getCurrentInstance().proxy;
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const props = defineProps({
 		selfTabIndex: {
@@ -89,8 +92,8 @@
 		if (props.selfTabIndex == 0) params.orderStatus = 0
 
 		let res = null;
-		if (props.selfTabIndex == 0) res = await myPublishList(params);
-		if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
+		if (props.selfTabIndex == 0) res = await myPublishList(params, ifLogin.value);
+		if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params, ifLogin.value);
 
 		if (res.code == 200) {
 			const data = res.data

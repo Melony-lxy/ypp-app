@@ -162,6 +162,7 @@
 	const confimLh = async () => {
 		lhConfirmRef.value.close();
 		const addRes = await contactBlackAdd({ userIds: [otherUserId.value] });
+		uni.showToast({ icon: 'none', title: '已拉黑，可在设置-隐私中查看' })
 		const listRes = await contactBlackList({ pageNum: 0, pageSize: 999 });
 		const tempList = listRes.data.rows || [];
 		if (tempList.length > 0) {

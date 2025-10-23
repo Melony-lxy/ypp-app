@@ -90,7 +90,7 @@
 					<view class="price-col">单价</view>
 				</view>
 			</view>
-			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethodSon" :current="currentTabIndex" :style="{height: swiperHeightReal+'px'}">
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethodSon" :disable-touch="true" :current="currentTabIndex" :style="{height: swiperHeightReal+'px'}">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper" class="swiper-item-view">
 					<firstPageBuySell :ref="el => setIndexWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :currentTabIndex="currentTabIndex" :currentSecondTabIndex="currentSecondTabIndex" @setParentHeight="setParentHeight" />
 				</swiper-item>
@@ -133,8 +133,7 @@
 	import firstPageBuySell from '@/components/firstPageBuySell/firstPageBuySell.vue';
 	import oneQueryPrice from '@/components/firstIndex/oneQueryPrice.vue';
 	import loongSnakeSelect from '@/components/firstIndex/loongSnakeSelect.vue';
-	import { myPublishList, getPurchaseOrderList, getHotList, consignCategory3, getConsignClosedDay } from '@/api/publish/publish.js';
-	import { finishedOrderDetail } from '@/api/order/order.js';
+	import { getHotList, consignCategory3, getConsignClosedDay } from '@/api/publish/publish.js';
 	import { getSearchTimes } from '@/api/product/productTemp.js';
 	import { getNoticeTop, getAudit } from '@/api/system/user.js';
 	import { showLottery } from '@/api/lottery/lottery.js';
@@ -1009,9 +1008,12 @@
 			.view-menu-little {
 				display: flex;
 				height: 50rpx;
-				min-width: 68rpx;
-				margin-right: 68rpx;
+				// min-width: 68rpx;
+				// margin-right: 68rpx;
 				position: relative;
+				width: 33%;
+				// border: 1rpx solid;
+				justify-content: center;
 
 				.menu-select {
 					font-weight: 600;

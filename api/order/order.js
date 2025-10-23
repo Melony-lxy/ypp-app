@@ -105,6 +105,14 @@ export function shipOrderItems(data) {
 		data: data
 	})
 }
+//修改快递号
+export function updateTrackingNumber(data) {
+	return request({
+		url: '/order/order/updateTrackingNumber',
+		method: 'post',
+		data: data
+	})
+}
 //取消发货
 export function cancelShipOrderItems(data) {
 	return request({

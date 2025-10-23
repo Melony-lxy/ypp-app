@@ -38,7 +38,7 @@
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
 			</view>
-			<view class="view-little-many" style="margin-top: 20rpx;">
+			<!-- <view class="view-little-many" style="margin-top: 20rpx;">
 				<view class="view-line-box">
 					<view class="view-name">
 						<image style="width: 36rpx; height: 32rpx;" src="/static/images/user/hdfh.png"></image>
@@ -46,7 +46,7 @@
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
-			</view>
+			</view> -->
 			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('approve')">
 				<view class="view-line-box" @click="openPassword('approve')">
 					<view class="view-name">

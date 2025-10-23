@@ -4,13 +4,14 @@
 			<view class="view-invite">
 				<image class="image-close" src="/static/images/lottery/white-close.png" @click="invitePointRef.close()" />
 				<view class="view-sh"></view>
+				<view class="view-zh"></view>
 				<view class="view-x">
 					<view v-for="(item,index) in activityTaskList" :key="index" class="little-box">
 						<view class="center-style">
 							<image class="image-txhy" :src="item.image" />
 							<view>
 								<view class="text-yqhy">{{item.name}}</view>
-								<view class="text-jf">{{item.description}}<text>积分+{{item.point}}</text></view>
+								<view class="text-jf">{{item.description}}<text v-if="item.point">积分+{{item.point}}</text></view>
 							</view>
 						</view>
 						<label class="label-qyq" :style="`opacity: ${item.complete ? 0.3 : 1}`" @click="clickJump(item.url,item.remark,item.shareInfo||'')">{{item.buttonName}}</label>
@@ -136,6 +137,8 @@
 		flex-direction: column;
 		width: 100vw;
 		font-family: PingFangSC, PingFang SC;
+		position: relative;
+		// border: 1rpx solid;
 
 		.image-close {
 			width: 44rpx;
@@ -151,10 +154,20 @@
 			background-repeat: no-repeat;
 		}
 
-		.view-x {
+		.view-zh {
 			width: 100vw;
 			height: 591rpx;
 			background: #FFE9E5;
+		}
+
+		.view-x {
+			width: 100vw;
+			height: 620rpx;
+			// background: #FFE9E5;
+			overflow-y: auto;
+			// border: 1rpx solid;
+			position: absolute;
+			bottom: 80rpx;
 
 			.little-box {
 				height: 164rpx;
@@ -168,13 +181,15 @@
 				padding: 0 16rpx;
 
 				&:first-child {
-					margin-top: -100rpx;
+					// margin-top: -100rpx;
 				}
 
 				.image-txhy {
 					width: 100rpx;
 					height: 102rpx;
 					margin-right: 12rpx;
+					flex-grow: 0;
+					flex-shrink: 0;
 				}
 
 				.text-yqhy {
@@ -198,6 +213,8 @@
 				}
 
 				.label-qyq {
+					flex-grow: 0;
+					flex-shrink: 0;
 					width: 148rpx;
 					height: 66rpx;
 					background: url(/static/images/lottery/little-red-btn.png);
@@ -227,7 +244,6 @@
 			color: #2C2E3A;
 			line-height: 32rpx;
 			display: flex;
-			// align-items: center;
 			justify-content: center;
 			padding: 32rpx 0;
 		}

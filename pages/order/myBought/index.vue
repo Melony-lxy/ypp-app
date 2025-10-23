@@ -286,6 +286,9 @@
 							<text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
 							<text class="line">|</text>
 							<text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
+							<text @click="editLogisticsNumber(item[idefOrderInfoVO(item.orderSource)])" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005">
+								<image class="editNumber" src="/static/images/order/editNumber.png"></image>
+							</text>
 						</view>
 					</view>
 					<view class="receipt-tip" style="margin-top: 40rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
@@ -362,11 +365,15 @@
 		<custom-confirm ref="authPopDom" title="实名认证" @sumitEvent="goToNameAuth" :maskClick="false" confirmText="去实名">
 			<view style="text-align: center;">为确保您的退款顺利进行并保障合法权益，请先完成实名认证。</view>
 		</custom-confirm>
+
+		<uni-popup ref="inputDialog" type="dialog">
+			<uni-popup-dialog ref="inputClose" mode="input" title="修改物流单号" value="" placeholder="请输入物流单号" @confirm="dialogInputConfirm" />
+		</uni-popup>
 	</view>
 </template>
 <script setup>
 	import { ref, nextTick, computed } from "vue";
-	import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder } from '@/api/order/order.js'
+	import { getOrderBuyerList, receiveOrderItems, urgMarginPay, cancelOrder, cancelAfterSales, closeOrder, updateTrackingNumber } from '@/api/order/order.js'
 	import { platformIntervention, urgShipAfterSaleItems } from '@/api/order/order.js'
 	import moment from 'moment'
 	import { onLoad, onUnload } from "@dcloudio/uni-app"
@@ -382,6 +389,7 @@
 	const isShowLoaing = ref(true)
 	const dataList = ref([])
 	const paging = ref(null)
+	const inputDialog = ref(null)
 
 	import store from '@/store'
 	const isAuthenticationBank = computed(() => [2, 3].includes(store.state.user.finishLevel))
@@ -591,6 +599,39 @@
 			title: '提醒成功',
 			duration: 2000
 		})
+	}
+
+	const currentClickOrderCode = ref('')
+	const editLogisticsNumber = (obj) => {
+		const { orderCode } = obj
+		currentClickOrderCode.value = orderCode
+		inputDialog.value.open()
+	}
+
+	const isEnglishOrLetterOrNumber = (str) => {
+		return /^[A-Za-z0-9]+$/.test(str)
+	}
+
+	const dialogInputConfirm = async (v) => {
+		if (!isEnglishOrLetterOrNumber(v)) {
+			uni.showToast({
+				title: '请输入正确的物流单号',
+				duration: 2000,
+				icon: "none"
+			})
+			return
+		}
+
+		const res = await updateTrackingNumber({ orderCode: currentClickOrderCode.value, trackingNumber: v, type: 2 })
+
+		if (res.code === 200) {
+			uni.showToast({
+				title: '修改成功',
+				duration: 2000
+			})
+			isShowLoaing.value = false
+			paging.value.reload()
+		}
 	}
 
 	// 复制
@@ -890,6 +931,15 @@
 		border-top: 2rpx dashed #f8f8f8;
 		padding: 25rpx 0 5rpx;
 		position: relative;
+
+		.editNumber {
+			width: 24rpx;
+			height: 26rpx;
+			padding: 4rpx;
+			box-sizing: content-box;
+			vertical-align: middle;
+			margin: -4rpx 0 0 26rpx;
+		}
 
 		&:before {
 			content: '';
