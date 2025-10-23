@@ -8,7 +8,7 @@
 				<view class="header-info">
 					<image @click="navigateBackHandle" src="/static/images/head/back_image.png"></image>
 					<view class="title">{{ userId == otherUserId ? '我的店铺' : '他的店铺' }}</view>
-					<!-- <view class="text-ddd" @click="moreRef.open()">...</view> -->
+					<view class="text-ddd" @click="moreRef.open()" v-if="userId != otherUserId">...</view>
 				</view>
 				<view class="user-info">
 					<view class="avatar-info">
@@ -50,13 +50,21 @@
 				<view class="view-fxz">更多</view>
 				<image class="image-close" src="/static/images/head/close_grey.png" @click="moreRef.close()"></image>
 				<view class="view-ge-list">
-					<view class="view-ge">
+					<view class="view-ge" @click="cancleLahei" v-if="blackList.includes(Number(otherUserId))">
+						<image class="image-pyq" src="/static/images/information/jiechulahei.png"></image>
+						取消拉黑
+					</view>
+					<view class="view-ge" @click="lhConfirmRef.open();" v-else>
 						<image class="image-pyq" src="/static/images/information/lahei.png"></image>
 						拉黑该用户
 					</view>
 				</view>
 			</view>
 		</uni-popup>
+		<self-confirm ref="lhConfirmRef" title="将拉黑用户" @sumitEvent="confimLh">
+			<view class="viw-mz">{{ statisticsInfo.nickName }}</view>
+			<view class="view-ts">对方将无法查看你的发布，也无法与你互动。对方不会收到被拉黑的通知。</view>
+		</self-confirm>
 	</view>
 </template>
 <script setup>
@@ -73,6 +81,8 @@
 	const otherUserId = ref('')
 
 	const screenWidth = ref('');
+
+	const blackList = ref([]);
 
 	const chatId = ref('')
 	const statisticsInfo = ref({
@@ -148,7 +158,29 @@
 
 
 	const moreRef = ref(null);
-
+	const lhConfirmRef = ref(null);
+	const confimLh = async () => {
+		lhConfirmRef.value.close();
+		const addRes = await contactBlackAdd({ userIds: [otherUserId.value] });
+		uni.showToast({ icon: 'none', title: '已拉黑，可在设置-隐私中查看' })
+		const listRes = await contactBlackList({ pageNum: 0, pageSize: 999 });
+		const tempList = listRes.data.rows || [];
+		if (tempList.length > 0) {
+			blackList.value = tempList.map(item => item.userId);
+		} else {
+			blackList.value = [];
+		}
+	}
+	const cancleLahei = async () => {
+		const deleteRes = await contactBlackDelete({ userIds: [otherUserId.value] });
+		const listRes = await contactBlackList({ pageNum: 0, pageSize: 999 });
+		const tempList = listRes.data.rows || [];
+		if (tempList.length > 0) {
+			blackList.value = tempList.map(item => item.userId);
+		} else {
+			blackList.value = [];
+		}
+	}
 
 
 	const statisticsOrderCountAndAmountHandle = async (userId) => {
@@ -185,10 +217,17 @@
 		const systemInfo = uni.getSystemInfoSync();
 		screenWidth.value = systemInfo.screenWidth;
 		dealInit(e);
-		
-		// contactBlackList().then(res=>{
-		// 	console.log("res: " + JSON.stringify(res));
-		// })
+
+		contactBlackList({ pageNum: 0, pageSize: 999 }).then(res => {
+			console.log("res: " + JSON.stringify(res));
+			const tempList = res.data.rows || [];
+			if (tempList.length > 0) {
+				blackList.value = tempList.map(item => item.userId);
+				console.log(blackList.value);
+			} else {
+				blackList.value = [];
+			}
+		});
 	})
 </script>
 <style scoped lang="scss">
@@ -365,6 +404,7 @@
 			overflow: hidden;
 			background: #F8F8F8;
 		}
+
 	}
 
 	.view-more {
@@ -414,5 +454,19 @@
 				margin-bottom: 18rpx;
 			}
 		}
+	}
+
+	.viw-mz {
+		display: flex;
+		justify-content: center;
+		font-weight: 600;
+		font-size: 34rpx;
+		color: #2C2E3A;
+		line-height: 34rpx;
+	}
+
+	.view-ts {
+		margin-top: 30rpx;
+		margin-bottom: 30rpx;
 	}
 </style>

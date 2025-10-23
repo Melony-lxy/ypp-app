@@ -412,7 +412,7 @@
 			href: url,
 			title: '抽奖活动',
 			summary: ifCurrent.value ? currentActivity.value.awardName : nextActivity.value.awardName,
-			imageUrl: ifCurrent.value ? currentActivity.value.awardImage : nextActivity.value.awardImage,
+			imageUrl: (ifCurrent.value ? currentActivity.value.awardImage : nextActivity.value.awardImage) + '?imageMogr2/thumbnail/200x',
 			success: function(res) {
 				console.log("success:" + JSON.stringify(res));
 			},

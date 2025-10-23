@@ -62,6 +62,17 @@ export function getNumDetail(data, ifLogin, productType) {
 	})
 }
 
+// 批量查价
+export function loongTemplateGetPrice(params, productType) {
+	return request({
+		url: '/product/loongBanknote/noToken/loongTemplateGetPrice',
+		method: 'get',
+		params,
+		productType
+	})
+}
+
+
 
 // 入库接口
 export function warehousing(data, productType) {

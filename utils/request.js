@@ -16,14 +16,13 @@ const request = config => {
 	if (getToken() && !isToken) {
 		config.header['Authorization'] = 'Bearer ' + getToken()
 	}
-	uni.getSystemInfo({
-		success: function(res) {
-			config.header['deviceType'] = res.platform
-			config.header['deviceBrand'] = res.brand
-			config.header['deviceId'] = res.deviceId
-		}
-	});
-	config.header['appVersion'] = appInfo.appVersion
+
+	const systemInfo = uni.getSystemInfoSync();
+	config.header['deviceType'] = systemInfo.platform
+	config.header['deviceBrand'] = systemInfo.brand
+	config.header['deviceId'] = systemInfo.deviceId
+	config.header['appVersion'] = systemInfo.appVersion
+	config.header['appVersionCode'] = systemInfo.appVersionCode
 	config.header['apiVersion'] = appInfo.apiVersion
 
 	if (config.productType !== undefined) {

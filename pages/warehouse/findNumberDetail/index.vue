@@ -866,7 +866,6 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-		console.log("tempList: " + JSON.stringify(tempList));
 		return tempList;
 
 	};

@@ -30,7 +30,23 @@
 					</view>
 					<image class="image-enter" src="/static/images/user/enter.png"></image>
 				</view>
+				<view class="view-line-box" @click="clickJumpPrivacy">
+					<view class="view-name">
+						<image style="width: 32rpx; height: 36rpx;" src="/static/images/user/yssz.png"></image>
+						隐私设置
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
 			</view>
+			<!-- <view class="view-little-many" style="margin-top: 20rpx;">
+				<view class="view-line-box">
+					<view class="view-name">
+						<image style="width: 36rpx; height: 32rpx;" src="/static/images/user/hdfh.png"></image>
+						活动发货
+					</view>
+					<image class="image-enter" src="/static/images/user/enter.png"></image>
+				</view>
+			</view> -->
 			<view class="view-little-many" style="margin-top: 20rpx;" v-if="roles.includes('approve')">
 				<view class="view-line-box" @click="openPassword('approve')">
 					<view class="view-name">
@@ -120,14 +136,7 @@
 		auditType.value = type;
 		ifPassword.value = true;
 	}
-	// const clickConsignApprove = () => {
 
-	// };
-	// const clickConsignAudit = () => {
-	// 	uni.navigateTo({
-	// 		url: '/pages/audit/consignmentWarehouse/consignList/consignList?auditType=audit'
-	// 	})
-	// };
 
 	const clickuserOut = async () => {
 		try {
@@ -204,7 +213,11 @@
 			url: '/pages/tool/ocrIndex/ocrIndex'
 		})
 	};
-
+	const clickJumpPrivacy = () => {
+		uni.navigateTo({
+			url: '/pages/user/privacySet/privacySet'
+		})
+	};
 	const clickBack = () => {
 		uni.navigateBack({
 			delta: 1
@@ -214,7 +227,7 @@
 
 <style scoped lang="scss">
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -223,48 +236,45 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
 			background: #FFFFFF;
 
 
 			.header-little {
-				width: 750rpx;
+				width: 100vw;
 				height: 60rpx;
-				margin-top: 118rpx;
 				display: flex;
-				align-items: center;
+				justify-content: center;
+				position: relative;
 
 				.back-button {
 					width: 48rpx;
 					height: 48rpx;
-					margin-left: 16rpx;
+					position: absolute;
+					left: 16rpx;
+					top: 118rpx;
 				}
 
 				.title-text {
-					// width: 136rpx;
-					height: 34rpx;
-
+					margin-top: 126rpx;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					text-align: left;
-					margin-left: 244rpx;
 				}
 			}
 		}
 
 		.view-body {
 			flex: 1;
-			width: 750rpx;
+			width: 100vw;
 			display: flex;
 			flex-direction: column;
 			padding: 28rpx;
 			overflow-y: scroll;
 
 			.view-little-many {
-				width: 694rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -272,8 +282,9 @@
 				border-radius: 12rpx;
 
 				.view-line-box {
-					width: 646rpx;
+					width: 100%;
 					height: 102rpx;
+					padding: 0 28rpx;
 					display: flex;
 					flex-direction: row;
 					align-items: center;
@@ -302,7 +313,6 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				width: 694rpx;
 				height: 102rpx;
 				margin-top: 20rpx;
 				background: #FFFFFF;

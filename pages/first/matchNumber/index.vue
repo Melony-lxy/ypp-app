@@ -13,6 +13,9 @@
 					<text class="text-jg-sz" style="font-size: 25rpx;">¥</text>
 					<text class="text-jg-sz">{{headPrice}}</text>
 				</view>
+				<view class="plcj-text" @click="clickOpenRateUpdate(-999)">批量查价
+					<image src="/static/images/first/plcj.png" />
+				</view>
 			</view>
 		</view>
 		<view class="middle-view">
@@ -32,14 +35,19 @@
 					<view v-for="(bai,index) in banknoteNumberGroupVoList" :key="index">
 						<view class="view-little-box">
 							<view class="view-title-box">
+								<view v-if="bai.rateId" class="no-rate-text rate-text" @click="clickOpenRateUpdate(index)">{{bai.rateName||''}}
+									<image class="image-sjx" src="/static/images/first/sjx_white.png" />
+								</view>
+								<view v-else class="no-rate-text" @click="clickOpenRateUpdate(index)">未评级
+									<image class="image-sjx" src="/static/images/first/sjx_black.png" />
+								</view>
 								<text class="text-hao1">{{bai.firstNumberWai}}</text>
 								<text class="text-hao1" v-if="bai.lastNumberWai">...</text>
 								<text class="text-hao1">{{bai.lastNumberWai}}</text>
 								<text class="text-ckjg">参考价格</text>
 								<text class="text-jiage">¥{{bai.price}}</text>
 								<view @click="bai.ifzk=!bai.ifzk" class="view-ckpp">查看匹配
-									<image class="image-zk" :src="bai.ifzk?'/static/images/first/suoqi.png':'/static/images/first/zhankai.png'">
-									</image>
+									<image class="image-zk" :src="bai.ifzk?'/static/images/first/suoqi.png':'/static/images/first/zhankai.png'" />
 								</view>
 							</view>
 							<view class="view-tag-box">
@@ -90,7 +98,22 @@
 				</image>
 			</uni-popup>
 		</view>
-		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :productCategoryId="productCategoryId"></NumberDetailPop>
+		<uni-popup ref="popRate" type="bottom" :safeArea="false">
+			<view class="pop-rate-detail">
+				<view class="view-pop-head">
+					<text class="text-title">{{productName}}</text>
+					<image class="image-cha" @click="popRate.close()" src="/static/images/head/close_grey.png" />
+				</view>
+				<view class="plcj-text">
+					<image src="/static/images/first/plcj-brown.png" />
+					修改评级{{currentIndex==-999?'批量':''}}查看冠号价格
+				</view>
+				<text class="text-xgpj">修改评级</text>
+				<RateSelect style=" margin: 24rpx 28rpx; width: 694rpx;" @updateRate="updateRateId" :rateId="rateId" />
+				<label class="label-rate-qd" @click="clickRateQD">确定</label>
+			</view>
+		</uni-popup>
+		<NumberDetailPop v-if="numberDetailPop==true" @close="closePopNumberDetail" :productName="productName" :crownType="numberCrownType" :numberFirst="numberFirst" :numberLast="numberLast" :productCategoryId="productCategoryId" />
 		<sliderQRcode />
 	</view>
 </template>
@@ -102,8 +125,9 @@
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import NumberDetailPop from '@/components/numberDetailPop/NumberDetailPop.vue';
 	import { onLoad } from "@dcloudio/uni-app";
-	import { matchNumber, matchNumber3 } from '@/api/product/productTemp.js';
-
+	import { matchNumber, matchNumber3, getNumDetail, loongTemplateGetPrice } from '@/api/product/productTemp.js';
+	import RateSelect from '@/components/rateSelect/RateSelect.vue';
+	const ifLogin = computed(() => store.state.user.ifLogin);
 	const pagingMatch = ref(null);
 
 	const headTitle = ref('');
@@ -127,76 +151,94 @@
 		consecutiveCount: 0,
 		numberList: []
 	});
-	const ifLogin = computed(() => store.state.user.ifLogin);
 
-	const queryList = (pageNo, pageSize) => {
-		if (fromType.value == 1) {
-			matchNumber({
-				pageNum: pageNo,
-				pageSize: pageSize
-			}, searchForm.value, ifLogin.value, productCategoryId.value).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					const newItems = res.data.rows;
-					searchForm.value.ifFirst = '0';
+	const popRate = ref(null);
+	const currentIndex = ref(null);
+	const currentNumber = ref('');
+	const rateId = ref('');
+	const rateName = ref('');
+	const clickOpenRateUpdate = (index) => {
+		currentIndex.value = index;
+		popRate.value.open();
 
-					const otherData = res.data.otherData;
-					headShuliang.value = '';
-					let count = otherData.count || 0;
-					let count10 = otherData.count10 || 0;
-					let count100 = otherData.count100 || 0
-					if (count > 0) {
-						headShuliang.value += (count + '张散钞、');
-					}
-					if (count10 > 0) {
-						headShuliang.value += (count10 + '组标十、');
-					}
-					if (count100 > 0) {
-						headShuliang.value += (count100 + '刀标百、');
-					}
-					headShuliang.value = headShuliang.value.slice(0, -1);
-					headPrice.value = otherData.sumPrice;
+	}
+	const updateRateId = (vo) => {
+		console.log("vo: " + JSON.stringify(vo));
+		rateId.value = vo.rateId || '';
+		rateName.value = vo.rateName || '';
+	}
+	const clickRateQD = () => {
+		popRate.value.close();
 
-					if (res.data.hasNext) {
-						pagingMatch.value.completeByNoMore(dealObj(newItems), false);
-					} else {
-						pagingMatch.value.completeByNoMore(dealObj(newItems), true);
-					}
-				}
-			}).catch(res => {
-				pagingMatch.value.complete(false);
+		if (currentIndex.value >= 0) {
+			getNumDetail({
+				// crownType: banknoteNumberGroupVoList.value[currentIndex.value].numberType,
+				crownType: '1',
+				number: banknoteNumberGroupVoList.value[currentIndex.value].firstNumber,
+				rateId: rateId.value
+			}, ifLogin.value, productCategoryId.value).then(res => {
+				console.log(res);
+				let currentPrice = res.data.price || 0;
+				let oldPrice = banknoteNumberGroupVoList.value[currentIndex.value].price;
+				headPrice.value = headPrice.value - oldPrice + currentPrice;
+				banknoteNumberGroupVoList.value[currentIndex.value].price = currentPrice;
+				banknoteNumberGroupVoList.value[currentIndex.value].rateId = rateId.value;
+				banknoteNumberGroupVoList.value[currentIndex.value].rateName = rateName.value;
 			})
 		} else {
-			matchNumber3(searchForm.value, productCategoryId.value).then(res => {
-				// console.log('res: ' + JSON.stringify(res))
-				if (res.code == 200) {
-					const newItems = res.data.rows;
-					searchForm.value.ifFirst = '0';
-
-					const otherData = res.data.otherData;
-					headShuliang.value = '';
-					let count = otherData.count || 0;
-					let count10 = otherData.count10 || 0;
-					let count100 = otherData.count100 || 0
-					if (count > 0) {
-						headShuliang.value += (count + '张散钞、');
-					}
-					if (count10 > 0) {
-						headShuliang.value += (count10 + '组标十、');
-					}
-					if (count100 > 0) {
-						headShuliang.value += (count100 + '刀标百、');
-					}
-					headShuliang.value = headShuliang.value.slice(0, -1);
-					headPrice.value = otherData.sumPrice;
-
-					pagingMatch.value.completeByNoMore(dealObj(newItems), true);
-				}
-			}).catch(res => {
-				pagingMatch.value.complete(false);
-			})
+			pagingMatch.value.reload();
 		}
 
+	}
+
+
+	const queryList = async (pageNo, pageSize) => {
+		try {
+			let res;
+			if (rateId.value) {
+				searchForm.value.rateId = rateId.value;
+			}
+			if (fromType.value == 1) {
+				res = await matchNumber({ pageNum: pageNo, pageSize: pageSize }, searchForm.value, ifLogin.value, productCategoryId.value);
+			} else {
+				res = await matchNumber3(searchForm.value, productCategoryId.value);
+			}
+
+			// 处理响应数据
+			if (res && res.code == 200) {
+				const newItems = res.data.rows;
+				searchForm.value.ifFirst = '0';
+
+				// 处理统计数据
+				const otherData = res.data.otherData;
+				headShuliang.value = '';
+				let count = otherData.count || 0;
+				let count10 = otherData.count10 || 0;
+				let count100 = otherData.count100 || 0;
+
+				if (count > 0) {
+					headShuliang.value += (count + '张散钞、');
+				}
+				if (count10 > 0) {
+					headShuliang.value += (count10 + '组标十、');
+				}
+				if (count100 > 0) {
+					headShuliang.value += (count100 + '刀标百、');
+				}
+				headShuliang.value = headShuliang.value.slice(0, -1);
+				headPrice.value = otherData.sumPrice;
+
+				pagingMatch.value.completeByNoMore(dealObj(newItems), !res.data.hasNext);
+			} else {
+				// 处理业务错误
+				console.error('API返回错误:', res);
+				pagingMatch.value.complete([]);
+			}
+		} catch (error) {
+			// 处理网络错误和其他异常
+			console.error('queryList方法执行出错:', error);
+			pagingMatch.value.complete(false);
+		}
 	};
 
 
@@ -213,11 +255,9 @@
 		numberCrownType.value = crownType;
 		numberFirst.value = first;
 		numberLast.value = last;
-		// console.log('进来了跳转')
 		numberDetailPop.value = true;
 	};
 	const closePopNumberDetail = () => {
-		// console.log('进来了跳转222')
 		numberDetailPop.value = false;
 	};
 	const clickTag = (name, introduction) => {
@@ -229,22 +269,16 @@
 		popupTag.value.close()
 	}
 
-
-
 	const clickBack = () => {
-		uni.navigateBack({
-			delta: 1
-		});
+		uni.navigateBack({ delta: 1 });
 	};
 
 	onLoad((options) => {
-
 		uni.getSystemInfo({
 			success: (res) => {
-				searchForm.value.keyStr = res.deviceId;;
+				searchForm.value.keyStr = res.deviceId;
 			},
 		});
-
 		if (options) {
 			let obj = JSON.parse(decodeURIComponent(options.objStr));
 			searchForm.value.crownType = obj.crownType;
@@ -255,8 +289,8 @@
 			productCategoryId.value = options.productCategoryId;
 			fromType.value = options.fromType;
 			console.log("fromType.value: " + JSON.stringify(fromType.value));
-
 		}
+
 
 	});
 
@@ -285,7 +319,6 @@
 			} else {
 
 			}
-			// console.log('gruop.selectedNumberList.length:'+gruop.selectedNumberList.length)
 			const banknoteNumberGroupVo = {
 				"firstNumberWai": group.firstNumber,
 				"lastNumberWai": group.lastNumber,
@@ -301,6 +334,8 @@
 				"selectCount": group.selectedNumberList.length,
 				"banknoteNumberTenGroupList": [],
 				"banknoteTenBoxGroupList": [],
+				"rateId": group.rate?.id,
+				"rateName": group.rate?.name,
 			};
 			for (let ten = 0; ten < 10; ten++) {
 				let sliceNum2 = sliceNum1 + ten;
@@ -318,8 +353,6 @@
 					"ifSelectShi": false,
 					"numberList": []
 				};
-
-
 				for (let ge = 0; ge < 10; ge++) {
 					let twoLast = formatNumber(2, ten * 10 + ge + 1);
 					if (twoLast == '100') {
@@ -331,7 +364,6 @@
 					if (ifExist) {
 						banknoteNumberTen.banknoteQuantities++;
 					}
-					// }
 					const numberVo = {
 						"number": number,
 						"oneLast": ge + 1,
@@ -393,8 +425,6 @@
 					} else {
 
 					}
-
-
 				});
 				banknoteNumberGroupVo.banknoteNumberTenGroupList.push(banknoteNumberTen);
 				if (banknoteNumberTen.banknoteQuantities > 0) {
@@ -403,9 +433,7 @@
 			}
 			tempList.push(banknoteNumberGroupVo);
 		});
-
 		return tempList;
-
 	};
 </script>
 
@@ -416,13 +444,12 @@
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
-
+		font-family: PingFangSC, PingFang SC;
 
 		.header {
 			width: 750rpx;
 			height: 376rpx;
 			background: #FFFFFF;
-			// border: 1rpx solid green;
 
 			.header-little {
 				width: 750rpx;
@@ -430,19 +457,15 @@
 				margin-top: 118rpx;
 				display: flex;
 				align-items: center;
-				// justify-content: space-between;
-				// border: 1rpx solid red;
 				padding-left: 16rpx;
 				padding-right: 28rpx;
 
 				.back-button {
 					width: 48rpx;
 					height: 48rpx;
-					// margin-left: 16rpx;
 				}
 
 				.title-xq {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
@@ -467,9 +490,9 @@
 				flex-direction: column;
 				align-items: flex-start;
 				justify-content: center;
+				position: relative;
 
 				.text-ck {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 30rpx;
 					color: #2C2E3A;
@@ -480,7 +503,6 @@
 					display: block;
 					margin-top: 16rpx;
 					margin-bottom: 20rpx;
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 28rpx;
 					color: #656565;
@@ -488,7 +510,6 @@
 				}
 
 				.text-jg-mz {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 400;
 					font-size: 24rpx;
 					color: #ABABAB;
@@ -496,12 +517,35 @@
 				}
 
 				.text-jg-sz {
-					font-family: PingFangSC, PingFang SC;
 					font-weight: 600;
 					font-size: 34rpx;
 					color: #EA3752;
 					line-height: 24rpx;
 				}
+
+				.plcj-text {
+					width: 164rpx;
+					height: 52rpx;
+					background: #FFC400;
+					border-radius: 28rpx;
+					font-weight: 600;
+					font-size: 26rpx;
+					color: #FFFFFF;
+					line-height: 26rpx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					position: absolute;
+					top: 20rpx;
+					right: 28rpx;
+
+					image {
+						width: 24rpx;
+						height: 24rpx;
+						margin-left: 4rpx;
+					}
+				}
+
 			}
 
 		}
@@ -514,7 +558,6 @@
 			align-items: center;
 
 			.text-gh {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #ABABAB;
@@ -523,7 +566,6 @@
 			}
 
 			.text-mc {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #ABABAB;
@@ -543,7 +585,6 @@
 		.foot1 {
 			width: 750rpx;
 			padding-bottom: 50rpx;
-			// border-top: 1rpx solid #D8D8D8;
 			overflow-x: hidden;
 
 			.view-little-box {
@@ -555,18 +596,39 @@
 
 				.view-title-box {
 					width: 202rpx;
-					padding-left: 24rpx;
-					padding-top: 40rpx;
-					padding-bottom: 40rpx;
-					// border: 1rpx solid;
-
+					padding: 60rpx 24rpx;
 					display: flex;
 					flex-direction: column;
 					align-items: flex-start;
-					justify-content: center;
+					position: relative;
+
+					.no-rate-text {
+						background: #F2F2F2;
+						border-radius: 0rpx 0rpx 12rpx 0rpx;
+						font-weight: 600;
+						font-size: 24rpx;
+						color: #ABABAB;
+						line-height: 24rpx;
+						display: flex;
+						align-items: center;
+						padding: 8rpx 14rpx;
+						position: absolute;
+						left: 0;
+						top: 0;
+					}
+
+					.rate-text {
+						background: #FFC400;
+						color: #FFFFFF;
+					}
+
+					.image-sjx {
+						width: 16rpx;
+						height: 10rpx;
+						margin-left: 4rpx;
+					}
 
 					.text-hao1 {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 28rpx;
 						color: #2C2E3A;
@@ -577,7 +639,6 @@
 					}
 
 					.text-ckjg {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 24rpx;
 						color: #ABABAB;
@@ -586,7 +647,6 @@
 					}
 
 					.text-jiage {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 34rpx;
 						color: #EA3342;
@@ -595,7 +655,6 @@
 					}
 
 					.view-ckpp {
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 28rpx;
 						color: #FFC400;
@@ -607,8 +666,6 @@
 							width: 24rpx;
 						}
 					}
-
-
 				}
 
 				.view-tag-box {
@@ -628,7 +685,6 @@
 						background: #F8F8F8;
 						border-radius: 12rpx;
 						padding: 12rpx 28rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 400;
 						font-size: 26rpx;
 						color: #2C2E3B;
@@ -637,12 +693,9 @@
 				}
 			}
 
-
-
 			.bai-box {
 				height: 412rpx;
 				width: 750rpx;
-
 				margin-bottom: 22rpx;
 				background: #FFFFFF;
 				display: flex;
@@ -653,25 +706,17 @@
 					height: 410rpx;
 				}
 
-
 				.view-bai-group {
 					flex: 0 0 202rpx;
-
-					// height: 145rpx;
-					// border-right: 1rpx solid #D8D8D8;
 					display: flex;
 					flex-direction: column;
 					justify-content: center;
-					// align-items: center;
 					padding-left: 24rpx;
 					align-items: flex-start;
 
 					.text-bai-name {
 						display: block;
-						// margin-top: 100rpx;
-						// margin-left: 24rpx;
 						width: 156rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 28rpx;
 						line-height: 28rpx;
@@ -681,10 +726,7 @@
 
 					.text-bai-num {
 						display: block;
-						// width: 156rpx;
-						// margin-left: 24rpx;
 						margin-top: 12rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 24rpx;
 						color: #ABABAB;
@@ -695,9 +737,7 @@
 
 					.text-bai-price {
 						display: block;
-						// margin-left: 24rpx;
 						margin-top: 28rpx;
-						font-family: PingFangSC, PingFang SC;
 						font-weight: 600;
 						font-size: 34rpx;
 						color: #EA3752;
@@ -710,11 +750,8 @@
 						display: flex;
 						flex-direction: row;
 						align-items: center;
-						// justify-content: center;
-						// border-style: solid;
 
 						.view-select-quan {
-							// margin-left: 24rpx;
 							width: 44rpx;
 							height: 24rpx;
 							border: 4rpx solid #FFC400;
@@ -724,7 +761,6 @@
 						.text-select {
 							display: block;
 							margin-left: 5rpx;
-							font-family: PingFangSC, PingFang SC;
 							font-weight: 600;
 							font-size: 24rpx;
 							color: #ABABAB;
@@ -736,7 +772,6 @@
 
 				.shi-scroll-view {
 					width: 546rpx;
-					// height: 100%;
 					white-space: nowrap;
 					overflow-x: scroll;
 					overflow-y: hidden;
@@ -745,7 +780,6 @@
 				.shi-scroll {
 					height: 412rpx;
 					overflow-x: scroll;
-					// flex: 0 0 546rpx;
 					width: 546rpx;
 					display: flex;
 
@@ -753,15 +787,6 @@
 					.shi-box {
 						height: 410rpx;
 						flex: 0 0 182rpx;
-
-						// .view-shi-group1 {
-						// 	height: 85rpx;
-						// 	border-bottom: 1rpx solid #D8D8D8;
-						// }
-
-						// .view-shi-group2 {
-						// 	height: 142rpx;
-						// }
 
 						.view-shi-group {
 							width: 182rpx;
@@ -804,7 +829,6 @@
 									justify-content: center;
 									width: 66rpx;
 									height: 36rpx;
-									font-family: PingFangSC, PingFang SC;
 									font-weight: 500;
 									font-size: 28rpx;
 								}
@@ -920,7 +944,6 @@
 		.view-popup-tag {
 			width: 674rpx;
 			height: 848rpx;
-			// border-style: solid;
 			background-image: url('/static/images/first/bottom_iamge.png');
 			background-size: cover;
 			background-position: center;
@@ -928,34 +951,24 @@
 			flex-direction: column;
 			align-items: center;
 
-			// .image-zs{
-			// 	width: 254rpx;
-			// 	height: 18rpx;
-			// }
 			.text-tag-name {
 				height: 40rpx;
 				width: auto;
 				margin-top: 56rpx;
 				padding-left: 66rpx;
 				padding-right: 66rpx;
-				// border: 1rpx solid red;
 				background-image: url('/static/images/first/zhuangshi.png');
 				background-size: 100% 18rpx;
 				background-position: center;
 				background-repeat: no-repeat;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 40rpx;
 				color: #B6802B;
 				line-height: 40rpx;
-
 				display: flex;
-				// align-items: center;
-				// justify-content: center;
 			}
 
 			.text-hanyi {
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 24rpx;
 				color: #B6802B;
@@ -968,15 +981,12 @@
 			.view-tag-js {
 				width: 538rpx;
 				height: 352rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 400;
 				font-size: 28rpx;
 				color: #2C2E3A;
 				line-height: 44rpx;
 				text-align: justify;
 				font-style: normal;
-				// border: 1rpx solid red;
-
 			}
 
 			.label-hd {
@@ -990,13 +1000,123 @@
 				background-position: center;
 				width: 446rpx;
 				height: 208rpx;
-				font-family: PingFangSC, PingFang SC;
 				font-weight: 600;
 				font-size: 34rpx;
 				color: #B6802B;
 				line-height: 34rpx;
 			}
+		}
 
+
+		.pop-rate-detail {
+			width: 750rpx;
+			background: #FFFFFF;
+			border-radius: 20rpx 20rpx 0rpx 0rpx;
+			display: flex;
+			flex-direction: column;
+			padding: 0rpx 0 162rpx;
+
+			.view-pop-head {
+				width: 750rpx;
+				height: 100rpx;
+				display: flex;
+				align-items: center;
+				background: #FFFFFF;
+				border-radius: 20rpx 20rpx 0rpx 0rpx;
+				// border: 1rpx solid;
+
+				.text-title {
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 600;
+					font-size: 32rpx;
+					color: #656565;
+					line-height: 32rpx;
+					width: 690rpx;
+					display: flex;
+					justify-content: center;
+					position: absolute;
+				}
+
+				.image-cha {
+					width: 30rpx;
+					height: 30rpx;
+					position: absolute;
+					right: 26rpx;
+				}
+			}
+
+			.plcj-text {
+				font-weight: 400;
+				font-size: 28rpx;
+				color: #BF7D2B;
+				line-height: 28rpx;
+				display: flex;
+				align-items: center;
+				margin-left: 28rpx;
+				margin-bottom: 28rpx;
+
+				image {
+					width: 28rpx;
+					height: 28rpx;
+					margin-right: 8rpx;
+				}
+			}
+
+			.text-ghbq {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 24rpx;
+				color: #ABABAB;
+				line-height: 24rpx;
+				margin-left: 20rpx;
+			}
+
+			.view-tag-zs {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				padding-bottom: 20rpx;
+				background: rgba(255, 255, 255, 0.5);
+
+				.text-tag-zs {
+					background: rgba(248, 248, 248, 1);
+					border-radius: 12rpx;
+					padding: 12rpx 14rpx;
+					font-family: PingFangSC, PingFang SC;
+					font-weight: 400;
+					font-size: 26rpx;
+					color: #2C2E3A;
+					line-height: 26rpx;
+					margin-left: 20rpx;
+					margin-top: 20rpx;
+				}
+			}
+
+
+			.text-xgpj {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 24rpx;
+				color: #656565;
+				line-height: 24rpx;
+				margin-left: 28rpx;
+			}
+
+			.label-rate-qd {
+				width: 156rpx;
+				height: 62rpx;
+				background: #FFC400;
+				border-radius: 32rpx;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 600;
+				font-size: 30rpx;
+				color: #FFFFFF;
+				line-height: 30rpx;
+				margin: 28rpx 265rpx;
+			}
 		}
 
 	}

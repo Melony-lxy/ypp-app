@@ -252,7 +252,7 @@
 
 <style scoped lang="scss">
 	.container {
-		width: 750rpx;
+		width: 100vw;
 		height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -261,39 +261,39 @@
 		font-family: PingFangSC, PingFang SC;
 
 		.header {
-			width: 750rpx;
+			width: 100vw;
 			flex: 0 0 206rpx;
 			background: #FFFFFF;
 
 
 			.header-little {
-				width: 750rpx;
+				width: 100vw;
 				height: 60rpx;
-				margin-top: 118rpx;
 				display: flex;
-				align-items: center;
+				justify-content: center;
+				position: relative;
 
 				.back-button {
 					width: 48rpx;
 					height: 48rpx;
-					margin-left: 16rpx;
+					position: absolute;
+					left: 16rpx;
+					top: 118rpx;
 				}
 
 				.title-text {
-					height: 34rpx;
+					margin-top: 126rpx;
 					font-weight: 500;
 					font-size: 34rpx;
 					color: #2C2E3A;
 					line-height: 34rpx;
-					text-align: left;
-					margin-left: 224rpx;
 				}
 			}
 		}
 
 		.view-body {
 			flex: 1;
-			width: 750rpx;
+			width: 100vw;
 			display: flex;
 			flex-direction: column;
 			padding: 28rpx;
@@ -312,7 +312,6 @@
 			}
 
 			.view-little-many {
-				width: 694rpx;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -320,8 +319,9 @@
 				border-radius: 12rpx;
 
 				.view-line-box {
-					width: 646rpx;
+					width: 100%;
 					height: 102rpx;
+					padding: 0 28rpx;
 					display: flex;
 					flex-direction: row;
 					align-items: center;
@@ -366,10 +366,10 @@
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				width: 694rpx;
+				// width: 694rpx;
 				height: 102rpx;
 				margin-top: 20rpx;
-				padding: 0 24rpx;
+				padding: 0 28rpx;
 				background: #FFFFFF;
 				border-radius: 12rpx;
 				font-weight: 400;

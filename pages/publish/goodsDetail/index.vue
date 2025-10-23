@@ -23,8 +23,8 @@
 				<view class="price-row">
 					<view><text class="unit">¥</text><text class="price">{{ dataObj.totalSellingPrice }}</text></view>
 					<view class="right-info">
-						<text>单价:¥{{ dataObj.transactionUnitPrice ||  (dataObj.totalSellingPrice/dataObj.souvenirCoinNumber).toFixed(2) || 0 }}</text>
-						<text>数量:{{ dataObj.souvenirCoinNumber || dataObj.identifyQuantity }}{{ dataObj.unit ? dataObj.unit : '张' }}</text>
+						<text>单价:¥{{ dataObj.transactionUnitPrice || (dataObj.totalSellingPrice/dataObj.identifyQuantity).toFixed(2) || 0 }}</text>
+						<text>数量:{{ dataObj.identifyQuantity || dataObj.souvenirCoinNumber }}{{ dataObj.unit ? dataObj.unit : '张' }}</text>
 					</view>
 				</view>
 				<view v-if="!isFixedBanner" style="display: flex; align-items: center; margin-bottom: 10rpx;">
@@ -363,7 +363,7 @@
 			href: url,
 			title: dataObj.value.productName || '',
 			summary: dataObj.value.descriptionDetails || dataObj.value.productName || '',
-			imageUrl: dataObj.value.shareImageUrl || bannerList.value[0] || '',
+			imageUrl: (dataObj.value.shareImageUrl || bannerList.value[0] || '') + '?imageMogr2/thumbnail/200x',
 			success: function(res) {
 				console.log("success:" + JSON.stringify(res));
 			},

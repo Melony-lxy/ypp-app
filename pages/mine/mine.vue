@@ -163,7 +163,7 @@
 				</view>
 			</view>
 
-			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :current="currentTabIndex" :style="{height: swiperHeightReal+'px'}">
+			<swiper class="swiper-view" duration="300" @transition="transitionMethd" @animationfinish="animationfinishMethod" :disable-touch="true" :current="currentTabIndex" :style="{height: swiperHeightReal+'px'}">
 				<swiper-item v-for="(itemSwiper,indexSwiper) in subTabMenu" :key="indexSwiper" class="swiper-item-view">
 					<mineWater :ref="el => setMineWaterRef(el, indexSwiper)" :selfTabIndex="indexSwiper" :currentTabIndex="currentTabIndex" @setParentHeight="setParentHeight" />
 				</swiper-item>

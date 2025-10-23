@@ -42,7 +42,8 @@
 							<view class="right-info">
 								<view class="title flex-item">{{ dataInfo.productName }}<uni-icons type="right" size="16" color="#ABABAB" />
 								</view>
-								<view class="desc">{{ dataInfo.descriptionDetails }}</view>
+								<view class="desc" v-if="dataInfo.descriptionDetails">{{ dealLabelInfos(dataInfo.labelInfos) }}</view>
+								<view class="desc" v-if="dataInfo.descriptionDetails">{{ dataInfo.descriptionDetails }}</view>
 								<view class="price ver-mid">
 									<view><text class="unit">¥</text><text class="value">{{ dataInfo.totalPrice }}</text></view>
 									<view><button class="detail-btn" @click.stop="goOrderDetail">订单详情</button></view>

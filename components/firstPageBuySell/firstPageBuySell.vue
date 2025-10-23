@@ -94,13 +94,16 @@
 </template>
 
 <script setup>
-	import { ref, watch, getCurrentInstance } from 'vue';
+	import { ref, watch, getCurrentInstance, computed } from 'vue';
 	import { onShow } from "@dcloudio/uni-app";
 	import customNomore from '@/components/custom-nomore/custom-nomore.vue';
 	import { myPublishList, getPurchaseOrderList } from '@/api/publish/publish.js';
 	import { finishedOrderDetail } from '@/api/order/order.js';
 	import { getMoneyImgUrl, getPublishPackageItemDTOList, toast } from '@/utils/common';
+	import store from '@/store';
 	const instance = getCurrentInstance().proxy;
+
+	const ifLogin = computed(() => store.state.user.ifLogin);
 
 	const props = defineProps({
 		selfTabIndex: {
@@ -156,8 +159,8 @@
 			}
 
 			let res = null;
-			if (props.selfTabIndex == 0) res = await myPublishList(params);
-			if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params);
+			if (props.selfTabIndex == 0) res = await myPublishList(params, ifLogin.value);
+			if (props.selfTabIndex == 1) res = await getPurchaseOrderList(params, ifLogin.value);
 			if (props.selfTabIndex == 2) res = await finishedOrderDetail(params);
 
 			if (res.code == 200) {
@@ -166,8 +169,14 @@
 				list.forEach(item => {
 					if (props.selfTabIndex == 0) {
 						item.image = item.firstItemImageUrl || (item.pictureDetails && item.pictureDetails.split(',')[0]) || '/static/images/common/logo-big.png';
+						if (item.image) {
+							item.image += '?imageMogr2/thumbnail/500x'
+						}
 					} else if (props.selfTabIndex == 1) {
 						item.image = getMoneyImgUrl(item.productCategoryId, item.specItemList) || '/static/images/common/logo-big.png';
+						if (item.image) {
+							item.image += '?imageMogr2/thumbnail/500x'
+						}
 					}
 				})
 				await pagingBuySell.value.completeByNoMore(list, !data.hasNext)
@@ -228,7 +237,7 @@
 				if (!data || data.length == 0) return
 				let leftHeight = Number(data[0].height);
 				let rightHeight = Number(data[1].height);
-				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 150 : leftHeight + 150 })
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 100 : leftHeight + 100 })
 			})
 			.exec();
 
