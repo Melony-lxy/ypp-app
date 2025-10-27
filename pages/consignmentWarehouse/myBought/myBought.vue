@@ -27,47 +27,47 @@
 			</template>
 			<view v-for="(item,index) in dataList">
 				<view class="view-record-box">
-					<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">
-						<view class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
+					<template v-if="item.orderStatus==4">
+						<view class="view-jycg">{{item.orderStatusDesc}}</view>
 
 					</template>
-					<view v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==92" class="view-jycg">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
-					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
+					<view v-if="item.orderStatus==92" class="view-jycg">{{item.orderStatusDesc}}</view>
+					<view class="center-style zou-tou" v-if="item.orderStatus==91">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/submitted.png"></image>
-						<view class="text-ytj">{{item[idefOrderInfoVO(item.orderSource)].orderStatusDesc}}</view>
+						<view class="text-ytj">{{item.orderStatusDesc}}</view>
 					</view>
-					<view class="center-style zou-tou" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+					<view class="center-style zou-tou" v-if="item.orderStatus==1">
 						<image style="width: 30rpx; height: 32rpx;" src="/static/images/order/waitPaying.png"></image>
 						<view class="text-ytj">待支付</view>
 					</view>
-					<view class="text-shijian" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==4">{{item[idefOrderInfoVO(item.orderSource)].finishTime}}</view>
-					<view class="text-shijian" v-else>{{item[idefOrderInfoVO(item.orderSource)].createTime||''}}</view>
+					<view class="text-shijian" v-if="item.orderStatus==4">{{item.finishTime}}</view>
+					<view class="text-shijian" v-else>{{item.createTime||''}}</view>
 					<view class="between-style">
 						<view class="center-style">
-							<image class="image-avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'"></image>
-							<view class="nickname-text">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
+							<image class="image-avatar" :src="item.sellerAvatar || '/static/images/profile.png'"></image>
+							<view class="nickname-text">{{ item.sellerNickName }}</view>
 						</view>
 						<view class="center-style" @click="contactFn(item)">
 							<view class="contact-text">联系卖家</view>
 							<image style="width: 16rpx; height: 24rpx;margin-left: 6rpx;" src="/static/images/discussPrice/yellow_kuozhan.png"></image>
 						</view>
 					</view>
-					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
-						<image class="image-ls" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl" mode="widthFix"></image>
+					<view class="center-style" style="margin-top: 20rpx;" @click="goDetailPage(item)">
+						<image class="image-ls" :src="item.itemImageUrl" mode="widthFix"></image>
 						<view style="display: flex; flex-direction: column; flex: 1;">
-							<view class="product-name">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+							<view class="product-name">{{ item.productName }}</view>
 							<view class="between-style" style="margin-top: 20rpx;">
-								<view class="tag-text">标签:{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
-								<view class="quantity-text">数量:{{item[idefOrderInfoVO(item.orderSource)].totalCount}}{{item.unit}}</view>
+								<view class="tag-text">标签:{{ dealLabelInfos(item.labelInfos) }}</view>
+								<view class="quantity-text">数量:{{item.totalCount}}{{item.unit}}</view>
 							</view>
 							<view class="between-style" style="margin-top: 28rpx;">
-								<view class="price-text">¥{{item[idefOrderInfoVO(item.orderSource)].totalPrice}}</view>
-								<view class="deposit-text" v-if="item.orderSource=='007'">保证金:¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}</view>
+								<view class="price-text">¥{{item.totalPrice}}</view>
+								<view class="deposit-text" v-if="item.orderSource=='007'">保证金:¥{{item.marginAmount}}</view>
 							</view>
 						</view>
 					</view>
-					<view class="notice-text" style="margin-top: 10rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1&&item.orderSource==='007'">取消订单将扣除该保证金</view>
-					<view class="center-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+					<view class="notice-text" style="margin-top: 10rpx;" v-if="item.orderStatus==1&&item.orderSource==='007'">取消订单将扣除该保证金</view>
+					<view class="center-style" style=" margin-top: 16rpx;" v-if="item.orderStatus==1">
 						<image style="width: 26rpx; height: 26rpx;" src="/static/images/discussPrice/clock.png"></image>
 						<view class="notice-text">支付剩余时间:</view>
 						<view v-if="dateFun(item)">
@@ -75,28 +75,28 @@
 						</view>
 						<text v-else class="notice-text">支付已超时</text>
 					</view>
-					<view class="between-style" style=" margin-top: 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==91">
+					<view class="between-style" style=" margin-top: 16rpx;" v-if="item.orderStatus==91">
 						<view class="center-style">
 							<image style="width: 26rpx; height: 26rpx;" src="/static/images/order/exclamation-point.png"></image>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==6">系统撤销正在创建中的订单</view>
-							<view class="notice-text2" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==7">对方撤销正在创建中的订单</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==2">因对方取消订单，¥{{item.marginAmount}}保证金已赔付到您的账户</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==3">因您取消订单，¥{{item.marginAmount}}保证金已赔给对方</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==4">因您超时未支付，¥{{item.marginAmount}}保证金已赔付到您的账户</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==-2">因对方取消订单，¥{{item.marginAmount}}保证金将赔付到您的账户</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==-3">因您取消订单，¥{{item.marginAmount}}保证金将赔给对方</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==-4">因您超时未支付，¥{{item.marginAmount}}保证金将赔付到您的账户</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==5">双方无责违约</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==6">系统撤销正在创建中的订单</view>
+							<view class="notice-text2" v-if="item.isCreateHuiFuOrder==7">对方撤销正在创建中的订单</view>
 						</view>
 						<image style="width: 16rpx; height: 24rpx" src="/static/images/head/brown_kuozhan.png"></image>
 					</view>
-					<view class="view-button-box" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus==1">
+					<view class="view-button-box" v-if="item.orderStatus==1">
 						<button class="label-yellow" v-if="dateFun(item)" @click="toPay(item)">立即支付</button>
-						<button class="label-white" @click="cancleOrder(item.orderSource,item[idefOrderInfoVO(item.orderSource)])">取消订单</button>
+						<button class="label-white" @click="cancleOrder(item.orderSource,item)">取消订单</button>
 					</view>
 
-					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item[idefOrderInfoVO(item.orderSource)].orderStatus==-1">
-						<button class="label-white" @click="cancleCreating(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭未创建订单</button>
+					<!-- <view class="view-button-box" v-if="item.orderSource==='007'&&item.orderStatus==-1">
+						<button class="label-white" @click="cancleCreating(item.orderCode)">关闭未创建订单</button>
 					</view> -->
 				</view>
 			</view>
@@ -243,8 +243,8 @@
 	}
 
 	//跳转到订单详情
-	const goDetailPage = (orderSource, infoVO) => {
-		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
+	const goDetailPage = (infoVO) => {
+		const { orderSource, orderStatus, afterSalesStatus = '', orderCode } = infoVO
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
 		let url = ''
 		if (!orderStatus || orderStatus == 91 || orderStatus == 92) {
@@ -257,9 +257,8 @@
 	}
 
 	const contactFn = (row) => {
-		const { orderSource } = row
-		const item = row[idefOrderInfoVO(orderSource)]
-		const { orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
+		const item = row
+		const { orderSource, orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
 		let _img = ''
 		let jumpDetailUrl = ''
 		let crownNumbers = ''
@@ -292,7 +291,7 @@
 		try {
 			if (ifPayDou.value) return
 			ifPayDou.value = true;
-			const { totalPrice, orderCode } = item[idefOrderInfoVO(item.orderSource)]
+			const { totalPrice, orderCode } = item
 			uni.showLoading({})
 			const res = await choosePaymentType({ orderCode: orderCode })
 			if (res.code == 200) {
@@ -340,7 +339,15 @@
 			orderStatus: tabCode.value
 		}
 		storageBuyerOrderList(body).then(res => {
-			pagingSold.value.completeByNoMore(res.data.rows || [], !res.data.hasNext);
+			const rows = res.data.rows || [];
+			if (rows.length > 0) {
+				for (var index = 0; index < rows.length; index++) {
+					var element = rows[index];
+					rows[index] = { ...element, ...element[idefOrderInfoVO(element.orderSource)] }
+				}
+			}
+			// console.log(rows);
+			pagingSold.value.completeByNoMore(rows || [], !res.data.hasNext);
 		}).catch(() => {
 			pagingSold.value.complete(false);
 		})

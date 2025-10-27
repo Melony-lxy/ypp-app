@@ -250,7 +250,7 @@
 	// STORAGE_PUBLISH("008", "寄存仓库出售"),
 	const getMarginInfo = () => {
 		if (!dataInfo.value) return
-		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, marginAmount, isCreateHuiFuOrder, violationExecuteTime, violationType } = dataInfo.value
+		const { orderStatus, orderStatusDesc, needMargin, allocationMargin, marginAmount, isCreateHuiFuOrder, violationExecuteTime, violationType, payTime } = dataInfo.value
 		let msg = ''
 		if (!orderStatus) return
 		if (orderStatus * 1 === 9 && orderStatus * 1 === 91 && orderStatus * 1 === 92) return ''
@@ -262,7 +262,12 @@
 				if (isCreateHuiFuOrder == 2) {
 					msg = `因对方取消订单，¥${marginAmount}保证金已赔付到您的账户。`
 				} else if (isCreateHuiFuOrder == 3) {
-					msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+					if(payTime){
+						msg = `因您取消订单，¥${marginAmount}保证金已赔给对方。`
+					}else{
+						msg = '您已取消订单'
+					}
+					
 				} else if (isCreateHuiFuOrder == 4) {
 					if (orderSource.value == '005' || orderSource.value == '007') {
 						msg = `因您超时未支付，¥${marginAmount}保证金已赔付到对方的账户。`

@@ -351,9 +351,11 @@
 		}
 	}
 	const setParentHeight = (obj) => {
+		console.log("obj: " + JSON.stringify(obj));
+		console.log("swiperHeight.value[currentTabIndex.value]: " + JSON.stringify(swiperHeight.value[currentTabIndex.value]));
 		if (obj.height > swiperHeight.value[currentTabIndex.value]) {
 			swiperHeight.value[obj.index] = obj.height
-			swiperHeightReal.value = swiperHeight.value[currentTabIndex.value]
+			swiperHeightReal.value = swiperHeight.value[currentTabIndex.value]			
 		}
 	}
 
