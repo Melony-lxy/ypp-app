@@ -14,58 +14,58 @@
 		</view>
 
 		<view class="view-body">
-			<z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList">
+			<z-paging ref="paging" v-model="dataList" :fixed="false" @query="queryList" :default-page-no="0">
 				<template #refresher="{ refresherStatus }">
 					<customRefresher :status="refresherStatus" />
 				</template>
 				<template #loadingMoreNoMore>
 					<customNomore />
 				</template>
-				<view class="card-section" v-for="(item, i) in dataList" :key="`c{i}`" :class="`orderBox-${item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
+				<view class="card-section" v-for="(item, i) in dataList" :key="`c{i}`" :class="`orderBox-${item.orderStatus}`">
 
 					<view class="order-status">
-						<view class="order-mark" :class="`status-${isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus) ? 99 : item[idefOrderInfoVO(item.orderSource)].orderStatus}`">
+						<view class="order-mark" :class="`status-${isAfterSale(item.orderStatus) ? 99 : item.orderStatus}`">
 							<text class="icon"></text>
-							{{ item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 ? '非担保交易' : item[idefOrderInfoVO(item.orderSource)].orderStatusDesc }}
-							{{ item[idefOrderInfoVO(item.orderSource)].violationType?item[idefOrderInfoVO(item.orderSource)].violationType:'' }}
+							{{ item.transactionMode === 0 ? '非担保交易' : item.orderStatusDesc }}
+							{{ item.violationType?item.violationType:'' }}
 						</view>
 						<!-- 只售后有 -->
-						<text v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)" class="after-sales-info">
-							{{ item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleStatusDesc }}
+						<text v-if="isAfterSale(item.orderStatus)" class="after-sales-info">
+							{{ item.afterSaleInfoVO && item.afterSaleInfoVO.afterSaleStatusDesc }}
 
 							<!-- 只有介入中-->
-							<block v-if="isShowNewEvidenceTip(item[idefOrderInfoVO(item.orderSource)])">
-								<view style="display: inline-block;" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO, true)">卖家传了新的举证信息 <text class="link-btn">去查看</text></view>
+							<block v-if="isShowNewEvidenceTip(item)">
+								<view style="display: inline-block;" @click="goAdduceEvidence(item.afterSaleInfoVO, true)">卖家传了新的举证信息 <text class="link-btn">去查看</text></view>
 							</block>
 						</text>
 					</view>
 					<view class="avatar-info">
-						<image class="avatar" :src="item[idefOrderInfoVO(item.orderSource)].sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
-						<view class="user-name">{{ item[idefOrderInfoVO(item.orderSource)].sellerNickName }}</view>
+						<image class="avatar" :src="item.sellerAvatar || '/static/images/profile.png'" mode="aspectFill"></image>
+						<view class="user-name">{{ item.sellerNickName }}</view>
 						<view class="contact-seller" @click="contactFn(item)">联系卖家</view>
 					</view>
 
 					<!-- 议价订单 -->
-					<view v-if="item.orderSource === '001'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
-						<view class="pro-info">商品名称：{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
+					<view v-if="item.orderSource === '001'" @click="goDetailPage(item)">
+						<view class="pro-info">商品名称：{{ item.productName }}</view>
 						<view class="selected-info">
-							<view class="selected-title">成交冠号(共{{ item[idefOrderInfoVO(item.orderSource)].totalCount }} {{ getUnitByNumType(1) }})</view>
+							<view class="selected-title">成交冠号(共{{ item.totalCount }} {{ getUnitByNumType(1) }})</view>
 							<view class="selected-main">
-								{{ getCrownNumbers(item[idefOrderInfoVO(item.orderSource)].crownNumbers) }}
+								{{ getCrownNumbers(item.crownNumbers) }}
 							</view>
 							<!-- 待支付 -->
-							<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
+							<block v-if="item.orderStatus === 1">
 								<view class="total-price">
-									<text class="t0">参考总价:¥{{ item[idefOrderInfoVO(item.orderSource)].referencePrice }}</text><text class="t1">需付款:</text>
-									<text class="t2">¥{{ item[idefOrderInfoVO(item.orderSource)].totalPrice }}</text>
+									<text class="t0">参考总价:¥{{ item.referencePrice }}</text><text class="t1">需付款:</text>
+									<text class="t2">¥{{ item.totalPrice }}</text>
 								</view>
 							</block>
 							<block v-else>
 								<view class="total-price">
-									<text class="t0">参考总价:¥{{ item[idefOrderInfoVO(item.orderSource)].referencePrice }}</text><text class="t1">成交总价:</text>
-									<text class="t2">¥{{ item[idefOrderInfoVO(item.orderSource)].totalPrice }}</text>
+									<text class="t0">参考总价:¥{{ item.referencePrice }}</text><text class="t1">成交总价:</text>
+									<text class="t2">¥{{ item.totalPrice }}</text>
 									<!-- 待收货 -->
-									<view class="receipt-tip" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
+									<view class="receipt-tip" v-if="item.orderStatus === 2 && item.urgReceiptOrderItems">
 										卖家催收了该订单，记得确认收货哦～
 										<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 									</view>
@@ -74,63 +74,63 @@
 						</view>
 					</view>
 					<!-- 发布订单 -->
-					<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource)" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+					<view class="publish-pro-info" v-if="['002', '003'].includes(item.orderSource)" @click="goDetailPage(item)">
 						<view class="img-box">
-							<image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]" mode="aspectFit"></image>
+							<image class="img" :src="item.itemImageUrl || item.pictureDetails.split(',')[0]" mode="aspectFit"></image>
 						</view>
 						<view class="right-info">
-							<view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-							<view class="desc" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
-							<view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
+							<view class="title">{{ item.productName }}</view>
+							<view class="desc" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+							<view class="price"><text class="unit">¥</text><text class="value">{{ item.totalPrice}}</text>
 							</view>
 						</view>
 					</view>
 					<!-- 求购 -->
-					<view class="publish-pro-info" v-if="item.orderSource === '004'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+					<view class="publish-pro-info" v-if="item.orderSource === '004'" @click="goDetailPage(item)">
 						<view class="img-box">
 							<image class="img" :src="getMoneyImgUrl(item.purchaseOrderInfoVO.productCategoryId, item.purchaseOrderInfoVO.goldCoinSpecList)" mode="aspectFit"></image>
 						</view>
 						<view class="right-info">
 							<view class="title">{{ item.purchaseOrderInfoVO.productName }}</view>
-							<view class="desc" style="margin: 0rpx auto;" v-if="item[idefOrderInfoVO(item.orderSource)].labelInfos">{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="item.labelInfos">{{ dealLabelInfos(item.labelInfos) }}</view>
 							<view class="desc" v-if="item.purchaseOrderInfoVO.descriptionDetails">{{ item.purchaseOrderInfoVO.descriptionDetails }}</view>
 							<view class="price"><text class="unit">¥</text><text class="value">{{ item.purchaseOrderInfoVO.totalPrice}}</text>
 							</view>
 						</view>
 					</view>
 					<!-- 大盘求购或出售 -->
-					<view class="publish-pro-info" v-if="item.orderSource === '005' || item.orderSource === '006'" @click="goDetailPage(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">
+					<view class="publish-pro-info" v-if="item.orderSource === '005' || item.orderSource === '006'" @click="goDetailPage(item)">
 						<view class="img-box">
-							<image class="img" :src="item[idefOrderInfoVO(item.orderSource)].itemImageUrl || item[idefOrderInfoVO(item.orderSource)].pictureDetails.split(',')[0]" mode="aspectFit"></image>
+							<image class="img" :src="item.itemImageUrl || item.pictureDetails.split(',')[0]" mode="aspectFit"></image>
 						</view>
 						<view class="right-info">
-							<view class="title">{{ item[idefOrderInfoVO(item.orderSource)].productName }}</view>
-							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(item[idefOrderInfoVO(item.orderSource)].labelInfos) }}</view>
-							<view class="desc" style="margin: 0rpx auto;" v-if="item[idefOrderInfoVO(item.orderSource)].descriptionDetails">{{ item[idefOrderInfoVO(item.orderSource)].descriptionDetails }}</view>
-							<view class="price"><text class="unit">¥</text><text class="value">{{ item[idefOrderInfoVO(item.orderSource)].totalPrice}}</text>
+							<view class="title">{{ item.productName }}</view>
+							<view class="desc" style="margin: 0rpx auto;">{{ dealLabelInfos(item.labelInfos) }}</view>
+							<view class="desc" style="margin: 0rpx auto;" v-if="item.descriptionDetails">{{ item.descriptionDetails }}</view>
+							<view class="price"><text class="unit">¥</text><text class="value">{{ item.totalPrice}}</text>
 							</view>
 						</view>
 					</view>
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1&&item.orderSource==='005'">
+					<block v-if="item.orderStatus === 1&&item.orderSource==='005'">
 						<view class="time-row" style="padding-top: 0;">
 							<view class="time">
 								取消订单将扣除该保证金
 							</view>
 						</view>
 					</block>
-					<block v-if="[5,6,7,9].includes(item[idefOrderInfoVO(item.orderSource)].orderStatus)&&['005', '006'].includes(item.orderSource)">
+					<block v-if="[5,6,7,9].includes(item.orderStatus)&&['005', '006'].includes(item.orderSource)">
 						<view class="time-row" style="padding-top: 0;">
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔给对方</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金已赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-2">因对方取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-3">因您取消订单，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔给对方</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==-4">因您超时未支付，¥{{item[idefOrderInfoVO(item.orderSource)].marginAmount}}保证金将赔付到您的账户</view>
-							<view class="time" v-if="item[idefOrderInfoVO(item.orderSource)].isCreateHuiFuOrder==5">双方无责违约</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==2">因对方取消订单，¥{{item.marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==3">因您取消订单，¥{{item.marginAmount}}保证金已赔给对方</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==4">因您超时未支付，¥{{item.marginAmount}}保证金已赔付到您的账户</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==-2">因对方取消订单，¥{{item.marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==-3">因您取消订单，¥{{item.marginAmount}}保证金将赔给对方</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==-4">因您超时未支付，¥{{item.marginAmount}}保证金将赔付到您的账户</view>
+							<view class="time" v-if="item.isCreateHuiFuOrder==5">双方无责违约</view>
 						</view>
 					</block>
 					<!-- 待支付 -->
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 1">
+					<block v-if="item.orderStatus === 1">
 						<view class="time-row">
 							<view>
 								<view class="time" v-if="dateFun(item)">
@@ -141,66 +141,66 @@
 							</view>
 						</view>
 						<view class="action-row">
-							<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item[idefOrderInfoVO(item.orderSource)])">修改价格</button>
-							<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode,clickOrderSource=item.orderSource">取消订单</button>
+							<button v-if="item.orderSource==='004'" class="btn" style="margin-left: 0;" @click="editPriceEvent(item)">修改价格</button>
+							<button class="btn" style="margin-left: 0;" @tap="openPop(cancelOrderPopDom), currentOrderCode=item.orderCode,clickOrderSource=item.orderSource">取消订单</button>
 							<button v-if="currentTabStatus!=11" @click="toPay(item)" style="margin-left: 10rpx;" class="btn btn-confirm">{{item.orderSource==='005'?'支付货款':'继续支付'}}</button>
 						</view>
 					</block>
 					<!-- 售后中 -->
-					<block v-if="isAfterSale(item[idefOrderInfoVO(item.orderSource)].orderStatus)">
+					<block v-if="isAfterSale(item.orderStatus)">
 						<view class="action-row">
 							<!-- 等待卖家处理 -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99001)">
-								<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-								<button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+							<block v-if="(item.orderStatus === 99001)">
+								<button class="btn" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
+								<button class="btn btn-confirm" @click="openCancelAfterPop(item.afterSaleInfoVO)">撤销申请</button>
 							</block>
 							<!-- 卖家已拒绝您的申请 -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99002)">
-								<button style="margin-left: 0; padding: 0 16rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.rejectTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'rejectTracking', 2)" class="btn">查看物流</button>
-								<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-								<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.afterSaleReasonId === 23" class="btn" @tap="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)], true)">更新售后</button>
-								<button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+							<block v-if="(item.orderStatus === 99002)">
+								<button style="margin-left: 0; padding: 0 16rpx;" v-if="item.afterSaleInfoVO.rejectTrackingCompany" @click="viewLogisticsTrail(item, 'rejectTracking', 2)" class="btn">查看物流</button>
+								<button class="btn" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
+								<button v-if="item.afterSaleInfoVO.afterSaleReasonId === 23" class="btn" @tap="applyAfterSales(item, true)">更新售后</button>
+								<button class="btn btn-confirm" @click="openCancelAfterPop(item.afterSaleInfoVO)">撤销申请</button>
 							</block>
 							<!-- 拦截中 -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99003)">
-								<button class="btn btn-confirm" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+							<block v-if="(item.orderStatus === 99003)">
+								<button class="btn btn-confirm" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
 							</block>
 							<!-- 待退货 -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004)">
-								<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-								<navigator style="display: inline-block;" :url="`/pages/order/deliverGoods/index?orderCode=${item[idefOrderInfoVO(item.orderSource)].orderCode}&pageType=1`">
+							<block v-if="(item.orderStatus === 99004)">
+								<button class="btn" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
+								<navigator style="display: inline-block;" :url="`/pages/order/deliverGoods/index?orderCode=${item.orderCode}&pageType=1`">
 									<button class="btn btn-confirm">去退货</button>
 								</navigator>
 							</block>
 							<!-- 退货待处理  -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005)">
-								<button class="btn" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
-								<button v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.refundTrackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'refundTracking', 3)" class="btn">查看物流</button>
-								<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">提醒收货</button>
+							<block v-if="(item.orderStatus === 99005)">
+								<button class="btn" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
+								<button v-if="item.afterSaleInfoVO.refundTrackingCompany" @click="viewLogisticsTrail(item, 'refundTracking', 3)" class="btn">查看物流</button>
+								<button class="btn btn-confirm" @click="urgShipAfterSaleItemsHandle(item.afterSaleInfoVO)">提醒收货</button>
 							</block>
 							<!-- 卖家已拒收了您发的商品  -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99006)">
-								<button class="btn btn-confirm" @click="platformInterventionHandle(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">平台介入</button>
+							<block v-if="(item.orderStatus === 99006)">
+								<button class="btn btn-confirm" @click="platformInterventionHandle(item.afterSaleInfoVO)">平台介入</button>
 							</block>
 							<!-- 平台介入中 -->
-							<block v-if="(item[idefOrderInfoVO(item.orderSource)].orderStatus === 99008)">
-								<template v-if="item[idefOrderInfoVO(item.orderSource)].orderStatusDesc === '平台介入中'">
-									<button class="btn" @click="goAdduceEvidence(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">去举证</button>
-									<button class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">撤销申请</button>
+							<block v-if="(item.orderStatus === 99008)">
+								<template v-if="item.orderStatusDesc === '平台介入中'">
+									<button class="btn" @click="goAdduceEvidence(item.afterSaleInfoVO)">去举证</button>
+									<button class="btn btn-confirm" @click="openCancelAfterPop(item.afterSaleInfoVO)">撤销申请</button>
 								</template>
-								<button v-else class="btn btn-confirm" @click="openCancelAfterPop(item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO)">关闭申请</button>
+								<button v-else class="btn btn-confirm" @click="openCancelAfterPop(item.afterSaleInfoVO)">关闭申请</button>
 							</block>
 						</view>
 					</block>
 					<!-- 待卖家支付保证金 11-->
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 11">
+					<block v-if="item.orderStatus === 11">
 						<view class="tradingMargin-info">卖家支付保证金后订单生效</view>
-						<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item[idefOrderInfoVO(item.orderSource)].marginAmount }}</text></view>
+						<view class="tradingMargin-amount">保证金金额：<text style="color:#FF5500; font-weight: bold;">¥{{ item.marginAmount }}</text></view>
 						<template v-if="['002', '003', '004'].includes(item.orderSource)">
 							<view class="time-row" style="padding-top: 0;">
 								<view class="time">
 									保证金支付剩余时间:
-									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].payExpireTimeStamp).s" />
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item.nowTimeStamp, item.payExpireTimeStamp)" :show-day="false" :hour="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.payExpireTimeStamp).s" />
 									<text v-else>已超时</text>
 								</view>
 							</view>
@@ -208,10 +208,10 @@
 
 						<template v-else>
 							<!-- 冷静期 15min -->
-							<view class="time-row" v-if="item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp > item[idefOrderInfoVO(item.orderSource)].nowTimeStamp" style="padding-top: 0;">
+							<view class="time-row" v-if="item.marginCoolingOffTimeStamp > item.nowTimeStamp" style="padding-top: 0;">
 								<view class="time spe">
 									待支付保证金开始时间:
-									<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginCoolingOffTimeStamp).s" @timeup="timeup" />
+									<uni-countdown style="display: inline-block;" :show-day="false" :hour="diffTime(item.nowTimeStamp, item.marginCoolingOffTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.marginCoolingOffTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.marginCoolingOffTimeStamp).s" @timeup="timeup" />
 								</view>
 								<view>
 								</view>
@@ -219,7 +219,7 @@
 							<view class="time-row" style="padding-top: 0;" v-else>
 								<view class="time">
 									保证金支付剩余时间:
-									<uni-countdown style="display: inline-block;" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].marginPayExpireTimeStamp).s" />
+									<uni-countdown style="display: inline-block;" v-if="diffTime(item.nowTimeStamp, item.marginPayExpireTimeStamp)" :show-day="false" :hour="diffTime(item.nowTimeStamp, item.marginPayExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.marginPayExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.marginPayExpireTimeStamp).s" />
 
 									<text v-else>已超时</text>
 								</view>
@@ -228,26 +228,26 @@
 							</view>
 						</template>
 						<view class="action-row">
-							<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item[idefOrderInfoVO(item.orderSource)].orderCode">取消订单</button>
-							<button class="btn btn-confirm" @tap="remidMarginPay(item[idefOrderInfoVO(item.orderSource)].orderCode)">提醒付款</button>
+							<button class="btn" @tap="openPop(cancelOrderPopDom), currentOrderCode=item.orderCode">取消订单</button>
+							<button class="btn btn-confirm" @tap="remidMarginPay(item.orderCode)">提醒付款</button>
 						</view>
 					</block>
 					<!-- 待收货 2-->
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 2">
+					<block v-if="item.orderStatus === 2">
 						<view class="time-row" style="margin-bottom: 10rpx;">
-							<view v-if="(item[idefOrderInfoVO(item.orderSource)].transactionMode === 0)">&nbsp;</view>
+							<view v-if="(item.transactionMode === 0)">&nbsp;</view>
 							<block v-else>
-								<view class="time" v-if="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp)">
+								<view class="time" v-if="diffTime(item.nowTimeStamp, item.sentExpireTimeStamp)">
 									卖家发货剩余时间:
-									<template v-if="item[idefOrderInfoVO(item.orderSource)].currentCargoStatus && diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d > 2">
-										{{ diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d }}天
+									<template v-if="item.currentCargoStatus && diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).d > 2">
+										{{ diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).d }}天
 									</template>
 									<template v-else>
-										<uni-countdown style="display: inline-block;" :show-day="!!diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" :day="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).d" :hour="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).h" :minute="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).m" :second="diffTime(item[idefOrderInfoVO(item.orderSource)].nowTimeStamp, item[idefOrderInfoVO(item.orderSource)].sentExpireTimeStamp).s" />
+										<uni-countdown style="display: inline-block;" :show-day="!!diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).d" :day="diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).d" :hour="diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).h" :minute="diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).m" :second="diffTime(item.nowTimeStamp, item.sentExpireTimeStamp).s" />
 									</template>
 								</view>
 								<template v-else>
-									<view class="wy-tip" v-if="item[idefOrderInfoVO(item.orderSource)].needMargin">
+									<view class="wy-tip" v-if="item.needMargin">
 										<uni-icons type="info" color="#ABABAB" size="16" />
 										<view style="flex: 1;">卖家可能因“发货超时”违约，平台将在24小时内进行核实，并赔付违约金至您的账户。</view>
 									</view>
@@ -256,47 +256,47 @@
 						</view>
 						<view class="action-row">
 							<!-- 非担保交易 -->
-							<block v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 && !item[idefOrderInfoVO(item.orderSource)].needMargin">
-								<button class="btn btn-confirm" @click="closeOrderHandle(item[idefOrderInfoVO(item.orderSource)].orderCode)">关闭订单</button>
+							<block v-if="item.transactionMode === 0 && !item.needMargin">
+								<button class="btn btn-confirm" @click="closeOrderHandle(item.orderCode)">关闭订单</button>
 							</block>
 							<block v-else>
-								<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-								<button class="btn btn-confirm" @click="remindDeliverGoods(item[idefOrderInfoVO(item.orderSource)])">提醒发货</button>
+								<button class="btn" @click="applyAfterSales(item)">申请售后</button>
+								<button :disabled="item.alertSendExpireTimeStamp&&item.alertSendExpireTimeStamp-item.nowTimeStamp" class="btn btn-confirm" @click="remindDeliverGoods(item)">提醒发货</button>
 							</block>
 						</view>
 					</block>
 					<!-- 待签收 -->
-					<block v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3">
+					<block v-if="item.orderStatus === 3">
 						<view class="action-row">
-							<template v-if="item[idefOrderInfoVO(item.orderSource)].transactionMode === 0 && !item[idefOrderInfoVO(item.orderSource)].needMargin">
-								<button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
+							<template v-if="item.transactionMode === 0 && !item.needMargin">
+								<button class="btn btn-confirm" @click="confirmReceiver(item, item.orderSource)">确认收货</button>
 							</template>
 							<template v-else>
-								<button class="btn" v-if="item[idefOrderInfoVO(item.orderSource)].trackingCompany" @click="viewLogisticsTrail(item[idefOrderInfoVO(item.orderSource)], 'tracking', 1)">查看物流</button>
-								<button class="btn" @click="applyAfterSales(item.orderSource, item[idefOrderInfoVO(item.orderSource)])">申请售后</button>
-								<button class="btn btn-confirm" @click="confirmReceiver(item[idefOrderInfoVO(item.orderSource)], item.orderSource)">确认收货</button>
+								<button class="btn" v-if="item.trackingCompany" @click="viewLogisticsTrail(item, 'tracking', 1)">查看物流</button>
+								<button class="btn" @click="applyAfterSales(item)">申请售后</button>
+								<button class="btn btn-confirm" @click="confirmReceiver(item, item.orderSource)">确认收货</button>
 							</template>
 						</view>
 					</block>
 					<!-- 待签收 -->
 					<!-- 待收货 -->
-					<view class="ver-mid courier-number" v-if="isShowTracking(item[idefOrderInfoVO(item.orderSource)])">
+					<view class="ver-mid courier-number" v-if="isShowTracking(item)">
 						<view class="label">快递单号: </view>
 						<view class="number-info">
-							<text class="number">{{ isShowTracking(item[idefOrderInfoVO(item.orderSource)]) }}</text>
+							<text class="number">{{ isShowTracking(item) }}</text>
 							<text class="line">|</text>
-							<text class="copy" @click="copyClipboar(isShowTracking(item[idefOrderInfoVO(item.orderSource)]))">复制</text>
-							<text @click="editLogisticsNumber(item[idefOrderInfoVO(item.orderSource)])" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99005">
+							<text class="copy" @click="copyClipboar(isShowTracking(item))">复制</text>
+							<text @click="editLogisticsNumber(item)" v-if="item.orderStatus === 99005">
 								<image class="editNumber" src="/static/images/order/editNumber.png"></image>
 							</text>
 						</view>
 					</view>
-					<view class="receipt-tip" style="margin-top: 40rpx;" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 3 && item[idefOrderInfoVO(item.orderSource)].urgReceiptOrderItems">
+					<view class="receipt-tip" style="margin-top: 40rpx;" v-if="item.orderStatus === 3 && item.urgReceiptOrderItems">
 						卖家催收了该订单，记得确认收货哦～
 						<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 					</view>
-					<template v-if="item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO">
-						<view class="receipt-tip" v-if="item[idefOrderInfoVO(item.orderSource)].orderStatus === 99004 && item[idefOrderInfoVO(item.orderSource)].afterSaleInfoVO.urgSentItem">
+					<template v-if="item.afterSaleInfoVO">
+						<view class="receipt-tip" v-if="item.orderStatus === 99004 && item.afterSaleInfoVO.urgSentItem">
 							卖家催收了该订单，记得去退货哦～
 							<image class="monster-icon" src="/static/images/order/monster-icon.png"></image>
 						</view>
@@ -531,9 +531,8 @@
 	}
 
 	const contactFn = (row) => {
-		const { orderSource } = row
-		const item = row[idefOrderInfoVO(orderSource)]
-		const { orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
+		const item = row
+		const { orderSource, orderCode, orderStatus, sellerUserId, productName, totalPrice, itemImageUrl = '', pictureDetails = '', productCategoryId = '', goldCoinSpecList = [] } = item
 		let _img = ''
 		let jumpDetailUrl = ''
 		let crownNumbers = ''
@@ -567,8 +566,8 @@
 	}
 
 	//跳转到订单详情
-	const goDetailPage = (orderSource, infoVO) => {
-		const { orderStatus, afterSalesStatus = '', orderCode } = infoVO
+	const goDetailPage = (infoVO) => {
+		const { orderStatus, afterSalesStatus = '', orderCode, orderSource } = infoVO
 		const paramsUrl = `orderStatus=${orderStatus}&orderSource=${orderSource}&orderCode=${orderCode}&pageType=1`
 		let url = `/pages/order/orderDetail/index?${paramsUrl}`
 		//售后中
@@ -583,8 +582,7 @@
 
 	/** 支付 */
 	const toPay = (item) => {
-		const { orderSource, bargainOrderInfoVO, publishOrderInfoVO } = item
-		const { totalPrice, orderCode, marginAmount, transactionMode } = item[idefOrderInfoVO(item.orderSource)]
+		const { totalPrice, orderCode, marginAmount, transactionMode } = item
 		payInfo.value.orderCode = orderCode
 		payInfo.value.price = (transactionMode == 0) ? marginAmount : totalPrice
 		payInfo.value.payHave = true
@@ -644,7 +642,7 @@
 
 	const queryList = (pageNo, pageSize) => {
 		const params = {
-			pageNum: pageNo - 1,
+			pageNum: pageNo,
 			pageSize: pageSize,
 			orderStatus: currentTabStatus.value || ''
 		}
@@ -652,6 +650,13 @@
 		if (isShowLoaing.value) { uni.showLoading({ title: '', mask: true }) }
 		getOrderBuyerList(params).then(res => {
 			const { rows = [], otherData } = res.data
+			if (rows.length > 0) {
+				for (var index = 0; index < rows.length; index++) {
+					var element = rows[index];
+					rows[index] = { ...element, ...element[idefOrderInfoVO(element.orderSource)] }
+				}
+			}
+			// console.log(rows);
 			paging.value.complete(rows)
 			tabMenuList.value = [{ name: '全部订单', count: '', code: '' }, ...otherData.jsonArray]
 
@@ -712,14 +717,14 @@
 	const isShowAfterSales = ref(false)
 	const selectAfterSalesDom = ref(null)
 	//isUpdate是否更新售后，只显示仅退款，仅退款中与商家协商一致有更新售后
-	const applyAfterSales = (orderSource, item, isUpdate = false) => {
+	const applyAfterSales = (item, isUpdate = false) => {
 		if (!isAuthenticationBank.value) {
 			authPopDom.value.open()
 			return
 		}
 		isShowAfterSales.value = true
 		nextTick(() => {
-			selectAfterSalesDom.value.openPop({ ...item, orderSource }, isUpdate)
+			selectAfterSalesDom.value.openPop({ ...item }, isUpdate)
 		})
 	}
 
@@ -1147,6 +1152,12 @@
 		.action-row {
 			text-align: right;
 			margin-bottom: 6rpx;
+
+			::v-deep {
+				uni-button[disabled] {
+					opacity: 0.3;
+				}
+			}
 		}
 
 		.btn {
@@ -1159,6 +1170,8 @@
 				color: #fff;
 				border: none;
 			}
+
+
 		}
 
 		.time-row {

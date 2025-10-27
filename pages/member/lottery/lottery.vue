@@ -2,6 +2,10 @@
 	<view class="view-lottery">
 		<image class="image-back" @click="backClick" src="/static/images/lottery/back.png" />
 		<image class="image-share" @click="shareRef.open()" src="/static/images/lottery/share.png" />
+		<view class="view-hsy" @click="goIndexPage">
+			<image class="image-sy" src="/static/images/tabbar/home.png"></image>
+			<view class="text-hsy">去首页</view>
+		</view>
 		<view class="view-up">
 			<view class="vew-up-up">
 				<image class="image-0-yuane" src="/static/images/lottery/0-yuan-cdj.png" />
@@ -401,6 +405,11 @@
 			url: '/pages/member/myAward/myAward'
 		});
 	};
+	const goIndexPage = () => {
+		uni.switchTab({
+			url: '/pages/index'
+		})
+	};
 
 	const shareRef = ref(null);
 	const shareWechat = (shareType) => {
@@ -491,6 +500,30 @@
 			top: 118rpx;
 			z-index: 100;
 		}
+
+		.view-hsy {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			position: fixed;
+			right: 80rpx;
+			top: 118rpx;
+			z-index: 999;
+
+			.image-sy {
+				width: 40rpx;
+				height: 40rpx;
+			}
+
+			.text-hsy {
+				font-family: PingFangSC, PingFang SC;
+				font-weight: 400;
+				font-size: 22rpx;
+				// color: #ABABAB;
+				line-height: 22rpx;
+			}
+		}
+
 
 		.view-up {
 			flex: 1;

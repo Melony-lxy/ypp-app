@@ -1,6 +1,6 @@
 <template>
 	<view>
-		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" :to-bottom-loading-more-enabled="false" :scrollable="false" @query="queryList" v-model="virtualList" @contentHeightChanged="contentHeightChangedMethod">
+		<z-paging class="view-page" :auto="props.selfTabIndex==0" :default-page-no="0" ref="pagingMineWater" :refresher-enabled="false" id="waterPageId" :to-bottom-loading-more-enabled="false" :scrollable="false" @query="queryList" v-model="virtualList" @contentHeightChanged="contentHeightChangedMethod">
 			<template #loadingMoreNoMore>
 				<customNomore />
 			</template>
@@ -137,7 +137,7 @@
 	}
 
 	const contentHeightChangedMethod = (e) => {
-		// emit('setParentHeight', { index: props.currentTabIndex, height: e })
+		emit('setParentHeight', { index: props.currentTabIndex, height: Number(e) })
 	}
 
 	//计算瀑布流高度并分配图片
@@ -171,13 +171,11 @@
 		query
 			.selectAll("#pbId0, #pbId1")
 			.boundingClientRect((data) => {
-				if (!data || data.length == 0) return
 				let leftHeight = Number(data[0].height);
 				let rightHeight = Number(data[1].height);
-				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight+150 : leftHeight+150 })
+				emit('setParentHeight', { index: props.currentTabIndex, height: leftHeight <= rightHeight ? rightHeight + 100 : leftHeight + 100 })
 			})
 			.exec();
-
 		if ((leftColumnListSize.value + rightColumnListSize.value) < virtualList.value.length) {
 			dealNextImage();
 		} else {
